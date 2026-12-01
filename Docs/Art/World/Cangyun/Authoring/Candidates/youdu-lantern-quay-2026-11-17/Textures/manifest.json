@@ -1,0 +1,98 @@
+{
+  "license": "CC0-1.0",
+  "license_url": "https://polyhaven.com/license",
+  "textures": [
+    {
+      "id": "worn_plaster_wall",
+      "author": "Dimitrios Savva",
+      "source": "https://polyhaven.com/a/worn_plaster_wall",
+      "maps": [
+        {
+          "channel": "base_color",
+          "path": "worn_plaster_wall/worn_plaster_wall_diff_2k.jpg",
+          "size": [
+            2048,
+            2048
+          ],
+          "color_space": "sRGB",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/worn_plaster_wall/worn_plaster_wall_diff_2k.jpg",
+          "sha256": "1cf28fcd1a0aa5873055fbfaf791e4a1528e03d3eeea8f66af23aba651e71f54"
+        },
+        {
+          "channel": "roughness",
+          "path": "worn_plaster_wall/worn_plaster_wall_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_plaster_wall/worn_plaster_wall_rough_1k.jpg",
+          "sha256": "383584ed24edd4dd6e6a675fd822ec04152684ba15f4b0eda1f0dbe31979a7c6"
+        },
+        {
+          "channel": "height",
+          "path": "worn_plaster_wall/worn_plaster_wall_disp_1k.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/worn_plaster_wall/worn_plaster_wall_disp_1k.png",
+          "sha256": "c6c3ed64aaac0803dcd1bb842c733bd412c996dce063ba6e1097767fc6511c9a"
+        }
+      ]
+    },
+    {
+      "id": "grey_stone_path",
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/a/grey_stone_path",
+      "maps": [
+        {
+          "channel": "base_color",
+          "path": "grey_stone_path/grey_stone_path_diff_2k.jpg",
+          "size": [
+            2048,
+            2048
+          ],
+          "color_space": "sRGB",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_stone_path/grey_stone_path_diff_2k.jpg",
+          "sha256": "bf405e4e8a2d720976f710c4bb6de7734bc0bea613657e6c9362d3716418cc51"
+        },
+        {
+          "channel": "roughness",
+          "path": "grey_stone_path/grey_stone_path_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grey_stone_path/grey_stone_path_rough_1k.jpg",
+          "sha256": "dccd822a0a6739aed29af3312f833ea29895bfcb2bf1a03e877fed1c712fb39c"
+        },
+        {
+          "channel": "height",
+          "path": "grey_stone_path/grey_stone_path_disp_2k.png",
+          "size": [
+            2048,
+            2048
+          ],
+          "color_space": "Non-Color",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/grey_stone_path/grey_stone_path_disp_2k.png",
+          "sha256": "648b48ccbd497ba28100e56baa6eee10d5d37d66156816bafd79548c4295298b"
+        }
+      ]
+    }
+  ],
+  "sky": {
+    "name": "evening_road_01_puresky",
+    "author": "Jarod Guest, Sergej Majboroda",
+    "path": "evening_road_01_puresky_4k.hdr",
+    "size": [
+      4096,
+      2048
+    ],
+    "source_page": "https://polyhaven.com/a/evening_road_01_puresky",
+    "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/evening_road_01_puresky_4k.hdr",
+    "sha256": "13619d89635fc0bcce3ad41cc5b62350e328551a5370da34f570a36dd9e6e4a0"
+  }
+}

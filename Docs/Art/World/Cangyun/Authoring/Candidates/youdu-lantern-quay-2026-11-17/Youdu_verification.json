@@ -1,0 +1,82 @@
+{
+  "name": "Youdu lantern quay",
+  "blender": "5.2.1 LTS",
+  "blend_sha256": "ff69b8879abe046dabebde40b2ee8ca875a013fd8a0b21ac9fa33708269c8165",
+  "reference_sha256": "32a8292656d8c164ec3b78e877b54a274381b26f33e1cc8ed8a7c6946d15dbfb",
+  "geometry": {
+    "quay_deck_probes": 375,
+    "quay_clear_rays": 93,
+    "open_teahouse_rays": 9,
+    "porch_probes": 41,
+    "bridge_tread_probes": 204,
+    "arch_clear_rays": 15,
+    "closed_hull_waterline_m": [
+      -0.74,
+      0.93
+    ],
+    "attached_mooring_lines": 2,
+    "meshed_lanterns": 37,
+    "puddles": 3
+  },
+  "textures": {
+    "sets": {
+      "chinese_cedar_bark": [
+        "chinese_cedar_bark_diff_2k.jpg",
+        "chinese_cedar_bark_rough_1k.jpg",
+        "chinese_cedar_bark_disp_1k.png"
+      ],
+      "granite_wall": [
+        "granite_wall_diff_2k.jpg",
+        "granite_wall_rough_1k.jpg",
+        "granite_wall_disp_1k.png"
+      ],
+      "rock_01": [
+        "rock_01_diff_2k.jpg",
+        "rock_01_rough_1k.jpg",
+        "rock_01_disp_1k.png"
+      ],
+      "rough_wood": [
+        "rough_wood_diff_2k.jpg",
+        "rough_wood_rough_1k.jpg",
+        "rough_wood_disp_1k.png"
+      ],
+      "worn_plaster_wall": [
+        "worn_plaster_wall_diff_2k.jpg",
+        "worn_plaster_wall_rough_1k.jpg",
+        "worn_plaster_wall_disp_1k.png"
+      ],
+      "grey_stone_path": [
+        "grey_stone_path_diff_2k.jpg",
+        "grey_stone_path_rough_1k.jpg",
+        "grey_stone_path_disp_2k.png"
+      ]
+    },
+    "materials": [
+      "Blackened timber under the eaves",
+      "Blue-black fired roof pantiles",
+      "Damp coursed quay granite",
+      "Hewn grey pier stone",
+      "Old cypress frame and dark joinery",
+      "Rain-dark jointed quay paving",
+      "Riverbank willow bark",
+      "Water-darkened boat strakes",
+      "Weathered limewash and base scuffs"
+    ],
+    "verified_packed": true
+  },
+  "sky": {
+    "size": [
+      4096,
+      2048
+    ],
+    "packed": true,
+    "sha256": "13619d89635fc0bcce3ad41cc5b62350e328551a5370da34f570a36dd9e6e4a0"
+  },
+  "render": {
+    "size": [
+      1672,
+      941
+    ],
+    "sha256": "b270f4f8fd071aa35f17355e96cbc1bbc5633bb941bd7697d72472189ec07063"
+  }
+}

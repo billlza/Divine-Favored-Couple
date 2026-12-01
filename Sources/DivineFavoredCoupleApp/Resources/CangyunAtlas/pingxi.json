@@ -1,0 +1,53 @@
+{
+  "eye": [
+    -0.11999999731779099,
+    1.6399999856948853,
+    4.070000171661377
+  ],
+  "aim": [
+    -0.39905405044555664,
+    1.6399993896484375,
+    -2.924435615539551
+  ],
+  "lens": 50.692352623514,
+  "far": 4200.0,
+  "fog": 170,
+  "sun": [
+    -0.7601893544197083,
+    0.4213096797466278,
+    0.4945809841156006
+  ],
+  "sunColor": [
+    1.0,
+    0.8399999737739563,
+    0.6800000071525574
+  ],
+  "sunPower": 2.630000114440918,
+  "lamps": [],
+  "sky": "pingxi.sky.png",
+  "horizon": [
+    0.75,
+    0.8,
+    0.81
+  ],
+  "tiles": [
+    "brown_mud_leaves_01_diff_2k_2faae8593166.png",
+    "brown_mud_leaves_01_disp_1k_c2a8d89deb06.png",
+    "chinese_cedar_bark_diff_2k_7400140fd36c.png",
+    "chinese_cedar_bark_disp_1k_b055eb9c619e.png",
+    "granite_wall_diff_2k_15831a88faec.png",
+    "granite_wall_disp_1k_a2697c399c4f.png",
+    "hessian_380_diff_1k_c120aed81d83.png",
+    "hessian_380_disp_1k_33080d581255.png",
+    "rock_01_diff_2k_dbeb7d12de60.png",
+    "rock_01_disp_1k_653fcd9b54a0.png",
+    "rough_wood_diff_2k_11364696a0e9.png",
+    "rough_wood_diff_2k_4490b20c37b6.png",
+    "rough_wood_disp_1k_b22c2795d63e.png",
+    "rough_wood_disp_1k_fed682a44a85.png",
+    "worn_plaster_wall_diff_2k_0d7cf08250bb.png",
+    "worn_plaster_wall_diff_2k_d81ff40a9f82.png",
+    "worn_plaster_wall_disp_1k_9eb5963a2302.png",
+    "worn_plaster_wall_disp_1k_9edc7e7b13c9.png"
+  ]
+}

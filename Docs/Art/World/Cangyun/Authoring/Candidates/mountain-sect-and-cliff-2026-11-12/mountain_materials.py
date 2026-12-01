@@ -1,108 +1,53 @@
 """Materials shared by Qingyun and Jiange."""
 
-from landscape import surface, surface_material
-
-
-def fractured_stone(material, *, exposed_slopes_only=False):
-    """Add irregular mineral joints and moss over the underlying stone grain."""
-    nodes, links = material.node_tree.nodes, material.node_tree.links
-    shader = nodes["Principled BSDF"]
-    base = shader.inputs["Base Color"].links[0].from_socket
-    normal = shader.inputs["Normal"].links[0].from_socket
-    geometry = nodes.new("ShaderNodeNewGeometry")
-    stretch = nodes.new("ShaderNodeVectorMath")
-    stretch.operation = "MULTIPLY"
-    stretch.inputs[1].default_value = (1, 1, .49)
-    links.new(geometry.outputs["Position"], stretch.inputs[0])
-
-    warp = nodes.new("ShaderNodeTexNoise")
-    warp.inputs["Scale"].default_value = .62
-    warp.inputs["Detail"].default_value = 3.5
-    links.new(stretch.outputs[0], warp.inputs["Vector"])
-    irregular = nodes.new("ShaderNodeVectorMath")
-    irregular.operation = "SCALE"
-    irregular.inputs["Scale"].default_value = .84
-    links.new(warp.outputs["Color"], irregular.inputs[0])
-    coords = nodes.new("ShaderNodeVectorMath")
-    coords.operation = "ADD"
-    links.new(stretch.outputs[0], coords.inputs[0])
-    links.new(irregular.outputs[0], coords.inputs[1])
-    joints = nodes.new("ShaderNodeTexVoronoi")
-    joints.feature = "DISTANCE_TO_EDGE"
-    joints.inputs["Scale"].default_value = .48
-    links.new(coords.outputs[0], joints.inputs["Vector"])
-    mineral = nodes.new("ShaderNodeValToRGB")
-    mineral.color_ramp.elements[0].position = .012
-    mineral.color_ramp.elements[0].color = (.48, .49, .48, 1)
-    mineral.color_ramp.elements[1].position = .083
-    mineral.color_ramp.elements[1].color = (1.09, 1.065, 1.025, 1)
-    links.new(joints.outputs["Distance"], mineral.inputs["Fac"])
-    multiply = nodes.new("ShaderNodeMixRGB")
-    multiply.blend_type = "MULTIPLY"
-    breaks = nodes.new("ShaderNodeValToRGB")
-    breaks.color_ramp.elements[0].position = .40
-    breaks.color_ramp.elements[1].position = .70
-    links.new(warp.outputs["Fac"], breaks.inputs["Fac"])
-    joint_mask = breaks.outputs[0]
-    if exposed_slopes_only:
-        normal_axis = nodes.new("ShaderNodeSeparateXYZ")
-        links.new(geometry.outputs["Normal"], normal_axis.inputs[0])
-        slope = nodes.new("ShaderNodeMapRange")
-        slope.interpolation_type = "SMOOTHERSTEP"
-        slope.inputs["From Min"].default_value = .41
-        slope.inputs["From Max"].default_value = .83
-        slope.inputs["To Min"].default_value = .74
-        slope.inputs["To Max"].default_value = 0
-        links.new(normal_axis.outputs["Z"], slope.inputs["Value"])
-        gate = nodes.new("ShaderNodeMath")
-        gate.operation = "MULTIPLY"
-        links.new(slope.outputs["Result"], gate.inputs[0])
-        links.new(joint_mask, gate.inputs[1])
-        joint_mask = gate.outputs[0]
-    links.new(joint_mask, multiply.inputs[0])
-    links.new(base, multiply.inputs[1])
-    links.new(mineral.outputs[0], multiply.inputs[2])
-
-    weather = nodes.new("ShaderNodeValToRGB")
-    weather.color_ramp.elements[0].position = .52
-    weather.color_ramp.elements[0].color = (0, 0, 0, 1)
-    weather.color_ramp.elements[1].position = .73
-    weather.color_ramp.elements[1].color = (.51, .51, .51, 1)
-    links.new(warp.outputs["Fac"], weather.inputs["Fac"])
-    lichen = nodes.new("ShaderNodeMixRGB")
-    lichen.inputs[2].default_value = (.112, .149, .061, 1)
-    links.new(weather.outputs[0], lichen.inputs[0])
-    links.new(multiply.outputs[0], lichen.inputs[1])
-    links.new(lichen.outputs[0], shader.inputs["Base Color"])
-
-    relief = nodes.new("ShaderNodeBump")
-    links.new(joint_mask, relief.inputs["Strength"])
-    relief.inputs["Distance"].default_value = .11
-    links.new(mineral.outputs[0], relief.inputs["Height"])
-    links.new(normal, relief.inputs["Normal"])
-    links.new(relief.outputs["Normal"], shader.inputs["Normal"])
+from landscape import surface
+from surface_scans import BARK, CLIFF, EARTH, LEDGE, MASONRY, ROOF_UV, SLATE, STONE, TIMBER, TIMBER_UV, photograph_material
 
 
 def material_set():
     result = {
-        "ground":surface_material("Green and stone terrain",(.12,.15,.10),.84,1.9,.19,(1.2,1,2),"TerrainTint"),
-        "cliff":surface_material("Weathered rock with mineral stains",(.14,.15,.15),.81,2.1,.24,(.91,.89,2.0),"RockTint"),
-        "stone":surface_material("Limestone with tool marks",(.20,.22,.205),.81,6.4,.025,(1.1,.91,1.5)),
-        "wood":surface_material("Timber with dark grain",(.175,.060,.031),.58,8.8,.025,(1.9,1.9,.24)),
-        "oldwood":surface_material("Weathered pine rails",(.125,.081,.041),.74,5.9,.022,(2,2,.36)),
-        "eave":surface_material("Glazed blue grey roof tile",(.041,.074,.098),.41,6.6,.022),
-        "roof":surface_material("Hand split shale roof",(.065,.085,.081),.68,6.2,.030,(.86,.86,1.2)),
+        "ground": photograph_material(surface("Leaf litter and mountain soil", (.12, .15, .10), .87),
+                                      EARTH, (2.5, 2.5, 2.5), (.77, .84, .70), .66, .066, (.63, .96),
+                                      vertex_color="TerrainTint"),
+        "cliff": photograph_material(surface("Fractured mountain stone", (.16, .17, .17), .82),
+                                     CLIFF, (10.2, 10.2, 12.4), (.207, .251, .298), .28, .24, (.57, .93),
+                                     warp=2.15, vertex_color="RockTint", moss_scale=.47),
+        "ledge": photograph_material(surface("Mossy exposed rock", (.12, .13, .11), .86),
+                                     LEDGE, (3.5, 3.5, 4.7), (.73, .87, 1.06), .41, .18, (.62, .96),
+                                     moss_scale=.69),
+        "masonry": photograph_material(surface("Mortared mountain stone", (.16, .15, .13), .85),
+                                       MASONRY, (1.9, 1.9, 2.40), (.64, .72, .79), .45, .058, (.60, .93),
+                                       moss_scale=1.17),
+        "stone": photograph_material(surface("Dressed limestone", (.20, .22, .22), .82),
+                                     STONE, (1.28, 1.28, 1.28), (.90, 1.01, 1.17), .42, .030, (.51, .94),
+                                     moss_scale=3.1),
+        "wood": photograph_material(surface("Weathered red timber", (.17, .06, .04), .63),
+                                    TIMBER, (.53, 1.28, 1), (.81, .39, .27), .66, .013, (.46, .81),
+                                    uv_name=TIMBER_UV),
+        "oldwood": photograph_material(surface("Weathered untreated timber", (.12, .078, .048), .75),
+                                       TIMBER, (.52, 1.35, 1), (.70, .61, .51), .82, .020, (.56, .90),
+                                       uv_name=TIMBER_UV),
+        "eave": photograph_material(surface("Blue grey celadon tiles", (.061, .085, .108), .46),
+                                    STONE, (.64, .64, .81), (.30, .39, .58), .23, .014, (.35, .70)),
+        "roof": photograph_material(surface("Hand split slate roof", (.088, .095, .095), .72),
+                                    SLATE, (2.83, 2.55, 1), (.87, .95, 1.01), .37, .078, (.56, .86),
+                                    uv_name=ROOF_UV),
         "paper":surface("Oiled lantern paper",(.71,.34,.10),.47),
-        "earth":surface_material("Damp soil in the beds",(.090,.058,.031),.91,15,.024),
-        "bark":surface_material("Cleft pine bark",(.082,.054,.038),.85,8.0,.12,(1.7,1.7,.38)),
+        "earth": photograph_material(surface("Damp cultivated soil", (.090, .058, .031), .91),
+                                     EARTH, (1.28, 1.28, 1.28), (.64, .58, .50), .75, .053, (.59, .94)),
+        "bark": photograph_material(surface("Fissured pine bark", (.11, .089, .071), .82),
+                                    BARK, (1.08, 1.08, 1.64), (.88, .94, .97), .69, .14, (.54, .93)),
     }
     ink = result["paper"].node_tree.nodes["Principled BSDF"]
     ink.inputs["Emission Color"].default_value = (1,.39,.12,1)
     ink.inputs["Emission Strength"].default_value = 2.6
     for i, c in enumerate(((.026,.065,.039),(.052,.113,.060),(.100,.164,.077))):
         result[f"pine{i}"] = surface(f"Pine needles {i+1}",c,.82)
-    result["flagstones"] = [surface_material(f"Granite slab {i+1}",c,.74,5.4,.022,(.88,.91,2.1))
-                            for i,c in enumerate(((.182,.209,.219),(.243,.253,.244),(.159,.178,.176),(.194,.207,.172)))]
-    fractured_stone(result["cliff"])
-    fractured_stone(result["ground"], exposed_slopes_only=True)
+    result["flagstones"] = [
+        photograph_material(surface(f"Weathered flagstone {i + 1}", (.18, .20, .22), .81),
+                            STONE, (1.12, 1.12, 1.12), gain, .42, .032, (.49, .95), moss_scale=3.0)
+        for i, gain in enumerate(((.83, .94, 1.12), (1.09, 1.16, 1.32), (.74, .85, 1.02), (.95, 1.00, 1.12)))
+    ]
+    photograph_material(result["ground"], LEDGE, (4.2, 4.2, 6.9), (.82, .90, .94), .78, .28, (.61, .96),
+                        warp=1.7, vertex_color="TerrainTint", layer="Exposed rock")
     return result

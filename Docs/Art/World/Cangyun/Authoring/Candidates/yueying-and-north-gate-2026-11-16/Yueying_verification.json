@@ -1,0 +1,77 @@
+{
+  "location": "yueying",
+  "blender": "5.2.1 LTS",
+  "blend_sha256": "b1fcd6599659176dd5bc7938282c5ebc0e55a475508402a947f121370146d1cc",
+  "reference_sha256": "35a3a126881e27d735342d8810730e5adedb1a15a039e7f28a8cffeaf4e5ab81",
+  "geometry": {
+    "bridge_deck_probes": 216,
+    "maximum_deck_error_m": 0.08008769047354436,
+    "under_bridge_clear_rays": 3,
+    "gate_passage_clear_rays": 9,
+    "pond_depth_verified": true,
+    "stair_probes": 30
+  },
+  "textures": {
+    "sets": {
+      "marble_cliff_04": [
+        "marble_cliff_04_diff_4k.jpg",
+        "marble_cliff_04_rough_1k.jpg",
+        "marble_cliff_04_disp_2k.png"
+      ],
+      "rock_01": [
+        "rock_01_diff_2k.jpg",
+        "rock_01_rough_1k.jpg",
+        "rock_01_disp_1k.png"
+      ],
+      "rough_wood": [
+        "rough_wood_diff_2k.jpg",
+        "rough_wood_rough_1k.jpg",
+        "rough_wood_disp_1k.png"
+      ],
+      "chinese_cedar_bark": [
+        "chinese_cedar_bark_diff_2k.jpg",
+        "chinese_cedar_bark_rough_1k.jpg",
+        "chinese_cedar_bark_disp_1k.png"
+      ],
+      "brown_mud_leaves_01": [
+        "brown_mud_leaves_01_diff_2k.jpg",
+        "brown_mud_leaves_01_rough_1k.jpg",
+        "brown_mud_leaves_01_disp_1k.png"
+      ],
+      "rock_wall_02": [
+        "rock_wall_02_diff_2k.jpg",
+        "rock_wall_02_rough_1k.jpg",
+        "rock_wall_02_disp_1k.png"
+      ],
+      "granite_wall": [
+        "granite_wall_diff_2k.jpg",
+        "granite_wall_rough_1k.jpg",
+        "granite_wall_disp_1k.png"
+      ]
+    },
+    "materials": [
+      "Blue grey celadon tiles",
+      "Dressed limestone",
+      "Fissured pine bark",
+      "Fractured mountain stone",
+      "Leaf litter and mountain soil",
+      "Mortared mountain stone",
+      "Mossy exposed rock",
+      "Weathered flagstone 1",
+      "Weathered flagstone 2",
+      "Weathered flagstone 3",
+      "Weathered flagstone 4",
+      "Weathered red timber",
+      "Weathered untreated timber"
+    ],
+    "verified_packed": true
+  },
+  "render": {
+    "camera": "Yueying_moonlit_gate",
+    "size": [
+      1672,
+      941
+    ],
+    "sha256": "eaedc88be5c953e7b3e1a2249c5c776e97537ae13e3c3c5334ab41c3853f6f2c"
+  }
+}

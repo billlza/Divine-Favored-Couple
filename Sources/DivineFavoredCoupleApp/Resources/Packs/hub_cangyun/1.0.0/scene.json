@@ -1,0 +1,159 @@
+{
+  "sceneId": "hub_cangyun",
+  "version": "1.0.0",
+  "layers": [
+    {
+      "layerId": "L0_sky",
+      "textureFile": "layer0_sky.png",
+      "depthPermille": 0,
+      "scrollSpeedPermille": 50,
+      "opacityPermille": 1000,
+      "blendMode": "normal",
+      "windFlags": {
+        "affected": false,
+        "amplitudePermille": 0,
+        "freqMultPermille": 1000,
+        "phaseOffsetPermille": 0
+      }
+    },
+    {
+      "layerId": "L1_far_mountain",
+      "textureFile": "layer1_far_mountain.png",
+      "depthPermille": 150,
+      "scrollSpeedPermille": 100,
+      "opacityPermille": 550,
+      "blendMode": "normal",
+      "windFlags": {
+        "affected": true,
+        "amplitudePermille": 100,
+        "freqMultPermille": 500,
+        "phaseOffsetPermille": 0
+      }
+    },
+    {
+      "layerId": "L2_mid_mountain",
+      "textureFile": "layer2_mid_mountain.png",
+      "depthPermille": 300,
+      "scrollSpeedPermille": 200,
+      "opacityPermille": 650,
+      "blendMode": "normal",
+      "windFlags": {
+        "affected": true,
+        "amplitudePermille": 200,
+        "freqMultPermille": 700,
+        "phaseOffsetPermille": 100
+      }
+    },
+    {
+      "layerId": "L3_sect_buildings",
+      "textureFile": "layer3_sect_buildings.png",
+      "depthPermille": 450,
+      "scrollSpeedPermille": 350,
+      "opacityPermille": 780,
+      "blendMode": "normal",
+      "windFlags": {
+        "affected": true,
+        "amplitudePermille": 300,
+        "freqMultPermille": 800,
+        "phaseOffsetPermille": 200
+      }
+    },
+    {
+      "layerId": "L4_near_trees",
+      "textureFile": "layer4_near_trees.png",
+      "depthPermille": 600,
+      "scrollSpeedPermille": 500,
+      "opacityPermille": 820,
+      "blendMode": "normal",
+      "windFlags": {
+        "affected": true,
+        "amplitudePermille": 500,
+        "freqMultPermille": 1000,
+        "phaseOffsetPermille": 300
+      }
+    },
+    {
+      "layerId": "L5_foreground",
+      "textureFile": "layer5_foreground.png",
+      "depthPermille": 750,
+      "scrollSpeedPermille": 700,
+      "opacityPermille": 900,
+      "blendMode": "normal",
+      "windFlags": {
+        "affected": true,
+        "amplitudePermille": 700,
+        "freqMultPermille": 1200,
+        "phaseOffsetPermille": 400
+      }
+    },
+    {
+      "layerId": "L6_spirit_ribbon",
+      "textureFile": "layer6_spirit_ribbon.png",
+      "depthPermille": 850,
+      "scrollSpeedPermille": 300,
+      "opacityPermille": 600,
+      "blendMode": "additive",
+      "windFlags": {
+        "affected": true,
+        "amplitudePermille": 400,
+        "freqMultPermille": 600,
+        "phaseOffsetPermille": 500
+      }
+    },
+    {
+      "layerId": "L7_particles",
+      "textureFile": "layer7_particles.png",
+      "depthPermille": 950,
+      "scrollSpeedPermille": 150,
+      "opacityPermille": 420,
+      "blendMode": "additive",
+      "windFlags": {
+        "affected": true,
+        "amplitudePermille": 200,
+        "freqMultPermille": 400,
+        "phaseOffsetPermille": 600
+      }
+    }
+  ],
+  "fogConfig": {
+    "densityPermille": 300,
+    "depthStartPermille": 300,
+    "depthEndPermille": 1000,
+    "depthSource": "layerDepth",
+    "depthMaskTexture": null,
+    "noiseTexture": null,
+    "noiseScalePermille": 100,
+    "noiseSpeedPermille": 50
+  },
+  "windConfig": {
+    "strengthPermille": 500,
+    "directionPermille": 2356,
+    "phaseSpeedPermille": 100
+  },
+  "particleConfig": {
+    "maxCount": 200,
+    "emitters": [
+      {
+        "id": "dust_emitter",
+        "type": "dust",
+        "spawnRatePermille": 100,
+        "lifetimeMillis": 3000,
+        "texture": "particle_dust.png"
+      },
+      {
+        "id": "spiritual_emitter",
+        "type": "spiritualEnergy",
+        "spawnRatePermille": 50,
+        "lifetimeMillis": 5000,
+        "texture": "particle_spiritual.png"
+      }
+    ]
+  },
+  "godRayConfig": {
+    "enabled": true,
+    "sourcePosition": { "x": 700, "y": 200 },
+    "intensityPermille": 300,
+    "decayPermille": 950,
+    "samples": 50
+  }
+}

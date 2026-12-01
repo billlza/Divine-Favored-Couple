@@ -1,0 +1,45 @@
+{
+  "textures": [
+    {
+      "id": "hessian_380",
+      "source": "https://polyhaven.com/a/hessian_380",
+      "license": "CC0",
+      "authors": [
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "maps": [
+        {
+          "path": "hessian_380/hessian_380_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hessian_380/hessian_380_diff_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "sRGB",
+          "sha256": "5727302df3a9c845e6320ff186ac13fc7d0f1ffcd6fda71667e808e09379fe6f"
+        },
+        {
+          "path": "hessian_380/hessian_380_rough_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hessian_380/hessian_380_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "sha256": "a828755c5ddc9af0697eeed46427c5145df1dea5f1e2839f643156a285282fed"
+        },
+        {
+          "path": "hessian_380/hessian_380_disp_1k.png",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/hessian_380/hessian_380_disp_1k.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "sha256": "7131ee3d7547ec3a2e472d2c2d56431562bfff9fef99be2b7ad422f3a405d00b"
+        }
+      ]
+    }
+  ]
+}

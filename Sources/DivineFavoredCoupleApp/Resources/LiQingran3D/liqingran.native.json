@@ -1,0 +1,1289 @@
+{
+  "schemaVersion": 2,
+  "format": "dcc-skinned-v1",
+  "characterId": "li_qingran",
+  "displayName": "李清然",
+  "source": {
+    "file": "Qingran_Performance.blend",
+    "sha256": "d9b3190bab1f36589d0180d8c39a452db1b5f382d9be7ae1a80b999d43b96d7a",
+    "body": "Continuous anatomical MPFB mesh",
+    "head": "520 portrait face fit; white robe character reference",
+    "license": "Licenses/BODY_LICENSE.ASSETS.md"
+  },
+  "vertexStride": 96,
+  "vertexCount": 416921,
+  "indexCount": 2278326,
+  "bounds": [
+    [
+      -0.5140340328216553,
+      0.00800000037997961,
+      -0.3704147934913635
+    ],
+    [
+      0.514042317867279,
+      1.7833845615386963,
+      0.31531792879104614
+    ]
+  ],
+  "vertices": {
+    "path": "liqingran.vertices",
+    "sizeBytes": 40024416,
+    "sha256": "877b816b91d65b073ad032a003d21938d0d32fc56fa92779db73fd3714e045e9"
+  },
+  "indices": {
+    "path": "liqingran.indices",
+    "sizeBytes": 9113304,
+    "sha256": "07c94c680a542dde9f5a7f8721ddf71d65013f4cd72de205fb6f1ff4f3c03a8f"
+  },
+  "rig": {
+    "path": "liqingran.rig.json",
+    "sizeBytes": 1478585,
+    "sha256": "e1aae818cd8b2e7a85ebdd08bc25baf18e2a7959a39943e9feae7e63c46a9789"
+  },
+  "textures": [
+    {
+      "path": "QingranHair.png",
+      "sizeBytes": 171750,
+      "sha256": "cf32e7069fdcce7e3d2b7f47e01a11177a7fcce4b0c41161d7f39c94a4d064d2"
+    },
+    {
+      "path": "QingranHairDetail.png",
+      "sizeBytes": 133337,
+      "sha256": "6a1914ef6811ec200c33b4e3fc290634f38c69c7492e891c274468be4e622127"
+    },
+    {
+      "path": "QingranIris.png",
+      "sizeBytes": 274312,
+      "sha256": "6e0fac358933dd791e95d71dabbdad92c65c9498d4e6b9860dbf676d9c09b6f8"
+    },
+    {
+      "path": "QingranPaint.png",
+      "sizeBytes": 1167926,
+      "sha256": "c3cdcf788c334f2da727a9738664f24dea6dafea80b77a352f4598b03b583e31"
+    },
+    {
+      "path": "QingranRibbonSilk.png",
+      "sizeBytes": 12982,
+      "sha256": "7e2f20a5ad393bddcd95cb86727b506ac399bc91b88ecef26695058617f00612"
+    },
+    {
+      "path": "QingranSkirtSilk.png",
+      "sizeBytes": 12377,
+      "sha256": "f4c038ac3b2b18e734bf90d4951f3d307c8066974535ccc853e0fbcd51d91b53"
+    },
+    {
+      "path": "QingranWaistSilk.png",
+      "sizeBytes": 12171,
+      "sha256": "cbf71f719013407b75897089d1285a40c599f46635ce62ace8f7b5d407d3e30d"
+    },
+    {
+      "path": "liqingran_cloud_brocade.png",
+      "sizeBytes": 1386716,
+      "sha256": "0108769846f78fcb92b75def111ccfc54e909bfa3eb31744a06e863d4adc37ad"
+    },
+    {
+      "path": "liqingran_silk_weave.png",
+      "sizeBytes": 711626,
+      "sha256": "1f5bc6b93019dbbd614e2df623663f92266f6ecee600df768ca3196d47bef01a"
+    },
+    {
+      "path": "liqingran_skin_surface.png",
+      "sizeBytes": 3244604,
+      "sha256": "d5b43776671223fad4386bb906e82796c643ff7d462a92125f6d7d61b0d723d0"
+    }
+  ],
+  "materials": [
+    {
+      "id": "material_0",
+      "name": "Complexion",
+      "color": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 0.5199999809265137,
+      "metallic": 0.0,
+      "surface": "skin",
+      "albedo": "QingranPaint.png",
+      "detail": "liqingran_skin_surface.png"
+    },
+    {
+      "id": "material_1",
+      "name": "Lid wet margin",
+      "color": [
+        0.38999998569488525,
+        0.2199999988079071,
+        0.1770000010728836
+      ],
+      "roughness": 0.20999999344348907,
+      "metallic": 0.0,
+      "surface": "skin",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_2",
+      "name": "Soft umber lashline",
+      "color": [
+        0.05000000074505806,
+        0.027000000700354576,
+        0.020999999716877937
+      ],
+      "roughness": 0.550000011920929,
+      "metallic": 0.0,
+      "surface": "hair",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_3",
+      "name": "Parted crown hair",
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "roughness": 0.46000000834465027,
+      "metallic": 0.0,
+      "surface": "hair",
+      "albedo": "QingranHair.png",
+      "detail": "QingranHairDetail.png"
+    },
+    {
+      "id": "material_4",
+      "name": "Hair mass Gathered knot underlayer",
+      "color": [
+        0.013000000268220901,
+        0.009999999776482582,
+        0.008999999612569809
+      ],
+      "roughness": 0.6600000262260437,
+      "metallic": 0.0,
+      "surface": "hair",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_5",
+      "name": "Hair mass Tied hair at the base of the knot",
+      "color": [
+        0.013000000268220901,
+        0.009999999776482582,
+        0.008999999612569809
+      ],
+      "roughness": 0.6600000262260437,
+      "metallic": 0.0,
+      "surface": "hair",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_6",
+      "name": "Strands Knot wrap 1",
+      "color": [
+        0.013000000268220901,
+        0.009999999776482582,
+        0.008999999612569809
+      ],
+      "roughness": 0.6600000262260437,
+      "metallic": 0.0,
+      "surface": "hair",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_7",
+      "name": "Strands Knot wrap 2",
+      "color": [
+        0.013000000268220901,
+        0.009999999776482582,
+        0.008999999612569809
+      ],
+      "roughness": 0.6600000262260437,
+      "metallic": 0.0,
+      "surface": "hair",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_8",
+      "name": "Strands Knot wrap 3",
+      "color": [
+        0.013000000268220901,
+        0.009999999776482582,
+        0.008999999612569809
+      ],
+      "roughness": 0.6600000262260437,
+      "metallic": 0.0,
+      "surface": "hair",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_9",
+      "name": "Strands Gathered strands joining scalp and knot",
+      "color": [
+        0.013000000268220901,
+        0.009999999776482582,
+        0.008999999612569809
+      ],
+      "roughness": 0.6600000262260437,
+      "metallic": 0.0,
+      "surface": "hair",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_10",
+      "name": "Chestnut shadow",
+      "color": [
+        0.009999999776482582,
+        0.006000000052154064,
+        0.004999999888241291
+      ],
+      "roughness": 0.49000000953674316,
+      "metallic": 0.0,
+      "surface": "hair",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_11",
+      "name": "Natural dark fibre",
+      "color": [
+        0.02199999988079071,
+        0.013000000268220901,
+        0.009999999776482582
+      ],
+      "roughness": 0.49000000953674316,
+      "metallic": 0.0,
+      "surface": "hair",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_12",
+      "name": "Brown guard hair",
+      "color": [
+        0.03400000184774399,
+        0.023000000044703484,
+        0.017999999225139618
+      ],
+      "roughness": 0.49000000953674316,
+      "metallic": 0.0,
+      "surface": "hair",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_13",
+      "name": "Chestnut sheen",
+      "color": [
+        0.04600000008940697,
+        0.03200000151991844,
+        0.027000000700354576
+      ],
+      "roughness": 0.49000000953674316,
+      "metallic": 0.0,
+      "surface": "hair",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_14",
+      "name": "Ink locks",
+      "color": [
+        0.014000000432133675,
+        0.008999999612569809,
+        0.007000000216066837
+      ],
+      "roughness": 0.44999998807907104,
+      "metallic": 0.0,
+      "surface": "hair",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_15",
+      "name": "Espresso locks",
+      "color": [
+        0.024000000208616257,
+        0.014999999664723873,
+        0.012000000104308128
+      ],
+      "roughness": 0.44999998807907104,
+      "metallic": 0.0,
+      "surface": "hair",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_16",
+      "name": "Mulberry locks",
+      "color": [
+        0.032999999821186066,
+        0.020999999716877937,
+        0.01600000075995922
+      ],
+      "roughness": 0.4699999988079071,
+      "metallic": 0.0,
+      "surface": "hair",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_17",
+      "name": "Silk ridges",
+      "color": [
+        0.035999998450279236,
+        0.02500000037252903,
+        0.019999999552965164
+      ],
+      "roughness": 0.46000000834465027,
+      "metallic": 0.0,
+      "surface": "hair",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_18",
+      "name": "Strands Continuous scalp comb 1",
+      "color": [
+        0.013000000268220901,
+        0.009999999776482582,
+        0.008999999612569809
+      ],
+      "roughness": 0.6600000262260437,
+      "metallic": 0.0,
+      "surface": "hair",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_19",
+      "name": "Strands Tapered upper and lower eyelash fibers",
+      "color": [
+        0.013000000268220901,
+        0.009999999776482582,
+        0.008999999612569809
+      ],
+      "roughness": 0.6600000262260437,
+      "metallic": 0.0,
+      "surface": "hair",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_20",
+      "name": "Pin • polished silver",
+      "color": [
+        0.5899999737739563,
+        0.6600000262260437,
+        0.699999988079071
+      ],
+      "roughness": 0.25,
+      "metallic": 0.8799999952316284,
+      "surface": "metal",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_21",
+      "name": "Pin • oxidized silver",
+      "color": [
+        0.14499999582767487,
+        0.17900000512599945,
+        0.19499999284744263
+      ],
+      "roughness": 0.3799999952316284,
+      "metallic": 0.8199999928474426,
+      "surface": "metal",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_22",
+      "name": "Earring_Turquoise",
+      "color": [
+        0.017999999225139618,
+        0.2800000011920929,
+        0.3400000035762787
+      ],
+      "roughness": 0.47999998927116394,
+      "metallic": 0.0,
+      "surface": "metal",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_23",
+      "name": "Earring_Silver",
+      "color": [
+        0.6499999761581421,
+        0.7300000190734863,
+        0.7799999713897705
+      ],
+      "roughness": 0.25,
+      "metallic": 0.9200000166893005,
+      "surface": "metal",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_24",
+      "name": "Pin • dark cyan silk",
+      "color": [
+        0.017999999225139618,
+        0.18400000035762787,
+        0.21400000154972076
+      ],
+      "roughness": 0.47999998927116394,
+      "metallic": 0.0,
+      "surface": "metal",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_25",
+      "name": "Pin • glazed teal bead",
+      "color": [
+        0.027000000700354576,
+        0.20999999344348907,
+        0.23000000417232513
+      ],
+      "roughness": 0.30000001192092896,
+      "metallic": 0.07999999821186066,
+      "surface": "metal",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_26",
+      "name": "BlackLacquer",
+      "color": [
+        0.00800000037997961,
+        0.008999999612569809,
+        0.012000000104308128
+      ],
+      "roughness": 0.23000000417232513,
+      "metallic": 0.029999999329447746,
+      "surface": "metal",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_27",
+      "name": "InnerBoreDarkWood",
+      "color": [
+        0.006000000052154064,
+        0.004000000189989805,
+        0.003000000026077032
+      ],
+      "roughness": 0.7200000286102295,
+      "metallic": 0.0,
+      "surface": "metal",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_28",
+      "name": "BrushedSilver",
+      "color": [
+        0.5699999928474426,
+        0.6200000047683716,
+        0.6399999856948853
+      ],
+      "roughness": 0.25,
+      "metallic": 0.9599999785423279,
+      "surface": "metal",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_29",
+      "name": "TealSilk",
+      "color": [
+        0.012000000104308128,
+        0.23000000417232513,
+        0.25
+      ],
+      "roughness": 0.36000001430511475,
+      "metallic": 0.0,
+      "surface": "metal",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_30",
+      "name": "Flute carrying cord",
+      "color": [
+        0.06499999761581421,
+        0.23999999463558197,
+        0.25999999046325684
+      ],
+      "roughness": 0.6000000238418579,
+      "metallic": 0.0,
+      "surface": "metal",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_31",
+      "name": "Braided charcoal silk",
+      "color": [
+        0.023000000044703484,
+        0.02199999988079071,
+        0.03400000184774399
+      ],
+      "roughness": 0.7599999904632568,
+      "metallic": 0.0,
+      "surface": "cloth",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_32",
+      "name": "Engraved silver at waist",
+      "color": [
+        0.38999998569488525,
+        0.4399999976158142,
+        0.4699999988079071
+      ],
+      "roughness": 0.3499999940395355,
+      "metallic": 0.7099999785423279,
+      "surface": "metal",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_33",
+      "name": "Peacock silk thread",
+      "color": [
+        0.02199999988079071,
+        0.21400000154972076,
+        0.23399999737739563
+      ],
+      "roughness": 0.5299999713897705,
+      "metallic": 0.0,
+      "surface": "cloth",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_34",
+      "name": "Inlaid celadon",
+      "color": [
+        0.03400000184774399,
+        0.30000001192092896,
+        0.28999999165534973
+      ],
+      "roughness": 0.23999999463558197,
+      "metallic": 0.2199999988079071,
+      "surface": "metal",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_35",
+      "name": "Complexion body",
+      "color": [
+        0.6349999904632568,
+        0.3880000114440918,
+        0.30000001192092896
+      ],
+      "roughness": 0.550000011920929,
+      "metallic": 0.0,
+      "surface": "skin",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_36",
+      "name": "Ink silk slippers",
+      "color": [
+        0.017999999225139618,
+        0.02500000037252903,
+        0.028999999165534973
+      ],
+      "roughness": 0.6000000238418579,
+      "metallic": 0.0,
+      "surface": "cloth",
+      "albedo": "liqingran_silk_weave.png",
+      "detail": null
+    },
+    {
+      "id": "material_37",
+      "name": "Ink silk slippers.001",
+      "color": [
+        0.017999999225139618,
+        0.02500000037252903,
+        0.028999999165534973
+      ],
+      "roughness": 0.6000000238418579,
+      "metallic": 0.0,
+      "surface": "cloth",
+      "albedo": "liqingran_silk_weave.png",
+      "detail": null
+    },
+    {
+      "id": "material_38",
+      "name": "Sash_TealSilk",
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "roughness": 0.5099999904632568,
+      "metallic": 0.0,
+      "surface": "cloth",
+      "albedo": "QingranRibbonSilk.png",
+      "detail": null
+    },
+    {
+      "id": "material_39",
+      "name": "Waist_BlackSilk",
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "roughness": 0.4699999988079071,
+      "metallic": 0.0,
+      "surface": "cloth",
+      "albedo": "QingranWaistSilk.png",
+      "detail": null
+    },
+    {
+      "id": "material_40",
+      "name": "Skirt_BlackFabric",
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "roughness": 0.6299999952316284,
+      "metallic": 0.0,
+      "surface": "cloth",
+      "albedo": "QingranSkirtSilk.png",
+      "detail": null
+    },
+    {
+      "id": "material_41",
+      "name": "Woven ivory silk",
+      "color": [
+        0.6800000071525574,
+        0.6850000023841858,
+        0.7149999737739563
+      ],
+      "roughness": 0.7200000286102295,
+      "metallic": 0.0,
+      "surface": "cloth",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_42",
+      "name": "Robe_WhiteCollar",
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "roughness": 0.5199999809265137,
+      "metallic": 0.0,
+      "surface": "cloth",
+      "albedo": "liqingran_cloud_brocade.png",
+      "detail": null
+    },
+    {
+      "id": "material_43",
+      "name": "Collar piping",
+      "color": [
+        0.5,
+        0.5199999809265137,
+        0.550000011920929
+      ],
+      "roughness": 0.6399999856948853,
+      "metallic": 0.0,
+      "surface": "cloth",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_44",
+      "name": "Collar stitch",
+      "color": [
+        0.3199999928474426,
+        0.4099999964237213,
+        0.4300000071525574
+      ],
+      "roughness": 0.6899999976158142,
+      "metallic": 0.0,
+      "surface": "cloth",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_45",
+      "name": "Moon white lapel",
+      "color": [
+        0.7400000095367432,
+        0.7400000095367432,
+        0.7699999809265137
+      ],
+      "roughness": 0.7699999809265137,
+      "metallic": 0.0,
+      "surface": "cloth",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_46",
+      "name": "Silver selvedge",
+      "color": [
+        0.4699999988079071,
+        0.5,
+        0.5299999713897705
+      ],
+      "roughness": 0.6399999856948853,
+      "metallic": 0.0,
+      "surface": "cloth",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_47",
+      "name": "Brow root",
+      "color": [
+        0.03099999949336052,
+        0.01600000075995922,
+        0.012000000104308128
+      ],
+      "roughness": 0.6800000071525574,
+      "metallic": 0.0,
+      "surface": "hair",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_48",
+      "name": "Brow fibre",
+      "color": [
+        0.05700000002980232,
+        0.02800000086426735,
+        0.01899999938905239
+      ],
+      "roughness": 0.6200000047683716,
+      "metallic": 0.0,
+      "surface": "hair",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_49",
+      "name": "Inner oral mucosa",
+      "color": [
+        0.06499999761581421,
+        0.013000000268220901,
+        0.017000000923871994
+      ],
+      "roughness": 0.699999988079071,
+      "metallic": 0.0,
+      "surface": "skin",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_50",
+      "name": "Incisal enamel",
+      "color": [
+        0.5600000023841858,
+        0.46000000834465027,
+        0.3700000047683716
+      ],
+      "roughness": 0.5299999713897705,
+      "metallic": 0.0,
+      "surface": "skin",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_51",
+      "name": "Upper lid margin",
+      "color": [
+        0.1809999942779541,
+        0.08500000089406967,
+        0.06400000303983688
+      ],
+      "roughness": 0.5299999713897705,
+      "metallic": 0.0,
+      "surface": "skin",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_52",
+      "name": "Lower lid margin",
+      "color": [
+        0.46000000834465027,
+        0.2529999911785126,
+        0.2070000022649765
+      ],
+      "roughness": 0.38999998569488525,
+      "metallic": 0.0,
+      "surface": "skin",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_53",
+      "name": "Medial conjunctiva",
+      "color": [
+        0.41999998688697815,
+        0.19099999964237213,
+        0.16500000655651093
+      ],
+      "roughness": 0.36000001430511475,
+      "metallic": 0.0,
+      "surface": "skin",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_54",
+      "name": "Fitted eyes and tear film",
+      "color": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 0.17000000178813934,
+      "metallic": 0.0,
+      "surface": "eye",
+      "albedo": "QingranIris.png",
+      "detail": null
+    },
+    {
+      "id": "material_55",
+      "name": "Combed black hair",
+      "color": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "roughness": 0.46000000834465027,
+      "metallic": 0.0,
+      "surface": "hair",
+      "albedo": "QingranHair.png",
+      "detail": "QingranHairDetail.png"
+    }
+  ],
+  "parts": [
+    {
+      "id": "LiQingran_FaceNeck_0",
+      "group": "face",
+      "material": "material_0",
+      "indexStart": 0,
+      "indexCount": 97365
+    },
+    {
+      "id": "LiQingran_FaceNeck_2",
+      "group": "face",
+      "material": "material_0",
+      "indexStart": 97365,
+      "indexCount": 1944
+    },
+    {
+      "id": "Lower lid tear menisci_0",
+      "group": "face",
+      "material": "material_1",
+      "indexStart": 99309,
+      "indexCount": 1800
+    },
+    {
+      "id": "Upper lash roots_0",
+      "group": "hair",
+      "material": "material_2",
+      "indexStart": 101109,
+      "indexCount": 1656
+    },
+    {
+      "id": "Scalp underlayer • fitted hairline.001_0",
+      "group": "hair",
+      "material": "material_3",
+      "indexStart": 102765,
+      "indexCount": 54240
+    },
+    {
+      "id": "Qingran_hair_0",
+      "group": "hair",
+      "material": "material_4",
+      "indexStart": 157005,
+      "indexCount": 25626
+    },
+    {
+      "id": "Qingran_hair_1",
+      "group": "hair",
+      "material": "material_5",
+      "indexStart": 182631,
+      "indexCount": 25626
+    },
+    {
+      "id": "Qingran_hair_2",
+      "group": "hair",
+      "material": "material_6",
+      "indexStart": 208257,
+      "indexCount": 22812
+    },
+    {
+      "id": "Qingran_hair_3",
+      "group": "hair",
+      "material": "material_7",
+      "indexStart": 231069,
+      "indexCount": 23070
+    },
+    {
+      "id": "Qingran_hair_4",
+      "group": "hair",
+      "material": "material_8",
+      "indexStart": 254139,
+      "indexCount": 24444
+    },
+    {
+      "id": "Qingran_hair_5",
+      "group": "hair",
+      "material": "material_9",
+      "indexStart": 278583,
+      "indexCount": 12924
+    },
+    {
+      "id": "Qingran_hair_6",
+      "group": "hair",
+      "material": "material_10",
+      "indexStart": 291507,
+      "indexCount": 67392
+    },
+    {
+      "id": "Qingran_hair_7",
+      "group": "hair",
+      "material": "material_11",
+      "indexStart": 358899,
+      "indexCount": 206712
+    },
+    {
+      "id": "Qingran_hair_8",
+      "group": "hair",
+      "material": "material_12",
+      "indexStart": 565611,
+      "indexCount": 92988
+    },
+    {
+      "id": "Qingran_hair_9",
+      "group": "hair",
+      "material": "material_13",
+      "indexStart": 658599,
+      "indexCount": 13932
+    },
+    {
+      "id": "Qingran_hair_10",
+      "group": "hair",
+      "material": "material_14",
+      "indexStart": 672531,
+      "indexCount": 65460
+    },
+    {
+      "id": "Qingran_hair_11",
+      "group": "hair",
+      "material": "material_15",
+      "indexStart": 737991,
+      "indexCount": 61188
+    },
+    {
+      "id": "Qingran_hair_12",
+      "group": "hair",
+      "material": "material_16",
+      "indexStart": 799179,
+      "indexCount": 46092
+    },
+    {
+      "id": "Qingran_hair_13",
+      "group": "hair",
+      "material": "material_17",
+      "indexStart": 845271,
+      "indexCount": 30624
+    },
+    {
+      "id": "Continuous scalp comb 1.001_0",
+      "group": "hair",
+      "material": "material_18",
+      "indexStart": 875895,
+      "indexCount": 155496
+    },
+    {
+      "id": "Tapered upper and lower eyelash fibers.001_0",
+      "group": "hair",
+      "material": "material_19",
+      "indexStart": 1031391,
+      "indexCount": 25584
+    },
+    {
+      "id": "Qingran_ornaments_0",
+      "group": "ornaments",
+      "material": "material_20",
+      "indexStart": 1056975,
+      "indexCount": 41016
+    },
+    {
+      "id": "Qingran_ornaments_1",
+      "group": "ornaments",
+      "material": "material_21",
+      "indexStart": 1097991,
+      "indexCount": 11844
+    },
+    {
+      "id": "Qingran_ornaments_2",
+      "group": "ornaments",
+      "material": "material_22",
+      "indexStart": 1109835,
+      "indexCount": 78480
+    },
+    {
+      "id": "Qingran_ornaments_3",
+      "group": "ornaments",
+      "material": "material_23",
+      "indexStart": 1188315,
+      "indexCount": 23232
+    },
+    {
+      "id": "Qingran_ornaments_4",
+      "group": "ornaments",
+      "material": "material_24",
+      "indexStart": 1211547,
+      "indexCount": 30456
+    },
+    {
+      "id": "Qingran_ornaments_5",
+      "group": "ornaments",
+      "material": "material_25",
+      "indexStart": 1242003,
+      "indexCount": 3444
+    },
+    {
+      "id": "Qingran_ornaments_6",
+      "group": "ornaments",
+      "material": "material_26",
+      "indexStart": 1245447,
+      "indexCount": 2541
+    },
+    {
+      "id": "Qingran_ornaments_7",
+      "group": "ornaments",
+      "material": "material_27",
+      "indexStart": 1247988,
+      "indexCount": 8157
+    },
+    {
+      "id": "Qingran_ornaments_8",
+      "group": "ornaments",
+      "material": "material_28",
+      "indexStart": 1256145,
+      "indexCount": 89472
+    },
+    {
+      "id": "Qingran_ornaments_9",
+      "group": "ornaments",
+      "material": "material_29",
+      "indexStart": 1345617,
+      "indexCount": 55716
+    },
+    {
+      "id": "Qingran_ornaments_10",
+      "group": "ornaments",
+      "material": "material_30",
+      "indexStart": 1401333,
+      "indexCount": 720
+    },
+    {
+      "id": "Qingran_ornaments_11",
+      "group": "ornaments",
+      "material": "material_31",
+      "indexStart": 1402053,
+      "indexCount": 3324
+    },
+    {
+      "id": "Qingran_ornaments_12",
+      "group": "ornaments",
+      "material": "material_32",
+      "indexStart": 1405377,
+      "indexCount": 11208
+    },
+    {
+      "id": "Qingran_ornaments_13",
+      "group": "ornaments",
+      "material": "material_33",
+      "indexStart": 1416585,
+      "indexCount": 4260
+    },
+    {
+      "id": "Qingran_ornaments_14",
+      "group": "ornaments",
+      "material": "material_34",
+      "indexStart": 1420845,
+      "indexCount": 2634
+    },
+    {
+      "id": "LiQingran_ContinuousBody_0",
+      "group": "body",
+      "material": "material_35",
+      "indexStart": 1423479,
+      "indexCount": 170493
+    },
+    {
+      "id": "Qingran_innerRobe_0",
+      "group": "innerRobe",
+      "material": "material_36",
+      "indexStart": 1593972,
+      "indexCount": 25920
+    },
+    {
+      "id": "Qingran_innerRobe_1",
+      "group": "innerRobe",
+      "material": "material_37",
+      "indexStart": 1619892,
+      "indexCount": 25920
+    },
+    {
+      "id": "Qingran_innerRobe_2",
+      "group": "innerRobe",
+      "material": "material_38",
+      "indexStart": 1645812,
+      "indexCount": 44496
+    },
+    {
+      "id": "Qingran_innerRobe_3",
+      "group": "innerRobe",
+      "material": "material_39",
+      "indexStart": 1690308,
+      "indexCount": 22848
+    },
+    {
+      "id": "Qingran_innerRobe_4",
+      "group": "innerRobe",
+      "material": "material_40",
+      "indexStart": 1713156,
+      "indexCount": 262080
+    },
+    {
+      "id": "Qingran_outerRobe_0",
+      "group": "outerRobe",
+      "material": "material_41",
+      "indexStart": 1975236,
+      "indexCount": 111870
+    },
+    {
+      "id": "Qingran_outerRobe_1",
+      "group": "outerRobe",
+      "material": "material_42",
+      "indexStart": 2087106,
+      "indexCount": 9600
+    },
+    {
+      "id": "Qingran_outerRobe_2",
+      "group": "outerRobe",
+      "material": "material_43",
+      "indexStart": 2096706,
+      "indexCount": 5226
+    },
+    {
+      "id": "Qingran_outerRobe_3",
+      "group": "outerRobe",
+      "material": "material_44",
+      "indexStart": 2101932,
+      "indexCount": 4062
+    },
+    {
+      "id": "Qingran_outerRobe_4",
+      "group": "outerRobe",
+      "material": "material_45",
+      "indexStart": 2105994,
+      "indexCount": 11520
+    },
+    {
+      "id": "Qingran_outerRobe_5",
+      "group": "outerRobe",
+      "material": "material_46",
+      "indexStart": 2117514,
+      "indexCount": 9576
+    },
+    {
+      "id": "Registered brow hairs_0",
+      "group": "face",
+      "material": "material_47",
+      "indexStart": 2127090,
+      "indexCount": 29400
+    },
+    {
+      "id": "Registered brow hairs_1",
+      "group": "face",
+      "material": "material_48",
+      "indexStart": 2156490,
+      "indexCount": 23688
+    },
+    {
+      "id": "Inset mouth and upper incisors_0",
+      "group": "face",
+      "material": "material_49",
+      "indexStart": 2180178,
+      "indexCount": 2256
+    },
+    {
+      "id": "Inset mouth and upper incisors_1",
+      "group": "face",
+      "material": "material_50",
+      "indexStart": 2182434,
+      "indexCount": 528
+    },
+    {
+      "id": "Palpebral margins_0",
+      "group": "face",
+      "material": "material_51",
+      "indexStart": 2182962,
+      "indexCount": 1458
+    },
+    {
+      "id": "Palpebral margins_1",
+      "group": "face",
+      "material": "material_52",
+      "indexStart": 2184420,
+      "indexCount": 1458
+    },
+    {
+      "id": "Palpebral margins_2",
+      "group": "face",
+      "material": "material_53",
+      "indexStart": 2185878,
+      "indexCount": 540
+    },
+    {
+      "id": "Qingran right eye_0",
+      "group": "face",
+      "material": "material_54",
+      "indexStart": 2186418,
+      "indexCount": 20352
+    },
+    {
+      "id": "Qingran left eye_0",
+      "group": "face",
+      "material": "material_54",
+      "indexStart": 2206770,
+      "indexCount": 20352
+    },
+    {
+      "id": "Portrait lock sections_0",
+      "group": "hair",
+      "material": "material_55",
+      "indexStart": 2227122,
+      "indexCount": 51204
+    }
+  ]
+}

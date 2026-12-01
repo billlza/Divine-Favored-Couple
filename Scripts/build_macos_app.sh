@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# A relative cd looks in the folders CDPATH names before the current one and prints the path of a folder it finds there,
+# which would add a line to ROOT_DIR or take another clone's root for this one's.
+unset CDPATH
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CONFIGURATION="${1:-debug}"
+PRODUCT_NAME="DivineFavoredCoupleApp"
+APP_NAME="Divine Favored Couple"
+BUNDLE_ID="com.divinefavoredcouple.app"
+
+case "$CONFIGURATION" in
+  debug|release) ;;
+  *)
+    echo "Usage: $0 [debug|release]" >&2
+    exit 64
+    ;;
+esac
+
+cd "$ROOT_DIR"
+
+BUILD_OPTIONS=(--jobs 6)
+if [ -n "${DFC_SWIFT_BUILD_SYSTEM:-}" ]; then
+  BUILD_OPTIONS+=(--build-system "$DFC_SWIFT_BUILD_SYSTEM")
+fi
+if [ -n "${DFC_SWIFT_SCRATCH_PATH:-}" ]; then
+  BUILD_OPTIONS+=(--scratch-path "$DFC_SWIFT_SCRATCH_PATH")
+fi
+swift build "${BUILD_OPTIONS[@]}" --product "$PRODUCT_NAME" -c "$CONFIGURATION"
+
+BUILD_DIR="$(swift build "${BUILD_OPTIONS[@]}" --show-bin-path -c "$CONFIGURATION")"
+APP_DIR="${DFC_APP_OUTPUT_DIR:-$ROOT_DIR/.build/app/$CONFIGURATION}/$APP_NAME.app"
+CONTENTS_DIR="$APP_DIR/Contents"
+MACOS_DIR="$CONTENTS_DIR/MacOS"
+RESOURCES_DIR="$CONTENTS_DIR/Resources"
+
+rm -rf "$APP_DIR"
+mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
+
+cp "$BUILD_DIR/$PRODUCT_NAME" "$MACOS_DIR/$PRODUCT_NAME"
+
+# The games category is how macOS recognises a game for Game Mode, and LSSupportsGameMode opts in from macOS 26.
+# The controller keys declare the extended gamepad, the one profile the game reads, which also lets players
+# remap their controller for this game in System Settings.
+cat > "$CONTENTS_DIR/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>zh_CN</string>
+  <key>CFBundleExecutable</key>
+  <string>$PRODUCT_NAME</string>
+  <key>CFBundleIdentifier</key>
+  <string>$BUNDLE_ID</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleName</key>
+  <string>$APP_NAME</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleShortVersionString</key>
+  <string>0.1.0</string>
+  <key>CFBundleVersion</key>
+  <string>1</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>15.0</string>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+  <key>NSSupportsAutomaticGraphicsSwitching</key>
+  <true/>
+  <key>LSApplicationCategoryType</key>
+  <string>public.app-category.games</string>
+  <key>LSSupportsGameMode</key>
+  <true/>
+  <key>GCSupportsControllerUserInteraction</key>
+  <true/>
+  <key>GCSupportedGameControllers</key>
+  <array>
+    <dict>
+      <key>ProfileName</key>
+      <string>ExtendedGamepad</string>
+    </dict>
+  </array>
+</dict>
+</plist>
+PLIST
+
+for bundle in "$BUILD_DIR"/DivineFavoredCouple_*.bundle; do
+  [ -d "$bundle" ] || continue
+  cp -R "$bundle" "$RESOURCES_DIR/"
+done
+
+codesign --force --deep --sign - "$APP_DIR" >/dev/null
+
+echo "$APP_DIR"

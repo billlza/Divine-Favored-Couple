@@ -1,0 +1,29 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "pingxi.gate",
+      "lines": [
+        {
+          "id": "pingxi.gate.question",
+          "speaker": "陈怀安",
+          "text": "剑已经收了，衣裳也换过了。怎么还有人回头看？",
+          "voice": { "id": "voice_streetQuestion", "seconds": 4.522458 }
+        },
+        {
+          "id": "pingxi.gate.sleeves",
+          "speaker": "李清然",
+          "text": "你看人家的袖口。洗了又补，补了又洗。我们这身布，在这里还是太新。",
+          "voice": { "id": "voice_streetSleeves", "seconds": 15.562375 }
+        },
+        {
+          "id": "pingxi.gate.answer",
+          "speaker": "陈怀安",
+          "text": "那就慢点走。总不能进了人家的镇子，还只顾看自己的脚。",
+          "voice": { "id": "voice_streetAnswer", "seconds": 6.231792 }
+        }
+      ]
+    }
+  ]
+}

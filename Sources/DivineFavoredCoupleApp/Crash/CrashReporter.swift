@@ -18,6 +18,12 @@ public final class CrashReporter: ObservableObject {
     @Published public var lastCrashDate: Date?
     @Published public var pendingReports: Int = 0
 
+    // Backend configuration (kept minimal + dependency-free)
+    private var customEndpoint: URL?
+    private var customApiKey: String?
+    private var breadcrumbs: [Breadcrumb] = []
+    private let maxBreadcrumbs = 64
+
     private var crashLogPath: URL {
         let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
         let crashDir = appSupport.appendingPathComponent("DivineFavoredCouple/CrashLogs", isDirectory: true)
@@ -42,17 +48,14 @@ public final class CrashReporter: ObservableObject {
         case .none:
             break
         case .sentry:
-            // TODO: 接入 Sentry SDK
-            // SentrySDK.start { options in
-            //     options.dsn = apiKey
-            // }
-            print("[CrashReporter] Sentry backend configured (placeholder)")
+            // Dependency-free build: Sentry SDK not linked. Keep logs locally; optional upload via `custom`.
+            print("[CrashReporter] Sentry backend selected, but SDK not linked. Use .custom to upload reports.")
         case .crashlytics:
-            // TODO: 接入 Firebase Crashlytics
-            // FirebaseApp.configure()
-            print("[CrashReporter] Crashlytics backend configured (placeholder)")
+            // Dependency-free build: Crashlytics not linked. Keep logs locally; optional upload via `custom`.
+            print("[CrashReporter] Crashlytics backend selected, but SDK not linked. Use .custom to upload reports.")
         case .custom:
-            // TODO: 接入自建服务
+            customEndpoint = endpoint
+            customApiKey = apiKey
             print("[CrashReporter] Custom backend configured: \(endpoint?.absoluteString ?? "nil")")
         }
     }
@@ -66,6 +69,7 @@ public final class CrashReporter: ObservableObject {
     }
 
     private static func handleException(_ exception: NSException) {
+        let reporter = CrashReporter.shared
         let crashInfo = CrashInfo(
             name: exception.name.rawValue,
             reason: exception.reason ?? "Unknown",
@@ -73,7 +77,8 @@ public final class CrashReporter: ObservableObject {
             timestamp: Date(),
             appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown",
             osVersion: ProcessInfo.processInfo.operatingSystemVersionString,
-            deviceModel: "Mac"
+            deviceModel: "Mac",
+            breadcrumbs: reporter.breadcrumbs
         )
 
         // 同步写入崩溃日志
@@ -86,6 +91,7 @@ public final class CrashReporter: ObservableObject {
 
         for sig in signals {
             signal(sig) { signalNumber in
+                let reporter = CrashReporter.shared
                 let crashInfo = CrashInfo(
                     name: "Signal \(signalNumber)",
                     reason: CrashReporter.signalName(signalNumber),
@@ -93,7 +99,8 @@ public final class CrashReporter: ObservableObject {
                     timestamp: Date(),
                     appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown",
                     osVersion: ProcessInfo.processInfo.operatingSystemVersionString,
-                    deviceModel: "Mac"
+                    deviceModel: "Mac",
+                    breadcrumbs: reporter.breadcrumbs
                 )
 
                 CrashReporter.saveCrashLog(crashInfo)
@@ -177,17 +184,42 @@ public final class CrashReporter: ObservableObject {
         case .none:
             return false
         case .sentry:
-            // TODO: 实际调用 Sentry API
-            print("[CrashReporter] Would submit to Sentry: \(info.name)")
-            return true
+            // SDK not linked in this build.
+            print("[CrashReporter] Sentry upload skipped (SDK not linked): \(info.name)")
+            return false
         case .crashlytics:
-            // TODO: 实际调用 Crashlytics API
-            print("[CrashReporter] Would submit to Crashlytics: \(info.name)")
-            return true
+            // SDK not linked in this build.
+            print("[CrashReporter] Crashlytics upload skipped (SDK not linked): \(info.name)")
+            return false
         case .custom:
-            // TODO: 实际调用自建 API
-            print("[CrashReporter] Would submit to custom endpoint: \(info.name)")
-            return true
+            return await submitToCustomEndpoint(info)
+        }
+    }
+
+    private func submitToCustomEndpoint(_ info: CrashInfo) async -> Bool {
+        guard let endpoint = customEndpoint else {
+            print("[CrashReporter] Custom upload skipped: endpoint is nil")
+            return false
+        }
+        var request = URLRequest(url: endpoint)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let key = customApiKey, !key.isEmpty {
+            request.setValue(key, forHTTPHeaderField: "X-API-Key")
+        }
+        do {
+            let data = try JSONEncoder().encode(info)
+            let (respData, resp) = try await URLSession.shared.upload(for: request, from: data)
+            let code = (resp as? HTTPURLResponse)?.statusCode ?? -1
+            if (200..<300).contains(code) {
+                return true
+            }
+            let body = String(data: respData, encoding: .utf8) ?? ""
+            print("[CrashReporter] Custom upload failed status=\(code) body=\(body)")
+            return false
+        } catch {
+            print("[CrashReporter] Custom upload error: \(error)")
+            return false
         }
     }
 
@@ -205,7 +237,8 @@ public final class CrashReporter: ObservableObject {
             appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown",
             osVersion: ProcessInfo.processInfo.operatingSystemVersionString,
             deviceModel: "Mac",
-            context: context
+            context: context,
+            breadcrumbs: breadcrumbs
         )
 
         Task {
@@ -217,7 +250,10 @@ public final class CrashReporter: ObservableObject {
     public func leaveBreadcrumb(_ message: String, category: String = "user") {
         guard isEnabled else { return }
 
-        // TODO: 实际记录面包屑
+        breadcrumbs.append(Breadcrumb(ts: Date(), category: category, message: message))
+        if breadcrumbs.count > maxBreadcrumbs {
+            breadcrumbs.removeFirst(breadcrumbs.count - maxBreadcrumbs)
+        }
         print("[CrashReporter] Breadcrumb [\(category)]: \(message)")
     }
 }
@@ -233,4 +269,11 @@ struct CrashInfo: Codable {
     let osVersion: String
     let deviceModel: String
     var context: [String: String] = [:]
+    var breadcrumbs: [Breadcrumb] = []
+}
+
+struct Breadcrumb: Codable {
+    let ts: Date
+    let category: String
+    let message: String
 }

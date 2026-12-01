@@ -85,3 +85,7 @@ Makefile
 # Saves (local testing)
 *.json.bak
 *.json.tmp
+
+# Blender authoring and scene verification
+__pycache__/
+*.py[cod]

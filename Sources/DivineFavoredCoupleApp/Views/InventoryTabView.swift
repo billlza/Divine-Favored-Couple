@@ -3,7 +3,6 @@ import GameKernel
 
 struct InventoryTabView: View {
     @EnvironmentObject var gameState: GameStateManager
-    @State private var selectedRarity: String? = nil
 
     var body: some View {
         ScrollView {
@@ -13,7 +12,7 @@ struct InventoryTabView: View {
                     Text("乾坤袋")
                         .font(.largeTitle)
                         .fontWeight(.bold)
-                        .foregroundColor(.green)
+                        .foregroundColor(Folio.jade)
 
                     Text("「纳须弥于芥子，藏天地于方寸」")
                         .font(.subheadline)
@@ -22,134 +21,92 @@ struct InventoryTabView: View {
                 }
                 .padding(.top, 20)
 
-                // 筛选器
-                RarityFilter(selectedRarity: $selectedRarity)
+                // 资源统计
+                ResourceStats()
 
-                // 背包统计
-                InventoryStats()
-
-                // 物品网格
-                InventoryGrid(selectedRarity: selectedRarity)
+                // 最近抽卡结果
+                RecentGachaResults()
             }
             .padding()
         }
     }
 }
 
-struct RarityFilter: View {
-    @Binding var selectedRarity: String?
-
-    let rarities: [(name: String, label: String, color: Color)] = [
-        ("all", "全部", .white),
-        ("legendary", "传说", .orange),
-        ("epic", "史诗", .purple),
-        ("rare", "稀有", .blue),
-        ("common", "普通", .gray)
-    ]
-
-    var body: some View {
-        HStack(spacing: 12) {
-            ForEach(rarities, id: \.name) { rarity in
-                Button(action: {
-                    selectedRarity = rarity.name == "all" ? nil : rarity.name
-                }) {
-                    Text(rarity.label)
-                        .font(.subheadline)
-                        .foregroundColor(isSelected(rarity.name) ? .black : rarity.color)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                        .background(
-                            isSelected(rarity.name)
-                                ? rarity.color
-                                : rarity.color.opacity(0.2)
-                        )
-                        .cornerRadius(20)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
-
-    func isSelected(_ name: String) -> Bool {
-        if name == "all" { return selectedRarity == nil }
-        return selectedRarity == name
-    }
-}
-
-struct InventoryStats: View {
+struct ResourceStats: View {
     @EnvironmentObject var gameState: GameStateManager
 
     var body: some View {
-        HStack(spacing: 24) {
-            StatBox(label: "总数", value: "\(gameState.inventory.count)", color: .white)
-            StatBox(label: "传说", value: "\(countByRarity("legendary"))", color: .orange)
-            StatBox(label: "史诗", value: "\(countByRarity("epic"))", color: .purple)
-            StatBox(label: "稀有", value: "\(countByRarity("rare"))", color: .blue)
-            StatBox(label: "普通", value: "\(countByRarity("common"))", color: .gray)
+        VStack(alignment: .leading, spacing: 16) {
+            Text("资源总览")
+                .font(.headline)
+                .foregroundColor(.white)
+
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+                ResourceItem(title: "功德", value: "\(gameState.merit.gongde)", color: Folio.brass)
+                ResourceItem(title: "天机券", value: "\(gameState.coupons)", color: Folio.jade)
+                ResourceItem(title: "余庆", value: "\(gameState.yBuffer)", color: Folio.jade)
+                ResourceItem(title: "护道值", value: "\(gameState.reserve)", color: Folio.river)
+            }
         }
         .padding()
         .background(Color.white.opacity(0.05))
-        .cornerRadius(12)
-    }
-
-    func countByRarity(_ rarity: String) -> Int {
-        gameState.inventory.filter { $0.rarity == rarity }.count
+        .cornerRadius(16)
     }
 }
 
-struct StatBox: View {
-    let label: String
+struct ResourceItem: View {
+    let title: String
     let value: String
     let color: Color
 
     var body: some View {
-        VStack(spacing: 4) {
-            Text(value)
-                .font(.title2)
-                .fontWeight(.bold)
-                .foregroundColor(color)
-            Text(label)
-                .font(.caption)
+        HStack {
+            Circle()
+                .fill(color)
+                .frame(width: 8, height: 8)
+            Text(title)
+                .font(.subheadline)
                 .foregroundColor(.gray)
+            Spacer()
+            Text(value)
+                .font(.subheadline)
+                .fontWeight(.semibold)
+                .foregroundColor(.white)
         }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(Color.white.opacity(0.05))
+        .cornerRadius(8)
     }
 }
 
-struct InventoryGrid: View {
+struct RecentGachaResults: View {
     @EnvironmentObject var gameState: GameStateManager
-    let selectedRarity: String?
-
-    var filteredItems: [InventoryItem] {
-        if let rarity = selectedRarity {
-            return gameState.inventory.filter { $0.rarity == rarity }
-        }
-        return gameState.inventory
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("物品列表")
+            Text("最近抽卡")
                 .font(.headline)
                 .foregroundColor(.white)
 
-            if filteredItems.isEmpty {
+            if gameState.lastGachaResults.isEmpty {
                 VStack(spacing: 12) {
                     Image(systemName: "shippingbox")
                         .font(.system(size: 48))
                         .foregroundColor(.gray.opacity(0.5))
-                    Text("背包空空如也")
+                    Text("暂无抽卡记录")
                         .font(.subheadline)
                         .foregroundColor(.gray)
-                    Text("去锦鲤池抽取道具吧")
+                    Text("去锦鲤池试试手气吧")
                         .font(.caption)
                         .foregroundColor(.gray.opacity(0.7))
                 }
                 .frame(maxWidth: .infinity)
                 .padding(40)
             } else {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 6), spacing: 12) {
-                    ForEach(filteredItems, id: \.id) { item in
-                        InventoryItemCard(item: item)
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 5), spacing: 12) {
+                    ForEach(Array(gameState.lastGachaResults.enumerated()), id: \.offset) { _, outcome in
+                        InventoryGachaResultCard(outcome: outcome)
                     }
                 }
             }
@@ -160,8 +117,8 @@ struct InventoryGrid: View {
     }
 }
 
-struct InventoryItemCard: View {
-    let item: InventoryItem
+struct InventoryGachaResultCard: View {
+    let outcome: GachaOutcome
 
     var body: some View {
         VStack(spacing: 6) {
@@ -173,17 +130,6 @@ struct InventoryItemCard: View {
                 Image(systemName: rarityIcon)
                     .font(.title3)
                     .foregroundColor(.white)
-
-                if item.count > 1 {
-                    Text("x\(item.count)")
-                        .font(.caption2)
-                        .fontWeight(.bold)
-                        .foregroundColor(.white)
-                        .padding(2)
-                        .background(Color.black.opacity(0.6))
-                        .cornerRadius(4)
-                        .offset(x: 15, y: 15)
-                }
             }
 
             Text(rarityName)
@@ -194,20 +140,20 @@ struct InventoryItemCard: View {
     }
 
     var rarityGradient: LinearGradient {
-        switch item.rarity {
+        switch outcome.rarity {
         case "legendary":
-            return LinearGradient(colors: [.orange, .yellow], startPoint: .top, endPoint: .bottom)
+            return LinearGradient(colors: [Folio.amber, Folio.brass], startPoint: .top, endPoint: .bottom)
         case "epic":
-            return LinearGradient(colors: [.purple, .pink], startPoint: .top, endPoint: .bottom)
+            return LinearGradient(colors: [Folio.wisteria, Folio.rosewood], startPoint: .top, endPoint: .bottom)
         case "rare":
-            return LinearGradient(colors: [.blue, .cyan], startPoint: .top, endPoint: .bottom)
+            return LinearGradient(colors: [Folio.river, Folio.jade], startPoint: .top, endPoint: .bottom)
         default:
             return LinearGradient(colors: [.gray, .gray.opacity(0.7)], startPoint: .top, endPoint: .bottom)
         }
     }
 
     var rarityIcon: String {
-        switch item.rarity {
+        switch outcome.rarity {
         case "legendary": return "star.fill"
         case "epic": return "diamond.fill"
         case "rare": return "seal.fill"
@@ -216,7 +162,7 @@ struct InventoryItemCard: View {
     }
 
     var rarityName: String {
-        switch item.rarity {
+        switch outcome.rarity {
         case "legendary": return "传说"
         case "epic": return "史诗"
         case "rare": return "稀有"
@@ -225,10 +171,10 @@ struct InventoryItemCard: View {
     }
 
     var rarityColor: Color {
-        switch item.rarity {
-        case "legendary": return .orange
-        case "epic": return .purple
-        case "rare": return .blue
+        switch outcome.rarity {
+        case "legendary": return Folio.amber
+        case "epic": return Folio.wisteria
+        case "rare": return Folio.river
         default: return .gray
         }
     }

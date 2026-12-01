@@ -1,0 +1,46 @@
+{
+  "eye": [
+    0.0,
+    5.400000095367432,
+    0.0
+  ],
+  "aim": [
+    0.0,
+    3.0166075229644775,
+    -14.80943775177002
+  ],
+  "lens": 54.43222611864906,
+  "far": 4200.0,
+  "fog": 330,
+  "sun": [
+    0.3823394179344177,
+    0.7546173334121704,
+    -0.5332628488540649
+  ],
+  "sunColor": [
+    0.8899999856948853,
+    0.9300000071525574,
+    1.0
+  ],
+  "sunPower": 2.430000066757202,
+  "lamps": [],
+  "sky": "cangbo.sky.png",
+  "horizon": [
+    0.65,
+    0.72,
+    0.77
+  ],
+  "tiles": [
+    "chinese_cedar_bark_diff_2k_263c35ccd11b.png",
+    "chinese_cedar_bark_disp_1k_bf5dd3e00734.png",
+    "cliff_side_diff_2k_743b39f38570.png",
+    "cliff_side_diff_2k_c2f482dba438.png",
+    "cliff_side_diff_2k_c4398a4ef1dc.png",
+    "cliff_side_disp_2k_10ae20a3ff93.png",
+    "cliff_side_disp_2k_7e194d7fe1d2.png",
+    "cliff_side_disp_2k_c96897983350.png",
+    "rock_face_01_diff_66942ac262b9.png",
+    "rocky_gravel_diff_2k_4085a6ac567a.png",
+    "rocky_gravel_disp_1k_358ea91b65d4.png"
+  ]
+}

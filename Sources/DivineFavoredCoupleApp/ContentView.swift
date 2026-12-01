@@ -1,214 +1,249 @@
-import SwiftUI
 import GameKernel
+import SwiftUI
 
 struct ContentView: View {
-    @EnvironmentObject var gameState: GameStateManager
-    @State private var selectedTab: Tab = .home
+    @EnvironmentObject private var game: GameStateManager
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reducedMotion
+    @StateObject private var session = PlaySession(gamepads: GameControllerPads(), footsteps: AudioService.shared)
+    @State private var navigation = GameNavigation()
+    @State private var selectedMenuRow = 0
+    @State private var selectedStop = CangyunJourney.stops.firstIndex { $0.walkingRoute == .pingxi } ?? 0
+    @State private var sectHallWing = SectHallWing.overview
+    @State private var inspectingStory = false
+    @State private var writingRentalChoice = false
+    @State private var inspectingReplay = false
+    /// How often the player has asked the street conversation for its next line.
+    @State private var conversationAdvances = 0
+    @ObservedObject private var audio = AudioService.shared
 
-    enum Tab: String, CaseIterable {
-        case home = "主界面"
-        case gacha = "锦鲤池"
-        case shop = "商店"
-        case inventory = "背包"
-        case augury = "推演"
-    }
+    private var story: StoryChoice? { session.onTheRoad ? nil : game.activeStoryChoice }
+
+    /// What play depends on of what is shown now.
+    private var facts: PlayFacts { facts(showing: navigation) }
 
     var body: some View {
+        let facts = facts
         ZStack {
-            LinearGradient(
-                colors: [Color(hex: "1a1a2e"), Color(hex: "16213e")],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea()
-
-            VStack(spacing: 0) {
-                HeaderView()
-                    .padding()
-
-                TabBarView(selectedTab: $selectedTab)
-
-                TabContent(selectedTab: selectedTab)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-        }
-    }
-}
-
-struct HeaderView: View {
-    @EnvironmentObject var gameState: GameStateManager
-
-    var body: some View {
-        HStack(spacing: 24) {
-            StatBadge(
-                icon: "sparkles",
-                label: "功德",
-                value: String(format: "%.0f", gameState.merit.gongde),
-                color: .yellow
-            )
-
-            StatBadge(
-                icon: "moon.stars",
-                label: "运势",
-                value: String(format: "%.1f", gameState.luck.value),
-                color: luckColor
-            )
-
-            StatBadge(
-                icon: "ticket",
-                label: "天机券",
-                value: String(format: "%.0f", gameState.wallet.coupons),
-                color: .cyan
-            )
-
-            StatBadge(
-                icon: "shield",
-                label: "余庆",
-                value: String(format: "%.0f", gameState.merit.reserve),
-                color: .green
-            )
-
-            Spacer()
-
-            Button("领取每日") {
-                Task { await gameState.claimDaily() }
-            }
-            .buttonStyle(GoldenButtonStyle())
-        }
-    }
-
-    var luckColor: Color {
-        if gameState.luck.value > 30 { return .green }
-        if gameState.luck.value < -30 { return .red }
-        return .orange
-    }
-}
-
-struct StatBadge: View {
-    let icon: String
-    let label: String
-    let value: String
-    let color: Color
-
-    var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: icon)
-                .foregroundColor(color)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(label)
-                    .font(.caption)
-                    .foregroundColor(.gray)
-                Text(value)
-                    .font(.headline)
-                    .foregroundColor(.white)
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(Color.white.opacity(0.1))
-        .cornerRadius(8)
-    }
-}
-
-struct TabBarView: View {
-    @Binding var selectedTab: ContentView.Tab
-
-    var body: some View {
-        HStack(spacing: 0) {
-            ForEach(ContentView.Tab.allCases, id: \.self) { tab in
-                Button(action: { selectedTab = tab }) {
-                    Text(tab.rawValue)
-                        .font(.headline)
-                        .foregroundColor(selectedTab == tab ? .yellow : .gray)
-                        .padding(.vertical, 12)
-                        .frame(maxWidth: .infinity)
-                        .background(
-                            selectedTab == tab
-                                ? Color.yellow.opacity(0.2)
-                                : Color.clear
-                        )
+            Folio.deep.ignoresSafeArea()
+            if game.canPlay {
+                GameSceneView(session: session, onNavigate: navigate,
+                              showingPanel: Binding(get: { currentPanel }, set: { if let panel = $0 { open(.panel(panel)) } }),
+                              chromeVisible: facts.sceneInFront, onJourney: { open(.journey) }, onMenu: { open(.menu) })
+                    .allowsHitTesting(facts.sceneInFront)
+                    .accessibilityHidden(!facts.sceneInFront)
+                if facts.sceneInFront && session.hud.canTalkAtGate {
+                    VStack { Spacer(); StreetTalkPrompt(action: talkAtGate) }
+                        .padding(.bottom, 63)
                 }
-                .buttonStyle(.plain)
+                if case .rental = facts.story {
+                    OpeningChapterView(progress: game.saveState.narrative, inspecting: $inspectingStory,
+                                       active: navigation.current == nil, pause: { open(.menu) },
+                                       finished: { open(.keepsake) }, commit: commitRentalAction)
+                        .accessibilityHidden(navigation.current != nil)
+                        .allowsHitTesting(navigation.current == nil)
+                } else if let story, navigation.current == nil {
+                    StoryChoiceOverlay(choice: story, openJourney: { open(.journey) })
+                }
+                if let page = navigation.current {
+                    folio(page).transition(.opacity)
+                }
+            } else {
+                PersistenceRecoveryView()
             }
         }
-        .background(Color.black.opacity(0.3))
-    }
-}
-
-struct TabContent: View {
-    let selectedTab: ContentView.Tab
-
-    var body: some View {
-        switch selectedTab {
-        case .home:
-            HomeTabView()
-        case .gacha:
-            GachaTabView()
-        case .shop:
-            ShopTabView()
-        case .inventory:
-            InventoryTabView()
-        case .augury:
-            AuguryTabView()
+        .overlay(alignment: .top) {
+            VStack(spacing: 6) {
+                ForEach(session.hud.notices, id: \.self) { notice in
+                    Text(notice).font(.callout).foregroundStyle(Folio.warning)
+                        .padding(.horizontal, 14).padding(.vertical, 6)
+                        .background(Folio.deep.opacity(0.82), in: Capsule())
+                }
+            }
+            .padding(.top, 86).allowsHitTesting(false)
+        }
+        .tint(Folio.brass)
+        .preferredColorScheme(.dark)
+        .environmentObject(session.renderState)
+        .environmentObject(audio)
+        .onChange(of: facts, initial: true) { _, facts in session.facts = facts }
+        .onChange(of: reducedMotion, initial: true) { _, reduced in
+            session.systemReducesMotion = reduced
+            // The router's targets keep a copy of this view, whose motion setting has just changed.
+            connectRouter()
+        }
+        .onAppear(perform: connectSession)
+        // The targets hold this view's own closures; letting go of them lets the view go.
+        .onDisappear { session.router.targets = nil }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active, let checkpoint = session.walkCheckpoint {
+                Task { await game.saveWalkCheckpoint(checkpoint) }
+            }
+        }
+        .onChange(of: game.canPlay, initial: true) { _, canPlay in
+            if !canPlay {
+                navigation.resume()
+            } else if game.saveState.narrative.nextDecision == nil, navigation.current == nil, !session.onTheRoad {
+                navigation.open(.journey)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("DFC.DebugPresentStoryChoice")), perform: present)
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("DFC.PresentStoryChoice")), perform: present)
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("DFC.OpenPanel"))) { note in
+            if let panel = note.object as? PanelType, game.canPlay {
+                if panel == .sectHall { sectHallWing = .overview }
+                open(.panel(panel))
+            }
         }
     }
-}
 
-// MARK: - Color Extension
-extension Color {
-    init(hex: String) {
-        let hex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
-        var int: UInt64 = 0
-        Scanner(string: hex).scanHexInt64(&int)
-        let a, r, g, b: UInt64
-        switch hex.count {
-        case 6:
-            (a, r, g, b) = (255, int >> 16, int >> 8 & 0xFF, int & 0xFF)
-        case 8:
-            (a, r, g, b) = (int >> 24, int >> 16 & 0xFF, int >> 8 & 0xFF, int & 0xFF)
-        default:
-            (a, r, g, b) = (255, 0, 0, 0)
+    private var currentPanel: PanelType? {
+        if case .panel(let panel) = navigation.current { return panel }
+        return nil
+    }
+
+    /// What play depends on of what is shown with `navigation`.
+    private func facts(showing navigation: GameNavigation) -> PlayFacts {
+        PlayFacts(canPlay: game.canPlay, page: navigation.current, committingChoice: game.isCommittingStoryChoice,
+                  story: PlayFacts.story(showing: game.activeStoryChoice, writingRentalChoice: writingRentalChoice,
+                                         onTheRoad: session.onTheRoad))
+    }
+
+    /// Hands the session where saves go, the player's preferences and the ways out of the scene.
+    private func connectSession() {
+        game.walkCheckpointProvider = { [weak session = session] in session?.walkCheckpoint }
+        session.loadPreferences(from: .beside(game.saveURL))
+        connectRouter()
+    }
+
+    private func connectRouter() {
+        session.router.targets = LegacyActionRouter.Targets(
+            state: session.renderState, game: game, allowsAtlas: { facts.allowsAtlas }, back: back,
+            journey: toggleJourney, interact: talkAtGate, panel: { open(.panel($0)) },
+            advanceConversation: { conversationAdvances += 1 }, pauseForLostController: pauseForLostController)
+    }
+
+    /// Opens the pause menu over play for a controller that went while the player was using it. A page already in front
+    /// is left as it is.
+    private func pauseForLostController() {
+        guard navigation.current == nil else { return }
+        open(.menu)
+    }
+
+    @ViewBuilder private func folio(_ page: GamePage) -> some View {
+        switch page {
+        case .rentalReplay:
+            OpeningChapterView(progress: NarrativeProgress(), inspecting: $inspectingReplay, active: true,
+                               pause: back, finished: back)
+                .onDisappear { inspectingReplay = false }
+        case .keepsake: KeepsakeView(close: back, browse: { open(.journey) })
+        case .streetConversation:
+            StreetConversationView(advances: conversationAdvances, glance: { session.conversationGlance = $0 },
+                                   onClose: back)
+        case .menu:
+            PauseMenu(onTheRoad: session.onTheRoad, selected: $selectedMenuRow, open: open, resume: back,
+                      story: returnToStory)
+        case .journey:
+            let visit = navigation.visit
+            CangyunJourneyView(currentScene: session.scene, selection: $selectedStop, onBack: back,
+                               replay: game.saveState.narrative.isComplete ? { open(.rentalReplay) } : nil) { route, scene, checkpoint in
+                // A cancelled page can still be on screen during its fade-out.
+                guard navigation.current == .journey, navigation.visit == visit else { throw CancellationError() }
+                try session.enterWorld(route, scene: scene, checkpoint: checkpoint)
+                resumeWorld()
+            }
+            .id(visit)
+        case .panel(let panel):
+            PanelContainer(type: panel, sectHallWing: $sectHallWing, onClose: back)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Folio.deep.opacity(0.90))
+                .id(panel)
         }
-        self.init(
-            .sRGB,
-            red: Double(r) / 255,
-            green: Double(g) / 255,
-            blue: Double(b) / 255,
-            opacity: Double(a) / 255
-        )
     }
-}
 
-// MARK: - Button Styles
-struct GoldenButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.headline)
-            .foregroundColor(.black)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 10)
-            .background(
-                LinearGradient(
-                    colors: [Color.yellow, Color.orange],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            .cornerRadius(8)
-            .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
-            .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
+    @MainActor private func commitRentalAction(_ action: RentalAction) async -> Bool {
+        guard !writingRentalChoice, let decision = action.checkpoint,
+              let choice = game.activeStoryChoice, choice.checkpoint == decision,
+              let option = choice.options.first(where: { $0.firstImpression == action.impression })
+        else { return false }
+        // The domain retracts the choice while saving. Keep the physical scene mounted until disk commits.
+        writingRentalChoice = true
+        defer { writingRentalChoice = false }
+        await game.selectStoryChoiceOption(option)
+        return game.canPlay && game.saveState.narrative.decisions.last == decision
     }
-}
 
-struct SecondaryButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.headline)
-            .foregroundColor(.white)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 10)
-            .background(Color.white.opacity(0.2))
-            .cornerRadius(8)
-            .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
+    /// Shows `next`. Play hears of it at once, so that a hold starts before a page has faded in.
+    private func show(_ next: GameNavigation) {
+        session.facts = facts(showing: next)
+        withAnimation(Folio.motion(reducedMotion)) { navigation = next }
+    }
+
+    private func open(_ page: GamePage) {
+        guard game.canPlay, !game.isCommittingStoryChoice else { return }
+        var next = navigation
+        next.open(page)
+        show(next)
+        AudioService.shared.playSFX(.uiTap)
+    }
+
+    private func back() {
+        guard !game.isCommittingStoryChoice else { return }
+        if navigation.current == .rentalReplay && inspectingReplay {
+            inspectingReplay = false
+        } else if navigation.pages == [.keepsake], !session.onTheRoad {
+            navigation.resume()
+            open(.journey)
+        } else if navigation.current != nil {
+            var next = navigation
+            next.back()
+            show(next)
+        } else if let story {
+            if inspectingStory { inspectingStory = false }
+            else if story.checkpoint != nil { open(.menu) }
+            else if story.dismissLabel != nil { game.dismissStoryChoice() }
+        } else {
+            open(.menu)
+        }
+    }
+
+    private func talkAtGate() {
+        guard facts.sceneInFront, session.hud.canTalkAtGate else { return }
+        open(.streetConversation)
+    }
+
+    private func toggleJourney() {
+        if navigation.current == .journey { back() } else if facts.allowsAtlas { open(.journey) }
+    }
+
+    private func resumeWorld() {
+        var next = navigation
+        next.resume()
+        show(next)
+    }
+
+    private func returnToStory() {
+        if let checkpoint = session.leaveWorld() {
+            Task { await game.saveWalkCheckpoint(checkpoint) }
+        }
+        if game.activeStoryChoice == nil { game.continueOpeningChapter() }
+        resumeWorld()
+    }
+
+    private func navigate(_ hotspot: HotspotDestination) {
+        switch hotspot {
+        case .sectHall, .guardianAltar:
+            sectHallWing = hotspot == .sectHall ? .overview : .guardians
+            open(.panel(.sectHall))
+        case .trainingGround, .scriptureLibrary: open(.panel(.skillEquip))
+        case .augury, .starChart: open(.panel(.augury))
+        case .dailyReward: open(.panel(.dailyTasks))
+        }
+    }
+
+    private func present(_ note: Notification) {
+        guard let choice = note.object as? StoryChoice, game.canPlay else { return }
+        game.presentStoryChoice(choice)
+        if !session.onTheRoad, game.activeStoryChoice?.id == choice.id { resumeWorld() }
     }
 }

@@ -30,7 +30,10 @@ public struct BacklashState: Sendable, Codable, Equatable {
 
     /// 计算生效的运势（LS_effective）。
     public func effectiveLuck(baseLuck: LuckScore) -> LuckScore {
-        LuckScore(clamped: baseLuck.value - luckPenalty)
+        // luckPenalty 是 Double，baseLuck.value 是 Int64 milli
+        // 转换 penalty 为 milli 格式
+        let penaltyMilli = Int64(luckPenalty * 1000)
+        return LuckScore(milli: baseLuck.value - penaltyMilli)
     }
 }
 

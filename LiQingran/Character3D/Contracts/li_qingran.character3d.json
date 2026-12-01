@@ -1,0 +1,445 @@
+{
+  "schemaVersion": 1,
+  "characterId": "li_qingran",
+  "displayName": "李清然",
+  "assetReadiness": "authoringPreview",
+  "ageProfile": "adult",
+  "runtime": {
+    "baselineMetalVersion": 3,
+    "optionalMetalVersion": 4,
+    "allowsProceduralFallback": false,
+    "requiresFailClosedAssets": true,
+    "targetFPSOnM1M2": 60
+  },
+  "authoring": {
+    "primaryDCC": "Unreal",
+    "sourceAssetProfile": "authoringProxy",
+    "ueProjectRelativePath": "LiQingran/LiQingran.uproject",
+    "previewMap": "/Game/LiQingran/Maps/L_LiQingran_Turntable",
+    "sourceStageFileId": "authoring_proxy_usda",
+    "sourceStagePrimPath": "/LiQingran",
+    "requiredTurntableSeconds": 10,
+    "requiredPreviewCaptures": [
+      "front",
+      "back",
+      "left",
+      "right",
+      "faceCloseup"
+    ],
+    "requiredOutfitPreviews": [
+      "xianxia_cultivator",
+      "event_520_swimwear"
+    ],
+    "requiredPlugins": [
+      "MetaHuman",
+      "HairStrands",
+      "ChaosCloth",
+      "ChaosClothEditor",
+      "ControlRig",
+      "IKRig",
+      "PythonScriptPlugin",
+      "EditorScriptingUtilities",
+      "GeometryScripting",
+      "USDImporter",
+      "InterchangeOpenUSD",
+      "MovieRenderPipeline",
+      "SequencerScripting",
+      "LevelSequenceEditor"
+    ]
+  },
+  "files": [
+    {
+      "id": "ref_xianxia_sword",
+      "path": "Sources/DivineFavoredCoupleApp/Resources/li_qingran_portrait_1.jpg",
+      "sha256": "95c160caf36ed87fe6e08545a1661943ebf5aa41c02a3d26f6c73a9f5a09f0e8",
+      "sizeBytes": 517424,
+      "kind": "referenceImage",
+      "requiredAtRuntime": false
+    },
+    {
+      "id": "ref_xianxia_flute",
+      "path": "Sources/DivineFavoredCoupleApp/Resources/li_qingran_portrait_2.jpg",
+      "sha256": "82faa37cc4bd0388c0e45a0625d2c7c2c4eb0ebc171900a790a1d3f7f7cf0fdf",
+      "sizeBytes": 442460,
+      "kind": "referenceImage",
+      "requiredAtRuntime": false
+    },
+    {
+      "id": "ref_realistic_fullbody",
+      "path": "Sources/DivineFavoredCoupleApp/Resources/li_qingran_realistic_reference.png",
+      "sha256": "781f758bc3adfc6181d0f61ecf9f4491a9f9f7c9db11b7b7e19846dab3709011",
+      "sizeBytes": 1795989,
+      "kind": "referenceImage",
+      "requiredAtRuntime": false
+    },
+    {
+      "id": "ref_realistic_cutout",
+      "path": "Sources/DivineFavoredCoupleApp/Resources/li_qingran_reference_cutout.png",
+      "sha256": "a84ca20e9cfff8b6aa631b926ba57bcce49f7f851bd79d89bc8626914ee6e4a3",
+      "sizeBytes": 1798046,
+      "kind": "referenceImage",
+      "requiredAtRuntime": false
+    },
+    {
+      "id": "ref_520_swimwear",
+      "path": "LiQingran/References/520_gufeng_bikini_4k_clarity_enhanced.png",
+      "sha256": "183ba0b4d1b5ee327ec5810fb00e71fff0c69f3134349fc22795ba34acccc493",
+      "sizeBytes": 8457371,
+      "kind": "referenceImage",
+      "requiredAtRuntime": false
+    },
+    {
+      "id": "authoring_proxy_usda",
+      "path": "LiQingran/Character3D/Authoring/LiQingran_AuthoringProxy.usda",
+      "sha256": "ff7e3b9b09eaccdfaf315315c450313601a4b2707192c3a11a291042baf9f91e",
+      "sizeBytes": 31698013,
+      "kind": "mesh",
+      "requiredAtRuntime": false
+    },
+    {
+      "id": "body_lod0_usd",
+      "path": "Characters/LiQingran/Meshes/body_lod0.usdc",
+      "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "sizeBytes": 12800000,
+      "kind": "mesh",
+      "requiredAtRuntime": true
+    },
+    {
+      "id": "body_lod0_mesh_payload",
+      "path": "Characters/LiQingran/Meshes/body_lod0.dfcmesh",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "sizeBytes": 48000000,
+      "kind": "meshPayload",
+      "requiredAtRuntime": true
+    },
+    {
+      "id": "body_lod1_usd",
+      "path": "Characters/LiQingran/Meshes/body_lod1.usdc",
+      "sha256": "123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0",
+      "sizeBytes": 6400000,
+      "kind": "mesh",
+      "requiredAtRuntime": true
+    },
+    {
+      "id": "body_lod1_mesh_payload",
+      "path": "Characters/LiQingran/Meshes/body_lod1.dfcmesh",
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "sizeBytes": 21000000,
+      "kind": "meshPayload",
+      "requiredAtRuntime": true
+    },
+    {
+      "id": "skeleton_usd",
+      "path": "Characters/LiQingran/Rig/liqingran_skeleton.usdc",
+      "sha256": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+      "sizeBytes": 1024000,
+      "kind": "skeleton",
+      "requiredAtRuntime": true
+    },
+    {
+      "id": "skin_albedo",
+      "path": "Characters/LiQingran/Textures/skin_base_albedo.ktx2",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "sizeBytes": 4194304,
+      "kind": "texture",
+      "requiredAtRuntime": true
+    },
+    {
+      "id": "skin_normal",
+      "path": "Characters/LiQingran/Textures/skin_base_normal.ktx2",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "sizeBytes": 4194304,
+      "kind": "texture",
+      "requiredAtRuntime": true
+    },
+    {
+      "id": "skin_roughness",
+      "path": "Characters/LiQingran/Textures/skin_base_roughness.ktx2",
+      "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "sizeBytes": 2097152,
+      "kind": "texture",
+      "requiredAtRuntime": true
+    },
+    {
+      "id": "skin_ao",
+      "path": "Characters/LiQingran/Textures/skin_base_ao.ktx2",
+      "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+      "sizeBytes": 2097152,
+      "kind": "texture",
+      "requiredAtRuntime": true
+    },
+    {
+      "id": "hair_groom",
+      "path": "Characters/LiQingran/Groom/long_hair.abc",
+      "sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+      "sizeBytes": 24000000,
+      "kind": "groom",
+      "requiredAtRuntime": true
+    },
+    {
+      "id": "cloth_xianxia",
+      "path": "Characters/LiQingran/Cloth/xianxia_cultivator_cloth.usdc",
+      "sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+      "sizeBytes": 9000000,
+      "kind": "cloth",
+      "requiredAtRuntime": true
+    },
+    {
+      "id": "cloth_520",
+      "path": "Characters/LiQingran/Cloth/event_520_swimwear_cloth.usdc",
+      "sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+      "sizeBytes": 3000000,
+      "kind": "cloth",
+      "requiredAtRuntime": true
+    },
+    {
+      "id": "accessory_hairpin",
+      "path": "Characters/LiQingran/Accessories/hairpin.usdc",
+      "sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+      "sizeBytes": 800000,
+      "kind": "mesh",
+      "requiredAtRuntime": true
+    },
+    {
+      "id": "accessory_sword",
+      "path": "Characters/LiQingran/Accessories/sword.usdc",
+      "sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+      "sizeBytes": 1200000,
+      "kind": "mesh",
+      "requiredAtRuntime": true
+    },
+    {
+      "id": "accessory_flute",
+      "path": "Characters/LiQingran/Accessories/flute.usdc",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sizeBytes": 700000,
+      "kind": "mesh",
+      "requiredAtRuntime": true
+    }
+  ],
+  "skeleton": {
+    "fileId": "skeleton_usd",
+    "rootJoint": "root",
+    "jointCount": 72,
+    "inverseBindPoseFileId": "skeleton_usd"
+  },
+  "meshLODs": [
+    {
+      "id": "body_lod0",
+      "fileId": "body_lod0_usd",
+      "runtimeMeshPayloadFileId": "body_lod0_mesh_payload",
+      "lodLevel": 0,
+      "vertexCount": 96000,
+      "triangleCount": 164000,
+      "screenCoverageThreshold": 0.55
+    },
+    {
+      "id": "body_lod1",
+      "fileId": "body_lod1_usd",
+      "runtimeMeshPayloadFileId": "body_lod1_mesh_payload",
+      "lodLevel": 1,
+      "vertexCount": 42000,
+      "triangleCount": 76000,
+      "screenCoverageThreshold": 0.18
+    }
+  ],
+  "materials": [
+    {
+      "id": "skin_base",
+      "surface": "skin",
+      "albedoFileId": "skin_albedo",
+      "normalFileId": "skin_normal",
+      "roughnessFileId": "skin_roughness",
+      "metallicFileId": null,
+      "aoFileId": "skin_ao"
+    },
+    {
+      "id": "skin_blush",
+      "surface": "skin",
+      "albedoFileId": "skin_albedo",
+      "normalFileId": "skin_normal",
+      "roughnessFileId": "skin_roughness",
+      "metallicFileId": null,
+      "aoFileId": "skin_ao"
+    },
+    {
+      "id": "skin_lip",
+      "surface": "lip",
+      "albedoFileId": "skin_albedo",
+      "normalFileId": "skin_normal",
+      "roughnessFileId": "skin_roughness",
+      "metallicFileId": null,
+      "aoFileId": "skin_ao"
+    },
+    {
+      "id": "eye_white",
+      "surface": "eye",
+      "albedoFileId": "skin_albedo",
+      "normalFileId": "skin_normal",
+      "roughnessFileId": "skin_roughness",
+      "metallicFileId": null,
+      "aoFileId": "skin_ao"
+    },
+    {
+      "id": "eye_iris",
+      "surface": "eye",
+      "albedoFileId": "skin_albedo",
+      "normalFileId": "skin_normal",
+      "roughnessFileId": "skin_roughness",
+      "metallicFileId": null,
+      "aoFileId": "skin_ao"
+    },
+    {
+      "id": "hair_black",
+      "surface": "hair",
+      "albedoFileId": "skin_albedo",
+      "normalFileId": "skin_normal",
+      "roughnessFileId": "skin_roughness",
+      "metallicFileId": null,
+      "aoFileId": "skin_ao"
+    },
+    {
+      "id": "cloth_xianxia_white",
+      "surface": "cloth",
+      "albedoFileId": "skin_albedo",
+      "normalFileId": "skin_normal",
+      "roughnessFileId": "skin_roughness",
+      "metallicFileId": null,
+      "aoFileId": "skin_ao"
+    },
+    {
+      "id": "cloth_520_aqua",
+      "surface": "cloth",
+      "albedoFileId": "skin_albedo",
+      "normalFileId": "skin_normal",
+      "roughnessFileId": "skin_roughness",
+      "metallicFileId": null,
+      "aoFileId": "skin_ao"
+    },
+    {
+      "id": "ornament_silver",
+      "surface": "metal",
+      "albedoFileId": "skin_albedo",
+      "normalFileId": "skin_normal",
+      "roughnessFileId": "skin_roughness",
+      "metallicFileId": null,
+      "aoFileId": "skin_ao"
+    },
+    {
+      "id": "ornament_jade",
+      "surface": "jade",
+      "albedoFileId": "skin_albedo",
+      "normalFileId": "skin_normal",
+      "roughnessFileId": "skin_roughness",
+      "metallicFileId": null,
+      "aoFileId": "skin_ao"
+    },
+    {
+      "id": "weapon_steel",
+      "surface": "weapon",
+      "albedoFileId": "skin_albedo",
+      "normalFileId": "skin_normal",
+      "roughnessFileId": "skin_roughness",
+      "metallicFileId": null,
+      "aoFileId": "skin_ao"
+    },
+    {
+      "id": "wood_black",
+      "surface": "wood",
+      "albedoFileId": "skin_albedo",
+      "normalFileId": "skin_normal",
+      "roughnessFileId": "skin_roughness",
+      "metallicFileId": null,
+      "aoFileId": "skin_ao"
+    }
+  ],
+  "outfits": [
+    {
+      "id": "xianxia_cultivator",
+      "displayName": "仙侠常服",
+      "role": "defaultCostume",
+      "eventTag": null,
+      "meshLODIds": [
+        "body_lod0",
+        "body_lod1"
+      ],
+      "materialIds": [
+        "skin_base",
+        "skin_blush",
+        "skin_lip",
+        "eye_white",
+        "eye_iris",
+        "hair_black",
+        "cloth_xianxia_white",
+        "ornament_silver",
+        "ornament_jade",
+        "weapon_steel",
+        "wood_black"
+      ],
+      "requiredClothFileIds": [
+        "cloth_xianxia"
+      ],
+      "requiredGroomFileIds": [
+        "hair_groom"
+      ],
+      "requiredAccessories": [
+        "hairpin",
+        "sword",
+        "flute"
+      ]
+    },
+    {
+      "id": "event_520_swimwear",
+      "displayName": "520 泳装",
+      "role": "eventSkin",
+      "eventTag": "520",
+      "meshLODIds": [
+        "body_lod0",
+        "body_lod1"
+      ],
+      "materialIds": [
+        "skin_base",
+        "skin_blush",
+        "skin_lip",
+        "eye_white",
+        "eye_iris",
+        "hair_black",
+        "cloth_520_aqua",
+        "ornament_silver",
+        "ornament_jade",
+        "wood_black"
+      ],
+      "requiredClothFileIds": [
+        "cloth_520"
+      ],
+      "requiredGroomFileIds": [
+        "hair_groom"
+      ],
+      "requiredAccessories": [
+        "hairpin",
+        "flute"
+      ]
+    }
+  ],
+  "accessories": [
+    {
+      "id": "hairpin",
+      "kind": "hairpin",
+      "fileId": "accessory_hairpin"
+    },
+    {
+      "id": "sword",
+      "kind": "weapon",
+      "fileId": "accessory_sword"
+    },
+    {
+      "id": "flute",
+      "kind": "instrument",
+      "fileId": "accessory_flute"
+    }
+  ],
+  "budgets": {
+    "maxDownloadBytes": 180000000,
+    "maxResidentMemoryMB": 384
+  }
+}

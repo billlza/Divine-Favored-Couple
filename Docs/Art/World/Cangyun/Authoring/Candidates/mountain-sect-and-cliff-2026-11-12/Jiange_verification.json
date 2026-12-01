@@ -1,30 +1,131 @@
 {
   "blender": "5.2.1 LTS",
   "location": "jiange",
-  "blend_sha256": "b4b33185af7627dd5ff336f073edb9c1c9e86189e24df2f87ce185fd4cef4113",
+  "blend_sha256": "f12870ca5eb17522aa6e70e2e46efa0774b54247474df22b9126df13ab0d9ae1",
   "geometry": {
     "cavities": [
       {
         "id": "jiange.cave_1.threshold",
         "opening_width_m": 5.16,
         "opening_height_m": 3.95,
-        "depth_from_threshold_marker_m": 16.847718811035158,
+        "rise_above_main_trail_m": 0,
+        "depth_from_threshold_marker_m": 17.403622245788576,
         "clear_passage_rays": 9
       },
       {
         "id": "jiange.cave_2.threshold",
         "opening_width_m": 4.66,
         "opening_height_m": 3.48,
-        "depth_from_threshold_marker_m": 19.131462860107423,
+        "rise_above_main_trail_m": 0,
+        "depth_from_threshold_marker_m": 21.298498916625977,
+        "clear_passage_rays": 9
+      },
+      {
+        "id": "jiange.cave_3.threshold",
+        "opening_width_m": 4.52,
+        "opening_height_m": 3.66,
+        "rise_above_main_trail_m": 11.0,
+        "depth_from_threshold_marker_m": 23.17965974807739,
         "clear_passage_rays": 9
       }
     ],
     "cliff_closed_solid": true,
     "ledge_probes": 100,
+    "cliff_pine_root_depth_m": 0.09000015258789062,
     "gardens_checked": [
       "chrysanthemums",
       "cacti"
-    ]
+    ],
+    "woodland": {
+      "near_pines": 8,
+      "ridge_pines": 1924,
+      "max_root_height_error_m": 1.4648437500000555e-05
+    },
+    "ridge_depth": {
+      "camera": "Jiange_cliff_path",
+      "band_edges_m": [
+        100,
+        475,
+        975
+      ],
+      "ridge_rays_by_band": [
+        7,
+        90,
+        87
+      ],
+      "rays_beyond_1500_m": 24,
+      "furthest_terrain_hit_m": 2017.1
+    },
+    "lower_terrace": {
+      "verified_treads": 110,
+      "maximum_height_error_m": 0.007886428659611866,
+      "unobstructed_width_probes": 330
+    },
+    "upper_gallery": {
+      "verified_treads": 58,
+      "maximum_height_error_m": 0.007492643125221576
+    }
+  },
+  "textures": {
+    "sets": {
+      "marble_cliff_04": [
+        "marble_cliff_04_diff_4k.jpg",
+        "marble_cliff_04_rough_1k.jpg",
+        "marble_cliff_04_disp_2k.png"
+      ],
+      "rock_01": [
+        "rock_01_diff_2k.jpg",
+        "rock_01_rough_1k.jpg",
+        "rock_01_disp_1k.png"
+      ],
+      "rough_wood": [
+        "rough_wood_diff_2k.jpg",
+        "rough_wood_rough_1k.jpg",
+        "rough_wood_disp_1k.png"
+      ],
+      "chinese_cedar_bark": [
+        "chinese_cedar_bark_diff_2k.jpg",
+        "chinese_cedar_bark_rough_1k.jpg",
+        "chinese_cedar_bark_disp_1k.png"
+      ],
+      "brown_mud_leaves_01": [
+        "brown_mud_leaves_01_diff_2k.jpg",
+        "brown_mud_leaves_01_rough_1k.jpg",
+        "brown_mud_leaves_01_disp_1k.png"
+      ],
+      "rock_wall_02": [
+        "rock_wall_02_diff_2k.jpg",
+        "rock_wall_02_rough_1k.jpg",
+        "rock_wall_02_disp_1k.png"
+      ],
+      "granite_wall": [
+        "granite_wall_diff_2k.jpg",
+        "granite_wall_rough_1k.jpg",
+        "granite_wall_disp_1k.png"
+      ],
+      "roof_slates_03": [
+        "roof_slates_03_diff_2k.jpg",
+        "roof_slates_03_rough_1k.jpg",
+        "roof_slates_03_disp_1k.png"
+      ]
+    },
+    "materials": [
+      "Damp cultivated soil",
+      "Dressed limestone",
+      "Fissured pine bark",
+      "Fractured mountain stone",
+      "Hand split slate roof",
+      "Leaf litter and mountain soil",
+      "Mortared mountain stone",
+      "Mossy exposed rock",
+      "Weathered flagstone 1",
+      "Weathered flagstone 2",
+      "Weathered flagstone 3",
+      "Weathered flagstone 4",
+      "Weathered red timber",
+      "Weathered untreated timber"
+    ],
+    "verified_packed": true
   },
   "renders": {
     "Jiange_cliff_path": {
@@ -32,14 +133,21 @@
         1800,
         1440
       ],
-      "sha256": "9525c684cd4e64888c0eb9b9aff9ef3c6e3b0605dcee57c0fb22dd87d4423e30"
+      "sha256": "7f5ba4f509ec70169559ffd9def3f9aedc057f4aabfd1579342eef45cd042dc3"
     },
     "Jiange_overlook": {
       "size": [
         1560,
         1040
       ],
-      "sha256": "329e8b50947593394b2296246df4b721b4ca03da6348547dd8a047134bde4a37"
+      "sha256": "86921d6b6613da4b7a4f0913cbfd91a1bd0423ec2d56182bd8b6d2f193b8f4cc"
+    },
+    "Jiange_terrace_trail": {
+      "size": [
+        1536,
+        1440
+      ],
+      "sha256": "89111577e4e1e4d91c630bf0e09c602b5435f48ff45cf3e65905c8970f832967"
     }
   }
 }

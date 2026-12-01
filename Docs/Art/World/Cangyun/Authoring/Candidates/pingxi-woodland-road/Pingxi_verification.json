@@ -1,0 +1,83 @@
+{
+  "scene": "Pingxi woodland landing and town road",
+  "blender": "5.2.1 LTS",
+  "blend_sha256": "fa87e09753e1903ae42fafb78c1c5e689dbc0aebd05f4278a0ee15b284f8ee35",
+  "render_sha256": "742f2659da2eb5cbf86fcf847489b868801098e17220687ec7f7b662c58c21e3",
+  "route_sha256": "baf314ce8635751166f0c7273a10dceb03e0cff1a6c73a6f502f28e1ea04f45a",
+  "size": [
+    1672,
+    941
+  ],
+  "geometry": {
+    "cart_support_gaps_m": [
+      -0.0124,
+      -0.0057,
+      -0.0139
+    ],
+    "probe_count": 5960,
+    "body_height_m": 1.73,
+    "body_radius_m": 0.34,
+    "jar_foot_embeds_m": [
+      0.0188,
+      0.0231,
+      0.0171,
+      0.0162
+    ],
+    "max_floor_difference_m": 0.000522,
+    "tree_root_embeds_m": [
+      0.16,
+      0.16
+    ]
+  },
+  "packed": {
+    "sets": {
+      "brown_mud_leaves_01": [
+        "brown_mud_leaves_01_diff_2k.jpg",
+        "brown_mud_leaves_01_rough_1k.jpg",
+        "brown_mud_leaves_01_disp_1k.png"
+      ],
+      "chinese_cedar_bark": [
+        "chinese_cedar_bark_diff_2k.jpg",
+        "chinese_cedar_bark_rough_1k.jpg",
+        "chinese_cedar_bark_disp_1k.png"
+      ],
+      "granite_wall": [
+        "granite_wall_diff_2k.jpg",
+        "granite_wall_rough_1k.jpg",
+        "granite_wall_disp_1k.png"
+      ],
+      "rock_01": [
+        "rock_01_diff_2k.jpg",
+        "rock_01_rough_1k.jpg",
+        "rock_01_disp_1k.png"
+      ],
+      "rough_wood": [
+        "rough_wood_diff_2k.jpg",
+        "rough_wood_rough_1k.jpg",
+        "rough_wood_disp_1k.png"
+      ],
+      "worn_plaster_wall": [
+        "worn_plaster_wall_diff_2k.jpg",
+        "worn_plaster_wall_rough_1k.jpg",
+        "worn_plaster_wall_disp_1k.png"
+      ],
+      "hessian_380": [
+        "hessian_380_diff_1k.jpg",
+        "hessian_380_rough_1k.jpg",
+        "hessian_380_disp_1k.png"
+      ]
+    },
+    "materials": [
+      "Compact wet loam with leaf litter",
+      "Dark weathered timber",
+      "Hand-hewn and worn timber",
+      "Handsewn jute grain sacking",
+      "Moss-dark field stone",
+      "Ochre clay and eroded rammed earth",
+      "Rain-scored bark of the landing trees",
+      "Uneven grey kiln-fired pantiles",
+      "Weathered limewash with exposed mud"
+    ],
+    "verified_packed": true
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "license": "CC0-1.0",
+  "license_url": "https://polyhaven.com/license",
+  "textures": [
+    {
+      "id": "dark_rock",
+      "author": "Amal Kumar",
+      "source": "https://polyhaven.com/a/dark_rock",
+      "maps": [
+        {
+          "channel": "base_color",
+          "path": "dark_rock/dark_rock_diff_4k.jpg",
+          "size": [
+            4096,
+            4096
+          ],
+          "color_space": "sRGB",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/dark_rock/dark_rock_diff_4k.jpg",
+          "sha256": "abbda0b032a08d1f551a9cca61be38ba2f19d34d77487408710cd6664ca58174"
+        },
+        {
+          "channel": "roughness",
+          "path": "dark_rock/dark_rock_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_rock/dark_rock_rough_1k.jpg",
+          "sha256": "7a029c1eaba573aff8f977803ee9c78df201dfb80ab51741fb7359f18ae1f94b"
+        },
+        {
+          "channel": "height",
+          "path": "dark_rock/dark_rock_disp_2k.png",
+          "size": [
+            2048,
+            2048
+          ],
+          "color_space": "Non-Color",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/dark_rock/dark_rock_disp_2k.png",
+          "sha256": "32370eb6d0c0e90260fcf01885f49f192b26e957c49d870be44154eddfaf0c01"
+        }
+      ]
+    },
+    {
+      "id": "snow_02",
+      "author": "Rob Tuytel",
+      "source": "https://polyhaven.com/a/snow_02",
+      "maps": [
+        {
+          "channel": "base_color",
+          "path": "snow_02/snow_02_diff_2k.jpg",
+          "size": [
+            2048,
+            2048
+          ],
+          "color_space": "sRGB",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/snow_02/snow_02_diff_2k.jpg",
+          "sha256": "d185c2853c7e674161789db4eed1c5708d85e4f6e3dcb5698209568adf02aa98"
+        },
+        {
+          "channel": "roughness",
+          "path": "snow_02/snow_02_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_rough_1k.jpg",
+          "sha256": "b6dea8039ac2a5beaed6fd41834fb55540cc76b492edd1d48ba2da2f30f1cb75"
+        },
+        {
+          "channel": "height",
+          "path": "snow_02/snow_02_disp_2k.png",
+          "size": [
+            2048,
+            2048
+          ],
+          "color_space": "Non-Color",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/snow_02/snow_02_disp_2k.png",
+          "sha256": "f2b979bc78989333ebfffb2063ba9ca72edc3ffc929f6a6d94ba39d80eb0358a"
+        }
+      ]
+    },
+    {
+      "id": "cliff_side",
+      "author": "Dario Barresi, James Ray Cock and Jenelle van Heerden",
+      "source": "https://polyhaven.com/a/cliff_side",
+      "maps": [
+        {
+          "channel": "base_color",
+          "path": "cliff_side/cliff_side_diff_2k.jpg",
+          "size": [
+            2048,
+            2048
+          ],
+          "color_space": "sRGB",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cliff_side/cliff_side_diff_2k.jpg",
+          "sha256": "bc6f92d72eb6383ecc3a1094ed9f5b37efb36ccf83cf29699bb5990e6775afee"
+        },
+        {
+          "channel": "roughness",
+          "path": "cliff_side/cliff_side_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_rough_1k.jpg",
+          "sha256": "9d62079c5fc52d1a0dc659d2ad7f807e489dea18b5cb1a130bcea276fdc9f550"
+        },
+        {
+          "channel": "height",
+          "path": "cliff_side/cliff_side_disp_2k.png",
+          "size": [
+            2048,
+            2048
+          ],
+          "color_space": "Non-Color",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/cliff_side/cliff_side_disp_2k.png",
+          "sha256": "be974eb7ef5ecb17be1a574c8cadf09d47794983cacc0c27e953bbe47dedfd6f"
+        }
+      ]
+    },
+    {
+      "id": "rocky_gravel",
+      "author": "Dario Barresi and Dimitrios Savva",
+      "source": "https://polyhaven.com/a/rocky_gravel",
+      "maps": [
+        {
+          "channel": "base_color",
+          "path": "rocky_gravel/rocky_gravel_diff_2k.jpg",
+          "size": [
+            2048,
+            2048
+          ],
+          "color_space": "sRGB",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rocky_gravel/rocky_gravel_diff_2k.jpg",
+          "sha256": "641b0a87d3c793c1670f6e6c68f4799e8c5045268b5c42632b8a4b6dddef4697"
+        },
+        {
+          "channel": "roughness",
+          "path": "rocky_gravel/rocky_gravel_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocky_gravel/rocky_gravel_rough_1k.jpg",
+          "sha256": "4a57e021cd1406cb49413c27bff479441936b3a7ad9cf179a87eaaf6c9c5c710"
+        },
+        {
+          "channel": "height",
+          "path": "rocky_gravel/rocky_gravel_disp_1k.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/rocky_gravel/rocky_gravel_disp_1k.png",
+          "sha256": "79cd347f05d209c83640e99578c3a0498507eba3d969464c2b6e6fa4bc9aed48"
+        }
+      ]
+    }
+  ],
+  "sky": {
+    "name": "kloppenheim_01_puresky",
+    "path": "kloppenheim_01_puresky_4k.hdr",
+    "size": [
+      4096,
+      2048
+    ],
+    "author": "Greg Zaal and Jarod Guest",
+    "source_page": "https://polyhaven.com/a/kloppenheim_01_puresky",
+    "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/kloppenheim_01_puresky_4k.hdr",
+    "sha256": "e667700214b1141dd0890c6e45decf9c84964b3c6596b717a48c56e3d893bde3"
+  }
+}

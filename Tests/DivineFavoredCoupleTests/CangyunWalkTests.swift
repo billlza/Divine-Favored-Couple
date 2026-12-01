@@ -1,0 +1,88 @@
+import GameKernel
+import XCTest
+@testable import DivineFavoredCoupleApp
+
+final class CangyunWalkTests: XCTestCase {
+    func testForwardInputCanFollowTheSlopingWestWallAtTheTownGate() throws {
+        let route = try CangyunWalkRoute.load(.pingxi)
+        let start = CangyunWalkPoint(x: -0.18, distance: 13.201722)
+        var point = start
+        for _ in 0..<120 {
+            point = route.move(from: point, by: SIMD2(0, 0.04))
+            XCTAssertTrue(route.contains(point))
+        }
+        XCTAssertGreaterThan(point.distance - start.distance, 4.7)
+    }
+
+    func testAuthoredRouteHasContinuousGroundInBothDirections() throws {
+        let route = try CangyunWalkRoute.load(.pingxi)
+        var point = route.spawn
+        for sign: Float in [1, -1] {
+            for _ in 0..<1800 {
+                point = route.move(from: point, by: SIMD2(0.01 * sign, 0.036 * sign))
+                XCTAssertTrue(route.contains(point))
+                XCTAssertNotNil(route.height(at: point))
+            }
+        }
+    }
+
+    func testLargeStepsStopAtWallsAndRouteEnds() throws {
+        let route = try CangyunWalkRoute.load(.pingxi)
+        for delta in [SIMD2<Float>(100, 0), SIMD2(-100, 0), SIMD2(0, 100), SIMD2(0, -100), SIMD2(-100, 100)] {
+            let point = route.move(from: route.spawn, by: delta)
+            XCTAssertTrue(route.contains(point))
+            XCTAssertLessThan(abs(point.x), 7)
+            XCTAssertGreaterThan(point.distance, -8)
+            XCTAssertLessThan(point.distance, 36)
+        }
+    }
+
+    func testSidewaysSweepCannotSkipANarrowerIntermediateCrossSection() throws {
+        let route = try CangyunWalkRoute.load(.pingxi)
+        let start = CangyunWalkPoint(x: -2.06, distance: -7.5)
+        XCTAssertTrue(route.contains(start))
+        let end = route.move(from: start, by: SIMD2(4.9, 42.0))
+        XCTAssertTrue(route.contains(end))
+        // Inspect the complete accepted displacement, including its edge-slide.
+        XCTAssertLessThan(end.distance, 36)
+    }
+
+    func testNonfiniteDisplacementAndInvalidCheckpointAreRejected() throws {
+        let route = try CangyunWalkRoute.load(.pingxi)
+        XCTAssertEqual(route.move(from: route.spawn, by: SIMD2(.nan, .infinity)), route.spawn)
+        for point in [CangyunWalkPoint(x: .nan, distance: 0), CangyunWalkPoint(x: 100, distance: 0),
+                      CangyunWalkPoint(x: 0, distance: 99)] {
+            XCTAssertThrowsError(try route.restore(.init(route: .pingxi, point: point, facing: 0)))
+        }
+    }
+
+    func testCheckpointUsesAuthoredFloorAndSurvivesSaveRoundTrip() throws {
+        let route = try CangyunWalkRoute.load(.pingxi)
+        let point = route.move(from: route.spawn, by: SIMD2(1, 12))
+        let checkpoint = CangyunWalkCheckpoint(route: .pingxi, point: point, facing: 1.2)
+        var save = SaveState()
+        save.walkCheckpoint = checkpoint
+        let data = try JSONEncoder().encode(save)
+        let loaded = try JSONDecoder().decode(SaveState.self, from: data)
+        XCTAssertEqual(loaded.walkCheckpoint, checkpoint)
+        XCTAssertEqual(try route.restore(checkpoint).y, try XCTUnwrap(route.height(at: point)))
+    }
+
+    func testVersionFiveKeepsOpeningStoryAndHasNoWalkCheckpoint() throws {
+        var state = SaveState()
+        try state.narrative.advance(with: .openPhone)
+        state.schemaVersion = 5
+        let loaded = try JSONDecoder().decode(SaveState.self, from: JSONEncoder().encode(state))
+        XCTAssertEqual(loaded.narrative, state.narrative)
+        XCTAssertNil(loaded.walkCheckpoint)
+    }
+
+    func testNovelStopsKeepOrderAndSeparateTheTwoChapter583Entries() {
+        XCTAssertEqual(CangyunJourney.stops.map(\.id), [
+            "wanqing", "qingyun", "jiange", "yueying", "cangbo", "pingxi", "youdu", "north_gate",
+        ])
+        let pingxi = CangyunJourney.stops[5]
+        XCTAssertEqual(pingxi.source.lastPathComponent, "7516192458456171070")
+        XCTAssertTrue(pingxi.chapter.contains("民女刘翠娥"))
+    }
+}

@@ -1,0 +1,57 @@
+{
+  "eye": [
+    1.559999942779541,
+    3.2100000381469727,
+    45.400001525878906
+  ],
+  "aim": [
+    1.1052417755126953,
+    4.399111747741699,
+    23.43686866760254
+  ],
+  "lens": 51.884592878990986,
+  "far": 4200.0,
+  "fog": 510,
+  "sun": [
+    -0.8562151193618774,
+    0.3317832350730896,
+    0.3959994316101074
+  ],
+  "sunColor": [
+    1.0,
+    0.8600000143051147,
+    0.6899999976158142
+  ],
+  "sunPower": 1.9700000286102295,
+  "lamps": [],
+  "sky": "north_gate.sky.png",
+  "horizon": [
+    0.73,
+    0.79,
+    0.84
+  ],
+  "tiles": [
+    "cliff_side_diff_2k_143ff0e7030f.png",
+    "cliff_side_disp_2k_2b98552cb12d.png",
+    "cliff_side_disp_2k_a3742c9fe663.png",
+    "dark_rock_diff_4k_c3536cabc826.png",
+    "dark_rock_diff_4k_d1a74b4defcf.png",
+    "dark_rock_disp_2k_054b5333b051.png",
+    "dark_rock_disp_2k_3337641943a5.png",
+    "rock_01_diff_2k_50e981c8643c.png",
+    "rock_01_diff_2k_d88aa1a7c6b7.png",
+    "rock_01_disp_1k_c6787714b56a.png",
+    "rock_01_disp_1k_e7cbdf86a209.png",
+    "rocky_gravel_diff_2k_0b25cc79e858.png",
+    "rocky_gravel_disp_1k_191bef1a91a2.png",
+    "snow_02_diff_2k_6a391e763188.png",
+    "snow_02_diff_2k_c644e86dd559.png",
+    "snow_02_diff_2k_d9850b526865.png",
+    "snow_02_disp_2k_1c4afa36249f.png",
+    "snow_02_disp_2k_31effe580ca7.png",
+    "snow_02_disp_2k_5f57a0b304bb.png",
+    "snow_02_disp_2k_6a6a7838e226.png",
+    "snow_02_disp_2k_98b6d53afd5f.png",
+    "snow_02_disp_2k_b6f8b6c2ecbc.png"
+  ]
+}

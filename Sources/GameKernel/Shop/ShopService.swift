@@ -14,13 +14,13 @@ public struct Wallet: Sendable {
 
     /// 最大可用功德额度（含透支）。
     public var meritCapacity: Double {
-        max(0, merit.gongde - merit.debtLimit)
+        max(0, Double(merit.gongde - merit.debtLimit))
     }
 }
 
 public enum PurchaseOutcome: CustomStringConvertible, Sendable {
     case success(spentG: Double, spentCoupons: Double, ledgerPenalty: Double)
-    case debtLimitReached(currentG: Double, limit: Double)
+    case debtLimitReached(currentG: Int64, limit: Int64)
     case insufficientCoupons
     case invalidAmount
 
@@ -103,9 +103,9 @@ public actor ShopService {
         // 扣券
         wallet.coupons -= couponAmount
 
-        // 扣功德
+        // 扣功德（转换为 Int64）
         if meritAmount > 0 {
-            let spendResult = wallet.merit.spend(amount: meritAmount)
+            let spendResult = wallet.merit.spend(amount: Int64(meritAmount))
             if case .debtLimitReached(let current, let limit) = spendResult {
                 return .debtLimitReached(currentG: current, limit: limit)
             }

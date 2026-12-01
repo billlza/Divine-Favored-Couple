@@ -9,8 +9,12 @@ struct DivineFavoredCoupleApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(gameState)
-                .frame(minWidth: 1024, minHeight: 768)
+                .frame(
+                    minWidth: WindowConfig.minimumSize.width,
+                    minHeight: WindowConfig.minimumSize.height
+                )
         }
+        .defaultSize(width: WindowConfig.defaultSize.width, height: WindowConfig.defaultSize.height)
         .windowStyle(.hiddenTitleBar)
         .commands {
             CommandGroup(replacing: .newItem) {}

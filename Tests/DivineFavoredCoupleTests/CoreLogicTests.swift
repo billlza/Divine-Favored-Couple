@@ -3,7 +3,7 @@ import XCTest
 
 final class CoreLogicTests: XCTestCase {
     func testShopUsesCouponsWhenPreferred() async throws {
-        var wallet = Wallet(merit: MeritState(gongde: 0, cap: 50, daily: 100, reserve: 0, yBuffer: 0), coupons: 100, vipRate: 1.0)
+        var wallet = Wallet(merit: MeritState(gongde: 0, cap: 50, daily: 100), coupons: 100, vipRate: 1.0)
         let shop = ShopService()
 
         let result = await shop.purchase(cost: 30, preferCoupons: true, wallet: &wallet)
@@ -13,16 +13,16 @@ final class CoreLogicTests: XCTestCase {
         }
         XCTAssertEqual(spentG, 0, accuracy: 0.0001)
         XCTAssertEqual(spentCoupons, 30, accuracy: 0.0001)
-        XCTAssertEqual(wallet.merit.gongde, 0, accuracy: 0.0001)
+        XCTAssertEqual(wallet.merit.gongde, 0)
     }
 
     func testAuguryBacklashClamp() {
         var backlash = BacklashState(points: 10)
         XCTAssertEqual(backlash.luckPenalty, 30, accuracy: 0.0001)
 
-        let baseLuck = LuckScore(clamped: 20)
+        let baseLuck = LuckScore(clamped: 20)  // value = 20000 milli
         let effective = backlash.effectiveLuck(baseLuck: baseLuck)
-        XCTAssertEqual(effective.value, -10, accuracy: 0.0001)
+        XCTAssertEqual(effective.value, -10000)  // (20-30) * 1000 = -10000
 
         backlash.cleanse(by: 5)
         XCTAssertEqual(backlash.points, 5)
@@ -31,7 +31,7 @@ final class CoreLogicTests: XCTestCase {
 
     func testDailyGrantBackwardDetection() async throws {
         let service = DailyRewardService(calendar: .current)
-        var merit = MeritState()
+        var merit = MeritState(gongde: 0, cap: 1000, daily: 120)
         let now = Date()
         let mono = MonotonicClock.shared.now()
 

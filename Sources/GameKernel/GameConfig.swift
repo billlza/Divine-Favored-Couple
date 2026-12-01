@@ -1,6 +1,7 @@
 import Foundation
 
-public struct EventConfig: Codable, Sendable {
+/// Legacy event weights config (deprecated, use EventConfig from Events/EventConfig.swift)
+public struct EventWeightsConfig: Codable, Sendable {
     public struct Weights: Codable, Sendable {
         public let s0: Double
         public let s1: Double
@@ -20,7 +21,7 @@ public struct ShopConfig: Codable, Sendable {
 
 public enum ConfigLoader {
     public static func load<T: Decodable>(_ type: T.Type, named name: String) -> T? {
-        guard let url = Bundle.module.url(forResource: name, withExtension: "json"),
+        guard let url = KernelResources.bundle.url(forResource: name, withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(T.self, from: data)
     }

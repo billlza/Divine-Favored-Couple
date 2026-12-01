@@ -1,0 +1,119 @@
+{
+  "location": "north_gate",
+  "blender": "5.2.1 LTS",
+  "blend_sha256": "0d3c9e3ad1d974594912d79066f3bad33d4e84ac90bdb170c463d2cd208e91c9",
+  "reference_sha256": "a4d6c4bec1fcd15bfa7d7ee2833edcdcd1bea777b0d33b9373ef925576f1b494",
+  "geometry": {
+    "threshold_clear_rays": 9,
+    "approach_probes": 126,
+    "pier_tops_m": [
+      23.934228897094727,
+      17.210840225219727
+    ],
+    "pier_top_image_y": [
+      0.0276,
+      0.2183
+    ],
+    "buttresses": 3,
+    "wall_blocks": 150,
+    "west_incised_depth_m": 0.2961,
+    "lintel_support_overlap_m": [
+      0.1233,
+      0.2476
+    ],
+    "ice_plates": 130,
+    "stair_probes": 42,
+    "trail": {
+      "embedded_slabs": 81,
+      "median_exposed_height_m": 0.0787,
+      "scree_faces": 28002,
+      "snow_weight_extrema": [
+        0.0,
+        0.971
+      ]
+    },
+    "visible_range_depths": [
+      {
+        "range": "Near spurs cut by the glacial gorge",
+        "sample_hits": 139,
+        "median_distance_m": 362.5
+      },
+      {
+        "range": "Mid-distance cirques and hanging valleys",
+        "sample_hits": 1331,
+        "median_distance_m": 688.3
+      },
+      {
+        "range": "High snow range beyond the cirques",
+        "sample_hits": 702,
+        "median_distance_m": 1251.7
+      },
+      {
+        "range": "Remote peaks on the horizon",
+        "sample_hits": 610,
+        "median_distance_m": 2299.3
+      }
+    ],
+    "escarpment_camera_hits": {
+      "East": 39,
+      "West": 445
+    }
+  },
+  "textures": {
+    "sets": {
+      "dark_rock": [
+        "dark_rock_diff_4k.jpg",
+        "dark_rock_rough_1k.jpg",
+        "dark_rock_disp_2k.png"
+      ],
+      "rock_01": [
+        "rock_01_diff_2k.jpg",
+        "rock_01_rough_1k.jpg",
+        "rock_01_disp_1k.png"
+      ],
+      "snow_02": [
+        "snow_02_diff_2k.jpg",
+        "snow_02_rough_1k.jpg",
+        "snow_02_disp_2k.png"
+      ],
+      "cliff_side": [
+        "cliff_side_diff_2k.jpg",
+        "cliff_side_rough_1k.jpg",
+        "cliff_side_disp_2k.png"
+      ],
+      "rocky_gravel": [
+        "rocky_gravel_diff_2k.jpg",
+        "rocky_gravel_rough_1k.jpg",
+        "rocky_gravel_disp_1k.png"
+      ]
+    },
+    "materials": [
+      "Blue-grey hewn trim",
+      "Carved and weathered gate stone",
+      "Coarse moraine under the thin snow",
+      "Cold split faces of the half-buried flagstones",
+      "Dark rock exposed by collapse",
+      "Fissured blue ice and rime on the glacier",
+      "Sheer alpine faces and snowfields",
+      "Split rock strata and avalanche gullies",
+      "Undulating snow on steps and rock cuts"
+    ],
+    "verified_packed": true
+  },
+  "render": {
+    "camera": "North_gate_ruins",
+    "size": [
+      1672,
+      941
+    ],
+    "sha256": "f9ab120c2c5e1c1ed9462d0823134c833f274c2c21e8561f3b9a377bea1b07b5"
+  },
+  "sky": {
+    "size": [
+      4096,
+      2048
+    ],
+    "sha256": "e667700214b1141dd0890c6e45decf9c84964b3c6596b717a48c56e3d893bde3",
+    "packed": true
+  }
+}

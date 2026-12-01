@@ -3,7 +3,7 @@ import Foundation
 /// 处理每日功德发放，结合日历与单调计时的反刷策略。
 public actor DailyRewardService {
     public enum GrantStatus: CustomStringConvertible, Equatable, Sendable {
-        case granted(days: Int, totalGranted: Double, overflowToY: Double)
+        case granted(days: Int, totalGranted: Int64, overflowToY: Int64)
         case alreadyClaimed
         case backwardTimeDetected
         case invalidInput
@@ -57,8 +57,8 @@ public actor DailyRewardService {
             return .alreadyClaimed
         }
 
-        var totalGrant: Double = 0
-        var totalOverflow: Double = 0
+        var totalGrant: Int64 = 0
+        var totalOverflow: Int64 = 0
         for _ in 0..<delta {
             let result = merit.grantDaily()
             totalGrant += result.grantedToG

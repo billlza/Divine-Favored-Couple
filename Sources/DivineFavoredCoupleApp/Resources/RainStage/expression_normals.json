@@ -1,0 +1,39 @@
+{
+  "FaceBuilder_Evaluation_Head_002": {
+    "points": 17504,
+    "offsets": {
+      "Basis": 0,
+      "Blink": 210048,
+      "Embouchure": 420096,
+      "Speak": 630144
+    }
+  },
+  "Lower_lid_tear_menisci": {
+    "points": 312,
+    "offsets": {
+      "Basis": 840192,
+      "Blink": 843936
+    }
+  },
+  "Palpebral_margins": {
+    "points": 784,
+    "offsets": {
+      "Basis": 847680,
+      "Blink": 857088
+    }
+  },
+  "Tapered_upper_and_lower_eyelash_fibers": {
+    "points": 4592,
+    "offsets": {
+      "Basis": 866496,
+      "Blink": 921600
+    }
+  },
+  "Upper_lash_roots": {
+    "points": 288,
+    "offsets": {
+      "Basis": 976704,
+      "Blink": 980160
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "pingxi.gate.talk",
+      "position": { "x": 1.09, "y": -0.46, "z": -9.2 },
+      "radius": 3,
+      "viewHalfAngleDegrees": 180,
+      "priority": 1,
+      "verb": "与陈怀安交谈",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "pingxi.gate"
+    }
+  ]
+}

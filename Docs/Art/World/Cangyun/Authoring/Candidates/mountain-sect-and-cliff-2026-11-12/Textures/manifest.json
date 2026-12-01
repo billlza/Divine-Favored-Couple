@@ -1,0 +1,352 @@
+{
+  "provider": "Poly Haven",
+  "license": "CC0-1.0",
+  "license_url": "https://polyhaven.com/license",
+  "textures": [
+    {
+      "id": "marble_cliff_04",
+      "artist": "Amal Kumar",
+      "source": "https://polyhaven.com/a/marble_cliff_04",
+      "maps": [
+        {
+          "role": "base_color",
+          "path": "marble_cliff_04/marble_cliff_04_diff_4k.jpg",
+          "size": [
+            4096,
+            4096
+          ],
+          "color_space": "sRGB",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/marble_cliff_04/marble_cliff_04_diff_4k.jpg",
+          "source_sha256": "37f1e495c116614a1982829e14a75d15cbdac276021196562abd99b13fa9789c",
+          "sha256": "b2aa887eb3a43241ab9319998b6616ef587110e73030cc9b013318ebca0cff0a",
+          "transformation": "JPEG re-encoded at quality 91, same dimensions"
+        },
+        {
+          "role": "roughness",
+          "path": "marble_cliff_04/marble_cliff_04_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/marble_cliff_04/marble_cliff_04_rough_1k.jpg",
+          "source_sha256": "a90e01a8a1f653aaca3b764023ddb95921f27122eae96e2b03e7b4ffef6e4668",
+          "sha256": "a90e01a8a1f653aaca3b764023ddb95921f27122eae96e2b03e7b4ffef6e4668"
+        },
+        {
+          "role": "height",
+          "path": "marble_cliff_04/marble_cliff_04_disp_2k.png",
+          "size": [
+            2048,
+            2048
+          ],
+          "color_space": "Non-Color",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/marble_cliff_04/marble_cliff_04_disp_2k.png",
+          "source_sha256": "d61ece06bbc0074330fcfe0c06dfed663fc51e309764e95fe26b6858d0d792c3",
+          "sha256": "d61ece06bbc0074330fcfe0c06dfed663fc51e309764e95fe26b6858d0d792c3"
+        }
+      ]
+    },
+    {
+      "id": "rock_01",
+      "artist": "Rob Tuytel",
+      "source": "https://polyhaven.com/a/rock_01",
+      "maps": [
+        {
+          "role": "base_color",
+          "path": "rock_01/rock_01_diff_2k.jpg",
+          "size": [
+            2048,
+            2048
+          ],
+          "color_space": "sRGB",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_01/rock_01_diff_2k.jpg",
+          "source_sha256": "fe9013368539b5604602e64bfa48bef1a2a4c452fcb6894868fb556d0b14501c",
+          "sha256": "fe9013368539b5604602e64bfa48bef1a2a4c452fcb6894868fb556d0b14501c"
+        },
+        {
+          "role": "roughness",
+          "path": "rock_01/rock_01_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_01/rock_01_rough_1k.jpg",
+          "source_sha256": "e98b9c8ffb35513bd7b36a8730bf9745d05325376a85fae87ebf56a7c071a123",
+          "sha256": "e98b9c8ffb35513bd7b36a8730bf9745d05325376a85fae87ebf56a7c071a123"
+        },
+        {
+          "role": "height",
+          "path": "rock_01/rock_01_disp_1k.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/rock_01/rock_01_disp_1k.png",
+          "source_sha256": "44cb92bd6e89d6d00716e1ef52a4d9e13ac32d58067d88aad262df5381aa7e97",
+          "sha256": "44cb92bd6e89d6d00716e1ef52a4d9e13ac32d58067d88aad262df5381aa7e97"
+        }
+      ]
+    },
+    {
+      "id": "rough_wood",
+      "artist": "Rob Tuytel",
+      "source": "https://polyhaven.com/a/rough_wood",
+      "maps": [
+        {
+          "role": "base_color",
+          "path": "rough_wood/rough_wood_diff_2k.jpg",
+          "size": [
+            2048,
+            2048
+          ],
+          "color_space": "sRGB",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rough_wood/rough_wood_diff_2k.jpg",
+          "source_sha256": "0bd2b3195db9b54d55aa0f842801220ec5e1d389f5fc1e670b378bdaca3f8e7b",
+          "sha256": "0bd2b3195db9b54d55aa0f842801220ec5e1d389f5fc1e670b378bdaca3f8e7b"
+        },
+        {
+          "role": "roughness",
+          "path": "rough_wood/rough_wood_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rough_wood/rough_wood_rough_1k.jpg",
+          "source_sha256": "4e9ea9962a7e8b69057937e6723c4b0134b949c1ee5cdb5f3687a54113027b09",
+          "sha256": "4e9ea9962a7e8b69057937e6723c4b0134b949c1ee5cdb5f3687a54113027b09"
+        },
+        {
+          "role": "height",
+          "path": "rough_wood/rough_wood_disp_1k.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/rough_wood/rough_wood_disp_1k.png",
+          "source_sha256": "1baffcfcf71ea1975a6aefb21a144c49c035c5bf21946fb2bb6bf1036047efec",
+          "sha256": "1baffcfcf71ea1975a6aefb21a144c49c035c5bf21946fb2bb6bf1036047efec"
+        }
+      ]
+    },
+    {
+      "id": "roof_slates_03",
+      "artist": "Rob Tuytel",
+      "source": "https://polyhaven.com/a/roof_slates_03",
+      "maps": [
+        {
+          "role": "base_color",
+          "path": "roof_slates_03/roof_slates_03_diff_2k.jpg",
+          "size": [
+            2048,
+            2048
+          ],
+          "color_space": "sRGB",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/roof_slates_03/roof_slates_03_diff_2k.jpg",
+          "source_sha256": "955eb467fc609e4509c2354f0b88755ffa137dac352b651efed95026f4a6aa5c",
+          "sha256": "955eb467fc609e4509c2354f0b88755ffa137dac352b651efed95026f4a6aa5c"
+        },
+        {
+          "role": "roughness",
+          "path": "roof_slates_03/roof_slates_03_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_03/roof_slates_03_rough_1k.jpg",
+          "source_sha256": "7c0ba13dd4695647e2ac6fd0dbceb457497ce853d879a1d1d860a6301832bf8f",
+          "sha256": "7c0ba13dd4695647e2ac6fd0dbceb457497ce853d879a1d1d860a6301832bf8f"
+        },
+        {
+          "role": "height",
+          "path": "roof_slates_03/roof_slates_03_disp_1k.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/roof_slates_03/roof_slates_03_disp_1k.png",
+          "source_sha256": "15fbe6bb0f7e3514edc6d11b2f3f359d723507754c33f340dff8021cb3eef3c7",
+          "sha256": "15fbe6bb0f7e3514edc6d11b2f3f359d723507754c33f340dff8021cb3eef3c7"
+        }
+      ]
+    },
+    {
+      "id": "chinese_cedar_bark",
+      "artist": "Charlotte Baglioni",
+      "source": "https://polyhaven.com/a/chinese_cedar_bark",
+      "maps": [
+        {
+          "role": "base_color",
+          "path": "chinese_cedar_bark/chinese_cedar_bark_diff_2k.jpg",
+          "size": [
+            2048,
+            2048
+          ],
+          "color_space": "sRGB",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/chinese_cedar_bark/chinese_cedar_bark_diff_2k.jpg",
+          "source_sha256": "e72eeda8438d801e57ad5d4551cbda743e0d1e3ec7fea71d4d334df336382a5b",
+          "sha256": "e72eeda8438d801e57ad5d4551cbda743e0d1e3ec7fea71d4d334df336382a5b"
+        },
+        {
+          "role": "roughness",
+          "path": "chinese_cedar_bark/chinese_cedar_bark_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/chinese_cedar_bark/chinese_cedar_bark_rough_1k.jpg",
+          "source_sha256": "3533e9e27064a19db7d0829e224ea98010a18f507de5fba44252e2103020469c",
+          "sha256": "3533e9e27064a19db7d0829e224ea98010a18f507de5fba44252e2103020469c"
+        },
+        {
+          "role": "height",
+          "path": "chinese_cedar_bark/chinese_cedar_bark_disp_1k.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/chinese_cedar_bark/chinese_cedar_bark_disp_1k.png",
+          "source_sha256": "b483c75c032fa62610c467f51ecca6878536f28f3e5cba9a80fefad9563c49a6",
+          "sha256": "b483c75c032fa62610c467f51ecca6878536f28f3e5cba9a80fefad9563c49a6"
+        }
+      ]
+    },
+    {
+      "id": "granite_wall",
+      "artist": "Dimitrios Savva",
+      "source": "https://polyhaven.com/a/granite_wall",
+      "maps": [
+        {
+          "role": "base_color",
+          "path": "granite_wall/granite_wall_diff_2k.jpg",
+          "size": [
+            2048,
+            2048
+          ],
+          "color_space": "sRGB",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/granite_wall/granite_wall_diff_2k.jpg",
+          "source_sha256": "a7755e7e855630e7ef27c06aba1e97a0d0a92299cd60908a49bcb1074434bc35",
+          "sha256": "a7755e7e855630e7ef27c06aba1e97a0d0a92299cd60908a49bcb1074434bc35"
+        },
+        {
+          "role": "roughness",
+          "path": "granite_wall/granite_wall_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/granite_wall/granite_wall_rough_1k.jpg",
+          "source_sha256": "e158fffb5af9e30ec181237fe8063a33c7eaa6fe1b74518b35daec54a1b1f3b9",
+          "sha256": "e158fffb5af9e30ec181237fe8063a33c7eaa6fe1b74518b35daec54a1b1f3b9"
+        },
+        {
+          "role": "height",
+          "path": "granite_wall/granite_wall_disp_1k.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/granite_wall/granite_wall_disp_1k.png",
+          "source_sha256": "b19adc0396f9ec3e412bbcc3dada8f563259e931cf8ea3d4fd62c94d96a9cd15",
+          "sha256": "b19adc0396f9ec3e412bbcc3dada8f563259e931cf8ea3d4fd62c94d96a9cd15"
+        }
+      ]
+    },
+    {
+      "id": "brown_mud_leaves_01",
+      "artist": "Rob Tuytel",
+      "source": "https://polyhaven.com/a/brown_mud_leaves_01",
+      "maps": [
+        {
+          "role": "base_color",
+          "path": "brown_mud_leaves_01/brown_mud_leaves_01_diff_2k.jpg",
+          "size": [
+            2048,
+            2048
+          ],
+          "color_space": "sRGB",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_leaves_01/brown_mud_leaves_01_diff_2k.jpg",
+          "source_sha256": "29c997d77f56e4ea16d3e998a306be0c17fddb28ab4822657c7cd8249040ffda",
+          "sha256": "29c997d77f56e4ea16d3e998a306be0c17fddb28ab4822657c7cd8249040ffda"
+        },
+        {
+          "role": "roughness",
+          "path": "brown_mud_leaves_01/brown_mud_leaves_01_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_leaves_01/brown_mud_leaves_01_rough_1k.jpg",
+          "source_sha256": "9f84b7e7b5fdd2ff9798645fdec243b994fced05e543692761994b793211b5d0",
+          "sha256": "9f84b7e7b5fdd2ff9798645fdec243b994fced05e543692761994b793211b5d0"
+        },
+        {
+          "role": "height",
+          "path": "brown_mud_leaves_01/brown_mud_leaves_01_disp_1k.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/brown_mud_leaves_01/brown_mud_leaves_01_disp_1k.png",
+          "source_sha256": "9fa035cad924c4429fee2a510aca0e80acfd943b055f86a962a8a0a1f13be9d3",
+          "sha256": "9fa035cad924c4429fee2a510aca0e80acfd943b055f86a962a8a0a1f13be9d3"
+        }
+      ]
+    },
+    {
+      "id": "rock_wall_02",
+      "artist": "Rob Tuytel",
+      "source": "https://polyhaven.com/a/rock_wall_02",
+      "maps": [
+        {
+          "role": "base_color",
+          "path": "rock_wall_02/rock_wall_02_diff_2k.jpg",
+          "size": [
+            2048,
+            2048
+          ],
+          "color_space": "sRGB",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_wall_02/rock_wall_02_diff_2k.jpg",
+          "source_sha256": "55aa5fd7f309501aeb343a9bbdff09a2643b9c012521452878e76ddc6dffe8ef",
+          "sha256": "55aa5fd7f309501aeb343a9bbdff09a2643b9c012521452878e76ddc6dffe8ef"
+        },
+        {
+          "role": "roughness",
+          "path": "rock_wall_02/rock_wall_02_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rock_wall_02/rock_wall_02_rough_1k.jpg",
+          "source_sha256": "5887a7f43a228aae2378cc2afee92012ef6a9f90d08bc7dfc9b7e3f6df14b60e",
+          "sha256": "5887a7f43a228aae2378cc2afee92012ef6a9f90d08bc7dfc9b7e3f6df14b60e"
+        },
+        {
+          "role": "height",
+          "path": "rock_wall_02/rock_wall_02_disp_1k.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "source_url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/rock_wall_02/rock_wall_02_disp_1k.png",
+          "source_sha256": "f2958e969ee9eb51f7bf04388a8eb3d98fc5d239747f4210902b0b751480e525",
+          "sha256": "f2958e969ee9eb51f7bf04388a8eb3d98fc5d239747f4210902b0b751480e525"
+        }
+      ]
+    }
+  ]
+}

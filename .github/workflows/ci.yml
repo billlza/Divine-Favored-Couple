@@ -2,24 +2,57 @@ name: CI
 
 on:
   push:
-    branches: [main, 'codex/**']
+    branches: [main, 'codex/**', 'lza/**']
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
-  build-and-test:
-    runs-on: macos-14
+  scene-assets:
+    name: Blender sources and runtime geometry
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install OpenUSD and NumPy
+        run: python -m pip install --only-binary=:all: usd-core==26.11 numpy==2.5.5
+      - name: Check eight USD sets and their Blender sources
+        run: python Docs/Art/World/Cangyun/Authoring/Atlas/verify_atlas.py Sources/DivineFavoredCoupleApp/Resources/CangyunAtlas
+      - name: Check Metal vertex buffers, indices and surface files
+        run: python Scripts/verify_walk_assets.py
 
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_16.app/Contents/Developer
-
-      - name: Build
-        run: swift build -c release
-
-      - name: Test
-        run: swift test --parallel
-
-      - name: Build App
-        run: swift build --product DivineFavoredCoupleApp
+  build-and-test:
+    name: macOS game and render tests
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Record toolchain and graphics device
+        run: |
+          xcodebuild -version
+          swift --version
+          system_profiler SPDisplaysDataType
+      - name: Build and verify the release app
+        env:
+          DFC_SWIFT_BUILD_SYSTEM: native
+          DFC_APP_OUTPUT_DIR: ${{ runner.temp }}/release-game
+        run: |
+          Scripts/build_macos_app.sh release
+          codesign --verify --deep --strict "$DFC_APP_OUTPUT_DIR/Divine Favored Couple.app"
+      - name: Run the complete test suite
+        env:
+          DFC_WORLD_EVIDENCE: ${{ runner.temp }}/scene-evidence
+          DFC_ATLAS_EVIDENCE: ${{ runner.temp }}/scene-evidence
+        run: |
+          mkdir -p "$DFC_WORLD_EVIDENCE"
+          swift test --build-system native --jobs 3
+      - name: Upload rendered scene views
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: scene-render-evidence
+          path: ${{ runner.temp }}/scene-evidence
+          if-no-files-found: error
+          retention-days: 7

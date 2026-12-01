@@ -1,14 +1,88 @@
 {
   "blender": "5.2.1 LTS",
   "location": "qingyun",
-  "blend_sha256": "e426afc95088445eb707dc5f55308b7463027de03505585e0b7ff579c4bd89fc",
+  "blend_sha256": "439478ae6922b602d6e3f58cfae62fe63d236b7cbe91ea4c9958f92ba2ada1c2",
   "geometry": {
     "stair_treads": 45,
     "stair_surface_probes": 135,
-    "maximum_tread_height_error_m": 0.010813293457031303,
+    "maximum_tread_height_error_m": 0.035005645751953196,
     "exposed_stone_landing_probes": 72,
     "passage_rays_clear": 12,
-    "gate_to_courtyard_checked": true
+    "gate_to_courtyard_checked": true,
+    "woodland": {
+      "near_pines": 8,
+      "ridge_pines": 3269,
+      "max_root_height_error_m": 1.4648437500000555e-05
+    },
+    "ridge_depth": {
+      "camera": "Qingyun_approach",
+      "band_edges_m": [
+        100,
+        475,
+        975
+      ],
+      "ridge_rays_by_band": [
+        28,
+        25,
+        41
+      ],
+      "rays_beyond_1500_m": 22,
+      "furthest_terrain_hit_m": 2149.4
+    }
+  },
+  "textures": {
+    "sets": {
+      "marble_cliff_04": [
+        "marble_cliff_04_diff_4k.jpg",
+        "marble_cliff_04_rough_1k.jpg",
+        "marble_cliff_04_disp_2k.png"
+      ],
+      "rock_01": [
+        "rock_01_diff_2k.jpg",
+        "rock_01_rough_1k.jpg",
+        "rock_01_disp_1k.png"
+      ],
+      "rough_wood": [
+        "rough_wood_diff_2k.jpg",
+        "rough_wood_rough_1k.jpg",
+        "rough_wood_disp_1k.png"
+      ],
+      "chinese_cedar_bark": [
+        "chinese_cedar_bark_diff_2k.jpg",
+        "chinese_cedar_bark_rough_1k.jpg",
+        "chinese_cedar_bark_disp_1k.png"
+      ],
+      "brown_mud_leaves_01": [
+        "brown_mud_leaves_01_diff_2k.jpg",
+        "brown_mud_leaves_01_rough_1k.jpg",
+        "brown_mud_leaves_01_disp_1k.png"
+      ],
+      "rock_wall_02": [
+        "rock_wall_02_diff_2k.jpg",
+        "rock_wall_02_rough_1k.jpg",
+        "rock_wall_02_disp_1k.png"
+      ],
+      "granite_wall": [
+        "granite_wall_diff_2k.jpg",
+        "granite_wall_rough_1k.jpg",
+        "granite_wall_disp_1k.png"
+      ]
+    },
+    "materials": [
+      "Blue grey celadon tiles",
+      "Dressed limestone",
+      "Fissured pine bark",
+      "Fractured mountain stone",
+      "Leaf litter and mountain soil",
+      "Mortared mountain stone",
+      "Weathered flagstone 1",
+      "Weathered flagstone 2",
+      "Weathered flagstone 3",
+      "Weathered flagstone 4",
+      "Weathered red timber",
+      "Weathered untreated timber"
+    ],
+    "verified_packed": true
   },
   "renders": {
     "Qingyun_approach": {
@@ -16,14 +90,14 @@
         1800,
         1500
       ],
-      "sha256": "4252c56b804f7f35c7107990cf10e54553df7f29d3d513f5c641a660c35725fa"
+      "sha256": "19f63ce99ea7c17494f25bfc40054ecb4de0624493cf44c74f64fbfed3024bcd"
     },
     "Qingyun_courtyard": {
       "size": [
         1560,
         1040
       ],
-      "sha256": "36580c76a178eb51f7dcf3a4c67cb0c1f5dea86bcd73bd1f21a3e779cdadd8b2"
+      "sha256": "22e56f34ec7f22ce765ecfb46a02264602f06926f84f6b6d6cd4e1d25526b30a"
     }
   }
 }

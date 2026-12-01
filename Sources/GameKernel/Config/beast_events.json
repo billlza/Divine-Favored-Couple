@@ -1,0 +1,134 @@
+{
+  "contentVersion": "1.0.0",
+  "events": [
+    {
+      "id": "beast_raid_trigger",
+      "name": "狂兽引偷家",
+      "severity": "s2",
+      "realmMin": 0,
+      "realmMax": 99,
+      "threatLevel": 600,
+      "baseWeight": 150,
+      "conditions": {
+        "requiresDebt": false
+      },
+      "luckModifiers": {
+        "useBadMult": true,
+        "multiplierScale": 1200
+      },
+      "cooldown": 6,
+      "chainNext": "beast_swarm",
+      "effects": {
+        "deltaG": -30,
+        "deltaHP": -100,
+        "reportText": "山中狂兽嗅到了你的气息，正在召集同伴..."
+      }
+    },
+    {
+      "id": "beast_swarm",
+      "name": "小型兽潮",
+      "severity": "s3",
+      "realmMin": 0,
+      "realmMax": 99,
+      "threatLevel": 800,
+      "baseWeight": 0,
+      "conditions": {},
+      "luckModifiers": {
+        "useBadMult": true,
+        "multiplierScale": 1500
+      },
+      "cooldown": 12,
+      "effects": {
+        "deltaG": -80,
+        "deltaHP": -300,
+        "deltaReserve": -50,
+        "reportText": "兽潮来袭！数十只妖兽冲向你的洞府！"
+      },
+      "branches": [
+        {
+          "id": "defend",
+          "name": "护道抵御",
+          "description": "消耗护道资源抵御兽潮",
+          "cost": {
+            "reserve": 60
+          },
+          "outcome": {
+            "deltaHP": 150,
+            "reportText": "结界勉强挡住了兽潮，但消耗巨大。"
+          }
+        },
+        {
+          "id": "rescue",
+          "name": "求援",
+          "description": "消耗功德请求援助",
+          "cost": {
+            "g": 100
+          },
+          "outcome": {
+            "deltaHP": 200,
+            "reportText": "道友及时赶到，合力击退兽潮。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fortune_blessing",
+      "name": "福缘降临",
+      "severity": "s0",
+      "realmMin": 0,
+      "realmMax": 99,
+      "threatLevel": 0,
+      "baseWeight": 300,
+      "conditions": {},
+      "luckModifiers": {
+        "useBadMult": false,
+        "multiplierScale": 1000
+      },
+      "cooldown": 0,
+      "effects": {
+        "deltaG": 50,
+        "reportText": "天道眷顾，功德自来。"
+      }
+    },
+    {
+      "id": "minor_mishap",
+      "name": "小灾小难",
+      "severity": "s1",
+      "realmMin": 0,
+      "realmMax": 99,
+      "threatLevel": 200,
+      "baseWeight": 250,
+      "conditions": {},
+      "luckModifiers": {
+        "useBadMult": true,
+        "multiplierScale": 1000
+      },
+      "cooldown": 2,
+      "effects": {
+        "deltaG": -20,
+        "deltaHP": -50,
+        "reportText": "修行路上，小有波折。"
+      }
+    },
+    {
+      "id": "spirit_stone_discovery",
+      "name": "灵石矿脉",
+      "severity": "s0",
+      "realmMin": 0,
+      "realmMax": 99,
+      "threatLevel": 0,
+      "baseWeight": 100,
+      "conditions": {},
+      "luckModifiers": {
+        "useBadMult": false,
+        "multiplierScale": 1500
+      },
+      "cooldown": 24,
+      "effects": {
+        "deltaG": 100,
+        "deltaY": 30,
+        "reportText": "发现一处小型灵石矿脉，收获颇丰！"
+      }
+    }
+  ]
+}

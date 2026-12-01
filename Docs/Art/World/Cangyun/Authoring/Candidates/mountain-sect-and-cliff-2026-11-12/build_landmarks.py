@@ -1,4 +1,4 @@
-"""Build or render one of the two editable Cangyun location files."""
+"""Build or render an editable Cangyun location."""
 
 import argparse
 import importlib
@@ -22,17 +22,17 @@ def render(path, module, view, image, scale, samples):
     render_still(scene, image, scale=scale, samples=samples, threshold=.056 if scale<100 else .032)
 
 
-def main():
+def main(files=FILES, root=ROOT):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action",choices=("build","render"))
-    parser.add_argument("location",choices=FILES)
+    parser.add_argument("location",choices=files)
     parser.add_argument("--blend",type=Path)
     parser.add_argument("--view")
     parser.add_argument("--image",type=Path)
     parser.add_argument("--scale",type=int,default=100)
     parser.add_argument("--samples",type=int,default=54)
     args=parser.parse_args(sys.argv[sys.argv.index("--")+1:])
-    path=(args.blend or ROOT/FILES[args.location]).resolve()
+    path=(args.blend or root/files[args.location]).resolve()
     module=importlib.import_module(args.location)
     if args.action=="build":
         if path.exists():

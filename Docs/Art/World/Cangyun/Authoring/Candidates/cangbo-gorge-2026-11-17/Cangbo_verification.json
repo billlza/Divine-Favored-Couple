@@ -1,0 +1,73 @@
+{
+  "scene": "Cangbo hanging falls",
+  "blender": "5.2.1 LTS",
+  "blend_sha256": "bfbcee21ec038a121df23446900e41443523847175c18f72da850678e9d42a49",
+  "reference_sha256": "4d29d1b225865db524e07077880fe6249615933c2eacf94e2357e359dbaae97c",
+  "geometry": {
+    "shelf_volume_m3": 160.36,
+    "shelf_probes": 60,
+    "pine_root_embed_m": 0.17,
+    "suspended_rock_guides": [
+      {
+        "object": "Tall suspended shale slab",
+        "outline_iou": 0.99941,
+        "volume_m3": 2180.82
+      },
+      {
+        "object": "Lower suspended stack of broken ledges",
+        "outline_iou": 0.99938,
+        "volume_m3": 778.73
+      },
+      {
+        "object": "Remote suspended stone splinter",
+        "outline_iou": 1.0,
+        "volume_m3": 478.61
+      }
+    ],
+    "waterfall_lowest_vertex_frame_y": 0.7769,
+    "waterfall_min_open_drop_lower_bound_m": 40
+  },
+  "scans": {
+    "sets": {
+      "chinese_cedar_bark": [
+        "chinese_cedar_bark_diff_2k.jpg",
+        "chinese_cedar_bark_rough_1k.jpg",
+        "chinese_cedar_bark_disp_1k.png"
+      ],
+      "cliff_side": [
+        "cliff_side_diff_2k.jpg",
+        "cliff_side_rough_1k.jpg",
+        "cliff_side_disp_2k.png"
+      ],
+      "rocky_gravel": [
+        "rocky_gravel_diff_2k.jpg",
+        "rocky_gravel_rough_1k.jpg",
+        "rocky_gravel_disp_1k.png"
+      ]
+    },
+    "materials": [
+      "Broken bedding on the suspended slabs",
+      "Dark rain-wet shale flakes",
+      "Slate chips and damp grit on the shelf",
+      "Split wet slate at the path edge",
+      "Weathered bark of the old pine",
+      "Wet grey gorge schist"
+    ],
+    "verified_packed": true
+  },
+  "packed_resources": {
+    "rock_face_01_nor_gl_2k.exr": "29c050b1561fefd27b625156f75a7939eae5e9a59a86db2aabd3babc561e0e25",
+    "rock_face_01_rough_2k.exr": "5f6c95cf88bf2a399379398b3e67f0d073ac1e5a58e751bc43a61563995ddb04",
+    "rock_face_01_diff_2k.jpg": "447525a84e88138bdaecd90d6a3dd957bd81031a8652fa1809c7a3af0033f465",
+    "approaching_storm_4k.hdr": "b276f7bec83037826820c87864bd29f5778416a58f9f0211a4c95cb2140fc273",
+    "Gorge_clouds.png": "707672f8ed50139c90c8dc2f97f94a9b604363925cc066e596869a7175fb3f00",
+    "Gorge_slate.png": "746b10f08a7de0d6fb0cefe7fbef23949f46a1aa1bb67f65fbc334371e68345e"
+  },
+  "render": {
+    "size": [
+      1672,
+      941
+    ],
+    "sha256": "b35389ab31bf7d33964c24d052b3525f44c46898d03cf6c5f0525f13960e4996"
+  }
+}

@@ -6,7 +6,7 @@ final class AcceptanceTests: XCTestCase {
 
     // MARK: - 7日Daily不重复验证
     func testSevenDayDailyNoDuplicates() async throws {
-        var merit = MeritState(gongde: 0, cap: 1000, daily: 120, reserve: 0, yBuffer: 0)
+        var merit = MeritState(gongde: 0, cap: 1000, daily: 120)
         let service = DailyRewardService(calendar: .current)
         let baseDate = Date()
         let baseMono = MonotonicClock.shared.now()
@@ -23,13 +23,13 @@ final class AcceptanceTests: XCTestCase {
         }
 
         XCTAssertEqual(grantedDays, 7, "应该连续7天都能领取")
-        XCTAssertEqual(merit.gongde, 840, accuracy: 0.01, "7天应获得 7*120=840 功德")
+        XCTAssertEqual(merit.gongde, 840, "7天应获得 7*120=840 功德")
     }
 
     // MARK: - DebtLimit后功德支付被拒且天机券可用
     func testDebtLimitBlocksMeritButCouponsWork() async throws {
         var wallet = Wallet(
-            merit: MeritState(gongde: 0, cap: 100, daily: 50, reserve: 0, yBuffer: 0),
+            merit: MeritState(gongde: 0, cap: 100, daily: 50),
             coupons: 100,
             vipRate: 1.0
         )
@@ -45,8 +45,10 @@ final class AcceptanceTests: XCTestCase {
         }
 
         // 重置钱包，测试纯券支付
+        var meritWithDebt = MeritState(gongde: 0, cap: 100, daily: 50)
+        meritWithDebt.setGongde(-40)
         wallet = Wallet(
-            merit: MeritState(gongde: -40, cap: 100, daily: 50, reserve: 0, yBuffer: 0),
+            merit: meritWithDebt,
             coupons: 100,
             vipRate: 1.0
         )
@@ -124,19 +126,19 @@ final class AcceptanceTests: XCTestCase {
 
     // MARK: - 反噬影响运势
     func testBacklashAffectsLuck() {
-        let baseLuck = LuckScore(clamped: 50)
+        let baseLuck = LuckScore(clamped: 50)  // value = 50000 milli
         var backlash = BacklashState(points: 0)
 
         let effective0 = backlash.effectiveLuck(baseLuck: baseLuck)
-        XCTAssertEqual(effective0.value, 50, accuracy: 0.01)
+        XCTAssertEqual(effective0.value, 50000)  // 50 * 1000
 
         backlash.addPoints(3)
         let effective3 = backlash.effectiveLuck(baseLuck: baseLuck)
-        XCTAssertEqual(effective3.value, 35, accuracy: 0.01, "3点反噬应减少15运势")
+        XCTAssertEqual(effective3.value, 35000, "3点反噬应减少15运势")  // (50-15) * 1000
 
         backlash.addPoints(10) // 总共13点，但惩罚上限30
         let effectiveMax = backlash.effectiveLuck(baseLuck: baseLuck)
-        XCTAssertEqual(effectiveMax.value, 20, accuracy: 0.01, "反噬惩罚上限30")
+        XCTAssertEqual(effectiveMax.value, 20000, "反噬惩罚上限30")  // (50-30) * 1000
     }
 
     // MARK: - 遮掩降低高危概率
@@ -178,9 +180,10 @@ final class AcceptanceTests: XCTestCase {
 
     // MARK: - 存档完整性
     func testSaveLoadIntegrity() async throws {
+        let now = Int64(Date().timeIntervalSince1970)
         let original = SaveState(
             player: PlayerState(
-                merit: MeritState(gongde: 500, cap: 1000, daily: 120, reserve: 100, yBuffer: 50),
+                merit: MeritState(gongde: 500, cap: 1000, daily: 120),
                 luck: LuckScore(clamped: 45),
                 backlash: BacklashState(points: 2),
                 reserve: 100,
@@ -189,10 +192,10 @@ final class AcceptanceTests: XCTestCase {
                 legendaryPity: 30
             ),
             world: WorldState(
-                lastS3Date: Date(),
-                rescueDeadline: Date().addingTimeInterval(3600)
+                lastS3Date: now,
+                rescueDeadline: now + 3600
             ),
-            shop: ShopState(coupons: 200, vipRate: 0.75)
+            shop: ShopState(coupons: 200, vipRate: 750)
         )
 
         let saveService = SaveService()
@@ -201,9 +204,9 @@ final class AcceptanceTests: XCTestCase {
         try await saveService.save(state: original, to: tempURL)
         let loaded = try await saveService.load(from: tempURL)
 
-        XCTAssertEqual(loaded.player.merit.gongde, original.player.merit.gongde, accuracy: 0.01)
+        XCTAssertEqual(loaded.player.merit.gongde, original.player.merit.gongde)
         XCTAssertEqual(loaded.player.backlash.points, original.player.backlash.points)
-        XCTAssertEqual(loaded.shop.coupons, original.shop.coupons, accuracy: 0.01)
+        XCTAssertEqual(loaded.shop.coupons, original.shop.coupons)
         XCTAssertEqual(loaded.schemaVersion, SaveState.currentVersion)
 
         try? FileManager.default.removeItem(at: tempURL)

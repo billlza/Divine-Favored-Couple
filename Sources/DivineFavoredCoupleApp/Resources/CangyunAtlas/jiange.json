@@ -1,0 +1,126 @@
+{
+  "eye": [
+    -13.800000190734863,
+    6.0,
+    17.899999618530273
+  ],
+  "aim": [
+    -9.708511352539062,
+    5.803608417510986,
+    4.5126495361328125
+  ],
+  "lens": 65.47045044007706,
+  "far": 4200.0,
+  "fog": 260,
+  "sun": [
+    -0.6586058139801025,
+    0.7077555656433105,
+    0.25557851791381836
+  ],
+  "sunColor": [
+    1.0,
+    0.6700000166893005,
+    0.41999998688697815
+  ],
+  "sunPower": 4.449999809265137,
+  "lamps": [
+    {
+      "position": [
+        18.396377563476562,
+        3.5059871673583984,
+        -17.1299991607666
+      ],
+      "color": [
+        1.0,
+        0.5199999809265137,
+        0.2199999988079071
+      ],
+      "power": 136.0
+    },
+    {
+      "position": [
+        13.20150089263916,
+        4.013112545013428,
+        -44.22999954223633
+      ],
+      "color": [
+        1.0,
+        0.5199999809265137,
+        0.2199999988079071
+      ],
+      "power": 136.0
+    },
+    {
+      "position": [
+        10.920340538024902,
+        15.295886039733887,
+        -58.130001068115234
+      ],
+      "color": [
+        1.0,
+        0.5199999809265137,
+        0.2199999988079071
+      ],
+      "power": 136.0
+    },
+    {
+      "position": [
+        9.6850004196167,
+        2.061452865600586,
+        -0.0071000000461936
+      ],
+      "color": [
+        1.0,
+        0.47999998927116394,
+        0.20999999344348907
+      ],
+      "power": 8.028160095214844
+    },
+    {
+      "position": [
+        -3.0999999046325684,
+        2.610460042953491,
+        -25.85300064086914
+      ],
+      "color": [
+        1.0,
+        0.47999998927116394,
+        0.20999999344348907
+      ],
+      "power": 16.384000778198242
+    }
+  ],
+  "sky": "jiange.sky.png",
+  "horizon": [
+    0.75,
+    0.8,
+    0.81
+  ],
+  "tiles": [
+    "brown_mud_leaves_01_diff_2k_1b62e25bcb40.png",
+    "brown_mud_leaves_01_diff_2k_28775851a8e9.png",
+    "brown_mud_leaves_01_disp_1k_0c0da2f4614f.png",
+    "brown_mud_leaves_01_disp_1k_281ab4c83dbd.png",
+    "chinese_cedar_bark_diff_2k_c1ed657a51d6.png",
+    "chinese_cedar_bark_disp_1k_68e7abfdb0bd.png",
+    "granite_wall_diff_2k_6e7702c20496.png",
+    "granite_wall_disp_1k_4f7715b23026.png",
+    "marble_cliff_04_diff_4k_522c893daf37.png",
+    "marble_cliff_04_disp_2k_ed83d08ede99.png",
+    "rock_01_diff_2k_121c5df04f83.png",
+    "rock_01_diff_2k_434c5a837f50.png",
+    "rock_01_diff_2k_5cc9c8f21016.png",
+    "rock_01_diff_2k_ca1d5a2343b1.png",
+    "rock_01_diff_2k_de0ab54cdaea.png",
+    "rock_01_disp_1k_1b0620646cba.png",
+    "rock_01_disp_1k_791cbfff41cc.png",
+    "rock_wall_02_diff_2k_071921885276.png",
+    "rock_wall_02_disp_1k_6e8ac9707016.png",
+    "roof_slates_03_diff_2k_39f1fdd00dae.png",
+    "roof_slates_03_disp_1k_4532950159b7.png",
+    "rough_wood_diff_2k_5addc827a106.png",
+    "rough_wood_diff_2k_e318c65c99dd.png",
+    "rough_wood_disp_1k_3d9e2428073f.png",
+    "rough_wood_disp_1k_f26ce5cb8e3e.png"
+  ]
+}

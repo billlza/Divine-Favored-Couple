@@ -1,46 +1,187 @@
 import AVFoundation
+import GameKernel
+#if os(macOS)
+import AppKit
+#endif
 
-/// 音效服务：管理游戏音效播放
+/// 音频服务：SFX/BGM 总线 + 简易 ducking + 资源回退（无音频资产也可用）
 @MainActor
 final class AudioService: ObservableObject {
     static let shared = AudioService()
 
-    @Published var isMuted: Bool = false
-    @Published var volume: Float = 0.8
+    // MARK: - Public Mix Controls
+    @Published var isMuted: Bool = false {
+        didSet { if isMuted { stopDialogue(); bgmPlayer?.stop(); sfxPools.values.joined().forEach { $0.stop() } } }
+    }
+    @Published var spokenLinesEnabled = true { didSet { if !spokenLinesEnabled { stopDialogue() } } }
+    private let dialogue = SpokenDialogue()
+    var hasMandarinDialogue: Bool { dialogue.available }
 
-    private var audioPlayers: [String: AVAudioPlayer] = [:]
+    func speak(_ line: DialogueLine) {
+        guard !isMuted, spokenLinesEnabled else { return }
+        dialogue.play(line, inRoom: false, volume: effectiveSFXVolume())
+    }
+
+    func stopDialogue() { dialogue.stop() }
+    @Published var masterVolume: Float = 0.9 { didSet { bgmPlayer?.volume = effectiveBGMVolume() } }
+    @Published var sfxVolume: Float = 0.85
+    @Published var bgmVolume: Float = 0.55 { didSet { bgmPlayer?.volume = effectiveBGMVolume() } }
+    @Published var duckingEnabled: Bool = true
+
+    // MARK: - Internal Pools
+    private var sfxPools: [String: [AVAudioPlayer]] = [:]
+    private var sfxPoolIndex: [String: Int] = [:]
+    private var bgmPlayer: AVAudioPlayer?
+    private var bgmState: BGMState = .none
+    private var duckTask: Task<Void, Never>?
 
     private init() {}
 
-    /// 预加载音效
-    func preload(soundName: String, fileExtension: String = "wav") {
-        guard let url = Bundle.main.url(forResource: soundName, withExtension: fileExtension) else {
-            print("Audio file not found: \(soundName).\(fileExtension)")
+    // MARK: - Public API
+
+    enum SFX: String, CaseIterable, Sendable {
+        case uiTap
+        case attack
+        case hit
+        case jump
+        case ultimate
+        case skill
+        case victory
+        case storyChoice
+        case reset
+        case inspect, soilStep, stoneStep
+    }
+
+    enum BGMState: String, CaseIterable, Sendable {
+        case none
+        case scene
+        case combat
+        case openingRain, rentalWindow, hearth, morningLanding, hutStorm, flutePerformance
+    }
+
+    /// Play a UI sound (safe even without bundled assets).
+    func playUI(_ type: UISoundType = .buttonClick) {
+        playSFX(.uiTap)
+    }
+
+    /// Play a gameplay SFX.
+    func playSFX(_ sfx: SFX) {
+        guard !isMuted else { return }
+
+        // Duck BGM on impactful sounds.
+        switch sfx {
+        case .hit, .ultimate:
+            duckBGM(target: 0.35, holdSeconds: 0.18)
+        case .storyChoice:
+            duckBGM(target: 0.45, holdSeconds: 0.12)
+        default:
+            break
+        }
+
+        // Try bundled audio first; fallback to built-in macOS sounds.
+        for (name, ext) in Self.recordings(of: sfx) {
+            if playFromPool(soundName: name, fileExtension: ext) { return }
+        }
+
+        #if os(macOS)
+        // Reliable built-in fallback
+        let builtIn: String = {
+            switch sfx {
+            case .hit: return "Funk"
+            case .ultimate: return "Submarine"
+            case .victory: return "Glass"
+            default: return "Tink"
+            }
+        }()
+        NSSound(named: builtIn)?.play()
+        #endif
+    }
+
+    /// The bundled recordings that may play `sfx`, in the order they are tried.
+    static func recordings(of sfx: SFX) -> [(name: String, ext: String)] {
+        switch sfx {
+        case .uiTap: [("ui_click", "wav"), ("ui_click", "mp3")]
+        case .attack: [("sfx_attack", "wav"), ("attack", "wav")]
+        case .hit: [("sfx_hit", "wav"), ("hit", "wav")]
+        case .jump: [("sfx_jump", "wav"), ("jump", "wav")]
+        case .ultimate: [("sfx_ultimate", "wav"), ("ultimate", "wav")]
+        case .skill: [("sfx_skill", "wav"), ("skill", "wav")]
+        case .victory: [("sfx_victory", "wav"), ("victory", "wav")]
+        case .storyChoice: [("ui_choice", "wav"), ("choice", "wav")]
+        case .reset: [("ui_reset", "wav"), ("reset", "wav")]
+        case .inspect: [("folio_inspect", "wav")]
+        case .soilStep: [("walk_earth", "wav")]
+        case .stoneStep: [("walk_stone", "wav")]
+        }
+    }
+
+    /// Set BGM state (no-op if no asset exists).
+    func setBGM(_ state: BGMState) {
+        if state == bgmState, bgmPlayer?.isPlaying == true { return }
+        bgmPlayer?.stop()
+        bgmPlayer = nil
+        bgmState = state
+        guard !isMuted else { stopBGM(); return }
+
+        let track: (String, String)? = {
+            switch state {
+            case .none: return nil
+            case .scene: return ("bgm_scene", "mp3")
+            case .combat: return ("bgm_combat", "mp3")
+            case .openingRain: return ("wanqing_rain_bed", "wav")
+            case .rentalWindow: return ("rental_window_bed", "wav")
+            case .hearth: return ("hut_hearth_bed", "wav")
+            case .morningLanding: return ("landing_air_bed", "wav")
+            case .flutePerformance: return ("hut_flute_phrase", "wav")
+            case .hutStorm: return ("hut_storm_bed", "wav")
+            }
+        }()
+
+        guard let track else { stopBGM(); return }
+        guard let url = findSoundURL(track.0, track.1) else {
+            // No bundled BGM yet; keep silent.
             return
         }
 
         do {
-            let player = try AVAudioPlayer(contentsOf: url)
-            player.prepareToPlay()
-            player.volume = volume
-            audioPlayers[soundName] = player
+            let p = try AVAudioPlayer(contentsOf: url)
+            p.numberOfLoops = -1
+            p.volume = effectiveBGMVolume()
+            p.prepareToPlay()
+            p.play()
+            bgmPlayer = p
         } catch {
-            print("Failed to load audio: \(error)")
+            print("[AudioService] Failed to start BGM: \(error)")
         }
     }
 
-    /// 播放音效
-    func play(_ soundName: String) {
-        guard !isMuted else { return }
+    func stopBGM() {
+        bgmPlayer?.stop()
+        bgmPlayer = nil
+        bgmState = .none
+    }
 
-        if let player = audioPlayers[soundName] {
-            player.volume = volume
-            player.currentTime = 0
-            player.play()
-        } else {
-            // 尝试即时加载
-            preload(soundName: soundName)
-            audioPlayers[soundName]?.play()
+    var rentalArticulation: Double { dialogue.roomArticulation }
+    var rentalLineInFlight: Bool { dialogue.roomLineInFlight }
+
+    func speakRentalLine(_ line: DialogueLine, handsetAmplified: Bool) {
+        guard !isMuted, spokenLinesEnabled else { return }
+        let speakerGain: Float = line.voice == .li && !handsetAmplified ? 0.70 : 1
+        dialogue.play(line, inRoom: true, volume: effectiveSFXVolume() * speakerGain)
+    }
+
+    func playRentalEffect(_ effect: RentalEffect) {
+        guard !isMuted else { return }
+        if !playFromPool(soundName: effect.rawValue, fileExtension: "wav") {
+            print("[AudioService] Missing room sound " + effect.rawValue)
+        }
+    }
+
+    func endRentalScene() {
+        stopDialogue()
+        switch bgmState {
+        case .openingRain, .rentalWindow, .hearth, .morningLanding, .hutStorm, .flutePerformance: stopBGM()
+        default: break
         }
     }
 
@@ -48,30 +189,121 @@ final class AudioService: ObservableObject {
     func playGachaSound(rarity: String) {
         switch rarity {
         case "legendary":
-            play("gacha_legendary")
+            playSFX(.skill)
         case "epic":
-            play("gacha_epic")
+            playSFX(.skill)
         case "rare":
-            play("gacha_rare")
+            playSFX(.uiTap)
         default:
-            play("gacha_common")
+            playSFX(.uiTap)
         }
     }
 
     /// 播放UI音效
     func playUISound(_ type: UISoundType) {
-        play(type.rawValue)
+        playUI(type)
     }
 
     /// 停止所有音效
     func stopAll() {
-        audioPlayers.values.forEach { $0.stop() }
+        stopDialogue()
+        sfxPools.values.flatMap { $0 }.forEach { $0.stop() }
+        stopBGM()
     }
 
-    /// 设置音量
-    func setVolume(_ newVolume: Float) {
-        volume = max(0, min(1, newVolume))
-        audioPlayers.values.forEach { $0.volume = volume }
+    // MARK: - Internals
+
+    private func effectiveSFXVolume() -> Float {
+        max(0, min(1, masterVolume)) * max(0, min(1, sfxVolume))
+    }
+
+    private func effectiveBGMVolume() -> Float {
+        max(0, min(1, masterVolume)) * max(0, min(1, bgmVolume))
+    }
+
+    private func duckBGM(target: Float, holdSeconds: Double) {
+        guard duckingEnabled else { return }
+        guard let bgmPlayer else { return }
+
+        duckTask?.cancel()
+        let original = effectiveBGMVolume()
+        bgmPlayer.volume = original * target
+        duckTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(max(0.05, holdSeconds)))
+            guard !Task.isCancelled, let self else { return }
+            self.bgmPlayer?.volume = self.effectiveBGMVolume()
+        }
+    }
+
+    private func playFromPool(soundName: String, fileExtension: String) -> Bool {
+        guard let url = findSoundURL(soundName, fileExtension) else { return false }
+
+        // Build pool lazily (up to 6 concurrent players per sound).
+        if sfxPools[soundName] == nil {
+            sfxPools[soundName] = []
+            sfxPoolIndex[soundName] = 0
+        }
+        var pool = sfxPools[soundName] ?? []
+        let maxPool = 6
+        if pool.isEmpty {
+            // Create 2 by default for overlap.
+            for _ in 0..<2 {
+                if let p = makePlayer(url: url) { pool.append(p) }
+            }
+        }
+
+        if pool.isEmpty { return false }
+
+        var idx = sfxPoolIndex[soundName] ?? 0
+        idx = idx % max(1, pool.count)
+        var player = pool[idx]
+        if player.isPlaying, pool.count < maxPool, let extra = makePlayer(url: url) {
+            pool.append(extra)
+            player = extra
+            idx = pool.count - 1
+        }
+
+        player.volume = effectiveSFXVolume()
+        player.currentTime = 0
+        player.play()
+
+        sfxPoolIndex[soundName] = (idx + 1) % max(1, pool.count)
+        sfxPools[soundName] = pool
+        return true
+    }
+
+    private func makePlayer(url: URL) -> AVAudioPlayer? {
+        do {
+            let p = try AVAudioPlayer(contentsOf: url)
+            p.prepareToPlay()
+            p.volume = effectiveSFXVolume()
+            return p
+        } catch {
+            print("[AudioService] Failed to load audio: \(error)")
+            return nil
+        }
+    }
+
+    private func findSoundURL(_ name: String, _ ext: String) -> URL? {
+        // Prefer SwiftPM resources when available; fallback to main bundle.
+        if let u = AppResources.bundle.url(forResource: name, withExtension: ext) { return u }
+        if let u = Bundle.main.url(forResource: name, withExtension: ext) { return u }
+        return nil
+    }
+}
+
+extension AudioService: FootstepSink {
+    /// The effect of a step on `ground`, whichever foot lands and however fast.
+    static func step(on ground: Ground) -> SFX {
+        switch ground {
+        case .soil: .soilStep
+        case .stone: .stoneStep
+        }
+    }
+
+    /// Plays the recording of a step on `ground`.
+    func sound(_ footstep: Footstep, on ground: Ground) {
+        playSFX(Self.step(on: ground))
     }
 }
 

@@ -31,8 +31,21 @@ let package = Package(
             name: "DivineFavoredCoupleApp",
             dependencies: ["GameKernel"],
             path: "Sources/DivineFavoredCoupleApp",
+            exclude: ["Resources/CangyunJourney"],
             resources: [
-                .process("Rendering/Shaders.metal")
+                .process("Rendering/Shaders.metal"),
+                .process("Rendering/WalkLighting.metal"),
+                .copy("Resources/Packs"),
+                .copy("Resources/CangyunAtlas"),
+                .process("Resources/CangyunWalk"),
+                .process("Resources/Folio"),
+                .process("Resources/RentalRoom"),
+                .copy("Resources/RainStage"),
+                .process("Resources/LiQingran3D"),
+                .process("Resources/li_qingran_portrait_1.jpg"),
+                .process("Resources/li_qingran_portrait_2.jpg"),
+                .process("Resources/li_qingran_realistic_reference.png"),
+                .process("Resources/li_qingran_reference_cutout.png")
             ],
             swiftSettings: [
                 .swiftLanguageMode(.v6)
@@ -40,7 +53,7 @@ let package = Package(
         ),
         .testTarget(
             name: "DivineFavoredCoupleTests",
-            dependencies: ["GameKernel"],
+            dependencies: ["GameKernel", "DivineFavoredCoupleApp"],
             path: "Tests/DivineFavoredCoupleTests",
             swiftSettings: [
                 .swiftLanguageMode(.v6)

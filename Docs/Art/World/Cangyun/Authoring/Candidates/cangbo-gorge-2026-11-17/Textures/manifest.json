@@ -1,0 +1,56 @@
+{
+  "poly_haven_license": "CC0-1.0",
+  "poly_haven_license_url": "https://polyhaven.com/license",
+  "rock_scan": {
+    "asset": "rock_face_01",
+    "author": "Dario Barresi",
+    "page": "https://polyhaven.com/a/rock_face_01",
+    "mesh": {
+      "path": "rock_face_01/rock_face_01_2k.blend",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Models/blend/2k/rock_face_01/rock_face_01_2k.blend",
+      "sha256": "b23e25c14db4a5eba8212de8708a0f1838ba4b90c41f0ab88a01b6eff4766443"
+    },
+    "maps": [
+      {
+        "path": "rock_face_01/textures/rock_face_01_nor_gl_2k.exr",
+        "source": "https://dl.polyhaven.org/file/ph-assets/Models/exr/2k/rock_face_01/rock_face_01_nor_gl_2k.exr",
+        "sha256": "29c050b1561fefd27b625156f75a7939eae5e9a59a86db2aabd3babc561e0e25"
+      },
+      {
+        "path": "rock_face_01/textures/rock_face_01_rough_2k.exr",
+        "source": "https://dl.polyhaven.org/file/ph-assets/Models/exr/2k/rock_face_01/rock_face_01_rough_2k.exr",
+        "sha256": "5f6c95cf88bf2a399379398b3e67f0d073ac1e5a58e751bc43a61563995ddb04"
+      },
+      {
+        "path": "rock_face_01/textures/rock_face_01_diff_2k.jpg",
+        "source": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_face_01/rock_face_01_diff_2k.jpg",
+        "sha256": "447525a84e88138bdaecd90d6a3dd957bd81031a8652fa1809c7a3af0033f465"
+      }
+    ]
+  },
+  "sky": {
+    "asset": "approaching_storm",
+    "author": "Greg Zaal",
+    "page": "https://polyhaven.com/a/approaching_storm",
+    "size": [
+      4096,
+      2048
+    ],
+    "path": "approaching_storm_4k.hdr",
+    "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/approaching_storm_4k.hdr",
+    "sha256": "b276f7bec83037826820c87864bd29f5778416a58f9f0211a4c95cb2140fc273"
+  },
+  "clouds": {
+    "path": "Gorge_clouds.png",
+    "size": [
+      1672,
+      941
+    ],
+    "sha256": "707672f8ed50139c90c8dc2f97f94a9b604363925cc066e596869a7175fb3f00"
+  },
+  "slate_veins": {
+    "path": "Gorge_slate.png",
+    "size": [1254, 1254],
+    "sha256": "746b10f08a7de0d6fb0cefe7fbef23949f46a1aa1bb67f65fbc334371e68345e"
+  }
+}

@@ -1,0 +1,66 @@
+import GameKernel
+import simd
+
+/// The road: the route the traveller walks and the simulation that moves her along it.
+struct WorldStage: Sendable {
+    /// A frame that takes no time and asks for nothing: it only lets the camera find its place clear of the route.
+    private static let settling = PlayDirective(
+        simulationRuns: true, ambienceRuns: false, pointerWanted: false, inputContext: .world)
+
+    private(set) var simulation: PlaySimulation<CangyunWalkRoute>
+    /// What the road shows until the next frame: the traveller between her latest steps and the camera on her.
+    private(set) var shown: PlayFrame
+
+    /// Places the traveller at `checkpoint`, or at the route's spawn facing along the road when there is none,
+    /// and lets the camera settle behind her before the first picture is taken.
+    ///
+    /// - Throws: The route's `RouteError.invalidCheckpoint` when the checkpoint does not lie on the route,
+    ///   and a `PlayFault` when the traveller cannot be stood there or the camera cannot settle.
+    init(route: CangyunWalkRoute, checkpoint: CangyunWalkCheckpoint?, clips: LocomotionClipSet, settings: PlaySettings) throws {
+        let saved = checkpoint ?? CangyunWalkCheckpoint(route: route.id, point: route.spawn, facing: 0)
+        var simulation = try PlaySimulation(surface: route, placement: try route.placement(for: saved), clips: clips,
+                                            settings: settings)
+        shown = try simulation.advance(InputFrame(context: .world), frameSeconds: 0, directive: Self.settling,
+                                       clearance: route.cameraClearance)
+        self.simulation = simulation
+    }
+
+    var route: CangyunWalkRoute { simulation.surface }
+
+    /// Where the traveller stands, in the form a save keeps.
+    var checkpoint: CangyunWalkCheckpoint { simulation.checkpoint }
+
+    var settings: PlaySettings {
+        get { simulation.settings }
+        set { simulation.settings = newValue }
+    }
+
+    /// Where the traveller is directed to look; see `PlaySimulation.glance`.
+    var glance: SIMD2<Float> {
+        get { simulation.glance }
+        set { simulation.glance = newValue }
+    }
+
+    /// Whether the traveller has passed the town gate.
+    var isInTown: Bool { -simulation.motor.position.z >= route.townEntrance }
+
+    /// What the road is made of where she stands: the town's paving past the gate, the forest's soil before it.
+    var ground: Ground { isInTown ? .stone : .soil }
+
+    /// The name of the place she stands in.
+    var location: String {
+        switch route.id {
+        case .pingxi: isInTown ? "平西镇街口" : "平西镇外树林"
+        }
+    }
+
+    /// Runs one rendered frame of the road; see `PlaySimulation.advance`. The camera keeps clear of the
+    /// route's edges and ground. When it throws, nothing has changed.
+    mutating func advance(_ input: InputFrame, frameSeconds: Double, directive: PlayDirective) throws(PlayFault) -> PlayFrame {
+        let route = route
+        let frame = try simulation.advance(input, frameSeconds: frameSeconds, directive: directive,
+                                           clearance: route.cameraClearance)
+        shown = frame
+        return frame
+    }
+}

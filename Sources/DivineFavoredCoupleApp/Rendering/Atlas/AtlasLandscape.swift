@@ -1,0 +1,180 @@
+import AppKit
+import SceneKit
+import simd
+
+/// One viewing position in an authored Blender landscape. Coordinates are Y-up metres.
+final class AtlasLandscape {
+    struct Shot: Decodable {
+        struct Lamp: Decodable {
+            let position, color: SIMD3<Float>
+            let power: Double
+        }
+        let eye, aim, sun, sunColor, horizon: SIMD3<Float>
+        let lens, far, fog, sunPower: Double
+        let lamps: [Lamp]
+        let sky: String
+        let tiles: [String]
+    }
+
+    let scene: SCNScene
+    let camera = SCNNode()
+    let shot: Shot
+    private var meshes: [(node: SCNNode, surface: SCNGeometry, clay: SCNGeometry?)] = []
+    private(set) var isClay = false
+    private var waterReflection: SCNNode?
+    private var yaw: Float = 0
+    private var pitch: Float = 0
+    private var zoom: Float = 1
+
+    init(id: String, directory: URL) throws {
+        let data = try Data(contentsOf: directory.appendingPathComponent(id + ".json"))
+        shot = try JSONDecoder().decode(Shot.self, from: data)
+        let arm = simd_distance(shot.eye, shot.aim)
+        guard arm.isFinite, arm > 0.1, (10...145).contains(shot.lens), shot.far > Double(arm),
+              shot.fog > 0, shot.sky == id + ".sky.png" else { throw StageAssetError.missing(id) }
+        for tile in shot.tiles {
+            guard tile == (tile as NSString).lastPathComponent,
+                  FileManager.default.fileExists(atPath: directory.appendingPathComponent("Surfaces").appendingPathComponent(tile).path)
+            else { throw StageAssetError.missing(tile) }
+        }
+        let model = directory.appendingPathComponent(id + ".usdc")
+        scene = try SCNScene(url: model, options: [.convertToYUp: true])
+        scene.rootNode.enumerateChildNodes { node, _ in
+            if let mesh = node.geometry { self.meshes.append((node, mesh, nil)) }
+        }
+        guard !meshes.isEmpty else { throw StageAssetError.missing(id) }
+        guard let sky = NSImage(contentsOf: directory.appendingPathComponent(shot.sky)) else {
+            throw StageAssetError.missing(shot.sky)
+        }
+        scene.background.contents = sky
+        scene.lightingEnvironment.contents = sky
+        scene.lightingEnvironment.intensity = 0.68
+
+        let lens = SCNCamera()
+        lens.projectionDirection = .horizontal
+        lens.fieldOfView = shot.lens
+        lens.zNear = 0.12
+        lens.zFar = shot.far
+        lens.wantsHDR = true
+        lens.wantsExposureAdaptation = false
+        lens.bloomIntensity = 0.12
+        lens.bloomThreshold = 1.15
+        lens.screenSpaceAmbientOcclusionIntensity = 0.58
+        lens.screenSpaceAmbientOcclusionRadius = CGFloat(arm * 0.025)
+        camera.camera = lens
+        scene.rootNode.addChildNode(camera)
+        placeCamera()
+        scene.fogColor = Self.color(shot.horizon)
+        scene.fogStartDistance = shot.fog * 0.17
+        scene.fogEndDistance = shot.fog * 3.8
+        scene.fogDensityExponent = 0.70
+        addLights(arm: arm, dusk: id == "youdu" || id == "yueying")
+        if id == "youdu" { try reflectWater(named: "Blue_hour_water_with_broken_lantern_reflections") }
+        if id == "yueying" { try reflectWater(named: "Deep_jade_pond_with_soft_ripples") }
+    }
+
+    private func reflectWater(named name: String) throws {
+        guard let entry = meshes.first(where: { $0.node.name == name }),
+              let water = entry.surface.firstMaterial else { throw StageAssetError.missing(name) }
+        let (lo, hi) = entry.surface.boundingBox
+        let floor = RiverWater.reflector(width: CGFloat(hi.x-lo.x), length: CGFloat(hi.z-lo.z), falloff: 95,
+                                         tint: NSColor(srgbRed: 0.15, green: 0.21, blue: 0.25, alpha: 1))
+        let mirror = SCNNode(geometry: floor)
+        mirror.name = "Waterside reflection"
+        mirror.position = SCNVector3((hi.x+lo.x)*0.5, lo.y-0.025, (hi.z+lo.z)*0.5)
+        entry.node.addChildNode(mirror)
+        waterReflection = mirror
+        water.writesToDepthBuffer = false
+        water.shaderModifiers = [.fragment: """
+            #pragma transparent
+            #pragma body
+            float facing = abs(dot(normalize(_surface.normal), normalize(_surface.view)));
+            _output.color.a = 0.16 + 0.36 * facing;
+            """]
+        entry.node.renderingOrder = 3
+    }
+
+    private func addLights(arm: Float, dusk: Bool) {
+        let light = SCNLight()
+        light.type = .directional
+        light.intensity = 260 * shot.sunPower
+        light.color = Self.color(shot.sunColor)
+        light.castsShadow = true
+        light.shadowMapSize = CGSize(width: 2048, height: 2048)
+        light.shadowSampleCount = 8
+        light.shadowRadius = 2.5
+        light.shadowBias = 0.025
+        light.automaticallyAdjustsShadowProjection = false
+        light.orthographicScale = CGFloat(arm * 1.7)
+        light.zNear = 0.1
+        light.zFar = CGFloat(arm * 8)
+        let key = SCNNode()
+        key.light = light
+        key.simdPosition = shot.aim + simd_normalize(shot.sun) * arm * 3
+        scene.rootNode.addChildNode(key)
+        key.simdLook(at: shot.aim)
+        for lamp in shot.lamps {
+            let node = SCNNode()
+            let light = SCNLight()
+            light.type = .omni
+            light.intensity = lamp.power * (dusk ? 0.34 : 0.065)
+            light.attenuationStartDistance = 0.10
+            light.attenuationFalloffExponent = 2
+            light.color = Self.color(lamp.color)
+            light.attenuationEndDistance = CGFloat(max(3, sqrt(lamp.power)))
+            node.light = light
+            node.simdPosition = lamp.position
+            scene.rootNode.addChildNode(node)
+        }
+    }
+
+    private static func color(_ rgb: SIMD3<Float>) -> NSColor {
+        NSColor(srgbRed: CGFloat(rgb.x), green: CGFloat(rgb.y), blue: CGFloat(rgb.z), alpha: 1)
+    }
+
+    func orbit(horizontal: CGFloat, vertical: CGFloat, magnification: CGFloat = 0) {
+        yaw = min(0.26, max(-0.26, yaw - Float(horizontal) * 0.003))
+        pitch = min(0.085, max(-0.035, pitch + Float(vertical) * 0.002))
+        zoom = min(1.13, max(0.82, zoom * exp(-Float(magnification))))
+        placeCamera()
+    }
+
+    func resetView() {
+        yaw = 0
+        pitch = 0
+        zoom = 1
+        placeCamera()
+    }
+
+    private func placeCamera() {
+        let offset = shot.eye - shot.aim
+        let radius = simd_length(offset)
+        let azimuth = atan2(offset.x, offset.z) + yaw
+        let altitude = asin(offset.y / radius) + pitch
+        camera.simdPosition = shot.aim + radius * zoom * SIMD3(sin(azimuth)*cos(altitude), sin(altitude), cos(azimuth)*cos(altitude))
+        camera.simdLook(at: shot.aim)
+    }
+
+    func setClay(_ enabled: Bool) {
+        guard isClay != enabled else { return }
+        isClay = enabled
+        waterReflection?.isHidden = enabled
+        let clay = SCNMaterial()
+        clay.diffuse.contents = NSColor(srgbRed: 0.67, green: 0.65, blue: 0.61, alpha: 1)
+        clay.roughness.contents = 0.84
+        clay.lightingModel = .physicallyBased
+        clay.isDoubleSided = true
+        for i in meshes.indices {
+            let original = meshes[i].surface
+            if enabled && meshes[i].clay == nil {
+                let geometry = SCNGeometry(sources: original.sources.filter { $0.semantic == .vertex || $0.semantic == .normal },
+                                           elements: original.elements)
+                geometry.materials = [clay]
+                meshes[i].clay = geometry
+            }
+            meshes[i].node.geometry = enabled ? meshes[i].clay : original
+        }
+        // The neutral sky makes the sculpted skyline visible during inspection.
+        scene.background.contents = enabled ? scene.fogColor : scene.lightingEnvironment.contents
+    }
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "id": "pingxi",
+  "spawn": { "x": -0.18, "distance": -4.4 },
+  "townEntrance": 9.2,
+  "stations": [
+    { "distance": -8, "left": -2.55, "right": 2.00, "height": 0.08 },
+    { "distance": -3, "left": -2.04, "right": 1.95, "height": 0.02 },
+    { "distance": 1.5, "left": -1.52, "right": 1.89, "height": -0.12 },
+    { "distance": 4, "left": -1.24, "right": 2.27, "height": -0.26 },
+    { "distance": 8, "left": -0.83, "right": 2.80, "height": -0.43 },
+    { "distance": 12, "left": -0.59, "right": 3.26, "height": -0.53 },
+    { "distance": 16, "left": -0.37, "right": 3.74, "height": -0.64 },
+    { "distance": 21, "left": 0.11, "right": 4.12, "height": -0.74 },
+    { "distance": 28, "left": 0.81, "right": 4.73, "height": -0.92 },
+    { "distance": 36, "left": 1.46, "right": 5.34, "height": -1.11 }
+  ]
+}
