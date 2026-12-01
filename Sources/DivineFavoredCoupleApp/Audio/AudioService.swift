@@ -11,7 +11,7 @@ final class AudioService: ObservableObject {
 
     // MARK: - Public Mix Controls
     @Published var isMuted: Bool = false {
-        didSet { if isMuted { stopDialogue(); bgmPlayer?.stop(); sfxPools.values.joined().forEach { $0.stop() } } }
+        didSet { if isMuted { stopDialogue(); stopSword(); bgmPlayer?.stop(); sfxPools.values.joined().forEach { $0.stop() } } }
     }
     @Published var spokenLinesEnabled = true { didSet { if !spokenLinesEnabled { stopDialogue() } } }
     private let dialogue = SpokenDialogue()
@@ -23,8 +23,8 @@ final class AudioService: ObservableObject {
     }
 
     func stopDialogue() { dialogue.stop() }
-    @Published var masterVolume: Float = 0.9 { didSet { bgmPlayer?.volume = effectiveBGMVolume() } }
-    @Published var sfxVolume: Float = 0.85
+    @Published var masterVolume: Float = 0.9 { didSet { bgmPlayer?.volume = effectiveBGMVolume(); swordCue?.volume = effectiveSFXVolume() } }
+    @Published var sfxVolume: Float = 0.85 { didSet { swordCue?.volume = effectiveSFXVolume() } }
     @Published var bgmVolume: Float = 0.55 { didSet { bgmPlayer?.volume = effectiveBGMVolume() } }
     @Published var duckingEnabled: Bool = true
 
@@ -65,6 +65,42 @@ final class AudioService: ObservableObject {
     }
 
     /// Play a gameplay SFX.
+    private var swordCue: AVAudioPlayer?
+    private var heldSword = false
+
+    func playSword(_ form: SwordForm) {
+        stopSword()
+        guard !isMuted else { return }
+        guard let url = findSoundURL(form.rawValue, "wav") else {
+            print("[AudioService] Missing sword cue " + form.rawValue)
+            return
+        }
+        do {
+            let player = try AVAudioPlayer(contentsOf: url)
+            player.volume = effectiveSFXVolume()
+            player.play()
+            swordCue = player
+        } catch {
+            print("[AudioService] Could not play " + form.rawValue + ": " + error.localizedDescription)
+        }
+    }
+
+    func holdSword(_ hold: Bool) {
+        if hold, swordCue?.isPlaying == true {
+            swordCue?.pause()
+            heldSword = true
+        } else if !hold, heldSword {
+            heldSword = false
+            if !isMuted { swordCue?.play() }
+        }
+    }
+
+    func stopSword() {
+        swordCue?.stop()
+        swordCue = nil
+        heldSword = false
+    }
+
     func playSFX(_ sfx: SFX) {
         guard !isMuted else { return }
 
@@ -206,6 +242,7 @@ final class AudioService: ObservableObject {
 
     /// 停止所有音效
     func stopAll() {
+        stopSword()
         stopDialogue()
         sfxPools.values.flatMap { $0 }.forEach { $0.stop() }
         stopBGM()

@@ -68,6 +68,7 @@ struct CharacterNativePackage: Decodable {
     let vertices: File
     let indices: File
     let rig: File
+    let swordplay: File?
     let textures: [File]
     let materials: [Material]
     let parts: [Part]
@@ -105,7 +106,7 @@ struct CharacterNativePackage: Decodable {
               vertices.sizeBytes == vertexCount * vertexStride, indices.sizeBytes == indexCount * 4,
               source.sha256.count == 64, !source.body.isEmpty, !source.head.isEmpty,
               !source.license.isEmpty else { throw PackageError.invalid("mesh header") }
-        let files = [vertices, indices, rig] + textures
+        let files = [vertices, indices, rig] + [swordplay].compactMap { $0 } + textures
         guard files.count < 64, files.allSatisfy({ $0.sizeBytes > 0 && $0.sizeBytes < 120_000_000 }),
               Set(files.map(\.path)).count == files.count,
               files.reduce(0, { $0 + $1.sizeBytes }) < 160_000_000 else {
@@ -120,7 +121,12 @@ struct CharacterNativePackage: Decodable {
             }
         }
         let indexData = try indices.read(in: root)
-        let rigData = try JSONDecoder().decode(CharacterRigAnimation.self, from: rig.read(in: root))
+        var rigData = try JSONDecoder().decode(CharacterRigAnimation.self, from: rig.read(in: root))
+        if let swordplay {
+            let bank = try JSONDecoder().decode(SwordArtBank.self, from: swordplay.read(in: root))
+            try bank.validate(skeleton: rigData, digest: rig.sha256)
+            rigData.swordplay = bank
+        }
         try rigData.validate()
         try validateGeometry(vertexData, indexData, boneCount: rigData.bones.count)
         guard let vb = device.makeBuffer(bytes: [UInt8](vertexData), length: vertexData.count),
@@ -183,7 +189,7 @@ struct CharacterNativePackage: Decodable {
             characterId: characterId, displayName: displayName, manifestSHA256: File.hash(manifestData),
             outfitIds: ["xianxia_cultivator"], runtimeFiles: files.map {
                 Character3DRuntimeFileDescriptor(id: $0.path, path: $0.path,
-                    kind: $0.path == rig.path ? .skeleton : $0.path.hasSuffix("png") ? .texture : .meshPayload,
+                    kind: ($0.path == rig.path || $0.path == swordplay?.path) ? .skeleton : $0.path.hasSuffix("png") ? .texture : .meshPayload,
                     sizeBytes: Int64($0.sizeBytes), sha256: $0.sha256)
             }, requiredRuntimeFileCount: files.count, requiredRuntimeBytes: Int64(files.reduce(0) { $0 + $1.sizeBytes }))
         return try CharacterAsset(descriptor: descriptor, manifestURL: manifestURL, assetRoot: root,
@@ -236,6 +242,7 @@ struct CharacterSurfaceUniforms {
     var roughness: Float
     var surface: UInt32
     var hasDetail: UInt32
+    var cloudDissolve: Float = 0
 
     init(_ material: CharacterSurfaceMaterial) {
         color = material.color; metallic = material.metallic; roughness = material.roughness

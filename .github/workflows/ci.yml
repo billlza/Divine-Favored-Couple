@@ -24,7 +24,9 @@ jobs:
       - name: Check eight USD sets and their Blender sources
         run: python Docs/Art/World/Cangyun/Authoring/Atlas/verify_atlas.py Sources/DivineFavoredCoupleApp/Resources/CangyunAtlas
       - name: Check Metal vertex buffers, indices and surface files
-        run: python Scripts/verify_walk_assets.py
+        run: |
+          python Scripts/verify_walk_assets.py
+          python Scripts/verify_combat_art.py
 
   build-and-test:
     name: macOS game and render tests
@@ -58,6 +60,9 @@ jobs:
         env:
           DFC_WORLD_EVIDENCE: ${{ runner.temp }}/scene-evidence
           DFC_ATLAS_EVIDENCE: ${{ runner.temp }}/scene-evidence
+          DFC_CHARACTER_EVIDENCE: ${{ runner.temp }}/scene-evidence/character
+          DFC_COURT_EVIDENCE: ${{ runner.temp }}/scene-evidence/encounter
+          DFC_SWORD_EVIDENCE: ${{ runner.temp }}/scene-evidence/sword-forms
         run: |
           mkdir -p "$DFC_WORLD_EVIDENCE"
           swift test --build-system native --jobs 3

@@ -344,11 +344,16 @@ final class PlaySession: ObservableObject {
             arena = stage
             return nil
         }
+        let encounter = stage.frameEncounter(camera, player:state.character3DPosition,
+            enemy:state.combatEnemy.isAlive ? state.combatEnemy.position : nil,
+            seconds:directive.simulationRuns ? ambienceSeconds : 0, defeated:state.isPlayerDefeated)
+        let framed = state.swordMoment?.camera(encounter, reduceMotion: settings.reduceMotion) ?? encounter
         arena = stage
         return Shot(
             figure: WorldFrame.Figure(position: state.character3DPosition, facing: state.character3DYawRadians,
                                       ground: state.character3DGroundY),
-            camera: camera, projection: stage.projection, scene: nil, godRays: state.godRayState)
+            camera: framed,
+            projection: stage.projection, scene: nil, godRays: state.godRayState)
     }
 
     /// Publishes the heads-up display when it differs from what is shown.

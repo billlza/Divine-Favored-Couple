@@ -47,6 +47,7 @@ struct CharacterRigAnimation: Decodable {
 
     let bones: [Bone]
     let clips: [Clip]
+    var swordplay: SwordArtBank?
 
     func validate() throws {
         func fail(_ detail: String) -> CharacterNativePackage.PackageError { .invalid("rig \(detail)") }
@@ -96,6 +97,9 @@ final class CharacterRigPlayer {
 
     let rig: CharacterRigAnimation
     let buffer: MTLBuffer
+    let swordActions: [String: SwordArtBank.Action]
+    private let hand: Int?
+    private(set) var handSkin = matrix_identity_float4x4
     private let standing: CharacterRigAnimation.Clip
     private let walking: CharacterRigAnimation.Clip
     /// The joints that turn to look, each lying below the one before it.
@@ -115,6 +119,8 @@ final class CharacterRigPlayer {
         guard let buffer = device.makeBuffer(length: rig.bones.count * MemoryLayout<simd_float4x4>.stride) else {
             throw CharacterNativePackage.PackageError.invalid("rig GPU allocation")
         }
+        hand = bone("hand_R")
+        swordActions = Dictionary(uniqueKeysWithValues: (rig.swordplay?.actions ?? []).map { ($0.clip.name, $0) })
         self.rig = rig
         self.standing = standing
         self.walking = walking
@@ -127,21 +133,30 @@ final class CharacterRigPlayer {
 
     /// Poses her `time` seconds into the ambience, which is a finite number, travelling as `traveller` travels and
     /// turned to look as `gaze` turns her.
-    func show(time: Double, traveller: TravellerPose, gaze: GazePose) {
+    func show(time: Double, traveller: TravellerPose, gaze: GazePose, sword: SwordMoment? = nil, defeatSeconds: Float? = nil) {
         pose(time: time, gaitPhase: traveller.gaitPhase, travelWeight: traveller.travelWeight, lean: traveller.lean,
-             gaze: gaze)
+             gaze: gaze, sword: sword, defeatSeconds: defeatSeconds)
     }
 
-    private func pose(time: Double, gaitPhase: Float, travelWeight: Float, lean: Float, gaze: GazePose) {
+    private func pose(time: Double, gaitPhase: Float, travelWeight: Float, lean: Float, gaze: GazePose, sword: SwordMoment? = nil, defeatSeconds: Float? = nil) {
         precondition(time.isFinite, "the ambience's time is a number of seconds")
         let standingPeriod = Double(standing.frames.count) / Double(standing.fps)
         let intoStanding = time - (time / standingPeriod).rounded(.down) * standingPeriod
         let stood = Self.sample(standing, at: Float(intoStanding) * standing.fps)
         // Every gait cycle begins where the left foot lands, and so does the walking clip's shown cycle.
         let walkingFrame = (gaitPhase + LegacyLocomotion.leftContactPhase) * Float(walking.frames.count)
-        let local = travelWeight > 0
+        var local = travelWeight > 0
             ? zip(stood, Self.sample(walking, at: walkingFrame)).map { Pose.mix($0, $1, travelWeight) }
             : stood
+        if let defeatSeconds, let fall = rig.swordplay?.defeat {
+            let frame = min(max(0,defeatSeconds)*fall.fps,Float(fall.frames.count-1))
+            local = Self.sample(fall,at:frame)
+        } else if let sword, let action = swordActions[sword.form.rawValue] {
+            let p = sword.progress
+            let weight = SwordMoment.ease(0, 0.12, p) * (1 - SwordMoment.ease(0.84, 1, p))
+            let performance = Self.sample(action.clip, at: p * Float(action.clip.frames.count - 1))
+            local = zip(local, performance).map { Pose.mix($0, $1, weight) }
+        }
         // Each joint is left turned by its own share of the gaze together with the shares of the joints below it.
         let toChest = gaze.chest, toNeck = toChest + gaze.neck, toHead = toNeck + gaze.head
         let turns = [chest: Self.looking(toChest),
@@ -161,6 +176,7 @@ final class CharacterRigPlayer {
             world.append(transform)
             skin.append(rolled * transform * bone.inverseBindMatrix)
         }
+        if let hand { handSkin = skin[hand] }
         buffer.contents().copyMemory(from: skin, byteCount: skin.count * MemoryLayout<simd_float4x4>.stride)
     }
 

@@ -306,12 +306,8 @@ final class GameStateManager: ObservableObject {
 
     /// 技能注册表（id -> 完整技能模板）
     private var skillRegistry: [String: EquippedSkill] {
-        [
-            "sword_control": .swordControl,
-            "golden_bell": .goldenBell,
-            "spirit_burst": .spiritBurst,
-            "teleport": .teleport
-        ]
+        let core: [EquippedSkill] = [.swordControl, .goldenBell, .spiritBurst, .teleport]
+        return Dictionary(uniqueKeysWithValues: (core + SwordForm.allCases.map(\.equipped)).map { ($0.id, $0) })
     }
 
     /// 装配技能到指定槽位
@@ -329,6 +325,12 @@ final class GameStateManager: ObservableObject {
             saveState.player.equippedSkills.append(nil)
         }
         saveState.player.equippedSkills[index] = skill
+        Task { await saveGame() }
+    }
+
+    func equipArenaSwordForms() {
+        guard canPlay else { return }
+        saveState.player.equippedSkills = SwordForm.arenaLoadout.map { $0.equipped }
         Task { await saveGame() }
     }
 
@@ -374,6 +376,11 @@ final class GameStateManager: ObservableObject {
         }
         guard !renderState.isPlayerDefeated else {
             return fail("濒死倒地，无法施放 \(skill.name)。按 R 重置遭遇战")
+        }
+
+        if let form = SwordForm(rawValue: skill.id), renderState.use3DCharacter,
+           renderState.character3DRenderer?.authoredRigPlayer?.swordActions[form.rawValue] == nil {
+            return fail("当前角色包缺少「\(form.title)」动作，无法施放")
         }
 
         // 防止重复起手（按下瞬间不扣费/CD，active 才结算）
@@ -939,21 +946,11 @@ final class GameStateManager: ObservableObject {
             saveState.player.equippedSkills = Array(saveState.player.equippedSkills.prefix(slots))
         }
 
-        guard saveState.player.equippedSkills.allSatisfy({ $0 == nil }) else { return false }
-
-        let defaultLoadout: [EquippedSkill] = [
-            .swordControl,
-            .teleport,
-            .goldenBell,
-            .spiritBurst
-        ]
-
-        for (index, skill) in defaultLoadout.enumerated() where index < saveState.player.equippedSkills.count {
-            guard saveState.player.learnedSkillIds.contains(skill.id) else { continue }
-            saveState.player.equippedSkills[index] = skill
-        }
-
-        return saveState.player.equippedSkills.contains { $0 != nil }
+        let newForms = SwordForm.allCases.map(\.rawValue).filter { !saveState.player.learnedSkillIds.contains($0) }
+        saveState.player.learnedSkillIds.append(contentsOf: newForms)
+        guard saveState.player.equippedSkills.allSatisfy({ $0 == nil }) else { return !newForms.isEmpty }
+        saveState.player.equippedSkills = SwordForm.arenaLoadout.map { $0.equipped }
+        return true
     }
 
     private func loadEventConfigs() async throws {

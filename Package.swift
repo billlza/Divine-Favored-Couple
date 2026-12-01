@@ -35,9 +35,12 @@ let package = Package(
             resources: [
                 .process("Rendering/Shaders.metal"),
                 .process("Rendering/WalkLighting.metal"),
+                .copy("Rendering/SwordLighting.metalh"),
                 .copy("Resources/Packs"),
                 .copy("Resources/CangyunAtlas"),
                 .process("Resources/CangyunWalk"),
+                .process("Resources/SwordAudio"),
+                .copy("Resources/ArenaWolf"),
                 .process("Resources/Folio"),
                 .process("Resources/RentalRoom"),
                 .copy("Resources/RainStage"),

@@ -3,7 +3,6 @@
 import math
 from pathlib import Path
 import random
-import shutil
 import sys
 
 import bpy
@@ -18,7 +17,9 @@ sys.path[:0] = [
     str(CANDIDATES / "wanqing-valley-2026-11-12"),
     str(CANDIDATES / "youdu-lantern-quay-2026-11-17"),
     str(HERE.parent),
+    str(HERE),
 ]
+import court_landscape
 from architecture import beam, box, roof
 from build_wanqing_hut_study import camera, surface
 from build_wanqing_region_study import group, mesh_object, scatter_object, terrain_tree
@@ -174,6 +175,23 @@ def bedrock_faces(center, collection, rock, rng):
         o.scale = (rng.uniform(0.56, 0.82), rng.uniform(0.42, 0.73), rng.uniform(0.58, 0.91))
 
 
+def field_rings():
+    """Keep the field clear of the paved terrace and its nearby triangles small."""
+    vertices, faces = [], []
+    for reach in (0, 2, 8, 24, 64, 256, 1024, 4096, 9000):
+        half_x = 7.12 + reach
+        south, north = -4.97 - reach, 9.01 + reach
+        base = len(vertices)
+        vertices.extend((x, y, -0.010) for x, y in (
+            (-half_x, south), (half_x, south), (half_x, north), (-half_x, north)
+        ))
+        if base:
+            for i in range(4):
+                j = (i + 1) % 4
+                faces.append((base + i, base + j, base - 4 + j, base - 4 + i))
+    return vertices, faces
+
+
 def model(output):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0
@@ -210,8 +228,7 @@ def model(output):
     ground = surface("Open mountain earth", (0.21, 0.245, 0.17), 0.89)
     mesh_object(
         "Level earth beyond the flags",
-        [(-9000, -9000, -0.010), (9000, -9000, -0.010), (9000, 9000, -0.010), (-9000, 9000, -0.010)],
-        [(0, 1, 2, 3)],
+        *field_rings(),
         deck,
         ground,
         "level_ground",
@@ -315,6 +332,7 @@ def model(output):
         box("Horizontal tie", (0, y + yy, z + 3.46), (7.7, 0.29, 0.34), temple, wood, 0.018)
     roof("Lookout pantiles", (x, y, z + 3.58), (9.3, 6.9), 1.88, 0.41, temple, tile, wood)
     practice_post()
+    court_landscape.model()
     scene.camera = camera("Practice terrace", (0.25, -5.5, 1.8), (0, 12, 2.9), 32, temple)
     light = bpy.data.lights.new("Afternoon sun", "SUN")
     light.energy = 3.0
@@ -383,6 +401,7 @@ def dress(source, output):
             ((math.cos(angle), -math.sin(angle)), (math.sin(angle), math.cos(angle))), dtype="f"
         )
         layer.uv.foreach_set("vector", np.ascontiguousarray(uv @ rotation + shift).ravel())
+    court_landscape.dress()
     bpy.data.orphans_purge(do_recursive=True)
     bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=str(output), compress=True)
@@ -398,10 +417,8 @@ if __name__ == "__main__":
         from export_pingxi import export
 
         source, target = (Path(p).resolve() for p in paths)
-        sky = HERE.parents[5] / "Sources/DivineFavoredCoupleApp/Resources/CangyunAtlas/qingyun.sky.png"
-        if not sky.is_file():
-            raise FileNotFoundError(sky)
+        from walk_surfaces import export_sky
         export(source, target, name="training_court", shared_sky="training_sky.png")
-        shutil.copyfile(sky, target / "training_sky.png")
+        export_sky(bpy.context.scene, target, filename="training_sky.png", width=4096)
     else:
         raise ValueError(action)

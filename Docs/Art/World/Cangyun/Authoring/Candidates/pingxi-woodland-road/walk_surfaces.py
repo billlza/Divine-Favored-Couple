@@ -72,17 +72,18 @@ def export_surface(material, target):
     return result
 
 
-def export_sky(scene, target):
+def export_sky(scene, target, *, filename="pingxi_dawn.png", width=2048):
     env = next(n for n in scene.world.node_tree.nodes if n.type == "TEX_ENVIRONMENT")
     if not env.image.packed_file:
         raise ValueError("The authored sky must be packed in the source")
     sky = env.image.copy()
     try:
-        sky.scale(2048, 1024)
+        if tuple(sky.size) != (width,width//2):
+            sky.scale(width,width//2)
         linear = np.maximum(pixels(sky)[:, :, :3] * .84, 0)
         mapped = linear / (1 + linear)
         srgb = np.where(mapped <= .0031308, mapped * 12.92, 1.055 * mapped ** (1 / 2.4) - .055)
-        path = target / "pingxi_dawn.png"
+        path = target / filename
         write_rgb(path, srgb)
         return path.name
     finally:

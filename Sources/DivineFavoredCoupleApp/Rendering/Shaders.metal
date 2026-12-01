@@ -1,4 +1,5 @@
 #include <metal_stdlib>
+#include "SwordLighting.metalh"
 using namespace metal;
 
 // MARK: - Sprite Rendering
@@ -794,7 +795,7 @@ struct CharacterUniforms {
     float3x3 normalMatrix;
     float3 cameraPosition;
     float time;
-    float padding;
+    float groundContact;
 };
 
 /// 光源结构
@@ -1049,7 +1050,9 @@ vertex CharacterVertexOut authoredCharacterVertexShader(
                   + bones[in.boneIndices.w] * in.boneWeights.w;
     float phase = fmod(uniforms.time, 4.65);
     float blink = smoothstep(2.52, 2.61, phase) * (1.0 - smoothstep(2.64, 2.80, phase));
-    float4 world = uniforms.modelMatrix * skin * float4(in.position + float3(0, in.lidTravel * blink), 1);
+    float4 posed = skin * float4(in.position + float3(0, in.lidTravel * blink), 1);
+    if (uniforms.groundContact > 0.5) posed.y = max(posed.y, .008);
+    float4 world = uniforms.modelMatrix * posed;
     float3 normal = normalize(uniforms.normalMatrix * (skin * float4(in.normal,0)).xyz);
     float3 tangent = normalize(uniforms.normalMatrix * (skin * float4(in.tangent.xyz,0)).xyz);
     CharacterVertexOut out;
@@ -1068,7 +1071,16 @@ struct CharacterSurfaceUniforms {
     float roughness;
     uint surface;
     uint hasDetail;
+    float cloudDissolve;
 };
+
+// A continuous field in world metres erodes both the lit figure and her cast shadow.
+inline void cloudCoverage(float3 p, float amount) {
+    if (amount <= 0) return;
+    float folds = .50 + .22*sin(9.3*p.y + 5.2*p.x) + .16*cos(13.1*p.z - 4.7*p.y)
+                       + .10*sin(21*p.x + 16*p.z + 7*p.y);
+    if (folds < amount) discard_fragment();
+}
 
 inline void cutHairTips(uint kind, float alpha) {
     if (kind == 2 && alpha < 0.40) discard_fragment();
@@ -1078,6 +1090,7 @@ fragment void authoredCharacterDepthCoverage(
     CharacterVertexOut in [[stage_in]], constant CharacterSurfaceUniforms& surface [[buffer(4)]],
     texture2d<float> albedo [[texture(0)]], sampler imageSampler [[sampler(0)]]
 ) {
+    cloudCoverage(in.worldPosition, surface.cloudDissolve);
     if (surface.surface == 2) cutHairTips(surface.surface, albedo.sample(imageSampler, in.uv).a);
 }
 
@@ -1089,8 +1102,9 @@ fragment float4 authoredCharacterFragmentShader(
     constant ShadowUniforms& scenery [[buffer(5)]], depth2d<float> terrainShadow [[texture(6)]],
     texture2d<float> daylightSky [[texture(7)]],
     texture2d<float> detailMap [[texture(1)]],
-    texture2d<float> albedoMap [[texture(0)]], sampler imageSampler [[sampler(0)]]
-) {
+    texture2d<float> albedoMap [[texture(0)]], sampler imageSampler [[sampler(0)]],
+    constant SwordLamps& lamps [[buffer(7)]]) {
+    cloudCoverage(in.worldPosition, surface.cloudDissolve);
     float4 sampleColor = albedoMap.sample(imageSampler,in.uv);
     cutHairTips(surface.surface, sampleColor.a);
     float3 albedo = surface.color * sampleColor.rgb;
@@ -1136,15 +1150,22 @@ fragment float4 authoredCharacterFragmentShader(
         float3 specular = D*G*F/max(4*nl*nv,.001);
         if (surface.surface == 2) {
             // Light scatters in a band perpendicular to the actual comb direction.
-            float along = dot(normalize(in.worldTangent + N * .11), H);
-            float band = exp(-along * along / .038);
-            specular = .16 * specular + float3(.062, .052, .048) * band;
+            float3 strand = normalize(in.worldTangent);
+            float across = dot(strand, H);
+            float broad = exp(-((across+.16)*(across+.16)) / .089);
+            float glint = exp(-((across-.12)*(across-.12)) / .024);
+            specular = .11*specular + float3(.044,.033,.030)*broad
+                    + float3(.031,.032,.035)*glint;
         } else if (surface.surface == 5) {
             float glint = smoothstep(.984, .998, dot(reflect(-V, N), L));
             float2 iris = 4 * (in.uv - .5);
             float2 reflection = .85 * float2(dot(H, normalize(in.worldTangent)), -dot(H, normalize(in.worldBitangent)));
             float2 spot = (iris - reflection) * float2(.85, 1.15);
             specular += .45 * glint + .62 * exp(-dot(spot,spot) * 90);
+        }
+        if (surface.surface == 1) {
+            float grazing = pow(1-saturate(dot(N,V)),2.0);
+            color += albedo*light.color*float3(.034,.012,.008)*grazing*saturate(.5+.5*dot(-N,L))*light.intensity;
         }
         float diffuse = surface.surface==1 ? max((dot(N,L)+.22)/1.22,0.0) : nl;
         float visibility = i == 0 && light.type == 0 && shadow.strength > 0.0
@@ -1155,6 +1176,7 @@ fragment float4 authoredCharacterFragmentShader(
     }
     // The world is rendered into an SDR target; keep the portrait's skin and
     // white silk inside that range while preserving moving geometric highlights.
+    color += swordIncident(in.worldPosition,N,lamps) * (albedo*.72+float3(.055));
     color = color/(1+color*.35);
     return float4(pow(max(color,0.0),float3(1.0/2.2)),1);
 }
@@ -3163,4 +3185,215 @@ fragment float4 cangyunBloomExtractFragmentShader(
     float contribution = max(0.0, brightness - threshold);
     
     return float4(color.rgb * contribution, 1.0);
+}
+
+struct SwordArtPoint { float4 position, normal, color, detail; };
+struct SwordArtFrame { float4x4 viewProjection, model; float4 eyeAlpha, flow, viewport; };
+struct SwordArtVarying {
+    float4 position [[position]];
+    float3 world;
+    float4 normal, color, detail;
+};
+
+vertex SwordArtVarying swordArtVertex(uint id [[vertex_id]], device const SwordArtPoint* points [[buffer(0)]],
+                                      constant SwordArtFrame& f [[buffer(1)]]) {
+    SwordArtPoint v = points[id];
+    float4 world = f.model * v.position;
+    float3 normal = v.normal.w < 0 ? v.normal.xyz : (f.model * float4(v.normal.xyz,0)).xyz;
+    return {f.viewProjection * world, world.xyz, float4(normal,v.normal.w),
+            float4(v.color.rgb,v.color.a*f.eyeAlpha.w), v.detail};
+}
+
+static float swordNoise(float3 p) {
+    float3 i = floor(p), t = fract(p);
+    t = t*t*(3.0-2.0*t);
+    float base = dot(i,float3(1,89,157));
+    float4 offsets = float4(0,1,89,90);
+    float4 a = fract(sin(base+offsets)*18463.385);
+    float4 b = fract(sin(base+157+offsets)*18463.385);
+    float4 h = mix(a,b,t.z);
+    return mix(mix(h.x,h.y,t.x),mix(h.z,h.w,t.x),t.y);
+}
+static float swordFbm(float3 p) {
+    float3 q = p.yzx*2.09+float3(1.7,-0.8,3.9);
+    return .56*swordNoise(p)+.29*swordNoise(q)+.15*swordNoise(q.zxy*2.04+2.1);
+}
+static float swordLine(float coordinate,float halfWidth,float feather) {
+    return 1-smoothstep(halfWidth,halfWidth+feather,abs(coordinate));
+}
+struct SwordShade { float3 color; float opacity; float3 emission; };
+
+static SwordShade shadeSword(SwordArtVarying v,constant SwordArtFrame& f,texture2d<float> background) {
+    float kind=v.normal.w, t=f.flow.x;
+    float3 view=normalize(f.eyeAlpha.xyz-v.world), light=normalize(float3(-.56,.80,.38));
+    float3 base=v.color.rgb;
+    SwordShade s = {base,v.color.a,base*.72};
+    if (kind < -.5) {
+        // Integrate a bounded ellipsoid along the view ray. Its density lives in moving world space.
+        float2 plane=v.normal.xy;
+        float interval=sqrt(saturate(1-dot(plane,plane)));
+        float3 center=v.detail.xyz;
+        float r=max(.01,v.detail.w);
+        float3 sampleOrigin=(v.world-center)/r + center*1.21 - float3(f.flow.y,.17,f.flow.z)*t*.29;
+        float trans=1, radiance=0;
+        for (int k=0;k<5;k++) {
+            float z=(.8-.4*float(k))*interval;
+            float3 p=sampleOrigin+view*z+v.normal.z*.21;
+            float field=swordFbm(p*2.4);
+            float boundary=saturate(1-dot(plane,plane)-z*z);
+            float rho=smoothstep(.32,.75,field+.18*boundary)*sqrt(boundary);
+            float scatter=(1-exp(-rho*interval*.83))*trans;
+            radiance+=scatter*(.68+.54*field+.22*z);
+            trans-=scatter;
+        }
+        s.opacity*=1-trans;
+        s.color=base*(.65+.49*radiance/max(.001,1-trans));
+        s.emission=float3(0);
+    } else if (kind < .5) {
+        s.color=base*(.91+.35*v.color.a);
+    } else if (kind < 2.5 || (kind > 6.5 && kind < 7.5)) {
+        float3 n=normalize(v.normal.xyz);
+        n=faceforward(n,-view,n);
+        float diffuse=saturate(dot(n,light));
+        float rim=pow(1-saturate(dot(n,view)),2.1);
+        if (kind < 1.5) {
+            float shine=pow(saturate(dot(n,normalize(light+view))),64);
+            s.color=base*(.55+.57*diffuse)+float3(.81,.90,.98)*shine*.82;
+            s.emission=float3(0);
+        } else if (kind < 2.5) {
+            // Pearlescent hairs and traveling veins are fixed to the running stag's skinned surface.
+            float3 p=v.detail.xyz;
+            float grain=swordFbm(p*float3(6,9,3)+float3(0,0,-t*1.9));
+            float phase=9*p.z+5*p.y+grain*5.5-t*3.1;
+            float veins=pow(saturate(.5+.5*cos(phase)),13.0)*(.38+.62*grain);
+            float pigment=saturate(dot(base,float3(.28,.58,.14))*1.5);
+            s.color=base*(.56+.40*diffuse)+pigment*(float3(.40,.64,.68)*rim+.34*veins);
+            s.opacity*=.76+.18*rim+.06*veins;
+            s.emission=pigment*(float3(.67,.91,1)*(.72*rim+.42*veins));
+        } else {
+            float2 uv=v.detail.xy;
+            float middle=uv.y*2-1;
+            float lateral=abs(fract(uv.x*7.2-abs(middle)*.61+v.detail.z*.3)-.5);
+            float main=swordLine(middle,.021,max(.018,fwidth(middle)));
+            float small=(1-smoothstep(.008,.080,lateral))*smoothstep(.03,.33,abs(middle));
+            float edge=pow(abs(middle),5.0);
+            s.color=base*(.59+.46*diffuse+.12*small)+float3(.56,.66,.29)*(main*.54+edge*.21)+rim*.17;
+            s.emission=base*(.08+.45*main+.25*edge);
+        }
+    } else if (kind < 3.5) {
+        float u=v.detail.x, across=v.detail.y;
+        float3 q=float3(u*5.7,v.detail.z,t*2.4);
+        float curl=(swordNoise(q)-.5)*.19;
+        float aa=clamp(fwidth(across)*.60,.025,.47);
+        float core=swordLine(across-curl,.075,aa+.06);
+        float wire=swordLine(abs(across-curl)-(.43+.10*sin(u*16+v.detail.z)),.025,aa+.024);
+        float grain=swordNoise(float3(u*34-t*9,v.detail.z,2.1));
+        float sheath=pow(saturate(1-abs(across)),1.65);
+        float end=smoothstep(0,.07,u)*(1-smoothstep(.89,1.0,u));
+        s.opacity*=end*saturate(.08*sheath+.84*core+.44*wire*(.38+.62*grain)+.45*sheath);
+        s.color=mix(base,float3(.96,.99,1),core*.65)*(.88+.49*core);
+        s.emission=mix(base,s.color,.30)*(core*1.9+.67*wire+.27*sheath);
+    } else if (kind < 4.5) {
+        float2 art=v.detail.xy;
+        float3 n=cross(dfdx(v.world),dfdy(v.world));
+        n*=rsqrt(max(1e-12,dot(n,n)));
+        n=faceforward(n,-view,n);
+        float3 water=v.world*float3(5.7,9.2,6.8)+float3(-t*3.5,t*.43,t*2.7);
+        float chatter=swordFbm(water);
+        float ripple=sin(art.x*52-t*9+chatter*4);
+        n=normalize(n+float3(.10*ripple,.055*chatter,.096*sin(water.y+chatter*3)));
+        float fresnel=.12+.70*pow(1-saturate(dot(n,view)),3.0);
+        float2 inv=f.viewport.zw;
+        float2 extent=f.viewport.xy*inv;
+        float2 uv=v.position.xy*inv+n.xz*(.0025+.003*saturate(art.y))*extent;
+        constexpr sampler scene(address::clamp_to_edge,filter::linear);
+        float3 behind=background.sample(scene,clamp(uv,inv*.5,extent-inv*.5)).rgb;
+        float foam=smoothstep(.60,.86,art.y*.54+chatter*.61+.09*ripple);
+        float3 reflected=mix(float3(.13,.48,.50),float3(.51,.75,.78),saturate(n.y*.5+.5));
+        s.color=mix(behind*float3(.60,.88,.88),reflected,fresnel)+float3(.68,.85,.83)*foam*(.43+.24*chatter);
+        s.opacity*=saturate(.52+.31*fresnel+.42*foam);
+        s.emission=float3(.54,.85,.80)*foam*foam*.69;
+    } else if (kind > 8.5) {
+        float3 n=faceforward(normalize(v.normal.xyz),-view,normalize(v.normal.xyz));
+        float theta=v.detail.x*6.283185, section=v.detail.y*6.283185;
+        float3 p=float3(cos(theta)*3.2,sin(theta)*3.2,cos(section)*1.4+sin(section)*.6+t*.38);
+        float turbulence=swordFbm(p*2.2);
+        float fissure=sin(theta*6 + 1.59*sin(section+theta*3)+turbulence*4.1-t*.41);
+        float seam=swordLine(fissure,.048,.077+min(.15,fwidth(fissure)));
+        float hot=seam*smoothstep(.26,.68,turbulence)+.48*pow(saturate(sin(section-.2)),6.0)*turbulence;
+        float rim=pow(1-saturate(dot(n,view)),2.4);
+        float3 ash=mix(float3(.13,.14,.19),float3(.42,.35,.43),turbulence)*(.68+.42*saturate(dot(n,light)));
+        s.color=ash+float3(1,.59,.19)*hot+float3(.38,.35,.53)*rim*.8;
+        s.opacity*=.65+.30*smoothstep(.21,.71,turbulence);
+        s.emission=float3(1,.50,.15)*hot*1.85+float3(.31,.28,.51)*rim*.36;
+    }
+    return s;
+}
+
+fragment float4 swordArtFragment(SwordArtVarying v [[stage_in]],constant SwordArtFrame& frame [[buffer(0)]],
+                                 texture2d<float> background [[texture(0)]]) {
+    SwordShade s=shadeSword(v,frame,background);
+    return float4(s.color,s.opacity);
+}
+fragment float4 swordArtEmission(SwordArtVarying v [[stage_in]],constant SwordArtFrame& frame [[buffer(0)]],
+                                 texture2d<float> background [[texture(0)]]) {
+    // Black smoke and the non-emissive half of the refracted water make no contribution to bloom.
+    if(v.normal.w < -.5) return float4(0);
+    SwordShade s=shadeSword(v,frame,background);
+    return float4(s.emission*s.opacity*frame.flow.w,0);
+}
+fragment float4 swordGlowComposite(PostProcessVertexOut3D in [[stage_in]],texture2d<float> mask [[texture(0)]],
+        sampler linearSampler [[sampler(0)]],constant ContentRect& picture [[buffer(1)]]) {
+    float3 energy=mask.sample(linearSampler,inPicture(pictureUV(in.texCoord,picture),picture)).rgb;
+    return float4(.56*(1-exp(-energy*1.55)),0);
+}
+
+struct WolfPoint { float4 position,normal,left,right,alert,lunge; };
+struct WolfFrame { float4x4 projection,model; float4 eye,pose,sunLocal; };
+struct WolfSurface { float4 clip [[position]]; float3 world,normal; float2 uv; };
+struct WolfGround { float4 clip [[position]]; float2 uv; };
+static float3 wolfDeform(WolfPoint p,float4 w) {
+    return p.position.xyz+p.left.xyz*w.x+p.right.xyz*w.y+p.alert.xyz*w.z+p.lunge.xyz*w.w;
+}
+vertex WolfSurface wolfSurfaceVertex(uint id [[vertex_id]], device const WolfPoint *v [[buffer(0)]],
+                                      constant WolfFrame& f [[buffer(1)]]) {
+    WolfPoint p=v[id];float4 world=f.model*float4(wolfDeform(p,f.pose),1);
+    return {f.projection*world,world.xyz,(f.model*float4(p.normal.xyz,0)).xyz,float2(p.left.w,p.right.w)};
+}
+fragment float4 wolfFurFragment(WolfSurface v [[stage_in]],constant WolfFrame& f [[buffer(0)]],
+            texture2d<float> albedo [[texture(0)]],texture2d<float> norms [[texture(1)]],texture2d<float> orm [[texture(2)]], constant SwordLamps& lamps [[buffer(7)]]) {
+    constexpr sampler s(address::repeat,filter::linear,mip_filter::linear,max_anisotropy(8));
+    float3 n=normalize(v.normal),dx=dfdx(v.world),dy=dfdy(v.world);
+    float2 du=dfdx(v.uv),dv=dfdy(v.uv);
+    float3 t=cross(dy,n)*du.x+cross(n,dx)*dv.x,b=cross(dy,n)*du.y+cross(n,dx)*dv.y;
+    float sz=max(dot(t,t),dot(b,b));
+    float3 map=norms.sample(s,v.uv).xyz*2-1;
+    if(sz>1e-12) n=normalize(n*map.z+(t*map.x+b*map.y)*rsqrt(sz));
+    float3 V=normalize(f.eye.xyz-v.world),L=normalize(float3(-.83,.46,.54));
+    n=faceforward(n,-V,n);
+    float3 base=albedo.sample(s,v.uv).rgb;
+    float3 channels=orm.sample(s,v.uv).rgb;
+    float hemi=saturate(.5*n.y+.5);
+    float3 lit=mix(float3(.30,.28,.27),float3(.72,.79,.84),hemi)*(.79+.21*channels.r)
+                +saturate(dot(n,L))*float3(1.68,1.44,1.17);
+    float rim=pow(1-saturate(dot(V,n)),3.2)*.07;
+    float glint=pow(saturate(dot(normalize(L+V),n)),mix(42.,9.,channels.g))*.08;
+    return float4(pow(max(base*(lit+swordIncident(v.world,n,lamps)) + glint*.35+rim*sqrt(base),0.0),float3(1./2.2)),1);
+}
+vertex float4 wolfSilhouetteVertex(uint id [[vertex_id]],device const WolfPoint *v [[buffer(0)]],constant WolfFrame& f [[buffer(1)]]) {
+    float3 p=wolfDeform(v[id],f.pose);
+    float2 xz=p.xz-p.y*f.sunLocal.xz/max(.15,f.sunLocal.y);
+    return float4(xz.x/3.,-xz.y/3.,0,1);
+}
+fragment float wolfSilhouetteFragment() { return 1.; }
+vertex WolfGround wolfGroundVertex(uint id [[vertex_id]],constant WolfFrame& f [[buffer(1)]]) {
+    const float2 uv[6]={float2(0,0),float2(1,0),float2(0,1),float2(0,1),float2(1,0),float2(1,1)};
+    float2 p=(uv[id]*2-1)*3.;
+    return {f.projection*f.model*float4(p.x,.009,p.y,1),uv[id]};
+}
+fragment float4 wolfGroundFragment(WolfGround v [[stage_in]],texture2d<float> map [[texture(0)]]) {
+    constexpr sampler s(address::clamp_to_edge,filter::linear);
+    float shade=0;
+    for(int j=-1;j<=1;++j) for(int i=-1;i<=1;++i) shade+=map.sample(s,v.uv+float2(i,j)*.0028).r;
+    return float4(.070,.083,.10,shade*(.31/9.));
 }

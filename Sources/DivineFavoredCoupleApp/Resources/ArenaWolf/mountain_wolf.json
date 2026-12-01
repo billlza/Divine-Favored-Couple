@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "sourceSHA256": "858743feeb95e4e9db31039e4a1396fe837a95f608e0fb4971be2af82e1eaf72",
+  "vertexCount": 13184,
+  "indexCount": 58350,
+  "mesh": {
+    "path": "mountain_wolf.mesh",
+    "sizeBytes": 1499064,
+    "sha256": "9f2b67588724949c5707cdea38eb3328516513bac08613d6adab91133750d5c1"
+  },
+  "albedo": {
+    "path": "mountain_wolf_diffuse.jpg",
+    "sizeBytes": 642974,
+    "sha256": "cc5b2767289ed46a78502d383e804b197974b0b3e0bee4395ffcde5d3a2853f4"
+  },
+  "normal": {
+    "path": "mountain_wolf_normal.jpg",
+    "sizeBytes": 1061370,
+    "sha256": "a8481e40aaa3e431bacc06fc7bf30c0cc975c4e3638d4a2b2e410ab0dce5b9ab"
+  },
+  "orm": {
+    "path": "mountain_wolf_orm.jpg",
+    "sizeBytes": 333741,
+    "sha256": "ada5c428e5666e01dad4a1c4a5edfc7a01a6254ba47005e35b566979354a601c"
+  }
+}

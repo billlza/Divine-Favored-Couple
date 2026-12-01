@@ -109,6 +109,8 @@ def main():
     groom(head,frame,collection,rig)
     tailor(collection,rig)
     compact_groom(collection, rig)
+    from hero_finishing import refine
+    refine(collection,rig)
     perform(rig,head)
     # Plain human-readable material identities for native PBR and animation inspection.
     for mat in bpy.data.materials:

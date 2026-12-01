@@ -81,26 +81,15 @@ final class MetalRenderer {
 
     // Simple quad for grounding shadow (triangle strip)
     private var shadowQuadVertexBuffer: MTLBuffer?
-    private var unitCubeVertexBuffer: MTLBuffer?
-    private var unitSphereVertexBuffer: MTLBuffer?
     private var unitCylinderVertexBuffer: MTLBuffer?
-    private var unitConeVertexBuffer: MTLBuffer?
     private var groundPlaneVertexBuffer: MTLBuffer?
     private var trainingRingVertexBuffer: MTLBuffer?
-    private var unitSphereVertexCount: Int = 0
     private var unitCylinderVertexCount: Int = 0
-    private var unitConeVertexCount: Int = 0
 
-    private struct WorldMeshRenderPart {
-        var name: String
-        var buffer: MTLBuffer
-        var vertexCount: Int
-        var baseColor: SIMD4<Float>
-        var emissive: Float
-    }
 
+    private var swordArt: SwordArtRenderer?
     private var trainingCourt: Result<CangyunRuntimeScene, DrawFault>?
-    private var wolfBeastWorldMeshParts: [WorldMeshRenderPart] = []
+    private var arenaWolf: ArenaWolfRenderer?
 
     // Pack particle point buffers (≤3 draw calls)
     private var packParticleBufferDust: MTLBuffer?
@@ -697,62 +686,6 @@ final class MetalRenderer {
             return Simple3DVertex(position: position, texCoord: .zero, color: SIMD4<Float>(shade, shade, shade, 1))
         }
 
-        if unitCubeVertexBuffer == nil {
-            let x: Float = 0.5
-            let y: Float = 0.5
-            let z: Float = 0.5
-            let vertices: [Simple3DVertex] = [
-                v(-x, -y,  z, 0.90), v( x, -y,  z, 0.90), v( x,  y,  z, 0.90),
-                v(-x, -y,  z, 0.90), v( x,  y,  z, 0.90), v(-x,  y,  z, 0.90),
-                v( x, -y, -z, 0.68), v(-x, -y, -z, 0.68), v(-x,  y, -z, 0.68),
-                v( x, -y, -z, 0.68), v(-x,  y, -z, 0.68), v( x,  y, -z, 0.68),
-                v(-x, -y, -z, 0.76), v(-x, -y,  z, 0.76), v(-x,  y,  z, 0.76),
-                v(-x, -y, -z, 0.76), v(-x,  y,  z, 0.76), v(-x,  y, -z, 0.76),
-                v( x, -y,  z, 0.82), v( x, -y, -z, 0.82), v( x,  y, -z, 0.82),
-                v( x, -y,  z, 0.82), v( x,  y, -z, 0.82), v( x,  y,  z, 0.82),
-                v(-x,  y,  z, 1.05), v( x,  y,  z, 1.05), v( x,  y, -z, 1.05),
-                v(-x,  y,  z, 1.05), v( x,  y, -z, 1.05), v(-x,  y, -z, 1.05),
-                v(-x, -y, -z, 0.58), v( x, -y, -z, 0.58), v( x, -y,  z, 0.58),
-                v(-x, -y, -z, 0.58), v( x, -y,  z, 0.58), v(-x, -y,  z, 0.58)
-            ]
-            unitCubeVertexBuffer = makeBuffer(vertices)
-        }
-
-        if unitSphereVertexBuffer == nil {
-            var vertices: [Simple3DVertex] = []
-            let rings = 10
-            let segments = 24
-            let radius: Float = 0.5
-            func point(_ ring: Int, _ seg: Int) -> SIMD3<Float> {
-                let v = Float(ring) / Float(rings)
-                let phi = v * .pi
-                let u = Float(seg) / Float(segments)
-                let theta = u * .pi * 2
-                return SIMD3<Float>(
-                    sin(phi) * cos(theta) * radius,
-                    cos(phi) * radius,
-                    sin(phi) * sin(theta) * radius
-                )
-            }
-
-            for ring in 0..<rings {
-                for seg in 0..<segments {
-                    let p00 = point(ring, seg)
-                    let p10 = point(ring + 1, seg)
-                    let p11 = point(ring + 1, seg + 1)
-                    let p01 = point(ring, seg + 1)
-                    vertices.append(sv(p00, p00))
-                    vertices.append(sv(p10, p10))
-                    vertices.append(sv(p11, p11))
-                    vertices.append(sv(p00, p00))
-                    vertices.append(sv(p11, p11))
-                    vertices.append(sv(p01, p01))
-                }
-            }
-            unitSphereVertexCount = vertices.count
-            unitSphereVertexBuffer = makeBuffer(vertices)
-        }
-
         if unitCylinderVertexBuffer == nil {
             var vertices: [Simple3DVertex] = []
             let segments = 28
@@ -790,45 +723,6 @@ final class MetalRenderer {
             unitCylinderVertexBuffer = makeBuffer(vertices)
         }
 
-        if unitConeVertexBuffer == nil {
-            var vertices: [Simple3DVertex] = []
-            let segments = 28
-            let radius: Float = 0.5
-            let y0: Float = -0.5
-            let apex = SIMD3<Float>(0, 0.5, 0)
-            let bottomCenter = SIMD3<Float>(0, y0, 0)
-            for i in 0..<segments {
-                let a0 = Float(i) / Float(segments) * .pi * 2
-                let a1 = Float(i + 1) / Float(segments) * .pi * 2
-                let n0 = SIMD3<Float>(cos(a0), 0.45, sin(a0))
-                let n1 = SIMD3<Float>(cos(a1), 0.45, sin(a1))
-                let p0 = SIMD3<Float>(cos(a0) * radius, y0, sin(a0) * radius)
-                let p1 = SIMD3<Float>(cos(a1) * radius, y0, sin(a1) * radius)
-                vertices.append(sv(p0, n0, floor: 0.50))
-                vertices.append(sv(p1, n1, floor: 0.50))
-                vertices.append(sv(apex, n0 + n1, floor: 0.50))
-
-                vertices.append(sv(bottomCenter, SIMD3<Float>(0, -1, 0), floor: 0.42))
-                vertices.append(sv(p1, SIMD3<Float>(0, -1, 0), floor: 0.42))
-                vertices.append(sv(p0, SIMD3<Float>(0, -1, 0), floor: 0.42))
-            }
-            unitConeVertexCount = vertices.count
-            unitConeVertexBuffer = makeBuffer(vertices)
-        }
-
-        if wolfBeastWorldMeshParts.isEmpty {
-            wolfBeastWorldMeshParts = WolfBeastMeshFactory.makeParts(quality: 2, enraged: true).compactMap { part in
-                guard let buffer = makeBuffer(part.vertices) else { return nil }
-                return WorldMeshRenderPart(
-                    name: part.name,
-                    buffer: buffer,
-                    vertexCount: part.vertices.count,
-                    baseColor: part.baseColor,
-                    emissive: part.emissive
-                )
-            }
-        }
-
         if groundPlaneVertexBuffer == nil {
             let s: Float = 1
             groundPlaneVertexBuffer = makeBuffer([
@@ -840,7 +734,7 @@ final class MetalRenderer {
         if trainingRingVertexBuffer == nil {
             var vertices: [Simple3DVertex] = []
             let segments = 96
-            let inner: Float = 0.92
+            let inner: Float = 0.976
             let outer: Float = 1.0
             for i in 0..<segments {
                 let a0 = Float(i) / Float(segments) * .pi * 2
@@ -985,6 +879,33 @@ final class MetalRenderer {
         } catch {
             throw .camera(error)
         }
+        let swordPacket: SwordArtRenderer.Packet?
+        if frame.scene == nil, let moment = renderState.swordMoment, renderState.use3DCharacter {
+            guard let player = renderState.character3DRenderer?.authoredRigPlayer, let bank = player.rig.swordplay else {
+                throw .scenery("李清然的剑技动作未载入")
+            }
+            do {
+                let drawing: SwordArtRenderer
+                if let swordArt, swordArt.source == bank.sourceSHA256 { drawing = swordArt }
+                else {
+                    drawing = try SwordArtRenderer(device: device, format: internalColorPixelFormat, bank: bank)
+                    swordArt = drawing
+                }
+                let model = createCharacterModelMatrix(figure: frame.figure, metreCoordinates: true)
+                swordPacket = try drawing.prepare(moment: moment, player: player, model: model,
+                            eye: frame.camera.eye, reduced: frame.reduceMotion,
+                            wind: SIMD3(cos(renderState.currentWindDirection), 0, sin(renderState.currentWindDirection)) * renderState.currentWindStrength)
+            } catch { throw .scenery(error.localizedDescription) }
+        } else { swordPacket = nil }
+        let swordLamps = swordPacket?.lights ?? SwordLamps()
+        renderState.character3DRenderer?.swordLamps = swordLamps
+        let wolfFrame: ArenaWolfRenderer.Frame?
+        if frame.scene == nil, renderState.combatEnemy.isAlive {
+            do {
+                if arenaWolf == nil { arenaWolf = try ArenaWolfRenderer(device:device, format:internalColorPixelFormat) }
+                wolfFrame = arenaWolf?.frame(renderState, view:frame, projection:viewProjection)
+            } catch { throw .scenery(error.localizedDescription) }
+        } else { wolfFrame = nil }
         let targets = try prepareTargets(width: width, height: height)
 
         guard let commandBuffer = commandQueue.makeCommandBuffer() else {
@@ -1009,6 +930,10 @@ final class MetalRenderer {
                                             seconds: frame.ambienceSeconds)
         }
 
+        if let wolfFrame, let arenaWolf {
+            do { try arenaWolf.shadowPass(commandBuffer, frame:wolfFrame) }
+            catch { throw .scenery(error.localizedDescription) }
+        }
         renderState.character3DRenderer?.walkDaylight = scenery?.daylight
         if renderState.use3DCharacter, let character = renderState.character3DRenderer,
            let depthState = depthStencilState {
@@ -1068,7 +993,7 @@ final class MetalRenderer {
             scenery.encode(sceneEncoder, viewProjection: viewProjection, eye: frame.camera.eye,
                            time: frame.reduceMotion ? 0 : Float(frame.ambienceTime), character: renderState.character3DRenderer,
                            horizonOrigin: frame.scene == nil ? frame.figure.position : nil,
-                           dummyPosition: renderState.combatDummy.isAlive ? renderState.combatDummy.position : nil)
+                           dummyPosition: renderState.combatDummy.isAlive ? renderState.combatDummy.position : nil, swordLamps: swordLamps)
         } else if renderState.useCangyunScene, let sceneRenderer = renderState.cangyunSceneRenderer {
             sceneRenderer.render(encoder: sceneEncoder, viewportSize: outputSize)
         } else {
@@ -1076,14 +1001,15 @@ final class MetalRenderer {
         }
         renderSimple3DWorld(encoder: sceneEncoder, renderState: renderState, viewProjection: viewProjection, frame: frame, hasGround: scenery != nil,
                             hasAuthoredDummy: scenery?.hasTrainingDummy == true)
+        if let wolfFrame, let arenaWolf { arenaWolf.encode(sceneEncoder, frame:wolfFrame, swordLamps:swordLamps) }
         // Character/VFX are composited AFTER postprocess (see applyPostProcess) so bloom/godrays don't blow them out.
 
         sceneEncoder.endEncoding()
 
         // Post-process chain (fog -> god rays -> bloom -> vignette) to drawable
-        if let drawable = applyPostProcess(commandBuffer: commandBuffer, takeDrawable: takeDrawable,
+        if let drawable = try applyPostProcess(commandBuffer: commandBuffer, takeDrawable: takeDrawable,
                                            renderState: renderState, viewProjection: viewProjection, frame: frame,
-                                           targets: targets, content: content) {
+                                           targets: targets, content: content, swordPacket: swordPacket) {
             commandBuffer.present(drawable)
             presented = true
         }
@@ -1100,8 +1026,9 @@ final class MetalRenderer {
         viewProjection: simd_float4x4,
         frame: WorldFrame,
         targets: RenderTargets,
-        content: ContentArea
-    ) -> CAMetalDrawable? {
+        content: ContentArea,
+        swordPacket: SwordArtRenderer.Packet?
+    ) throws(DrawFault) -> CAMetalDrawable? {
         let half = content.half
         let whole = ContentArea(width: targets.width, height: targets.height)
         let sceneTex = targets.sceneColor, depthTex = targets.sceneDepth
@@ -1374,7 +1301,7 @@ final class MetalRenderer {
                if renderState.use3DCharacter {
                    d.depthAttachment.texture = depthTex
                    d.depthAttachment.loadAction = .load   // reuse depth from Pass 1 (scene depth)
-                   d.depthAttachment.storeAction = .dontCare
+                   d.depthAttachment.storeAction = (swordPacket != nil || renderState.taaEnabled) ? .store : .dontCare
                    d.depthAttachment.clearDepth = 1.0
                }
                return d
@@ -1401,8 +1328,51 @@ final class MetalRenderer {
             if renderState.use3DCharacter, let character = renderState.character3DRenderer {
                 render3DCharacter(encoder: enc, renderer3D: character, viewProjection: viewProjection, frame: frame)
             }
+            if let swordPacket {
+                swordArt?.encode(swordPacket, in: enc, viewProjection: viewProjection, eye: frame.camera.eye, background: bloomCompositeTex, area: content)
+            }
             renderVFX(encoder: enc, renderState: renderState, uniforms: uniforms)
             enc.endEncoding()
+        }
+
+        // Extract only emissive sword fragments that survived the world's and the performer's depth.
+        // The scene's completed god-ray and blur targets are free to reuse at this point.
+        if let packet = swordPacket, packet.effectCount > 0, let swordArt {
+            guard let blur = bloomBlurPipelineState, let sampler else { throw .scenery("剑光扩散管线未能建立") }
+            let mask = renderPass(to: godTex, area: content, clear: true)
+            mask.depthAttachment.texture = depthTex
+            mask.depthAttachment.loadAction = .load
+            mask.depthAttachment.storeAction = .store
+            guard let enc = commandBuffer.makeRenderCommandEncoder(descriptor: mask) else { throw .scenery("剑光深度遮罩无法绘制") }
+            enc.setViewport(content.viewport)
+            swordArt.encode(packet, in: enc, viewProjection: viewProjection, eye: frame.camera.eye,
+                            background: bloomCompositeTex, area: content, emissionOnly: true)
+            enc.endEncoding()
+            let radius = max(0.80, Float(content.height) / 480) * packet.flow.w
+            for (src, dest, srcArea, step) in [(godTex, bloomA, content, SIMD2(radius * 2, 0)),
+                                               (bloomA, bloomB, half, SIMD2(0, radius))] {
+                guard let pass = commandBuffer.makeRenderCommandEncoder(descriptor: renderPass(to: dest, area: half, clear: true))
+                else { throw .scenery("剑光扩散无法绘制") }
+                pass.setViewport(half.viewport)
+                pass.setRenderPipelineState(blur)
+                pass.setFragmentTexture(src, index: 0)
+                pass.setFragmentSamplerState(sampler, index: 0)
+                var direction = step
+                pass.setFragmentBytes(&direction, length: MemoryLayout<SIMD2<Float>>.stride, index: 0)
+                setPicture(pass, in: src, srcArea, index: 1)
+                pass.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+                pass.endEncoding()
+            }
+            let target = renderPass(to: finalTex, area: content, clear: false)
+            target.colorAttachments[0].loadAction = .load
+            guard let composite = commandBuffer.makeRenderCommandEncoder(descriptor: target) else { throw .scenery("剑光无法与场景合成") }
+            composite.setViewport(content.viewport)
+            composite.setRenderPipelineState(swordArt.glowComposite)
+            composite.setFragmentTexture(bloomB, index: 0)
+            composite.setFragmentSamplerState(sampler, index: 0)
+            setPicture(composite, in: bloomB, half, index: 1)
+            composite.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+            composite.endEncoding()
         }
 
         // Pass 7.75: TAA-lite resolve (finalTex + history + depth -> taaOutput), only over a history the previous
@@ -2071,28 +2041,6 @@ final class MetalRenderer {
             ))
         }
 
-        func rotationY(_ r: Float) -> simd_float4x4 {
-            let c = cos(r)
-            let s = sin(r)
-            return simd_float4x4(columns: (
-                SIMD4<Float>(c, 0, -s, 0),
-                SIMD4<Float>(0, 1, 0, 0),
-                SIMD4<Float>(s, 0, c, 0),
-                SIMD4<Float>(0, 0, 0, 1)
-            ))
-        }
-
-        func rotationX(_ r: Float) -> simd_float4x4 {
-            let c = cos(r)
-            let s = sin(r)
-            return simd_float4x4(columns: (
-                SIMD4<Float>(1, 0, 0, 0),
-                SIMD4<Float>(0, c, s, 0),
-                SIMD4<Float>(0, -s, c, 0),
-                SIMD4<Float>(0, 0, 0, 1)
-            ))
-        }
-
         func rotationZ(_ r: Float) -> simd_float4x4 {
             let c = cos(r)
             let s = sin(r)
@@ -2124,38 +2072,8 @@ final class MetalRenderer {
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: vertexCount)
         }
 
-        func drawCube(_ model: simd_float4x4, _ color: SIMD4<Float>, emissive: Float = 0) {
-            draw(buffer: unitCubeVertexBuffer, vertexCount: 36, model: model, color: color, emissive: emissive)
-        }
-
-        func drawSphere(_ model: simd_float4x4, _ color: SIMD4<Float>, emissive: Float = 0) {
-            draw(buffer: unitSphereVertexBuffer, vertexCount: unitSphereVertexCount, model: model, color: color, emissive: emissive)
-        }
-
         func drawCylinder(_ model: simd_float4x4, _ color: SIMD4<Float>, emissive: Float = 0) {
             draw(buffer: unitCylinderVertexBuffer, vertexCount: unitCylinderVertexCount, model: model, color: color, emissive: emissive)
-        }
-
-        func drawCone(_ model: simd_float4x4, _ color: SIMD4<Float>, emissive: Float = 0) {
-            draw(buffer: unitConeVertexBuffer, vertexCount: unitConeVertexCount, model: model, color: color, emissive: emissive)
-        }
-
-        func drawWorldMeshPart(_ part: WorldMeshRenderPart, model: simd_float4x4, alpha: Float = 1) {
-            var color = part.baseColor
-            color.w *= alpha
-            draw(
-                buffer: part.buffer,
-                vertexCount: part.vertexCount,
-                model: model,
-                color: color,
-                emissive: part.emissive
-            )
-        }
-
-        func yawFacing(from origin: SIMD3<Float>, to target: SIMD3<Float>) -> Float {
-            let dir = target - origin
-            if abs(dir.x) + abs(dir.z) < 0.001 { return 0 }
-            return atan2(dir.x, -dir.z)
         }
 
         // Authored walking scenes supply their own geometry; arena props belong
@@ -2175,7 +2093,7 @@ final class MetalRenderer {
             buffer: trainingRingVertexBuffer,
             vertexCount: 96 * 6,
             model: translation(SIMD3<Float>(0, 0.005, -2.45)) * scale(SIMD3<Float>(4.2, 1, 3.15)),
-            color: SIMD4<Float>(0.62, 0.50, 0.34, 1),
+            color: SIMD4<Float>(0.44, 0.36, 0.25, 0.82),
             emissive: 0.02
         )
         // World-space props that match combat state.
@@ -2194,119 +2112,23 @@ final class MetalRenderer {
         let enemy = renderState.combatEnemy
         if enemy.isAlive {
             let pulse = 1.0 + 0.05 * sin(time * 5.0)
-            let wolfYaw = yawFacing(from: enemy.position, to: renderState.character3DPosition)
-            let wolfRoot = translation(enemy.position) * rotationY(wolfYaw)
-            let fur = renderState.isCombatEngaged
-                ? SIMD4<Float>(0.22, 0.20, 0.19, 1)
-                : SIMD4<Float>(0.30, 0.31, 0.31, 1)
-            let furDark = SIMD4<Float>(0.055, 0.052, 0.050, 1)
-            let bloodGlow = SIMD4<Float>(0.95, 0.08, 0.04, 1)
-            let muzzle = SIMD4<Float>(0.44, 0.40, 0.36, 1)
-
             draw(
                 buffer: trainingRingVertexBuffer,
                 vertexCount: 96 * 6,
                 model: translation(enemy.position + SIMD3<Float>(0, 0.018, 0)) * scale(SIMD3<Float>(0.95 * pulse, 1, 0.95 * pulse)),
-                color: SIMD4<Float>(0.86, 0.12, 0.06, 0.42),
+                color: SIMD4<Float>(0.67, 0.25, 0.17, 0.58),
                 emissive: renderState.isCombatEngaged ? 0.14 : 0.04
             )
-            if !wolfBeastWorldMeshParts.isEmpty {
-                let wolfModel = wolfRoot * scale(SIMD3<Float>(pulse, pulse, pulse))
-                for part in wolfBeastWorldMeshParts {
-                    drawWorldMeshPart(part, model: wolfModel)
-                }
-            } else {
-            drawSphere(
-                wolfRoot * translation(SIMD3<Float>(0, 0.64, 0.05)) * scale(SIMD3<Float>(1.18 * pulse, 0.62, 1.72)),
-                fur
-            )
-            drawSphere(
-                wolfRoot * translation(SIMD3<Float>(0, 0.78, -0.58)) * scale(SIMD3<Float>(0.72, 0.54, 0.78)),
-                renderState.isCombatEngaged ? SIMD4<Float>(0.28, 0.24, 0.22, 1) : SIMD4<Float>(0.38, 0.38, 0.36, 1)
-            )
-            drawSphere(
-                wolfRoot * translation(SIMD3<Float>(0, 0.60, 0.78)) * scale(SIMD3<Float>(0.82, 0.58, 0.74)),
-                fur
-            )
-            drawSphere(
-                wolfRoot * translation(SIMD3<Float>(0, 0.91, -0.98)) * scale(SIMD3<Float>(0.62, 0.50, 0.62)),
-                fur
-            )
-            drawCube(
-                wolfRoot * translation(SIMD3<Float>(0, 0.82, -1.42)) * scale(SIMD3<Float>(0.34, 0.22, 0.48)),
-                muzzle
-            )
-            drawCone(
-                wolfRoot * translation(SIMD3<Float>(0, 0.80, -1.76)) * rotationX(-.pi / 2) * scale(SIMD3<Float>(0.30, 0.42, 0.30)),
-                muzzle
-            )
-            drawCube(
-                wolfRoot * translation(SIMD3<Float>(-0.16, 0.96, -1.72)) * scale(SIMD3<Float>(0.075, 0.055, 0.040)),
-                bloodGlow,
-                emissive: 0.70
-            )
-            drawCube(
-                wolfRoot * translation(SIMD3<Float>(0.16, 0.96, -1.72)) * scale(SIMD3<Float>(0.075, 0.055, 0.040)),
-                bloodGlow,
-                emissive: 0.70
-            )
-            drawCone(
-                wolfRoot * translation(SIMD3<Float>(-0.27, 1.25, -1.00)) * rotationZ(0.24) * scale(SIMD3<Float>(0.24, 0.56, 0.24)),
-                furDark
-            )
-            drawCone(
-                wolfRoot * translation(SIMD3<Float>(0.27, 1.25, -1.00)) * rotationZ(-0.24) * scale(SIMD3<Float>(0.24, 0.56, 0.24)),
-                furDark
-            )
-            for x in [-0.14, 0.14] as [Float] {
-                drawCone(
-                    wolfRoot * translation(SIMD3<Float>(x, 0.66, -1.84)) * rotationX(-.pi / 2) * scale(SIMD3<Float>(0.045, 0.22, 0.045)),
-                    SIMD4<Float>(0.92, 0.88, 0.74, 1),
-                    emissive: renderState.isCombatEngaged ? 0.05 : 0
-                )
-            }
-            for z in [-0.44, -0.05, 0.34, 0.70] as [Float] {
-                drawCone(
-                    wolfRoot * translation(SIMD3<Float>(0, 1.05, z)) * scale(SIMD3<Float>(0.18, 0.46, 0.18)),
-                    renderState.isCombatEngaged ? SIMD4<Float>(0.22, 0.04, 0.03, 1) : furDark,
-                    emissive: renderState.isCombatEngaged ? 0.08 : 0
-                )
-            }
-            for x in [-0.40, 0.40] as [Float] {
-                for z in [-0.55, 0.62] as [Float] {
-                    let legLean: Float = z < 0 ? -0.16 : 0.12
-                    drawCylinder(
-                        wolfRoot * translation(SIMD3<Float>(x, 0.32, z)) * rotationX(legLean) * scale(SIMD3<Float>(0.16, 0.72, 0.16)),
-                        furDark
-                    )
-                    drawCube(
-                        wolfRoot * translation(SIMD3<Float>(x, 0.08, z - 0.10)) * scale(SIMD3<Float>(0.26, 0.12, 0.38)),
-                        furDark
-                    )
-                    drawCone(
-                        wolfRoot * translation(SIMD3<Float>(x, 0.06, z - 0.34)) * rotationX(-.pi / 2) * scale(SIMD3<Float>(0.055, 0.22, 0.055)),
-                        SIMD4<Float>(0.035, 0.030, 0.028, 1)
-                    )
-                }
-            }
-            drawCylinder(
-                wolfRoot * translation(SIMD3<Float>(0, 0.82, 1.16)) * rotationX(-0.82) * scale(SIMD3<Float>(0.18, 1.18, 0.18)),
-                furDark
-            )
-            drawSphere(
-                wolfRoot * translation(SIMD3<Float>(0, 1.05, 1.70)) * scale(SIMD3<Float>(0.22, 0.20, 0.34)),
-                furDark
-            )
-            }
+
         }
 
         // Low world-space markers for playable positions, kept subtle so they read as a field.
         draw(
             buffer: trainingRingVertexBuffer,
             vertexCount: 96 * 6,
-            model: translation(SIMD3<Float>(0, 0.014, 0)) * scale(SIMD3<Float>(0.62, 1, 0.62)),
-            color: SIMD4<Float>(0.20, 0.86, 0.92, 0.58),
-            emissive: 0.18
+            model: translation(frame.figure.position + SIMD3<Float>(0, 0.014, 0)) * scale(SIMD3<Float>(0.62, 1, 0.62)),
+            color: SIMD4<Float>(0.32, 0.65, 0.62, 0.65),
+            emissive: 0.06
         )
     }
 

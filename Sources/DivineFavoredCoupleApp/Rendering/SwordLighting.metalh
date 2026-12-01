@@ -1,0 +1,18 @@
+#ifndef DFC_SWORD_LIGHTING
+#define DFC_SWORD_LIGHTING
+#include <metal_stdlib>
+using namespace metal;
+
+struct SwordLamps { float4 edge, edgeColor, contact, contactColor; };
+inline float3 swordIrradiance(float3 p, float3 n, float4 emitter, float4 tint) {
+    float3 offset = emitter.xyz-p;
+    float sq = dot(offset,offset);
+    float reach = saturate(1.0-sq/max(0.0001,emitter.w*emitter.w));
+    float incidence = saturate(.30+.70*dot(n,offset*rsqrt(max(sq,.0001))));
+    return tint.rgb*(tint.w*reach*reach*incidence/(1+.67*sq));
+}
+inline float3 swordIncident(float3 p,float3 n,constant SwordLamps &lights) {
+    return swordIrradiance(p,n,lights.edge,lights.edgeColor)
+        + swordIrradiance(p,n,lights.contact,lights.contactColor);
+}
+#endif

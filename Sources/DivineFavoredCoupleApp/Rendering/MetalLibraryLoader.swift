@@ -23,8 +23,10 @@ enum MetalLibraryLoader {
 
             if let url = findResourceURL(bundle: bundle, name: "Shaders", ext: "metal") {
                 do {
-                    guard let walkURL = findResourceURL(bundle: bundle, name: "WalkLighting", ext: "metal") else { continue }
-                    let source = try [url, walkURL].map { try String(contentsOf: $0, encoding: .utf8) }.joined(separator: "\n")
+                    guard let walkURL = findResourceURL(bundle: bundle, name: "WalkLighting", ext: "metal"),
+                          let headerURL = findResourceURL(bundle: bundle, name: "SwordLighting", ext: "metalh")
+                    else { throw CocoaError(.fileReadNoSuchFile) }
+                    let source = try shaderSource([url, walkURL], header: headerURL)
                     let options = MTLCompileOptions()
                     return try device.makeLibrary(source: source, options: options)
                 } catch {
@@ -34,6 +36,15 @@ enum MetalLibraryLoader {
         }
 
         return nil
+    }
+
+    /// Runtime source compilation has no filesystem include path. Use the same header as the offline compiler.
+    static func shaderSource(_ units: [URL], header: URL) throws -> String {
+        let lighting = try String(contentsOf: header, encoding: .utf8)
+        return try units.map { unit in
+            try String(contentsOf: unit, encoding: .utf8)
+                .replacingOccurrences(of: "#include \"SwordLighting.metalh\"", with: lighting)
+        }.joined(separator: "\n")
     }
 
     private static func findResourceURL(bundle: Bundle, name: String, ext: String) -> URL? {

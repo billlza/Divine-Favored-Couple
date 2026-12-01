@@ -23,25 +23,16 @@ public struct SkillEquipPanel: View {
                 
                 ScrollView {
                     VStack(spacing: 8) {
-                        // 示例功法
-                        SkillListItem(skill: .swordControl, isSelected: selectedSkill?.id == EquippedSkill.swordControl.id) {
-                            selectedSkill = .swordControl
-                        }
-                        
-                        SkillListItem(skill: .goldenBell, isSelected: selectedSkill?.id == EquippedSkill.goldenBell.id) {
-                            selectedSkill = .goldenBell
-                        }
-                        
-                        SkillListItem(skill: .spiritBurst, isSelected: selectedSkill?.id == EquippedSkill.spiritBurst.id) {
-                            selectedSkill = .spiritBurst
-                        }
-                        
-                        SkillListItem(skill: .teleport, isSelected: selectedSkill?.id == EquippedSkill.teleport.id) {
-                            selectedSkill = .teleport
+                        ForEach(gameState.learnedSkills) { skill in
+                            SkillListItem(skill: skill, isSelected: selectedSkill?.id == skill.id) {
+                                selectedSkill = skill
+                            }
                         }
                     }
                 }
                 
+                Button("装配四式") { gameState.equipArenaSwordForms() }
+                    .buttonStyle(.bordered)
                 HStack(spacing: 8) {
                     Button("自动装配") {
                         guard let skill = selectedSkill else { return }
@@ -159,6 +150,7 @@ struct SkillListItem: View {
             )
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(skill.name)
         .onHover { hovering in
             isHovered = hovering
         }
@@ -202,6 +194,7 @@ struct EquipSlot: View {
                 }
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("装配到 " + slot.shortcutKey + " 槽")
             .contextMenu {
                 if skill != nil {
                     Button("移除") { onUnequip() }
@@ -258,7 +251,7 @@ struct SkillDetailView: View {
             .font(.subheadline)
             
             // 效果描述
-            Text("释放强力攻击，对敌人造成伤害。")
+            Text(SwordForm(rawValue: skill.id).map { $0.school + "　" + $0.gameDescription } ?? skill.name)
                 .font(.caption)
                 .foregroundColor(.white.opacity(0.6))
         }

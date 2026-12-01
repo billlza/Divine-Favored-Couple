@@ -14,7 +14,7 @@ final class CharacterNativeRuntimeTests: XCTestCase {
     func testLightingUniformsHaveTheSameLayoutOnTheGPU() throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let shader = package.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Rendering/Shaders.metal")
-        let source = try String(contentsOf: shader, encoding: .utf8) + """
+        let source = try MetalLibraryLoader.shaderSource([shader], header: shader.deletingLastPathComponent().appendingPathComponent("SwordLighting.metalh")) + """
         kernel void inspectCharacterLighting(constant LightingUniforms& lighting [[buffer(0)]],
             device float* out [[buffer(1)]]) {
             out[0] = sizeof(Light); out[1] = sizeof(LightingUniforms);
@@ -415,7 +415,8 @@ final class CharacterNativeRuntimeTests: XCTestCase {
                          minimumShades: Int = 100) throws -> [UInt8] {
         let width = 1200, height = 1000
         let shader = package.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Rendering/Shaders.metal")
-        let library = try device.makeLibrary(source: String(contentsOf: shader, encoding: .utf8), options: nil)
+        let source = try MetalLibraryLoader.shaderSource([shader], header: shader.deletingLastPathComponent().appendingPathComponent("SwordLighting.metalh"))
+        let library = try device.makeLibrary(source: source, options: nil)
         let description = MTLRenderPipelineDescriptor()
         description.vertexFunction = library.makeFunction(name: "authoredCharacterVertexShader")
         description.fragmentFunction = library.makeFunction(name: "authoredCharacterFragmentShader")

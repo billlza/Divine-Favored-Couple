@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import sys
+import subprocess
 import bpy
 import numpy as np
 
@@ -13,7 +14,7 @@ from export_character import export
 def write_walking_model(collection,rig,blend,output):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     # The rig, bind matrices and metre scale are inherited without any bone edits.
-    base=ROOT/'LiQingran/Character3D/Deliverables/FullBody_2026-11-17_Expression'
+    base=ROOT/'Sources/DivineFavoredCoupleApp/Resources/LiQingran3D'
     motion=json.loads((base/'liqingran.rig.json').read_text())
     if [b.name for b in rig.data.bones]!=[b['name'] for b in motion['bones']]:
         raise ValueError('Walking skeleton differs from the performance skeleton')
@@ -36,4 +37,8 @@ def write_walking_model(collection,rig,blend,output):
                     (output/name).write_bytes(node.image.packed_file.data)
                 else:
                     (output/name).write_bytes(Path(bpy.path.abspath(node.image.filepath)).read_bytes())
-    return export(objects,rig,motion,output,blend,head_source='520 portrait face fit; white robe character reference')
+    export(objects,rig,motion,output,blend,head_source='520 portrait face fit; white robe character reference')
+    author = ROOT / 'Docs/Art/Combat/SwordForms/build_sword_forms.py'
+    subprocess.run([bpy.app.binary_path, '-b', '--factory-startup', '--disable-autoexec', '--python-exit-code', '1',
+                    '-P', str(author), '--', 'bake', '--runtime', str(output.resolve())], check=True)
+    return json.loads((output/'liqingran.native.json').read_bytes())

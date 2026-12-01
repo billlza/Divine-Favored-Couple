@@ -72,7 +72,8 @@ final class LegacyActionRouter {
             if frame.pressed.contains(.arenaDodge) { state.performDodge() }
             if frame.pressed.contains(.arenaUltimate) { state.performUltimate() }
             for (slot, action) in Self.skills.enumerated() where frame.pressed.contains(action) {
-                if targets.game.tryActivateSkill(slotIndex: slot, renderState: state) {
+                if targets.game.tryActivateSkill(slotIndex: slot, renderState: state),
+                   SkillSlot(rawValue: slot).flatMap({ targets.game.equippedSkill(for: $0) }).flatMap({ SwordForm(rawValue: $0.id) }) == nil {
                     AudioService.shared.playSFX(.skill)
                 }
             }

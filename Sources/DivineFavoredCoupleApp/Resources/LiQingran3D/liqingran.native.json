@@ -5,14 +5,14 @@
   "displayName": "李清然",
   "source": {
     "file": "Qingran_Performance.blend",
-    "sha256": "d9b3190bab1f36589d0180d8c39a452db1b5f382d9be7ae1a80b999d43b96d7a",
+    "sha256": "11c26aac4f6f16877b1d756fc4ccc923a9235220d9ea38da0e4c7546c0175202",
     "body": "Continuous anatomical MPFB mesh",
     "head": "520 portrait face fit; white robe character reference",
     "license": "Licenses/BODY_LICENSE.ASSETS.md"
   },
   "vertexStride": 96,
-  "vertexCount": 416921,
-  "indexCount": 2278326,
+  "vertexCount": 435173,
+  "indexCount": 2378046,
   "bounds": [
     [
       -0.5140340328216553,
@@ -27,13 +27,13 @@
   ],
   "vertices": {
     "path": "liqingran.vertices",
-    "sizeBytes": 40024416,
-    "sha256": "877b816b91d65b073ad032a003d21938d0d32fc56fa92779db73fd3714e045e9"
+    "sizeBytes": 41776608,
+    "sha256": "bc6bb7af3688c9cf605ee43c8ba68381b38b9c226d73b74762ff25e93a55aa8d"
   },
   "indices": {
     "path": "liqingran.indices",
-    "sizeBytes": 9113304,
-    "sha256": "07c94c680a542dde9f5a7f8721ddf71d65013f4cd72de205fb6f1ff4f3c03a8f"
+    "sizeBytes": 9512184,
+    "sha256": "45dc9723eb4c7ee001e14d60ba4c2eddd16fd5810b7addaa38f05e04234ab6b0"
   },
   "rig": {
     "path": "liqingran.rig.json",
@@ -876,6 +876,76 @@
       "surface": "hair",
       "albedo": "QingranHair.png",
       "detail": "QingranHairDetail.png"
+    },
+    {
+      "id": "material_56",
+      "name": "Double-faced ivory shoulder silk",
+      "color": [
+        0.75,
+        0.7450000047683716,
+        0.7099999785423279
+      ],
+      "roughness": 0.7699999809265137,
+      "metallic": 0.0,
+      "surface": "cloth",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_57",
+      "name": "Raised pearl couching",
+      "color": [
+        0.6100000143051147,
+        0.5799999833106995,
+        0.44999998807907104
+      ],
+      "roughness": 0.550000011920929,
+      "metallic": 0.0,
+      "surface": "cloth",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_58",
+      "name": "Celadon under-thread",
+      "color": [
+        0.23000000417232513,
+        0.3700000047683716,
+        0.3499999940395355
+      ],
+      "roughness": 0.6899999976158142,
+      "metallic": 0.0,
+      "surface": "cloth",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_59",
+      "name": "Celadon pendant glaze",
+      "color": [
+        0.09000000357627869,
+        0.3799999952316284,
+        0.3700000047683716
+      ],
+      "roughness": 0.23999999463558197,
+      "metallic": 0.20999999344348907,
+      "surface": "jade",
+      "albedo": null,
+      "detail": null
+    },
+    {
+      "id": "material_60",
+      "name": "Deep silk binding",
+      "color": [
+        0.04100000113248825,
+        0.13699999451637268,
+        0.1420000046491623
+      ],
+      "roughness": 0.6800000071525574,
+      "metallic": 0.0,
+      "surface": "cloth",
+      "albedo": null,
+      "detail": null
     }
   ],
   "parts": [
@@ -1284,6 +1354,81 @@
       "material": "material_55",
       "indexStart": 2227122,
       "indexCount": 51204
+    },
+    {
+      "id": "Combed fringe over the brow_0",
+      "group": "hair",
+      "material": "material_55",
+      "indexStart": 2278326,
+      "indexCount": 36672
+    },
+    {
+      "id": "Left shoulder yoke_0",
+      "group": "outerRobe",
+      "material": "material_56",
+      "indexStart": 2314998,
+      "indexCount": 12288
+    },
+    {
+      "id": "Left shoulder embroidery_0",
+      "group": "outerRobe",
+      "material": "material_57",
+      "indexStart": 2327286,
+      "indexCount": 5124
+    },
+    {
+      "id": "Left shoulder embroidery_1",
+      "group": "outerRobe",
+      "material": "material_58",
+      "indexStart": 2332410,
+      "indexCount": 1956
+    },
+    {
+      "id": "Right shoulder yoke_0",
+      "group": "outerRobe",
+      "material": "material_56",
+      "indexStart": 2334366,
+      "indexCount": 12288
+    },
+    {
+      "id": "Right shoulder embroidery_0",
+      "group": "outerRobe",
+      "material": "material_57",
+      "indexStart": 2346654,
+      "indexCount": 5124
+    },
+    {
+      "id": "Right shoulder embroidery_1",
+      "group": "outerRobe",
+      "material": "material_58",
+      "indexStart": 2351778,
+      "indexCount": 1956
+    },
+    {
+      "id": "Lotus filigree ear pendants_0",
+      "group": "ornaments",
+      "material": "material_23",
+      "indexStart": 2353734,
+      "indexCount": 15768
+    },
+    {
+      "id": "Lotus filigree ear pendants_1",
+      "group": "ornaments",
+      "material": "material_59",
+      "indexStart": 2369502,
+      "indexCount": 2184
+    },
+    {
+      "id": "Lotus filigree ear pendants_2",
+      "group": "ornaments",
+      "material": "material_60",
+      "indexStart": 2371686,
+      "indexCount": 6360
     }
-  ]
+  ],
+  "swordplay": {
+    "path": "liqingran.swordplay.json",
+    "sizeBytes": 2915404,
+    "sha256": "20abe03873996e6dc8f50ae800e5237853e55e327f6bb0c396ade245ce5c5ee4"
+  }
 }

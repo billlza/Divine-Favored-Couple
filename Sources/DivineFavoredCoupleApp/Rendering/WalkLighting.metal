@@ -1,4 +1,5 @@
 #include <metal_stdlib>
+#include "SwordLighting.metalh"
 using namespace metal;
 
 struct WalkPoint {
@@ -95,7 +96,7 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
     constant WalkMaterial& mat [[buffer(1)]], constant WalkShadow& terrain [[buffer(2)]],
     constant WalkShadow& traveller [[buffer(3)]], constant WalkShadow& dummy [[buffer(4)]], texture2d<float> albedo [[texture(0)]],
     texture2d<float> surface [[texture(1)]], depth2d<float> staticDepth [[texture(2)]],
-    depth2d<float> movingDepth [[texture(3)]], texture2d<float> sky [[texture(4)]], depth2d<float> dummyDepth [[texture(5)]], sampler tiles [[sampler(0)]]) {
+    depth2d<float> movingDepth [[texture(3)]], texture2d<float> sky [[texture(4)]], depth2d<float> dummyDepth [[texture(5)]], sampler tiles [[sampler(0)]], constant SwordLamps& lamps [[buffer(7)]]) {
     float3 V = normalize(f.eyeTime.xyz-v.world);
     float3 dx = dfdx(v.world), dy = dfdy(v.world);
     float3 base = mat.color.rgb;
@@ -128,7 +129,7 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
     float visible = daylightVisible(v.world + n*.018,terrain,staticDepth) * daylightVisible(v.world+n*.0015,traveller,movingDepth);
     visible *= daylightVisible(v.world + n*.004, dummy, dummyDepth);
     float nl = saturate(dot(n,L));
-    float3 light = hemi + visible*nl*float3(2.1,1.70,1.28);
+    float3 light = hemi + visible*nl*float3(2.1,1.70,1.28) + swordIncident(v.world,n,lamps);
     if (mat.maps.z != 0) light += visible * saturate(dot(-n,L)) * float3(.42,.55,.28);
     float3 h = normalize(L+V);
     float a2 = pow(clamp(rough,.12,.97),4);

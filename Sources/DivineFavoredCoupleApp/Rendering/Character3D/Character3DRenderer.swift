@@ -77,7 +77,7 @@ public struct CharacterUniforms: Sendable {
     public var normalMatrix: simd_float3x3
     public var cameraPosition: SIMD3<Float>
     public var time: Float
-    public var padding: Float
+    public var groundContact: Float
     
     public init() {
         self.modelMatrix = matrix_identity_float4x4
@@ -85,7 +85,7 @@ public struct CharacterUniforms: Sendable {
         self.normalMatrix = simd_float3x3(1)
         self.cameraPosition = .zero
         self.time = 0
-        self.padding = 0
+        self.groundContact = 0
     }
 }
 
@@ -135,6 +135,9 @@ public final class Character3DRenderer {
     private let physics: VerletPhysicsEngine
     private let materials: PBRMaterialSystem
     /// Poses the authored rig, when the asset has one; the procedural rig is posed by the subsystems otherwise.
+    var swordLamps = SwordLamps()
+    var swordMoment: SwordMoment?
+    var defeatSeconds: Float?
     let authoredRigPlayer: CharacterRigPlayer?
     private let surfaceSampler: MTLSamplerState?
     private let whiteTexture: MTLTexture?
@@ -314,7 +317,7 @@ public final class Character3DRenderer {
     public func update(time: Double, seconds: Float, traveller: TravellerPose, gaze: GazePose) {
         precondition(time.isFinite, "the ambience's time is a number of seconds")
         self.time = Float(time)
-        authoredRigPlayer?.show(time: time, traveller: traveller, gaze: gaze)
+        authoredRigPlayer?.show(time: time, traveller: traveller, gaze: gaze, sword: swordMoment, defeatSeconds: defeatSeconds)
         guard seconds.isFinite, seconds > 0 else { return }
 
         if authoredRigPlayer == nil {
@@ -394,6 +397,7 @@ public final class Character3DRenderer {
         uniforms.normalMatrix = Self.normalMatrix(from: modelMatrix)
         uniforms.cameraPosition = cameraPosition
         uniforms.time = time
+        uniforms.groundContact = defeatSeconds == nil ? 0 : 1
         
         // 绑定通用缓冲区
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<CharacterUniforms>.stride, index: 1)
@@ -402,6 +406,8 @@ public final class Character3DRenderer {
         }
         encoder.setFragmentBuffer(materials.getMaterialBuffer(), offset: 0, index: 1)
 
+        var lamps = swordLamps
+        encoder.setFragmentBytes(&lamps,length:MemoryLayout<SwordLamps>.stride,index:7)
         var shadow = shadowUniforms
         if let texture = shadowMapTexture {
             shadow.texelSize = SIMD2(1 / Float(texture.width), 1 / Float(texture.height))
@@ -455,6 +461,7 @@ public final class Character3DRenderer {
         for submesh in meshData.submeshes {
             if let material = characterAsset.authoredMaterials[submesh.materialId] {
                 var surface = CharacterSurfaceUniforms(material)
+                surface.cloudDissolve = swordMoment?.bodyDissolve ?? 0
                 encoder.setFragmentBytes(&surface, length: MemoryLayout<CharacterSurfaceUniforms>.stride, index: 4)
                 encoder.setFragmentTexture(material.albedo ?? whiteTexture, index: 0)
                 encoder.setFragmentTexture(material.detail ?? whiteTexture, index: 1)

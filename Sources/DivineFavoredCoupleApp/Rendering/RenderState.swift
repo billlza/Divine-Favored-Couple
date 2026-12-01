@@ -358,6 +358,12 @@ public class RenderState: ObservableObject {
     @Published public var combatDummy: CombatDummyState = CombatDummyState()
 
     private var combatClock: Float = 0
+    var arenaCombatSeconds: Float { combatClock }
+    var secondsSinceWolfStrike: Float { combatEnemy.aiState == .attackCooldown ? combatClock - combatEnemy.lastAttackTime : -1 }
+    private(set) var wolfStrideWeight: Float = 0
+    private(set) var wolfStridePhase: Float = 0
+    private(set) var defeatStarted: Float?
+    var defeatSeconds: Float? { defeatStarted.map { max(0, combatClock-$0) } }
     private var lastAttackClock: Float = -999
 
     public struct CombatEnemyState: Sendable, Equatable {
@@ -488,11 +494,79 @@ public class RenderState: ObservableObject {
         var elapsedInPhase: Float
         var timings: SkillCastTimings
         var didCommitAtActive: Bool
+        var didStrike = false
         var callbacks: SkillCastCallbacks
     }
 
     private var currentCast: SkillCastRuntime? = nil
     private var bufferedCast: SkillCastRuntime? = nil
+    private var swordOrigin = SIMD3<Float>.zero
+    private var swordTarget = SIMD3<Float>.zero
+    private var swordHeading: Float = 0
+    private var swordConnected = false
+
+    var swordMoment: SwordMoment? {
+        guard arenaPhase != .hidden, let cast = currentCast, let form = SwordForm(rawValue: cast.skillId) else { return nil }
+        let before: Float
+        switch cast.phase {
+        case .windup: before = 0
+        case .active: before = cast.timings.windup
+        case .recovery: before = cast.timings.windup + cast.timings.active
+        }
+        return SwordMoment(form: form, seconds: before + cast.elapsedInPhase, origin: swordOrigin, target: swordTarget,
+                           heading: swordHeading, connected: swordConnected)
+    }
+
+    private func aimSword(_ form: SwordForm) {
+        swordOrigin = character3DPosition
+        swordHeading = character3DYawRadians
+        swordConnected = false
+        let forward = SIMD3(sin(swordHeading), Float(0), -cos(swordHeading))
+        if form == .cloudWithoutForm {
+            swordTarget = swordOrigin + SIMD3(cos(swordHeading), 0, sin(swordHeading)) * form.reach
+            return
+        }
+        let position = nearestSwordTarget(in: form.reach)
+        swordTarget = position ?? (swordOrigin + forward * form.reach)
+        let delta = swordTarget - swordOrigin
+        if hypot(delta.x, delta.z) > 0.04 { swordHeading = atan2(delta.x, -delta.z) }
+        character3DYawRadians = swordHeading
+    }
+
+    private func nearestSwordTarget(in reach: Float) -> SIMD3<Float>? {
+        let options = [(combatEnemy.isAlive, combatEnemy.position), (combatDummy.isAlive, combatDummy.position)]
+        return options.filter { $0.0 && distanceXZ(character3DPosition, $0.1) <= reach }
+            .min { distanceXZ(character3DPosition, $0.1) < distanceXZ(character3DPosition, $1.1) }?.1
+    }
+
+    private func strike(_ form: SwordForm) {
+        if form == .cloudWithoutForm {
+            character3DPosition.x = swordTarget.x
+            character3DPosition.z = swordTarget.z
+            character3DVelocity.x = 0
+            character3DVelocity.z = 0
+            dodgeInvulnTimer = max(dodgeInvulnTimer, 0.52)
+            setCombatMessage("云霓无相 · 化云脱身")
+            return
+        }
+        if let contact = nearestSwordTarget(in: form.reach) {
+            swordTarget = contact
+            swordConnected = true
+        }
+        let damage: Int
+        switch form {
+        case .startledBough: damage = 95
+        case .drivingRain: damage = 175
+        case .dappledCanopy: damage = 160
+        case .breakingWaves: damage = 155
+        case .whiteStag: damage = 205
+        case .overCangzhou: damage = 185
+        case .daoOne: damage = 330
+        case .cloudWithoutForm: return
+        }
+        _ = damageNearestCombatTarget(damage: damage, range: form.reach, hitVerb: form.title, defeatVerb: form.title)
+    }
+
     @Published public private(set) var skillCastHUD: SkillCastHUDState? = nil
 
     /// 苍云界场景渲染器
@@ -996,6 +1070,7 @@ public class RenderState: ObservableObject {
         let previous = arenaPhase
         guard phase != previous else { return nil }
         arenaPhase = phase
+        if currentCast.flatMap({ SwordForm(rawValue: $0.skillId) }) != nil { AudioService.shared.holdSword(phase != .live) }
         if previous == .live { haltArena() }
         guard previous == .hidden, lastLoadedPackId == nil else { return nil }
         return reloadScenePackNow()
@@ -1025,22 +1100,26 @@ public class RenderState: ObservableObject {
 
         cast.elapsedInPhase += dt
 
-        func advancePhase(_ next: SkillCastRuntime.Phase) {
+        func advancePhase(_ next: SkillCastRuntime.Phase, after duration: Float) {
             cast.phase = next
-            cast.elapsedInPhase = 0
+            cast.elapsedInPhase -= max(0, duration)
         }
 
         switch cast.phase {
         case .windup:
             if cast.elapsedInPhase >= max(0, cast.timings.windup) {
-                advancePhase(.active)
+                advancePhase(.active, after: cast.timings.windup)
                 // Active start = 命中窗口：在这里做结算（扣费/CD）+ 触发主要 VFX/动画
                 if !cast.didCommitAtActive {
                     let ok = cast.callbacks.onCommitAtActive?() ?? true
                     cast.didCommitAtActive = true
                     if ok {
-                        activateVFX(skillId: cast.skillId)
-                        trigger3DSkillAnimation(skillId: cast.skillId)
+                        if let form = SwordForm(rawValue: cast.skillId) {
+                            AudioService.shared.playSword(form)
+                        } else {
+                            activateVFX(skillId: cast.skillId)
+                            trigger3DSkillAnimation(skillId: cast.skillId)
+                        }
                     } else {
                         // Commit failed → treat as cancelled/fizzle
                         cast.callbacks.onCancelled?("commit_failed")
@@ -1057,7 +1136,7 @@ public class RenderState: ObservableObject {
             }
         case .active:
             if cast.elapsedInPhase >= max(0, cast.timings.active) {
-                advancePhase(.recovery)
+                advancePhase(.recovery, after: cast.timings.active)
             }
         case .recovery:
             if cast.elapsedInPhase >= max(0, cast.timings.recovery) {
@@ -1079,6 +1158,12 @@ public class RenderState: ObservableObject {
             }
         }
 
+        if cast.phase == .active, cast.didCommitAtActive, !cast.didStrike,
+           let form = SwordForm(rawValue: cast.skillId),
+           cast.elapsedInPhase + 0.0001 >= Float(form.impactFrame - form.beats.release) / 30 {
+            cast.didStrike = true
+            strike(form)
+        }
         currentCast = cast
         publishSkillCastHUD(cast)
     }
@@ -1110,6 +1195,7 @@ public class RenderState: ObservableObject {
     /// 中断当前（与缓冲的）技能释放，不触发结算
     public func interruptSkillCasting(reason: String, cancelBuffered: Bool = true) {
         if let cast = currentCast {
+            if SwordForm(rawValue: cast.skillId) != nil { AudioService.shared.stopSword() }
             cast.callbacks.onCancelled?(reason)
         }
         currentCast = nil
@@ -1222,7 +1308,7 @@ public class RenderState: ObservableObject {
 
         // Enemy AI: chase + melee attack
         guard combatEnemy.isAlive else { return }
-        guard playerCombatHP > 0 else { return }
+        guard playerCombatHP > 0 else { wolfStrideWeight = 0; return }
 
         var e = combatEnemy
         let p = character3DPosition
@@ -1246,10 +1332,19 @@ public class RenderState: ObservableObject {
         if dist > attackRange {
             e.aiState = .chase
             // simple steering toward player
-            let inv = 1.0 / max(0.0001, dist)
-            e.position.x += dx * inv * chaseSpeed * dt
-            e.position.z += dz * inv * chaseSpeed * dt
+            let step = min(dist - attackRange, chaseSpeed * dt)
+            e.position.x += dx / dist * step
+            e.position.z += dz / dist * step
+            wolfStridePhase = (wolfStridePhase + step * 7.8).truncatingRemainder(dividingBy: 2 * .pi)
+            wolfStrideWeight = min(1, wolfStrideWeight + dt * 8)
         } else {
+            wolfStrideWeight = max(0, wolfStrideWeight - dt*8)
+            // Keep the animal's body clear of the traveller even when she walks or dodges into it.
+            if dist < 1.24 {
+                let away = dist > 0.001 ? SIMD2(-dx,-dz)/dist : SIMD2(-sin(character3DYawRadians),cos(character3DYawRadians))
+                e.position.x = p.x + away.x*1.24
+                e.position.z = p.z + away.y*1.24
+            }
             // in range: attack if cooldown ready
             if combatClock - e.lastAttackTime >= attackCooldown {
                 e.aiState = .attackCooldown
@@ -1367,6 +1462,7 @@ public class RenderState: ObservableObject {
         }
 
         didEnterDefeatState = true
+        defeatStarted = combatClock
         moveInput = .zero
         character3DVelocity.x = 0
         character3DVelocity.z = 0
@@ -1492,6 +1588,11 @@ public class RenderState: ObservableObject {
 
     @discardableResult
     public func resolveEquippedSkillCombatEffect(_ skill: EquippedSkill) -> String {
+        if let form = SwordForm(rawValue: skill.id) {
+            if form != .cloudWithoutForm { startCombatEncounter() }
+            setCombatMessage(form.title + " · 起势")
+            return combatDummy.lastMessage
+        }
         startCombatEncounter(message: "功法灵压外放，遭遇战开始！")
 
         switch skill.id {
@@ -1601,6 +1702,9 @@ public class RenderState: ObservableObject {
     public func resetCombatDummy() {
         combatDummy = CombatDummyState()
         combatEnemy = CombatEnemyState()
+        wolfStrideWeight = 0
+        wolfStridePhase = 0
+        defeatStarted = nil
         playerCombatHP = 1000
         isCombatEngaged = false
         hitFxTimer = 0
@@ -1944,6 +2048,7 @@ public class RenderState: ObservableObject {
             didCommitAtActive: false,
             callbacks: callbacks
         )
+        if let form = SwordForm(rawValue: skillId) { aimSword(form) }
         currentCast = cast
         publishSkillCastHUD(cast)
         // Visual: lock casting animation for windup+active (recovery uses base state)
@@ -1951,6 +2056,11 @@ public class RenderState: ObservableObject {
     }
 
     private func defaultTimings(for skillId: String) -> SkillCastTimings {
+        if let form = SwordForm(rawValue: skillId) {
+            let b = form.beats
+            return SkillCastTimings(windup: Float(b.release)/30, active: Float(b.settle-b.release)/30,
+                                    recovery: Float(b.end-b.settle)/30, vfxAt: 0, cancelWindow: 0.13)
+        }
         switch skillId {
         // combat demo keys
         case "skill_u", "skill_i", "skill_o", "skill_l":
@@ -2039,7 +2149,7 @@ public class RenderState: ObservableObject {
         let len2 = moveInput.x * moveInput.x + moveInput.y * moveInput.y
         let hasInput = len2 > 0.0001
 
-        let controlLocked = isPlayerDefeated || (hitStunTimer > 0) || (dodgeLockTimer > 0)
+        let controlLocked = isPlayerDefeated || (hitStunTimer > 0) || (dodgeLockTimer > 0) || swordMoment != nil
 
         // 2D：像素/秒（UI 叠加层移动）—仅在有输入时移动
         if hasInput && !controlLocked {
@@ -2645,10 +2755,12 @@ public class RenderState: ObservableObject {
 
     /// Shows the character `time` seconds into the ambience, `seconds` after the previous frame, travelling as
     /// `traveller` travels and turned to look as `gaze` turns her; see `Character3DRenderer.update`.
-    func update3DCharacter(time: Double, seconds: Float, traveller: TravellerPose, gaze: GazePose) {
+    func update3DCharacter(time: Double, seconds: Float, traveller: TravellerPose, gaze: GazePose, sword: SwordMoment? = nil, falling: Float? = nil) {
         guard let renderer = character3DRenderer, use3DCharacter else { return }
 
         // 更新 3D 角色
+        renderer.swordMoment = sword
+        renderer.defeatSeconds = falling
         renderer.update(time: time, seconds: seconds, traveller: traveller, gaze: gaze)
 
         // 同步风力到 3D 角色物理
@@ -2666,7 +2778,7 @@ public class RenderState: ObservableObject {
     func updateArena3DCharacter(time: Double, seconds: Float) {
         guard let gait = arenaGait else { return }
         update3DCharacter(time: time, seconds: seconds, traveller: gait.pose(at: character3DPosition, facing: character3DYawRadians),
-                          gaze: .ahead)
+                          gaze: .ahead, sword: swordMoment, falling: defeatSeconds)
     }
 
     /// 设置 3D 角色动画状态
@@ -2750,7 +2862,7 @@ public class RenderState: ObservableObject {
 
     // MARK: - Scene Pack Mapping
 
-    private func applyScenePack(
+    func applyScenePack(
         result: SceneLoadResult,
         packPath: URL?,
         textureManager: TextureManager

@@ -43,8 +43,10 @@ struct CangyunRuntimeScene {
 
     func encode(_ encoder: MTLRenderCommandEncoder, viewProjection: simd_float4x4,
                 eye: SIMD3<Float>, time: Float, character: Character3DRenderer? = nil, horizonOrigin: SIMD3<Float>? = nil,
-                dummyPosition: SIMD3<Float>? = nil) {
+                dummyPosition: SIMD3<Float>? = nil, swordLamps: SwordLamps = .init()) {
         daylight.begin(encoder, projection: viewProjection, eye: eye, time: time, character: character, dummyPosition: dummyPosition)
+        var lamps = swordLamps
+        encoder.setFragmentBytes(&lamps,length:MemoryLayout<SwordLamps>.stride,index:7)
         encoder.setVertexBuffer(vertices, offset: 0, index: 0)
         let nearFrame = WalkDaylight.Frame(projection: viewProjection, eyeTime: SIMD4(eye,time))
         var shifted = matrix_identity_float4x4
