@@ -163,10 +163,7 @@ final class CangyunRuntimeTests: XCTestCase {
         var pixels = [UInt8](repeating: 0, count: width * height * 4)
         color.getBytes(&pixels, bytesPerRow: width * 4,
             from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0)
-        let sampled = stride(from: 0, to: pixels.count - 4, by: 732).map {
-            UInt32(pixels[$0]) << 16 | UInt32(pixels[$0 + 1]) << 8 | UInt32(pixels[$0 + 2])
-        }
-        XCTAssertGreaterThan(Set(sampled).count, 120)
+        XCTAssertGreaterThan(sampledColorCount(in: pixels, byteStride: 732), 120)
         let colorSpace = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
         let rawImage = try XCTUnwrap(CIImage(mtlTexture: color, options: [.colorSpace: colorSpace]))
         let image = rawImage.transformed(by: CGAffineTransform(translationX: 0, y: CGFloat(height)).scaledBy(x: 1, y: -1))

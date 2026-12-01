@@ -36,6 +36,7 @@ jobs:
           xcodebuild -version
           swift --version
           system_profiler SPDisplaysDataType
+          swift -e 'import Metal; print("Metal devices", MTLCopyAllDevices().map(\.name))'
       - name: Build and verify the release app
         env:
           DFC_SWIFT_BUILD_SYSTEM: native

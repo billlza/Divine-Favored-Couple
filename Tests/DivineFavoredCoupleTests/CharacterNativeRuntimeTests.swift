@@ -458,8 +458,7 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         XCTAssertEqual(command.status,.completed,"\(String(describing: command.error))")
         var bytes = [UInt8](repeating: 0,count: width*height*4)
         color.getBytes(&bytes,bytesPerRow: width*4,from: MTLRegionMake2D(0,0,width,height),mipmapLevel: 0)
-        let shades = stride(from: 0,to: bytes.count-4,by: 412).map { UInt32(bytes[$0])<<16 | UInt32(bytes[$0+1])<<8 | UInt32(bytes[$0+2]) }
-        XCTAssertGreaterThan(Set(shades).count,minimumShades)
+        XCTAssertGreaterThan(sampledColorCount(in: bytes, byteStride: 412), minimumShades)
         if let folder = ProcessInfo.processInfo.environment["DFC_CHARACTER_EVIDENCE"] {
             let directory = URL(fileURLWithPath: folder)
             try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
