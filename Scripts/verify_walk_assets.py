@@ -22,7 +22,8 @@ def check(name, blend):
     if digest(blend) != manifest["sourceBlendSHA256"]:
         raise ValueError(f"{name}: out-of-date Blender export")
     for file_key, hash_key, count_key, stride in (
-        ("vertexFile", "sha256", "vertexCount", 48), ("indexFile", "indexSHA256", "indexCount", 4)
+        ("vertexFile", "sha256", "vertexCount", 48),
+        ("indexFile", "indexSHA256", "indexCount", 4),
     ):
         path = WALK / manifest[file_key]
         if path.stat().st_size != manifest[count_key] * stride or digest(path) != manifest[hash_key]:
@@ -40,7 +41,7 @@ def check(name, blend):
     anchored = sum(p["indexCount"] for p in manifest["parts"] if p.get("anchor") == "trainingDummy")
     if (name == "training_court") != (anchored > 0):
         raise ValueError(f"{name}: incorrect training dummy assignment")
-    print(f"{name}: {len(indices)//3:,} triangles, {len(textures)} maps, Blender SHA-256 verified")
+    print(f"{name}: {len(indices) // 3:,} triangles, {len(textures)} maps, Blender SHA-256 verified")
 
 
 if __name__ == "__main__":

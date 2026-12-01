@@ -42,6 +42,16 @@ jobs:
         run: |
           Scripts/build_macos_app.sh release
           codesign --verify --deep --strict "$DFC_APP_OUTPUT_DIR/Divine Favored Couple.app"
+      - name: Archive the signed app
+        run: ditto -c -k --keepParent "$RUNNER_TEMP/release-game/Divine Favored Couple.app" "$RUNNER_TEMP/Divine-Favored-Couple-macOS.zip"
+      - name: Upload the macOS build
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Divine-Favored-Couple-macOS
+          path: ${{ runner.temp }}/Divine-Favored-Couple-macOS.zip
+          compression-level: 0
+          retention-days: 5
+          if-no-files-found: error
       - name: Run the complete test suite
         env:
           DFC_WORLD_EVIDENCE: ${{ runner.temp }}/scene-evidence

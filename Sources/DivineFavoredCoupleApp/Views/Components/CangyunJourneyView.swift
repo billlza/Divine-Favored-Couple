@@ -35,6 +35,7 @@ struct CangyunJourneyView: View {
             let inset = max(32, min(geometry.size.width * 0.045, 70))
             let rail = min(310, geometry.size.width * 0.27)
             ZStack {
+                Folio.deep.ignoresSafeArea()
                 if displayedID == stop.id, let landscape {
                     AtlasLandscapeView(landscape: landscape, clay: clay)
                         .accessibilityLabel(stop.name + "，拖动环视，滚轮拉近，双击复位")

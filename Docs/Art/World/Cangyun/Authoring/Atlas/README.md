@@ -45,6 +45,6 @@ court=Docs/Art/World/Cangyun/Authoring/TrainingCourt/build_court.py
 
 ## 本机验收
 
-2026 年 12 月 1 日，`swift test --build-system native --jobs 6` 通过 946 项 XCTest 和 39 项 Swift Testing。Blender 回读八处最终 USD 后，没有发现零长度法线或退化三角面。平西镇的 5,960 次身体净空与落地探测通过，地面最大高差为 0.522 毫米。
+2026 年 12 月 1 日，`swift test --build-system native --jobs 6` 在独立检出的 CI 版本上通过 947 项 XCTest 和 39 项 Swift Testing。Blender 回读八处最终 USD 后，没有发现零长度法线或退化三角面。平西镇的 5,960 次身体净空与落地探测通过，地面最大高差为 0.522 毫米。
 
-Release 试玩包经过本机签名校验。窗口实测覆盖平西镇步行入口、从路上返回图志、幽都环视与素模切换，以及演武场显示。图志的模型、天空和局部贴图合计约 345 MiB。SwiftPM 对此项目采用的 `--build-system native` 参数仍给出弃用提示。
+木人桩另外检查了正常、移位和倒下时的模型与地面投影。Release 试玩包经过本机签名校验。窗口实测覆盖平西镇步行入口、从路上返回图志、幽都环视与素模切换，以及演武场显示。图志的模型、天空和局部贴图合计约 347 MiB。SwiftPM 对此项目采用的 `--build-system native` 参数仍给出弃用提示。
