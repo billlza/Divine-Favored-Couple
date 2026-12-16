@@ -5,7 +5,7 @@
   "displayName": "李清然",
   "source": {
     "file": "Qingran_Wanqing.blend",
-    "sha256": "79865027feebcbfe35f1fe450493d880c020cf76bf31e709a745fb4f54088937",
+    "sha256": "dccaba3cb3c494fa31d2a244889fc6f5d6e2ec6f64fd39e10789c60dd46c10e3",
     "body": "Continuous anatomical MPFB mesh",
     "head": "ICT FaceKit · fitted H portrait",
     "license": "LIQINGRAN_BODY_LICENSE.md, ICT-FaceKit-LICENSE.txt"
@@ -28,7 +28,7 @@
   "vertices": {
     "path": "liqingran.vertices",
     "sizeBytes": 19609728,
-    "sha256": "2a4def1644d160f44b4c1335c1afe699dafd013c3f4c574ea94286be262b2f41"
+    "sha256": "0b2ee077bbd27c4bef1cedf83ebb8ed117b0f45143ed3ef9952a5cd41ace6225"
   },
   "indices": {
     "path": "liqingran.indices",
@@ -148,8 +148,8 @@
     },
     {
       "path": "NapeDetail.png",
-      "sizeBytes": 3178066,
-      "sha256": "1be47c3d04ac06dcf6249134f568978339befba39844cb3131d96c70d18af1c5"
+      "sizeBytes": 3178146,
+      "sha256": "477bcc0af5cdf3faf8128482a2407424bffef2417b2e43c025ef0c88ceea9141"
     },
     {
       "path": "Peacock.png",
@@ -163,13 +163,13 @@
     },
     {
       "path": "Porcelain.png",
-      "sizeBytes": 6393933,
-      "sha256": "a956fec8eb0cbb9b4fb2dd85473aec3040fc63d8237b855c6c706935389cd9c5"
+      "sizeBytes": 6391205,
+      "sha256": "65f9b582d44dfa402fc9f62b7c26b8158a3b1664f64076e3d63d14392529e0d0"
     },
     {
       "path": "PorcelainDetail.png",
-      "sizeBytes": 5855285,
-      "sha256": "c1757eab757ceda02f39fb91f7f8e92f01847b0b3ef1d64cadf7529d0392a320"
+      "sizeBytes": 5855163,
+      "sha256": "d4c00ed9c04c34693d8e63d2b4afe37b288f29d3d2d37c5cf23367f140a0ccc0"
     },
     {
       "path": "Reed.png",

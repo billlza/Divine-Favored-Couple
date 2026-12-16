@@ -132,9 +132,15 @@ def alar_curve(points):
     lower -= .12 * nose * falloff(width - 7., 4.) * smooth(-109., -104., depth)
     # Roll the paired domes of the tip into a single light-catching plane.
     apex = falloff(width, 8.1) * falloff(z + 4.0, 8.6)
-    # The middle of each lower rim curves down around the opening.
-    curve = falloff(width - 7.21, 2.03)
-    lower += .327 * nose * curve * smooth(-106., -102., depth)
+    # Round the two corners into the opening. Keep the columella and
+    # the deep lining fixed, letting the small central arch rise between them.
+    centre = width - 7.6
+    margin = nose * arch * falloff(z + 12.6, 3.1) * falloff(depth + 108., 5.8)
+    margin *= smooth(2.3, 4.9, width) * smooth(14., 10., width)
+    crown = falloff(centre, 2.16)
+    lower += margin * (.51 - .66 * crown)
+    narrow += .158 * centre * margin
+    lower += .196 * nose * crown * smooth(-106., -102., depth)
     # Distribute the projection over the cartilage instead of sharpening
     # the midline. Lift the dorsum slightly, clear of the alar rim.
     push = nose * rim * (.12 * falloff(width, 7.) - .92 * apex)
@@ -158,6 +164,11 @@ def polish(points, triangles):
     chin = smooth(-42., -52., z) * smooth(-86., -64., z) * smooth(38., 15., width)
     chin *= smooth(-57., -89., depth)
     amount = np.maximum(.61 * jaw, .54 * nose * smooth(-104., -112., depth))
+    # Smooth the underside as well as the dome. A narrow strip of the
+    # alar roll faces away from the main light even in a frontal view.
+    roll = falloff(width - 8.1, 5.4) * falloff(z + 12., 3.9)
+    roll *= smooth(-98., -106., depth) * smooth(-18., -14., z)
+    amount = np.maximum(amount, .29 * roll)
     amount = np.maximum(amount, .43 * chin)
     return normal_offset(points, triangles, amount, steps=8)
 

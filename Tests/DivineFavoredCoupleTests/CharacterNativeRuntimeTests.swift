@@ -117,6 +117,34 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         XCTAssertEqual(front.y / front.x, edge.y / edge.x, accuracy: 1e-5)
     }
 
+    func testRecessedSkinShadesGrazingLightAndReturnsOnlyDiffuseColour() throws {
+        let samples = try sampleSurface("inspectSkinFold", count: 65, kernelSource: """
+        kernel void inspectSkinFold(device float4 *out [[buffer(0)]], uint i [[thread_position_in_grid]],
+                                    uint count [[threads_per_grid]]) {
+            float t = float(i) / float(count - 1);
+            float3 bounce = skinFoldBounce(t, .12);
+            out[i] = float4(skinHorizon(t, 0.), skinHorizon(t, 1.), bounce.r,
+                            skinFoldBounce(t, 1.).r + skinFoldBounce(0., t).r);
+        }
+        """)
+        let exposed = try XCTUnwrap(samples.first)
+        let enclosed = try XCTUnwrap(samples.last)
+        XCTAssertEqual(exposed.x, 1, accuracy: 1e-6)
+        XCTAssertGreaterThan(enclosed.x, 0)
+        XCTAssertLessThan(enclosed.x, 0.2)
+        XCTAssertEqual(exposed.z, 0, accuracy: 1e-6)
+        XCTAssertGreaterThan(enclosed.z, 0.05)
+        XCTAssertLessThan(enclosed.z, 0.1)
+        for (index, point) in samples.enumerated() {
+            XCTAssertEqual(point.y, 1, accuracy: 1e-6)
+            XCTAssertEqual(point.w, 0, accuracy: 1e-6)
+            if index > 0 {
+                XCTAssertLessThanOrEqual(point.x, samples[index - 1].x + 1e-6)
+                XCTAssertGreaterThanOrEqual(point.z + 1e-6, samples[index - 1].z)
+            }
+        }
+    }
+
     func testSkinScatteringAcrossTheLightTerminator() throws {
         let count = 65
         let samples = try sampleSurface("illuminateSkin", count: count, kernelSource: """

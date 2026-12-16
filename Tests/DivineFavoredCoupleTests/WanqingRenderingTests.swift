@@ -993,6 +993,8 @@ final class WanqingRenderingTests: XCTestCase {
         XCTAssertEqual(panels.count, 1)
         let skin = try XCTUnwrap(panels.first?.skinner)
         let hem = try XCTUnwrap(skin.bones.first { $0.name == "Trailing_silk_R" })
+        let corner = try XCTUnwrap(skin.bones.first { $0.name == "Silk_corner_R" })
+        XCTAssertTrue(corner.parent === hem)
         let materials = try XCTUnwrap(panels.first?.geometry?.materials)
         XCTAssertTrue(materials.contains { $0.name == "Silk_Reed" && $0.normal.contents != nil })
 
@@ -1001,16 +1003,23 @@ final class WanqingRenderingTests: XCTestCase {
         renderer.pointOfView = river.camera
         renderer.isPlaying = true
         try river.pose(.frame(.meal, paper: false, throughHandset: false, flute: true), yaw: 0, elevation: 0, zoom: 1)
-        func rotation(_ time: TimeInterval) -> simd_quatf {
+        func rotation(_ time: TimeInterval) -> (hem: simd_quatf, corner: simd_quatf) {
             renderer.sceneTime = time
             _ = renderer.snapshot(atTime: time, with: CGSize(width: 360, height: 216), antialiasingMode: .none)
-            return hem.presentation.simdOrientation
+            return (hem.presentation.simdOrientation, corner.presentation.simdOrientation)
         }
         let start = rotation(0)
         let gust = rotation(1.75)
-        XCTAssertGreaterThan((gust * start.inverse).angle, 0.08)
-        XCTAssertLessThan((rotation(24) * start.inverse).angle, 0.002)
-        XCTAssertLessThan((rotation(25.75) * gust.inverse).angle, 0.002)
+        XCTAssertGreaterThan((gust.hem * start.hem.inverse).angle, 0.08)
+        // Local motion of the child measures the bend relative to the
+        // upper panel. A rigidly attached corner would give zero here.
+        let turn = rotation(3)
+        XCTAssertGreaterThan((turn.corner * start.corner.inverse).angle, 0.06)
+        for (time, reference) in [(24.0, start), (25.75, gust), (27.0, turn)] {
+            let repeated = rotation(time)
+            XCTAssertLessThan((repeated.hem * reference.hem.inverse).angle, 0.002)
+            XCTAssertLessThan((repeated.corner * reference.corner.inverse).angle, 0.002)
+        }
     }
 
     func testDeskShowsTheBroadcastAndAReflectingPondThroughRain() async throws {

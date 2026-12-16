@@ -8,13 +8,14 @@ from lib.paths import require
 from mathutils import Quaternion, Vector
 from rental_melody import LOOP_SECONDS
 
-from . import hair_frames
+from . import hair_frames, silk_motion
 from .binding import mesh_weights, positions
 from .fringe import LOCK_COLUMNS, LOCK_ROWS
 from .geometry import fibres
 from .loom import smooth
 
 HEM = "Trailing silk R"
+CORNER = "Silk corner R"
 HINGE = Vector((-.128, -.222, 1.254))
 WIND_AXIS = Vector((.323, .947, 0.)).normalized()
 
@@ -57,14 +58,16 @@ def trailing_panel(panel_grid, rows):
     y += span * (.009 * np.sin(86 * arch + 1.71) + .004 * np.sin(143 * arch + 1.6))
     z += span * .019 * np.sin(18.1 * x - 4.1)
     relax(panel_grid, loose, 3)
-    # Skin in final pose space. A steep weight ramp across a compressed fold would invert the cloth at peak gust.
-    along = .584 * (HINGE.x - x) + .812 * (HINGE.z - z)
-    return smooth(.078, .483, along)
+
+
+def bias_distance(grid):
+    """Signed distance along the hanging diagonal in the playing pose."""
+    return .584 * (HINGE.x - grid[..., 0]) + .812 * (HINGE.z - grid[..., 2])
 
 
 def hang_silk(rig):
-    """A garment joint below the right elbow. The hand and cuff keep their original motion."""
-    require(HEM not in rig.data.bones, "Duplicated sleeve joint")
+    """The elbow leads the corner. The hand and inner cuff stay on the original rig."""
+    require(all(name not in rig.data.bones for name in (HEM, CORNER)), "Duplicated sleeve joint")
     elbow = rig.pose.bones["upperarm_R"]
     inverse = elbow.bone.matrix_local @ elbow.matrix.inverted()
     layer = bpy.context.view_layer
@@ -75,7 +78,12 @@ def hang_silk(rig):
         panel = rig.data.edit_bones.new(HEM)
         panel.parent = rig.data.edit_bones["upperarm_R"]
         panel.head = inverse @ HINGE
-        panel.tail = inverse @ (HINGE + Vector((0., 0., -.284)))
+        pivot = HINGE + Vector((-.175, 0., -.244))
+        panel.tail = inverse @ pivot
+        corner = rig.data.edit_bones.new(CORNER)
+        corner.parent = panel
+        corner.head = panel.tail
+        corner.tail = inverse @ (pivot + Vector((-.14, 0., -.195)))
     finally:
         if rig.mode == "EDIT":
             require(bpy.ops.object.mode_set(mode="OBJECT") == {"FINISHED"}, "Cannot finish the sleeve joint")
@@ -123,19 +131,27 @@ def flutter(rig):
     """Drive a delayed response to the same wind as the hair, with a closed 24 s loop."""
     stage = bpy.context.scene
     require(stage.frame_current == stage.frame_start, "Expected the first playing pose")
-    panel = rig.pose.bones[HEM]
-    parent = panel.matrix.to_quaternion()
-    panel.rotation_mode = "QUATERNION"
+    sections = [rig.pose.bones[name] for name in (HEM, CORNER)]
+    basis = [bone.matrix.to_quaternion() for bone in sections]
+    for bone in sections:
+        bone.rotation_mode = "QUATERNION"
     duration = stage.frame_end - stage.frame_start
     require(duration == stage.render.fps * LOOP_SECONDS and duration % 4 == 0, "Unexpected river phrase duration")
+
+    def rotation(phase):
+        roll, yaw = silk_motion.gust(phase)
+        return Quaternion(WIND_AXIS, roll) @ Quaternion((0, 0, 1), yaw)
+
     for offset in range(0, duration + 1, 4):
         phase = math.tau * offset / duration
-        roll = .099 * math.sin(6 * phase - 1.51) + .038 * math.sin(11 * phase + .44) + .035 * math.cos(3 * phase)
-        yaw = .024 * math.sin(6 * phase + .47) + .013 * math.sin(13 * phase)
-        wave = Quaternion(WIND_AXIS, roll) @ Quaternion((0, 0, 1), yaw)
-        panel.rotation_quaternion = parent.inverted() @ wave @ parent
-        require(panel.keyframe_insert(data_path="rotation_quaternion", frame=stage.frame_start + offset, group=HEM),
-                "Cannot animate the sleeve")
+        wave = rotation(phase)
+        # The child inherits the leading swing. Key only the difference
+        # needed to reach the delayed direction in the same world frame.
+        lag = wave.inverted() @ rotation(phase - silk_motion.LAG)
+        for bone, rest, motion in zip(sections, basis, (wave, lag), strict=True):
+            bone.rotation_quaternion = rest.inverted() @ motion @ rest
+            require(bone.keyframe_insert(data_path="rotation_quaternion", frame=stage.frame_start + offset,
+                                        group=bone.name), f"Cannot animate {bone.name}")
     stage.frame_set(stage.frame_start)
 
 

@@ -11,7 +11,7 @@ from flute_costume import fabric, pose_to_world, rest_bind
 from flute_performance import AXIS
 from lib.paths import require
 
-from . import breeze, folds, yoke
+from . import breeze, folds, silk_motion, yoke
 from .binding import positions
 from .drapery import SLEEVE_COLUMNS as COLUMNS
 from .geometry import unit
@@ -144,7 +144,7 @@ def outer(rig, side, cap):
         # Hold the cap to the seam. The trailing edge responds to wind below the shoulder.
         free = smooth(5, yoke.CAP_ROWS, np.arange(len(grid)))[:, None]
         cut = xyz.copy()
-        amount = breeze.trailing_panel(xyz, ROWS).reshape(-1, COLUMNS) * free
+        breeze.trailing_panel(xyz, ROWS)
         xyz = cut + (xyz - cut) * free[:, :, None]
     yoke.relax(xyz)
     folds.gather(xyz, side)
@@ -169,8 +169,14 @@ def outer(rig, side, cap):
     weights = np.column_stack((chest, 1 - chest - forearm, forearm)).repeat(COLUMNS, axis=0)
     names = ["chest", "upperarm_" + side, "forearm_" + side]
     if side == "R":
-        weights = np.column_stack((weights * (1. - amount.reshape(-1, 1)), amount.ravel()))
-        names.append(breeze.HEM)
+        # Fit the influence gradient after the folds and edging have
+        # settled. Compressed panels need a gentler change across a ring.
+        distance = breeze.bias_distance(xyz)
+        amount = smooth(.052, .491, distance) * free
+        leading, corner = silk_motion.split(amount, distance)
+        weights = np.column_stack((weights * (1. - amount.reshape(-1, 1)), leading.ravel(), corner.ravel()))
+        require(np.all(np.count_nonzero(weights, axis=1) <= 4), "Too many joints influence the sleeve")
+        names.extend((breeze.HEM, breeze.CORNER))
     rest_bind(obj, rig, names, weights)
     return obj
 

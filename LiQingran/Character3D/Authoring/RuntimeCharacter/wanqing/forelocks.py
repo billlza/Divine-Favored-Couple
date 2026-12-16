@@ -13,9 +13,9 @@ from .loom import smooth
 BROW_COMB = (
     (-67, -68, -2, .80), (-64, -65, -6, .64), (-60, -61, 14, .74), (-56, -59, 21, .66),
     (-51, -51, 28, .79), (-46, -49, 33, .77), (-41, -46, 36, .56), (-37, -45, 30, .46),
-    (-31, -38, 33, .70), (-25, -37, 36, .85), (-19, -34, 34, .91), (-15, -31, 35, .85),
-    (-10, -26, 38, .46), (-5, -18, 34, .97), (0, -14, 33, 1.), (6, -10, 33, .91),
-    (11, -8, 33, .84), (16, -.5, 35, .74), (22, 5., 33, .99), (27, 10., 33, .95),
+    (-31, -38, 36, .59), (-25, -37, 33, .96), (-19, -34, 34.5, .91), (-15, -31, 38, .61),
+    (-10, -26, 35, .47), (-5, -19, 36.5, .76), (0, -15, 33.8, .98), (6, -11, 32.1, 1.),
+    (11, -8, 34.7, .79), (16, -2.3, 38.6, .46), (22, 3.4, 35.2, .87), (27, 9.5, 33.3, .98),
     (34, 40, 30, .52), (41, 43, 29, .79), (46, 47, 28, .72), (51, 55, 19, .86),
     (55, 64, 8, .73), (60, 64, -6, .49), (64, 68, -3, .58), (67, 69, 6, .85),
 )
@@ -85,7 +85,11 @@ def _section(t, index, x, height, tier):
     """Drape each frontal arc around the forehead above the brow ridge."""
     # Neighbouring locks share the crown arc before they break into unequal ends.
     free = smooth(.48, .82, t)
-    brow = 43.0 + (height - 43.0) * free
+    # Keep the inner fan on one arc. The short strokes separate from
+    # their neighbours only after leaving the dense part of the crown.
+    middle = smooth(46., 22., abs(x[-1]))
+    brow = 43. + (height - 43.) * free
+    brow += middle * (height - 34.) * (smooth(.653, .961, t) - free)
     z = 150 - (150 - brow) * (1 - np.cos(.5 * np.pi * t))
     z -= 4.7 * (x / 64.) ** 2 * (1 - free)
     z += (.22 + 2.18 * free) * np.sin(np.pi * t) * np.cos(3.7 * t + .73 * index)
@@ -106,6 +110,9 @@ def _half_width(t, end, width, taper, inner_left):
     # Hold the lower part together until the fringe divides at the brows.
     separate = smooth(.785, .929, t) * smooth(42., 19., abs(end))
     half *= 1. + .236 * separate
+    # Widen the body of each lock before it tapers. Isolated wisps
+    # follow a smaller radius and peel away from the fuller locks.
+    half *= 1. + separate * (.58 * (taper - .82) - .12 * smooth(.87, 1., t))
     half *= 1 + .156 * smooth(.07, .26, t) * smooth(.7, .43, t)
     # The diagonal part opens just above the brow. Let the short
     # strokes break cleanly while retaining the dense layer above.

@@ -1296,6 +1296,20 @@ inline float3 skinBackscatter(float cosine, float thin, float bend, float openne
     return float3(.105, .052, .036) * (path * back * reach * openness);
 }
 
+// A grazing reflection needs a clear path both to the surface and
+// back out. The opposing wall of a rolled skin fold blocks that path.
+inline float skinHorizon(float occlusion, float facing) {
+    float wall = smoothstep(.026, .31, occlusion);
+    return 1. - .87 * wall * (1. - smoothstep(.12, .63, facing));
+}
+
+// Return warm diffuse light only where both the rest-pose cavity map
+// and the actual occluders describe a fold.
+inline float3 skinFoldBounce(float occlusion, float poreLight) {
+    float returnPath = (1. - poreLight) * smoothstep(.23, .79, occlusion);
+    return float3(.104, .068, .057) * returnPath;
+}
+
 // In a covered scene the upper opening, the walls and the floor occupy
 // different parts of the reflection. Integrate the horizon across the
 // width of the specular lobe. In the open air we sample the real sky.
@@ -1475,6 +1489,7 @@ fragment float4 authoredCharacterFragmentShader(
         float slope = roughness * roughness;
         roughness = sqrt(sqrt(slope * slope + variance));
     }
+    float horizon = surface.finish == CharacterFinish::skin ? skinHorizon(in.occlusion, dot(normal, V)) : 1.;
     float dielectricF0 = tissueSurface ? .021 : (surface.finish == CharacterFinish::eye ? .025 : .035);
     float3 F0 = mix(float3(dielectricF0), albedo, surface.metallic);
     bool cloth = surface.finish == CharacterFinish::cloth;
@@ -1538,7 +1553,7 @@ fragment float4 authoredCharacterFragmentShader(
             // the sky in creases and inside the nostrils just like direct illumination.
             float width = roughness * roughness;
             nv = sqrt(mix(nv * nv, 1.0, width * width));
-            reflection *= poreLight;
+            reflection *= poreLight * horizon;
         }
         color += reflection * fresnelSchlick3D(nv, F0) * (.68 - .42 * roughness);
         if (surface.finish == CharacterFinish::eye) {
@@ -1562,7 +1577,7 @@ fragment float4 authoredCharacterFragmentShader(
         float facing = saturate(dot(normal, V));
         float spread = 1. - smoothstep(.20, .95, facing);
         float sky = smoothstep(-.66, .72, normal.y);
-        float strength = (.085 + .077 * sky) * spread * poreLight;
+        float strength = (.085 + .077 * sky) * spread * poreLight * horizon;
         color += strength * sqrt(albedo) * float3(1., .953, .916);
     }
     // The cloth and skin keep their local creases as the body moves. Cast shadows from
@@ -1578,6 +1593,9 @@ fragment float4 authoredCharacterFragmentShader(
         color += albedo * (float3(.584, .323, .282) + float3(.338, .415, .448) * scatter);
     }
     color *= openSky;
+    if (surface.hasSkinResponse) {
+        color += albedo * skinFoldBounce(in.occlusion, poreLight);
+    }
     for (int i=0;i<lighting.activeLightCount && i<MAX_LIGHTS;i++) {
         Light light = lighting.lights[i];
         float3 L = normalize(light.type==0 ? light.position : light.position-in.worldPosition);
@@ -1630,7 +1648,7 @@ fragment float4 authoredCharacterFragmentShader(
             diffuse = surface.finish == CharacterFinish::skin
                 ? wrappedSkinDiffuse(cosine, wrap) : max((cosine + wrap) / (1. + wrap), 0.);
             float back = saturate(.5 + .5 * dot(-N,L));
-            float3 transmission = float3(.032,.019,.014) * grazing * back * poreLight;
+            float3 transmission = float3(.032,.019,.014) * grazing * back * poreLight * horizon;
             if (surface.finish == CharacterFinish::skin) {
                 transmission += skinBackscatter(dot(normal, L), translucency, curvature,
                                                 poreLight * openSky, dot(normal, V));
@@ -1646,8 +1664,7 @@ fragment float4 authoredCharacterFragmentShader(
                 diffuse *= .912 - tissueEdge * (.19 + .19 * translucency);
                 // The walls on either side of a narrow fold block the
                 // specular return most strongly at a grazing angle.
-                float enclosed = smoothstep(.058, .443, in.occlusion) * (1. - smoothstep(.18, .83, nv));
-                specular *= (.685 + .251 * curvature) * (1. - .868 * enclosed);
+                specular *= (.685 + .251 * curvature) * horizon;
             }
         }
         // On the face a tight box filter reproduces the hard contour of

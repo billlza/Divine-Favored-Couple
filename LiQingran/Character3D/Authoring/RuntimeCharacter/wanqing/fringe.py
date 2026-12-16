@@ -206,7 +206,7 @@ def lock_grid(line, width, index, columns, lift, field, *, arch=False):
         # Lift one corner of each cut. The sections fan past the brow
         # on a slight diagonal, so groups of hairs end at different heights.
         angle = lane * 2.39 + .94 * layer
-        edge = .00196 * np.cos(angle) * across + .00097 * np.sin(angle) * across ** 2
+        edge = .00236 * np.cos(angle) * across + .00129 * np.sin(angle) * across ** 2
         grid[:, :, 2] += smooth(.76, 1., t)[:, None] * edge
         along = forelocks.progress(t, line[-1, 0])
     tile = comb.lock_uv(lane, along, across)
@@ -267,6 +267,11 @@ def locks(collection, binding, material, finer, guides, scalp):
             strand[:, 2] += (length + .0022) * t ** 2
             strand[:, 0] += .00224 * np.cos(.68 * i + 1.72 * j) * smooth(.755, 1., t)
             strand[:, 0] += free * .0027 * np.sin(.96 * i + 2.69 * j + 15.3 * (t - 1.))
+            # Keep the wisps near the brow in small, uneven pairs. Tilt
+            # across a lock as its outline narrows, clear of the temples.
+            turn = smooth(.038, .015, abs(line[-1, 0])) * smooth(.72, 1., t)
+            strand[:, 0] += turn * (.0023 * np.cos(i + .83 * j) - .0021 * shift)
+            strand[:, 2] += turn * (.0026 * shift - .0018 * np.cos(.77 * i + .48 * j))
             loose.append(strand[trace])
             radii.append(rng.uniform(.000076, .000146) * (1 - .99 * t[trace] ** 2.42))
     # The shorter brow hairs skip covered rows up at the root. The arc past

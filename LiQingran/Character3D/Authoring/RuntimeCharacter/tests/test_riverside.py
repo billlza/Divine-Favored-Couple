@@ -43,6 +43,39 @@ class RiverWardrobeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Collapsed wrist"):
             folds.arm_wrap(grid * [0., 0., 1.], "R")
 
+    def test_wind_reaches_the_free_edge_after_the_elbow_and_loops_smoothly(self):
+        from wanqing import silk_motion
+
+        # Sample one full 24-second cycle at the same rate as the game.
+        phase = np.linspace(0., 2. * np.pi, 577)
+        bend, yaw = silk_motion.gust(phase)
+        end, twist = silk_motion.gust(phase - silk_motion.LAG)
+        for curve in (bend, yaw, end, twist):
+            self.assertAlmostEqual(curve[0], curve[-1])
+            self.assertLess(abs(curve[-2] - 2. * curve[0] + curve[1]), .002)
+            self.assertLess(np.abs(np.diff(curve)).max(), .015)
+        # The outer corner trails the body by several frames, without
+        # making the band turn against the main gust.
+        peak = np.argmax(bend[:-1])
+        delay = (np.argmax(end[:-1]) - peak) % 576
+        self.assertGreaterEqual(delay, 4)
+        self.assertLessEqual(delay, 8)
+        self.assertLess(np.max(abs(end - bend)), .076)
+        self.assertGreater(np.ptp(twist - yaw), .02)
+
+    def test_only_the_free_panel_can_transfer_its_weight_to_the_corner(self):
+        from wanqing import silk_motion
+
+        distance = np.linspace(-.12, .72, 128)
+        freedom = loom.smooth(.078, .483, distance)
+        main, corner = silk_motion.split(freedom, distance)
+        np.testing.assert_allclose(main + corner, freedom, atol=1.e-14)
+        self.assertTrue((main >= 0.).all() and (corner >= 0.).all())
+        self.assertTrue((np.diff(corner) >= 0.).all())
+        self.assertLess(np.max(np.diff(corner)), .045)
+        self.assertTrue((corner[distance < .18] == 0.).all())
+        self.assertTrue((main[distance > .59] == 0.).all())
+
     def test_piping_takes_up_spare_width_without_moving_the_mouth_of_the_cuff(self):
         grid = rings(68, 64, .059, .012)
         # A flared hem has more room for the strip on the outside of the bend.

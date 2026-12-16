@@ -328,7 +328,9 @@ def fan(grid):
     stream = free * smooth(1.17, .731, z) * smooth(-.032, -.303, u)
     drop = free * smooth(1.084, .694, z)
     sweep = loose * smooth(1.233, .876, z) * smooth(.102, -.137, u)
-    wing[:, :, :2] -= (.118 * stream + .102 * drop + .054 * sweep)[:, :, None] * ALONG
+    # Retain slack below the elbow. Stretching the entire bias into the
+    # wind makes the corner a straight extension of the forearm.
+    wing[:, :, :2] -= (.087 * stream + .073 * drop + .044 * sweep)[:, :, None] * ALONG
     hem = free * smooth(-.116, -.578, wing[:, :, :2] @ ALONG) * smooth(1.292, 1.082, z)
     wing[:, :, 2] += .031 * hem + .012 * stream * np.sin(11.4 * u + 1.3 * z)
     check_facing(grid, wing)
@@ -344,13 +346,16 @@ def trailing_fold(grid):
     run = -.8 * u - .6 * z
     cross = .6 * u - .8 * z
     free = smooth(.170, .69, run)
-    fold = .646 * free * cross
-    drift = free * .088
+    fold = .473 * free * cross
+    drift = free * .039
     wing = grid.copy()
     wing[:, :, :2] -= (.6 * fold + drift)[:, :, None] * ALONG
-    wing[:, :, 2] += .8 * fold + .013 * free
-    # The free edge turns back into the oncoming air.
-    wing[:, :, 2] += .025 * free * np.sin(19. * run + 8. * cross)
+    wing[:, :, 2] += .8 * fold + .038 * free
+    # Lift the return below the elbow and let the weighted hem fall
+    # before it curls back. Carry the ridge around the whole closed ring.
+    wave = 16.2 * run + 6.4 * cross
+    wing[:, :, 2] += free * (.027 * np.sin(wave - .44) + .011 * np.cos(wave * 1.6))
+    wing[:, :, :2] += (.014 * free * np.sin(wave + .76))[:, :, None] * OUTWARD
     # Open the diamonds on the inside bend. The long bias courses have
     # nearly parallel edges here, so deforming only their four endpoints
     # would fold one of the triangles back into the lining.

@@ -3,7 +3,7 @@
 import unittest
 
 import numpy as np
-from wanqing import damask, dermis, iris, loom, planes
+from wanqing import damask, dermis, forelocks, iris, loom, planes
 
 
 class PortraitLightTests(unittest.TestCase):
@@ -28,6 +28,39 @@ class PortraitLightTests(unittest.TestCase):
         self.assertLess(abs(tip - wing), .05)
         self.assertLess(max(tip, wing), bridge)
         self.assertGreater(rim, bridge)
+
+    def test_alar_rim_descends_at_the_corners_without_closing_the_arch(self):
+        # A transverse slice through the front of the rolled margin, in millimetres.
+        width = np.array([4.8, 7.6, 10.4])
+        section = np.column_stack((width, np.full(3, -108.), np.full(3, -12.6)))
+        fitted = section + 1000. * planes.alar_curve(.001 * section)
+        self.assertGreater(fitted[1, 2] - max(fitted[[0, 2], 2]), .22)
+        self.assertGreater(np.diff(fitted[:, 0]).min(), 1.25)
+        self.assertLess(fitted[2, 0] - fitted[0, 0], 4.1)
+
+    def test_pigment_fades_gradually_into_the_alar_crease(self):
+        depth = np.linspace(-99., -113., 57)
+        samples = np.tile([8., 0., -13.5, 10., .5], (len(depth), 1))
+        samples[:, 1] = depth
+        tint = dermis.response(samples)
+        self.assertGreater(tint[:, 1].min(), .56)
+        self.assertGreater(tint[-1, 0] - tint[-1, 1], .15)
+        self.assertLess(np.abs(np.gradient(tint[:, 1], depth)).max(), .09)
+        self.assertGreater(tint[-1, 3], tint[0, 3] + .14)
+
+    def test_brow_locks_divide_into_unequal_tapered_ends(self):
+        # Use level guides to measure the cut independently of the scalp fitting.
+        guides = np.zeros((1501, 15, 3))
+        guides[..., 0] = np.linspace(-.075, .075, len(guides))[:, None]
+        guides[..., 2] = np.linspace(.15, .04, guides.shape[1])
+        ends = [(line[-1, 2], width[-1]) for line, width, _, _ in forelocks.cut(guides, 21)
+                if abs(line[-1, 0]) < .021]
+        height, radius = np.array(ends).T * 1000.
+        self.assertGreaterEqual(len(ends), 7)
+        self.assertGreater(np.ptp(height), 5.)
+        self.assertLess(np.ptp(height), 9.)
+        self.assertLess(radius[height.argmax()], .68 * radius[height.argmin()])
+        self.assertGreater(np.abs(np.diff(height)).min(), .6)
 
     def test_iris_under_the_lid_keeps_pigment_inside_the_shadow(self):
         chart = iris.globe(.0138, .00428)
