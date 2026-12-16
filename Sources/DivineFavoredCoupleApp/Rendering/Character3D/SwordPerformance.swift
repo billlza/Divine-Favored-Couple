@@ -30,8 +30,10 @@ struct SwordArtBank: Decodable {
         let p3 = point(index + 2, offset)
         let a = 2 * p1
         let b = (p2 - p0) * t
-        let c = (2 * p0 - 5 * p1 + 4 * p2 - p3) * (t * t)
-        let d = (3 * p1 - p0 - 3 * p2 + p3) * (t * t * t)
+        let quadratic: SIMD3<Float> = 2 * p0 - 5 * p1
+        let cubic: SIMD3<Float> = 3 * p1 - p0
+        let c = (quadratic + 4 * p2 - p3) * (t * t)
+        let d = (cubic - 3 * p2 + p3) * (t * t * t)
         return 0.5 * (a + b + c + d)
       }
       return (curve(0), curve(3))
