@@ -123,7 +123,9 @@ def undercomb(combed):
     # Leave a narrow window at each arch of the brow, with a light
     # underlayer behind the two shorter locks over the bridge of the nose.
     inset = .0031 * np.exp(-centre**2)
-    inset += .0059 * np.exp(-((across + .017) / .010)**2)
+    # The shorter strokes leave their roots exposed on the negative-X
+    # arch. Carry the inner veil a little farther down on that side.
+    inset += .0104 * np.exp(-((across + .017) / .010)**2)
     inset += .0064 * np.exp(-((across - .023) / .012)**2)
     points[:, :, 2] -= (inset - .0053 * smooth(.055, .023, abs(across))) * smooth(.59, .84, cut[:, None])
     for _ in range(2):

@@ -5,7 +5,7 @@
   "displayName": "李清然",
   "source": {
     "file": "Qingran_Wanqing.blend",
-    "sha256": "39e426248981878f41c6513cba48b7e6d7f4cef9e9a70273207155d3853f841f",
+    "sha256": "48e7a665e197c301e24054d1c108d5f6b7b961a88f3313b9b3aa47ff60990b69",
     "body": "Continuous anatomical MPFB mesh",
     "head": "ICT FaceKit · fitted H portrait",
     "license": "LIQINGRAN_BODY_LICENSE.md, ICT-FaceKit-LICENSE.txt"
@@ -28,7 +28,7 @@
   "vertices": {
     "path": "liqingran.vertices",
     "sizeBytes": 19609728,
-    "sha256": "fe93333c58c3c2f6d7b2b31c31aa71d906be02dd50c1b35d6b46795f2e967ef0"
+    "sha256": "86cd59c722ca934df56dd9fbce1b5b3c13c0ede668d043e495c3c60008d93033"
   },
   "indices": {
     "path": "liqingran.indices",
