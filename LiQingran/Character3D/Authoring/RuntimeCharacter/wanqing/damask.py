@@ -123,14 +123,36 @@ def coordinates(points, half):
     return MARGIN + np.stack(np.broadcast_arrays((1 - 2 * MARGIN) * x, half * .5 + (.5 - 2 * MARGIN) * y[:, None]), axis=2)
 
 
+def _cuff_course(u, y):
+    """Both cuffs share a biased opening, one per half of the chart."""
+    return y % .5 - .0046 * np.sin(3 * u + .3 * np.sin(6 * u))
+
+
+def cuff_return(u, y):
+    """Shadow, outward roll and intermittent silk stitches of the ivory facing."""
+    seam = _cuff_course(u, y)
+    edge = seam - .379 + .0024 * np.sin(8 * u + .32 * np.sin(4 * u))
+    # The lip folds over the recessed seam on the wrist side. The
+    # underlying silk remains visible between individual stitches.
+    shadow = np.exp(-((edge + .0039) / .0031)**2)
+    lip = np.exp(-((edge - .0017) / .0023)**2)
+    phase = np.cos(97 * u + 1.6 * np.sin(6 * u))
+    # The back stitch returns on a parallel course, filling the first
+    # row's gaps without turning either row into a solid painted line.
+    front = np.exp(-((edge - .0067) / .00125)**2) * smooth(-.68, .21, phase)
+    back = np.exp(-((edge - .0101) / .00125)**2) * smooth(-.68, .21, -phase)
+    thread = np.maximum(front, back)
+    free = smooth(.34, .355, seam) * smooth(.405, .393, seam)
+    return shadow * free, lip * free, thread * free
+
+
 def cuff(u, y):
     """A strip of pale blue damask inside the turned white edge on both sleeves.
 
     U is the angle around a cut sleeve. Each half of the atlas runs from
     shoulder to wrist. The double piping follows the bias of the opening.
     """
-    course = y % .5
-    seam = course - .0046 * np.sin(3 * u + .3 * np.sin(6 * u))
+    seam = _cuff_course(u, y)
     panel = smooth(.389, .395, seam) * smooth(.478, .472, seam)
     edge = np.minimum(seam - .395, .472 - seam)
     piping = np.exp(-((edge - .0022) / .0016)**2)
@@ -177,16 +199,21 @@ def pattern(shadow):
     base *= 1. - panel[..., None] * (.58, .29, .193)
     base *= 1. - piping[..., None] * (.732, .494, .417)
     base += ((.783, .891, .882) - base) * (.72 * threadwork)[..., None]
-    base *= 1. - pressed[..., None] * (.411, .367, .325)
+    base *= 1. - pressed[..., None] * (.351, .298, .255)
+    shadow, lip, stitch = cuff_return(u, y)
+    base *= 1. - shadow[..., None] * (.47, .37, .298)
+    base += ((.89, .92, .88) - base) * (.61 * lip + .80 * stitch)[..., None]
     # At the join the folded edging carries its own dye, so ease out the
     # contact bake within a few threads of that seam.
     at_seam = np.minimum(edge, np.minimum(y % .5, .5 - y % .5) - MARGIN)
     depth *= smooth(0., .019, at_seam)
     base *= 1. - depth[..., None] * (.87, .776, .670)
     base += ((.744, .782, .742) - base) * smooth(.011, 0., at_seam)[..., None]
-    relief = 1.24 * raised + .083 * fibre + (.701 + .144 * twist) * thread
+    relief = 1.07 * raised + .083 * fibre + (.86 + .151 * twist) * thread
+    relief += 2.61 * lip + .94 * stitch - 1.68 * shadow
     relief += .94 * piping + .76 * threadwork - .42 * panel
     rough = .515 + .043 * fibre - .137 * thread + .083 * pressed - .076 * threadwork
+    rough += .113 * shadow - .061 * lip - .097 * stitch
     return base, relief, rough
 
 

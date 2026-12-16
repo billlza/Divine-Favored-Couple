@@ -231,6 +231,10 @@ RIVERSIDE = (
     (.156, 1.087, -.224, .918, .035, .016, .013),
     (.081, 1.023, -.211, .912, -.019, .030, .025),
     (.002, 1.012, -.245, .858, -.041, .033, .018),
+    # Two shallower returns ease out of the main elbow fold towards the
+    # hem. Their ends stop inside the panel, away from the turning edge.
+    (.104, 1.168, -.141, 1.059, -.012, .017, .0075),
+    (.059, 1.055, -.184, .973, -.018, .021, .0085),
 )
 
 

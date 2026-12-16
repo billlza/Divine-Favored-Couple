@@ -69,6 +69,54 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         }
     }
 
+    func testBackscatterTracksThicknessAndStopsAtTheLitSide() throws {
+        let count = 65
+        let samples = try sampleSurface("inspectTransmission", count: count, kernelSource: """
+        kernel void inspectTransmission(device float4 *out [[buffer(0)]], uint i [[thread_position_in_grid]],
+                                        uint count [[threads_per_grid]]) {
+            float cosine = 2. * float(i) / float(count - 1) - 1.;
+            float3 rim = skinBackscatter(cosine, 1., .31, 1., 0.);
+            float flat = skinBackscatter(cosine, 0., .01, 1., 0.).r;
+            float hidden = skinBackscatter(cosine, 1., .31, 0., 0.).r;
+            float thick = skinBackscatter(cosine, 0., .31, 1., 0.).r;
+            out[i] = float4(rim.r, rim.g, thick, flat + hidden);
+        }
+        """)
+        let back = samples[0]
+        XCTAssertGreaterThan(back.x, 0.1)
+        XCTAssertLessThan(back.x, 0.16)
+        XCTAssertGreaterThan(back.y, 0)
+        XCTAssertLessThan(back.y, back.x)
+        XCTAssertGreaterThan(back.z, 0)
+        XCTAssertLessThan(back.z, back.x / 4)
+        XCTAssertEqual(samples[count - 1], .zero)
+        for (index, sample) in samples.enumerated() {
+            XCTAssertEqual(sample.w, 0, accuracy: 1e-6)
+            if index > 0 {
+                XCTAssertLessThanOrEqual(sample.x, samples[index - 1].x + 1e-6)
+            }
+        }
+    }
+
+    func testSkinReturnDiminishesTowardTheFrontOfTheCheek() throws {
+        let rows = try sampleSurface("inspectCheek", count: 33, kernelSource: """
+        kernel void inspectCheek(device float4 *out [[buffer(0)]], uint i [[thread_position_in_grid]],
+                                 uint count [[threads_per_grid]]) {
+            float facing = float(i) / float(count - 1);
+            out[i] = float4(skinBackscatter(-.7, .9, .24, .9, facing), facing);
+        }
+        """)
+        for (a, b) in zip(rows, rows.dropFirst()) {
+            XCTAssertGreaterThanOrEqual(a.x + 1e-6, b.x)
+            XCTAssertLessThan(a.x - b.x, 0.01)
+        }
+        let edge = try XCTUnwrap(rows.first)
+        let front = try XCTUnwrap(rows.last)
+        XCTAssertGreaterThan(front.x, 0)
+        XCTAssertLessThan(front.x, edge.x * 0.25)
+        XCTAssertEqual(front.y / front.x, edge.y / edge.x, accuracy: 1e-5)
+    }
+
     func testSkinScatteringAcrossTheLightTerminator() throws {
         let count = 65
         let samples = try sampleSurface("illuminateSkin", count: count, kernelSource: """

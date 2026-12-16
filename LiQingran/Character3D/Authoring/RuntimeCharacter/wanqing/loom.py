@@ -343,6 +343,16 @@ def yardage(name, size=1024, *, dyes=None):
         height += (size / 1024.) * reach * (1.8 * crest - 1.79 * trough)
         base *= (1. - reach * (.118 * trough + .005 * crest))[..., None]
         roughness += reach * (.065 * trough - .059 * crest)
+    if name == "Reed":
+        # Model the turned binding between the two woven stripes. Both
+        # facing and dropped hem use this same repeat in physical metres.
+        seam = np.exp(-((y - .896) / .0036)**2)
+        bead = np.exp(-((y - .905) / .0032)**2)
+        stitches = np.exp(-((y - .924) / .0021)**2) * smooth(-.9, .25, np.cos(73 * u))
+        height += (size / 1024.) * (1.77 * bead + .79 * stitches - 1.27 * seam)
+        roughness += .111 * seam - .065 * bead - .057 * stitches
+        base *= 1. - seam[..., None] * (.27, .187, .142)
+        base += ((.91, .945, .928) - base) * (.52 * bead + .78 * stitches)[..., None]
     return base, height, roughness
 
 

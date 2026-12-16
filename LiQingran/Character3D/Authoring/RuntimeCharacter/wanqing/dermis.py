@@ -59,7 +59,7 @@ def _waterline(pigment, x, ring, upper, swirl):
     # The plane beneath the waterline turns away from the light. Follow
     # the measured orbital rings, especially under the outer canthus.
     shade = lid * falloff(ring - 5.35, 2.49) * (1. - upper) * smooth(12., 27., lateral)
-    pigment -= lower[:, None] * (.171, .223, .261)
+    pigment -= lower[:, None] * (.136, .166, .201)
     pigment -= shade[:, None] * (.164, .149, .188)
     # The first visible band runs along the inner wall of the lower lid.
     # Wet skin darkens underneath the globe. The meniscus turns out into air.
@@ -71,8 +71,8 @@ def _waterline(pigment, x, ring, upper, swirl):
     # follow their respective lid rings through the closing pose.
     recess = (1. - upper) * lid * falloff(ring - 2.79, 2.15)
     socket = lid * falloff(ring - 5.12, 2.1) * upper * curl
-    pigment *= 1. - recess[:, None] * (.453, .533, .574)
-    pigment *= 1. - socket[:, None] * (.348, .429, .436)
+    pigment *= 1. - recess[:, None] * (.361, .429, .485)
+    pigment *= 1. - socket[:, None] * (.311, .36, .383)
     # The medial canthus opens onto moist mucosa. Narrow the wet
     # band as it runs beneath the lashes towards the temple.
     tear_duct = lid * falloff(lateral - 18.2, 2.9) * falloff(ring - 1.85, 1.8)
@@ -165,8 +165,8 @@ def response(samples):
     sidewall = falloff(lateral - 10.7, 6.42) * falloff(z + 5., 9.8) * area
     bulb = falloff(lateral, 6.55) * falloff(z + 6.1, 6.64) * area
     philtrum = falloff(lateral, 7.3) * falloff(z + 19., 4.9) * area
-    pigment -= sidewall[:, None] * (.298, .332, .305)
-    pigment -= bulb[:, None] * (.389, .428, .395)
+    pigment -= sidewall[:, None] * (.224, .264, .249)
+    pigment -= bulb[:, None] * (.301, .362, .356)
     pigment -= philtrum[:, None] * (.278, .263, .196)
     # The brow ridge turns under the overlapping fringe. Distinguish the
     # thinner skin there from the warmer, more exposed forehead above it.
@@ -176,17 +176,17 @@ def response(samples):
 
     lid_roughness, lid_relief = _waterline(pigment, x, ring, upper, swirl)
     colour, lip, bow, furrow = _vermilion(pigment, x, depth, z, swirl, grain)
-    roughness = area * (.047 - .076 * nose + .119 * bridge - .019 * apple - .114 * lip)
+    roughness = area * (.047 - .037 * nose + .119 * bridge - .019 * apple - .114 * lip)
     # The lower roll catches a softer broken reflection between
     # the vertical folds. The upper bow turns away from that light.
     cushion = lip * falloff(lateral, 10.1) * falloff(z + 41.8, 2.68)
     roughness += .158 * brow - .055 * bow - .113 * cushion + .057 * fold
     roughness += lid_roughness + .059 * furrow
     # The rim turns into shadow at the lower edge of the nose.
-    roughness += .344 * under + .069 * sidewall - .141 * bulb + .097 * philtrum
+    roughness += .344 * under + .059 * sidewall - .067 * bulb + .097 * philtrum
     # A narrow crest above each opening catches the incident light.
     crest = falloff(lateral - 6.78, 4.41) * falloff(z + 6.5, 4.16) * smooth(-102., -109., depth)
-    roughness -= .153 * crest
+    roughness -= .079 * crest
     colour *= 1. - under[:, None] * (.181, .337, .267)
     relief = lid_relief - .229 * furrow
     return np.column_stack((colour, roughness, relief)).astype(np.float32)

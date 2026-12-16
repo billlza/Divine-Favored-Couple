@@ -13,8 +13,8 @@ SIZE = 1024
 
 # The realtime chart sits on the outer cornea. Allow for the apparent
 # enlargement of the recessed iris, with a slightly wider pupil in shade.
-MAGNIFICATION = 1.018
-PUPIL_IN_SHADE = 1.365
+MAGNIFICATION = 1.046
+PUPIL_IN_SHADE = 1.434
 
 
 def stroma(turns, radius, pupil):
@@ -49,7 +49,7 @@ def stroma(turns, radius, pupil):
     pigment = np.array([.0586, .0368, .0247]) + grain[..., None] * [.097, .061, .036]
     pigment += copper[..., None] * [.0023, .00098, -.0029]
     edge = pupil + .003 * bundle + .0036 * roots
-    margin = smooth(edge - .010, edge + .022, radius)
+    margin = smooth(edge - .018, edge + .045, radius)
     return .0019 + np.maximum(pigment, .001) * (falloff * margin)[..., None]
 
 
@@ -81,7 +81,9 @@ def globe(iris_diameter, pupil_diameter):
     r = np.hypot(x, y) / (.5 * iris_diameter)
     iris = stroma(turns, r, pupil_diameter / iris_diameter)
     # Diffuse light falls off towards the upper lid. Preserve pigment in the lower iris.
-    iris *= (.087 + 1.234 * smooth(.335, -.575, y / (.5 * iris_diameter)))[..., None]
+    # A broad penumbra keeps the upper iris brown even under the lid.
+    # The window itself is reflected by the animated cornea.
+    iris *= (.245 + 1.24 * smooth(.415, -.64, y / (.5 * iris_diameter)))[..., None]
     # Warm the sclera near the corners, with a soft cool transition along the limbus.
     white = sclera(turns, r)
     # As the cornea turns away from the light, the sclera recedes into the
@@ -89,6 +91,6 @@ def globe(iris_diameter, pupil_diameter):
     corner = smooth(.0107, .0146, np.abs(x))
     tide = np.exp(-((r - 1.021) / .18) ** 2)
     cover = smooth(-.0015, .0044, y)
-    shade = (.968 - .156 * tide) * (1. - .696 * cover) * (1. - .424 * corner)
+    shade = (.94 - .214 * tide) * (1. - .644 * cover) * (1. - .424 * corner)
     white *= 1. - corner[..., None] * [.044, .316, .341]
-    return iris + (white * shade[..., None] - iris) * smooth(.95, 1.114, r)[..., None]
+    return iris + (white * shade[..., None] - iris) * smooth(.947, 1.153, r)[..., None]

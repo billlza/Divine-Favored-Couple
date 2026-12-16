@@ -299,7 +299,10 @@ def _lock(rng, colour):
     middle = (parts[cluster] + parts[cluster + 1]) / 2
     # Disperse the undersides of shorter bunches. Outer hairs curl inward as they separate.
     end = .984 - .017 * (2 * strand - 1) ** 2 + rng.uniform(-.036, .021, groups)[cluster]
-    end = np.clip(end + rng.normal(0, .022, fibres), .74, 1.)
+    # Let a few filaments of each bundle finish short of their neighbours.
+    # This shifts the pigment and normal paths together with the silhouette.
+    short = smooth(.18, .49, np.abs(strand - middle) / (parts[cluster + 1] - parts[cluster]))
+    end = np.clip(end + rng.normal(0, .024, fibres) - .044 * short, .74, 1.)
     spread = .015 + .026 * np.abs(2 * strand - 1)
     root = .5 + (strand - .5) * .98
     bend = rng.uniform(-.022, .022, groups)[cluster]
@@ -320,6 +323,8 @@ def _lock(rng, colour):
     flick = np.sin(19.6 * t + 1.7 * phase)
     u += turn * (.064 * flick + .041 * np.sin(31.4 * strand + 4. * phase))
     u += turn * (.056 * np.cos(9.8 * t + 45. * strand) + .013 * np.sin(957. * strand))
+    # Only the exposed ends can separate. Preserve the denser upper curtain.
+    u += smooth(.755, .964, t) * (.071 * np.sin(phase + 13. * t) + .058 * short * np.cos(phase))
     # Linear splatting followed by a small transverse kernel approximates the projected fibre diameter.
     local = u * width - .5
     left = np.floor(local).astype(np.int32)
@@ -369,11 +374,11 @@ def _lock(rng, colour):
     # specular band even where individual shafts are smaller than a pixel.
     across = (np.arange(width, dtype=np.float32) + .5) / width
     group = np.sin(28. * across + 1.76 * t + .36 * signal) * np.cos(11. * across - 2.2 * t)
-    lightness = (1. + .81 * signal + .372 * grain + .182 * body + .184 * group) * (1 - .28 * edge ** 2 - .24 * root)
+    lightness = (1. + .81 * signal + .346 * grain + .182 * body + .236 * group) * (1 - .28 * edge ** 2 - .24 * root)
     lightness = np.clip(lightness, .164, 2.82)
     relief = (.183 * grain + .156 * signal + .103 * body + .153 * group) * smooth(.992, .89, edge)
     relief *= smooth(.002, .052, t) * smooth(.998, .937, t)
-    roughness = np.clip(.405 + .159 * root - .139 * signal - .096 * grain - .053 * group, .272, .79)
+    roughness = np.clip(.425 + .145 * root - .118 * signal - .084 * grain - .062 * group, .272, .79)
     return Atlas(opacity, lightness, relief, roughness)
 
 

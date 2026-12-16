@@ -13,7 +13,7 @@ enum RainLights {
     /// reflection travels across the eye as the camera turns or the head bows.
     static func cornea(_ material: SCNMaterial, in set: RainStageSet) {
         material.clearCoat.contents = 0.90
-        material.clearCoatRoughness.contents = 0.13
+        material.clearCoatRoughness.contents = 0.165
         material.shaderModifiers = [
             .fragment: """
                 #pragma arguments
@@ -27,10 +27,10 @@ enum RainLights {
                 float3 point = (scn_frame.inverseViewTransform * float4(_surface.position, 1)).xyz;
                 float alignment = saturate(dot(reflected, normalize(fillPosition - point)));
                 float source = smoothstep(.972, .998, alignment);
-                _output.color.rgb += (.698 * source * source + .036 * pow(alignment, 13.0)) * float3(.93, .955, 1.);
+                _output.color.rgb += (.51 * source * source + .064 * pow(alignment, 13.0)) * float3(.93, .955, 1.);
                 float bank = saturate(dot(reflected, normalize(reflectedBank.xyz - point)));
                 float glint = smoothstep(.988, .999, bank);
-                _output.color.rgb += reflectedBank.w * (.421 * glint * glint + .023 * pow(bank, 15.0)) * float3(.83, .93, 1.);
+                _output.color.rgb += reflectedBank.w * (.328 * glint * glint + .044 * pow(bank, 15.0)) * float3(.83, .93, 1.);
                 """
         ]
         bindReflections(to: material, in: set)
@@ -92,9 +92,21 @@ enum RainLights {
 
     private static let skinFolds = """
         constexpr sampler skinSampler(filter::linear, mip_filter::linear, address::clamp_to_edge);
-        float cavity = skinResponse.sample(skinSampler, _surface.diffuseTexcoord).b;
-        float openness = smoothstep(.104, .61, cavity);
+        float3 tissue = skinResponse.sample(skinSampler, _surface.diffuseTexcoord).rgb;
+        float openness = smoothstep(.104, .61, tissue.b);
         _output.color.rgb *= mix(float3(.423, .346, .341), float3(1.), openness);
+        // Use the same thickness and curvature channels as the native portrait.
+        // The fill direction is in view space, so the glow follows the turn
+        // of the head and the position of the source, not the camera.
+        float3 fillView = (scn_frame.viewTransform * float4(fillPosition, 1.)).xyz;
+        float incident = dot(normalize(fillView - _surface.position), normalize(_surface.geometryNormal));
+        float transmission = 1. - smoothstep(.06, .92, tissue.r);
+        float convexity = smoothstep(.042, .29, tissue.g);
+        float scatter = transmission * (.45 + .55 * convexity) + .12 * convexity;
+        float facing = dot(normalize(_surface.geometryNormal), normalize(_surface.view));
+        float path = 1. - .84 * smoothstep(.08, .78, facing);
+        float returnLight = path * (1. - smoothstep(-.86, .49, incident)) * scatter * openness;
+        _output.color.rgb += pigment * float3(.16, .079, .055) * returnLight;
         """
 
     /// Broad daylight reflected from the water fills the underside of the brow and chin.
@@ -109,11 +121,14 @@ enum RainLights {
         if material.name == "Complexion" {
             material.shaderModifiers = [.fragment: """
                 #pragma arguments
+                float3 fillPosition;
                 texture2d<float> skinResponse;
                 \(base)
                 \(skinFolds)
                 """]
             try bindSkinMap(to: material)
+            let fill = bankFill * RainStageSet.flute.metresPerUnit
+            material.setValue(NSValue(scnVector3: SCNVector3(fill)), forKey: "fillPosition")
         } else {
             material.shaderModifiers = [.fragment: base]
         }

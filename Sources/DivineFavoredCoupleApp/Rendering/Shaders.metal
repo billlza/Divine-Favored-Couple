@@ -1283,6 +1283,19 @@ inline float wrappedSkinDiffuse(float cosine, float wrap) {
     return (max(centre, 0.) + overlap * overlap / (4. * halfWidth)) / (1. + wrap);
 }
 
+// Thin convex tissue scatters light from the far side of the fold.
+// Use the unperturbed normal so the glow does not follow individual pores.
+// Enclosed surfaces and the fully lit side receive no extra energy.
+inline float3 skinBackscatter(float cosine, float thin, float bend, float openness, float facing) {
+    float back = 1. - smoothstep(-.86, .49, cosine);
+    float rim = smoothstep(.042, .29, bend);
+    // Head-on, light travels through more tissue. Limit the stronger
+    // return to short paths at the silhouette of the ear, nose and cheek.
+    float path = 1. - .84 * smoothstep(.08, .78, facing);
+    float reach = thin * (.45 + .55 * rim) + .12 * rim;
+    return float3(.105, .052, .036) * (path * back * reach * openness);
+}
+
 // In a covered scene the upper opening, the walls and the floor occupy
 // different parts of the reflection. Integrate the horizon across the
 // width of the specular lobe. In the open air we sample the real sky.
@@ -1324,10 +1337,12 @@ inline float tearReflection(float3 ray, float3 light) {
     float3 opposite = normalize(light + .331 * across - .087 * vertical);
     float3 delta = ray - opening;
     float3 broad = delta - .218 * dot(delta, across) * across;
-    float main = cornealGleam(broad, float3(0), .0135);
+    float main = cornealGleam(broad, float3(0), .011);
     float edge = cornealGleam(ray, opposite, .0077);
     float sky = cornealGleam(broad, -.12 * across + .118 * vertical, .135);
-    return main + .246 * edge + .017 * sky;
+    // A smaller sharp core and a much wider, dim return keep the
+    // upper iris readable as the pupil passes under the window.
+    return .68 * main + .172 * edge + .048 * sky;
 }
 
 // Measure the reflection's footprint in radians so it survives a change of panorama resolution.
@@ -1451,7 +1466,7 @@ fragment float4 authoredCharacterFragmentShader(
         // reflection. Keep the wider lobe in creases and at the lash line.
         float film = (1. - smoothstep(.286, .353, roughness)) * poreLight;
         film *= 1. - smoothstep(.066, .334, in.occlusion);
-        roughness = min(.92, roughness + mix(.063, .105, smoothstep(.30, .52, roughness)) - .065 * film);
+        roughness = min(.92, roughness + mix(.063, .105, smoothstep(.30, .52, roughness)) - .044 * film);
         // The normal can turn through a large angle within a single pixel
         // at a rolled eyelid or the rim of a nostril. Integrate the spread
         // of the smooth normal into the GGX slope variance before lighting.
@@ -1610,24 +1625,25 @@ fragment float4 authoredCharacterFragmentShader(
         }
         if (tissueSurface) {
             float grazing = pow(1-saturate(dot(N,V)),2.0);
-            float wrap = .192 + .196 * curvature;
+            float wrap = .192 + .196 * curvature + .043 * translucency;
             float cosine = dot(N, L);
             diffuse = surface.finish == CharacterFinish::skin
                 ? wrappedSkinDiffuse(cosine, wrap) : max((cosine + wrap) / (1. + wrap), 0.);
             float back = saturate(.5 + .5 * dot(-N,L));
-            float3 transmission = float3(.032,.019,.014) * grazing * back
-                                + float3(.064,.023,.013) * translucency * back * back;
+            float3 transmission = float3(.032,.019,.014) * grazing * back * poreLight;
             if (surface.finish == CharacterFinish::skin) {
+                transmission += skinBackscatter(dot(normal, L), translucency, curvature,
+                                                poreLight * openSky, dot(normal, V));
                 float edge = grazing * (1. - nv);
                 specular += edge * (.082 + .066 * curvature) * float3(1., .94, .89);
             }
             specular *= poreLight;
-            color += albedo * transmission * light.color * light.intensity * poreLight;
+            color += albedo * transmission * light.color * light.intensity;
             if (surface.finish == CharacterFinish::skin) {
                 // Light traversing the thin tissue has already been integrated
                 // into the wrap. Attenuate the direct beam on the back side.
                 float tissueEdge = (1. - smoothstep(.05, .83, dot(normal, L))) * poreLight;
-                diffuse *= .912 - tissueEdge * (.202 + .22 * translucency);
+                diffuse *= .912 - tissueEdge * (.19 + .19 * translucency);
                 // The walls on either side of a narrow fold block the
                 // specular return most strongly at a grazing angle.
                 float enclosed = smoothstep(.058, .443, in.occlusion) * (1. - smoothstep(.18, .83, nv));

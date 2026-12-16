@@ -131,11 +131,14 @@ def alar_curve(points):
     lower += .139 * nose * smooth(5.1, 11., width) * rim
     lower -= .12 * nose * falloff(width - 7., 4.) * smooth(-109., -104., depth)
     # Roll the paired domes of the tip into a single light-catching plane.
-    apex = falloff(width, 6.91) * falloff(z + 4.88, 7.92)
+    apex = falloff(width, 8.1) * falloff(z + 4.0, 8.6)
     # The middle of each lower rim curves down around the opening.
     curve = falloff(width - 7.21, 2.03)
     lower += .327 * nose * curve * smooth(-106., -102., depth)
-    push = nose * rim * (.12 * falloff(width, 7.) - 1.47 * apex)
+    # Distribute the projection over the cartilage instead of sharpening
+    # the midline. Lift the dorsum slightly, clear of the alar rim.
+    push = nose * rim * (.12 * falloff(width, 7.) - .92 * apex)
+    lower -= .46 * nose * rim * apex * smooth(-12., -6., z)
     lower += .203 * rim * nose * falloff(width, 8.8) - .228 * arch * nose * ala
     lower -= .381 * nose * rim * falloff(width, 3.61) * smooth(-9., -14., z)
     return np.column_stack((-np.sign(x) * narrow, push, -lower)) * .001
@@ -154,7 +157,7 @@ def polish(points, triangles):
     nose = smooth(21., 13., width) * smooth(-16., -10., z) * smooth(20., 0., z)
     chin = smooth(-42., -52., z) * smooth(-86., -64., z) * smooth(38., 15., width)
     chin *= smooth(-57., -89., depth)
-    amount = np.maximum(.61 * jaw, .42 * nose * smooth(-104., -112., depth))
+    amount = np.maximum(.61 * jaw, .54 * nose * smooth(-104., -112., depth))
     amount = np.maximum(amount, .43 * chin)
     return normal_offset(points, triangles, amount, steps=8)
 

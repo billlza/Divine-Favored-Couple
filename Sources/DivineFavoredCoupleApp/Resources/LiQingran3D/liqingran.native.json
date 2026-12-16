@@ -5,7 +5,7 @@
   "displayName": "李清然",
   "source": {
     "file": "Qingran_Wanqing.blend",
-    "sha256": "48e7a665e197c301e24054d1c108d5f6b7b961a88f3313b9b3aa47ff60990b69",
+    "sha256": "79865027feebcbfe35f1fe450493d880c020cf76bf31e709a745fb4f54088937",
     "body": "Continuous anatomical MPFB mesh",
     "head": "ICT FaceKit · fitted H portrait",
     "license": "LIQINGRAN_BODY_LICENSE.md, ICT-FaceKit-LICENSE.txt"
@@ -28,7 +28,7 @@
   "vertices": {
     "path": "liqingran.vertices",
     "sizeBytes": 19609728,
-    "sha256": "86cd59c722ca934df56dd9fbce1b5b3c13c0ede668d043e495c3c60008d93033"
+    "sha256": "2a4def1644d160f44b4c1335c1afe699dafd013c3f4c574ea94286be262b2f41"
   },
   "indices": {
     "path": "liqingran.indices",
@@ -83,13 +83,13 @@
     },
     {
       "path": "Forelock.png",
-      "sizeBytes": 2544954,
-      "sha256": "ed3629818c0ad60d728c070b192ffdb8eff22dc93a850a6ce617c81726a3e1eb"
+      "sizeBytes": 2517070,
+      "sha256": "5e6029ad2f45a81000f5cb7c31bae5df4e705022cf81c72e581d8f4eb052225e"
     },
     {
       "path": "ForelockDetail.png",
-      "sizeBytes": 3068852,
-      "sha256": "3aeb7f8bdfc132013fb58e47280938e27ba48f1d65936ddaf379d7d8b48406bd"
+      "sizeBytes": 3029213,
+      "sha256": "1ce99cb27b7ac233c461d0d3e4fc0963cdc7434c2b9db7ea70c9f785b5496417"
     },
     {
       "path": "Guard.png",
@@ -143,13 +143,13 @@
     },
     {
       "path": "Nape.png",
-      "sizeBytes": 1171755,
-      "sha256": "77893599cf09ec78163876458621f21d732ea38256f5f4ff2b73bf3a55e68017"
+      "sizeBytes": 1171770,
+      "sha256": "c3c805b5f58fb3ad3776ab7c4cbe0ef6d5878d7c2895049ef90bb96336119307"
     },
     {
       "path": "NapeDetail.png",
-      "sizeBytes": 3178067,
-      "sha256": "271c7bc195d1b35a7b6544d3763bc9eb29b7a1b6f4b70de5ab4dc31bd95f41c9"
+      "sizeBytes": 3178066,
+      "sha256": "1be47c3d04ac06dcf6249134f568978339befba39844cb3131d96c70d18af1c5"
     },
     {
       "path": "Peacock.png",
@@ -163,23 +163,23 @@
     },
     {
       "path": "Porcelain.png",
-      "sizeBytes": 6410241,
-      "sha256": "0fecf6867ace33000f171380a7371307c8d77295584a696e47a441420902c262"
+      "sizeBytes": 6393933,
+      "sha256": "a956fec8eb0cbb9b4fb2dd85473aec3040fc63d8237b855c6c706935389cd9c5"
     },
     {
       "path": "PorcelainDetail.png",
-      "sizeBytes": 5855287,
-      "sha256": "df94cb73846d001333c4d9ac708425bb8ff25264c461ba6521ba1b4cb3877b7e"
+      "sizeBytes": 5855285,
+      "sha256": "c1757eab757ceda02f39fb91f7f8e92f01847b0b3ef1d64cadf7529d0392a320"
     },
     {
       "path": "Reed.png",
-      "sizeBytes": 1006866,
-      "sha256": "abfee40afa780bdace17c3b167d4786344289ac6348f07f19769c0056c95e905"
+      "sizeBytes": 1009191,
+      "sha256": "f40072b311f2e7bab7b194b57ba8313725e5e45c6c63a7aba12c4f6388a20c2c"
     },
     {
       "path": "ReedDetail.png",
-      "sizeBytes": 1409503,
-      "sha256": "ef99308372930836499707c2be15c6531946c85b895f28b568afd1e37b1a0499"
+      "sizeBytes": 1416574,
+      "sha256": "fe87866cfd67bfa8f4680467057845c429cb6f79670b9a1745eaafe1fd7525d6"
     },
     {
       "path": "River.png",
@@ -193,8 +193,8 @@
     },
     {
       "path": "TeaIris.png",
-      "sizeBytes": 468256,
-      "sha256": "489caaec8312d4dbb71358f30f3b0582dc9a83cc84aa46f2c0f00564de18d27c"
+      "sizeBytes": 491812,
+      "sha256": "b65280480c2625fc9b7bf9ee0b6ef4ae24b42311336cb22daa563c4343f12cde"
     },
     {
       "path": "TealThread.png",
