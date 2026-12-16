@@ -1550,6 +1550,52 @@ final class PlaySessionTests: XCTestCase {
         XCTAssertNil(session.hud.fault)
     }
 
+    /// The road names only what she can do there. With the bundled walking clip alone she walks whatever is held
+    /// (`LegacyLocomotion`): the road takes Shift, which asks for a sprint there (`GameNavigationTests`), and it takes
+    /// her no further, so neither the introduction nor the menu offers sprinting. Each names it as soon as her clips
+    /// can show a sprint. Off the road there is no gait of hers to show, and the display is not the road's.
+    @MainActor
+    func testTheRoadOffersSprintingOnlyWhenHerClipsCanShowIt() throws {
+        func walk(holdingShift: Bool) throws -> (distance: Float, hud: PlayHUD) {
+            let session = makeSession()
+            try onTheRoad(session)
+            run(session, 1)
+            let start = try soles(session)
+            if holdingShift { XCTAssertTrue(session.hub.keyDown(Key.shift), "the road takes the key") }
+            session.hub.keyDown(Key.w)
+            run(session, 120)
+            return (simd_distance(try soles(session), start), session.hud)
+        }
+        let plain = try walk(holdingShift: false), shifted = try walk(holdingShift: true)
+        XCTAssertGreaterThan(plain.distance, 1, "she walked")
+        XCTAssertEqual(shifted.distance, plain.distance, "Shift takes her no further")
+        XCTAssertEqual(plain.hud.fastestGait, .walk)
+        XCTAssertTrue(plain.hud.onTheRoad)
+        XCTAssertFalse(plain.hud.roadIntroduction.contains("疾行"), plain.hud.roadIntroduction)
+        XCTAssertFalse(plain.hud.roadMenu.contains { $0.contains("疾行") }, "\(plain.hud.roadMenu)")
+
+        let leaving = makeSession()
+        run(leaving, 1)
+        XCTAssertNil(leaving.hud.fastestGait, "she has not set out")
+        XCTAssertFalse(leaving.hud.onTheRoad)
+        try onTheRoad(leaving)
+        run(leaving, 1)
+        XCTAssertEqual(leaving.hud.fastestGait, .walk)
+        XCTAssertNotNil(leaving.leaveWorld())
+        run(leaving, 1)
+        XCTAssertNil(leaving.hud.fastestGait, "she has left the road")
+        XCTAssertFalse(leaving.hud.onTheRoad)
+
+        for gait in Gait.allCases {
+            var shown = PlayHUD()
+            shown.fastestGait = gait
+            XCTAssertTrue(shown.onTheRoad, "\(gait)")
+            let offered = gait == .sprint
+            XCTAssertEqual(shown.roadIntroduction.contains("⇧  疾行"), offered, "\(gait)")
+            XCTAssertEqual(shown.roadMenu.first, offered ? "WASD 移动 · Shift 疾行" : "WASD 移动", "\(gait)")
+        }
+    }
+
     @MainActor
     func testThePlayerIsToldWhatIsWrongForAsLongAsItLasts() {
         XCTAssertEqual(PlaySession.notices(preferences: nil, pointer: nil, controller: nil), [])

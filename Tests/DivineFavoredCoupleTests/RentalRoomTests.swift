@@ -188,10 +188,11 @@ final class RentalRoomTests: XCTestCase {
         }
     }
 
-    func testPortraitEyeAndHomeBarHitTheRenderedDisplay() throws {
+    func testPortraitEyeAndHomeBarHitTheRenderedDisplay() async throws {
         let view = StageInputView(frame: CGRect(x: 0, y: 0, width: 1050, height: 680))
         let player = RainStagePlayer(view)
         defer { player.close() }
+        try await player.assets.prepare([.rental])
         try player.update(.init(moment: .balance, active: false, inspecting: false, handset: false, clay: false, reducedMotion: true))
         let panel = try XCTUnwrap(view.scene?.rootNode.childNode(withName: "DisplayPixels", recursively: true))
         let bounds = panel.boundingBox
@@ -202,9 +203,34 @@ final class RentalRoomTests: XCTestCase {
             let screen = view.projectPoint(SCNVector3(panel.simdConvertPosition(point, to: nil)))
             return try XCTUnwrap(view.hitTest(CGPoint(x: screen.x, y: screen.y), options: [.searchMode: SCNHitTestSearchMode.closest.rawValue]).first)
         }
+        let room = try player.assets.require(.rental)
+        func page() throws -> SCNMaterial {
+            let material = try room.material("ScreenPixels", below: panel)
+            XCTAssertEqual(material.diffuse.mipFilter, .linear)
+            XCTAssertTrue(material.diffuse.contents is NSImage)
+            return material
+        }
+        let visible = try page()
         XCTAssertTrue(player.toggleBalanceVisibility(at: try hit(right: 0.85, fromBottom: 0.75)))
+        let hidden = try page()
+        XCTAssertFalse(hidden === visible)
+        // Changing the rest of the room must leave the concealed account on screen.
+        for clay in [true, false] {
+            room.setClay(clay)
+            XCTAssertTrue(try page() === hidden)
+        }
         XCTAssertTrue(player.toggleBalanceVisibility(at: try hit(right: 0.85, fromBottom: 0.75)))
+        XCTAssertTrue(try page() === visible)
         XCTAssertFalse(player.toggleBalanceVisibility(at: try hit(right: 0.15, fromBottom: 0.75)))
         XCTAssertEqual(player.action(for: try hit(right: 0.50, fromBottom: 0.025)), .showHome)
+        try player.update(.init(moment: .home, active: false, inspecting: false, handset: false, clay: false, reducedMotion: true))
+        let launcher = try page()
+        XCTAssertFalse(launcher === visible)
+        try player.update(.init(moment: .home, active: false, inspecting: true, handset: false, clay: true, reducedMotion: true))
+        XCTAssertTrue(try page() === launcher)
+        try player.update(.init(moment: .balance, active: false, inspecting: false, handset: false, clay: false, reducedMotion: true))
+        XCTAssertTrue(try page() === visible)
+        XCTAssertTrue(player.toggleBalanceVisibility(at: try hit(right: 0.85, fromBottom: 0.75)))
+        XCTAssertTrue(try page() === hidden)
     }
 }

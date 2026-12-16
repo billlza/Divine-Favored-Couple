@@ -1,0 +1,13 @@
+{
+ "format": "hero.style",
+ "version": 4,
+ "label": "E",
+ "identity": "../identities/e.json",
+ "face_scale": 0.92,
+ "face_width": 0.92,
+ "jaw_taper": 0.0,
+ "eyes": {"scale": 1.07, "outward_mm": 1.0, "back_mm": 0.0, "up_mm": 0.0, "iris_diameter_mm": 13.2,
+          "lid_cover": 0.0, "outer_corner_lift_mm": 0.0, "pretarsal_roll_mm": 0.0},
+ "handles": {"midface": [0.0, 0.0, 2.0], "cheek": [2.0, 1.6, 0.0], "jaw": [1.0, 0.0, 0.0], "chin": [0.0, 1.0, 1.5]},
+ "notes": "Cheek push scaled by 0.82 on 2026-11-20 when the handles moved onto the skin, so the cheek moves as it did."
+}

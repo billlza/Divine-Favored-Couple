@@ -1,0 +1,15 @@
+{
+ "format": "hero.pose",
+ "version": 1,
+ "weights": {
+  "browDown_L": 0.7,
+  "browDown_R": 0.7,
+  "mouthFrown_L": 0.5,
+  "mouthFrown_R": 0.5,
+  "noseSneer_L": 0.15,
+  "noseSneer_R": 0.15,
+  "eyeSquint_L": 0.2,
+  "eyeSquint_R": 0.2
+ },
+ "notes": "Displeasure: brows down, mouth corners down."
+}

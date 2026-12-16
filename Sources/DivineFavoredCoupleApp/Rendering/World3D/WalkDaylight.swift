@@ -27,17 +27,17 @@ final class WalkDaylight {
         var color: SIMD4<Float>
         var response: SIMD4<Float>
         var maps: SIMD4<UInt32>
+        var glance: SIMD4<Float> = .zero
+        // The fourth component is a closure in 0...1 on lids, -1 on all other surfaces.
+        var lids: SIMD4<Float> = [0, 0, 0, -1]
     }
 
-    init(device: MTLDevice, colorFormat: MTLPixelFormat, sky: MTLTexture, vertices: MTLBuffer, indices: MTLBuffer,
-         materials: [CangyunRuntimeScene.Material], parts: [CangyunRuntimeScene.Part], batches: [CangyunRuntimeScene.Batch]) throws {
+    init(device: MTLDevice, colorFormat: MTLPixelFormat, sky: MTLTexture, layout: MTLVertexDescriptor,
+         vertices: MTLBuffer, indices: MTLBuffer, materials: [CangyunRuntimeScene.Material],
+         parts: [CangyunRuntimeScene.Part], batches: [CangyunRuntimeScene.Batch]) throws {
         typealias Failure = CangyunRuntimeScene.LoadError
         self.sky = sky
         guard let library = MetalLibraryLoader.loadLibrary(device: device) else { throw Failure.invalidAsset }
-        let layout = WorldMeshVertex.descriptor
-        layout.attributes[3].format = .float2
-        layout.attributes[3].offset = 24 // v2 uses the two spare floats before the tint
-
         func pipeline(_ vertex: String, _ fragment: String?, mesh: Bool, depthOnly: Bool = false) throws -> MTLRenderPipelineState {
             let pass = MTLRenderPipelineDescriptor()
             guard let function = library.makeFunction(name: vertex) else { throw Failure.invalidAsset }
@@ -163,6 +163,11 @@ final class WalkDaylight {
         encoder.setFragmentBytes(&moving, length: MemoryLayout<ShadowUniforms>.stride, index: 3)
         encoder.setFragmentTexture(shadow, index: 2)
         encoder.setFragmentTexture(character?.shadowMapTexture ?? shadow, index: 3)
+        var feet = TravelFooting.Shadows()
+        if let character, let (pose, grade) = character.travelGround {
+            feet = pose.shadows(model: character.modelMatrix, grade: grade, strength: character.contactShadow)
+        }
+        encoder.setFragmentBytes(&feet, length: MemoryLayout<TravelFooting.Shadows>.stride, index: 6)
         var post = dummyShadow
         if let dummyPosition, dummyMap != nil {
             let displacement = post.lightViewProjectionMatrix * SIMD4(dummyPosition, 0)

@@ -1,0 +1,37 @@
+{
+  "Winter_pelage_0": {
+    "points": 54133,
+    "offsets": {
+      "Basis": 0,
+      "Inhale": 649596
+    }
+  },
+  "Winter_pelage_1": {
+    "points": 38853,
+    "offsets": {
+      "Basis": 1299192,
+      "Inhale": 1765428
+    }
+  },
+  "Winter_pelage_2": {
+    "points": 38853,
+    "offsets": {
+      "Basis": 2231664,
+      "Inhale": 2697900
+    }
+  },
+  "Winter_pelage_3": {
+    "points": 24533,
+    "offsets": {
+      "Basis": 3164136,
+      "Inhale": 3458532
+    }
+  },
+  "Winter_pelage_4": {
+    "points": 24533,
+    "offsets": {
+      "Basis": 3752928,
+      "Inhale": 4047324
+    }
+  }
+}

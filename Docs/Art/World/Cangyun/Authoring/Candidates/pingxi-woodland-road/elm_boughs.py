@@ -1,118 +1,245 @@
-"""Replace the Pingxi branch-spray guides with twigs and folded elm laminae in 3D."""
+"""Convert the Pingxi trees to continuous branches for both painted and clay atlas views."""
 
-import bpy
+import math
+
 import numpy as np
+
+# The source has one trunk and either 18 × 5 or 19 × 4 individual branch sprays.
+# Keep a whole spray when reducing density, so its leaflets never part from their wood.
+SIDE_SHOOTS = 8
+LEAVES = 3
+WOOD_FACES = 3 * (1 + SIDE_SHOOTS)
+LEAF_FACES = 2 * LEAVES * SIDE_SHOOTS
+ROLES = ("elm_twigs", "elm_leaves", "leaf_sprays", "tree_template")
+
+
+def normalized(vectors):
+    lengths = np.linalg.norm(vectors, axis=-1, keepdims=True)
+    if not np.all(np.isfinite(lengths)) or np.any(lengths < 1e-12):
+        raise ValueError("Collapsed branch or normal")
+    return vectors / lengths
+
+
+def surface(key, geometry):
+    positions, triangles = geometry
+    p, tri = np.asarray(positions, dtype="f"), np.asarray(triangles, dtype="I")
+    a, b, c = (p[indices] for indices in tri.T)
+    face = np.cross(b - a, c - a)
+    normals = np.zeros_like(p)
+    for indices in tri.T:
+        np.add.at(normals, indices, face)
+    return key, p, normalized(normals), None, None, tri
+
+
+def twig(geometry, start, end, radius):
+    points, triangles = geometry
+    direction = normalized(end - start)
+    side = normalized(np.cross(direction, (0, 0, 1) if abs(direction[2]) < .98 else (1, 0, 0)))
+    lateral = np.cross(direction, side)
+    base = len(points)
+    # The twig narrows to a point beyond the terminal blades.
+    for i in range(3):
+        angle = i * math.tau / 3
+        points.append(start + radius * (math.cos(angle) * side + math.sin(angle) * lateral))
+        triangles.append((base + i, base + (i + 1) % 3, base + 3))
+    points.append(end)
 
 
 def elm_parts(mesh, slot, points, material):
     guides = [list(f.vertices) for f in mesh.polygons if f.material_index == slot]
     wood, blades = ([], []), ([], [])
+    bark, = (mat for mat in mesh.materials if mat != material)
     rng = np.random.default_rng(7243)
-
-    def twig(start, end, radius):
-        along = end - start
-        side = np.cross(along, (0, 0, 1))
-        if np.linalg.norm(side) < 1e-7:
-            side = np.cross(along, (1, 0, 0))
-        side /= np.linalg.norm(side)
-        up = np.cross(along, side) / np.linalg.norm(along)
-        pos, faces = wood
-        base = len(pos)
-        for center, r in ((start, radius), (end, radius * 0.38)):
-            pos.extend(center + d * r for d in (side, up, -side, -up))
-        for i in range(4):
-            j = (i + 1) % 4
-            faces.extend(((base + i, base + j, base + 4 + j), (base + i, base + 4 + j, base + 4 + i)))
-
+    stem_u, _ = material["stem_uv"]
     for a, b in zip(guides[::2], guides[1::2], strict=True):
-        middle = set(a).intersection(b)
-        if len(a) != 4 or len(b) != 4 or len(middle) != 2:
-            raise ValueError("Elm guides must be two quads joined at the middle of each twig")
-        start = points[[i for i in a if i not in middle]].mean(axis=0)
-        tip = points[[i for i in b if i not in middle]].mean(axis=0)
+        if len(a) != 4 or len(b) != 4 or [a[3], a[2]] != b[:2]:
+            raise ValueError("Expected paired elm quads in the original UV orientation")
+        start = points[a[0]] * (1 - stem_u) + points[a[1]] * stem_u
+        tip = points[b[2:]].mean(axis=0)
         axis = tip - start
-        width = (points[a[1]] - points[a[0]]) * 0.5
-        twig(start, tip, np.linalg.norm(axis) * 0.008)
-        for j in range(1, 8):
-            t = j / 8
-            root = start + axis * (t - 0.08)
-            reach = 1 - abs(t - 0.38) * 0.73
-            for s in (-1, 1):
-                root = start + axis * (t - 0.08 + rng.uniform(-0.025, 0.025))
-                end = (
-                    root + width * (s * reach * rng.uniform(0.63, 0.94)) + axis * rng.uniform(0.10, 0.23)
-                )
-                twig(root, end, np.linalg.norm(axis) * 0.0033)
-                for k in range(3):
-                    stem = root + (end - root) * (0.26 + 0.28 * k)
-                    midrib = axis * rng.uniform(0.10, 0.20) + width * s * rng.uniform(0.08, 0.26)
-                    midrib[2] += rng.uniform(-0.055, 0.07) * np.linalg.norm(axis)
-                    lateral = np.cross(midrib, (0, 0, 1))
-                    lateral *= np.linalg.norm(midrib) * 0.26 / max(1e-8, np.linalg.norm(lateral))
-                    crease = np.cross(lateral, midrib)
-                    crease *= np.linalg.norm(midrib) * 0.085 / max(1e-8, np.linalg.norm(crease))
-                    pos, faces = blades
-                    n = len(pos)
-                    pos.extend(
-                        (
-                            stem,
-                            stem + 0.40 * midrib + lateral,
-                            stem + 0.48 * midrib + crease,
-                            stem + midrib,
-                            stem + 0.52 * midrib - lateral,
-                        )
-                    )
-                    faces.extend(
-                        (
-                            (n, n + 2, n + 1),
-                            (n + 1, n + 2, n + 3),
-                            (n + 3, n + 2, n + 4),
-                            (n + 4, n + 2, n),
-                        )
-                    )
-    for key, (pts, tris) in (
-        (("Rain-scored bark of the landing trees", "twig"), wood),
-        ((material.name, "leaves"), blades),
-    ):
-        vertices, faces = np.asarray(pts, dtype="f"), np.asarray(tris, dtype="I")
-        normals = np.zeros_like(vertices)
-        fn = np.cross(
-            vertices[faces[:, 1]] - vertices[faces[:, 0]], vertices[faces[:, 2]] - vertices[faces[:, 0]]
-        )
-        for i in range(3):
-            np.add.at(normals, faces[:, i], fn)
-        normals /= np.maximum(1e-12, np.linalg.norm(normals, axis=1, keepdims=True))
-        yield key, vertices, normals, None, None, faces
+        length = np.linalg.norm(axis)
+        width = (points[a[1]] - points[a[0]]) * .5
+        twig(wood, start, tip, length * .009)
+        for j in range(SIDE_SHOOTS):
+            t = (j + 1) / (SIDE_SHOOTS + 1)
+            root = start + axis * (t - .062)
+            sign = 1 if j % 2 else -1
+            reach = (1 - abs(t - .38) * .73) * sign * rng.uniform(.61, .9)
+            shoot = width * reach + axis * rng.uniform(.097, .196)
+            twig(wood, root, root + shoot, length * .0041)
+            for k in range(LEAVES):
+                stem = root + shoot * (.223 + .32 * k)
+                midrib = axis * rng.uniform(.114, .203) + width * sign * rng.uniform(.117, .288)
+                midrib[2] += rng.uniform(-.069, .071) * length
+                side = normalized(np.cross(midrib, (0., 0., 1.))) * (.31 * np.linalg.norm(midrib))
+                centre = stem + .485 * midrib
+                vertices, faces = blades
+                offset = len(vertices)
+                vertices.extend((stem, centre + side, stem + midrib, centre - side))
+                faces.extend(((offset, offset + 1, offset + 2), (offset, offset + 2, offset + 3)))
+    yield surface((bark.name, "twig"), wood)
+    yield surface((material.name, "leaves"), blades)
 
 
-def model_landing_boughs(guide, bark, shades):
-    """Keep the old branch layout, replacing its near-camera cards with editable meshes."""
-    points = np.empty((len(guide.data.vertices), 3), dtype="f")
-    guide.data.vertices.foreach_get("co", points.ravel())
-    pieces = list(elm_parts(guide.data, 0, points, guide.data.materials[0]))
-    collection, name = guide.users_collection[0], guide.name
-    matrix = guide.matrix_world.copy()
-    old_mesh = guide.data
-    bpy.data.objects.remove(guide, do_unlink=True)
-    if not old_mesh.users:
-        bpy.data.meshes.remove(old_mesh)
-    for (_, kind), vertices, normals, _, _, faces in pieces:
-        title = name if kind == "leaves" else name + " supporting twigs"
-        mesh = bpy.data.meshes.new(title)
-        mesh.from_pydata(vertices, [], faces)
-        mesh.update()
-        obj = bpy.data.objects.new(title, mesh)
-        collection.objects.link(obj)
-        obj.matrix_world = matrix
-        obj["asset_role"] = "leaf_sprays" if kind == "leaves" else "elm_twigs"
-        obj["atlasGeometry"] = kind
-        if kind == "twig":
-            mesh.materials.append(bark)
-        else:
-            for surface in shades:
-                mesh.materials.append(surface)
-            rng = np.random.default_rng(628)
-            per_leaf = rng.integers(0, len(shades), size=len(faces) // 4, dtype=np.int32)
-            mesh.polygons.foreach_set("material_index", np.repeat(per_leaf, 4))
-        mesh.polygons.foreach_set("use_smooth", np.ones(len(faces), dtype=bool))
-        mesh.normals_split_custom_set_from_vertices(normals)
+def thin_sprays(parts, pixels):
+    """The root, trunk and major limbs are small. Preserve them exactly, including their sockets."""
+    out = []
+    count = None
+    for part in parts:
+        key, points, normals, _, _, faces = part
+        if not key[1]:
+            out.append(part)
+            continue
+        stride = {"twig": WOOD_FACES, "leaves": LEAF_FACES}[key[1]]
+        groups = faces.reshape(-1, stride, 3)
+        if count is not None and count != len(groups):
+            raise ValueError("Leaf and branch groups do not match")
+        count = len(groups)
+        # Each major limb keeps at least one branch, including the first and last.
+        keep = min(count, max(20, round(.042 * pixels)))
+        selected = np.rint(np.linspace(0, count - 1, keep)).astype(int)
+        ids, local = np.unique(groups[selected], return_inverse=True)
+        out.append((key, points[ids], normals[ids], None, None, local.reshape(-1, 3)))
+    if count not in (76, 90) or len(out) != 3:
+        raise ValueError("Incomplete elm")
+    return out
+
+
+def root_ring(points):
+    """Find the actual lower ring after removing UV and normal splits in the bark."""
+    root = np.unique(points[points[:, 2] < points[:, 2].min() + .145], axis=0)
+    if len(root) not in (6, 9):
+        raise ValueError(f"Expected a windbreak or elm trunk, got {len(root)} root points")
+    delta = root - root.mean(axis=0)
+    return root[np.argsort(np.arctan2(delta[:, 1], delta[:, 0]))]
+
+
+def crown(base, top, radius, detail):
+    """Angular clusters around a tapered trunk. The centreline runs from wood to foliage."""
+    count, pairs = ((6, 2), (13, 3), (26, 5))[detail]
+    rng = np.random.default_rng(913 + int(np.rint(100 * radius.sum())))
+    points, faces, pigments = [], [], []
+    for i in range(count):
+        f = (i + .5) / count
+        angle = i * 2.399963 + rng.uniform(-.29, .29)
+        axis = np.array((math.cos(angle), math.sin(angle), 0.)) * radius
+        across = np.array((-math.sin(angle), math.cos(angle), 0.)) * radius
+        height = -.843 + f * 1.68
+        root = top + (base - top) * (radius[2] * (1.1 - height) / (top[2] - base[2]))
+        spread = (.795 + .32 * math.sin(f * math.pi)) * (1 - .365 * f**5)
+        reach = rng.uniform(.763, 1.27) * spread
+        tip = root + reach * axis + (0., 0., radius[2] * rng.uniform(.154, .472))
+        mid = np.linspace(root, tip, pairs + 1)
+        mid[:, 2] -= .169 * radius[2] * np.sin(np.linspace(0, np.pi, pairs + 1))
+        start = len(points)
+        points.extend(mid)
+        color = np.array((.09, .139, .058)) * (.443 + .664 * f) * rng.uniform(.754, 1.177)
+        pigments.extend(color * (.61 + .49 * u) for u in np.linspace(0., 1., pairs + 1))
+        # The first two triangles meet inside the trunk, the last pair ends at the apex.
+        for j in range(pairs):
+            for sign in (-1, 1):
+                width = sign * rng.uniform(.184, .513) * spread
+                corner = mid[j + 1] + width * across + axis * rng.uniform(-.17, .164)
+                corner[2] += radius[2] * rng.uniform(-.244, .188)
+                a, b, c = start + j, start + j + 1, len(points)
+                points.append(corner)
+                pigments.append(color * rng.uniform(.781, 1.28))
+                faces.append((a, b, c) if sign == 1 else (a, c, b))
+    return (points, faces), np.asarray(pigments, dtype="f")
+
+
+def distant_tree(parts, detail):
+    """Preserve the actual root ring. The very first bark batch may be an elevated twig."""
+    trunk = min((part for part in parts if not part[0][1]), key=lambda part: part[1][:, 2].min())
+    root = root_ring(trunk[1])
+    foliage = [p for p in parts if p is not trunk and p[0][1] != "twig"]
+    points = np.concatenate([p[1] for p in foliage])
+    centre = np.median(points, axis=0)
+    radius = np.quantile(abs(points - centre), .96, axis=0)
+    if np.any(radius < .05):
+        raise ValueError("Invalid tree crown")
+    n = len(root)
+    base = root.mean(axis=0)
+    top = centre + (0., 0., radius[2] * 1.10)
+    wood = (list(root), [])
+    wood[0].extend(top + .145 * (root - base))
+    for i in range(n):
+        j = (i + 1) % n
+        wood[1].extend(((i, j, j + n), (i, j + n, i + n)))
+    blades, tint = crown(base, top, radius, detail)
+    key = (foliage[len(foliage) // 2][0][0], "crown")
+    key, p, normal, uv, _, faces = surface(key, blades)
+    return [(key, p, normal, uv, tint, faces), surface(trunk[0], wood)]
+
+
+def folded_leaves(part, pixels):
+    """Keep the roots, tips, midribs and chart edges of all 48 foreground leaves on each spray."""
+    key, points, normals, uv, tint, faces = part
+    if len(points) != 48 * 6 * 3 or len(faces) != 48 * 20 or uv is None or tint is not None:
+        raise ValueError(f"Unexpected elm leaf layout on {key}")
+    if pixels >= 1024:
+        return part
+    rows = (0, 2, 3, 5) if pixels >= 512 else (0, 2, 5)
+    ids = np.arange(len(points)).reshape(-1, 6, 3)[:, rows].ravel()
+    corners = np.arange(len(ids), dtype="I").reshape(-1, len(rows), 3)[:, :-1, :-1].ravel()
+    triangles = (corners[:, None] + np.array((0, 3, 4, 0, 4, 1), dtype="I")).reshape(-1, 3)
+    return key, points[ids], normals[ids], uv[ids], None, triangles
+
+
+def grove(parts, role, pixels, distant):
+    # A hero tree has two meshes per twig. Neither half is a whole tree.
+    if role == "elm_twigs":
+        return parts
+    if role == "elm_leaves":
+        sprig, = parts
+        return [folded_leaves(sprig, pixels)]
+    if distant:
+        return distant_tree(parts, 2 if pixels >= 128 else 1 if pixels >= 64 else 0)
+    if role == "leaf_sprays":
+        return thin_sprays(parts, pixels)
+    if role == "tree_template":
+        return parts
+    raise ValueError(f"Unexpected grove role {role}")
+
+
+def verify_roots(stage, placements, basis):
+    """Every root corner in the camera's orbit must still be referenced by a USD triangle."""
+    from mathutils.kdtree import KDTree
+    from pxr import UsdGeom
+
+    templates, rings = {}, []
+    for obj, matrix, _ in placements:
+        if obj.original.get("asset_role") not in ("tree_template", "leaf_sprays"):
+            continue
+        key = obj.data.as_pointer()
+        if key not in templates:
+            points = np.empty((len(obj.data.vertices), 3), dtype="f")
+            obj.data.vertices.foreach_get("co", points.ravel())
+            templates[key] = root_ring(points)
+        rings.append((templates[key] @ matrix[:3, :3].T + matrix[:3, 3]) @ basis.T)
+    if len(templates) != 9 or not rings:
+        raise ValueError("Missing Pingxi tree prototypes")
+    indexed = []
+    for prim in stage.Traverse():
+        if not prim.IsA(UsdGeom.Mesh):
+            continue
+        material = prim.GetCustomDataByKey("sourceMaterial")
+        if not isinstance(material, str):
+            raise TypeError(f"Missing material provenance at {prim.GetPath()}")
+        if "bark" not in material.lower():
+            continue
+        mesh = UsdGeom.Mesh(prim)
+        ids = np.unique(np.asarray(mesh.GetFaceVertexIndicesAttr().Get()))
+        indexed.append(np.asarray(mesh.GetPointsAttr().Get())[ids])
+    if not indexed:
+        raise ValueError("No timber in the Pingxi atlas")
+    data = np.concatenate(indexed)
+    tree = KDTree(len(data))
+    for i, p in enumerate(data):
+        tree.insert(p, i)
+    tree.balance()
+    # Float32 at the far edge of the 560 m landscape has a spacing of about 0.061 mm.
+    wrong = [i for i, ring in enumerate(rings) if any(tree.find(p)[2] > .0001 for p in ring)]
+    if wrong:
+        raise ValueError(f"Lost root corners on {len(wrong)} of {len(rings)} Pingxi trees")
+    print(f"Verified {len(rings)} trees and {sum(map(len, rings))} indexed root corners", flush=True)

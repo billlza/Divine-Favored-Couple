@@ -4,7 +4,9 @@ import GameKernel
 struct PlayHUD: Equatable {
     /// The name of where the player is.
     var location = "演武场"
-    var onTheRoad = false
+    /// The fastest gait her clips can show on the road she is on, and nil off the road. Holding more than it asks
+    /// for changes nothing she does.
+    var fastestGait: Gait?
     /// Whether the conversation at the town gate is on offer.
     var canTalkAtGate = false
     /// What stops play or the picture, for as long as it lasts.
@@ -13,6 +15,24 @@ struct PlayHUD: Equatable {
     var characterBlocked = false
     /// Problems with the controls the player has to know about, for as long as they last.
     var notices: [String] = []
+
+    /// Whether she is on the road: she is there for as long as her clips have a fastest gait to show on it.
+    var onTheRoad: Bool { fastestGait != nil }
+
+    /// Whether the road's controls name sprinting: only when her clips can show a sprint. Clips that stop at a jog
+    /// still let Shift lift a walk to a jog, which is no sprint and is not named.
+    private var offersSprint: Bool { fastestGait == .sprint }
+
+    /// The road's controls as its introduction names them, once, when she sets out.
+    var roadIntroduction: String {
+        (["WASD  行走"] + (offersSprint ? ["⇧  疾行"] : []) + ["鼠标环视", "滚轮推拉", "按住 ⌘ 使用指针"])
+            .joined(separator: "     ")
+    }
+
+    /// The road's controls as its menu lists them, a line each.
+    var roadMenu: [String] {
+        [offersSprint ? "WASD 移动 · Shift 疾行" : "WASD 移动", "鼠标环视 · 滚轮推拉 · Q 回到身后", "按住 ⌘ 使用指针"]
+    }
 
     /// What the player is told when the simulation refuses a frame.
     static func fault(for fault: PlayFault) -> String {

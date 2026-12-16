@@ -1,39 +1,65 @@
 {
-  "FaceBuilder_Evaluation_Head_002": {
-    "points": 17504,
+  "Brush_brow_L": {
+    "points": 336,
     "offsets": {
       "Basis": 0,
-      "Blink": 210048,
-      "Embouchure": 420096,
-      "Speak": 630144
+      "Pain": 4032
     }
   },
-  "Lower_lid_tear_menisci": {
-    "points": 312,
+  "Brush_brow_R": {
+    "points": 336,
     "offsets": {
-      "Basis": 840192,
-      "Blink": 843936
+      "Basis": 8064,
+      "Pain": 12096
     }
   },
-  "Palpebral_margins": {
-    "points": 784,
+  "GumsTongue": {
+    "points": 2977,
     "offsets": {
-      "Basis": 847680,
-      "Blink": 857088
+      "Basis": 16128,
+      "Speak": 51852
     }
   },
-  "Tapered_upper_and_lower_eyelash_fibers": {
-    "points": 4592,
+  "Live_lashes_lower": {
+    "points": 960,
     "offsets": {
-      "Basis": 866496,
-      "Blink": 921600
+      "Basis": 87576,
+      "Blink": 99096,
+      "LidArc": 110616
     }
   },
-  "Upper_lash_roots": {
-    "points": 288,
+  "Live_lashes_upper": {
+    "points": 5344,
     "offsets": {
-      "Basis": 976704,
-      "Blink": 980160
+      "Basis": 122136,
+      "Blink": 186264,
+      "LidArc": 250392
+    }
+  },
+  "Qingran_complexion": {
+    "points": 14396,
+    "offsets": {
+      "Basis": 314520,
+      "Blink": 487272,
+      "Composed": 660024,
+      "Embouchure": 832776,
+      "LidArc": 1005528,
+      "Pain": 1178280,
+      "Speak": 1351032
+    }
+  },
+  "Sable_eyebrows": {
+    "points": 3360,
+    "offsets": {
+      "Basis": 1523784,
+      "Pain": 1564104
+    }
+  },
+  "Teeth": {
+    "points": 4412,
+    "offsets": {
+      "Basis": 1604424,
+      "Speak": 1657368
     }
   }
 }

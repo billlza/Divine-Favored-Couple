@@ -1,0 +1,16 @@
+{
+ "format": "hero.pose",
+ "version": 1,
+ "weights": {
+  "mouthSmile_L": 0.42,
+  "mouthSmile_R": 0.42,
+  "cheekRaiser_L": 0.22,
+  "cheekRaiser_R": 0.22,
+  "jawOpen": 0.05,
+  "mouthUpperUp_L": 0.06,
+  "mouthUpperUp_R": 0.06,
+  "mouthLowerDown_L": 0.1,
+  "mouthLowerDown_R": 0.1
+ },
+ "notes": "The smile of the 520 painting, for the side-by-side sheet: lips parted on the edge of the upper teeth, the corners well lifted and the cheeks raised, which brings the lower lids up to the bottom of the iris and no further, as the painting shows them (journal, 2026-11-21)."
+}

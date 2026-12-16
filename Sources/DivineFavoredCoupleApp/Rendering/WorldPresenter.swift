@@ -76,6 +76,17 @@ final class GPUTimeMailbox: Sendable {
     }
 }
 
+/// What a renderer sent the GPU of a frame.
+enum FrameSubmission: Equatable {
+    /// Nothing: there was no command buffer to encode it into. The renderer's `completed` never runs.
+    case notCommitted
+    /// A command buffer holding the frame. `completed` runs exactly once, when the GPU is done with it.
+    case committed
+    /// A command buffer holding what was encoded of the frame before `fault` broke it off; it reached no drawable.
+    /// `completed` runs exactly once, when the GPU is done with it, as for any committed buffer.
+    case brokenOff(DrawFault)
+}
+
 /// Draws world frames into a view's drawables.
 @MainActor
 protocol WorldRendering: AnyObject {
@@ -88,12 +99,14 @@ protocol WorldRendering: AnyObject {
     ///   - completed: Runs on a thread of Metal's when the GPU has finished with what was committed, with how long
     ///     it worked on it; or with nil when it reported an error instead, or when the frame reached no drawable,
     ///     whose work is not a whole frame's.
-    /// - Returns: Whether a command buffer was committed. Only then does `completed` run, exactly once.
+    /// - Returns: What was sent to the GPU. A fault met once a command buffer exists is returned with it, never thrown,
+    ///   since that buffer is committed all the same and its `completed` is still to run.
     /// - Throws: Before anything is encoded, and without taking a drawable, when the frame's lens cannot make a
-    ///   picture, or when the targets for the drawable's size cannot be made.
+    ///   picture, when what the frame shows cannot be prepared, or when the targets for the drawable's size cannot be
+    ///   made.
     func render(_ frame: WorldFrame, renderState: RenderState, outputSize: CGSize, scale: Float,
                 takeDrawable: () -> CAMetalDrawable?,
-                completed: @escaping @Sendable (_ gpuSeconds: Double?) -> Void) throws(DrawFault) -> Bool
+                completed: @escaping @Sendable (_ gpuSeconds: Double?) -> Void) throws(DrawFault) -> FrameSubmission
 }
 
 extension MetalRenderer: WorldRendering {}
@@ -181,8 +194,9 @@ final class WorldPresenter: NSObject, MTKViewDelegate, FramePresenter {
                                    unusableBudgets: governor.unusableBudgets)
         }
         var drawable: CAMetalDrawable?
+        let submission: FrameSubmission
         do {
-            let committed = try renderer.render(
+            submission = try renderer.render(
                 frame, renderState: renderState, outputSize: size, scale: scale,
                 takeDrawable: {
                     drawable = takeDrawable()
@@ -193,14 +207,20 @@ final class WorldPresenter: NSObject, MTKViewDelegate, FramePresenter {
                     gpuTimes.post(ResolutionGovernor.GPUTime(step: step, seconds: seconds))
                     budget.release()
                 })
-            guard committed else {
-                budget.release()
-                return .deferred
-            }
-            return drawable == nil ? .deferred : .drawn
         } catch {
+            // Nothing was sent, so nothing will give the place back but this.
             budget.release()
             return .failed(error)
+        }
+        switch submission {
+        case .notCommitted:
+            budget.release()
+            return .deferred
+        case .committed:
+            return drawable == nil ? .deferred : .drawn
+        case .brokenOff(let fault):
+            // What was sent keeps its place until the GPU is done with it, and gives it back then.
+            return .failed(fault)
         }
     }
 

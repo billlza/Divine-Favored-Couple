@@ -1,0 +1,14 @@
+{
+ "format": "hero.pose",
+ "version": 1,
+ "weights": {
+  "mouthSmile_L": 0.7,
+  "mouthSmile_R": 0.7,
+  "cheekSquint_L": 0.45,
+  "cheekSquint_R": 0.45,
+  "eyeSquint_L": 0.3,
+  "eyeSquint_R": 0.3,
+  "jawOpen": 0.1
+ },
+ "notes": "An open, happy smile."
+}

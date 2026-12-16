@@ -15,6 +15,11 @@ struct SwordArtGeometry {
   typealias V = SIMD3<Float>
   private(set) var vertices: [SwordVertex] = []
   private(set) var spiritSurface = 0..<0
+  /// The bloom a landed blow washes over the picture: the world point it centres on and its gain, with its colour and
+  /// how far the blow lifts the glow's ceiling, from 0 to 1. A zero gain draws none.
+  private(set) var flare = SIMD4<Float>.zero
+  private(set) var flareTint = V.zero
+  private(set) var glowLift: Float = 0
   let eye: V
   let moment: SwordMoment
   let reduced: Bool
@@ -63,15 +68,19 @@ struct SwordArtGeometry {
     SwordVertex(position: SIMD4(p, 1), normal: .zero, color: SIMD4(color, min(1, max(0, a))))
   }
 
+  /// A light stroke adds its light to the picture; an underlay is a darker band laid behind a light stroke so the
+  /// light reads against a bright sky.
   private func strokePoint(
-    _ p: V, _ color: V, _ alpha: Float, _ u: Float, _ v: Float, _ seed: Float
+    _ p: V, _ color: V, _ alpha: Float, _ u: Float, _ v: Float, _ seed: Float, underlay: Bool
   ) -> SwordVertex {
     SwordVertex(
       position: SIMD4(p, 1), normal: SIMD4(0, 0, 0, 3), color: SIMD4(color, alpha),
-      detail: SIMD4(u, v, seed, 0))
+      detail: SIMD4(u, v, seed, underlay ? 1 : 0))
   }
 
-  private mutating func ribbon(_ path: [V], width: Float, color: V, alpha: Float) {
+  private mutating func ribbon(
+    _ path: [V], width: Float, color: V, alpha: Float, underlay: Bool = false
+  ) {
     guard path.count >= 2, width > 0.0001, alpha > 0.006 else { return }
     let seed = simd_dot(path[0], V(0.31, 1.27, 0.79)) + width * 15
     var previous: (SwordVertex, SwordVertex)?
@@ -87,8 +96,8 @@ struct SwordArtGeometry {
       let u = Float(i) / Float(path.count - 1)
       let w = width * (0.10 + 0.90 * sqrt(max(0, sin(.pi * u))))
       let next = (
-        strokePoint(p - crossAxis * w, color, alpha, u, -1, seed),
-        strokePoint(p + crossAxis * w, color, alpha, u, 1, seed)
+        strokePoint(p - crossAxis * w, color, alpha, u, -1, seed, underlay: underlay),
+        strokePoint(p + crossAxis * w, color, alpha, u, 1, seed, underlay: underlay)
       )
       if let last = previous {
         vertices.append(contentsOf: [last.0, last.1, next.0, next.0, last.1, next.1])
@@ -118,10 +127,9 @@ struct SwordArtGeometry {
     vertices.append(contentsOf: mesh.indices.map { points[Int($0)] })
   }
 
-  /// Dust rolls along the floor after a grounded hit. A missed stroke keeps only its moving trail.
+  /// Dust rolls along the floor after a grounded hit, on contact time. A missed stroke keeps only its moving trail.
   private mutating func impactWake() {
-    let age = moment.afterImpact
-    guard moment.connected, age >= 0, age < 0.66 else { return }
+    guard let age = moment.sinceContact, age < 0.66 else { return }
     let hue: V
     switch moment.form {
     case .breakingWaves, .drivingRain: hue = V(0.51, 0.74, 0.76)
@@ -134,15 +142,18 @@ struct SwordArtGeometry {
       let late = age - noise(i, 5) * 0.10
       guard late > 0 else { continue }
       let outward = right * cos(a) + forward * sin(a)
+      // The dust rises from the court just outside the receiver, never from inside it.
       let place =
-        moment.target + outward * (0.11 + late * (1.25 + noise(i, 12))) + wind * late * late
-        + up * (0.045 + 0.18 * sin(.pi * min(1, late / 0.64)))
+        moment.target + outward * (Self.receiverRadius + 0.04 + late * (1.25 + noise(i, 12)))
+        + wind * late * late + up * (0.045 + 0.18 * sin(.pi * min(1, late / 0.64)))
       puff(
         place, radius: 0.08 + late * (0.30 + 0.18 * noise(i, 19)), color: hue,
         alpha: 0.51 * exp(-4.2 * late), seed: Float(i) + moment.seconds)
       if !reduced {
         let velocity = outward * (0.95 + noise(i, 52) * 1.5) + up * (1.34 + noise(i, 72) * 1.1)
-        let shard = moment.target + velocity * late + up * (0.055 - 4.8 * late * late)
+        let shard =
+          moment.target + outward * Self.receiverRadius + velocity * late
+          + up * (0.055 - 4.8 * late * late)
         if shard.y >= moment.target.y + 0.012 {
           spark(
             shard, along: velocity - up * 9.6 * late, size: 0.028 + 0.033 * noise(i, 81),
@@ -166,15 +177,76 @@ struct SwordArtGeometry {
     ])
   }
 
-  private mutating func ring(
-    center: V, radius: Float, height: Float, width: Float, color: V, alpha: Float
-  ) {
-    guard radius > 0.02 else { return }
-    let path = (0...48).map { i -> V in
-      let a = tau * Float(i) / 48
-      return center + V(cos(a) * radius, height, sin(a) * radius)
+  /// The colour the form's steel leaves in the air.
+  private var wakeTint: V {
+    switch moment.form {
+    case .daoOne: gold
+    case .overCangzhou, .drivingRain: V(0.45, 0.70, 1)
+    case .whiteStag: V(0.80, 0.97, 0.95)
+    case .cloudWithoutForm: V(0.62, 0.80, 0.88)
+    case .dappledCanopy: V(0.93, 0.85, 0.52)
+    case .breakingWaves, .startledBough: jade
     }
-    ribbon(path, width: width, color: color, alpha: alpha)
+  }
+
+  /// Seconds of the cut the wake keeps, and the rows it keeps them in.
+  static let wakeSpan: Float = 0.1
+  static let wakeRows = 14
+
+  /// The window in which a form's steel leaves a wake: from a tenth of a second before the release to the settle.
+  static func wakeWindow(_ form: SwordForm) -> ClosedRange<Float> {
+    Float(form.beats.release - 3) / 30...Float(form.beats.settle) / 30
+  }
+
+  /// How brightly the steel's wake shows at `seconds` into the performance: by how fast the tip travels, inside the
+  /// stroke's window only. A wind-up or a settling blade leaves nothing however fast it moves.
+  static func wakeGlow(_ action: SwordArtBank.Action, form: SwordForm, seconds: Float) -> Float {
+    let window = wakeWindow(form)
+    let live =
+      SwordMoment.ease(window.lowerBound, window.lowerBound + 0.05, seconds)
+      * (1 - SwordMoment.ease(window.upperBound - 0.1, window.upperBound, seconds))
+    return SwordMoment.ease(4, 13, action.tipSpeed(atFrame: seconds * 30)) * live
+  }
+
+  /// The steel's wake over the last tenth of a second: a crescent swept by the blade, as wide as its outer seven tenths
+  /// at the newest row and narrowing to the tip's own path at the oldest, hottest along the edge and at its newest end,
+  /// as bright as the tip was fast. Its newest row is the drawn blade; older rows follow the baked cut, the drawn
+  /// blade's offset from it fading out along the wake.
+  private mutating func bladeWake(_ action: SwordArtBank.Action, model: simd_float4x4, heel: V) {
+    let window = Self.wakeWindow(moment.form)
+    let now = moment.seconds
+    let presence = (1 - moment.steelDissolve) * (reduced ? 0.7 : 1)
+    guard now > window.lowerBound, now - Self.wakeSpan < window.upperBound, presence > 0.01 else {
+      return
+    }
+    func world(_ p: V) -> V { (model * SIMD4(p, 1)).xyz }
+    let baked = action.edge(atFrame: now * 30)
+    let heelShift = heel - world(baked.heel)
+    let tipShift = bladeTip - world(baked.tip)
+    let tint = wakeTint
+    let seed = Float(moment.form.beats.release) * 0.37
+    var rows: [(inner: SwordVertex, outer: SwordVertex, glow: Float)] = []
+    for i in 0..<Self.wakeRows {
+      let age = Float(i) / Float(Self.wakeRows - 1)
+      let time = max(0, now - Self.wakeSpan * age)
+      let edge = action.edge(atFrame: time * 30)
+      let held = 1 - age
+      let h = world(edge.heel) + heelShift * held
+      let t = world(edge.tip) + tipShift * held
+      let glow = Self.wakeGlow(action, form: moment.form, seconds: time) * presence
+      func point(_ p: V, _ across: Float) -> SwordVertex {
+        SwordVertex(
+          position: SIMD4(p, 1), normal: SIMD4(0, 0, 0, 5), color: SIMD4(tint, glow),
+          detail: SIMD4(age, across, seed, 0))
+      }
+      rows.append((point(simd_mix(h, t, V(repeating: 0.30 + 0.62 * age)), 0), point(t, 1), glow))
+    }
+    guard rows.contains(where: { $0.glow > 0.01 }) else { return }
+    for (last, next) in zip(rows, rows.dropFirst()) {
+      vertices.append(contentsOf: [
+        last.inner, last.outer, next.inner, next.inner, last.outer, next.outer,
+      ])
+    }
   }
 
   mutating func build(
@@ -182,32 +254,19 @@ struct SwordArtGeometry {
     liveTip: V? = nil
   ) {
     let p = moment.progress
-    let current = action.edge(at: p)
-    let heel = liveHeel ?? (model * SIMD4(current.0, 1)).xyz
-    bladeTip = liveTip ?? (model * SIMD4(current.1, 1)).xyz
-    let visibility = (1 - moment.bodyDissolve) * sin(.pi * p)
+    let current = action.edge(atFrame: moment.seconds * 30)
+    let heel = liveHeel ?? (model * SIMD4(current.heel, 1)).xyz
+    bladeTip = liveTip ?? (model * SIMD4(current.tip, 1)).xyz
+    // The steel's own light gathers in the last third of a second before the release and fades as the form settles.
+    let charge =
+      SwordMoment.ease(moment.release - 0.32, moment.release, moment.seconds)
+      * (1 - SwordMoment.ease(moment.recovery - 0.08, moment.recovery + 0.16, moment.seconds))
+    let visibility = (1 - moment.steelDissolve) * sin(.pi * p)
     ribbon(
-      [heel, simd_mix(heel, bladeTip, V(repeating: 0.42)), bladeTip], width: 0.011,
-      color: moment.form == .daoOne ? gold : silver, alpha: 0.83 * visibility)
-    if p > 0.04 && p < 0.92 && moment.bodyDissolve < 0.90 {
-      // A swept surface between consecutive baked blade edges, attached to the moving steel.
-      var previous: (V, V)?
-      for i in 0...11 {
-        let t = max(0, p - Float(11 - i) * 0.0046)
-        let (a, b) = action.edge(at: t)
-        let h = (model * SIMD4(a, 1)).xyz
-        let tip = (model * SIMD4(b, 1)).xyz
-        if let (oh, ot) = previous {
-          let fade = Float(i) / 11 * 0.43 * (reduced ? 0.65 : 1)
-          let paint = moment.form == .daoOne ? gold : (moment.form == .overCangzhou ? indigo : jade)
-          vertices.append(contentsOf: [
-            vertex(oh, paint, 0), vertex(ot, paint, fade * 0.62), vertex(h, paint, 0),
-            vertex(h, paint, 0), vertex(ot, paint, fade * 0.62), vertex(tip, silver, fade),
-          ])
-        }
-        previous = (h, tip)
-      }
-    }
+      [heel, simd_mix(heel, bladeTip, V(repeating: 0.42)), bladeTip], width: 0.011 + 0.010 * charge,
+      color: simd_mix(moment.form == .daoOne ? gold : silver, wakeTint, V(repeating: 0.45 * charge)),
+      alpha: (0.42 + 0.58 * charge) * visibility)
+    bladeWake(action, model: model, heel: heel)
     switch moment.form {
     case .breakingWaves: waves(bank.effects.wave)
     case .whiteStag: whiteStag(bank.stag)
@@ -218,22 +277,152 @@ struct SwordArtGeometry {
     case .drivingRain: rain()
     case .dappledCanopy: canopy(bank.effects.leaf)
     }
+    releaseGlint()
     impactWake()
-    if moment.connected && moment.afterImpact >= 0 && moment.form != .daoOne
-      && moment.form != .cloudWithoutForm
-    {
-      let t = moment.afterImpact
-      let life = max(0, 1 - t / 0.48)
-      let hit = moment.target + up * 1.05
-      for i in 0..<(reduced ? 9 : 28) {
-        let a = noise(i, 6) * tau
-        let direction = right * cos(a) + up * (0.3 + noise(i, 9)) + forward * sin(a) * 0.55
-        spark(
-          hit + direction * t * (1.3 + noise(i, 13) * 2.2) - up * t * t * 2, along: direction,
-          size: 0.09 * life, color: silver, alpha: life)
-      }
+    impact()
+    // Nothing outlives the cast. Everything fades over its last moments and is gone a frame before the moment ends,
+    // so the end of the cast never cuts a visible effect off.
+    let closing = moment.closing
+    if closing < 1 {
+      for i in vertices.indices { vertices[i].color.w *= closing }
+      flare.w *= closing
+      glowLift *= closing
     }
   }
+
+  /// Seconds of contact time a landed blow's flash and ring last.
+  static let flashLife: Float = 0.25
+  static let ringLife: Float = 0.6
+  /// Seconds the edge's glint lasts at the release.
+  static let glintLife: Float = 0.12
+  /// Metres from a receiver's axis to its surface: the training post, or the wolf's flank.
+  static let receiverRadius: Float = 0.2
+  /// Metres the flash stands off the contact toward the lens.
+  static let flashStandOff: Float = 0.15
+  /// What a flash marks, in its `detail.w`: a landed blow, or the edge's glint at the release.
+  enum FlashRole: Float {
+    case blow = 0
+    case glint = 1
+  }
+
+  /// Where a landed blow shows: on the receiver's surface on the lens's side, at the height the edge meets it, so the
+  /// body it lands on does not hide the blow. Dao One's blow lands in the storm's eye.
+  private var contactPoint: V {
+    if moment.form == .daoOne { return stormEye }
+    let lens = V(eye.x - moment.target.x, 0, eye.z - moment.target.z)
+    let face = simd_length_squared(lens) > 0.0001 ? simd_normalize(lens) : -forward
+    return moment.target + up * 1.05 + face * (Self.receiverRadius + 0.05)
+  }
+
+  /// The eye of Dao One's storm, above the receiver.
+  private var stormEye: V { moment.target + up * 3.02 }
+
+  /// The release itself: the edge catches the light for a moment as the stroke is let go.
+  private mutating func releaseGlint() {
+    let since = moment.afterRelease
+    guard moment.form != .cloudWithoutForm, since >= 0, since < Self.glintLife else { return }
+    let fade = 1 - since / Self.glintLife
+    flash(
+      bladeTip, radius: 0.22 + 0.16 * fade, color: simd_mix(wakeTint, V(1, 1, 1), V(repeating: 0.5)),
+      strength: fade * fade * (reduced ? 0.6 : 1), seed: 0.785, role: .glint)
+  }
+
+  /// The colour a landed blow flashes.
+  private var impactTint: V {
+    switch moment.form {
+    case .daoOne: V(1, 0.86, 0.55)
+    case .breakingWaves, .startledBough: V(0.70, 1, 0.92)
+    case .dappledCanopy: V(1, 0.92, 0.66)
+    default: V(0.78, 0.90, 1)
+    }
+  }
+
+  /// The instant a stroke connects: a flash at the contact, a ring running out over the court and sparks thrown off
+  /// the blow. All of it runs on contact time, which goes on through the hit-stop while the fighters hold. A stroke
+  /// that found nobody shows none of it.
+  private mutating func impact() {
+    guard let contact = moment.sinceContact, let weight = moment.form.impact else { return }
+    let tint = impactTint
+    let quiet: Float = reduced ? 0.6 : 1
+    let hit = contactPoint
+    if contact < Self.flashLife {
+      let lens = eye - hit
+      let standOff =
+        simd_length_squared(lens) > 1 ? simd_normalize(lens) * Self.flashStandOff : .zero
+      // Its last tenth of a second tapers it to nothing, so the end of its life cuts nothing visible off.
+      flash(
+        hit + standOff, radius: weight.flash * (0.75 + 0.5 * SwordMoment.ease(0, 0.12, contact)),
+        color: tint,
+        strength: exp(-14 * contact) * (1 - SwordMoment.ease(Self.flashLife - 0.1, Self.flashLife, contact))
+          * quiet,
+        seed: Float(moment.form.impactFrame) * 0.61, role: .blow)
+    }
+    // The picture itself answers the blow for a couple of frames, and the glow's ceiling lifts with it.
+    flare = SIMD4(hit, weight.flare * exp(-30 * contact) * (reduced ? 0.4 : 1))
+    flareTint = tint
+    glowLift = exp(-contact / 0.12) * quiet
+    if contact < Self.ringLife {
+      let floor = V(moment.target.x, moment.origin.y + 0.025, moment.target.z)
+      let run = 1 - exp(-6.5 * contact)
+      // The front thickens as it runs out, the dust it raises spreading behind it.
+      shockRing(
+        floor, radius: 0.12 + weight.ring * run, width: 0.05 + 0.20 * run, color: tint,
+        alpha: (1 - SwordMoment.ease(0.06, Self.ringLife, contact)) * quiet,
+        seed: Float(moment.form.beats.end) * 0.29)
+    }
+    let life = max(0, 1 - contact / 0.48)
+    guard life > 0 else { return }
+    for i in 0..<(reduced ? weight.sparks / 3 : weight.sparks) {
+      let a = noise(i, 6) * tau
+      let direction = right * cos(a) + up * (0.3 + noise(i, 9)) + forward * sin(a) * 0.55
+      spark(
+        hit + direction * contact * (1.3 + noise(i, 13) * 2.2) - up * contact * contact * 2,
+        along: direction, size: 0.09 * life, color: simd_mix(silver, tint, V(repeating: 0.5)),
+        alpha: life)
+    }
+  }
+
+  /// A burst of light facing the lens: a hot core, a halo and four thin rays.
+  private mutating func flash(
+    _ center: V, radius: Float, color: V, strength: Float, seed: Float, role: FlashRole
+  ) {
+    let delta = eye - center
+    guard strength > 0.01, radius > 0.001, simd_length_squared(delta) > 0.000001 else { return }
+    let toward = simd_normalize(delta)
+    let edge = simd_cross(up, toward)
+    let across = simd_length_squared(edge) > 0.0001 ? simd_normalize(edge) : right
+    let rise = simd_normalize(simd_cross(toward, across))
+    func corner(_ x: Float, _ y: Float) -> SwordVertex {
+      SwordVertex(
+        position: SIMD4(center + (across * x + rise * y) * radius, 1), normal: SIMD4(toward, 6),
+        color: SIMD4(color, strength), detail: SIMD4(x, y, seed, role.rawValue))
+    }
+    let (a, b, c, d) = (corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1))
+    vertices.append(contentsOf: [a, b, c, a, c, d])
+  }
+
+  /// A ring of light running out over the court from a landed blow, lying on the ground.
+  private mutating func shockRing(
+    _ center: V, radius: Float, width: Float, color: V, alpha: Float, seed: Float
+  ) {
+    guard alpha > 0.01, radius > 0.02 else { return }
+    let segments = 56
+    func corner(_ i: Int, _ across: Float) -> SwordVertex {
+      let a = tau * Float(i) / Float(segments)
+      let r = max(0, radius + across * width)
+      return SwordVertex(
+        position: SIMD4(center + V(cos(a) * r, 0, sin(a) * r), 1), normal: SIMD4(0, 1, 0, 8),
+        color: SIMD4(color, alpha), detail: SIMD4(Float(i) / Float(segments), across, seed, 0))
+    }
+    for i in 0..<segments {
+      let (a, b, c, d) = (corner(i, -1), corner(i, 1), corner(i + 1, -1), corner(i + 1, 1))
+      vertices.append(contentsOf: [a, b, c, c, b, d])
+    }
+  }
+
+  /// The share of the way to the receiver before which the wave throws no foam or spray: nearer, it would break over
+  /// the heroine herself.
+  static let foamStart: Float = 0.15
 
   private mutating func waves(_ mesh: SwordArtBank.SurfaceMesh) {
     let t = moment.afterRelease
@@ -258,9 +447,11 @@ struct SwordArtGeometry {
         let energetic = 0.22 + 0.76 * max(0, sin(.pi * u)) + 0.30 * u
         let swelling = energetic * (0.72 + 0.28 * cos(6 * u - t * 4 + side * 0.43))
         let perturb = 0.065 * sin(18 * u - t * 8 + q * 2) + 0.028 * sin(39 * u + t * 6)
+        // The lip curls forward over the face of the wave as it runs.
+        let curl = 0.28 * v[1] * v[1] * v[1] * swelling
         let foot = point(
           side * (0.10 + 0.26 * u + v[0] * swelling), 0.044 + v[1] * swelling + perturb * q,
-          u * length)
+          u * length + curl)
         let pos = simd_mix(bladeTip, foot, V(repeating: SwordMoment.ease(0, 0.20, u)))
         let tail = 1 - SwordMoment.ease(0.83, 1, v[6])
         return SwordVertex(
@@ -269,10 +460,12 @@ struct SwordArtGeometry {
           detail: SIMD4(u, q, side, t))
       }
       vertices.append(contentsOf: mesh.indices.map { points[Int($0)] })
-      // Interrupted crest caps and beads travel with the leading lip.
-      for j in 0..<(reduced ? 9 : 27) {
-        let u = (Float(j) + 0.35) / 27
-        guard u < front else { continue }
+      // Interrupted crest caps and beads travel with the leading lip, once it has left the heroine.
+      // Reduced motion thins the beads out along the whole lip rather than cutting the lip short.
+      let beads = reduced ? 9 : 27
+      for j in 0..<beads {
+        let u = (Float(j) + 0.35) / Float(beads)
+        guard u < front, u >= Self.foamStart else { continue }
         let age = t - u * 0.32
         let crest = sin(.pi * u) * 0.69 + 0.22
         let p = point(
@@ -287,9 +480,16 @@ struct SwordArtGeometry {
             color: silver, alpha: 0.85 * life)
         }
         if j.isMultiple(of: 3), age < 0.38 {
-          puff(
-            p + up * 0.05 + wind * age, radius: 0.085 + age * 0.25, color: V(0.74, 0.91, 0.88),
-            alpha: 0.51 * life, seed: u * 11 + t)
+          // Spray tears off the crest in streaks rather than rolling off it in balls.
+          for s in 0..<3 {
+            let spray =
+              forward * (0.9 + noise(j * 3 + s, 31)) + up * (0.8 + 1.2 * noise(j * 3 + s, 33))
+              + right * side * (0.3 + 0.6 * noise(j * 3 + s, 35))
+            spark(
+              p + up * 0.05 + spray * age + wind * age * age - up * 2.4 * age * age,
+              along: spray - up * 4.8 * age, size: 0.07 + 0.05 * noise(j * 3 + s, 37),
+              color: V(0.80, 0.95, 0.92), alpha: 0.7 * life * (1 - age / 0.38))
+          }
         }
       }
     }
@@ -306,13 +506,17 @@ struct SwordArtGeometry {
     guard t > -0.24 else { return }
     let life = 1 - SwordMoment.ease(0.45, 1.00, t)
     let amount = reduced ? 3 : 5
+    // On contact the arcs' tails close on their heads within 80 ms, so the edges end in the blow instead of
+    // sliding on into the receiver.
+    let closing = moment.sinceContact.map { SwordMoment.ease(0, 0.08, $0) } ?? 0
     for k in 0..<amount {
       let delay = Float(k) * 0.053
       let run = (t + 0.15 - delay) / 0.52
       guard run > 0, run < 1.67 else { continue }
       let head = min(1, run)
-      let tail = max(0, run - 0.54)
-      guard tail < head else { continue }
+      let trailing = max(0, run - 0.54)
+      let tail = trailing + (head - trailing) * closing
+      guard tail < head - 0.002 else { continue }
       let rank = Float(k) - Float(amount - 1) / 2
       var edge: [V] = []
       var back: [V] = []
@@ -329,20 +533,20 @@ struct SwordArtGeometry {
             * sin(.pi * f))
       }
       let dominant = k == amount / 2
+      // The main arc is a broad crescent of light over a darker band; the others are thin edges beside it.
       ribbon(
-        back, width: dominant ? 0.104 : 0.046, color: V(0.19, 0.36, 0.65),
-        alpha: life * (dominant ? 0.74 : 0.43))
+        back, width: dominant ? 0.25 : 0.046, color: V(0.10, 0.20, 0.42),
+        alpha: life * (dominant ? 0.55 : 0.35), underlay: true)
       ribbon(
-        edge, width: dominant ? 0.083 : 0.041,
+        edge, width: dominant ? 0.21 : 0.041,
         color: dominant ? V(0.78, 0.96, 1) : V(0.40, 0.67, 0.83), alpha: life * 0.97)
       if let p = edge.last, run < 1 {
         let axis = edge[edge.count - 1] - edge[edge.count - 2]
         spark(p, along: axis, size: dominant ? 0.13 : 0.066, color: silver, alpha: life)
       }
     }
-    // A shallow ripple marks the wake only after the descending edge touches the court.
-    if moment.connected, moment.afterImpact >= 0 {
-      let time = moment.afterImpact
+    // A shallow ripple marks the wake only after the descending edge touches the court, on contact time.
+    if let time = moment.sinceContact {
       for k in 0..<(reduced ? 2 : 4) {
         let radius = time * (1.95 + 0.39 * Float(k))
         guard radius > 0.08 else { continue }
@@ -400,8 +604,10 @@ struct SwordArtGeometry {
     }
     let connecting = sin(.pi * travel)
     if connecting > 0.05 {
-      for j in 0..<(reduced ? 4 : 10) {
-        let q = Float(j) / 9
+      // The bridge runs the whole way from her to where she comes out, more thinly under reduced motion.
+      let puffs = reduced ? 4 : 10
+      for j in 0..<puffs {
+        let q = Float(j) / Float(puffs - 1)
         let p =
           simd_mix(moment.origin, moment.target, V(repeating: q)) + up
           * (0.22 + 0.64 * sin(.pi * q))
@@ -428,19 +634,24 @@ struct SwordArtGeometry {
     }
   }
 
+  /// Metres the stag's path stops short of the receiver's axis at the blow, beyond the baked path's 0.62: its front, at
+  /// full size, then meets the receiver's surface instead of passing through it.
+  static let stagStopShort: Float = 0.51
+
   private mutating func whiteStag(_ mesh: SwordArtBank.Stag) {
     let t = moment.afterRelease
     let impact = Float(moment.form.impactFrame - moment.form.beats.release) / 30
     let u = min(1, max(0, t / impact))
     let hoof = SwordMoment.ease(0.18, impact, t)
-    let alpha =
-      SwordMoment.ease(-0.30, 0.03, t) * (1 - SwordMoment.ease(impact + 0.08, impact + 0.55, t))
+    // The stag leaps down onto the receiver and, from the blow, breaks into shards of light.
+    let burst = max(0, t - impact)
+    let alpha = SwordMoment.ease(-0.30, 0.03, t) * (1 - SwordMoment.ease(0.05, 0.45, burst))
     guard alpha > 0.01 else { return }
-    let distance = length * (0.22 + 0.78 * u) - 0.62
-    let height = 1.02 + 0.91 * (1 - u) + 0.35 * sin(.pi * u)
-    let center = point(0, height, distance)
     let scale: Float = 0.85 + 0.22 * hoof
-    let pitch: Float = 0.24 - 0.46 * u
+    let distance = length * (0.22 + 0.78 * u) - 0.62 - Self.stagStopShort * u
+    let height = 1.93 * (1 - u) + 1.0 * u * (1 - u)
+    let center = point(0, height, distance)
+    let pitch: Float = 0.30 * (1 - 2 * u) * (1 - u * u * u)
     let north = forward * cos(pitch) + up * sin(pitch)
     let top = up * cos(pitch) - forward * sin(pitch)
     let ghost = mesh.vertices.map { v -> SwordVertex in
@@ -451,33 +662,49 @@ struct SwordArtGeometry {
         normal: SIMD4(n, 2), color: SIMD4(v[9], v[10], v[11], alpha * 0.92),
         detail: SIMD4(v[0], v[1], v[2], hoof))
     }
+    let breakPoint = center + north * (0.6 * scale) + up * 0.9
     // The apparition has a closed surface. Draw the visible skin once so its far side does not accumulate opacity.
     let start = vertices.count
     for i in stride(from: 0, to: mesh.indices.count, by: 3) {
-      let a = ghost[Int(mesh.indices[i])]
-      let b = ghost[Int(mesh.indices[i + 1])]
-      let c = ghost[Int(mesh.indices[i + 2])]
+      var a = ghost[Int(mesh.indices[i])]
+      var b = ghost[Int(mesh.indices[i + 1])]
+      var c = ghost[Int(mesh.indices[i + 2])]
       let normal = a.normal.xyz + b.normal.xyz + c.normal.xyz
-      if simd_dot(normal, eye - a.position.xyz) > 0 { vertices.append(contentsOf: [a, b, c]) }
+      guard simd_dot(normal, eye - a.position.xyz) > 0 else { continue }
+      if burst > 0 {
+        let middle = (a.position.xyz + b.position.xyz + c.position.xyz) / 3
+        let away = middle - breakPoint
+        let direction =
+          simd_length_squared(away) > 0.0001 ? simd_normalize(away) : simd_normalize(normal)
+        let speed = 1.4 + 2.6 * noise(i, 97)
+        let shift = SIMD4(
+          direction * (speed * burst) + up * (1.1 * burst - 4.9 * burst * burst), 0)
+        a.position += shift
+        b.position += shift
+        c.position += shift
+      }
+      vertices.append(contentsOf: [a, b, c])
     }
     spiritSurface = start..<vertices.count
+    // A single soft streak of light trails the leap; it goes out as the stag breaks.
     let pale = V(0.87, 0.98, 0.96)
-    for j in 0..<(reduced ? 2 : 5) {
-      let side = (Float(j) - 2) * 0.11
-      let path = (0...18).map { i -> V in
-        let s = Float(i) / 18
-        let tail = (1 - s) * 1.74 + 0.14
-        let height = 0.8 + (1 - s) * (1 - s) * 0.52
-        return center - forward * tail + right * (side + 0.05 * sin(s * tau)) + up * height
-      }
-      ribbon(path, width: 0.036, color: pale, alpha: alpha * 0.59)
+    let streak = alpha * 0.26 * (1 - SwordMoment.ease(0, 0.15, burst))
+    let path = (0...18).map { i -> V in
+      let s = Float(i) / 18
+      let tail = (1 - s) * 1.74 + 0.14
+      let height = 0.8 + (1 - s) * (1 - s) * 0.52
+      return center - forward * tail + right * (0.05 * sin(s * tau)) + up * height
     }
-    if moment.connected, moment.afterImpact >= 0 {
-      let a = moment.afterImpact
-      for i in 0..<(reduced ? 6 : 19) {
-        let theta = tau * Float(i) / 19
+    ribbon(path, width: 0.10, color: pale, alpha: streak)
+    if let a = moment.sinceContact {
+      // A ring of pale sparks bursts from the blow, on the receiver's near side.
+      let blow = contactPoint - up * 0.11
+      // Reduced motion thins the ring out; it still rings the whole blow.
+      let sparks = reduced ? 6 : 19
+      for i in 0..<sparks {
+        let theta = tau * Float(i) / Float(sparks)
         let dir = right * cos(theta) + up * sin(theta)
-        let spot = moment.target + up * 0.94 + dir * (0.20 + a * (1.35 + noise(i, 2)))
+        let spot = blow + dir * (0.20 + a * (1.35 + noise(i, 2)))
         spark(spot, along: dir, size: 0.19 * max(0, 1 - 2 * a), color: pale, alpha: alpha)
       }
     }
@@ -485,9 +712,10 @@ struct SwordArtGeometry {
 
   private mutating func dawn(_ mesh: SwordArtBank.SurfaceMesh) {
     let t = moment.seconds
-    let age = moment.afterImpact
+    // The storm breaks on the blow's time: through the hit-stop that holds `t`, its ring, sparks and shards fly on.
+    let age = moment.sinceImpact
     let after = max(0, age)
-    let apex = moment.target + up * 3.02
+    let apex = stormEye
     let charge = SwordMoment.ease(0.06, 0.85, t)
     let life = 1 - SwordMoment.ease(0.25, 0.92, after)
     guard charge > 0.002, life > 0.001 else { return }
@@ -547,35 +775,17 @@ struct SwordArtGeometry {
       }
       ribbon(path, width: i == 0 ? 0.044 : 0.030, color: gold, alpha: charge * life * 0.89)
     }
-    // Persistent curves are rooted in the storm; the build-up feeds one restrained blade ray.
-    if age < 0.11 {
-      let boltLife = (1 - SwordMoment.ease(-0.01, 0.11, age)) * charge
-      for k in 0..<(reduced ? 2 : 4) {
-        let phase = Float(k) * 1.83
-        let amount = SwordMoment.ease(0.33 + Float(k) * 0.12, 1.28, t)
-        guard amount > 0.015 else { continue }
-        var bolt: [V] = []
-        var branch: [V] = []
-        for j in 0...23 {
-          let f = Float(j) / 23 * amount
-          let wiggle = sin(.pi * f)
-          let rough = (noise(j, k + 21) - 0.5) * 0.29 + sin(10 * f + phase + t * 1.2) * 0.15
-          let p =
-            apex - up * (2.25 * f) + right * (rough * wiggle + cos(phase) * 0.51 * (1 - f))
-            + forward * (sin(phase + f * 6) * 0.27 * wiggle)
-          bolt.append(p)
-          if j >= 11 && j <= 19 {
-            let split = Float(j - 11) / 8
-            branch.append(
-              p + right * (split * split * (k.isMultiple(of: 2) ? 0.39 : -0.40)) + up
-                * (split * 0.28))
-          }
-        }
-        ribbon(
-          bolt, width: k == 0 ? 0.067 : 0.035,
-          color: k == 0 ? V(0.85, 0.75, 0.99) : V(0.49, 0.46, 0.80), alpha: boltLife)
-        if !reduced {
-          ribbon(branch, width: 0.020, color: V(0.85, 0.70, 0.91), alpha: boltLife * 0.72)
+    // Lightning strikes in discrete flashes, each strike its own shape: two while the storm gathers and the
+    // discharge at the blow, never more than three to a second. Under reduced motion the bolts hold steady and dim
+    // instead of flashing.
+    if reduced {
+      let steady = 0.4 * SwordMoment.ease(0.5, 1.0, t) * (1 - SwordMoment.ease(-0.01, 0.11, age))
+      for prong in 0..<2 { bolt(from: apex, strike: 0, prong: prong, alpha: steady, fork: false) }
+    } else {
+      for (index, start) in Self.lightning.enumerated() {
+        let shown = Self.boltShown(t - start)
+        for prong in 0..<3 {
+          bolt(from: apex, strike: index + 1, prong: prong, alpha: shown * charge, fork: true)
         }
       }
     }
@@ -585,8 +795,9 @@ struct SwordArtGeometry {
       let distance = max(0.10, simd_length(direction))
       let extend = 1 + 0.55 / distance * SwordMoment.ease(0, 0.12, after)
       let path = (0...16).map { bladeTip + direction * (Float($0) / 16 * reach * extend) }
-      ribbon(
-        path, width: 0.042, color: V(1, 0.96, 0.80), alpha: 1 - SwordMoment.ease(0.17, 0.65, after))
+      let fade = 1 - SwordMoment.ease(0.17, 0.65, after)
+      ribbon(path, width: 0.32, color: V(1, 0.80, 0.52), alpha: 0.24 * fade)
+      ribbon(path, width: 0.10, color: V(1, 0.96, 0.80), alpha: fade)
     }
     if age >= 0 {
       for i in 0..<(reduced ? 23 : 73) {
@@ -599,7 +810,56 @@ struct SwordArtGeometry {
           p, along: dir - up * age, size: (0.028 + 0.105 * noise(i, 26)) * life,
           color: i.isMultiple(of: 4) ? silver : gold, alpha: life)
       }
+      // The torus breaks: shards fly off its rim, fast.
+      let shards = reduced ? 6 : 16
+      for i in 0..<shards {
+        let a = tau * Float(i) / Float(shards) + noise(i, 91) * 0.3 + twist
+        let dir = tangent * cos(a) + lift * (sin(a) * 0.8)
+        let speed = 3 + 3 * noise(i, 93)
+        let p = apex + dir * (1.15 + age * speed) - up * (age * age * 2.4)
+        spark(
+          p, along: dir * speed - up * (4.8 * age), size: (0.10 + 0.08 * noise(i, 95)) * life,
+          color: gold, alpha: life)
+      }
     }
+  }
+
+  /// Seconds into Dao One at which the gathering storm strikes, before the discharge at the blow.
+  static let lightning: [Float] = [0.70, 1.15]
+
+  /// How much of a lightning strike shows `local` seconds after it: all of it for two frames, fading over a third,
+  /// nothing before or after.
+  static func boltShown(_ local: Float) -> Float {
+    guard local >= 0, local < 0.1 else { return 0 }
+    return local < 0.067 ? 1 : 1 - (local - 0.067) / 0.033
+  }
+
+  /// One bolt from the storm's eye toward the court: a jagged path fixed by its strike and prong, with a fork two
+  /// thirds of the way down.
+  private mutating func bolt(from source: V, strike: Int, prong: Int, alpha: Float, fork: Bool) {
+    guard alpha > 0.01 else { return }
+    let salt = 21 + 7 * strike + prong
+    let phase = Float(prong) * 2.09 + Float(strike) * 1.3
+    var path: [V] = []
+    var branch: [V] = []
+    for j in 0...23 {
+      let f = Float(j) / 23
+      let jag = (noise(j, salt) - 0.5) * 0.36 * sin(.pi * f)
+      let lean = (noise(j / 3, salt + 3) - 0.5) * 0.18 * f
+      let p =
+        source - up * (2.25 * f) + right * (jag + cos(phase) * 0.55 * f + lean)
+        + forward * (sin(phase) * 0.35 * f + (noise(j, salt + 5) - 0.5) * 0.16 * sin(.pi * f))
+      path.append(p)
+      if fork, j >= 13, j <= 20 {
+        let split = Float(j - 13) / 7
+        branch.append(
+          p + right * (split * split * (prong.isMultiple(of: 2) ? 0.42 : -0.42)) + up * (split * 0.25))
+      }
+    }
+    ribbon(
+      path, width: prong == 0 ? 0.07 : 0.04,
+      color: prong == 0 ? V(0.88, 0.80, 1) : V(0.60, 0.55, 0.92), alpha: alpha)
+    if fork { ribbon(branch, width: 0.022, color: V(0.85, 0.72, 0.95), alpha: alpha * 0.75) }
   }
 
   private mutating func bough(_ mesh: SwordArtBank.SurfaceMesh) {
@@ -633,10 +893,11 @@ struct SwordArtGeometry {
       let p =
         point(0.10 * sin(u * 9), 1.02 + 0.22 * sin(.pi * u), u * length) + dir * (age * 0.87) + wind
         * age * age - up * (age * age * 0.58)
+      // The leaves the cut shakes loose are big enough to read as leaves, and they outlast the cut's light.
       leaf(
-        mesh, at: p, direction: dir, span: 0.042 + 0.045 * noise(i, 19), turn: u * tau + age * 6,
-        color: i.isMultiple(of: 3) ? V(0.60, 0.74, 0.47) : V(0.32, 0.64, 0.50), opacity: life,
-        seed: u)
+        mesh, at: p, direction: dir, span: 0.06 + 0.06 * noise(i, 19), turn: u * tau + age * 6,
+        color: i.isMultiple(of: 3) ? V(0.60, 0.74, 0.47) : V(0.32, 0.64, 0.50),
+        opacity: 1 - SwordMoment.ease(0.22, 0.52, t), seed: u)
     }
   }
 
@@ -681,6 +942,30 @@ struct SwordArtGeometry {
         path, width: k == 0 ? 0.062 : 0.021, color: k == 0 ? V(0.90, 0.87, 0.59) : jade,
         alpha: 0.70 * fade)
     }
+    // Sun through the shaken canopy dapples the court along the cut.
+    for i in 0..<(reduced ? 7 : 16) {
+      let u = 0.30 + 0.80 * noise(i, 61)
+      let shown = SwordMoment.ease(u * 0.30 - 0.05, u * 0.30 + 0.10, t) * fade
+      guard shown > 0.01 else { continue }
+      let side = (noise(i, 63) - 0.5) * 1.8
+      dapple(
+        point(side, 0.03, u * length), radius: 0.16 + 0.22 * noise(i, 65),
+        color: V(1, 0.88, 0.55), alpha: 0.85 * shown, seed: Float(i) * 1.37)
+    }
+  }
+
+  /// A patch of sunlight lying on the court, broken by the shadows of leaves.
+  private mutating func dapple(_ center: V, radius: Float, color: V, alpha: Float, seed: Float) {
+    guard alpha > 0.01, radius > 0.01 else { return }
+    let along = forward * radius * 1.3
+    let across = right * radius
+    func corner(_ x: Float, _ y: Float) -> SwordVertex {
+      SwordVertex(
+        position: SIMD4(center + across * x + along * y, 1), normal: SIMD4(0, 1, 0, 10),
+        color: SIMD4(color, alpha), detail: SIMD4(x, y, seed, 0))
+    }
+    let (a, b, c, d) = (corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1))
+    vertices.append(contentsOf: [a, b, c, a, c, d])
   }
   private mutating func rain() {
     let t = moment.afterRelease
@@ -696,7 +981,10 @@ struct SwordArtGeometry {
       let start = point(
         last ? 0 : cos(a) * 0.78, last ? 2.55 : 1.42 + noise(i, 3) * 1.26, 0.32 + noise(i, 5) * 0.25
       )
-      let end = point(last ? 0 : cos(a) * 0.20, last ? 1.0 : 0.9 + noise(i, 6) * 0.28, length)
+      // The flurry lands across the receiver's whole front, not on one point.
+      let end = point(
+        last ? 0 : cos(a) * 0.55, last ? 1.0 : 0.72 + noise(i, 6) * 0.62,
+        length - Self.receiverRadius)
       let reach = min(1, age / (last ? 0.065 : 0.12))
       let tail = max(0, reach - (last ? 0.77 : 0.28 + 0.18 * noise(i, 23)))
       let path = (0...7).map { j in

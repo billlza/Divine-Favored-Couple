@@ -36,6 +36,7 @@ let package = Package(
                 .process("Rendering/Shaders.metal"),
                 .process("Rendering/WalkLighting.metal"),
                 .copy("Rendering/SwordLighting.metalh"),
+                .copy("Rendering/Daylight.metalh"),
                 .copy("Resources/Packs"),
                 .copy("Resources/CangyunAtlas"),
                 .process("Resources/CangyunWalk"),

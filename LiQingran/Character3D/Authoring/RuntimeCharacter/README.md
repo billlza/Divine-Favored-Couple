@@ -1,0 +1,73 @@
+# 李清然 · 角色制作与游戏验证
+
+本目录从一个角色生成行走、雨夜初见、进餐与河畔演奏。主模和两套演出都使用同一份面部修形。改下颌时，检查[面部曲面](wanqing/planes.py)和[唇下明暗](wanqing/dermis.py)。改刘海时，一起检查[发束轨迹](wanqing/forelocks.py)、[覆盖图](wanqing/comb.py)和[表情中的间距](wanqing/contacts.py)。[青绦](wanqing/loom.py)使用沿布边的卷边和针脚，改变配色时光泽与起伏保持不变。
+
+## 从哪个文件开始
+
+| 要处理的内容 | Blender 工程或源代码 | 在游戏里负责什么 |
+| --- | --- | --- |
+| 脸、头发、全身比例、待机和走路 | [Qingran_Wanqing.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Qingran_Wanqing.blend) | Metal 主角。默认相机为 `Full length`，近景选 `Portrait`、`Front study` 或 `Temple detail` |
+| 雨夜蜷缩、床下、桌旁两套手势 | [Qingran_Shelter.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Qingran_Shelter.blend) | `Qingran.usdz`，通过集合切换姿势，`Chopsticks` 相机可检查手指与筷子 |
+| 茅屋、饭桌与林外 | [Wanqing.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Wanqing.blend) | 布景和灯位，链接同目录的 `Qingran_Shelter.blend` |
+| 笛子、指法与袖口 | [Qingran_Riverside.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Qingran_Riverside.blend) | `QingranFlute.usdz`，`Phrase` 看整体，`Playing portrait` 看上半身，`Fingering` 看整段指法，复核双手在 29 个动作采样中的取景，`Hairpin detail` 看银簪。每秒 24 帧，第 577 帧接回第 1 帧 |
+| 溪流与岸边 | [Riverside.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Riverside.blend) | `FluteBank.usdz`，链接同目录的 `Qingran_Riverside.blend` |
+| 手机、横竖握姿与出租屋 | [Handheld.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Handheld.blend) | 在场景选择器切换书桌与手持机位。出租屋导出为 `Rental.usdz`，游戏另将茅屋或溪畔实时画面送至屏幕材质 |
+| 清晨门口、拆包和护符 | [Threshold.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Threshold.blend) | `Door` 和 `Charm` 相机对应两个场景。`Landing.usdz` 含 81 帧右手动作，游戏只在首次拆包时播放一次 |
+
+这些工程可以直接打开。整组移动时保留同目录的两个链接库。实体贴图保存在各自的工程内，解包目标为 `//textures/<工程名>/`。完整重建会从制作脚本、源件和原始参数重新生成网格。手动雕刻的改动需另存并回写对应的制作步骤，才会进入下一次重建。
+
+## 游戏资源与 CI
+
+[资源检查](../../../../Scripts/verify_character_assets.py)可直接从仓库根目录运行，依赖项和版本见 [CI 工作流](../../../../.github/workflows/ci.yml)。它读取随游戏分发的网格、纹理和法线，核对主模摘要，逐一打开角色与布景的六个 USDZ。Blender 复核与它共用[同一组文件检查](wanqing/packages.py)，之后再检查源工程、动作和接触关系。
+
+```sh
+set -eu
+python3 -B -W error Scripts/verify_character_assets.py
+(cd LiQingran/Character3D/Authoring/RuntimeCharacter && python3 -B -W error -m unittest discover -s tests)
+(cd Docs/Art/Interface/RentalRoom/Blender && python3 -B -W error -m unittest discover -s tests)
+```
+
+macOS 任务在 `scene-render-evidence/character` 中保留原始游戏画面。`ReferenceFace`、`Eye`、`Blink3` 和 `Knot` 便于查看额发、眼睑与发冠。`Tie`、`Sash`、`Standing` 和 `PingxiDay` 分别展示腰结、垂带、全身与进镇素衣。`StageRainClose` 和 `StageFluteClose` 使用开篇和河畔的演出相机。工作流会检查这些原帧是否存在。下载 `Divine-Favored-Couple-macOS` 后先展开外层归档，再解压内层 ZIP 才能取得完整的应用包。
+
+## 复拍和检查
+
+在支持 Metal 的 macOS 上执行，原始 PNG 会写到新建的目录。拍摄时加载游戏包，保留角色蒙皮、材质、灯光和游戏相机。演出场景通过点选李清然切到近景。
+
+```sh
+set -eu
+mkdir -p .build
+camera=$(mktemp -d "$PWD/.build/qingran.XXXXXX")
+DFC_CHARACTER_EVIDENCE="$camera" DFC_PORTRAIT_DETAILS=1 swift test --build-system native --jobs 3 \
+  --filter 'CharacterNativeRuntimeTests.testIllustrationCameras|PortraitStageTests.testStoryAndRiversidePortraits'
+printf '%s\n' "$camera"
+```
+
+[手部测试所用的基础网格](../Character/SourceAssets/body/data/3dobjs/base.obj)保留 MakeHuman 的 [CC0 声明](../Character/SourceAssets/BODY_LICENSE.ASSETS.md)。[上游来源](https://github.com/makehumancommunity/mpfb2/blob/80919fa4682335c41847f761a4d79dcad4124732/src/mpfb/data/3dobjs/base.obj)的文件摘要为 `8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c`。头部和身体的许可随游戏网格及工程分发。
+
+## 从头生成
+
+[上游制作阶段](../Hero/lib/paths.py)依赖单独准备的 ICT 数据、MPFB 2.0.17 隔离配置和 H 方案的中间产品。[生成工具](../Hero/tools/produce.py)按阶段核验输入和摘要。输入文件和版本见 [ICT](../Hero/sources/asset_sources.json) 和 [MPFB](../Hero/sources/generator_sources.json)。仓库不包含 `.build/hero`、`.build/tooling` 缓存或私人参考画。游玩、复拍、CI 以及重开已发布的 Blender 工程都可以直接使用仓库里的成品。
+
+完整重建需先准备 `s12_hero_body`、`s13_hero_figure`、`s40_bake`、`s60_outfit`、`s70_rig`、`s71_skin` 及其输入。制作题签需要 macOS 中文字体。核对成品时，可直接运行下面的 `verify_wanqing.py` 并去掉 `-- --stage "$stage"`。
+
+## 构建与复核
+
+从仓库顶层执行，下例使用本轮验证过的 macOS Blender 5.2.1 LTS。每次创建独立目录，先查看生成结果再替换项目资产。保留输出中引用的许可文件。
+
+```sh
+set -eu
+blender=/Applications/Blender.app/Contents/MacOS/Blender
+python=/Applications/Blender.app/Contents/Resources/5.2/python/bin/python3.13
+author=LiQingran/Character3D/Authoring/RuntimeCharacter
+workshop=Docs/Art/Interface/RentalRoom/Blender
+mkdir -p .build
+stage=$(mktemp -d "$PWD/.build/wanqing.XXXXXX")
+"$blender" -b --factory-startup --disable-autoexec --python-exit-code 1 \
+  -P "$author/build_wanqing.py" -- --output "$stage"
+"$blender" -b --factory-startup --disable-autoexec --python-exit-code 1 \
+  -P "$author/verify_wanqing.py" -- --stage "$stage"
+"$blender" -b --factory-startup --disable-autoexec --python-exit-code 1 \
+  -P "$author/tests/blender_ground.py" -- --stage "$stage"
+(cd "$author" && "$python" -B -W error -m unittest discover -s tests -v)
+(cd "$workshop" && "$python" -B -W error -m unittest discover -s tests -v)
+```

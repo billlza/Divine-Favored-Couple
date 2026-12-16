@@ -21,6 +21,11 @@ jobs:
       - name: Install OpenUSD and NumPy
         run: |
           python -m pip install --only-binary=:all: usd-core==26.11 numpy==2.5.5
+      - name: Verify Li Qingran, facial animation and stage materials
+        run: |
+          python -B -W error Scripts/verify_character_assets.py
+          (cd LiQingran/Character3D/Authoring/RuntimeCharacter && python -B -W error -m unittest discover -s tests)
+          (cd Docs/Art/Interface/RentalRoom/Blender && python -B -W error -m unittest discover -s tests)
       - name: Check eight USD sets and their Blender sources
         run: python Docs/Art/World/Cangyun/Authoring/Atlas/verify_atlas.py Sources/DivineFavoredCoupleApp/Resources/CangyunAtlas
       - name: Check Metal vertex buffers, indices and surface files
@@ -61,11 +66,15 @@ jobs:
           DFC_WORLD_EVIDENCE: ${{ runner.temp }}/scene-evidence
           DFC_ATLAS_EVIDENCE: ${{ runner.temp }}/scene-evidence
           DFC_CHARACTER_EVIDENCE: ${{ runner.temp }}/scene-evidence/character
+          DFC_PORTRAIT_DETAILS: '1'
           DFC_COURT_EVIDENCE: ${{ runner.temp }}/scene-evidence/encounter
           DFC_SWORD_EVIDENCE: ${{ runner.temp }}/scene-evidence/sword-forms
         run: |
           mkdir -p "$DFC_WORLD_EVIDENCE"
           swift test --build-system native --jobs 3
+          for shot in ReferenceFace Eye Blink3 Knot Tie Sash Standing PingxiDay StageRainClose StageFluteClose; do
+            test -s "$DFC_CHARACTER_EVIDENCE/$shot.png" || { echo "::error::Missing character capture $shot"; exit 1; }
+          done
       - name: Upload rendered scene views
         uses: actions/upload-artifact@v7.0.2
         with:

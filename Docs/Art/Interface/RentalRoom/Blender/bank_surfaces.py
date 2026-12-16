@@ -4,13 +4,12 @@ from pathlib import Path
 
 import bpy
 import numpy as np
-
-from workshop import MAT, ROOT
+from workshop import GRAIN_UV, MAT, ROOT
 
 SCANS = ROOT / "Docs/Art/World/Cangyun/Authoring/Candidates/mountain-sect-and-cliff-2026-11-12/Textures"
 
 
-def relief_image(scan, metres, height):
+def relief_image(scan, metres, height, *, output=None):
     source = bpy.data.images.load(str(SCANS / scan / f"{scan}_disp_1k.png"), check_existing=True)
     source.colorspace_settings.name = "Non-Color"
     w, h = source.size
@@ -25,25 +24,26 @@ def relief_image(scan, metres, height):
     pixels[:, :, :3] = 0.5 + 0.5 * normal
     pixels[:, :, 3] = 1.0
     generated.pixels.foreach_set(pixels.ravel())
-    generated.filepath_raw = str(Path(__file__).resolve().parent / generated.name)
+    directory = Path(__file__).resolve().parent if output is None else Path(output)
+    generated.filepath_raw = str(directory / generated.name)
     generated.file_format = "PNG"
     generated.save()
     generated.pack()
     return generated
 
 
-def assign_scan(names, scan, metres, height):
+def assign_scan(names, scan, metres, height, *, output=None):
     color = bpy.data.images.load(str(SCANS / scan / f"{scan}_diff_2k.jpg"), check_existing=True)
     roughness = bpy.data.images.load(str(SCANS / scan / f"{scan}_rough_1k.jpg"), check_existing=True)
     roughness.colorspace_settings.name = "Non-Color"
-    normal = relief_image(scan, metres, height)
+    normal = relief_image(scan, metres, height, output=output)
     for name in names:
         material = MAT[name]
         material["uv_meters"] = metres
         nodes, links = material.node_tree.nodes, material.node_tree.links
         shader = nodes["Principled BSDF"]
         uv = nodes.new("ShaderNodeUVMap")
-        uv.uv_map = "Grain"
+        uv.uv_map = GRAIN_UV
         for image, channel in ((color, "Base Color"), (roughness, "Roughness"), (normal, "Normal")):
             texture = nodes.new("ShaderNodeTexImage")
             texture.image = image

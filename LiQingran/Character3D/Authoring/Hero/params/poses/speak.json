@@ -1,0 +1,11 @@
+{
+ "format": "hero.pose",
+ "version": 1,
+ "weights": {
+  "jawOpen": 0.28,
+  "mouthFunnel": 0.18,
+  "mouthLowerDown_L": 0.15,
+  "mouthLowerDown_R": 0.15
+ },
+ "notes": "An open vowel, mid-sentence."
+}

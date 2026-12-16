@@ -1,0 +1,117 @@
+{
+  "format": "hero.anatomy_priors",
+  "version": 1,
+  "population": "Chinese women; young adults where the study separates them. Two entries use a neighbouring population and say so.",
+  "item_limit_sd": 1.5,
+  "total_limit_rms_sd": 1.0,
+  "sources": {
+    "S1": "Du L, Zhuang Z, Guan H, et al. 2008. Head-and-face anthropometric survey of Chinese workers. Ann Occup Hyg 52(8):773-782. doi:10.1093/annhyg/men056. Women aged 18-66, n=974, calipers and tape.",
+    "S2": "Farkas LG, et al. 2005. International anthropometric study of facial morphology in various ethnic groups/races. J Craniofac Surg 16(4):615-646. doi:10.1097/01.scs.0000171847.58031.9e. Singaporean Chinese women aged 18-30, n=30. Read as reproduced in Staka G, et al. 2017, Acta Stomatol Croat 51(3):195-206, Table 7; standard deviations derived from the published +/-2SD limits.",
+    "S3": "Jayaratne YSN, Deutsch CK, Zwahlen RA. 2013. Normative findings for periocular anthropometric measurements among Chinese young adults in Hong Kong. BioMed Res Int 2013:821428. doi:10.1155/2013/821428. Women aged 18-35, n=52, 3D photogrammetry.",
+    "S4": "Jayaratne YSN, Deutsch CK, Zwahlen RA. 2013. A 3D anthropometric analysis of the orolabial region in Chinese young adults. Br J Oral Maxillofac Surg 51(8):908-912. doi:10.1016/j.bjoms.2013.09.002. Same cohort as S3.",
+    "S5": "Chong Y, et al. 2021. Stereophotogrammetry to reveal age-related changes of labial morphology among Chinese women aging from 20 to 60. Skin Res Technol 27(1):41-48. doi:10.1111/srt.12906. Han women aged 20-29, n=48.",
+    "S6": "Yu Y, et al. 2014. Fitting characteristics of N95 filtering-facepiece respirators used widely in China. PLoS ONE 9(1):e85299. doi:10.1371/journal.pone.0085299. Women of about 25 years, n=24, calipers; a face-size panel rather than a random sample.",
+    "S8": "Gao T, et al. 2025. Racial and sexual differences of eyebrow and eyelid morphology: three-dimensional analysis in young Caucasian and Chinese populations. Quant Imaging Med Surg 15(1):882-897. doi:10.21037/qims-24-1113. Han women aged 20-30, n=27.",
+    "S9": "Yu P, Nathan P, Chou SM. 2019. Periocular anthropometry of normal Chinese and Indian populations in Singapore. JOJ Ophthalmol 7(5):555722. doi:10.19080/JOJO.2019.07.555722. Chinese women, n=65, frontal photographs.",
+    "S11": "Jung HB, et al. 2020. Comparison of eye measurements between young Korean women with inborn double eyelids and those with single eyelids. Arch Aesthetic Plast Surg 26(1):7-11. doi:10.14730/aaps.2019.01984. Korean women in their twenties, n=62 double-lid and n=58 single-lid, frontal photographs.",
+    "S13": "Kouchi M, Mochimaru M, Iwasawa H, Mitani S. 2000. Anthropometric database for Japanese population 1997-98 (AIST). https://www.airc.aist.go.jp/dhrt/97-98/index.html. Japanese women aged 19-26, n=106."
+  },
+  "measurements": {
+    "head_height": {
+      "definition": "Vertex to menton, vertical, head in the Frankfort plane.",
+      "note": "No Chinese value in millimetres was found; Japanese women stand in.",
+      "values": [{"mean": 230.8, "sd": 6.5, "source": "S13"}]
+    },
+    "head_length": {
+      "definition": "Glabella to opisthocranion.",
+      "values": [{"mean": 176.7, "sd": 7.5, "source": "S1"}]
+    },
+    "head_breadth": {
+      "definition": "Euryon to euryon.",
+      "values": [{"mean": 150.5, "sd": 7.1, "source": "S1"}]
+    },
+    "face_height": {
+      "definition": "Sellion to menton, sliding caliper.",
+      "values": [{"mean": 110.3, "sd": 7.2, "source": "S1"}]
+    },
+    "lower_face_height": {
+      "definition": "Subnasale to menton, sliding caliper.",
+      "values": [{"mean": 66.8, "sd": 5.6, "source": "S6"}]
+    },
+    "bizygomatic": {
+      "definition": "Zygion to zygion.",
+      "values": [{"mean": 139.9, "sd": 6.3, "source": "S1"}]
+    },
+    "bigonial": {
+      "definition": "Gonion to gonion over the soft tissue.",
+      "note": "S2 gives 102.3 for 30 Singaporean Chinese women; the two disagree by about 12 mm.",
+      "values": [{"mean": 114.2, "sd": 10.6, "source": "S1"}]
+    },
+    "interpupillary": {
+      "definition": "Pupil centre to pupil centre.",
+      "values": [{"mean": 61.0, "sd": 3.5, "source": "S1"}]
+    },
+    "intercanthal": {
+      "definition": "Endocanthion to endocanthion.",
+      "values": [{"mean": 38.3, "sd": 2.6, "source": "S3"}, {"mean": 36.1, "sd": 3.2, "source": "S2"}]
+    },
+    "biocular": {
+      "definition": "Exocanthion to exocanthion.",
+      "values": [{"mean": 88.4, "sd": 3.7, "source": "S3"}, {"mean": 91.1, "sd": 4.1, "source": "S8"}]
+    },
+    "fissure_width": {
+      "definition": "Endocanthion to exocanthion, straight line in 3D.",
+      "note": "S3 is the mean of its right (26.0 +/- 1.8) and left (25.4 +/- 1.4) eyes.",
+      "values": [{"mean": 25.7, "sd": 1.6, "source": "S3"}, {"mean": 28.6, "sd": 1.9, "source": "S8"}]
+    },
+    "fissure_height": {
+      "definition": "Opening between the lid edges over the pupil, as a frontal photograph shows it.",
+      "note": "3D landmark studies of the same opening (S3, S8) read about 2 mm higher and are not comparable.",
+      "values": [{"mean": 9.7, "sd": 1.5, "source": "S9"}]
+    },
+    "canthal_tilt": {
+      "definition": "Angle of the endocanthion-exocanthion line above the horizontal, frontal view.",
+      "note": "No readable Chinese value in degrees was found; Korean women stand in (double-lid 8.4 +/- 2.9, single-lid 8.8 +/- 3.0).",
+      "values": [{"mean": 8.4, "sd": 2.9, "source": "S11"}, {"mean": 8.8, "sd": 3.0, "source": "S11"}]
+    },
+    "nose_width": {
+      "definition": "Alare to alare.",
+      "values": [{"mean": 36.1, "sd": 3.1, "source": "S1"}]
+    },
+    "nose_height": {
+      "definition": "Sellion to subnasale.",
+      "values": [{"mean": 47.3, "sd": 3.9, "source": "S1"}]
+    },
+    "nose_protrusion": {
+      "definition": "Subnasale to pronasale.",
+      "values": [{"mean": 17.7, "sd": 2.4, "source": "S1"}]
+    },
+    "mouth_width": {
+      "definition": "Cheilion to cheilion, straight line in 3D.",
+      "values": [{"mean": 45.2, "sd": 3.5, "source": "S4"}, {"mean": 45.4, "sd": 2.9, "source": "S5"}]
+    },
+    "upper_lip_height": {
+      "definition": "Upper vermilion: labiale superius to stomion.",
+      "values": [{"mean": 9.1, "sd": 1.7, "source": "S4"}, {"mean": 8.1, "sd": 1.4, "source": "S5"}]
+    },
+    "lower_lip_height": {
+      "definition": "Lower vermilion: stomion to labiale inferius.",
+      "values": [{"mean": 9.8, "sd": 1.6, "source": "S4"}, {"mean": 9.8, "sd": 1.6, "source": "S5"}]
+    },
+    "philtrum_length": {
+      "definition": "Subnasale to labiale superius.",
+      "values": [{"mean": 14.4, "sd": 2.0, "source": "S4"}, {"mean": 13.8, "sd": 1.8, "source": "S5"}]
+    },
+    "neck_circumference": {
+      "definition": "Neck girth. The source measures below the larynx; the mesh value is the narrowest girth, which reads slightly smaller.",
+      "note": "S1 gives 321.6 +/- 24.9 for working women of all ages; the young panel is used for a character of about twenty.",
+      "values": [{"mean": 293.5, "sd": 24.5, "source": "S6"}]
+    }
+  },
+  "appearance": {
+    "iris_diameter": {
+      "definition": "Visible iris, limbus to limbus, horizontal.",
+      "values": [{"mean": 11.44, "sd": 0.58, "source": "S8"}]
+    }
+  }
+}

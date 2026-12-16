@@ -4,26 +4,20 @@ import argparse
 import hashlib
 import json
 import math
-from pathlib import Path
-import sys
-from tempfile import TemporaryDirectory
 import shutil
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import bpy
 import numpy as np
 from mathutils import Vector
 from pxr import Usd, UsdGeom
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-from atlas_locations import CANDIDATES, SHOTS
-
-sys.path.insert(0, str(CANDIDATES / "pingxi-woodland-road"))
-from atlas_mesh import BASIS, build_geometry
-
-
 
 def coordinates(point):
+    from atlas_mesh import BASIS
+
     return (BASIS @ np.array(point)).tolist()
 
 
@@ -52,19 +46,19 @@ def shot_info(scene, cam, arm, fog, stop):
         }
         for o in local[:5]
     ]
-    return dict(
-        eye=coordinates(eye),
-        aim=coordinates(eye + arm * direction),
-        lens=math.degrees(cam.data.angle_x),
-        far=cam.data.clip_end,
-        fog=fog,
-        sun=coordinates(direction_to_sun),
-        sunColor=list(suns[0].data.color) if suns else [0.70, 0.76, 1],
-        sunPower=suns[0].data.energy if suns else 0.72,
-        lamps=lamps,
-        sky=stop + ".sky.png",
-        horizon=horizon_color(stop),
-    )
+    return {
+        "eye": coordinates(eye),
+        "aim": coordinates(eye + arm * direction),
+        "lens": math.degrees(cam.data.angle_x),
+        "far": cam.data.clip_end,
+        "fog": fog,
+        "sun": coordinates(direction_to_sun),
+        "sunColor": list(suns[0].data.color) if suns else [0.70, 0.76, 1],
+        "sunPower": suns[0].data.energy if suns else 0.72,
+        "lamps": lamps,
+        "sky": stop + ".sky.png",
+        "horizon": horizon_color(stop),
+    }
 
 
 def horizon_color(stop):
@@ -107,7 +101,7 @@ def sky_only(source, target, stop):
         rgb = pixels(world)[:, :, :3]
     # The lighting HDRs may include their photographer's ground. Take only their upper
     # sky, fading into the site's air colour at the horizon and throughout the lower dome.
-    h, w, _ = rgb.shape
+    h = rgb.shape[0]
     elevation = np.maximum(0, np.linspace(-1, 1, h))
     rows = np.rint((0.71 + 0.29 * elevation) * (h - 1)).astype(int)
     linear = np.maximum(rgb[rows], 0)
@@ -119,6 +113,9 @@ def sky_only(source, target, stop):
 
 
 def run(args):
+    from atlas_locations import CANDIDATES, SHOTS
+    from atlas_mesh import BASIS, build_geometry, visible_instances
+
     label, camera_name, arm, fog = SHOTS[args.stop]
     (blend,) = CANDIDATES.glob(f"*/Cangyun_{label}.blend")
     bpy.ops.wm.open_mainfile(filepath=str(blend), load_ui=False, use_scripts=False)
@@ -136,7 +133,7 @@ def run(args):
             stage.SetDefaultPrim(root.GetPrim())
             UsdGeom.SetStageUpAxis(stage, UsdGeom.Tokens.y)
             UsdGeom.SetStageMetersPerUnit(stage, 1)
-            build_geometry(stage, scene, camera, arm)
+            build_geometry(stage, camera, arm, args.stop)
             stage.GetRootLayer().customLayerData = {"sourceSHA256": digest}
             stage.GetRootLayer().Save()
             model.replace(geometry)
@@ -148,6 +145,10 @@ def run(args):
         stage = Usd.Stage.Open(str(model))
         if stage.GetRootLayer().customLayerData["sourceSHA256"] != digest:
             raise ValueError("Rebuild geometry after editing the Blender source")
+        if args.stop == "pingxi":
+            from elm_boughs import verify_roots
+
+            verify_roots(stage, visible_instances(camera, arm), BASIS)
         tiles = bind_surfaces(stage, args.output, args.stop)
         stage.GetRootLayer().Save()
         shot = shot_info(scene, camera, arm, fog, args.stop)
@@ -161,8 +162,12 @@ def run(args):
 
 
 if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from atlas_locations import CANDIDATES, SHOTS
+
+    sys.path.insert(0, str(CANDIDATES / "pingxi-woodland-road"))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pass_name", choices=("geometry", "surfaces"))
     parser.add_argument("stop", choices=SHOTS)
     parser.add_argument("output", type=lambda x: Path(x).resolve())
-    run(parser.parse_args(sys.argv[sys.argv.index("--") + 1 :]))
+    run(parser.parse_args(sys.argv[sys.argv.index("--") + 1:]))

@@ -1,54 +1,208 @@
+import AVFoundation
+import AppKit
 import SceneKit
 
-/// Stage props follow the same hierarchy as the skinned actor and the camera.
+/// The same scene is reused in the room, the phone display and chapter replay.
+/// Each transition establishes the complete appearance, including a load straight from a save.
 final class HutPerformance {
-    private let broken: SCNNode
-    private let repaired: SCNNode
-    private let sticks: SCNNode
-    private let hand: SCNNode
-    private let rest: simd_float4x4
-    private let drops = SCNParticleSystem()
-    private var lifting = false
+    private let broken, mended, clothes, tableSticks: SCNNode
+    private let mat, bed, underBed, table, meal, washing: SCNNode
+    private let wardrobe: Wardrobe
+    private let expressions: PortraitExpressions
+    private let bow: TableSalute
+    private let consent: MealConsent
+    private let steam: RiceSteam
+    private let glaze: GlazeDrops
+    private let questionDuration: TimeInterval
+    private let wolves: [SCNNode]
+    private let rainFilm: SCNMaterialProperty
+    private let leak: RoofLeak
+    private let clearing: ClearingRain
+    private let rain = SCNParticleSystem()
 
-    init(_ set: RainSet) throws {
+    init(_ set: RainSet, expressions: PortraitExpressions, clearing: ClearingRain) throws {
+        self.clearing = clearing
+        self.expressions = expressions
+        let cue = DialogueLine.meal.recording
+        guard let url = AppResources.bundle.url(forResource: cue, withExtension: "wav") else { throw StageAssetError.missing(cue) }
+        let take = try AVAudioFile(forReading: url)
+        guard take.length > 0, take.processingFormat.sampleRate > 0 else { throw StageAssetError.missing(cue) }
+        questionDuration = Double(take.length) / take.processingFormat.sampleRate
         broken = try set.required("Leaking")
-        repaired = try set.required("Mended")
-        sticks = try set.required("MealChopsticks")
-        hand = try set.required("index_1_R")
-        rest = sticks.simdWorldTransform
-        let outlet = SCNNode()
-        outlet.simdPosition = [-0.85,2.39,-0.64]
-        drops.birthRate = 0
-        drops.particleLifeSpan = 0.67
-        drops.birthDirection = .constant
-        drops.emittingDirection = SCNVector3(0,-1,0)
-        drops.particleVelocity = 1.15
-        drops.particleVelocityVariation = 0.16
-        drops.acceleration = SCNVector3(0,-6.4,0)
-        drops.particleSize = 0.009
-        drops.stretchFactor = 0.22
-        drops.particleColor = NSColor(srgbRed: 0.65, green: 0.80, blue: 0.89, alpha: 0.67)
-        outlet.addParticleSystem(drops)
-        set.scene.rootNode.addChildNode(outlet)
-        for i in 0..<5 {
-            let wolf = try set.required("Wolf" + String(i))
-            let step = SCNAction.moveBy(x: -0.02, y: 0.006, z: 0.08, duration: 1.3 + Double(i)*0.17)
-            step.timingMode = .easeInEaseOut
-            wolf.runAction(.repeatForever(.sequence([step, step.reversed()])))
+        mended = try set.required("Mended")
+        clothes = try set.required("FoldedClothes")
+        tableSticks = try set.required("MealChopsticks")
+        meal = try set.required("HotMeal")
+        washing = try set.required("WashBasin")
+        mat = try set.required("MatMark")
+        bed = try set.required("BedMark")
+        underBed = try set.required("UnderBedContact")
+        table = try set.required("ActorMark")
+        wardrobe = try Wardrobe(set)
+        let skin = try set.material("Complexion", below: wardrobe.actor)
+        let nape = try set.material("Complexion_body", below: wardrobe.actor)
+        try RainLights.complexion(face: skin, body: nape)
+        rainFilm = try Self.weathering(on: skin)
+        leak = try RoofLeak(set)
+        bow = try TableSalute(actor: wardrobe.actor)
+        consent = try MealConsent(set)
+        steam = try RiceSteam(set)
+        glaze = try GlazeDrops(set)
+        wolves = try (0..<5).map { try set.required("Wolf" + String($0)) }
+        // Parent these local lights to the renovated room. No firelight can leak into the opening shot.
+        for (position, intensity) in [(SIMD3<Float>(-0.50, 1.43, -0.51), 1.16), (SIMD3<Float>(1.61, 1.52, -0.61), 1.12),
+                                      (SIMD3<Float>(-1.06, 0.72, -0.93), 1.07),
+                                      (SIMD3<Float>(0.48, 0.14, -0.39), 0.24)] {
+            let node = SCNNode()
+            let glow = SCNLight()
+            glow.type = .omni
+            glow.color = NSColor(srgbRed: 1, green: 0.655, blue: 0.352, alpha: 1)
+            glow.intensity = intensity
+            glow.attenuationStartDistance = 0.13
+            glow.attenuationEndDistance = 2.3
+            node.light = glow
+            mended.addChildNode(node)
+            node.simdWorldPosition = position
         }
+        RainLights.tableReturn(on: meal)
+        let canopy = SCNNode()
+        canopy.name = "ForestRain"
+        canopy.simdPosition = [4.91, 4.1, -3.35]
+        rain.emitterShape = SCNBox(width: 5.8, height: 0.01, length: 5.4, chamferRadius: 0)
+        rain.birthLocation = .volume
+        rain.birthDirection = .constant
+        rain.emittingDirection = SCNVector3(-0.12, -1, 0.02)
+        rain.particleVelocity = 6
+        rain.particleVelocityVariation = 0.61
+        rain.stretchFactor = 0.021
+        rain.particleSize = 0.0031
+        rain.particleSizeVariation = 0.0006
+        rain.particleLifeSpan = 0.72
+        rain.particleColor = NSColor(srgbRed: 0.63, green: 0.74, blue: 0.83, alpha: 0.185)
+        canopy.addParticleSystem(rain)
+        set.scene.rootNode.addChildNode(canopy)
+
+        for (index, wolf) in wolves.enumerated() {
+            let coats = wolf.childNodes { node, _ in node.morpher != nil }
+            guard coats.count == 1, let coat = coats.first, let chest = coat.morpher,
+                  let inhale = chest.targets.firstIndex(where: { $0.name == "Inhale" }) else {
+                throw StageAssetError.missing("Wolf" + String(index) + " · Inhale")
+            }
+            // Local deformation keeps the pupils aligned and all four feet planted on the uneven ground.
+            let period = 2.57 + Double(index) * 0.14
+            let cycle = SCNAction.customAction(duration: period) { node, elapsed in
+                let phase = elapsed / CGFloat(period) + CGFloat(index) * 0.37
+                node.morpher?.setWeight(0.5 - 0.5 * cos(phase * 2 * .pi), forTargetAt: inhale)
+            }
+            coat.runAction(.repeatForever(cycle), forKey: "breathing")
+        }
+        stage(.meal, reducedMotion: true)
+    }
+
+    /// Pigment and beads share the skinned face UVs. Only the water dries by the fire.
+    private static func weathering(on skin: SCNMaterial) throws -> SCNMaterialProperty {
+        let layers = [(skin.multiply, "RainDust"), (skin.clearCoat, "RainFilm"), (skin.clearCoatNormal, "RainFilmNormal")]
+        for (surface, name) in layers {
+            guard let url = AppResources.bundle.url(forResource: name, withExtension: "png", subdirectory: "RainStage"),
+                  let image = NSImage(contentsOf: url), let rep = image.representations.first,
+                  rep.pixelsWide == 2048, rep.pixelsHigh == 2048 else { throw StageAssetError.missing(name) }
+            surface.contents = image
+            surface.mappingChannel = skin.diffuse.mappingChannel
+            surface.mipFilter = .linear
+        }
+        skin.clearCoatRoughness.contents = 0.128
+        return skin.clearCoat
     }
 
     func stage(_ moment: RentalMoment, reducedMotion: Bool) {
-        broken.isHidden = moment != .leak
-        repaired.isHidden = moment == .leak
-        drops.birthRate = moment == .leak && !reducedMotion ? 6.2 : 0
-        let next = moment == .reply(.gesture)
-        if lifting && !next { sticks.simdWorldTransform = rest }
-        lifting = next
-        tick()
+        let pose = HutPose(moment)
+        let leaking = pose == .sheltering
+        let outside = moment == .wolves || moment == .warning
+        let cleared = outside || moment == .safe
+        rainFilm.intensity = switch pose {
+        case .sheltering: 1
+        case .hiding: 0.72
+        case .waiting, .holding: 0.23
+        }
+        meal.isHidden = cleared
+        washing.isHidden = !cleared
+        broken.isHidden = !leaking
+        mended.isHidden = leaking
+        clothes.isHidden = leaking
+        underBed.isHidden = pose != .hiding
+        tableSticks.isHidden = pose == .holding
+        // The moving pair is skinned to the same bone as the hand. The resting pair belongs to the table.
+        let mark: SCNNode = switch pose {
+        case .sheltering: mat
+        case .hiding: bed
+        case .waiting, .holding: table
+        }
+        wardrobe.show(pose, at: mark, relativeTo: table)
+        bow.stage(moment, reducedMotion: reducedMotion)
+        consent.stage(moment, reducedMotion: reducedMotion)
+        steam.stage(moment, reducedMotion: reducedMotion)
+        glaze.stage(visible: !leaking && !cleared, reducedMotion: reducedMotion)
+        expressions.stage(fearful: leaking || pose == .hiding, wary: cleared, asking: moment == .meal,
+                          take: questionDuration, reducedMotion: reducedMotion)
+        for wolf in wolves {
+            wolf.isHidden = !outside
+            wolf.isPaused = reducedMotion || !outside
+        }
+        clearing.stage(outside: outside, reducedMotion: reducedMotion)
+        leak.stage(active: leaking && !reducedMotion)
+        rain.birthRate = reducedMotion ? 0 : 1_500
+        if reducedMotion { rain.reset() }
+    }
+}
+
+private enum HutPose {
+    case sheltering, hiding, waiting, holding
+
+    init(_ moment: RentalMoment) {
+        switch moment {
+        case .leak: self = .sheltering
+        case .repaired: self = .hiding
+        case .reply(.gesture): self = .holding
+        default: self = .waiting
+        }
+    }
+}
+
+private struct Wardrobe {
+    let actor: SCNNode
+    let crouched, hiding, upright, eating, salute, held: [SCNNode]
+
+    init(_ set: RainSet) throws {
+        guard let actor = set.actor else { throw StageAssetError.missing("李清然") }
+        self.actor = actor
+        let parts = actor.childNodes { node, _ in node.geometry != nil }
+        func select(_ prefix: String, including required: Set<String>) throws -> [SCNNode] {
+            let matching = parts.filter { $0.geometry?.name?.hasPrefix(prefix) == true }
+            let names = Set(matching.compactMap { $0.geometry?.name })
+            guard names.isSuperset(of: required) else {
+                throw StageAssetError.missing(required.subtracting(names).sorted().joined(separator: "、"))
+            }
+            return matching
+        }
+        crouched = try select("Storm_", including: ["Storm_gathered_skirt", "Storm_hand_R", "Storm_hand_L"])
+        hiding = try select("Bed_", including: ["Bed_gathered_skirt", "Bed_hand_R", "Bed_hand_L", "Bed_Damp_wisps"])
+        upright = try select("Upright_", including: ["Upright_Damp_wisps"])
+        eating = try select("Supper_", including: ["Supper_lap", "Supper_Tailored_band"])
+        salute = try select("Await_", including: ["Await_hand_R", "Await_hand_L",
+                                                  "Await_hanging_sleeve_R", "Await_hanging_sleeve_L"])
+        held = try select("HeldChopstick", including: ["HeldChopstick0", "HeldChopstick1"])
+            + select("Taking_", including: ["Taking_bite", "Taking_hand_R", "Taking_hand_L",
+                                            "Taking_hanging_sleeve_R", "Taking_hanging_sleeve_L"])
     }
 
-    func tick() {
-        if lifting { sticks.simdWorldPosition = hand.presentation.simdWorldPosition + SIMD3(0,-0.004,0) }
+    func show(_ pose: HutPose, at mark: SCNNode, relativeTo origin: SCNNode) {
+        actor.simdWorldPosition = mark.simdWorldPosition
+        actor.simdWorldOrientation = mark.simdWorldOrientation * origin.simdWorldOrientation.inverse
+        for node in crouched { node.isHidden = pose != .sheltering }
+        for node in hiding { node.isHidden = pose != .hiding }
+        for node in upright { node.isHidden = pose == .hiding }
+        for node in eating { node.isHidden = pose != .waiting && pose != .holding }
+        for node in salute { node.isHidden = pose != .waiting }
+        for node in held { node.isHidden = pose != .holding }
     }
 }

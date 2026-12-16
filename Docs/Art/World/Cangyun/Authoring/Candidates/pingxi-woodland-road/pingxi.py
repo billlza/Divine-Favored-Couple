@@ -4,26 +4,32 @@ import math
 import random
 
 import bpy
-from mathutils import Vector
 import numpy as np
-
+from blender_packing import index_textures
 from build_valley import tree_template
 from build_wanqing_region_study import scatter_object
-from landscape import area, grid, ground_at, group, noise, smooth, surface, terrain_tree, vertex_tint
+from landscape import area, ground_at, group, noise, smooth, terrain_tree
+from mathutils import Vector
 from mountain_light import ClearAir, CloudBand, cloud_volume, set_views, setup_scene
-from pingxi_coppices import crown_templates, field_edges, hillside_copses, leafy_material
+from pingxi_coppices import (
+    crown_templates,
+    field_edges,
+    hillside_copses,
+    leafy_material,
+)
 from pingxi_houses import houses
 from pingxi_land import ground, trees, verge
-from pingxi_layout import ROOT, VIEWS
+from pingxi_layout import MORNING_SUN, ROOT, VIEWS
 from pingxi_materials import materials, metric_uvs, sackcloth
+from pingxi_ridges import ridge, shale, sink_roots, windbreak
 from surface_scans import packed_image
+from townsfolk import street
 from workshop_props import fibre_palette, finish, village_cart
 
 
 def dawn(scene, air):
     sky_path = ROOT.parent / "cangbo-gorge-2026-11-17/Textures/approaching_storm_4k.hdr"
     world = bpy.data.worlds.new("Thin morning cloud above the fields")
-    world.use_nodes = True
     scene.world = world
     nodes, links = world.node_tree.nodes, world.node_tree.links
     env = nodes.new("ShaderNodeTexEnvironment")
@@ -42,7 +48,7 @@ def dawn(scene, air):
     light.angle, light.energy, light.color = math.radians(8.0), 2.63, (1.0, .84, .68)
     sun = bpy.data.objects.new(light.name, light)
     air.objects.link(sun)
-    sun.rotation_euler = (-Vector((-.83, -.54, .46))).to_track_quat("-Z", "Y").to_euler()
+    sun.rotation_euler = (-Vector(MORNING_SUN)).to_track_quat("-Z", "Y").to_euler()
     area("Soft opening in the tree cover", (1.7, -7, 10), (0, 9, 0), 3100, (.96, .97, 1), 14.5, air)
     area("Diffuse daylight reaching the end of the lane", (0, 61, 28), (2, 74, -1),
          23000, (.92, .95, 1), 82, air)
@@ -57,30 +63,28 @@ def terraces(collection, m):
     for i in range(3):
         tree_template(f"Field windbreak {i}", prototypes, m["bark"], m["leaves"][:3],
                       654 + 83 * i, detail=False, broadleaf=True)
-    records, groves = [], []
+    records, groves, slopes = [], [], []
     crowns = crown_templates(m["bark"], m["elm"])
-    for i, (distance, peak, spread, seed) in enumerate(((109, 24, 90, 403), (232, 50, 135, 808), (420, 84, 244, 444))):
+    material = shale()
+    for i, (distance, peak, spread, seed) in enumerate(((115, 24, 90, 403), (232, 73, 135, 808), (420, 131, 244, 444))):
         x, y = np.meshgrid(np.linspace(-spread * 1.82, spread * 1.83, 205), np.linspace(distance - 54, distance + 180, 155))
         dome = np.exp(-((y - distance - 52 + 20 * np.sin(x * .027)) / 84) ** 2)
         flank = .68 + .20 * np.sin(.018 * x + .7 * i) + .19 * noise(x, y, 42, seed)
         z = -1.11 + (peak * flank * dome - 3.6 + 5.6 * noise(x, y, 29, seed + 11)) * smooth(distance - 57, distance - 7, y)
+        # Rolling lateral folds break up the projected ridge above the tiled roof line.
+        folds = .64 * noise(x, y, 19.4, seed + 91) + .23 * noise(x, y, 7.8, seed + 109)
+        z += dome * (.13 * peak * folds + .083 * peak * np.sin(.062 * x + i))
         grade = z / 1.39
         ledges = (grade - np.floor(grade))
         terrace = smooth(.74, .97, ledges) - .83 * ledges
         rows = smooth(.38, .69, noise(x, y, 30.5, seed + 1) * .5 + .5)
         z += 1.21 * rows * terrace
-        z += dome * (3.1 + .052 * peak) * (noise(x,y,16,seed+21) + .48*noise(x,y,7.5,seed+17))
-        m_ground = surface(f"Terrace soils at depth {i + 1}", (.13, .169, .093), .85)
-        hill = grid(f"Terraced ridge {i + 1}", x, y, z, collection, m_ground, "field_ridge")
-        colors = np.array((.059, .089, .034)) + rows[..., None] * np.array((.072, .061, .024))
-        plots = smooth(.22,.80, .5+.34*np.sin((z+.9*noise(x,y,15,seed+4))*2.83) + .30*noise(x,y,10,seed+3))
-        colors *= (.53 + .72 * plots + .35 * noise(x, y, 8.2, seed + 2))[..., None]
-        vertex_tint(hill, colors.reshape(-1, 3), "Fields and windbreaks")
-        ns, ls = m_ground.node_tree.nodes, m_ground.node_tree.links
-        colors = ns.new("ShaderNodeAttribute")
-        colors.attribute_name = "Fields and windbreaks"
-        ls.new(colors.outputs["Color"], ns["Principled BSDF"].inputs["Base Color"])
+        z += dome * (3.1 + .052 * peak) * (noise(x, y, 16, seed + 21) + .48 * noise(x, y, 7.5, seed + 17))
+        hill = ridge(i, x, y, z, rows, seed, collection, material)
+        slopes.append(hill)
         terrain = terrain_tree([hill]).tree
+        if i == 0:
+            windbreak(terrain, groves)
         hillside_copses(groves, terrain, distance, spread, seed, rng)
         for _ in range(790):
             px, py = rng.uniform(-spread, spread), rng.uniform(distance - 19, distance + 145)
@@ -89,7 +93,10 @@ def terraces(collection, m):
             height = ground_at(terrain, px, py)
             records.append({"position": (px, py, height - .20), "variant": rng.randrange(3),
                             "scale": rng.uniform(.29, .66), "rotation": rng.uniform(0, math.tau)})
-    field_edges(collection,crowns,groves)
+    surface = terrain_tree(slopes).tree
+    sink_roots(records, prototypes, surface)
+    sink_roots(groves, crowns, surface)
+    field_edges(collection, crowns, groves, m["ground"])
     scatter_object("Tree breaks between terraced fields", records, prototypes, collection)
 
 
@@ -105,11 +112,13 @@ def build():
     land = ground(landscape, m)
     cart = village_cart(land)
     finish(cart, dict(fibre_palette(), wood=m["wood"], darkwood=m["oldwood"], canvas=sackcloth()))
-    houses(frontage, m)
+    houses(frontage, m, land)
     verge(dressing, land, m)
     trees(dressing, land, m)
     terraces(distances, m)
+    street.build(land)
     metric_uvs()
     dawn(scene, air)
     set_views(scene, VIEWS)
+    index_textures("Cangyun_Pingxi")
     return scene

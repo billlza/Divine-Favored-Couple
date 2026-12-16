@@ -15,6 +15,8 @@ private final class StandInRenderer: WorldRendering {
         /// Has nowhere to draw yet and commits nothing.
         case nothingCommitted
         case fault(DrawFault)
+        /// Commits what it encoded before a pass it needed could not be made, without a drawable.
+        case brokenOff(DrawFault)
     }
 
     var answer = Answer.commit(takingDrawable: true)
@@ -25,17 +27,20 @@ private final class StandInRenderer: WorldRendering {
 
     func render(_ frame: WorldFrame, renderState: RenderState, outputSize: CGSize, scale: Float,
                 takeDrawable: () -> CAMetalDrawable?,
-                completed: @escaping @Sendable (_ gpuSeconds: Double?) -> Void) throws(DrawFault) -> Bool {
+                completed: @escaping @Sendable (_ gpuSeconds: Double?) -> Void) throws(DrawFault) -> FrameSubmission {
         asked.append((frame.ordinal, outputSize, scale))
         switch answer {
         case .fault(let fault):
             throw fault
         case .nothingCommitted:
-            return false
+            return .notCommitted
         case .commit(let takingDrawable):
             if takingDrawable { taken.append(takeDrawable()) }
             unfinished.append(completed)
-            return true
+            return .committed
+        case .brokenOff(let fault):
+            unfinished.append(completed)
+            return .brokenOff(fault)
         }
     }
 
@@ -159,6 +164,36 @@ final class WorldPresenterTests: XCTestCase {
         renderer.finishOldest()
         XCTAssertEqual(budget.framesInFlight, 0)
         XCTAssertEqual(renderer.asked.count, 5)
+    }
+
+    /// A frame broken off after its command buffer was made, when a pass it needs cannot be, is reported as failed;
+    /// what was sent keeps its place until the GPU is done with it and gives it back then, once. Giving it back at
+    /// once as well would give one place back twice when the GPU finished.
+    @MainActor
+    func testAFrameBrokenOffAfterItWasSentKeepsItsPlaceUntilTheGPUIsDone() throws {
+        let session = makeSession()
+        let renderer = StandInRenderer()
+        let budget = FrameBudget()
+        let presenter = try makePresenter(renderer, session: session, budget: budget)
+        let fault = DrawFault.scenery("白鹿之形无法绘制")
+        renderer.answer = .brokenOff(fault)
+        XCTAssertEqual(presenter.draw(try makeFrame(session), timing: timing, size: size, takeDrawable: { nil }),
+                       .failed(fault))
+        XCTAssertEqual(budget.framesInFlight, 1, "the GPU still holds what was sent")
+        // The GPU says it is done on a thread of its own, and the place comes free.
+        let done = expectation(description: "the GPU finished the broken frame")
+        let finished = renderer.takeOldest()
+        DispatchQueue.global().async {
+            finished(nil)
+            done.fulfill()
+        }
+        wait(for: [done], timeout: 5)
+        XCTAssertEqual(budget.framesInFlight, 0)
+        renderer.answer = .commit(takingDrawable: false)
+        XCTAssertEqual(presenter.draw(try makeFrame(session), timing: timing, size: size, takeDrawable: { nil }),
+                       .deferred, "the next frame finds its place")
+        renderer.finishOldest()
+        XCTAssertEqual(budget.framesInFlight, 0)
     }
 
     @MainActor
@@ -469,7 +504,7 @@ final class WorldPresenterTests: XCTestCase {
         let told = GPUTimeMailbox()
         let drawable = try makeDrawable(device)
         var taken = 0
-        let committed = try renderer.render(frame, renderState: session.renderState, outputSize: size, scale: 1,
+        let submission = try renderer.render(frame, renderState: session.renderState, outputSize: size, scale: 1,
                                             takeDrawable: {
                                                 taken += 1
                                                 return drawable
@@ -478,7 +513,7 @@ final class WorldPresenterTests: XCTestCase {
                                                 told.post(ResolutionGovernor.GPUTime(step: .full, seconds: seconds))
                                                 finished.fulfill()
                                             })
-        XCTAssertTrue(committed)
+        XCTAssertEqual(submission, .committed)
         XCTAssertEqual(taken, 1)
         wait(for: [finished], timeout: 10)
         XCTAssertGreaterThan(try XCTUnwrap(told.take()?.usableSeconds, "the GPU's time for the frame"), 0)
@@ -515,19 +550,50 @@ final class WorldPresenterTests: XCTestCase {
         let finished = expectation(description: "the GPU is done with the frame")
         let told = GPUTimeMailbox()
         var taken = 0
-        XCTAssertTrue(try renderer.render(try makeFrame(session), renderState: session.renderState, outputSize: size,
-                                          scale: 1,
-                                          takeDrawable: {
-                                              taken += 1
-                                              return nil
-                                          },
-                                          completed: { seconds in
-                                              told.post(ResolutionGovernor.GPUTime(step: .full, seconds: seconds))
-                                              finished.fulfill()
-                                          }))
+        XCTAssertEqual(try renderer.render(try makeFrame(session), renderState: session.renderState,
+                                           outputSize: size, scale: 1,
+                                           takeDrawable: {
+                                               taken += 1
+                                               return nil
+                                           },
+                                           completed: { seconds in
+                                               told.post(ResolutionGovernor.GPUTime(step: .full, seconds: seconds))
+                                               finished.fulfill()
+                                           }), .committed)
         wait(for: [finished], timeout: 10)
         XCTAssertEqual(taken, 1, "the drawable was asked for")
         XCTAssertNil(try XCTUnwrap(told.take(), "the GPU said it was done").seconds)
+    }
+
+    /// Once a command buffer exists it is committed whatever its encoding meets, and says once that the GPU is done
+    /// with it: a fault met while encoding comes back with the buffer rather than thrown, and only a buffer holding a
+    /// whole frame, drawn into a drawable, tells the GPU's time.
+    @MainActor
+    func testABufferIsCommittedWhateverItsEncodingMeets() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let queue = try XCTUnwrap(device.makeCommandQueue())
+        let fault = DrawFault.scenery("a pass the cast needs")
+        for (encoded, expected, timed) in [
+            (Result<Bool, DrawFault>.failure(fault), FrameSubmission.brokenOff(fault), false),
+            (.success(true), .committed, true),
+            (.success(false), .committed, false),
+        ] {
+            let buffer = try XCTUnwrap(queue.makeCommandBuffer())
+            let done = expectation(description: "the GPU is done with the buffer encoded as \(encoded)")
+            let told = GPUTimeMailbox()
+            let submission = MetalRenderer.submit(
+                buffer,
+                completed: { seconds in
+                    told.post(ResolutionGovernor.GPUTime(step: .full, seconds: seconds))
+                    done.fulfill()
+                },
+                encode: { () throws(DrawFault) -> Bool in try encoded.get() })
+            XCTAssertEqual(submission, expected)
+            wait(for: [done], timeout: 10)
+            XCTAssertEqual(buffer.status, .completed, "\(expected): committed, and finished by the GPU")
+            let seconds = try XCTUnwrap(told.take(), "\(expected): the GPU said it was done").seconds
+            XCTAssertEqual(seconds != nil, timed, "\(expected): its time is told only for a whole frame")
+        }
     }
 
     /// Draws `frame` with `renderer` for a drawable `size` large at `scale`, and waits until the GPU is done with it.
@@ -537,8 +603,8 @@ final class WorldPresenterTests: XCTestCase {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let drawable = try makeDrawable(device, size: size, readable: readable)
         let done = expectation(description: "drawn at \(scale)")
-        XCTAssertTrue(try renderer.render(frame, renderState: state, outputSize: size, scale: scale,
-                                          takeDrawable: { drawable }, completed: { _ in done.fulfill() }))
+        XCTAssertEqual(try renderer.render(frame, renderState: state, outputSize: size, scale: scale,
+                                           takeDrawable: { drawable }, completed: { _ in done.fulfill() }), .committed)
         wait(for: [done], timeout: 10)
         return drawable
     }
@@ -619,7 +685,8 @@ final class WorldPresenterTests: XCTestCase {
         let renderer = MetalRenderer(device: device, pixelFormat: .bgra8Unorm, depthPixelFormat: .depth32Float)
         let frame = try makeFrame(session)
         func textures(_ targets: MetalRenderer.RenderTargets) -> [ObjectIdentifier] {
-            [targets.sceneColor, targets.sceneDepth, targets.fog, targets.ambientOcclusion, targets.godRays,
+            [targets.sceneColor, targets.sceneDepth, targets.stagDepth, targets.stagCover, targets.fog,
+             targets.ambientOcclusion, targets.godRays,
              targets.bloomComposite, targets.finalComposite, targets.taaHistory, targets.taaOutput, targets.antialiased,
              targets.occlusion, targets.bloomExtract, targets.bloomBlurA, targets.bloomBlurB, targets.upscaled,
              targets.shadowMap].map { ObjectIdentifier($0) }
@@ -631,6 +698,11 @@ final class WorldPresenterTests: XCTestCase {
                         made.upscaled.width, made.upscaled.height], [64, 48, 64, 48, 64, 48])
         XCTAssertEqual([made.bloomBlurB.width, made.bloomBlurB.height, made.occlusion.width, made.occlusion.height],
                        [32, 24, 32, 24])
+        // The White Stag's depth and cover, as large as the frame, in the formats the sword's pipelines draw them in.
+        XCTAssertEqual([made.stagDepth.width, made.stagDepth.height, made.stagCover.width, made.stagCover.height],
+                       [64, 48, 64, 48])
+        XCTAssertEqual([made.stagDepth.pixelFormat, made.stagCover.pixelFormat],
+                       [made.sceneDepth.pixelFormat, SwordArtRenderer.coverFormat])
         XCTAssertEqual(made.spatialScaler != nil, MTLFXSpatialScalerDescriptor.supportsDevice(device))
         for scale: Float in [0.6, 0.85, 0.6, 1] {
             _ = try draw(frame, with: renderer, state: session.renderState, size: size, scale: scale)

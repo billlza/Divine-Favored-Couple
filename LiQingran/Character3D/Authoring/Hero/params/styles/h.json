@@ -1,0 +1,15 @@
+{
+ "format": "hero.style",
+ "version": 4,
+ "label": "H",
+ "identity": "../identities/e.json",
+ "face_scale": 0.94,
+ "face_width": 1.0,
+ "jaw_taper": 0.25,
+ "eyes": {"scale": 1.07, "outward_mm": 1.0, "back_mm": 0.0, "up_mm": 0.0, "iris_diameter_mm": 13.8,
+          "lid_cover": 0.2, "outer_corner_lift_mm": 1.2, "pretarsal_roll_mm": 0.8},
+ "handles": {"cheek": [1.5, 1.0, 0.0], "zygoma": [1.0, 1.0, 0.5], "chin": [0.0, 0.5, 6.0],
+             "midface": [0.0, 0.0, -1.0], "lips": [0.0, 0.0, -2.0], "nostril": [-3.5, 0.0, 0.0],
+             "mouth_corner": [-2.5, 0.0, 0.0], "nose_tip": [0.0, -0.8, 1.5]},
+ "notes": "For the fifth gate (journal, 2026-11-21): G with a roll of skin under each lower lid, the pretarsal roll, standing out 0.8 mm below the pupil, where both paintings show one; and the lower face tapering from the angle of the jaw to a narrower chin, as in both paintings: the jaw is drawn in towards the midline by a quarter of its breadth at the height of the chin and by less up to its angle, and the sides of the chin are left as solved, where G pushed them out 1.5 mm to round the chin. The chin is 19 mm wide where G's is 27 mm. The neck keeps its breadth, and the breadth of the jaw at its angle changes by under 0.05 mm."
+}

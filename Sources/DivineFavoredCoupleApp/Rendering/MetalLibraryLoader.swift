@@ -23,11 +23,14 @@ enum MetalLibraryLoader {
 
             if let url = findResourceURL(bundle: bundle, name: "Shaders", ext: "metal") {
                 do {
-                    guard let walkURL = findResourceURL(bundle: bundle, name: "WalkLighting", ext: "metal"),
-                          let headerURL = findResourceURL(bundle: bundle, name: "SwordLighting", ext: "metalh")
-                    else { throw CocoaError(.fileReadNoSuchFile) }
-                    let source = try shaderSource([url, walkURL], header: headerURL)
+                    guard let walkURL = findResourceURL(bundle: bundle, name: "WalkLighting", ext: "metal") else {
+                        throw CocoaError(.fileReadNoSuchFile, userInfo: [NSFilePathErrorKey: "WalkLighting.metal"])
+                    }
+                    let source = try shaderSource([url, walkURL], in: bundle)
                     let options = MTLCompileOptions()
+                    // Positions marked invariant come out alike from every pipeline that shares their vertex function,
+                    // which the White Stag's pass relies on when it tests its own depth.
+                    options.preserveInvariance = true
                     return try device.makeLibrary(source: source, options: options)
                 } catch {
                     print("[MetalLibraryLoader] Failed to compile Shaders.metal from bundle, error: \(error.localizedDescription)")
@@ -38,12 +41,28 @@ enum MetalLibraryLoader {
         return nil
     }
 
-    /// Runtime source compilation has no filesystem include path. Use the same header as the offline compiler.
-    static func shaderSource(_ units: [URL], header: URL) throws -> String {
-        let lighting = try String(contentsOf: header, encoding: .utf8)
+    /// Runtime source compilation has no filesystem include path. Resolve the same headers
+    /// in packaged builds and for standalone Metal probes in the source tree.
+    static func shaderSource(_ units: [URL], in bundle: Bundle? = nil) throws -> String {
+        guard let directory = units.first?.deletingLastPathComponent() else { throw CocoaError(.fileReadInvalidFileName) }
+        let headers = try ["SwordLighting", "Daylight"].map { name in
+            let url: URL
+            if let bundle {
+                guard let resource = findResourceURL(bundle: bundle, name: name, ext: "metalh") else {
+                    throw CocoaError(.fileReadNoSuchFile, userInfo: [NSFilePathErrorKey: "\(name).metalh"])
+                }
+                url = resource
+            } else {
+                url = directory.appendingPathComponent("\(name).metalh")
+            }
+            return ("#include \"\(name).metalh\"", try String(contentsOf: url, encoding: .utf8))
+        }
         return try units.map { unit in
-            try String(contentsOf: unit, encoding: .utf8)
-                .replacingOccurrences(of: "#include \"SwordLighting.metalh\"", with: lighting)
+            var source = try String(contentsOf: unit, encoding: .utf8)
+            for (directive, body) in headers {
+                source = source.replacingOccurrences(of: directive, with: body)
+            }
+            return source
         }.joined(separator: "\n")
     }
 

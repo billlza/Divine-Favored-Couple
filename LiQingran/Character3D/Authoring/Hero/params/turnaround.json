@@ -1,0 +1,55 @@
+{
+  "format": "hero.turnaround",
+  "version": 1,
+  "drawing": {
+    "path": "Docs/Art/Characters/LiQingran/li_qingran_turnaround_candidate_2026-09-05_01.png",
+    "sha256": "a9f42dc5657084b78ca1aa99220b8f77dc002000161508d9fe060378c3c0c509",
+    "size": [1536, 1024],
+    "read": "The path is from the repository's root. The landmarks below were read on the file with this digest, 1536 by 1024 pixels of RGB, on enlargements of it twice as large (one of the sleeves four times) ruled every 10 and every 50 pixels. Every position is in pixels of the whole drawing from its top left corner, x to the right and y down, pixel (i, j) covering x from i to i + 1 and y from j to j + 1: an edge between two pixels falls on a whole number and the middle of a pixel on a half."
+  },
+  "boxes": {
+    "front": [30, 50, 348, 960],
+    "left": [392, 50, 275, 960],
+    "back": [645, 50, 390, 960],
+    "props": [1060, 630, 470, 380],
+    "read": "Each part of the drawing as left, top, width and height in pixels, as the brief gives them: her from the front, from her left and from behind, and the props. The front box ends at x 378, inside the opening of her left sleeve, whose outermost point is at 405; the left box begins at x 392, inside that sleeve and 4.5 pixels inside the corner of the hem in front of her in the view from her left (387.5). The sheets show what the boxes hold, and the landmarks are read on the whole drawing, cut off or not."
+  },
+  "views": {
+    "front": {
+      "skull_top": {"at": [225, 97], "read": "Hidden at the middle by the knot and the crown: the outline of the hair over the dome on either side of them, followed down the enlargement and continued as a circle, crosses the middle at about 96; taken as 97, to within 3 pixels. It is the top of the hair, which lies a few millimetres over the skull."},
+      "chin": {"at": [225, 217], "read": "The lowest point of the chin's outline at the middle of the face, where it meets the shadow under it."},
+      "soles": {"y": 971.5, "read": "The lowest edge of the shoes' outline, half a pixel into its soft edge."},
+      "shoulders": {"y": 252, "edges": [151, 301], "read": "Where the outline turns through 45 degrees from the neck into each arm, one pixel outward for every pixel down, traced row by row on the enlargement: both sides at row 252, the outline's edges there at x 151 and 301."},
+      "band_top": {"at": [225, 347], "read": "The top edge of the dark band at the waist, at the middle."},
+      "hem": {"lowest": [225, 943], "corners": [[49, 896], [377, 898]], "read": "The lowest point of the hem is that of the sheer overskirt, at the middle; the opaque skirt's hem lies at about 935 under it. The corners are where the skirt's outline on either side meets the hem."},
+      "sleeves": {
+        "right": {"outer": [37.5, 490], "lowest": [120, 549], "inner": [125, 545]},
+        "left": {"outer": [405, 490], "lowest": [325, 548], "inner": [320, 545]},
+        "read": "The opening of each sleeve: its outermost point, its lowest point and the point of it nearest her, on the outline of the cloth. Her left sleeve's opening lies outside the front box."
+      }
+    },
+    "left": {
+      "skull_top": {"at": [495, 98], "read": "Read directly: the head's outline in profile has a flat top from x 486 to 501 at row 98, the knot and crown standing behind it."},
+      "chin": {"at": [466, 213], "read": "The lowest point of the jaw's outline under the chin in profile."},
+      "soles": {"y": 970.5, "read": "The lowest edge of the shoes' outline, half a pixel into its soft edge."},
+      "shoulders": {"y": 252, "front": 479, "read": "The hair hides the top of the shoulder in profile, so the row is the front view's; at that row the outline in front of her is at x 479 (the edge behind her, at 578, is the hair's)."},
+      "band_top": {"at": [450, 348], "read": "The top edge of the dark band at the waist, where it meets the outline in front of her."},
+      "hem": {"lowest": [480, 936], "corners": [[387.5, 900], [635, 895]], "read": "The lowest point of the hem, under the middle of her; the corners are where the skirt's outline in front of her and behind her meets the hem."},
+      "sleeves": {
+        "left": {"front": [457.5, 517.5], "lowest": [585, 605], "back": [600, 570]},
+        "read": "The opening of her left sleeve, the one nearer: the end of it in front of her, its lowest point, and the end behind her, which the hanging cloth makes uncertain by about 5 pixels."
+      }
+    },
+    "back": {
+      "skull_top": {"at": [837, 97], "read": "Hidden at the middle by the knot and the crown: the outline of the hair over the dome on either side, continued as a circle, crosses the middle at about 96; taken as 97, to within 3 pixels."},
+      "soles": {"y": 972.5, "read": "The lowest edge of the shoes' outline, half a pixel into its soft edge."},
+      "shoulders": {"y": 252, "edges": [759, 915], "read": "Where the outline turns through 45 degrees from the neck into each arm, traced row by row on the enlargement as from the front: both sides at row 252, the outline's edges there at x 759 and 915."},
+      "hem": {"lowest": [840, 942.5], "corners": [[685, 900], [990, 907]], "read": "The lowest point of the hem, under the middle of her, and the corners where the skirt's outline on either side meets it."},
+      "sleeves": {
+        "left": {"outer": [650, 495], "lowest": [732.5, 607.5], "inner": [740, 600]},
+        "right": {"outer": [1022.5, 495], "lowest": [925, 600], "inner": [922.5, 600]},
+        "read": "The opening of each sleeve seen from behind, her left on the picture's left: its outermost point, its lowest point and the point nearest her, the last uncertain by about 3 pixels where the cloth folds under."
+      }
+    }
+  }
+}

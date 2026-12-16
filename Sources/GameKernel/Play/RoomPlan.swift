@@ -58,8 +58,8 @@ public enum SpawnPointFault: Error, Equatable, Sendable {
 /// ## Coordinates
 ///
 /// A plan is drawn in Blender's plan view: x to the east, y towards the window, z up, in metres. The rooms reach the
-/// game as USD with y up: `rental.py` in `Docs/Art/Interface/RentalRoom/Blender` saves the room through `save_set` in
-/// `workshop.py`, whose `export_usdz` in `actor.py` exports with forward -Z and up Y. That sets a quarter turn about x
+/// game as USD with y up. In `Docs/Art/Interface/RentalRoom/Blender`, `wanqing_handset.py` builds the set from
+/// `rental.py` and calls `export_usdz` in `actor.py` with forward -Z and up Y. That sets a quarter turn about x
 /// on the `/Stage` root prim, and `RainSet` in `Sources/DivineFavoredCoupleApp/Rendering/RainStage/RainStageSet.swift`
 /// reads the room's camera and anchor nodes through that prim with `simdWorldPosition`. A Blender point (x, y, z) is
 /// therefore the world point (x, z, -y): the seated eye `HeldEye`, authored at (0.193, -0.619, 1.377), loads at

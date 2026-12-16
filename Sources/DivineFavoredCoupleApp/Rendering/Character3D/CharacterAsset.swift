@@ -9,6 +9,7 @@ public final class CharacterAsset: @unchecked Sendable {
     public let materialSurfaceById: [String: Character3DMaterialSurface]
     private let meshLODs: [Int: CharacterMeshCollection]
     let authoredRig: CharacterRigAnimation?
+    let soles: TravelFooting.Pair?
     let authoredMaterials: [String: CharacterSurfaceMaterial]
     var usesMetreCoordinates: Bool { authoredRig != nil }
 
@@ -35,7 +36,8 @@ public final class CharacterAsset: @unchecked Sendable {
         materialSurfaceById: [String: Character3DMaterialSurface],
         meshLODs: [Int: CharacterMeshCollection],
         authoredRig: CharacterRigAnimation?,
-        authoredMaterials: [String: CharacterSurfaceMaterial]
+        authoredMaterials: [String: CharacterSurfaceMaterial],
+        soles: TravelFooting.Pair? = nil
     ) throws {
         guard let baseMesh = meshLODs[0] else {
             throw CharacterAssetError.missingBaseLOD
@@ -51,6 +53,7 @@ public final class CharacterAsset: @unchecked Sendable {
         self.materialSurfaceById = materialSurfaceById
         self.meshLODs = meshLODs
         self.authoredRig = authoredRig
+        self.soles = soles
         self.authoredMaterials = authoredMaterials
     }
 

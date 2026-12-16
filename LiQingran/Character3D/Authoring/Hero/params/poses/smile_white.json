@@ -1,0 +1,13 @@
+{
+ "format": "hero.pose",
+ "version": 1,
+ "weights": {
+  "mouthSmile_L": 0.33,
+  "mouthSmile_R": 0.33,
+  "cheekSquint_L": 0.03,
+  "cheekSquint_R": 0.03,
+  "cheekRaiser_L": 0.22,
+  "cheekRaiser_R": 0.22
+ },
+ "notes": "The smile of the white-robed painting, for the side-by-side sheet: lips closed, the corners lifted and the cheeks a little raised, which brings the lower lids up to the bottom of the iris and no further, as the painting shows them (journal, 2026-11-21)."
+}

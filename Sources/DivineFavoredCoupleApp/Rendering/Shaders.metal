@@ -1,5 +1,6 @@
 #include <metal_stdlib>
 #include "SwordLighting.metalh"
+#include "Daylight.metalh"
 using namespace metal;
 
 // MARK: - Sprite Rendering
@@ -738,19 +739,29 @@ struct CharacterVertexIn {
     float2 uv [[attribute(3)]];
     uint4 boneIndices [[attribute(4)]];
     float4 boneWeights [[attribute(5)]];
-    float2 lidTravel [[attribute(6)]];
+    short4 lidMicrometres [[attribute(6)]];
+    float occlusion [[attribute(7)]];
+    float strandOffset [[attribute(8)]];
 };
 
-/// 角色顶点输出
-struct CharacterVertexOut {
+// Vertex output and fragment input share all varyings. The authored material
+// requests its UVs at explicit positions within the pixel.
+template<typename UV>
+struct CharacterVaryings {
     float4 position [[position]];
     float3 worldPosition;
     float3 worldNormal;
     float3 worldTangent;
     float3 worldBitangent;
-    float2 uv;
+    UV uv;
     float3 viewDirection;
+    float occlusion;
+    float strandScale;
 };
+
+using CharacterVertexOut = CharacterVaryings<float2>;
+using CharacterUV = interpolant<float2, interpolation::perspective>;
+using CharacterFragmentIn = CharacterVaryings<CharacterUV>;
 
 /// 头发顶点输入
 struct HairVertexIn {
@@ -796,6 +807,9 @@ struct CharacterUniforms {
     float3 cameraPosition;
     float time;
     float groundContact;
+    float2 viewportSize;
+    float4 footCorrection; // roll cosine, sine, stance lift, on the road
+    float4 roadSlope; // distance to the nearest station, slope before and after
 };
 
 /// 光源结构
@@ -842,7 +856,9 @@ struct ShadowUniforms {
 float computeShadowFactor(
     float3 worldPos,
     constant ShadowUniforms& s,
-    depth2d<float> shadowMap
+    depth2d<float> shadowMap,
+    float2 depthGradient = float2(0.),
+    float tapSpacing = 1.
 ) {
     if (s.strength <= 0.0001) { return 1.0; }
 
@@ -856,15 +872,21 @@ float computeShadowFactor(
         return 1.0;
     }
 
-    constexpr sampler ds(address::clamp_to_edge, filter::linear);
+    constexpr sampler ds(address::clamp_to_edge, filter::linear, compare_func::less_equal);
+    // A bilinear lookup compares four texels against one depth. Each neighbour
+    // can be almost a full texel away on both axes. Account for that footprint
+    // while keeping the contact bias unchanged on a face normal to the light.
+    float footprint = dot(abs(depthGradient), s.texelSize);
     float occlusion = 0.0;
     float w = 0.0;
-    // 3x3 PCF
+    // A wider spacing keeps the same nine comparison taps.
     for (int y = -1; y <= 1; y++) {
         for (int x = -1; x <= 1; x++) {
-            float2 duv = float2(float(x), float(y)) * s.texelSize;
-            float sd = shadowMap.sample(ds, uv + duv);
-            occlusion += step(sd + s.bias, depth);
+            float2 duv = float2(float(x), float(y)) * (tapSpacing * s.texelSize);
+            // Interpolate the visibility of neighbouring texels. Interpolating
+            // raw depths first makes a hair's shadow jump across the cheek.
+            float receiver = depth + dot(duv, depthGradient);
+            occlusion += 1 - shadowMap.sample_compare(ds, uv + duv, receiver - s.bias - footprint);
             w += 1.0;
         }
     }
@@ -1037,6 +1059,64 @@ float3 calculateRimLight(float3 N, float3 V, float3 rimDirection, float intensit
 
 // MARK: - 3D Vertex Shaders
 
+// Shared by the key light, the main lens and the sole-clearance probe.
+static float4 fitToStreet(float4 posed, thread float3& normal, thread float3& tangent,
+                          constant CharacterUniforms& uniforms) {
+    float4 foot = uniforms.footCorrection;
+    float fit = foot.w * (1 - smoothstep(.19, .69, posed.y));
+    if (fit > 0) {
+        // Roll into the turn at the shoulders, with the planted foot flat.
+        float2x2 unroll(float2(foot.x, foot.y), float2(-foot.y, foot.x));
+        posed.xy = mix(posed.xy, unroll * posed.xy, fit);
+        normal.xy = mix(normal.xy, unroll * normal.xy, fit);
+        tangent.xy = mix(tangent.xy, unroll * tangent.xy, fit);
+    }
+    float4 world = uniforms.modelMatrix * posed;
+    normal = uniforms.normalMatrix * normal;
+    tangent = uniforms.normalMatrix * tangent;
+    if (fit > 0) {
+        float3 bend = uniforms.roadSlope.xyz;
+        float distance = uniforms.modelMatrix[3].z - world.z;
+        float beyond = max(0.0, distance - bend.x) - max(0.0, -bend.x);
+        float rise = distance * bend.y + beyond * (bend.z - bend.y);
+        world.y += fit * (foot.z + rise);
+        float slope = fit * (distance < bend.x ? bend.y : bend.z);
+        normal.z += slope * normal.y;
+        tangent.y -= slope * tangent.z;
+    }
+    return world;
+}
+
+// Project the two axes of the strip through the perspective divide. Only the
+// component normal to the projected tangent contributes to its visible width.
+// Expand a subpixel strip in XY and reduce its opacity by the same ratio.
+// The world position, depth, lookup row and shadow silhouette stay unchanged.
+inline float strandFootprint(thread float4& clip, float4 along, float4 offset, float2 viewport) {
+    if (clip.w <= 1.e-4 || any(viewport <= 0)) return 1;
+    float2 ndc = clip.xy / clip.w;
+    float2 axis = (along.xy - ndc * along.w) * viewport;
+    float lengthSquared = dot(axis, axis);
+    if (lengthSquared < 1.e-7) return 1;
+    float2 normal = float2(-axis.y, axis.x) * rsqrt(lengthSquared);
+    float2 pixels = .5 * viewport / clip.w;
+    float width = dot(normal, (offset.xy - ndc * offset.w) * pixels);
+    // A 1.75-pixel support keeps the core of the soft profile on a sample
+    // when the centre falls halfway between adjacent pixels.
+    constexpr float minRadius = .875;
+    if (abs(width) >= minRadius) return 1;
+    clip.xy += normal * (copysign(minRadius, width) - width) / pixels;
+    return abs(width) / minRadius;
+}
+
+// Both passes follow the closed sculpt and the curved path of the lid margin.
+// The auxiliary shape reaches full weight only at half closure.
+inline float3 lidDisplacement(short4 micrometres, float closure) {
+    float4 motion = float4(micrometres) * 1.e-6;
+    float3 delta = motion.xyz * closure;
+    delta.z += motion.w * (4. * closure * (1. - closure));
+    return delta;
+}
+
 // DCC-authored meshes share CharacterVertex for every surface. Rest/inverse
 // bind transforms and four normalised weights come from the exported armature.
 vertex CharacterVertexOut authoredCharacterVertexShader(
@@ -1050,11 +1130,13 @@ vertex CharacterVertexOut authoredCharacterVertexShader(
                   + bones[in.boneIndices.w] * in.boneWeights.w;
     float phase = fmod(uniforms.time, 4.65);
     float blink = smoothstep(2.52, 2.61, phase) * (1.0 - smoothstep(2.64, 2.80, phase));
-    float4 posed = skin * float4(in.position + float3(0, in.lidTravel * blink), 1);
+    float4 posed = skin * float4(in.position + lidDisplacement(in.lidMicrometres, blink), 1);
     if (uniforms.groundContact > 0.5) posed.y = max(posed.y, .008);
-    float4 world = uniforms.modelMatrix * posed;
-    float3 normal = normalize(uniforms.normalMatrix * (skin * float4(in.normal,0)).xyz);
-    float3 tangent = normalize(uniforms.normalMatrix * (skin * float4(in.tangent.xyz,0)).xyz);
+    float3 normal = (skin * float4(in.normal,0)).xyz;
+    float3 tangent = (skin * float4(in.tangent.xyz,0)).xyz;
+    float4 world = fitToStreet(posed, normal, tangent, uniforms);
+    normal = normalize(normal);
+    tangent = normalize(tangent);
     CharacterVertexOut out;
     out.position = uniforms.viewProjectionMatrix * world;
     out.worldPosition = world.xyz;
@@ -1062,83 +1144,425 @@ vertex CharacterVertexOut authoredCharacterVertexShader(
     out.worldBitangent = cross(normal,tangent) * in.tangent.w;
     out.uv = in.uv;
     out.viewDirection = normalize(uniforms.cameraPosition-world.xyz);
+    out.occlusion = in.occlusion;
+    out.strandScale = 1;
+    if (in.strandOffset != 0 && uniforms.viewportSize.x > 0) {
+        float3 side = cross(in.tangent.xyz, in.normal) * in.strandOffset;
+        float4 edge = uniforms.modelMatrix * (skin * float4(side, 0));
+        out.strandScale = strandFootprint(out.position, uniforms.viewProjectionMatrix * float4(tangent, 0),
+                                         uniforms.viewProjectionMatrix * edge, uniforms.viewportSize);
+    }
     return out;
 }
+
+// Keep the identifiers and layout aligned with CharacterSurfaceUniforms.Finish.
+enum class CharacterFinish : uint { skin = 1, hair, cloth, hard, eye, mouth };
 
 struct CharacterSurfaceUniforms {
     float3 color;
     float metallic;
     float roughness;
-    uint surface;
+    CharacterFinish finish;
     uint hasDetail;
     float cloudDissolve;
+    uint hasSkinResponse;
+    uint hasStrandCoverage;
+    float fibreVariance;
+    float3 cloudLens;
+    float3 cloudCentre;
 };
 
-// A continuous field in world metres erodes both the lit figure and her cast shadow.
-inline void cloudCoverage(float3 p, float amount) {
-    if (amount <= 0) return;
-    float folds = .50 + .22*sin(9.3*p.y + 5.2*p.x) + .16*cos(13.1*p.z - 4.7*p.y)
-                       + .10*sin(21*p.x + 16*p.z + 7*p.y);
-    if (folds < amount) discard_fragment();
+// Where the lens's line of sight through `p` passes nearest her middle, measured from her middle. Every surface on one
+// line of sight reads the same point, so the cloud takes them together.
+inline float3 cloudSight(float3 p, constant CharacterSurfaceUniforms& surface) {
+    float3 sight = normalize(p - surface.cloudLens);
+    float3 toward = surface.cloudCentre - surface.cloudLens;
+    return sight * dot(toward, sight) - toward;
 }
 
-inline void cutHairTips(uint kind, float alpha) {
-    if (kind == 2 && alpha < 0.40) discard_fragment();
+inline float fbm3D(float3 p, int octaves, float lacunarity, float persistence);
+
+// Drifts of cloud about her middle, metres from it: near 0 where she goes first, near 1 where she goes last, spread
+// evenly enough between that the cloud takes her at the pace it is given. The noise is mostly in its middle, which the
+// ramp spreads over the whole way; the little of it beyond the ramp's ends keeps a share of its own slope, so it is
+// spread over the first and last hundredth instead of lumped at 0 and 1: no line of sight goes the instant the cloud
+// starts, and none waits for its end.
+inline float cloudFolds(float3 offset) {
+    float noise = fbm3D(offset * 5.2 + float3(3.1, 1.7, 5.3), 3, 2.03, .5);
+    return mix(smoothstep(.17, .83, noise), noise, .06);
+}
+
+// The drifts erode the lit figure and her cast shadow along the main lens's lines of sight, so a hole opens onto the
+// world behind her and never onto the inside of her clothes or a limb they hide; all of her is gone at 1. What is left
+// turns to mist where it is about to go, like the fringe of a cloud catching the light: the result is 1 at the eroding
+// edge, falling to 0 a little way inside the figure, and 0 wherever nothing erodes. The fringe gathers as the cloud
+// does, over its first tenth, so the cloud's first frame turns no part of her to mist at once.
+inline float cloudCoverage(float3 p, constant CharacterSurfaceUniforms& surface) {
+    float amount = surface.cloudDissolve;
+    if (amount <= 0) return 0;
+    float folds = cloudFolds(cloudSight(p, surface));
+    if (folds <= amount) discard_fragment();
+    return (1 - smoothstep(amount, amount + .11, folds)) * smoothstep(0., .11, amount);
+}
+
+// A pixel can see multiple layers of hair and part of a sleeve. Sampling an
+// implicit mip from neighbouring lanes gave different results on repeated
+// draws of the same pose. Measure the current triangle's UV span within this
+// pixel for both the colour and shadow passes. Keep anisotropic filtering.
+struct CharacterFootprint {
+    float2 centre;
+    gradient2d gradients;
+};
+
+inline CharacterFootprint characterFootprint(CharacterUV chart) {
+    // Metal's offsets start at the top left. These symmetric half-pixel
+    // intervals stay inside the pixel. Convert each difference to UV/pixel.
+    float2 dx = chart.interpolate_at_offset(float2(.75, .5)) - chart.interpolate_at_offset(float2(.25, .5));
+    float2 dy = chart.interpolate_at_offset(float2(.5, .75)) - chart.interpolate_at_offset(float2(.5, .25));
+    return {chart.interpolate_at_center(), gradient2d(2 * dx, 2 * dy)};
+}
+
+// For fine hair, V indexes a coverage profile for the particular fibre width. A mip of
+// that lookup table would average narrow and broad hairs and turn the tips into dots.
+inline float4 costumeSample(constant CharacterSurfaceUniforms& surface, texture2d<float> map,
+                            sampler imageSampler, CharacterFootprint point) {
+    if (surface.finish == CharacterFinish::hair && surface.hasDetail == 0) return map.sample(imageSampler, point.centre, level(0));
+    return map.sample(imageSampler, point.centre, point.gradients);
+}
+
+inline float hairCoverage(constant CharacterSurfaceUniforms& surface, float alpha) {
+    if (surface.finish != CharacterFinish::hair) return 1.0;
+    // Solid hair has alpha 1. Fine strands encode their area directly, while the broader
+    // cards have filaments packed densely into the alpha atlas.
+    float coverage = surface.hasDetail ? smoothstep(.085, .92, alpha) : alpha;
+    if (coverage < .065) discard_fragment();
+    return coverage;
+}
+
+// In the groom atlas U runs across a lock. V and the individually modelled fibres' direct
+// strand tangents follow the comb. A pair of lobes catches cool skylight and warmer backlight.
+inline float3 combHighlight(float3 strand, float3 halfway, float roughness) {
+    float cosine = dot(strand, halfway);
+    float shift = .171 * (roughness - .48);
+    // A lock contains fibres running in slightly different directions. Convolve
+    // both Gaussian lobes with that spread. Scaling by the ratio of widths
+    // keeps the area of each profile as the highlight becomes broader.
+    float polish = 1. - smoothstep(.27, .486, roughness);
+    float spread = (.43 - .282 * polish) * roughness;
+    float2 width = float2(.059, .219);
+    float2 inverseWidth = rsqrt(width * width + spread * spread);
+    float2 offset = (cosine + float2(-.041, .129) + shift) * inverseWidth;
+    float2 lobe = width * inverseWidth * exp(-offset * offset);
+    float3 primary = float3(.054, .050, .054) + float3(.217, .210, .215) * polish * polish;
+    return (1.0 - roughness) * (primary * lobe.x + float3(.011, .007, .006) * lobe.y);
+}
+
+// Silk spreads a reflected light farther across its warp. Project the
+// halfway vector into a frame perpendicular to the normal-map slope.
+inline float satinDistribution(float3 n, float3 h, float3 weft, float roughness) {
+    float3 warp = cross(n, weft);
+    float scale = dot(warp, warp);
+    if (scale < 1.e-5) return distributionGGX3D(n, h, roughness);
+    warp *= rsqrt(scale);
+    float alpha = max(.115, roughness * roughness);
+    float aspect = mix(1.73, 1., smoothstep(.42, .68, roughness));
+    float3 p = float3(dot(h, cross(warp, n)) / (alpha * aspect),
+                      dot(h, warp) * aspect / alpha, dot(n, h));
+    float d = max(.001, dot(p, p));
+    return 1. / (M_PI_F * alpha * alpha * d * d);
+}
+
+// Average the wrapped diffuse response over a short interval in N·L.
+// Only directions straddling the terminator need a correction. Integrating
+// the lit part of the interval gives a quadratic with matching slopes at
+// both ends, preserving the fully lit side and the deep shadow.
+inline float wrappedSkinDiffuse(float cosine, float wrap) {
+    constexpr float halfWidth = .36;
+    float centre = cosine + wrap;
+    float overlap = max(halfWidth - abs(centre), 0.);
+    return (max(centre, 0.) + overlap * overlap / (4. * halfWidth)) / (1. + wrap);
+}
+
+// In a covered scene the upper opening, the walls and the floor occupy
+// different parts of the reflection. Integrate the horizon across the
+// width of the specular lobe. In the open air we sample the real sky.
+inline float3 coveredSurround(float3 ray, float roughness) {
+    float spread = max(.065, roughness * roughness * 2.);
+    float sky = smoothstep(.09 - spread, .09 + spread, ray.y);
+    float floor = 1. - smoothstep(-.59 - spread, -.59 + spread, ray.y);
+    float window = smoothstep(-.81 - spread, -.81 + spread, ray.x)
+                 * (1. - smoothstep(.41 - spread, .41 + spread, ray.x));
+    float3 lower = mix(float3(.036, .041, .051), float3(.219, .157, .119), floor);
+    float3 upper = mix(float3(.331, .389, .435), float3(1.18, 1.214, 1.27), window);
+    // A narrow return from the upright window edge catches the
+    // shoulders of the rounded silver as they tilt past the light.
+    float side = smoothstep(.57 - spread, .57 + spread, ray.x)
+               * (1. - smoothstep(.82 - spread, .82 + spread, ray.x));
+    return mix(lower, upper, sky) + side * float3(.265, .29, .32) * (1. - floor);
+}
+
+// A thin clear cap sits over the fitted eye's 32 mm iris chart. Its U
+// and V increase opposite to the tangent and bitangent. Trace only the
+// pigment lookup into the cap. Glints remain on the tear film.
+inline float2 irisProjection(float2 uv, float3 view, float3 tangent, float3 bitangent) {
+    constexpr float depth = .00106 / .032;
+    constexpr float ior = 1.36;
+    float cap = 1. - smoothstep(.102, .303, length(uv - .5));
+    float2 lateral = float2(dot(view, normalize(tangent)), dot(view, normalize(bitangent)));
+    float travel = depth * cap * rsqrt(ior * ior - saturate(dot(lateral, lateral)));
+    return uv + travel * lateral;
+}
+
+// Reflection of an extended source on the convex tear film. Elongate
+// the patch along the horizon and integrate it over the pixel footprint.
+inline float tearReflection(float3 ray, float3 light) {
+    float3 across = cross(float3(0, 1, 0), light);
+    // Directly overhead, the horizontal component vanishes.
+    across *= rsqrt(.015 + dot(across, across));
+    float3 vertical = cross(light, across);
+    float3 opening = normalize(light - .129 * across + .058 * vertical);
+    float3 opposite = normalize(light + .331 * across - .087 * vertical);
+    float3 delta = ray - opening;
+    float3 broad = delta - .218 * dot(delta, across) * across;
+    float main = cornealGleam(broad, float3(0), .0135);
+    float edge = cornealGleam(ray, opposite, .0077);
+    float sky = cornealGleam(broad, -.12 * across + .118 * vertical, .135);
+    return main + .246 * edge + .017 * sky;
+}
+
+// Measure the reflection's footprint in radians so it survives a change of panorama resolution.
+inline float panoramaMip(texture2d<float> sky, float diameter) {
+    return log2(max(1.0, float(sky.get_width()) * diameter / (2.0 * M_PI_F)));
+}
+
+// Model a lock as fibres reflecting a cone of directions about their tangent.
+// Three samples around the tangent broaden the azimuthal response.
+inline float3 fibreReflection(texture2d<float> sky, sampler panorama, float3 ray, float3 strand, float roughness) {
+    float levelOfDetail = panoramaMip(sky, 1.48 * roughness * roughness);
+    float3 along = strand * dot(ray, strand);
+    float3 radius = ray - along;
+    float3 across = cross(strand, ray);
+    float spread = .46 + .21 * roughness;
+    float3 middle = along + radius * cos(spread);
+    float3 edge = across * sin(spread);
+    float3 radiance = sky.sample(panorama, dawnUV(ray), level(levelOfDetail)).rgb * .5;
+    radiance += sky.sample(panorama, dawnUV(middle - edge), level(levelOfDetail)).rgb * .25;
+    radiance += sky.sample(panorama, dawnUV(middle + edge), level(levelOfDetail)).rgb * .25;
+    return radiance;
 }
 
 fragment void authoredCharacterDepthCoverage(
-    CharacterVertexOut in [[stage_in]], constant CharacterSurfaceUniforms& surface [[buffer(4)]],
+    CharacterFragmentIn in [[stage_in]], constant CharacterSurfaceUniforms& surface [[buffer(4)]],
     texture2d<float> albedo [[texture(0)]], sampler imageSampler [[sampler(0)]]
 ) {
-    cloudCoverage(in.worldPosition, surface.cloudDissolve);
-    if (surface.surface == 2) cutHairTips(surface.surface, albedo.sample(imageSampler, in.uv).a);
+    cloudCoverage(in.worldPosition, surface);
+    if (surface.finish == CharacterFinish::hair || surface.hasStrandCoverage) {
+        float alpha = costumeSample(surface, albedo, imageSampler, characterFootprint(in.uv)).a;
+        // This pass stores a single opaque depth. A thin fibre covers only a
+        // fraction of its supporting ribbon. Quantise that coverage at half,
+        // keeping all fractional samples in the colour pass.
+        if (surface.hasStrandCoverage && alpha < .5) discard_fragment();
+        hairCoverage(surface, alpha);
+    }
+}
+
+// A receiving plane has a different depth at each shadow tap. The orthographic
+// key transform has perpendicular rows, so its inverse transpose is the same
+// matrix with each row divided by its squared length. Use the smooth surface
+// normal before adding pores, weave or strand detail.
+inline float2 keyDepthGradient(float3 normal, constant ShadowUniforms& shadow) {
+    float4x4 m = shadow.lightViewProjectionMatrix;
+    float3x3 basis = float3x3(m[0].xyz, m[1].xyz, m[2].xyz);
+    float3 squared = basis[0] * basis[0] + basis[1] * basis[1] + basis[2] * basis[2];
+    float3 n = (basis * normal) / squared;
+    // Convert from NDC to the map's downward V axis. This regularization
+    // bounds the magnitude at 1/sqrt(.018) even on a grazing surface.
+    return float2(-2., 2.) * n.xy * n.z / (n.z * n.z + .018 * dot(n.xy, n.xy));
 }
 
 fragment float4 authoredCharacterFragmentShader(
-    CharacterVertexOut in [[stage_in]],
+    CharacterFragmentIn in [[stage_in]],
     constant LightingUniforms& lighting [[buffer(0)]],
     constant CharacterSurfaceUniforms& surface [[buffer(4)]],
     constant ShadowUniforms& shadow [[buffer(3)]], depth2d<float> shadowMap [[texture(5)]],
     constant ShadowUniforms& scenery [[buffer(5)]], depth2d<float> terrainShadow [[texture(6)]],
     texture2d<float> daylightSky [[texture(7)]],
+    texture2d<float> skinMap [[texture(2)]],
     texture2d<float> detailMap [[texture(1)]],
     texture2d<float> albedoMap [[texture(0)]], sampler imageSampler [[sampler(0)]],
     constant SwordLamps& lamps [[buffer(7)]]) {
-    cloudCoverage(in.worldPosition, surface.cloudDissolve);
-    float4 sampleColor = albedoMap.sample(imageSampler,in.uv);
-    cutHairTips(surface.surface, sampleColor.a);
-    float3 albedo = surface.color * sampleColor.rgb;
+    float vapour = cloudCoverage(in.worldPosition, surface);
+    CharacterFootprint point = characterFootprint(in.uv);
     float3 V = normalize(in.viewDirection);
-    // Double-sided silk, groom and skin share the DCC's smooth normals.
-    // Orient the visible surface toward the camera independently of winding.
+    if (surface.finish == CharacterFinish::eye) {
+        point.centre = irisProjection(point.centre, V, in.worldTangent, in.worldBitangent);
+    }
+    float4 sampleColor = costumeSample(surface, albedoMap, imageSampler, point);
+    float coverage;
+    if (surface.hasStrandCoverage) {
+        coverage = sampleColor.a * in.strandScale;
+        if (coverage < 1. / 255.) discard_fragment();
+    } else {
+        // The opaque underskirt is already in the colour buffer. Its
+        // dark gauze overlayer and the hair both carry straight alpha.
+        coverage = surface.finish == CharacterFinish::cloth ? sampleColor.a : hairCoverage(surface, sampleColor.a);
+    }
+    float3 albedo = surface.color * sampleColor.rgb;
+    if (surface.finish == CharacterFinish::eye) {
+        float cover = smoothstep(.026, .599, in.occlusion);
+        albedo *= mix(float3(1.), float3(.87, .681, .621), cover);
+    }
+    bool tissueSurface = surface.finish == CharacterFinish::skin || surface.finish == CharacterFinish::mouth;
+    // Keep the smooth outward normals across the curved silhouette of the skin.
+    // Flipping an interpolated normal at a grazing angle creates isolated bright pixels.
     float3 normal = normalize(in.worldNormal);
-    float3 N = faceforward(normal, -V, normal);
+    float3 N = tissueSurface ? normal : faceforward(normal, -V, normal);
     float roughness = clamp(surface.roughness,.18,.95);
     if (surface.hasDetail != 0) {
-        float3 packed = detailMap.sample(imageSampler, in.uv).rgb;
+        float3 packed = detailMap.sample(imageSampler, point.centre, point.gradients).rgb;
         float2 xy = clamp(packed.rg * 2 - 1, -.80, .80);
         float3 mapped = normalize(N * sqrt(max(.03, 1 - dot(xy, xy))) + normalize(in.worldTangent) * xy.x
                                  + normalize(in.worldBitangent) * xy.y);
         N = normalize(mix(N, mapped, .68));
         roughness = clamp(packed.b, .27, .82);
     }
-    float dielectricF0 = surface.surface == 5 ? 0.025 : 0.035;
+    // Add the variance of unresolved fibres before evaluating both the
+    // daylight reflection and the direct lobes. Coverage still comes from
+    // the original atlas, including the roots visible between the bangs.
+    if (surface.fibreVariance > 0.) {
+        roughness = sqrt(saturate(roughness * roughness + surface.fibreVariance));
+    }
+    // Use a broader reflection for the boundary between air and living skin. Preserve
+    // variations in the baked roughness field, especially the vermilion and the eyelids.
+    // The untextured response of the body meets the portrait along
+    // the neck. Use the median curvature on that cut. Only the local
+    // coefficients depend on the mask, never the lighting model.
+    float translucency = 0, curvature = surface.finish == CharacterFinish::skin ? 12. / 255. : 0., poreLight = 1;
+    if (surface.hasSkinResponse) {
+        // At 12 mm reach a small thickness value means light can pass through.
+        // The albedo already contains fold colour. Cavity only attenuates the glancing reflection.
+        float3 tissue = skinMap.sample(imageSampler, point.centre, point.gradients).rgb;
+        translucency = 1 - smoothstep(.06, .92, tissue.r);
+        curvature = tissue.g;
+        poreLight = mix(.12, 1., smoothstep(.24, .82, tissue.b));
+    }
+    if (tissueSurface) {
+        // In smooth, exposed patches a thin surface film narrows the
+        // reflection. Keep the wider lobe in creases and at the lash line.
+        float film = (1. - smoothstep(.286, .353, roughness)) * poreLight;
+        film *= 1. - smoothstep(.066, .334, in.occlusion);
+        roughness = min(.92, roughness + mix(.063, .105, smoothstep(.30, .52, roughness)) - .065 * film);
+        // The normal can turn through a large angle within a single pixel
+        // at a rolled eyelid or the rim of a nostril. Integrate the spread
+        // of the smooth normal into the GGX slope variance before lighting.
+        float3 dx = dfdx(normal), dy = dfdy(normal);
+        float variance = min(.115, (dot(dx, dx) + dot(dy, dy)) / 6.);
+        float slope = roughness * roughness;
+        roughness = sqrt(sqrt(slope * slope + variance));
+    }
+    float dielectricF0 = tissueSurface ? .021 : (surface.finish == CharacterFinish::eye ? .025 : .035);
     float3 F0 = mix(float3(dielectricF0), albedo, surface.metallic);
-    float3 color = albedo * float3(.31,.33,.35);
+    bool cloth = surface.finish == CharacterFinish::cloth;
+    float silk = cloth && surface.hasDetail ? 1. - smoothstep(.55, .69, roughness) : 0.;
+    // Use the smooth normal of the fold for transmitted light. The perturbed
+    // weave normal still determines the narrow reflection from each fibre.
+    float silkEdge = silk * (1. - smoothstep(.13, .64, abs(dot(normal, V))));
+    bool lock = surface.finish == CharacterFinish::hair && surface.hasDetail;
+    // The pigment swatch represents one fibre. Short paths through the outer
+    // layers of a lock are still attenuated by the neighbouring shafts.
+    float dye = albedo.g;
+    if (lock) albedo *= float3(.322, .242, .273);
+    float3 color = albedo * float3(.27,.29,.32) * (1. - surface.metallic);
+    if (surface.finish == CharacterFinish::skin) {
+        float up = smoothstep(-.73, .41, N.y);
+        color = albedo * mix(float3(.407, .363, .403), float3(.39, .381, .39), up);
+    } else if (cloth) {
+        // Hemispherical fill softens the outer folds but leaves room for
+        // the deeper shadows on the turned underside of the sleeve.
+        float up = smoothstep(-.74, .87, N.y);
+        float3 bounced = float3(.081, .067, .056) + .172 * silkEdge;
+        color = albedo * mix(bounced, float3(.259, .273, .303), up);
+    }
+    // Detail atlases run along V. Individual filaments store their direction directly.
+    float3 strand = float3(0);
+    float filamentGain = 1.0;
+    if (surface.finish == CharacterFinish::hair) {
+        strand = normalize(surface.hasDetail ? in.worldBitangent : in.worldTangent);
+        // The light and dark lines in the groom are aligned with the fibres.
+        // Preserve that pattern through both the direct and panoramic highlights.
+        constexpr float dyedHair = .0078; // linear green reference for the dark hair swatches
+        filamentGain = lock ? clamp(.045 + .691 * (dye / dyedHair), .137, 2.025) : .32;
+    }
     if (scenery.strength > 0) {
         // Open sky and the warmer road contribute separately in the shadow of an eave.
         float skyWeight = smoothstep(-.8,.84,N.y);
-        color = albedo * mix(float3(.13,.114,.096),float3(.39,.46,.52),skyWeight);
+        color = albedo * mix(float3(.13,.114,.096),float3(.39,.46,.52),skyWeight) * (1. - surface.metallic);
+        if (surface.finish == CharacterFinish::skin || surface.finish == CharacterFinish::eye) {
+            float bounce = smoothstep(-.92, .71, N.y);
+            color += albedo * mix(float3(.103, .084, .089), float3(.187, .179, .173), bounce);
+        }
         float3 ray = reflect(-V,N);
-        float2 uv = float2(fract(atan2(ray.z,ray.x)*.15915494+.45),acos(clamp(ray.y,-1.0,1.0))*.31830989);
-        constexpr sampler env(s_address::repeat,t_address::clamp_to_edge,filter::linear,mip_filter::linear);
-        float3 reflection = daylightSky.sample(env,uv,level(roughness*6)).rgb;
-        color += reflection * fresnelSchlick3D(saturate(dot(N,V)),F0) * (.68-.42*roughness);
+        constexpr sampler env(s_address::repeat, t_address::clamp_to_edge, filter::linear, mip_filter::linear);
+        float3 reflection;
+        if (surface.finish == CharacterFinish::hair) {
+            float axial = dot(V, strand);
+            float sideways = 1.0 - saturate(axial * axial);
+            reflection = fibreReflection(daylightSky, env, ray, strand, roughness)
+                       * (filamentGain * (.67 + .70 * sideways));
+        } else if (surface.finish == CharacterFinish::eye) {
+            // The broad skylight should not draw a sharp horizon through the pupil.
+            // The smaller moving glint below is filtered independently.
+            float lod = panoramaMip(daylightSky, 5.2 * roughness * roughness);
+            reflection = daylightSky.sample(env, dawnUV(ray), level(lod)).rgb;
+        } else {
+            reflection = daylightSky.sample(env, dawnUV(ray), level(roughness * 6)).rgb;
+        }
+        float nv = saturate(dot(N, V));
+        if (tissueSurface) {
+            // Average the grazing response over the rough dielectric surface. Attenuate
+            // the sky in creases and inside the nostrils just like direct illumination.
+            float width = roughness * roughness;
+            nv = sqrt(mix(nv * nv, 1.0, width * width));
+            reflection *= poreLight;
+        }
+        color += reflection * fresnelSchlick3D(nv, F0) * (.68 - .42 * roughness);
+        if (surface.finish == CharacterFinish::eye) {
+            // The open sky over the path moves across the cornea as the head turns.
+            float3 opening = normalize(float3(-.37, .365, -.86));
+            float patch = cornealGleam(ray, opening, .026);
+            color += reflection * (.032 * smoothstep(.04, .48, ray.y) + 2.46 * patch);
+        }
     }
-    if (surface.metallic > .5) {
-        float sky = smoothstep(-.30, .42, reflect(-V, N).y);
-        color += albedo * surface.metallic * mix(float3(.045,.045,.040), float3(.34,.38,.43), sky);
+    if (scenery.strength <= 0 && (surface.metallic > .5 || surface.finish == CharacterFinish::eye)) {
+        // A broad opening above the lids. Reduce the room's return in
+        // the eye socket and keep the window edge off the pupil.
+        bool eye = surface.finish == CharacterFinish::eye;
+        float3 room = coveredSurround(reflect(-V, N), eye ? .486 : roughness);
+        if (eye) room *= .231;
+        color += room * fresnelSchlick3D(saturate(dot(N, V)), F0);
     }
+    // Grazing directions return a broad, low-contrast glint from fine facial hair.
+    // Use the geometric normal, so the halo cannot split into tiny highlights at each pore.
+    if (surface.finish == CharacterFinish::skin) {
+        float facing = saturate(dot(normal, V));
+        float spread = 1. - smoothstep(.20, .95, facing);
+        float sky = smoothstep(-.66, .72, normal.y);
+        float strength = (.085 + .077 * sky) * spread * poreLight;
+        color += strength * sqrt(albedo) * float3(1., .953, .916);
+    }
+    // The cloth and skin keep their local creases as the body moves. Cast shadows from
+    // the primary light still follow the actual pose in the light-space depth pass.
+    float openSky = 1.0 - .81 * saturate(in.occlusion);
+    if (surface.finish == CharacterFinish::eye) {
+        // A translucent sclera also receives light scattered by the lids.
+        // Keep that return diffuse so the tear-film reflection can move over it.
+        // The exposed white returns more light through multiple scattering.
+        // Keep the darker limbus and recessed iris in the shadow of the lid.
+        float scatter = smoothstep(.055, .25, sampleColor.g);
+        openSky = mix(openSky, 1., .433 + .159 * scatter);
+        color += albedo * (float3(.584, .323, .282) + float3(.338, .415, .448) * scatter);
+    }
+    color *= openSky;
     for (int i=0;i<lighting.activeLightCount && i<MAX_LIGHTS;i++) {
         Light light = lighting.lights[i];
         float3 L = normalize(light.type==0 ? light.position : light.position-in.worldPosition);
@@ -1146,39 +1570,122 @@ fragment float4 authoredCharacterFragmentShader(
         float nl = max(dot(N,L),0.0), nv = max(dot(N,V),.001);
         float3 F = fresnelSchlick3D(max(dot(H,V),0.0),F0);
         float D = distributionGGX3D(N,H,roughness);
+        if (silk > 0.) D = mix(D, satinDistribution(N, H, in.worldTangent, roughness), silk);
         float G = geometrySmith3D(N,V,L,roughness);
         float3 specular = D*G*F/max(4*nl*nv,.001);
-        if (surface.surface == 2) {
-            // Light scatters in a band perpendicular to the actual comb direction.
-            float3 strand = normalize(in.worldTangent);
-            float across = dot(strand, H);
-            float broad = exp(-((across+.16)*(across+.16)) / .089);
-            float glint = exp(-((across-.12)*(across-.12)) / .024);
-            specular = .11*specular + float3(.044,.033,.030)*broad
-                    + float3(.031,.032,.035)*glint;
-        } else if (surface.surface == 5) {
-            float glint = smoothstep(.984, .998, dot(reflect(-V, N), L));
-            float2 iris = 4 * (in.uv - .5);
-            float2 reflection = .85 * float2(dot(H, normalize(in.worldTangent)), -dot(H, normalize(in.worldBitangent)));
-            float2 spot = (iris - reflection) * float2(.85, 1.15);
-            specular += .45 * glint + .62 * exp(-dot(spot,spot) * 90);
+        float incidence = nl;
+        if (surface.finish == CharacterFinish::hair) {
+            float lightOnComb = smoothstep(.25, .95, nl);
+            float3 gloss = mix(float3(.81, .79, .81), float3(1.026, .987, .983), lightOnComb);
+            float3 lobe = combHighlight(strand, H, roughness);
+            // The cross-section contains many cylindrical fibres. Its projected
+            // width stays finite where the underlying ribbon turns edge-on.
+            float alignment = dot(strand, L);
+            float width = sqrt(saturate(1. - alignment * alignment));
+            incidence = mix(.58 * width, nl, .55);
+            float side = smoothstep(.18, .92, 1. - dot(V, L));
+            float edge = 1. - smoothstep(.24, .89, nv);
+            float rim = .78 + 1.49 * side * edge;
+            // Concentrate the reflection on the lit side of each bundle.
+            // Fibres on the far side scatter a dimmer, broader return.
+            float facing = smoothstep(.42, .977, dot(N, H));
+            float highlight = mix(.193, 2.17, facing) * (.29 + 1.17 * side);
+            specular = .036 * specular * nl + filamentGain * gloss * lobe * rim * highlight;
+        } else if (cloth) {
+            float sheen = charlieD(roughness, saturate(dot(N, H)));
+            float gloss = .45 + .304 * silk * (1. - smoothstep(.41, .68, roughness));
+            float grazing = 1. - smoothstep(.23, .89, nv);
+            specular = gloss * specular + ((.054 + .126 * grazing * silk) * sheen) * sqrt(albedo);
+        } else if (surface.finish == CharacterFinish::eye) {
+            float3 ray = reflect(-V, N);
+            float alignment = saturate(dot(ray, L));
+            float patch = i == 0 ? 2.05 * tearReflection(ray, L) : .035 * cornealGleam(ray, L, .013);
+            specular = specular * (i == 0 ? .031 : .032)
+                     + float3(.951, .952, .987) * (patch + .0065 * pow(alignment, 10.));
         }
-        if (surface.surface == 1) {
+        float diffuse = incidence;
+        if (cloth) {
+            // A thin, turned edge receives light from both sides of the weave.
+            diffuse += .289 * silkEdge * saturate(dot(-N, L));
+        }
+        if (tissueSurface) {
             float grazing = pow(1-saturate(dot(N,V)),2.0);
-            color += albedo*light.color*float3(.034,.012,.008)*grazing*saturate(.5+.5*dot(-N,L))*light.intensity;
+            float wrap = .192 + .196 * curvature;
+            float cosine = dot(N, L);
+            diffuse = surface.finish == CharacterFinish::skin
+                ? wrappedSkinDiffuse(cosine, wrap) : max((cosine + wrap) / (1. + wrap), 0.);
+            float back = saturate(.5 + .5 * dot(-N,L));
+            float3 transmission = float3(.032,.019,.014) * grazing * back
+                                + float3(.064,.023,.013) * translucency * back * back;
+            if (surface.finish == CharacterFinish::skin) {
+                float edge = grazing * (1. - nv);
+                specular += edge * (.082 + .066 * curvature) * float3(1., .94, .89);
+            }
+            specular *= poreLight;
+            color += albedo * transmission * light.color * light.intensity * poreLight;
+            if (surface.finish == CharacterFinish::skin) {
+                // Light traversing the thin tissue has already been integrated
+                // into the wrap. Attenuate the direct beam on the back side.
+                float tissueEdge = (1. - smoothstep(.05, .83, dot(normal, L))) * poreLight;
+                diffuse *= .912 - tissueEdge * (.202 + .22 * translucency);
+                // The walls on either side of a narrow fold block the
+                // specular return most strongly at a grazing angle.
+                float enclosed = smoothstep(.058, .443, in.occlusion) * (1. - smoothstep(.18, .83, nv));
+                specular *= (.685 + .251 * curvature) * (1. - .868 * enclosed);
+            }
         }
-        float diffuse = surface.surface==1 ? max((dot(N,L)+.22)/1.22,0.0) : nl;
+        // On the face a tight box filter reproduces the hard contour of
+        // individual hair cards. With a bilinear comparison at ±4/3 texel
+        // the two outer taps each split 2:1. At texel centres this gives
+        // the weights 1,2,3,2,1 of a five-texel tent in each direction.
+        constexpr float keySpacing = 4. / 3.;
         float visibility = i == 0 && light.type == 0 && shadow.strength > 0.0
-            ? computeShadowFactor(in.worldPosition, shadow, shadowMap) : 1.0;
+            ? computeShadowFactor(in.worldPosition, shadow, shadowMap, keyDepthGradient(normal, shadow), keySpacing) : 1.0;
+        if (tissueSurface) {
+            // The wrapped part of the diffuse lobe reaches around the terminator from
+            // nearby skin. Test cast shadows against its direct component only.
+            visibility = mix(1., visibility, smoothstep(.018, .315, nl));
+            if (surface.finish == CharacterFinish::skin && i == 0) {
+                float graze = 1. - smoothstep(.15, .83, nv);
+                // At grazing angles an overhanging lock can obstruct
+                // both the incoming light and its reflection in the skin.
+                visibility *= mix(1., openSky * openSky, .124 + .861 * graze);
+                specular *= mix(1., openSky, graze);
+            }
+        }
         if (i == 0 && scenery.strength > 0) visibility *= computeShadowFactor(in.worldPosition + N*.018, scenery, terrainShadow);
-        color += ((1-F)*(1-surface.metallic)*albedo*diffuse/PI_3D + specular*nl)
+        if (i > 0) visibility *= openSky;
+        color += ((1-F)*(1-surface.metallic)*albedo*diffuse/PI_3D + specular*incidence)
             *light.color*light.intensity*visibility;
     }
     // The world is rendered into an SDR target; keep the portrait's skin and
     // white silk inside that range while preserving moving geometric highlights.
     color += swordIncident(in.worldPosition,N,lamps) * (albedo*.72+float3(.055));
+    // The opening of the lips is much narrower than the shadow filter. Only light
+    // scattered through the surrounding tissue reaches the most enclosed surfaces.
+    if (surface.finish == CharacterFinish::mouth) {
+        float enclosure = saturate(in.occlusion);
+        float facing = smoothstep(.02, .88, dot(normal, V));
+        // The fitted incisors sit behind the lip roll. The crowns see a
+        // narrow window of light while their sides face the inner cheek.
+        float admission = smoothstep(.054, .252, 1. - enclosure);
+        float3 bounce = mix(float3(.041, .009, .011), float3(.953, .726, .648), admission);
+        float3 returnLight = albedo * bounce * (.33 + .67 * facing);
+        color = mix(color, color * float3(.62, .29, .226) + returnLight, enclosure);
+    }
+    // As the cloud takes her, all of what is left pales toward the grey-blue of the cloud around her, and the fringe
+    // of every hole turns to bright mist.
+    color = mix(color, float3(.74,.84,.90), .55*surface.cloudDissolve);
+    color = mix(color, float3(1.25,1.40,1.50), vapour*.80);
     color = color/(1+color*.35);
-    return float4(pow(max(color,0.0),float3(1.0/2.2)),1);
+    if (cloth || tissueSurface) {
+        // Preserve the roll of white silk and the narrower wet highlights on
+        // skin. Join the SDR shoulder with continuous slope at the threshold.
+        float threshold = cloth ? .745 : .80;
+        float3 peak = max(color - threshold, 0.);
+        color -= peak * peak / ((1. - threshold) + peak);
+    }
+    return float4(pow(max(color,0.0),float3(1.0/2.2)),coverage);
 }
 
 /// 皮肤/身体顶点着色器 (带骨骼蒙皮)
@@ -1207,6 +1714,8 @@ vertex CharacterVertexOut skinVertexShader(
     
     out.uv = in.uv;
     out.viewDirection = normalize(uniforms.cameraPosition - worldPosition.xyz);
+    out.occlusion = 0;
+    out.strandScale = 1;
     
     return out;
 }
@@ -1729,6 +2238,38 @@ struct FxaaUniformsPP {
     float subpix;                // typical ~0.75
 };
 
+inline float edgeLuma(float3 rgb) {
+    return dot(rgb, float3(.299, .587, .114));
+}
+
+// Follow the boundary in both directions, starting with the two adjacent
+// samples already in the 3x3 neighbourhood. Beyond those, read halfway
+// across the edge so either side of a straight boundary has the same weight.
+inline float edgeCoverage(texture2d<float> image, sampler linearClamp, float2 start, float2 along,
+                          float2 neighbours, float midpoint, float jump) {
+    float2 difference = neighbours - midpoint;
+    float2 distance = 1;
+    float threshold = .25 * abs(jump);
+    constexpr float3 probes = float3(2, 4, 7);
+    for (int i = 0; i < 3; ++i) {
+        bool2 seeking = abs(difference) < threshold;
+        if (!any(seeking)) break;
+        if (seeking.x) {
+            difference.x = edgeLuma(image.sample(linearClamp, start - along * probes[i], level(0)).rgb) - midpoint;
+            distance.x = probes[i];
+        }
+        if (seeking.y) {
+            difference.y = edgeLuma(image.sample(linearClamp, start + along * probes[i], level(0)).rgb) - midpoint;
+            distance.y = probes[i];
+        }
+    }
+    // A run without a turn continues at least one more probe interval.
+    distance = select(distance, float2(10), abs(difference) < threshold);
+    float turn = distance.x < distance.y ? difference.x : difference.y;
+    if (turn * jump <= 0) return 0;
+    return .5 - min(distance.x, distance.y) / (distance.x + distance.y);
+}
+
 fragment float4 fxaaFragmentShaderPP(
     PostProcessVertexOut3D in [[stage_in]],
     texture2d<float> inputTexture [[texture(0)]],
@@ -1736,62 +2277,47 @@ fragment float4 fxaaFragmentShaderPP(
     constant FxaaUniformsPP& u [[buffer(0)]]
 ) {
     float2 uv = in.texCoord;
+    float2 x = float2(u.invResolution.x, 0), y = float2(0, u.invResolution.y);
+    float3 center = inputTexture.sample(textureSampler, uv, level(0)).rgb;
+    float3 west = inputTexture.sample(textureSampler, uv - x, level(0)).rgb;
+    float3 east = inputTexture.sample(textureSampler, uv + x, level(0)).rgb;
+    float3 north = inputTexture.sample(textureSampler, uv - y, level(0)).rgb;
+    float3 south = inputTexture.sample(textureSampler, uv + y, level(0)).rgb;
+    float m = edgeLuma(center), w = edgeLuma(west), e = edgeLuma(east), n = edgeLuma(north), s = edgeLuma(south);
+    float low = min(m, min(min(n, s), min(w, e)));
+    float high = max(m, max(max(n, s), max(w, e)));
+    float contrast = high - low;
+    if (contrast <= max(u.edgeThresholdMin, high * u.edgeThreshold)) return float4(center, 1);
 
-    // Sample neighborhood
-    float3 rgbM  = inputTexture.sample(textureSampler, uv).rgb;
-    float3 rgbNW = inputTexture.sample(textureSampler, uv + (-1.0) * u.invResolution).rgb;
-    float3 rgbNE = inputTexture.sample(textureSampler, uv + float2( 1.0, -1.0) * u.invResolution).rgb;
-    float3 rgbSW = inputTexture.sample(textureSampler, uv + float2(-1.0,  1.0) * u.invResolution).rgb;
-    float3 rgbSE = inputTexture.sample(textureSampler, uv + ( 1.0) * u.invResolution).rgb;
+    float nw = edgeLuma(inputTexture.sample(textureSampler, uv - x - y, level(0)).rgb);
+    float ne = edgeLuma(inputTexture.sample(textureSampler, uv + x - y, level(0)).rgb);
+    float sw = edgeLuma(inputTexture.sample(textureSampler, uv - x + y, level(0)).rgb);
+    float se = edgeLuma(inputTexture.sample(textureSampler, uv + x + y, level(0)).rgb);
 
-    // Luma (Rec.709)
-    float lumaM  = dot(rgbM,  float3(0.299, 0.587, 0.114));
-    float lumaNW = dot(rgbNW, float3(0.299, 0.587, 0.114));
-    float lumaNE = dot(rgbNE, float3(0.299, 0.587, 0.114));
-    float lumaSW = dot(rgbSW, float3(0.299, 0.587, 0.114));
-    float lumaSE = dot(rgbSE, float3(0.299, 0.587, 0.114));
+    // Weight the central row/column twice. The larger second difference
+    // locates the edge normal, including on narrow lines with no net slope.
+    float acrossX = 2 * abs(w + e - 2*m) + abs(nw + ne - 2*n) + abs(sw + se - 2*s);
+    float acrossY = 2 * abs(n + s - 2*m) + abs(nw + sw - 2*w) + abs(ne + se - 2*e);
+    bool vertical = acrossX >= acrossY;
+    float negative = vertical ? w : n;
+    float positive = vertical ? e : s;
+    bool forward = abs(positive - m) > abs(negative - m);
+    float jump = (forward ? positive : negative) - m;
+    float2 normal = (vertical ? x : y) * (forward ? 1 : -1);
+    float2 adjacent = vertical ? float2(n, s) + (forward ? float2(ne, se) : float2(nw, sw))
+                               : float2(w, e) + (forward ? float2(sw, se) : float2(nw, ne));
+    float area = edgeCoverage(inputTexture, textureSampler, uv + .5 * normal, vertical ? y : x,
+                              .5 * adjacent, m + .5 * jump, jump);
 
-    float lumaMin = min(lumaM, min(min(lumaNW, lumaNE), min(lumaSW, lumaSE)));
-    float lumaMax = max(lumaM, max(max(lumaNW, lumaNE), max(lumaSW, lumaSE)));
-    float lumaRange = lumaMax - lumaMin;
-
-    // Early exit if not an edge
-    if (lumaRange < max(u.edgeThresholdMin, lumaMax * u.edgeThreshold)) {
-        return float4(rgbM, 1.0);
-    }
-
-    // Edge direction
-    float2 dir;
-    dir.x = -((lumaNW + lumaNE) - (lumaSW + lumaSE));
-    dir.y =  ((lumaNW + lumaSW) - (lumaNE + lumaSE));
-
-    float2 absDir = abs(dir);
-    float dirReduce = max((lumaNW + lumaNE + lumaSW + lumaSE) * (0.25 * 0.5), 1e-6);
-    float rcpDirMin = 1.0 / (min(absDir.x, absDir.y) + dirReduce);
-
-    dir = clamp(dir * rcpDirMin, float2(-8.0), float2(8.0)) * u.invResolution;
-
-    // Sample along edge
-    float3 rgbA = 0.5 * (
-        inputTexture.sample(textureSampler, uv + dir * (1.0/3.0 - 0.5)).rgb +
-        inputTexture.sample(textureSampler, uv + dir * (2.0/3.0 - 0.5)).rgb
-    );
-
-    float3 rgbB = rgbA * 0.5 + 0.25 * (
-        inputTexture.sample(textureSampler, uv + dir * (0.0/3.0 - 0.5)).rgb +
-        inputTexture.sample(textureSampler, uv + dir * (3.0/3.0 - 0.5)).rgb
-    );
-
-    float lumaB = dot(rgbB, float3(0.299, 0.587, 0.114));
-    float3 rgbResult = (lumaB < lumaMin || lumaB > lumaMax) ? rgbA : rgbB;
-
-    // Subpixel aliasing removal (very lightweight)
-    float lumaAvg = (lumaNW + lumaNE + lumaSW + lumaSE) * 0.25;
-    float subpixFactor = saturate(abs(lumaAvg - lumaM) / max(lumaRange, 1e-6));
-    subpixFactor = subpixFactor * subpixFactor * u.subpix;
-    rgbResult = mix(rgbM, rgbResult, subpixFactor);
-
-    return float4(rgbResult, 1.0);
+    // A straight, aligned line has zero variation along it. Leave it sharp.
+    // For bent subpixel features, limit the blend to a fraction of one texel.
+    float mean = (2 * (n + s + e + w) + nw + ne + sw + se) / 12;
+    float local = smoothstep(.2, .83, abs(mean - m) / contrast);
+    float variation = smoothstep(.03, 1., min(acrossX, acrossY) / contrast);
+    float weight = max(.7 * area, .5 * u.subpix * local * variation);
+    weight *= smoothstep(.1, .55, abs(jump) / contrast);
+    float3 neighbour = vertical ? (forward ? east : west) : (forward ? south : north);
+    return float4(mix(center, neighbour, weight), 1);
 }
 
 // MARK: - 3D Character Grounding Shadow (simple radial)
@@ -3188,9 +3714,12 @@ fragment float4 cangyunBloomExtractFragmentShader(
 }
 
 struct SwordArtPoint { float4 position, normal, color, detail; };
-struct SwordArtFrame { float4x4 viewProjection, model; float4 eyeAlpha, flow, viewport; };
+// veil.x: 1 when the stag's textures hold a White Stag that veils what lies behind it, 0 when there is none.
+struct SwordArtFrame { float4x4 viewProjection, model; float4 eyeAlpha, flow, viewport, veil; };
 struct SwordArtVarying {
-    float4 position [[position]];
+    // Invariant, so that every sword pipeline puts a vertex at the same depth: the White Stag's pass tests its surface
+    // against the depth that surface left through another pipeline.
+    float4 position [[position, invariant]];
     float3 world;
     float4 normal, color, detail;
 };
@@ -3261,15 +3790,16 @@ static SwordShade shadeSword(SwordArtVarying v,constant SwordArtFrame& f,texture
             s.color=base*(.55+.57*diffuse)+float3(.81,.90,.98)*shine*.82;
             s.emission=float3(0);
         } else if (kind < 2.5) {
-            // Pearlescent hairs and traveling veins are fixed to the running stag's skinned surface.
+            // Pearlescent hairs and traveling veins are fixed to the running stag's skinned surface. It is a spirit,
+            // not a statue: faint where it faces the lens, bright at its rim and in its veins.
             float3 p=v.detail.xyz;
             float grain=swordFbm(p*float3(6,9,3)+float3(0,0,-t*1.9));
             float phase=9*p.z+5*p.y+grain*5.5-t*3.1;
             float veins=pow(saturate(.5+.5*cos(phase)),13.0)*(.38+.62*grain);
             float pigment=saturate(dot(base,float3(.28,.58,.14))*1.5);
-            s.color=base*(.56+.40*diffuse)+pigment*(float3(.40,.64,.68)*rim+.34*veins);
-            s.opacity*=.76+.18*rim+.06*veins;
-            s.emission=pigment*(float3(.67,.91,1)*(.72*rim+.42*veins));
+            s.color=base*(.20+.20*diffuse)+pigment*(float3(.40,.64,.68)*rim+.34*veins);
+            s.opacity*=.30+.60*rim+.10*veins;
+            s.emission=pigment*(float3(.67,.91,1)*(.95*rim+.55*veins))+base*.12;
         } else {
             float2 uv=v.detail.xy;
             float middle=uv.y*2-1;
@@ -3282,17 +3812,23 @@ static SwordShade shadeSword(SwordArtVarying v,constant SwordArtFrame& f,texture
         }
     } else if (kind < 3.5) {
         float u=v.detail.x, across=v.detail.y;
-        float3 q=float3(u*5.7,v.detail.z,t*2.4);
-        float curl=(swordNoise(q)-.5)*.19;
-        float aa=clamp(fwidth(across)*.60,.025,.47);
-        float core=swordLine(across-curl,.075,aa+.06);
-        float wire=swordLine(abs(across-curl)-(.43+.10*sin(u*16+v.detail.z)),.025,aa+.024);
-        float grain=swordNoise(float3(u*34-t*9,v.detail.z,2.1));
         float sheath=pow(saturate(1-abs(across)),1.65);
         float end=smoothstep(0,.07,u)*(1-smoothstep(.89,1.0,u));
-        s.opacity*=end*saturate(.08*sheath+.84*core+.44*wire*(.38+.62*grain)+.45*sheath);
-        s.color=mix(base,float3(.96,.99,1),core*.65)*(.88+.49*core);
-        s.emission=mix(base,s.color,.30)*(core*1.9+.67*wire+.27*sheath);
+        if (v.detail.w > .5) {
+            // A darker band laid behind a light stroke, soft at its edges, so the light reads against a bright sky.
+            s.opacity*=end*sheath*.9;
+            s.emission=float3(0);
+        } else {
+            float3 q=float3(u*5.7,v.detail.z,t*2.4);
+            float curl=(swordNoise(q)-.5)*.19;
+            float aa=clamp(fwidth(across)*.60,.025,.47);
+            float core=swordLine(across-curl,.16,aa+.07);
+            float wire=swordLine(abs(across-curl)-(.48+.10*sin(u*16+v.detail.z)),.025,aa+.024);
+            float grain=swordNoise(float3(u*34-t*9,v.detail.z,2.1));
+            s.opacity*=end*saturate(.84*core+.44*wire*(.38+.62*grain)+.53*sheath);
+            s.color=mix(base,float3(.96,.99,1),core*.65)*(.88+.49*core);
+            s.emission=mix(base,s.color,.30)*(core*1.9+.67*wire+.27*sheath);
+        }
     } else if (kind < 4.5) {
         float2 art=v.detail.xy;
         float3 n=cross(dfdx(v.world),dfdy(v.world));
@@ -3313,6 +3849,52 @@ static SwordShade shadeSword(SwordArtVarying v,constant SwordArtFrame& f,texture
         s.color=mix(behind*float3(.60,.88,.88),reflected,fresnel)+float3(.68,.85,.83)*foam*(.43+.24*chatter);
         s.opacity*=saturate(.52+.31*fresnel+.42*foam);
         s.emission=float3(.54,.85,.80)*foam*foam*.69;
+    } else if (kind < 5.5) {
+        // The steel's wake: a thin hot band along the edge's path, brightest at its newest end and combed into
+        // streaks along the cut, over a faint veil where the rest of the blade passed.
+        float age=v.detail.x, across=saturate(v.detail.y), glow=v.color.a;
+        float edge=pow(across,5.0);
+        float tail=pow(1-age,2.2);
+        float combed=.62+.38*swordNoise(float3(across*23.0,age*2.2+v.detail.z,3.7));
+        float hot=edge*tail;
+        s.opacity=saturate(glow*tail*smoothstep(0.0,.22,across)*(.05+.95*edge)*combed);
+        s.color=mix(base,float3(1),saturate(1.35*hot))*(1+2.4*hot*hot);
+        s.emission=s.color*(.30+1.5*hot)*glow;
+    } else if (kind < 6.5) {
+        // A landed blow's flash, facing the lens: a white-hot core, a tinted halo and four thin rays turned by the
+        // form's seed. Everything falls to nothing at the quad's inscribed circle.
+        float2 q=v.detail.xy;
+        float r=length(q), spin=v.detail.z, strength=v.color.a;
+        float2 ray=float2(cos(spin)*q.x+sin(spin)*q.y,cos(spin)*q.y-sin(spin)*q.x);
+        float fall=saturate(1-r);
+        float core=exp(-r*r*14.0);
+        float halo=exp(-r*r*3.0)*fall;
+        float rays=(exp(-abs(ray.y)*13.0)*pow(saturate(1-abs(ray.x)),1.5)
+                   +exp(-abs(ray.x)*13.0)*pow(saturate(1-abs(ray.y)),1.5))*fall;
+        s.opacity=saturate(strength*(core+.30*halo+.70*rays));
+        s.color=mix(base,float3(1),saturate(1.2*core+.4*rays));
+        s.emission=mix(base,float3(1),core)*(2.4*core+.6*halo+1.5*rays)*strength;
+    } else if (kind > 7.5 && kind < 8.5) {
+        // Air and dust running out over the court from a landed blow: a soft bright front, sharper on its outer side,
+        // with a faint wash behind it, broken into broad gusts. The gusts are sampled round a circle so the ring has no
+        // seam.
+        float around=v.detail.x*6.283185, across=v.detail.y, alpha=v.color.a;
+        float front=smoothstep(-.10,.62,across)*(1-smoothstep(.62,1.0,across));
+        float wash=smoothstep(-1.0,.40,across)*(1-smoothstep(.40,.90,across));
+        float gust=swordFbm(float3(cos(around)*4.6,sin(around)*4.6,v.detail.z+across*.9));
+        gust=.12+.88*smoothstep(.44,.62,gust);
+        s.opacity=saturate(alpha*(.42*front*front+.12*wash)*gust);
+        s.color=mix(base,float3(1),.30*front);
+        s.emission=s.color*(.75*front*front+.10*wash)*alpha*gust;
+    } else if (kind > 9.5) {
+        // Sunlight on the court through leaves that are still shaking: a soft pool broken by moving leaf shadows.
+        float2 q=v.detail.xy;
+        float pool=1-smoothstep(.35,1.0,length(q));
+        float leaves=swordFbm(float3(q*2.6+v.detail.z,t*.7));
+        float lit=pool*smoothstep(.40,.62,leaves);
+        s.opacity=saturate(v.color.a*lit*.9);
+        s.color=base;
+        s.emission=base*lit*.8*v.color.a;
     } else if (kind > 8.5) {
         float3 n=faceforward(normalize(v.normal.xyz),-view,normalize(v.normal.xyz));
         float theta=v.detail.x*6.283185, section=v.detail.y*6.283185;
@@ -3330,23 +3912,79 @@ static SwordShade shadeSword(SwordArtVarying v,constant SwordArtFrame& f,texture
     return s;
 }
 
+// Light adds itself to the picture; matter covers what is behind it. Sparks, light strokes, the steel's wake,
+// flashes, rings and dapples are light. Smoke, steel, the stag, water, leaves, the storm's torus and the dark bands
+// behind strokes are matter.
+static float swordAdditive(float kind, float4 detail) {
+    if (kind > -.5 && kind < .5) return 1;
+    if (kind > 2.5 && kind < 3.5) return detail.w > .5 ? 0 : 1;
+    if (kind > 4.5 && kind < 6.5) return 1;
+    if (kind > 7.5 && kind < 8.5) return 1;
+    if (kind > 9.5) return 1;
+    return 0;
+}
+// Whether a fragment lies behind the White Stag's nearest surface at its pixel. Its own fragments, drawn through other
+// pipelines from the same invariant positions, are not behind it; the depth it left is also pushed back a little
+// (SwordArtRenderer.stagDepthBias) for a library compiled without invariance preserved.
+static bool swordBehindStag(SwordArtVarying v, depth2d<float> stagDepth) {
+    return v.position.z > stagDepth.read(uint2(v.position.xy));
+}
+// How much of a fragment reaches the picture past the White Stag: what lies behind the stag's nearest surface shows
+// through it as much as the stag leaves uncovered there, and what lies before it, all of it.
+static float swordStagVeil(SwordArtVarying v, constant SwordArtFrame& f, depth2d<float> stagDepth,
+                           texture2d<float> stagCover) {
+    if (f.veil.x < .5 || !swordBehindStag(v, stagDepth)) return 1;
+    return 1 - stagCover.read(uint2(v.position.xy)).r;
+}
+// Premultiplied: the colour carries its own coverage, and the alpha says how much of the picture behind it covers.
+// Veiled by the stag, both scale alike, so light behind it adds less and matter behind it covers less.
 fragment float4 swordArtFragment(SwordArtVarying v [[stage_in]],constant SwordArtFrame& frame [[buffer(0)]],
-                                 texture2d<float> background [[texture(0)]]) {
+                                 texture2d<float> background [[texture(0)]],depth2d<float> stagDepth [[texture(1)]],
+                                 texture2d<float> stagCover [[texture(2)]]) {
     SwordShade s=shadeSword(v,frame,background);
-    return float4(s.color,s.opacity);
+    float4 shown=float4(s.color*s.opacity,s.opacity*(1-swordAdditive(v.normal.w,v.detail)));
+    return shown*swordStagVeil(v,frame,stagDepth,stagCover);
 }
 fragment float4 swordArtEmission(SwordArtVarying v [[stage_in]],constant SwordArtFrame& frame [[buffer(0)]],
-                                 texture2d<float> background [[texture(0)]]) {
+                                 texture2d<float> background [[texture(0)]],depth2d<float> stagDepth [[texture(1)]],
+                                 texture2d<float> stagCover [[texture(2)]]) {
     // Black smoke and the non-emissive half of the refracted water make no contribution to bloom.
     if(v.normal.w < -.5) return float4(0);
+    float veil=1;
+    if (v.normal.w > 1.5 && v.normal.w < 2.5) {
+        // The stag glows from its nearest surface only, as the picture shows it; the far side it hides adds nothing.
+        if (frame.veil.x > .5 && swordBehindStag(v,stagDepth)) discard_fragment();
+    } else {
+        veil=swordStagVeil(v,frame,stagDepth,stagCover);
+    }
     SwordShade s=shadeSword(v,frame,background);
-    return float4(s.emission*s.opacity*frame.flow.w,0);
+    return float4(s.emission*s.opacity*frame.flow.w*veil,0);
 }
+// The White Stag's nearest surface over the picture, where the world, the heroine and her steel do not stand before
+// it, and how much of what lies behind it the stag covers there.
+struct SwordStagShown { float4 picture [[color(0)]]; float4 cover [[color(1)]]; };
+fragment SwordStagShown swordStagFragment(SwordArtVarying v [[stage_in]],constant SwordArtFrame& frame [[buffer(0)]],
+                                          texture2d<float> background [[texture(0)]],
+                                          depth2d<float> sceneDepth [[texture(1)]]) {
+    if (v.position.z > sceneDepth.read(uint2(v.position.xy))) discard_fragment();
+    SwordShade s=shadeSword(v,frame,background);
+    return {float4(s.color*s.opacity,s.opacity),float4(s.opacity,0,0,0)};
+}
+// A landed blow: where its bloom centres in the picture (0 to 1, y down), its gain and the picture's aspect; its
+// colour and how far it lifts the glow's ceiling.
+struct SwordFlare { float4 centre; float4 tint; };
 fragment float4 swordGlowComposite(PostProcessVertexOut3D in [[stage_in]],texture2d<float> mask [[texture(0)]],
-        sampler linearSampler [[sampler(0)]],constant ContentRect& picture [[buffer(1)]]) {
+        sampler linearSampler [[sampler(0)]],constant ContentRect& picture [[buffer(1)]],
+        constant SwordFlare& flare [[buffer(2)]]) {
     float3 energy=mask.sample(linearSampler,inPicture(pictureUV(in.texCoord,picture),picture)).rgb;
-    return float4(.56*(1-exp(-energy*1.55)),0);
+    float3 glow=(.56+.29*flare.tint.w)*(1-exp(-energy*1.55));
+    // For a couple of frames the blow washes the picture around the contact, a quarter of its height across.
+    float2 d=(in.texCoord-flare.centre.xy)*float2(flare.centre.w,1);
+    float wash=flare.centre.z*exp(-dot(d,d)/(2*.25*.25));
+    return float4(glow+flare.tint.rgb*wash,0);
 }
+// Darkens what is already drawn by the blend colour; the fragment's own output takes no part.
+fragment float4 swordWorldDim() { return float4(0); }
 
 struct WolfPoint { float4 position,normal,left,right,alert,lunge; };
 struct WolfFrame { float4x4 projection,model; float4 eye,pose,sunLocal; };

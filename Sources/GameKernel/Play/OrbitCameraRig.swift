@@ -10,6 +10,11 @@ import simd
 public struct OrbitCameraRig: Equatable, Sendable {
     /// What the camera follows.
     public struct Subject: Equatable, Sendable {
+        /// A point may be approached all the way to its pivot. The traveller
+        /// has a head and shoulders between the lens and that pivot.
+        public enum Shape: Sendable { case point, traveller }
+
+        public var shape: Shape
         /// World position of the soles.
         public var position: SIMD3<Float>
         /// Yaw in radians: 0 faces -z and a positive angle turns towards +x.
@@ -17,7 +22,9 @@ public struct OrbitCameraRig: Equatable, Sendable {
         public var isMoving: Bool
         public var isSprinting: Bool
 
-        public init(position: SIMD3<Float>, facing: Float, isMoving: Bool = false, isSprinting: Bool = false) {
+        public init(position: SIMD3<Float>, facing: Float, isMoving: Bool = false, isSprinting: Bool = false,
+                    shape: Shape = .point) {
+            self.shape = shape
             self.position = position
             self.facing = facing
             self.isMoving = isMoving
@@ -72,11 +79,31 @@ public struct OrbitCameraRig: Equatable, Sendable {
 
     /// A shot that has taken the place of the follow camera, wholly or in part.
     private struct Framing: Equatable, Sendable {
+        enum Motion: Sendable { case blend, orbit, cut }
+
         var shot: OrbitShot
-        /// How much of the picture is the shot's: 0 follow camera, 1 shot.
-        var share: Float
+        var progress: Float
         /// Whether the follow camera is taking the picture back.
         var leaving: Bool
+        var motion: Motion = .blend
+
+        /// Ease both ends of the street portrait. A half-turn at the
+        /// initial speed of the ordinary blend would jerk the whole street sideways.
+        var share: Float { motion == .orbit ? OrbitCameraRig.eased(progress) : progress }
+
+        mutating func advance(seconds: Float, reduceMotion: Bool) {
+            let goal: Float = leaving ? 0 : 1
+            switch reduceMotion ? .cut : motion {
+            case .cut:
+                progress = goal
+            case .orbit:
+                let duration: Float = 0.72
+                progress = leaving ? max(0, progress - seconds / duration) : min(1, progress + seconds / duration)
+            case .blend:
+                progress += (goal - progress) * (1 - exp(-OrbitCameraRig.shotBlendRate * seconds))
+                if abs(goal - progress) < OrbitCameraRig.settledShare { progress = goal }
+            }
+        }
     }
 
     /// Closer to its goal than this, a blend is finished.
@@ -138,11 +165,25 @@ public struct OrbitCameraRig: Equatable, Sendable {
     /// the follow camera is kept untouched in the meantime.
     public mutating func frame(_ shot: OrbitShot?) {
         if let shot {
-            framing = Framing(shot: shot, share: framing?.share ?? 0, leaving: false)
+            framing = Framing(shot: shot, progress: framing?.share ?? 0, leaving: false)
             recentreElapsed = nil
         } else {
             framing?.leaving = true
         }
+    }
+
+    /// Pick a side once, when the traveller stops to talk. Using her stationary
+    /// position keeps a lagging follow pivot from changing the shot mid-line.
+    mutating func beginDialogue(
+        at position: SIMD3<Float>, facing: Float, reduceMotion: Bool, clearance: (CameraProbe) -> Float
+    ) throws(CameraFault) {
+        guard followsFreely else { return }
+        let follow = Self.followShot(azimuth: azimuth, elevation: elevation, arm: arm, lens: sprintLens, facing: facing)
+        let plan = try TravellerFraming.dialogue(from: follow, at: position, facing: facing,
+                                                 reduceMotion: reduceMotion, clearance: clearance)
+        framing = Framing(shot: plan.shot, progress: framing?.progress ?? 0,
+                          leaving: false, motion: plan.cut ? .cut : .orbit)
+        recentreElapsed = nil
     }
 
     /// Advances the camera by `seconds` and returns the picture. A duration that is negative or not
@@ -165,6 +206,9 @@ public struct OrbitCameraRig: Equatable, Sendable {
         let shot = next.framing.map { follow.blended(with: $0.shot, share: $0.share) } ?? follow
         next.pose = try next.cleared(shot.pose(around: next.centre, facing: subject.facing), seconds: seconds,
                                      clearance: clearance)
+        if subject.shape == .traveller {
+            next.pose = try TravellerFraming.keepingClear(next.pose, of: subject.position, clearance: clearance)
+        }
         self = next
         return pose
     }
@@ -242,7 +286,7 @@ public struct OrbitCameraRig: Equatable, Sendable {
     }
 
     /// Smooth start and smooth stop over 0...1.
-    private static func eased(_ progress: Float) -> Float {
+    static func eased(_ progress: Float) -> Float {
         progress * progress * (3 - 2 * progress)
     }
 
@@ -257,11 +301,11 @@ public struct OrbitCameraRig: Equatable, Sendable {
 
     private mutating func blendShot(seconds: Float, reduceMotion: Bool) {
         guard var blend = framing else { return }
-        let goal: Float = blend.leaving ? 0 : 1
-        blend.share += (goal - blend.share) * (1 - exp(-Self.shotBlendRate * seconds))
-        // With reduced motion a change of shot is a cut.
-        if reduceMotion || abs(goal - blend.share) < Self.settledShare { blend.share = goal }
-        framing = blend.leaving && blend.share == 0 ? nil : blend
+        // A cut to a checked portrait starts a new boom. The old wall cannot
+        // pull the new camera through the subject. We still probe the new path.
+        if blend.motion == .cut || (blend.motion == .orbit && reduceMotion) { pull = 0 }
+        blend.advance(seconds: seconds, reduceMotion: reduceMotion)
+        framing = blend.leaving && blend.progress == 0 ? nil : blend
     }
 
     /// Shortens the boom to keep the lens clear of whatever the scene reports in its way.
@@ -277,9 +321,8 @@ public struct OrbitCameraRig: Equatable, Sendable {
             return wanted
         }
         let direction = boom / length
-        let free = clearance(CameraProbe(origin: origin, direction: direction, reach: length + Self.cameraRadius))
-        // NaN fails the comparison too.
-        guard free >= 0 else { throw .invalidClearance }
+        let probe = CameraProbe(origin: origin, direction: direction, reach: length + Self.cameraRadius)
+        let free = try probe.freeDistance(using: clearance)
         let needed = min(length, max(0, length - (free - Self.cameraRadius)))
         // A boom that has just become shorter cannot stay shortened by more than its length.
         let carried = min(pull, length)

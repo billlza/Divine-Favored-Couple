@@ -40,6 +40,270 @@
           "sha256": "7131ee3d7547ec3a2e472d2c2d56431562bfff9fef99be2b7ad422f3a405d00b"
         }
       ]
+    },
+    {
+      "id": "pingxi_verge",
+      "source": "../pingxi_herb_maps.py",
+      "maps": [
+        {
+          "path": "pingxi_verge/pingxi_verge_diff_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "sRGB",
+          "sha256": "22a0c46a85fc7362adcc7878af4c3d9c83bdbc3b501dcc61e134752baa857eb1"
+        },
+        {
+          "path": "pingxi_verge/pingxi_verge_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "sha256": "07807023520f6fee5259945f91d04004fb20736f778293a466848c4b4ddd7749"
+        },
+        {
+          "path": "pingxi_verge/pingxi_verge_disp_1k.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "sha256": "a13caa50883eab3fc78514b6366c3acb44210b8d7371601353084ffd0f934899"
+        }
+      ]
+    },
+    {
+      "id": "pingxi_paving",
+      "source": "../pingxi_paving.py",
+      "maps": [
+        {
+          "path": "pingxi_paving/pingxi_paving_diff_2k.jpg",
+          "size": [
+            2048,
+            2048
+          ],
+          "color_space": "sRGB",
+          "sha256": "6964a45cb0fceebd14608c2a88a90bfd75b4d4b503cee7fe00112815b664e3da"
+        },
+        {
+          "path": "pingxi_paving/pingxi_paving_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "sha256": "8d5907c35713ea6c5be6d558a317269aaee86e9764e95572441ce23e1c9fbe72"
+        },
+        {
+          "path": "pingxi_paving/pingxi_paving_disp_1k.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "sha256": "3b99b67f4e8b278badf9dfa1316a59e19d7538c77701858044fe6ecec2394394"
+        }
+      ]
+    },
+    {
+      "id": "pingxi_portraits",
+      "source": "../pingxi_skin.py",
+      "maps": [
+        {
+          "path": "pingxi_portraits/pingxi_portraits_diff_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "sRGB",
+          "sha256": "9a83782a21b3aeed709049f9f957acbc9f2e5b161722ab3db2ed54647df9aafe"
+        },
+        {
+          "path": "pingxi_portraits/pingxi_portraits_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "sha256": "5ce5d33a07bb8150bb8a6ea589e35a8947e60eb1cdf3dc03e42c50d481f79709"
+        },
+        {
+          "path": "pingxi_portraits/pingxi_portraits_disp_1k.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "sha256": "aef9d3cfb3b755ba120ce2763c354e62d231a2551ce25f7735bf1213d5b4a833"
+        }
+      ]
+    },
+    {
+      "id": "pingxi_palms",
+      "source": "../pingxi_palms.py",
+      "maps": [
+        {
+          "path": "pingxi_palms/pingxi_palms_diff_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "sRGB",
+          "sha256": "899b298b7e9698402490782587b38d18e7aecb3520ffe9716c31e02bb24b6d7b"
+        },
+        {
+          "path": "pingxi_palms/pingxi_palms_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "sha256": "643596397ec93ba05ce85482618ea5f3b64b6cf3d9f976c12e5a84377676067e"
+        },
+        {
+          "path": "pingxi_palms/pingxi_palms_disp_1k.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "sha256": "551721b7401c74e606433365e550e3531e22ec0945cff126047a06d8e5799087"
+        }
+      ]
+    },
+    {
+      "id": "pingxi_iron_glaze",
+      "source": "../pingxi_kiln.py",
+      "maps": [
+        {
+          "path": "pingxi_iron_glaze/pingxi_iron_glaze_diff_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "sRGB",
+          "sha256": "88d4347016acab42fcff9a5319a51536351a8eae1e400939a7480f008a6934e1"
+        },
+        {
+          "path": "pingxi_iron_glaze/pingxi_iron_glaze_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "sha256": "8aac3d26855b84358484317e78946244cb2f8af6bb8f5f0aa8f254904a6ed1c5"
+        },
+        {
+          "path": "pingxi_iron_glaze/pingxi_iron_glaze_disp_1k.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "sha256": "c87325aeece18782be67f7ea446809c1f504cb3aa8dd3d7d98602903aaa60a5b"
+        }
+      ]
+    },
+    {
+      "id": "pingxi_flax",
+      "source": "../pingxi_flax.py",
+      "maps": [
+        {
+          "path": "pingxi_flax/pingxi_flax_diff_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "sRGB",
+          "sha256": "d11fed3a418c2ae9d4ef3836676fe802b6def71f7a6acbda119b1858bc14c947"
+        },
+        {
+          "path": "pingxi_flax/pingxi_flax_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "sha256": "36075b98db27d5c2dbdd6f65eda9904f4a6ea6816d422c34a62a7e67b2578fd7"
+        },
+        {
+          "path": "pingxi_flax/pingxi_flax_disp_1k.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "sha256": "9192b7074c32180c1eda2a54955010e1d222dda23b3b7f093bbe7ea856f92d08"
+        }
+      ]
+    },
+    {
+      "id": "pingxi_cartway",
+      "source": "../pingxi_cartway.py",
+      "maps": [
+        {
+          "path": "pingxi_cartway/pingxi_cartway_diff_2k.jpg",
+          "size": [
+            2048,
+            2048
+          ],
+          "color_space": "sRGB",
+          "sha256": "d319a2639524c19c10abb60770030237e59ed2db9fcfedf63c405ac945ddd752"
+        },
+        {
+          "path": "pingxi_cartway/pingxi_cartway_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "sha256": "e79d9668c956d05592bc5b01d75897064fd5d9d2399a69cdf0a387b9dc659e05"
+        },
+        {
+          "path": "pingxi_cartway/pingxi_cartway_disp_1k.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "sha256": "14ad261ade140d0cf007f3fd88add616c64f387b3f2053fd8f867ee94107af2e"
+        }
+      ]
+    },
+    {
+      "id": "pingxi_wicker",
+      "source": "../pingxi_wicker.py",
+      "maps": [
+        {
+          "path": "pingxi_wicker/pingxi_wicker_diff_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "sRGB",
+          "sha256": "2f6eb65cf58e2ccf6d770360ffa6f30e0ae5dfda14ca150afc84f1554f0a9aae"
+        },
+        {
+          "path": "pingxi_wicker/pingxi_wicker_rough_1k.jpg",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "sha256": "d98be9038d7818e879fccb349df80e89c5862b18ecf8963e3c88838bbdab7e64"
+        },
+        {
+          "path": "pingxi_wicker/pingxi_wicker_disp_1k.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "color_space": "Non-Color",
+          "sha256": "471c6a6c6abda00b003f7dc1f68f7a6a7709f102c1992c96d2590af8f6957780"
+        }
+      ]
     }
   ]
 }

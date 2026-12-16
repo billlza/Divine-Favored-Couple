@@ -1,0 +1,20 @@
+#ifndef DFC_DAYLIGHT
+#define DFC_DAYLIGHT
+#include <metal_stdlib>
+using namespace metal;
+
+// The world, the travellers and the reflections in their eyes share the same horizon.
+inline float2 dawnUV(float3 direction) {
+    float azimuth = atan2(direction.z, direction.x);
+    return float2(fract(azimuth * .15915494 + .45), acos(clamp(direction.y, -1.0, 1.0)) * .31830989);
+}
+
+// Integrate an extended light reflected in the tear film over the pixel footprint.
+// A light narrower than a pixel grows dimmer as its footprint spreads.
+inline float cornealGleam(float3 ray, float3 source, float aperture) {
+    float3 delta = ray - source;
+    float3 dx = dfdx(ray), dy = dfdy(ray);
+    float spread = aperture + (dot(dx, dx) + dot(dy, dy)) / 12;
+    return (aperture / spread) * exp(-dot(delta, delta) / spread);
+}
+#endif

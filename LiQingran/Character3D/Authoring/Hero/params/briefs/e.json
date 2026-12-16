@@ -1,0 +1,118 @@
+{
+ "format": "hero.identity_brief",
+ "version": 1,
+ "label": "E",
+ "head_scale": 0.975,
+ "start": {},
+ "hold_tolerance": 1.5,
+ "stay": 0.35,
+ "spread": 4.0,
+ "mean": 0.02,
+ "targets": {
+  "head_breadth": {
+   "value": 152.5,
+   "tolerance": 1.5
+  },
+  "head_length": {
+   "value": 181.0,
+   "tolerance": 2.0
+  },
+  "bizygomatic": {
+   "value": 137.0,
+   "tolerance": 1.2
+  },
+  "bigonial": {
+   "value": 108.5,
+   "tolerance": 1.5
+  },
+  "mouth_level_breadth": {
+   "value": 113.5,
+   "tolerance": 1.5
+  },
+  "chin_width": {
+   "value": 24.5,
+   "tolerance": 0.6
+  },
+  "lower_face_height": {
+   "value": 60.8,
+   "tolerance": 0.8
+  },
+  "neck_circumference": {
+   "value": 286.0,
+   "tolerance": 4.0
+  },
+  "ear_breadth": {
+   "value": 174.0,
+   "tolerance": 1.5
+  },
+  "fissure_width": {
+   "value": 29.8,
+   "tolerance": 0.3
+  },
+  "fissure_height": {
+   "value": 10.6,
+   "tolerance": 0.25
+  },
+  "upper_lid_show": {
+   "value": 4.5,
+   "tolerance": 0.2
+  },
+  "canthal_tilt": {
+   "value": 9.5,
+   "tolerance": 0.6
+  },
+  "intercanthal": {
+   "value": 35.5,
+   "tolerance": 0.5
+  },
+  "brow_height": {
+   "value": 20.0,
+   "tolerance": 0.5
+  },
+  "nose_width": {
+   "value": 32.6,
+   "tolerance": 0.4
+  },
+  "nose_height": {
+   "value": 44.0,
+   "tolerance": 0.6
+  },
+  "nose_protrusion": {
+   "value": 17.8,
+   "tolerance": 0.5
+  },
+  "mouth_width": {
+   "value": 45.0,
+   "tolerance": 0.5
+  },
+  "upper_lip_height": {
+   "value": 10.2,
+   "tolerance": 0.3
+  },
+  "philtrum_length": {
+   "value": 12.0,
+   "tolerance": 0.3
+  },
+  "upper_lip_to_line": {
+   "value": -0.5,
+   "tolerance": 0.4
+  },
+  "lower_lip_to_line": {
+   "value": 0.5,
+   "tolerance": 0.4
+  },
+  "face_height": {
+   "value": 104.0,
+   "tolerance": 1.0
+  },
+  "biocular": {
+   "value": 91.0,
+   "tolerance": 0.8
+  },
+  "lower_lip_height": {
+   "value": 10.6,
+   "tolerance": 0.3
+  }
+ },
+ "notes": "The young East Asian anchor with a softer outline than Gate 1's faces: cheekbones a little narrower than average over a jaw that is not pinched, a short lower face, large tilted eyes, a small short nose, fuller lips that sit on the nose-to-chin line rather than ahead of it. Face height, nose height and lower face height are given together, and so are the widths of the eyes and the distance between their outer corners, because each set is tied by geometry."
+}

@@ -7,6 +7,41 @@ import XCTest
 
 @MainActor
 final class AtlasLandscapeTests: XCTestCase {
+    func testPingxiMasonryKeepsShadowDetailInTheGrass() async throws {
+        let landscape = try await AtlasLandscapeLoader.shared.load("pingxi")
+        let lens = try XCTUnwrap(landscape.camera.camera)
+        let renderer = SCNRenderer(device: try XCTUnwrap(MTLCreateSystemDefaultDevice()), options: nil)
+        renderer.scene = landscape.scene
+        renderer.pointOfView = landscape.camera
+
+        // The left verge contains small leaves against the gaps between two stone courses.
+        // Compare the same shot without contact shadows to separate lost detail from dark pigments.
+        func verge() throws -> [Int] {
+            let size = CGSize(width: 960, height: 576)
+            let image = renderer.snapshot(atTime: 0, with: size, antialiasingMode: .multisampling4X)
+            let cg = try XCTUnwrap(image.cgImage(forProposedRect: nil, context: nil, hints: nil))
+            let crop = try XCTUnwrap(cg.cropping(to: CGRect(x: 135, y: 367, width: 249, height: 153)))
+            let rgb = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
+            let context = try XCTUnwrap(CGContext(data: nil, width: crop.width, height: crop.height,
+                bitsPerComponent: 8, bytesPerRow: crop.width * 4, space: rgb,
+                bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue))
+            context.draw(crop, in: CGRect(x: 0, y: 0, width: crop.width, height: crop.height))
+            let pixels = try XCTUnwrap(context.data).assumingMemoryBound(to: UInt8.self)
+            return (0..<(crop.width * crop.height)).map { i in
+                let p = pixels.advanced(by: 4 * i)
+                return (54 * Int(p[0]) + 183 * Int(p[1]) + 19 * Int(p[2])) / 256
+            }
+        }
+        let shaded = try verge()
+        lens.screenSpaceAmbientOcclusionIntensity = 0
+        let unshaded = try verge()
+        XCTAssertEqual(shaded.count, unshaded.count)
+        let loss = zip(unshaded, shaded).map { $0 - $1 }
+        // Keep contact where blades emerge but avoid painting whole clusters black.
+        XCTAssertGreaterThan(loss.filter { $0 > 6 }.count, loss.count / 50)
+        XCTAssertLessThan(loss.filter { $0 > 42 }.count, loss.count / 100)
+    }
+
     func testEveryCatalogueStopRendersGeometryAtMultipleDepthsFromTwoCameras() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         for stop in CangyunJourney.stops {

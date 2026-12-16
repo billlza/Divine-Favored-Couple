@@ -1,20 +1,101 @@
 import AppKit
+import SceneKit
 
-/// The physical panel's long axis is local X. When Chen turns it upright the
-/// portrait interface is rotated onto the same UVs used by the landscape feed.
-@MainActor enum HandsetInterface {
-    static let size = NSSize(width: 390, height: 845)
+/// The LCD has four static pictures and one live Metal feed. AppKit drawing
+/// handlers run on first use. Populate the materials during room import so a
+/// tap only changes the surface attached to the existing glass.
+final class HandsetInterface {
+    let glass: SCNGeometry
+    private let off, locked, balance, masked, launcher, live: SCNMaterial
+    private var balanceHidden = false
+
+    var staticPages: [SCNMaterial] { [locked, balance, masked, launcher] }
+
+    init(in room: RainSet) throws {
+        let panel = try room.required("DisplayPixels")
+        var screens: [SCNGeometry] = []
+        panel.enumerateHierarchy { node, _ in
+            if let mesh = node.geometry, mesh.firstMaterial?.name == "ScreenPixels" { screens.append(mesh) }
+        }
+        guard screens.count == 1, let surface = screens.first, surface.materials.count == 1,
+              let original = surface.firstMaterial else { throw StageAssetError.missing("手机显示面") }
+        guard let url = AppResources.bundle.url(forResource: "swordswoman_icon", withExtension: "jpg"),
+              let icon = NSImage(contentsOf: url), icon.isValid else { throw StageAssetError.missing("电子女友图标") }
+
+        glass = surface
+        off = original
+        original.lightingModel = .constant
+        original.diffuse.mipFilter = .linear
+        original.diffuse.contentsTransform = SCNMatrix4Identity
+        original.diffuse.contents = NSColor.black
+
+        func copy(_ page: Page? = nil) throws -> SCNMaterial {
+            try Task.checkCancellation()
+            guard let material = original.copy() as? SCNMaterial else { throw StageAssetError.missing("手机显示材质") }
+            if let page { material.diffuse.contents = Self.draw(page) }
+            return material
+        }
+        locked = try copy(.locked)
+        balance = try copy(.account(masked: false))
+        masked = try copy(.account(masked: true))
+        launcher = try copy(.home(icon))
+        live = try copy()
+        live.isDoubleSided = true
+    }
+
+    func show(_ moment: RentalMoment) {
+        switch moment {
+        case .television: glass.firstMaterial = off
+        case .balance: glass.firstMaterial = balanceHidden ? masked : balance
+        case .home: glass.firstMaterial = launcher
+        // The phone rests on the desk before the first lift and during a paper close-up.
+        default: glass.firstMaterial = locked
+        }
+    }
+
+    func show(_ texture: MTLTexture) {
+        live.diffuse.contents = texture
+        glass.firstMaterial = live
+    }
+
+    func toggleBalance(at hit: SCNHitTestResult) -> Bool {
+        guard hit.node.geometry === glass else { return false }
+        let uv = hit.textureCoordinates(withMappingChannel: 0)
+        guard uv.y > 0.75, (0.215...0.30).contains(1-uv.x) else { return false }
+        SCNTransaction.begin()
+        defer { SCNTransaction.commit() }
+        SCNTransaction.disableActions = true
+        balanceHidden.toggle()
+        show(.balance)
+        return true
+    }
+
+    private enum Page { case locked, account(masked: Bool), home(NSImage) }
+
+    // The panel's long axis is local X. Rotate the portrait drawing onto
+    // the same UVs used by the landscape feed.
+    private static let size = NSSize(width: 390, height: 845)
     private static let ink = NSColor(white: 0.105, alpha: 1)
     private static let muted = NSColor(white: 0.35, alpha: 1)
     private static let red = NSColor(srgbRed: 0.85, green: 0.0, blue: 0.13, alpha: 1)
     private static let paper = NSColor(white: 0.959, alpha: 1)
 
-    static func draw(_ moment: RentalMoment, masked: Bool = false) -> NSImage {
-        let bank = moment == .balance
+    private static func draw(_ page: Page) -> NSImage {
         let portrait = NSImage(size: size, flipped: true) { rect in
-            if bank { paper.setFill(); rect.fill(); account(masked: masked) }
-            else { home(rect, unlocked: moment == .home) }
-            let color: NSColor = bank ? ink : .white
+            let color: NSColor
+            switch page {
+            case .account(let masked):
+                paper.setFill()
+                rect.fill()
+                account(masked: masked)
+                color = ink
+            case .locked:
+                home(rect, icon: nil)
+                color = .white
+            case .home(let icon):
+                home(rect, icon: icon)
+                color = .white
+            }
             text("20:16", 24, 12, 13, .semibold, color)
             symbol("cellularbars", 294, 15, 15, color)
             symbol("wifi", 315, 15, 14, color)
@@ -24,9 +105,12 @@ import AppKit
             fill(140, 831, 110, 4, color, radius: 2)
             return true
         }
+        // SceneKit keeps the prepared screen textures. Caching both AppKit
+        // drawing passes as well would duplicate the full-size bitmaps.
+        portrait.cacheMode = .never
         let scale: CGFloat = 2
         let rotated = NSSize(width: size.height*scale, height: size.width*scale)
-        return NSImage(size: rotated, flipped: false) { _ in
+        let display = NSImage(size: rotated, flipped: false) { _ in
             NSGraphicsContext.saveGraphicsState()
             let t = NSAffineTransform()
             t.translateX(by: 0, yBy: rotated.height)
@@ -37,6 +121,8 @@ import AppKit
             NSGraphicsContext.restoreGraphicsState()
             return true
         }
+        display.cacheMode = .never
+        return display
     }
 
     private static func fill(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ color: NSColor, radius: CGFloat = 0) {
@@ -95,19 +181,17 @@ import AppKit
         }
     }
 
-    private static func home(_ rect: NSRect, unlocked: Bool) {
+    private static func home(_ rect: NSRect, icon: NSImage?) {
         let colors = [NSColor(srgbRed:0.075,green:0.12,blue:0.18,alpha:1), NSColor(srgbRed:0.19,green:0.30,blue:0.38,alpha:1), NSColor(srgbRed:0.48,green:0.43,blue:0.41,alpha:1)]
         NSGradient(colors: colors)?.draw(in: rect, angle: 57)
         text("20:16",32,112,62,.light,.white)
-        guard unlocked else { return }
-        if let url=AppResources.bundle.url(forResource:"swordswoman_icon",withExtension:"jpg"), let icon=NSImage(contentsOf:url) {
-            let r=NSRect(x:32,y:355,width:63,height:63)
-            NSGraphicsContext.saveGraphicsState()
-            NSBezierPath(roundedRect:r,xRadius:15,yRadius:15).addClip()
-            icon.draw(in:r,from:.zero,operation:.sourceOver,fraction:1,respectFlipped:true,hints:nil)
-            NSGraphicsContext.restoreGraphicsState()
-            text("电子女友",34,425,14,.medium,.white)
-        }
+        guard let icon else { return }
+        let r = NSRect(x: 32, y: 355, width: 63, height: 63)
+        NSGraphicsContext.saveGraphicsState()
+        NSBezierPath(roundedRect: r, xRadius: 15, yRadius: 15).addClip()
+        icon.draw(in: r, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+        NSGraphicsContext.restoreGraphicsState()
+        text("电子女友", 34, 425, 14, .medium, .white)
         for (i,name) in ["phone.fill","message.fill","camera.fill"].enumerated() {
             let x=CGFloat(i)*98+62;fill(x,733,54,54,.white.withAlphaComponent(0.18),radius:16)
             symbol(name,x+14,747,21,.white)

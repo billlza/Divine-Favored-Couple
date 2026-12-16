@@ -1,14 +1,11 @@
 """Export the evaluated scenery, instances and matched daylight materials from Blender."""
 import hashlib
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import bpy
 import numpy as np
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from walk_surfaces import export_sky, export_surface, oct_encode
 
 # Blender Z-up to the game's Y-up, preserving winding.
 BASIS = np.array(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)), dtype=np.float32)
@@ -20,7 +17,7 @@ def read_array(data, field, components, dtype=np.float32):
     return result.reshape(-1, components)
 
 
-def evaluated_parts(obj, register):
+def evaluated_parts(obj, register, *, eyelids=None, probe=None):
     mesh = obj.to_mesh()
     try:
         mesh.calc_loop_triangles()
@@ -41,7 +38,19 @@ def evaluated_parts(obj, register):
             block[:, :3], block[:, 6:9] = p @ BASIS[:3, :3].T, n @ BASIS[:3, :3].T
             block[:, 3] = 0
             layer = mesh.uv_layers.get(material.get("scan_uv", "")) or mesh.uv_layers.active
-            if layer:
+            if material.get("walk_reflections"):
+                if layer or material.get("walk_texture") or eyelids is not None or probe is None:
+                    raise ValueError(f"Missing or ambiguous water probe on {obj.name}")
+                block[:, 4:6] = probe[0]
+            elif eyelids is not None:
+                # These lids carry vertex pigment only. In this batch the two
+                # texture coordinates hold the signed sweep and horizontal axis heading.
+                sweep = mesh.attributes.get("Eyelid sweep")
+                if layer or material.get("walk_texture") or not sweep or sweep.data_type != "FLOAT" or sweep.domain != "POINT":
+                    raise ValueError(f"Missing sweep or ambiguous vertex data on {obj.name}")
+                block[:, 4] = read_array(sweep.data, "value", 1).ravel()[vi]
+                block[:, 5] = eyelids
+            elif layer:
                 uv = read_array(layer.uv, "vector", 2)[li]
                 repeat = material.get("walk_repeat", (1, 1, 1))
                 block[:, 4:6] = uv / np.asarray(repeat[:2])
@@ -49,31 +58,54 @@ def evaluated_parts(obj, register):
             else:
                 block[:, 4:6] = 0
             block[:, 12] = 0
-            if attribute:
+            if material.get("walk_attachment"):
+                # Flexible blades use the otherwise empty pigment alpha for the
+                # stem's weight. Old, unpainted tree crowns are free at every point.
+                attachment = mesh.attributes.get(material["walk_attachment"])
+                if attribute or not attachment or attachment.domain != "POINT" or attachment.data_type != "FLOAT":
+                    raise ValueError(f"Missing or ambiguous leaf attachment on {obj.name}")
+                block[:, 12] = read_array(attachment.data, "value", 1).ravel()[vi]
+            elif attribute:
                 if attribute.domain not in ("POINT", "CORNER"):
                     raise ValueError(f"Unsupported tint domain {attribute.domain}")
-                block[:, 9:12] = tints[vi if attribute.domain == "POINT" else li, :3]
-                block[:, 12] = .38 if material.get("walk_texture") else 1
+                pigment = tints[vi if attribute.domain == "POINT" else li]
+                tint = pigment[:, :3]
+                if "walk_stain" in material:
+                    block[:, 9:12] = material["walk_stain"]
+                    block[:, 12] = tint[:, 0]
+                elif "walk_exposure" in material:
+                    block[:, 9:12] = tint
+                    block[:, 12] = 1 - material["walk_exposure"] * pigment[:, 3]
+                else:
+                    block[:, 9:12] = tint
+                    block[:, 12] = .38 if material.get("walk_texture") else 1
+            elif "walk_stain" in material or "walk_exposure" in material:
+                raise ValueError(f"Missing wear or exposure mask on {obj.name}")
             yield register(material), block
     finally:
         obj.to_mesh_clear()
 
 
 def batch_stationary(prototypes):
+    from walk_surfaces import oct_encode
+
     stationary, repeated = {}, []
-    for parts, placements, anchor in prototypes.values():
+    for parts, placements, anchor, gaze, lids in prototypes.values():
         for mid, block in parts:
             if len(placements) == 1:
                 transform = placements[0]
                 block[:, :3] = block[:, :3] @ transform[:3, :3].T + transform[:3, 3]
                 block[:, 6:9] = block[:, 6:9] @ np.linalg.inv(transform[:3, :3])
-                stationary.setdefault((mid, anchor), []).append(block)
+                stationary.setdefault((mid, anchor, gaze, lids), []).append(block)
             else:
-                repeated.append((mid, anchor, block, placements))
-    merged = [(mid, anchor, np.concatenate(chunks), [np.eye(4)]) for (mid, anchor), chunks in stationary.items()]
+                if gaze is not None:
+                    raise ValueError("A neck pivot cannot be shared across world placements")
+                repeated.append((mid, anchor, gaze, lids, block, placements))
+    merged = [(mid, anchor, gaze, lids, np.concatenate(chunks), [np.eye(4)])
+              for (mid, anchor, gaze, lids), chunks in stationary.items()]
     points, indices, parts, instances = [], [], [], []
     first, total = 0, 0
-    for mid, anchor, block, transforms in (*merged, *repeated):
+    for mid, anchor, gaze, lids, block, transforms in (*merged, *repeated):
         packed = np.column_stack((block[:, :6], oct_encode(block[:, 6:9]), block[:, 9:13]))
         unique, lookup = np.unique(packed, axis=0, return_inverse=True)
         points.append(unique)
@@ -82,24 +114,58 @@ def batch_stationary(prototypes):
         parts.append({"firstIndex": total, "indexCount": len(block), "material": mid})
         if anchor is not None:
             parts[-1]["anchor"] = anchor
+        if gaze is not None:
+            parts[-1]["glance"] = gaze
+        if lids is not None:
+            parts[-1]["blink"] = lids
         instances.extend({"part": part, "matrix": matrix.T.ravel().tolist()} for matrix in transforms)
         first += len(unique)
         total += len(block)
     return np.concatenate(points), np.concatenate(indices), parts, instances
 
 
+def street_vertices(vertices):
+    """Keep position, occlusion, UV and octahedral normals in binary32.
+
+    Metal can fetch the four linear dyes as a half4 directly. Check the
+    normalised range before conversion so out-of-range values cannot round in.
+    """
+    if vertices.ndim != 2 or vertices.shape[1] != 12 or not np.isfinite(vertices).all():
+        raise ValueError("Expected finite street vertices")
+    tint = vertices[:, 8:]
+    if np.any(tint < 0) or np.any(tint > 1):
+        raise ValueError("Street tint must be in [0, 1]")
+    packed = np.empty(len(vertices), dtype=[("shape", "<f4", 8), ("tint", "<f2", 4)])
+    packed["shape"] = vertices[:, :8]
+    packed["tint"] = tint
+    # Canonical +0 keeps the unsigned half-word validation identical on Intel and Apple Silicon.
+    packed["tint"][packed["tint"] == 0] = 0.
+    return packed
+
+
 def export(blend, target, *, name="pingxi", shared_sky=None):
+    from pingxi_reflections import ATLAS, locations, reflect
+    from walk_surfaces import export_sky, export_surface
+
     if target.exists():
         raise FileExistsError(target)
     target.mkdir(parents=True)
     bpy.ops.wm.open_mainfile(filepath=str(blend.resolve()), load_ui=False, use_scripts=False)
+    probes = locations(bpy.context.scene) if name == "pingxi" else {}
     materials, ids, prototypes = [], {}, {}
+    fine_materials = set()
 
     def register(material):
         key = material.as_pointer()
         if key not in ids:
             ids[key] = len(materials)
+            if material.get("fine_occlusion"):
+                fine_materials.add(ids[key])
             surface = export_surface(material, target)
+            if material.get("walk_reflections"):
+                surface["reflection"] = ATLAS
+            if material.get("walk_cornea"):
+                surface["cornea"] = True
             if material.get("horizon"):
                 surface["horizon"] = True
             materials.append(surface)
@@ -123,16 +189,44 @@ def export(blend, target, *, name="pingxi", shared_sky=None):
                 placement = np.asarray(parent.matrix_world.inverted()) @ placement
                 break
             parent = parent.parent
-        key = (obj.original.as_pointer(), obj.data.as_pointer(), anchor)
+        gaze = None
+        if obj.get("looks_at_road"):
+            home = obj.parent
+            if name != "pingxi" or not home or "resident" not in home or anchor is not None:
+                raise ValueError(f"Missing placement of {obj.name}")
+            neck = BASIS @ np.asarray(home.matrix_world) @ np.array((*home["neck"], 1.))
+            gaze = (*neck[:3].tolist(), home.rotation_euler.z + home["face_yaw"])
+        lids = None
+        if "blink_pivot" in obj:
+            if gaze is None or "blink_timing" not in obj:
+                raise ValueError(f"Missing head or blink timing on {obj.name}")
+            hinge = BASIS @ placement @ np.array((*obj["blink_pivot"], 1.))
+            lids = (*hinge[:3].tolist(), *obj["blink_timing"])
+        key = (obj.original.as_pointer(), obj.data.as_pointer(), anchor, gaze, lids)
         if key not in prototypes:
-            prototypes[key] = (list(evaluated_parts(obj, register)), [], anchor)
+            axis = gaze[3] if lids is not None else None
+            parts = evaluated_parts(obj, register, eyelids=axis, probe=probes.get(obj.original.name))
+            prototypes[key] = (list(parts), [], anchor, gaze, lids)
         prototypes[key][1].append(BASIS @ placement @ BASIS.T)
     vertices, indices, groups, placements = batch_stationary(prototypes)
+    del prototypes
+    if name == "pingxi":
+        from pingxi_occlusion import bake
+        reflect(bpy.context.scene, probes, target)
+        bake(vertices, indices, groups, placements, fine_materials)
+        points = street_vertices(vertices)
+    else:
+        points = vertices.astype("<f4", copy=False)
     vertex_file, index_file = target / (name+".vertices"), target / (name+".indices")
-    vertices.astype("<f4").tofile(vertex_file)
+    points.tofile(vertex_file)
     indices.astype("<u4").tofile(index_file)
-    digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
-    manifest = {"version": 2, ("route" if name == "pingxi" else "scene"): name, "vertexFile": vertex_file.name, "vertexStride": 48,
+
+    def digest(path):
+        with path.open("rb") as stream:
+            return hashlib.file_digest(stream, "sha256").hexdigest()
+
+    manifest = {"version": 3 if name == "pingxi" else 2, ("route" if name == "pingxi" else "scene"): name,
+                "vertexFile": vertex_file.name, "vertexStride": points.strides[0],
                 "vertexCount": len(vertices), "indexFile": index_file.name, "indexCount": len(indices),
                 "sky": shared_sky or export_sky(bpy.context.scene, target),
                 "materials": materials, "parts": groups, "instances": placements,
@@ -142,4 +236,7 @@ def export(blend, target, *, name="pingxi", shared_sky=None):
 
 
 if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+    here = Path(__file__).resolve().parent
+    sys.path[:0] = [str(here), str(here.parents[6] / "Scripts")]
     export(*map(Path, sys.argv[sys.argv.index("--") + 1:]))

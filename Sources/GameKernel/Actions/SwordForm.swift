@@ -81,6 +81,21 @@ public enum SwordForm: String, CaseIterable, Codable, Sendable {
     }
   }
 
+  /// Seconds the fight stands still when the stroke connects, longer for heavier forms. Cloud Without Form never
+  /// strikes anyone, so it has none.
+  public var hitStop: Float {
+    switch self {
+    case .startledBough: 0.045
+    case .dappledCanopy: 0.05
+    case .drivingRain: 0.06
+    case .breakingWaves: 0.07
+    case .overCangzhou: 0.08
+    case .whiteStag: 0.09
+    case .daoOne: 0.14
+    case .cloudWithoutForm: 0
+    }
+  }
+
   public var reach: Float {
     switch self {
     case .startledBough: 4.5

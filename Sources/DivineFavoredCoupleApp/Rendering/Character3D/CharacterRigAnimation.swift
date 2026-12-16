@@ -100,12 +100,16 @@ final class CharacterRigPlayer {
     let swordActions: [String: SwordArtBank.Action]
     private let hand: Int?
     private(set) var handSkin = matrix_identity_float4x4
+    private var headPivot = SIMD4<Float>(0, 0, 0, 1)
+    private var backOfHead = SIMD4<Float>(0, 0, 1, 0)
     private let standing: CharacterRigAnimation.Clip
     private let walking: CharacterRigAnimation.Clip
+    private let soles: TravelFooting.Pair?
+    private(set) var footing: TravelFooting?
     /// The joints that turn to look, each lying below the one before it.
     private let chest: Int, neck: Int, head: Int
 
-    init(rig: CharacterRigAnimation, device: MTLDevice) throws {
+    init(rig: CharacterRigAnimation, device: MTLDevice, soles: TravelFooting.Pair? = nil) throws {
         try rig.validate()
         guard let standing = rig.clips.first(where: { $0.name == "idle" }),
               let walking = rig.clips.first(where: { $0.name == "walking" }) else {
@@ -120,6 +124,7 @@ final class CharacterRigPlayer {
             throw CharacterNativePackage.PackageError.invalid("rig GPU allocation")
         }
         hand = bone("hand_R")
+        self.soles = soles
         swordActions = Dictionary(uniqueKeysWithValues: (rig.swordplay?.actions ?? []).map { ($0.clip.name, $0) })
         self.rig = rig
         self.standing = standing
@@ -132,13 +137,13 @@ final class CharacterRigPlayer {
     }
 
     /// Poses her `time` seconds into the ambience, which is a finite number, travelling as `traveller` travels and
-    /// turned to look as `gaze` turns her.
-    func show(time: Double, traveller: TravellerPose, gaze: GazePose, sword: SwordMoment? = nil, defeatSeconds: Float? = nil) {
+    /// turned to look as `gaze` turns her, and in the sword casts `swords` shows, oldest first.
+    func show(time: Double, traveller: TravellerPose, gaze: GazePose, swords: [SwordMoment] = [], defeatSeconds: Float? = nil) {
         pose(time: time, gaitPhase: traveller.gaitPhase, travelWeight: traveller.travelWeight, lean: traveller.lean,
-             gaze: gaze, sword: sword, defeatSeconds: defeatSeconds)
+             gaze: gaze, swords: swords, defeatSeconds: defeatSeconds)
     }
 
-    private func pose(time: Double, gaitPhase: Float, travelWeight: Float, lean: Float, gaze: GazePose, sword: SwordMoment? = nil, defeatSeconds: Float? = nil) {
+    private func pose(time: Double, gaitPhase: Float, travelWeight: Float, lean: Float, gaze: GazePose, swords: [SwordMoment] = [], defeatSeconds: Float? = nil) {
         precondition(time.isFinite, "the ambience's time is a number of seconds")
         let standingPeriod = Double(standing.frames.count) / Double(standing.fps)
         let intoStanding = time - (time / standingPeriod).rounded(.down) * standingPeriod
@@ -151,11 +156,16 @@ final class CharacterRigPlayer {
         if let defeatSeconds, let fall = rig.swordplay?.defeat {
             let frame = min(max(0,defeatSeconds)*fall.fps,Float(fall.frames.count-1))
             local = Self.sample(fall,at:frame)
-        } else if let sword, let action = swordActions[sword.form.rawValue] {
-            let p = sword.progress
-            let weight = SwordMoment.ease(0, 0.12, p) * (1 - SwordMoment.ease(0.84, 1, p))
-            let performance = Self.sample(action.clip, at: p * Float(action.clip.frames.count - 1))
-            local = zip(local, performance).map { Pose.mix($0, $1, weight) }
+        }
+        // Each cast takes her from the pose beneath it, the oldest first, as far as it holds her: a cast cut short lets
+        // go of her as its picture does, into her stance, her walk or her fall, and one started over it takes her from
+        // wherever that leaves her.
+        for sword in swords {
+            // A cast with no action here is not drawn either: the sword's renderer refuses the frame for it, and the
+            // game refuses to cast it in the first place.
+            guard let action = swordActions[sword.form.rawValue] else { continue }
+            let performance = Self.sample(action.clip, at: sword.progress * Float(action.clip.frames.count - 1))
+            local = zip(local, performance).map { Pose.mix($0, $1, sword.hold) }
         }
         // Each joint is left turned by its own share of the gaze together with the shares of the joints below it.
         let toChest = gaze.chest, toNeck = toChest + gaze.neck, toHead = toNeck + gaze.head
@@ -176,8 +186,21 @@ final class CharacterRigPlayer {
             world.append(transform)
             skin.append(rolled * transform * bone.inverseBindMatrix)
         }
+        // The bind mesh faces -Z. The skin transform carries its +Z axis to
+        // the nape, independent of the author's local bone axis convention.
+        headPivot = rolled * world[head].columns.3
+        backOfHead = skin[head].columns.2
         if let hand { handSkin = skin[hand] }
+        if let soles {
+            footing = TravelFooting(left: soles.left.contact(in: world), right: soles.right.contact(in: world), lean: lean)
+        }
         buffer.contents().copyMemory(from: skin, byteCount: skin.count * MemoryLayout<simd_float4x4>.stride)
+    }
+
+    /// Use the animated head, including gaze and the lean into a turn.
+    /// The model is placed by a uniform scale, a yaw and a translation.
+    func seesNape(from eye: SIMD3<Float>, model: simd_float4x4) -> Bool {
+        simd_dot(model * backOfHead, SIMD4(eye, 1) - model * headPivot) > 0
     }
 
     /// `clip` `frame` frames from its start, which is not before it, between the two frames around it; its last

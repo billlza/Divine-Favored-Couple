@@ -10,6 +10,15 @@ import simd
 /// 角色顶点结构
 /// 用于皮肤和身体网格渲染
 public struct CharacterVertex: Sendable {
+    /// The packed stream uses the fourth word of the 16-byte position slot from v3 onward.
+    /// Read that word directly from the bytes, never through Swift SIMD3 padding.
+    static let occlusionOffset = 3 * MemoryLayout<Float>.stride
+    /// Signed displacement in metres along cross(tangent, normal). A value of
+    /// zero selects ordinary triangles, including the broad hair cards.
+    static let strandOffset = MemoryLayout<CharacterVertex>.offset(of: \.normal)! + 3 * MemoryLayout<Float>.stride
+    static let uvOffset = MemoryLayout<CharacterVertex>.offset(of: \.uv)!
+    static let lidOffset = MemoryLayout<CharacterVertex>.offset(of: \.lidMicrometres)!
+
     /// 位置 (12 bytes)
     public var position: SIMD3<Float>
     /// 法线 (12 bytes)
@@ -18,8 +27,9 @@ public struct CharacterVertex: Sendable {
     public var tangent: SIMD4<Float>
     /// UV 坐标 (8 bytes)
     public var uv: SIMD2<Float>
-    /// Vertical and depth displacement of the authored closed-lid shape, in metres.
-    public var lidTravel: SIMD2<Float> = .zero
+    /// V4 stores the closed shape's XYZ displacement and the forward correction at half closure.
+    /// Both are in the same bind space as position, in signed micrometres.
+    public var lidMicrometres: SIMD4<Int16> = .zero
     /// 骨骼索引 (16 bytes, 最多 4 个骨骼)
     public var boneIndices: SIMD4<UInt32>
     /// 骨骼权重 (16 bytes, 对应 4 个骨骼)
@@ -49,11 +59,17 @@ public struct CharacterVertex: Sendable {
         descriptor.attributes[0].format = .float3
         descriptor.attributes[0].offset = MemoryLayout<CharacterVertex>.offset(of: \.position)!
         descriptor.attributes[0].bufferIndex = 0
+        descriptor.attributes[7].format = .float
+        descriptor.attributes[7].offset = occlusionOffset
+        descriptor.attributes[7].bufferIndex = 0
         
         // Normal (attribute 1)
         descriptor.attributes[1].format = .float3
         descriptor.attributes[1].offset = MemoryLayout<CharacterVertex>.offset(of: \.normal)!
         descriptor.attributes[1].bufferIndex = 0
+        descriptor.attributes[8].format = .float
+        descriptor.attributes[8].offset = strandOffset
+        descriptor.attributes[8].bufferIndex = 0
         
         // Tangent (attribute 2)
         descriptor.attributes[2].format = .float4
@@ -62,10 +78,10 @@ public struct CharacterVertex: Sendable {
         
         // UV (attribute 3)
         descriptor.attributes[3].format = .float2
-        descriptor.attributes[3].offset = MemoryLayout<CharacterVertex>.offset(of: \.uv)!
+        descriptor.attributes[3].offset = uvOffset
         descriptor.attributes[3].bufferIndex = 0
-        descriptor.attributes[6].format = .float2
-        descriptor.attributes[6].offset = MemoryLayout<CharacterVertex>.offset(of: \.lidTravel)!
+        descriptor.attributes[6].format = .short4
+        descriptor.attributes[6].offset = lidOffset
         descriptor.attributes[6].bufferIndex = 0
         
         // Bone Indices (attribute 4)

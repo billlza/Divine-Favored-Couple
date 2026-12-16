@@ -25,7 +25,7 @@ struct WalkingHUD: View {
                 }
                 Spacer()
                 if introduction {
-                    Text("WASD  行走     ⇧  疾行     鼠标环视     滚轮推拉     按住 ⌘ 使用指针")
+                    Text(hud.roadIntroduction)
                         .font(.callout).shadow(color: .black, radius: 3)
                         .padding(.horizontal, 17).padding(.vertical, 6)
                         .background(Folio.deep.opacity(0.62), in: Capsule())
@@ -40,9 +40,7 @@ struct WalkingHUD: View {
                 Button("山河图志    M", action: onJourney)
                 Button("行旅手记    Esc", action: onMenu)
                 Divider()
-                Text("WASD 移动 · Shift 疾行")
-                Text("鼠标环视 · 滚轮推拉 · Q 回到身后")
-                Text("按住 ⌘ 使用指针")
+                ForEach(hud.roadMenu, id: \.self) { Text($0) }
             } label: {
                 Image(systemName: "line.3.horizontal").font(.system(size: 16, weight: .medium))
                     .frame(width: 42, height: 38).shadow(color: .black, radius: 3)

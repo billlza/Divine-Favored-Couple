@@ -12,7 +12,7 @@ final class ArenaEncounterPresentationTests: XCTestCase {
     let base = CameraPose(eye: SIMD3(1, 1.7, -3.3), target: SIMD3(0, 1, 0), fieldOfView: 50)
     for end in [SIMD3<Float>(-3, 0, -3), SIMD3<Float>(0, 0, -8), SIMD3<Float>(8, 0, 0)] {
       let moment = SwordMoment(
-        form: .daoOne, seconds: 1.50, origin: .zero, target: end, heading: 0, connected: true)
+        form: .daoOne, seconds: 1.50, origin: .zero, target: end, heading: 0, sinceContact: 0)
       let camera = moment.camera(base, reduceMotion: false)
       let vp = try lens.matrix(fieldOfView: camera.fieldOfView, aspect: 1.22) * camera.viewMatrix()
       for p in [

@@ -10,13 +10,29 @@ struct CangyunRuntimeScene {
         let texture: MTLTexture?
         let cutout: Bool
         let detail: MTLTexture?
+        let reflection: MTLTexture?
+        let cornea: Bool
+        let silt: Bool
         let response: SIMD4<Float>
         let horizon: Bool
+
+        /// WalkMaterial.maps.x in WalkLighting.metal. Water and the photographic
+        /// surfaces share a texture slot. The cornea reflects the sky directly.
+        enum Surface: UInt32 { case solid, albedo, water, cornea, silt }
+
+        var surface: Surface {
+            if cornea { return .cornea }
+            if reflection != nil { return .water }
+            if silt { return .silt }
+            return texture == nil ? .solid : .albedo
+        }
     }
     enum Anchor: String, Decodable { case trainingDummy }
 
     struct Part {
         let anchor: Anchor?
+        let glance: Glance?
+        let blink: Blink?
         let start: Int
         let count: Int
         let material: Int
@@ -29,9 +45,11 @@ struct CangyunRuntimeScene {
         let part: Int
         let matrices: MTLBuffer
         let count: Int
+        let groves: [WalkGrove]
     }
 
-    let route: CangyunWalkRoute.ID?
+    let walkway: CangyunWalkRoute?
+    var route: CangyunWalkRoute.ID? { walkway?.id }
     let vertices: MTLBuffer
     let indices: MTLBuffer
     let materials: [Material]
@@ -48,6 +66,7 @@ struct CangyunRuntimeScene {
         var lamps = swordLamps
         encoder.setFragmentBytes(&lamps,length:MemoryLayout<SwordLamps>.stride,index:7)
         encoder.setVertexBuffer(vertices, offset: 0, index: 0)
+        let frustum = WalkFrustum(viewProjection)
         let nearFrame = WalkDaylight.Frame(projection: viewProjection, eyeTime: SIMD4(eye,time))
         var shifted = matrix_identity_float4x4
         let origin = horizonOrigin.map { SIMD3($0.x,0,$0.z) } ?? .zero
@@ -57,6 +76,10 @@ struct CangyunRuntimeScene {
         dummyFrame.anchor = SIMD4(dummyPosition ?? .zero, 0)
         var boundAnchor: Anchor?
         var drawingHorizon = false
+        let traveller = character.map { renderer in
+            let position = renderer.modelMatrix.columns.3
+            return SIMD3(position.x, position.y, position.z)
+        }
         for batch in batches {
             let part = parts[batch.part], material = materials[part.material]
             if part.anchor == .trainingDummy && dummyPosition == nil { continue }
@@ -68,14 +91,25 @@ struct CangyunRuntimeScene {
                 encoder.setFragmentBytes(&camera, length: MemoryLayout<WalkDaylight.Frame>.stride, index: 0)
             }
             var surface = WalkDaylight.Surface(color: material.color, response: material.response,
-                maps: SIMD4(material.texture == nil ? 0 : 1, material.detail == nil ? 0 : 1, material.cutout ? 1 : 0, 0))
-            encoder.setVertexBuffer(batch.matrices, offset: 0, index: 2)
+                maps: SIMD4(material.surface.rawValue, material.detail == nil ? 0 : 1, material.cutout ? 1 : 0, route == .pingxi ? 1 : 0))
+            if let gaze = part.glance {
+                surface.glance = SIMD4(gaze.neck, gaze.turn(towards: traveller, time: time))
+            }
+            if let blink = part.blink {
+                surface.lids = SIMD4(blink.pivot, blink.closure(time: time))
+            }
             encoder.setVertexBytes(&surface, length: MemoryLayout<WalkDaylight.Surface>.stride, index: 3)
             encoder.setFragmentBytes(&surface, length: MemoryLayout<WalkDaylight.Surface>.stride, index: 1)
-            encoder.setFragmentTexture(material.texture ?? daylight.sky, index: 0)
+            encoder.setFragmentTexture(material.reflection ?? material.texture ?? daylight.sky, index: 0)
             encoder.setFragmentTexture(material.detail ?? daylight.sky, index: 1)
-            encoder.drawIndexedPrimitives(type: .triangle, indexCount: part.count, indexType: .uint32,
-                indexBuffer: indices, indexBufferOffset: part.start * 4, instanceCount: batch.count)
+            func draw(_ range: Range<Int>) {
+                let offset = range.lowerBound * MemoryLayout<simd_float4x4>.stride
+                encoder.setVertexBuffer(batch.matrices, offset: offset, index: 2)
+                encoder.drawIndexedPrimitives(type: .triangle, indexCount: part.count, indexType: .uint32,
+                    indexBuffer: indices, indexBufferOffset: part.start * 4, instanceCount: range.count)
+            }
+            if batch.groves.isEmpty { draw(0..<batch.count) }
+            else { frustum.visible(batch.groves, draw: draw) }
         }
     }
 
@@ -97,6 +131,9 @@ struct CangyunRuntimeScene {
             let name: String
             let texture: String?
             let surfaceMap: String?
+            let reflection: String?
+            let cornea: Bool?
+            let silt: Bool?
             let cutout: Bool?
             let roughness: Float?
             let saturation: Float?
@@ -106,6 +143,8 @@ struct CangyunRuntimeScene {
         }
         struct Part: Decodable {
             let anchor: Anchor?
+            let glance: [Float]?
+            let blink: [Float]?
             let firstIndex: Int
             let indexCount: Int
             let material: Int
@@ -157,7 +196,9 @@ struct CangyunRuntimeScene {
                   !name.contains(".."), !name.contains("\\") else { throw LoadError.invalidAsset }
             return url.deletingLastPathComponent().appendingPathComponent(name)
         }
-        guard (1...2).contains(manifest.version), manifest.route == route, manifest.scene == scene, manifest.vertexStride == MemoryLayout<WorldMeshVertex>.stride,
+        let layout = try WalkVertexLayout(version: manifest.version)
+        guard manifest.route == route, manifest.scene == scene,
+              manifest.version < 3 || route == .pingxi, manifest.vertexStride == layout.byteCount,
               (3...4_000_000).contains(manifest.vertexCount), (3...12_000_000).contains(manifest.indexCount),
               !manifest.parts.isEmpty,
               (1...12000).contains(manifest.instances.count), (1...256).contains(manifest.materials.count) else {
@@ -165,11 +206,9 @@ struct CangyunRuntimeScene {
         }
         let data = try Data(contentsOf: file(manifest.vertexFile), options: .mappedIfSafe)
         let hash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-        guard data.count == manifest.vertexCount * manifest.vertexStride, hash == manifest.sha256 else {
+        guard data.count == manifest.vertexCount * manifest.vertexStride, hash == manifest.sha256, layout.valid(data) else {
             throw LoadError.invalidAsset
         }
-        let finite = data.withUnsafeBytes { raw in raw.bindMemory(to: Float.self).allSatisfy(\.isFinite) }
-        guard finite else { throw LoadError.invalidAsset }
         let indexData = try Data(contentsOf: file(manifest.indexFile), options: .mappedIfSafe)
         let indexHash = SHA256.hash(data: indexData).map { String(format: "%02x", $0) }.joined()
         guard indexData.count == manifest.indexCount * 4, indexHash == manifest.indexSHA256,
@@ -208,8 +247,23 @@ struct CangyunRuntimeScene {
             else { throw LoadError.invalidAsset }
             let texture = try material.texture.map { try image(file($0), color: true) }
             let detail = try material.surfaceMap.map { try image(file($0), color: false) }
+            let reflection = try material.reflection.map { try image(file($0), color: true) }
+            if let reflection {
+                guard layout == .painted, texture == nil, detail == nil, motion == 0,
+                      reflection.width == 1024, reflection.height == 512 else { throw LoadError.invalidAsset }
+            }
+            if material.cornea == true {
+                guard layout == .painted, texture == nil, detail == nil, reflection == nil,
+                      motion == 0, material.horizon != true else { throw LoadError.invalidAsset }
+            }
+            if material.silt == true {
+                guard layout == .painted, texture != nil, detail != nil, motion == 0,
+                      material.cutout != true, material.horizon != true else { throw LoadError.invalidAsset }
+            }
             return Material(color: SIMD4(material.color[0], material.color[1], material.color[2], material.color[3]),
-                texture: texture, cutout: material.cutout == true, detail: detail, response: SIMD4(rough, saturation, motion, manifest.version == 2 ? 1 : 0), horizon: material.horizon == true)
+                texture: texture, cutout: material.cutout == true, detail: detail, reflection: reflection, cornea: material.cornea == true,
+                silt: material.silt == true,
+                response: SIMD4(rough, saturation, motion, Float(manifest.version - 1)), horizon: material.horizon == true)
         }
         let parts = try manifest.parts.map { part in
             guard part.firstIndex >= 0, part.indexCount > 0, part.indexCount % 3 == 0,
@@ -219,7 +273,33 @@ struct CangyunRuntimeScene {
             guard part.anchor == nil || (scene == "training_court" && !materials[part.material].horizon) else {
                 throw LoadError.invalidAsset
             }
-            return Part(anchor: part.anchor, start: part.firstIndex, count: part.indexCount, material: part.material)
+            let glance = try part.glance.map(Glance.init)
+            let material = materials[part.material]
+            guard glance == nil || (manifest.version == 3 && route == .pingxi && part.anchor == nil &&
+                                    material.response.z == 0 && !material.horizon && material.reflection == nil) else {
+                throw LoadError.invalidAsset
+            }
+            let blink = try part.blink.map { try Blink($0, glance: glance) }
+            guard !material.cornea || (glance != nil && blink == nil) else { throw LoadError.invalidAsset }
+            if let blink {
+                let range = part.firstIndex..<(part.firstIndex + part.indexCount)
+                guard let glance, material.texture == nil, material.detail == nil,
+                      layout.validLids(vertices: data, indices: indexData, range: range,
+                                       hinge: blink.pivot, yaw: glance.restYaw) else { throw LoadError.invalidAsset }
+            }
+            return Part(anchor: part.anchor, glance: glance, blink: blink, start: part.firstIndex,
+                        count: part.indexCount, material: part.material)
+        }
+        if layout == .painted {
+            let faces = Set(parts.filter { $0.blink == nil }.compactMap(\.glance))
+            let lids = parts.filter { $0.blink != nil }.compactMap(\.glance)
+            let eyes = parts.filter { materials[$0.material].cornea }.compactMap(\.glance)
+            guard !faces.isEmpty, faces.count == lids.count, faces == Set(lids),
+                  faces.count == eyes.count, faces == Set(eyes) else { throw LoadError.invalidAsset }
+            let pools = parts.filter { materials[$0.material].reflection != nil }
+            guard pools.count == 1, let pool = pools.first,
+                  layout.validWater(vertices: data, indices: indexData,
+                                    range: pool.start..<(pool.start + pool.count)) else { throw LoadError.invalidAsset }
         }
         let instances = try manifest.instances.map { placement in
             let m = placement.matrix
@@ -242,8 +322,22 @@ struct CangyunRuntimeScene {
         }
         guard let indexBuffer else { throw LoadError.allocationFailed }
         let grouped = Dictionary(grouping: instances, by: \.part)
+        guard layout != .painted || grouped.count == parts.count else {
+            throw LoadError.invalidAsset
+        }
         let batches = try grouped.sorted(by: { $0.key < $1.key }).map { part, placements in
-            let transforms = placements.map(\.matrix)
+            var transforms = placements.map(\.matrix)
+            // Portraits and water captures have already been placed in metres by the exporter.
+            if parts[part].glance != nil || materials[parts[part].material].reflection != nil {
+                guard transforms.count == 1, transforms[0] == matrix_identity_float4x4 else { throw LoadError.invalidAsset }
+            }
+            var groves: [WalkGrove] = []
+            if layout == .painted && transforms.count > 1 {
+                let mesh = parts[part]
+                let range = mesh.start..<(mesh.start + mesh.count)
+                let bounds = try layout.bounds(vertices: data, indices: indexData, range: range)
+                groves = try WalkGrove.partition(&transforms, bounds: bounds, wind: materials[mesh.material].response.z)
+            }
             let buffer = transforms.withUnsafeBufferPointer { values -> MTLBuffer? in
                 guard let base = values.baseAddress else { return nil }
                 return device.makeBuffer(bytes: base, length: values.count * MemoryLayout<simd_float4x4>.stride,
@@ -252,9 +346,12 @@ struct CangyunRuntimeScene {
             guard let matrices = buffer else {
                 throw LoadError.allocationFailed
             }
-            return Batch(part: part, matrices: matrices, count: transforms.count)
+            return Batch(part: part, matrices: matrices, count: transforms.count, groves: groves)
         }
-        let daylight = try WalkDaylight(device: device, colorFormat: colorFormat, sky: sky, vertices: buffer, indices: indexBuffer, materials: materials, parts: parts, batches: batches)
-        return Self(route: route, vertices: buffer, indices: indexBuffer, materials: materials, parts: parts, batches: batches, hasTrainingDummy: parts.contains { $0.anchor == .trainingDummy }, daylight: daylight)
+        let daylight = try WalkDaylight(device: device, colorFormat: colorFormat, sky: sky, layout: layout.descriptor,
+                                        vertices: buffer, indices: indexBuffer, materials: materials, parts: parts, batches: batches)
+        return Self(walkway: try route.map(CangyunWalkRoute.load), vertices: buffer, indices: indexBuffer,
+                    materials: materials, parts: parts, batches: batches,
+                    hasTrainingDummy: parts.contains { $0.anchor == .trainingDummy }, daylight: daylight)
     }
 }

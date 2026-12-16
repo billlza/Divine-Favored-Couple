@@ -347,7 +347,7 @@ final class PlaySession: ObservableObject {
         let encounter = stage.frameEncounter(camera, player:state.character3DPosition,
             enemy:state.combatEnemy.isAlive ? state.combatEnemy.position : nil,
             seconds:directive.simulationRuns ? ambienceSeconds : 0, defeated:state.isPlayerDefeated)
-        let framed = state.swordMoment?.camera(encounter, reduceMotion: settings.reduceMotion) ?? encounter
+        let framed = state.castCamera(encounter, reduceMotion: settings.reduceMotion)
         arena = stage
         return Shot(
             figure: WorldFrame.Figure(position: state.character3DPosition, facing: state.character3DYawRadians,
@@ -362,7 +362,7 @@ final class PlaySession: ObservableObject {
         let sceneFault: String?
         if let visit {
             next.location = visit.stage.location
-            next.onTheRoad = true
+            next.fastestGait = visit.stage.simulation.motor.gaitLimit
             next.canTalkAtGate = mode.directive.inputContext == .world && visit.stage.isInTown
                 && renderState.character3DRuntimeAssetStatus.isReady && renderState.use3DCharacter
             sceneFault = visit.fault.map { PlayHUD.fault(for: $0) }

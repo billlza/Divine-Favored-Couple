@@ -1,7 +1,7 @@
 """Carry authored colour and measured surface response into the walking renderer."""
-from pathlib import Path
 import struct
 import zlib
+from pathlib import Path
 
 import bpy
 import numpy as np
@@ -39,10 +39,12 @@ def export_surface(material, target):
         image = next(n.image for n in material.node_tree.nodes if n.type == "TEX_IMAGE")
         path = target / Path(image.filepath).name
         path.write_bytes(image.packed_file.data)
-        result.update(texture=path.name, color=[.64,.75,.58,1], cutout=True, leafMotion=0.8, saturation=.88)
+        result.update(texture=path.name, color=[.64, .75, .58, 1], cutout=True, leafMotion=0.8, saturation=.88)
         return result
     if material.name.startswith("Woodland leaves"):
         result["leafMotion"] = 1
+    if material.get("walk_attachment"):
+        result["leafMotion"] = .384
     if not source:
         return result
     nodes = material.node_tree.nodes
@@ -67,9 +69,22 @@ def export_surface(material, target):
         ry = (np.roll(h, -1, axis=0) - np.roll(h, 1, axis=0)) * (0.5 * h.shape[0] * relief / repeat[1])
         length = np.sqrt(1 + rx * rx + ry * ry)
         rough = pixels(roughness)[:, :, 0]
-        write_rgb(file, np.stack((0.5 + 0.5 * rx / length, 0.5 + 0.5 * ry / length, 0.47 + 0.46 * rough), axis=2))
+        # Earlier landscape packs used a single interval for all matte scans.
+        low, high = material.get("walk_roughness", (.47, .93))
+        if not 0. <= low < high <= 1.:
+            raise ValueError(f"Invalid roughness interval on {material.name}")
+        write_rgb(file, np.stack((0.5 + 0.5 * rx / length, 0.5 + 0.5 * ry / length, low + (high - low) * rough), axis=2))
     result["surfaceMap"] = file.name
+    if material.get("walk_silt"):
+        result["silt"] = True
     return result
+
+
+def daylight(linear):
+    """Use the same exposure, highlight roll-off and sRGB transfer for sky and water probes."""
+    exposed = np.maximum(linear * .84, 0)
+    mapped = exposed / (1 + exposed)
+    return np.where(mapped <= .0031308, mapped * 12.92, 1.055 * mapped ** (1 / 2.4) - .055)
 
 
 def export_sky(scene, target, *, filename="pingxi_dawn.png", width=2048):
@@ -78,13 +93,10 @@ def export_sky(scene, target, *, filename="pingxi_dawn.png", width=2048):
         raise ValueError("The authored sky must be packed in the source")
     sky = env.image.copy()
     try:
-        if tuple(sky.size) != (width,width//2):
-            sky.scale(width,width//2)
-        linear = np.maximum(pixels(sky)[:, :, :3] * .84, 0)
-        mapped = linear / (1 + linear)
-        srgb = np.where(mapped <= .0031308, mapped * 12.92, 1.055 * mapped ** (1 / 2.4) - .055)
+        if tuple(sky.size) != (width, width // 2):
+            sky.scale(width, width // 2)
         path = target / filename
-        write_rgb(path, srgb)
+        write_rgb(path, daylight(pixels(sky)[:, :, :3]))
         return path.name
     finally:
         bpy.data.images.remove(sky)

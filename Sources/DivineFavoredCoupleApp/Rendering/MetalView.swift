@@ -9,6 +9,19 @@ import AppKit
 
 /// Metal 渲染器: pipelines, render targets and the passes that draw one `WorldFrame`.
 final class MetalRenderer {
+    /// Full-resolution input to the final pass, after any dynamic upscaling.
+    /// Kept in the same order as FxaaUniformsPP in Shaders.metal.
+    struct EdgeFilter {
+        let invResolution: SIMD2<Float>
+        let edgeThreshold: Float = 0.125
+        let edgeThresholdMin: Float = 0.0625
+        let subpix: Float = 0.75
+
+        init(input: MTLTexture) {
+            invResolution = SIMD2(1 / Float(input.width), 1 / Float(input.height))
+        }
+    }
+
     private let device: MTLDevice
     private let commandQueue: MTLCommandQueue
     private let depthPixelFormat: MTLPixelFormat
@@ -32,6 +45,7 @@ final class MetalRenderer {
     private var vignettePipelineStatePP: MTLRenderPipelineState?
     private var fxaaPipelineStatePP: MTLRenderPipelineState?
     private var copyPipelineStatePP: MTLRenderPipelineState?
+    private var overlayBasePipelineState: MTLRenderPipelineState?
     private var bloomExtractPipelineState: MTLRenderPipelineState?
     private var bloomBlurPipelineState: MTLRenderPipelineState?
     private var bloomCompositePipelineState: MTLRenderPipelineState?
@@ -87,7 +101,7 @@ final class MetalRenderer {
     private var unitCylinderVertexCount: Int = 0
 
 
-    private var swordArt: SwordArtRenderer?
+    private(set) var swordArt: SwordArtRenderer?
     private var trainingCourt: Result<CangyunRuntimeScene, DrawFault>?
     private var arenaWolf: ArenaWolfRenderer?
 
@@ -112,7 +126,11 @@ final class MetalRenderer {
         var _pad: UInt32 = 0
     }
     
-    private var didLogMissingSkinPipelineOnce: Bool = false
+    private struct CharacterDraw {
+        let renderer: Character3DRenderer
+        let pipeline: MTLRenderPipelineState
+        let pass: Character3DRenderer.RenderPass
+    }
 
     init(device: MTLDevice, pixelFormat: MTLPixelFormat, depthPixelFormat: MTLPixelFormat, sampleCount: Int = 1) {
         precondition(depthPixelFormat != .invalid, "the world is drawn with depth")
@@ -327,6 +345,9 @@ final class MetalRenderer {
             descriptor.depthAttachmentPixelFormat = .invalid
             descriptor.rasterSampleCount = sampleCount
             copyPipelineStatePP = try device.makeRenderPipelineState(descriptor: descriptor)
+            // The overlay pass carries the scene's depth, so the copy that lays its base is built for that pass.
+            descriptor.depthAttachmentPixelFormat = depthPixelFormat
+            overlayBasePipelineState = try device.makeRenderPipelineState(descriptor: descriptor)
         } catch {
             print("[MetalRenderer] Failed to create copy PP pipeline: \(error)")
         }
@@ -444,8 +465,10 @@ final class MetalRenderer {
             descriptor.colorAttachments[0].pixelFormat = pixelFormat
             descriptor.depthAttachmentPixelFormat = depthPixelFormat
             descriptor.rasterSampleCount = sampleCount
+            CharacterSurfaceMaterial.configureCoverage(descriptor.colorAttachments[0])
             authoredCharacterPipelineState = try device.makeRenderPipelineState(descriptor: descriptor)
             descriptor.fragmentFunction = library.makeFunction(name: "authoredCharacterDepthCoverage")
+            descriptor.colorAttachments[0].isBlendingEnabled = false
             descriptor.colorAttachments[0].pixelFormat = .invalid
             descriptor.rasterSampleCount = 1
             shadowDepthPipelineAuthored = try device.makeRenderPipelineState(descriptor: descriptor)
@@ -838,6 +861,31 @@ final class MetalRenderer {
     }
 
 
+    /// Commits `buffer` with what `encode` puts into it, whatever `encode` meets: a fault it throws comes back with the
+    /// buffer rather than thrown, since the buffer is committed all the same. `completed` runs exactly once, when the
+    /// GPU is done with the buffer, with how long the GPU worked on it only when `encode` says the buffer holds a whole
+    /// frame, drawn into a drawable, and the GPU finished it without an error; with nil otherwise.
+    @MainActor
+    static func submit(
+        _ buffer: MTLCommandBuffer, completed: @escaping @Sendable (_ gpuSeconds: Double?) -> Void,
+        encode: () throws(DrawFault) -> Bool
+    ) -> FrameSubmission {
+        let submission: FrameSubmission
+        let whole: Bool
+        do {
+            whole = try encode()
+            submission = .committed
+        } catch {
+            whole = false
+            submission = .brokenOff(error)
+        }
+        buffer.addCompletedHandler { buffer in
+            completed(whole && buffer.status == .completed ? buffer.gpuEndTime - buffer.gpuStartTime : nil)
+        }
+        buffer.commit()
+        return submission
+    }
+
     /// Draws `frame` for a drawable `outputSize` pixels large, at `scale` of its width and height. The camera and every
     /// moving thing come from the frame; `renderState` supplies the arena, the parallax layers, the effects and the
     /// render settings.
@@ -851,9 +899,10 @@ final class MetalRenderer {
     /// when the GPU reported an error instead, or when the frame reached no drawable, whose work is not a whole frame's.
     ///
     /// - Parameter scale: From 0.60 to 1.00.
-    /// - Returns: Whether a command buffer was committed; only then does `completed` run.
-    /// - Throws: Before anything is encoded, when the frame's lens cannot make a picture, or when the targets for the
-    ///   drawable's size cannot be made.
+    /// - Returns: What was sent to the GPU; only for a committed buffer does `completed` run. A fault met once the
+    ///   buffer exists, such as a pass the cast needs that cannot be made, comes back with it.
+    /// - Throws: Before anything is encoded, when the frame's lens cannot make a picture, when the cast or the wolf
+    ///   cannot be prepared, or when the targets for the drawable's size cannot be made.
     @MainActor
     func render(
         _ frame: WorldFrame,
@@ -862,7 +911,7 @@ final class MetalRenderer {
         scale: Float,
         takeDrawable: () -> CAMetalDrawable?,
         completed: @escaping @Sendable (_ gpuSeconds: Double?) -> Void
-    ) throws(DrawFault) -> Bool {
+    ) throws(DrawFault) -> FrameSubmission {
         let scenery: CangyunRuntimeScene?
         if let road = frame.scene { scenery = road }
         else if renderState.usesBundledTrainingCourt, !renderState.useCangyunScene { scenery = try bundledCourt() }
@@ -880,19 +929,27 @@ final class MetalRenderer {
             throw .camera(error)
         }
         let swordPacket: SwordArtRenderer.Packet?
-        if frame.scene == nil, let moment = renderState.swordMoment, renderState.use3DCharacter {
-            guard let player = renderState.character3DRenderer?.authoredRigPlayer, let bank = player.rig.swordplay else {
+        // The sword's pipelines are built with the arena's first frame, not mid-cast, so the first cast does not stall
+        // the frame it starts on, and a sword that cannot be drawn shows as the arena opens.
+        let swordPlayer = frame.scene == nil && renderState.use3DCharacter
+            ? renderState.character3DRenderer?.authoredRigPlayer : nil
+        if let bank = swordPlayer?.rig.swordplay, swordArt?.source != bank.sourceSHA256 {
+            do {
+                swordArt = try SwordArtRenderer(device: device, format: internalColorPixelFormat,
+                                                depth: depthPixelFormat, bank: bank)
+            } catch { throw .scenery(error.localizedDescription) }
+        }
+        // Casts cut short keep their effects, lights and darkness under the cast under way while the picture lets go
+        // of them.
+        let swordMoments = frame.scene == nil && renderState.use3DCharacter ? renderState.swordMomentsShown : []
+        if !swordMoments.isEmpty {
+            guard let player = swordPlayer, let bank = player.rig.swordplay, let drawing = swordArt,
+                  drawing.source == bank.sourceSHA256 else {
                 throw .scenery("李清然的剑技动作未载入")
             }
             do {
-                let drawing: SwordArtRenderer
-                if let swordArt, swordArt.source == bank.sourceSHA256 { drawing = swordArt }
-                else {
-                    drawing = try SwordArtRenderer(device: device, format: internalColorPixelFormat, bank: bank)
-                    swordArt = drawing
-                }
                 let model = createCharacterModelMatrix(figure: frame.figure, metreCoordinates: true)
-                swordPacket = try drawing.prepare(moment: moment, player: player, model: model,
+                swordPacket = try drawing.prepare(moments: swordMoments, player: player, model: model,
                             eye: frame.camera.eye, reduced: frame.reduceMotion,
                             wind: SIMD3(cos(renderState.currentWindDirection), 0, sin(renderState.currentWindDirection)) * renderState.currentWindStrength)
             } catch { throw .scenery(error.localizedDescription) }
@@ -909,111 +966,110 @@ final class MetalRenderer {
         let targets = try prepareTargets(width: width, height: height)
 
         guard let commandBuffer = commandQueue.makeCommandBuffer() else {
-            return false
+            return .notCommitted
         }
-        // Whatever is encoded below, the buffer is committed, and says when the GPU is done with it: with its time only
-        // when it holds a whole frame, drawn into a drawable, and the GPU finished it without an error.
-        var presented = false
-        defer {
-            let whole = presented
-            commandBuffer.addCompletedHandler { buffer in
-                completed(whole && buffer.status == .completed ? buffer.gpuEndTime - buffer.gpuStartTime : nil)
+        // From here on nothing is thrown: the buffer is committed whatever `encode` meets.
+        return Self.submit(commandBuffer, completed: completed, encode: encode)
+
+        /// Encodes the frame into the buffer; whether it reached a drawable, which it presents.
+        func encode() throws(DrawFault) -> Bool {
+            renderViewportSize = CGSize(width: content.width, height: content.height)
+
+            // Encode GPU particle simulation (compute) on the SAME commandBuffer (best practice).
+            // Must happen before any render pass that reads particle buffers.
+            if scenery == nil, !renderState.useCangyunScene, renderState.parallaxLayers.contains(where: { $0.isParticleLayer }) {
+                encodePackParticleSimulationGPU(commandBuffer: commandBuffer, renderState: renderState,
+                                                seconds: frame.ambienceSeconds)
             }
-            commandBuffer.commit()
-        }
-        renderViewportSize = CGSize(width: content.width, height: content.height)
 
-        // Encode GPU particle simulation (compute) on the SAME commandBuffer (best practice).
-        // Must happen before any render pass that reads particle buffers.
-        if scenery == nil, !renderState.useCangyunScene, renderState.parallaxLayers.contains(where: { $0.isParticleLayer }) {
-            encodePackParticleSimulationGPU(commandBuffer: commandBuffer, renderState: renderState,
-                                            seconds: frame.ambienceSeconds)
-        }
-
-        if let wolfFrame, let arenaWolf {
-            do { try arenaWolf.shadowPass(commandBuffer, frame:wolfFrame) }
-            catch { throw .scenery(error.localizedDescription) }
-        }
-        renderState.character3DRenderer?.walkDaylight = scenery?.daylight
-        if renderState.use3DCharacter, let character = renderState.character3DRenderer,
-           let depthState = depthStencilState {
-            character.modelMatrix = createCharacterModelMatrix(figure: frame.figure,
-                                                               metreCoordinates: character.usesMetreCoordinates)
-            let keyPipeline = character.usesAuthoredSurfaces ? shadowDepthPipelineAuthored : shadowDepthPipelineSkin
-            if let keyPipeline, character.usesAuthoredSurfaces || (shadowDepthPipelineHair != nil && shadowDepthPipelineCloth != nil) {
-                CharacterKeyShadow.encode(character, on: commandBuffer, texture: targets.shadowMap, depthState: depthState,
-                                          strength: renderState.shadowStrength, biasMetres: renderState.shadowBias) { group in
-                    if character.usesAuthoredSurfaces { return keyPipeline }
-                    switch group {
-                    case .hair: return self.shadowDepthPipelineHair
-                    case .innerRobe, .outerRobe: return self.shadowDepthPipelineCloth
-                    default: return keyPipeline
-                    }
+            if let wolfFrame, let arenaWolf {
+                do { try arenaWolf.shadowPass(commandBuffer, frame:wolfFrame) }
+                catch { throw .scenery(error.localizedDescription) }
+            }
+            renderState.character3DRenderer?.setScenery(scenery)
+            if renderState.use3DCharacter, let character = renderState.character3DRenderer,
+               let depthState = depthStencilState {
+                character.modelMatrix = createCharacterModelMatrix(figure: frame.figure,
+                                                                   metreCoordinates: character.usesMetreCoordinates)
+                let keyPipeline = character.usesAuthoredSurfaces ? shadowDepthPipelineAuthored : shadowDepthPipelineSkin
+                if let keyPipeline, character.usesAuthoredSurfaces || (shadowDepthPipelineHair != nil && shadowDepthPipelineCloth != nil) {
+                    do {
+                        try CharacterKeyShadow.encode(
+                            character, on: commandBuffer, texture: targets.shadowMap, depthState: depthState,
+                            strength: renderState.shadowStrength, biasMetres: renderState.shadowBias,
+                            lens: frame.camera.eye) { group in
+                            if character.usesAuthoredSurfaces { return keyPipeline }
+                            switch group {
+                            case .hair: return self.shadowDepthPipelineHair
+                            case .innerRobe, .outerRobe: return self.shadowDepthPipelineCloth
+                            default: return keyPipeline
+                            }
+                        }
+                    } catch { throw .scenery(error.localizedDescription) }
+                } else {
+                    character.shadowMapTexture = nil
+                    character.shadowUniforms.strength = 0
                 }
-            } else {
-                character.shadowMapTexture = nil
-                character.shadowUniforms.strength = 0
             }
-        }
 
-        // Pass 1: render the scene into the frame's part of the scene targets
-        guard let sceneEncoder = commandBuffer.makeRenderCommandEncoder(descriptor: {
-                  let d = renderPass(to: targets.sceneColor, area: content, clear: true)
-                  d.colorAttachments[0].clearColor = scenery == nil
-                      ? MTLClearColor(red: 0.05, green: 0.05, blue: 0.1, alpha: 1.0)
-                      : MTLClearColor(red: 0.51, green: 0.57, blue: 0.60, alpha: 1.0)
-                  d.depthAttachment.texture = targets.sceneDepth
-                  d.depthAttachment.loadAction = .clear
-                  d.depthAttachment.storeAction = .store
-                  d.depthAttachment.clearDepth = 1.0
-                  return d
-              }()) else {
+            // Pass 1: render the scene into the frame's part of the scene targets
+            guard let sceneEncoder = commandBuffer.makeRenderCommandEncoder(descriptor: {
+                      let d = renderPass(to: targets.sceneColor, area: content, clear: true)
+                      d.colorAttachments[0].clearColor = scenery == nil
+                          ? MTLClearColor(red: 0.05, green: 0.05, blue: 0.1, alpha: 1.0)
+                          : MTLClearColor(red: 0.51, green: 0.57, blue: 0.60, alpha: 1.0)
+                      d.depthAttachment.texture = targets.sceneDepth
+                      d.depthAttachment.loadAction = .clear
+                      d.depthAttachment.storeAction = .store
+                      d.depthAttachment.clearDepth = 1.0
+                      return d
+                  }()) else {
+                return false
+            }
+
+            sceneEncoder.setViewport(content.viewport)
+
+            // 创建统一变量（用于 2D sprite render）
+            let uniforms = SpriteUniforms(
+                projectionMatrix: SpriteUniforms.orthographicProjection(
+                    width: Float(renderViewportSize.width),
+                    height: Float(renderViewportSize.height)
+                ),
+                cameraOffset: SIMD2<Float>(
+                    Float(renderState.cameraState.shakeOffset.x) / 1000.0,
+                    Float(renderState.cameraState.shakeOffset.y) / 1000.0
+                ),
+                cameraZoom: Float(renderState.cameraState.zoomPermille) / 1000.0,
+                time: Float(frame.ambienceTime)
+            )
+
+            // Render order into sceneTex:
+            // Scene/Parallax → Particles → Character → VFX
+            if let scenery {
+                scenery.encode(sceneEncoder, viewProjection: viewProjection, eye: frame.camera.eye,
+                               time: frame.reduceMotion ? 0 : Float(frame.ambienceTime), character: renderState.character3DRenderer,
+                               horizonOrigin: frame.scene == nil ? frame.figure.position : nil,
+                               dummyPosition: renderState.combatDummy.isAlive ? renderState.combatDummy.position : nil, swordLamps: swordLamps)
+            } else if renderState.useCangyunScene, let sceneRenderer = renderState.cangyunSceneRenderer {
+                sceneRenderer.render(encoder: sceneEncoder, viewportSize: outputSize)
+            } else {
+                renderParallaxLayers(encoder: sceneEncoder, renderState: renderState, uniforms: uniforms)
+            }
+            renderSimple3DWorld(encoder: sceneEncoder, renderState: renderState, viewProjection: viewProjection, frame: frame, hasGround: scenery != nil,
+                                hasAuthoredDummy: scenery?.hasTrainingDummy == true)
+            if let wolfFrame, let arenaWolf { arenaWolf.encode(sceneEncoder, frame:wolfFrame, swordLamps:swordLamps) }
+            // Character/VFX are composited AFTER postprocess (see applyPostProcess) so bloom/godrays don't blow them out.
+
+            sceneEncoder.endEncoding()
+
+            // Post-process chain (fog -> god rays -> bloom -> vignette) to drawable
+            guard let drawable = try applyPostProcess(commandBuffer: commandBuffer, takeDrawable: takeDrawable,
+                                                      renderState: renderState, viewProjection: viewProjection,
+                                                      frame: frame, targets: targets, content: content,
+                                                      swordPacket: swordPacket) else { return false }
+            commandBuffer.present(drawable)
             return true
         }
-
-        sceneEncoder.setViewport(content.viewport)
-
-        // 创建统一变量（用于 2D sprite render）
-        let uniforms = SpriteUniforms(
-            projectionMatrix: SpriteUniforms.orthographicProjection(
-                width: Float(renderViewportSize.width),
-                height: Float(renderViewportSize.height)
-            ),
-            cameraOffset: SIMD2<Float>(
-                Float(renderState.cameraState.shakeOffset.x) / 1000.0,
-                Float(renderState.cameraState.shakeOffset.y) / 1000.0
-            ),
-            cameraZoom: Float(renderState.cameraState.zoomPermille) / 1000.0,
-            time: Float(frame.ambienceTime)
-        )
-
-        // Render order into sceneTex:
-        // Scene/Parallax → Particles → Character → VFX
-        if let scenery {
-            scenery.encode(sceneEncoder, viewProjection: viewProjection, eye: frame.camera.eye,
-                           time: frame.reduceMotion ? 0 : Float(frame.ambienceTime), character: renderState.character3DRenderer,
-                           horizonOrigin: frame.scene == nil ? frame.figure.position : nil,
-                           dummyPosition: renderState.combatDummy.isAlive ? renderState.combatDummy.position : nil, swordLamps: swordLamps)
-        } else if renderState.useCangyunScene, let sceneRenderer = renderState.cangyunSceneRenderer {
-            sceneRenderer.render(encoder: sceneEncoder, viewportSize: outputSize)
-        } else {
-            renderParallaxLayers(encoder: sceneEncoder, renderState: renderState, uniforms: uniforms)
-        }
-        renderSimple3DWorld(encoder: sceneEncoder, renderState: renderState, viewProjection: viewProjection, frame: frame, hasGround: scenery != nil,
-                            hasAuthoredDummy: scenery?.hasTrainingDummy == true)
-        if let wolfFrame, let arenaWolf { arenaWolf.encode(sceneEncoder, frame:wolfFrame, swordLamps:swordLamps) }
-        // Character/VFX are composited AFTER postprocess (see applyPostProcess) so bloom/godrays don't blow them out.
-
-        sceneEncoder.endEncoding()
-
-        // Post-process chain (fog -> god rays -> bloom -> vignette) to drawable
-        if let drawable = try applyPostProcess(commandBuffer: commandBuffer, takeDrawable: takeDrawable,
-                                           renderState: renderState, viewProjection: viewProjection, frame: frame,
-                                           targets: targets, content: content, swordPacket: swordPacket) {
-            commandBuffer.present(drawable)
-            presented = true
-        }
-        return true
     }
 
     /// Encodes the post-process chain over the frame's `content` of `targets`, ending in the drawable `takeDrawable`
@@ -1292,29 +1348,10 @@ final class MetalRenderer {
         }
 
         // Pass 7.5: Copy postprocessed scene into final composite texture, then overlay character/VFX WITHOUT bloom.
-        if let copyPSO = copyPipelineStatePP,
-           let enc = commandBuffer.makeRenderCommandEncoder(descriptor: {
-               // NOTE: 3D character pipelines are created with a depthAttachmentPixelFormat.
-               // If we render the 3D character in this pass, we MUST provide a compatible depth attachment,
-               // otherwise Metal validation will assert on `setRenderPipelineState`.
-               let d = renderPass(to: finalTex, area: content, clear: true)
-               if renderState.use3DCharacter {
-                   d.depthAttachment.texture = depthTex
-                   d.depthAttachment.loadAction = .load   // reuse depth from Pass 1 (scene depth)
-                   d.depthAttachment.storeAction = (swordPacket != nil || renderState.taaEnabled) ? .store : .dontCare
-                   d.depthAttachment.clearDepth = 1.0
-               }
-               return d
-           }()) {
-            enc.setViewport(content.viewport)
-
-            // base: copy bloomCompositeTex
-            enc.setRenderPipelineState(copyPSO)
-            enc.setFragmentTexture(bloomCompositeTex, index: 0)
-            enc.setFragmentSamplerState(sampler, index: 0)
-            setPicture(enc, in: bloomCompositeTex, content, index: 1)
-            enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
-
+        // Every pipeline drawn here (the base copy, the world dim, the heroine, her sword and the sprite effects) is
+        // built for the scene's depth, so the pass always carries it, whether or not the heroine is drawn.
+        var castGlow: SwordArtRenderer.Packet?
+        if let basePSO = overlayBasePipelineState {
             // overlay: character + vfx (2D sprite), not affected by bloom chain
             let uniforms = SpriteUniforms(
                 projectionMatrix: SpriteUniforms.orthographicProjection(
@@ -1325,30 +1362,70 @@ final class MetalRenderer {
                 cameraZoom: 1.0,
                 time: Float(frame.ambienceTime)
             )
-            if renderState.use3DCharacter, let character = renderState.character3DRenderer {
-                render3DCharacter(encoder: enc, renderer3D: character, viewProjection: viewProjection, frame: frame)
+            // base: copy bloomCompositeTex
+            func world(_ enc: MTLRenderCommandEncoder) {
+                enc.setRenderPipelineState(basePSO)
+                enc.setFragmentTexture(bloomCompositeTex, index: 0)
+                enc.setFragmentSamplerState(sampler, index: 0)
+                setPicture(enc, in: bloomCompositeTex, content, index: 1)
+                enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
             }
-            if let swordPacket {
-                swordArt?.encode(swordPacket, in: enc, viewProjection: viewProjection, eye: frame.camera.eye, background: bloomCompositeTex, area: content)
+            // Resolve dependencies before opening either the normal or the overlay encoder.
+            let character: CharacterDraw?
+            if renderState.use3DCharacter {
+                guard let renderer = renderState.character3DRenderer,
+                      let pipeline = renderer.usesAuthoredSurfaces ? authoredCharacterPipelineState : skinPipelineState else {
+                    throw .scenery("人物渲染管线未能建立")
+                }
+                guard let depth = depthStencilState, let readOnly = depthStencilReadOnlyState else {
+                    throw .scenery("人物和发丝的深度状态未能建立")
+                }
+                character = CharacterDraw(renderer: renderer, pipeline: pipeline, pass: .color(
+                    width: content.width, height: content.height, depth: depth, readOnlyDepth: readOnly))
+            } else {
+                character = nil
             }
-            renderVFX(encoder: enc, renderState: renderState, uniforms: uniforms)
-            enc.endEncoding()
+            func heroine(_ enc: MTLRenderCommandEncoder) {
+                if let character {
+                    render3DCharacter(encoder: enc, character: character, viewProjection: viewProjection, frame: frame)
+                }
+            }
+            func sprites(_ enc: MTLRenderCommandEncoder) {
+                renderVFX(encoder: enc, renderState: renderState, uniforms: uniforms)
+            }
+            if let swordPacket, let swordArt {
+                // The scene's god-ray target has been read for the last time by now: the cast's glow mask is drawn into
+                // it.
+                let canvas = SwordArtRenderer.Canvas(
+                    picture: finalTex, depth: depthTex, background: bloomCompositeTex, glow: godTex,
+                    stagDepth: targets.stagDepth, stagCover: targets.stagCover, area: content)
+                do {
+                    try swordArt.encodeOverlay(
+                        swordPacket, on: commandBuffer, canvas: canvas, viewProjection: viewProjection,
+                        eye: frame.camera.eye, keepDepth: renderState.taaEnabled,
+                        world: world, heroine: heroine, sprites: sprites)
+                } catch { throw .scenery(error.localizedDescription) }
+                if swordPacket.effectCount > 0 { castGlow = swordPacket }
+            } else if let enc = commandBuffer.makeRenderCommandEncoder(descriptor: {
+                let d = renderPass(to: finalTex, area: content, clear: true)
+                d.depthAttachment.texture = depthTex
+                d.depthAttachment.loadAction = .load   // reuse depth from Pass 1 (scene depth)
+                d.depthAttachment.storeAction = renderState.taaEnabled ? .store : .dontCare
+                return d
+            }()) {
+                enc.setViewport(content.viewport)
+                world(enc)
+                heroine(enc)
+                sprites(enc)
+                enc.endEncoding()
+            }
         }
 
-        // Extract only emissive sword fragments that survived the world's and the performer's depth.
-        // The scene's completed god-ray and blur targets are free to reuse at this point.
-        if let packet = swordPacket, packet.effectCount > 0, let swordArt {
+        // The cast's glow: its mask, taken in the heroine's pass, spread over the blur targets, which are free again by
+        // now, and added to the picture with the bloom of a landed blow.
+        if let packet = castGlow, let swordArt {
             guard let blur = bloomBlurPipelineState, let sampler else { throw .scenery("剑光扩散管线未能建立") }
-            let mask = renderPass(to: godTex, area: content, clear: true)
-            mask.depthAttachment.texture = depthTex
-            mask.depthAttachment.loadAction = .load
-            mask.depthAttachment.storeAction = .store
-            guard let enc = commandBuffer.makeRenderCommandEncoder(descriptor: mask) else { throw .scenery("剑光深度遮罩无法绘制") }
-            enc.setViewport(content.viewport)
-            swordArt.encode(packet, in: enc, viewProjection: viewProjection, eye: frame.camera.eye,
-                            background: bloomCompositeTex, area: content, emissionOnly: true)
-            enc.endEncoding()
-            let radius = max(0.80, Float(content.height) / 480) * packet.flow.w
+            let radius = max(0.80, Float(content.height) / 480) * packet.glow
             for (src, dest, srcArea, step) in [(godTex, bloomA, content, SIMD2(radius * 2, 0)),
                                                (bloomA, bloomB, half, SIMD2(0, radius))] {
                 guard let pass = commandBuffer.makeRenderCommandEncoder(descriptor: renderPass(to: dest, area: half, clear: true))
@@ -1371,6 +1448,9 @@ final class MetalRenderer {
             composite.setFragmentTexture(bloomB, index: 0)
             composite.setFragmentSamplerState(sampler, index: 0)
             setPicture(composite, in: bloomB, half, index: 1)
+            var flare = SwordArtRenderer.flare(packet, viewProjection: viewProjection,
+                                               aspect: Float(content.width) / Float(content.height))
+            composite.setFragmentBytes(&flare, length: MemoryLayout<SwordArtRenderer.Flare>.stride, index: 2)
             composite.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
             composite.endEncoding()
         }
@@ -1483,14 +1563,8 @@ final class MetalRenderer {
             enc.setRenderPipelineState(pso)
             enc.setFragmentTexture(upTex, index: 0)
             enc.setFragmentSamplerState(sampler, index: 0)
-            struct FxaaU { var invResolution: SIMD2<Float>; var edgeThreshold: Float; var edgeThresholdMin: Float; var subpix: Float }
-            var fu = FxaaU(
-                invResolution: SIMD2<Float>(1.0 / Float(max(1, upTex.width)), 1.0 / Float(max(1, upTex.height))),
-                edgeThreshold: 0.125,
-                edgeThresholdMin: 0.0625,
-                subpix: 0.75
-            )
-            enc.setFragmentBytes(&fu, length: MemoryLayout<FxaaU>.stride, index: 0)
+            var filter = EdgeFilter(input: upTex)
+            enc.setFragmentBytes(&filter, length: MemoryLayout<EdgeFilter>.stride, index: 0)
             enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
             enc.endEncoding()
         } else if let copyPSO = copyPipelineStatePP,
@@ -1883,31 +1957,22 @@ final class MetalRenderer {
     @MainActor
     private func render3DCharacter(
         encoder: MTLRenderCommandEncoder,
-        renderer3D: Character3DRenderer,
+        character: CharacterDraw,
         viewProjection: simd_float4x4,
         frame: WorldFrame
     ) {
-        // 设置深度状态
-        if let depthState = depthStencilState {
-            encoder.setDepthStencilState(depthState)
+        let renderer3D = character.renderer
+        let basePipeline = character.pipeline
+        // On a walk the two contact shadows have already been drawn on the sloping terrain.
+        if renderer3D.travelGround == nil {
+            render3DCharacterShadow(
+                encoder: encoder, viewProjection: viewProjection, frame: frame, strength: renderer3D.contactShadow)
         }
-
-        // AAA-ish grounding: a cheap, soft shadow under the character to reduce "floating" look.
-        render3DCharacterShadow(encoder: encoder, viewProjection: viewProjection, frame: frame)
 
         // 设置角色模型矩阵 (屏幕中心)
         let modelMatrix = createCharacterModelMatrix(figure: frame.figure, metreCoordinates: renderer3D.usesMetreCoordinates)
         renderer3D.modelMatrix = modelMatrix
         
-        // 设置渲染管线：按网格组选择（皮肤/头发/衣物/饰品）
-        // 若部分 pipeline 缺失，自动回退到 skin pipeline，避免崩溃或整身不渲染。
-        guard let basePipeline = renderer3D.usesAuthoredSurfaces ? authoredCharacterPipelineState : skinPipelineState else {
-            if !didLogMissingSkinPipelineOnce {
-                didLogMissingSkinPipelineOnce = true
-            print("[MetalRenderer] No skin pipeline state available for 3D character")
-            }
-            return
-        }
         encoder.setRenderPipelineState(basePipeline)
         
         // 渲染 3D 角色（按组切换 pipeline）
@@ -1915,6 +1980,7 @@ final class MetalRenderer {
             encoder: encoder,
             viewProjection: viewProjection,
             cameraPosition: frame.camera.eye,
+            pass: character.pass,
             pipelineForGroup: { [self] group in
                 if renderer3D.usesAuthoredSurfaces { return basePipeline }
                 switch group {
@@ -1935,7 +2001,8 @@ final class MetalRenderer {
     private func render3DCharacterShadow(
         encoder: MTLRenderCommandEncoder,
         viewProjection: simd_float4x4,
-        frame: WorldFrame
+        frame: WorldFrame,
+        strength: Float
     ) {
         guard let pso = shadowPipelineState3D,
               let vb = shadowQuadVertexBuffer else { return }
@@ -1981,7 +2048,7 @@ final class MetalRenderer {
         )
 
         struct ShadowU { var intensity: Float; var softness: Float; var _pad0: Float; var _pad1: Float }
-        var su = ShadowU(intensity: 0.35, softness: 0.9, _pad0: 0, _pad1: 0)
+        var su = ShadowU(intensity: strength, softness: 0.9, _pad0: 0, _pad1: 0)
 
         encoder.setRenderPipelineState(pso)
         encoder.setVertexBuffer(vb, offset: 0, index: 0)
@@ -2132,48 +2199,8 @@ final class MetalRenderer {
         )
     }
 
-    /// 创建角色模型矩阵
-    /// - Parameter metreCoordinates: Whether the character's mesh is exported in metres with its soles at y = 0.
     private func createCharacterModelMatrix(figure: WorldFrame.Figure, metreCoordinates: Bool) -> simd_float4x4 {
-        let scale: Float = metreCoordinates ? 1 : 1.65
-        let baseYOffset: Float = metreCoordinates ? 0 : 0.74
-        let p = figure.position
-        let yaw = figure.facing
-
-        func translation(_ t: SIMD3<Float>) -> simd_float4x4 {
-            simd_float4x4(columns: (
-                SIMD4<Float>(1, 0, 0, 0),
-                SIMD4<Float>(0, 1, 0, 0),
-                SIMD4<Float>(0, 0, 1, 0),
-                SIMD4<Float>(t.x, t.y, t.z, 1)
-            ))
-        }
-
-        func rotationY(_ r: Float) -> simd_float4x4 {
-            let c = cos(r)
-            let s = sin(r)
-            return simd_float4x4(columns: (
-                SIMD4<Float>(c, 0, -s, 0),
-                SIMD4<Float>(0, 1, 0, 0),
-                SIMD4<Float>(s, 0,  c, 0),
-                SIMD4<Float>(0, 0,  0, 1)
-            ))
-        }
-
-        func scaleMatrix(_ s: Float) -> simd_float4x4 {
-            simd_float4x4(columns: (
-                SIMD4<Float>(s, 0, 0, 0),
-                SIMD4<Float>(0, s, 0, 0),
-                SIMD4<Float>(0, 0, s, 0),
-                SIMD4<Float>(0, 0, 0, 1)
-            ))
-        }
-
-        // model = T * R * S
-        let t = translation(SIMD3<Float>(p.x, baseYOffset + p.y, p.z))
-        let r = rotationY(metreCoordinates ? -yaw : yaw)
-        let sM = scaleMatrix(scale)
-        return t * r * sM
+        CharacterPlacement.model(at: figure.position, facing: figure.facing, metreCoordinates: metreCoordinates)
     }
     
     /// 渲染 VFX

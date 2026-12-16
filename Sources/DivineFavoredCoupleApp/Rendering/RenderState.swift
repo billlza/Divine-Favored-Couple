@@ -495,6 +495,10 @@ public class RenderState: ObservableObject {
         var timings: SkillCastTimings
         var didCommitAtActive: Bool
         var didStrike = false
+        /// Seconds since the strike connected, counted through the hit-stop; nil until then and for a miss.
+        var sinceContact: Float? = nil
+        /// What is left of the connected strike's hit-stop, in seconds.
+        var hitStop: Float = 0
         var callbacks: SkillCastCallbacks
     }
 
@@ -503,7 +507,78 @@ public class RenderState: ObservableObject {
     private var swordOrigin = SIMD3<Float>.zero
     private var swordTarget = SIMD3<Float>.zero
     private var swordHeading: Float = 0
-    private var swordConnected = false
+
+    /// A cast cut short or just ended as the picture last showed it, `since` seconds of arena play ago.
+    struct SwordEcho: Equatable {
+        let moment: SwordMoment
+        var since: Float
+
+        /// The cast as the picture shows it now: its own time stands where it was cut while the picture lets go of it,
+        /// but a blow it had landed plays out on contact time, as it does through a hit-stop, so its flash, bloom and
+        /// jolt die away as quickly as they would have.
+        var shown: SwordMoment {
+            var shown = moment
+            shown.fade = 1 - SwordMoment.ease(0, RenderState.swordEchoLife, since)
+            shown.sinceContact = moment.sinceContact.map { $0 + since }
+            return shown
+        }
+    }
+
+    /// The cast's moment as the picture last showed it, and what the picture still holds of casts cut short, oldest
+    /// first, while it lets go of each over `swordEchoLife` seconds of arena play.
+    private var shownMoment: SwordMoment? = nil
+    private var castEchoes: [SwordEcho] = []
+    /// Seconds over which the picture lets go of a cast cut short.
+    nonisolated static let swordEchoLife: Float = 0.25
+    /// The most casts cut short the picture holds at once. A cast is cut short at most once an update, by a dodge, a
+    /// blow or a cast started over it in its wind-up. Only casts cut short again and again, every frame or two, as when
+    /// a dodge and the casts are pressed together over and over, come to more inside one echo's life.
+    static let swordEchoCapacity = 8
+
+    /// `echoes` and a cast `cut` short just now, no more of them than `swordEchoCapacity`: with one too many, the one
+    /// the picture holds least of, as a cast cut short in its first frames is, is let go of at once, oldest or newest.
+    static func holding(_ echoes: [SwordEcho], adding cut: SwordMoment) -> [SwordEcho] {
+        var held = echoes + [SwordEcho(moment: cut, since: 0)]
+        if held.count > swordEchoCapacity,
+           let least = held.indices.min(by: { held[$0].shown.hold < held[$1].shown.hold }) {
+            held.remove(at: least)
+        }
+        return held
+    }
+
+    /// What the picture still holds of casts cut short or just ended, oldest first, each fading out; none while the road
+    /// is shown. Only the picture reads them: for the fight those casts are over.
+    var swordEchoes: [SwordMoment] { castEchoes.map(\.shown) }
+
+    /// Every cast moment the picture shows: what it still holds of casts cut short, oldest first, then the cast under
+    /// way. Each poses her, frames the lens and draws over the ones before it. Her steel goes into cloud with her
+    /// whichever cast took her there, so each moment carries how far the others hold her in cloud.
+    var swordMomentsShown: [SwordMoment] {
+        var moments = swordEchoes + (swordMoment.map { [$0] } ?? [])
+        let clouds = moments.map(\.bodyDissolve)
+        for index in moments.indices {
+            moments[index].cloudAround = clouds.indices.lazy.filter { $0 != index }.map { clouds[$0] }.max() ?? 0
+        }
+        return moments
+    }
+
+    /// The lens the sword casts the picture shows frame from the player's `base` framing. A cast cut short lets go of
+    /// the lens gradually, and a cast started over it frames from wherever that leaves the lens.
+    func castCamera(_ base: CameraPose, reduceMotion: Bool) -> CameraPose {
+        swordMomentsShown.reduce(base) { lens, moment in moment.camera(lens, reduceMotion: reduceMotion) }
+    }
+
+    /// Notes the cast's moment as the picture shows it now. When the moment the picture last showed does not carry on
+    /// into this one, because its cast was cut short, replaced or has ended, the picture lets go of that moment
+    /// gradually. While the road is shown no moment is, and entering it let go of those shown before.
+    private func noteSwordMoment() {
+        let now = swordMoment
+        // A moment that had already closed, as one does in a cast's last frames, leaves nothing to let go of.
+        if let last = shownMoment, last.closing > 0, now?.form != last.form || (now?.seconds ?? 0) < last.seconds {
+            castEchoes = Self.holding(castEchoes, adding: last)
+        }
+        shownMoment = now
+    }
 
     var swordMoment: SwordMoment? {
         guard arenaPhase != .hidden, let cast = currentCast, let form = SwordForm(rawValue: cast.skillId) else { return nil }
@@ -514,13 +589,23 @@ public class RenderState: ObservableObject {
         case .recovery: before = cast.timings.windup + cast.timings.active
         }
         return SwordMoment(form: form, seconds: before + cast.elapsedInPhase, origin: swordOrigin, target: swordTarget,
-                           heading: swordHeading, connected: swordConnected)
+                           heading: swordHeading, sinceContact: cast.sinceContact)
+    }
+
+    /// Moves the current cast's contact time on by `dt` and spends its hit-stop. Returns the part of `dt` the fight
+    /// stands still: all of it while the hit-stop lasts, none once it has passed or before anything was struck.
+    private func advanceContact(_ dt: Float) -> Float {
+        guard var cast = currentCast else { return 0 }
+        cast.sinceContact? += dt
+        let held = min(dt, cast.hitStop)
+        cast.hitStop -= held
+        currentCast = cast
+        return held
     }
 
     private func aimSword(_ form: SwordForm) {
         swordOrigin = character3DPosition
         swordHeading = character3DYawRadians
-        swordConnected = false
         let forward = SIMD3(sin(swordHeading), Float(0), -cos(swordHeading))
         if form == .cloudWithoutForm {
             swordTarget = swordOrigin + SIMD3(cos(swordHeading), 0, sin(swordHeading)) * form.reach
@@ -539,7 +624,8 @@ public class RenderState: ObservableObject {
             .min { distanceXZ(character3DPosition, $0.1) < distanceXZ(character3DPosition, $1.1) }?.1
     }
 
-    private func strike(_ form: SwordForm) {
+    /// Lands `form` on its authored beat. Returns whether the stroke connected with anyone in reach.
+    private func strike(_ form: SwordForm) -> Bool {
         if form == .cloudWithoutForm {
             character3DPosition.x = swordTarget.x
             character3DPosition.z = swordTarget.z
@@ -547,12 +633,10 @@ public class RenderState: ObservableObject {
             character3DVelocity.z = 0
             dodgeInvulnTimer = max(dodgeInvulnTimer, 0.52)
             setCombatMessage("云霓无相 · 化云脱身")
-            return
+            return false
         }
-        if let contact = nearestSwordTarget(in: form.reach) {
-            swordTarget = contact
-            swordConnected = true
-        }
+        let contact = nearestSwordTarget(in: form.reach)
+        if let contact { swordTarget = contact }
         let damage: Int
         switch form {
         case .startledBough: damage = 95
@@ -562,9 +646,10 @@ public class RenderState: ObservableObject {
         case .whiteStag: damage = 205
         case .overCangzhou: damage = 185
         case .daoOne: damage = 330
-        case .cloudWithoutForm: return
+        case .cloudWithoutForm: return false
         }
         _ = damageNearestCombatTarget(damage: damage, range: form.reach, hitVerb: form.title, defeatVerb: form.title)
+        return contact != nil
     }
 
     @Published public private(set) var skillCastHUD: SkillCastHUDState? = nil
@@ -1045,7 +1130,16 @@ public class RenderState: ObservableObject {
         guard dt.isFinite, dt > 0 else { return }
         let dt = min(dt, 0.05)
         let played = arenaPhase == .live
-        if played { combatClock += dt }
+        if played {
+            for index in castEchoes.indices { castEchoes[index].since += dt }
+            castEchoes.removeAll { $0.since >= Self.swordEchoLife }
+        }
+        // A cast cut short since the last update, by a blow, a dodge or a cast started over it, or one that has just
+        // ended, is let go of from here, before the frame is drawn.
+        defer { noteSwordMoment() }
+        // A connected strike stops the fight, not the weather, for its hit-stop.
+        let fought = played ? dt - advanceContact(dt) : 0
+        combatClock += fought
         updateWind(dt: dt)
         updateBreathing(dt: dt)
         updateBlink(dt: dt)
@@ -1053,14 +1147,14 @@ public class RenderState: ObservableObject {
         updateParallaxScroll()
         updateCharacterAnimation()
         updateSkillVFX(dt: dt)
-        if played { updateSkillCasting(dt: dt) }
+        updateSkillCasting(dt: fought)
         updateVFX(dt: dt)
-        guard played else { return }
+        guard fought > 0 else { return }
         let start = character3DPosition
-        updatePlayerMovement(dt: dt)
-        followArenaGait(from: start, seconds: dt)
-        updateCombat(dt: dt)
-        updateCharacterAnimationFSM(dt: dt)
+        updatePlayerMovement(dt: fought)
+        followArenaGait(from: start, seconds: fought)
+        updateCombat(dt: fought)
+        updateCharacterAnimationFSM(dt: fought)
     }
 
     /// Moves the arena into `phase`. Leaving play stops the traveller; coming back from the road loads
@@ -1072,6 +1166,12 @@ public class RenderState: ObservableObject {
         arenaPhase = phase
         if currentCast.flatMap({ SwordForm(rawValue: $0.skillId) }) != nil { AudioService.shared.holdSword(phase != .live) }
         if previous == .live { haltArena() }
+        // The road shows no cast, and the arena it gives way to shows nothing of the casts shown before it: the picture
+        // lets go of them here, not in an update that may never come while the road is shown.
+        if phase == .hidden {
+            shownMoment = nil
+            castEchoes = []
+        }
         guard previous == .hidden, lastLoadedPackId == nil else { return nil }
         return reloadScenePackNow()
     }
@@ -1162,7 +1262,10 @@ public class RenderState: ObservableObject {
            let form = SwordForm(rawValue: cast.skillId),
            cast.elapsedInPhase + 0.0001 >= Float(form.impactFrame - form.beats.release) / 30 {
             cast.didStrike = true
-            strike(form)
+            if strike(form) {
+                cast.sinceContact = 0
+                cast.hitStop = form.hitStop
+            }
         }
         currentCast = cast
         publishSkillCastHUD(cast)
@@ -2755,11 +2858,11 @@ public class RenderState: ObservableObject {
 
     /// Shows the character `time` seconds into the ambience, `seconds` after the previous frame, travelling as
     /// `traveller` travels and turned to look as `gaze` turns her; see `Character3DRenderer.update`.
-    func update3DCharacter(time: Double, seconds: Float, traveller: TravellerPose, gaze: GazePose, sword: SwordMoment? = nil, falling: Float? = nil) {
+    func update3DCharacter(time: Double, seconds: Float, traveller: TravellerPose, gaze: GazePose, swords: [SwordMoment] = [], falling: Float? = nil) {
         guard let renderer = character3DRenderer, use3DCharacter else { return }
 
         // 更新 3D 角色
-        renderer.swordMoment = sword
+        renderer.swordMoments = swords
         renderer.defeatSeconds = falling
         renderer.update(time: time, seconds: seconds, traveller: traveller, gaze: gaze)
 
@@ -2774,11 +2877,11 @@ public class RenderState: ObservableObject {
     }
 
     /// Shows the arena's traveller where the arena has moved her, as far into her gait as she has walked there,
-    /// looking ahead; see `update3DCharacter`.
+    /// looking ahead, posed by every cast the picture shows; see `update3DCharacter`.
     func updateArena3DCharacter(time: Double, seconds: Float) {
         guard let gait = arenaGait else { return }
         update3DCharacter(time: time, seconds: seconds, traveller: gait.pose(at: character3DPosition, facing: character3DYawRadians),
-                          gaze: .ahead, sword: swordMoment, falling: defeatSeconds)
+                          gaze: .ahead, swords: swordMomentsShown, falling: defeatSeconds)
     }
 
     /// 设置 3D 角色动画状态

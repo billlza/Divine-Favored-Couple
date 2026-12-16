@@ -1,12 +1,11 @@
 """Metre-scale street frontage and the shared walk-corridor alignment."""
 
-from dataclasses import dataclass
 import json
 import math
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT.parents[6]
@@ -16,6 +15,17 @@ STATIONS = np.array([[row[key] for key in ("distance", "left", "right", "height"
 SIZE = (1672, 941)
 CAMERA = (-.12, -4.07, 1.64)
 VIEWS = {"Pingxi_woodland_road": (CAMERA, (-1.20, 23, 1.64), 38, SIZE)}
+# Direction towards the sun in Blender coordinates. WalkDaylight.sun uses (X, Z, -Y).
+MORNING_SUN = (-.83, -.54, .46)
+WOODLAND = "Woodland backdrop around the village"
+
+# Ground reservations shared by the cloth fittings and the undergrowth scatter.
+# Blender X, distance down the lane, counterclockwise turn about Z.
+RESIDENT_SITES = {
+    "mender": (-1.201, 10.112, 1.048),
+    "porter": (3.53, 9.164, -1.108),
+    "dyer": (4.24, 16.056, -.936),
+}
 
 
 def road(distance):

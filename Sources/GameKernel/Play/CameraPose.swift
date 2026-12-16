@@ -12,6 +12,8 @@ public enum CameraFault: Error, Equatable, Sendable {
     case invalidClearance
     /// The subject's position or facing is not finite.
     case nonFiniteSubject
+    /// No unobstructed view of the traveller exists at the requested distance.
+    case obstructedView
     /// A shot with a value that is not finite, a negative distance or a lens outside `CameraProjection.fieldOfViewRange`.
     case invalidShot
 }
@@ -99,6 +101,13 @@ public struct CameraProbe: Equatable, Sendable {
         self.origin = origin
         self.direction = direction
         self.reach = reach
+    }
+
+    func freeDistance(using clearance: (CameraProbe) -> Float) throws(CameraFault) -> Float {
+        let distance = clearance(self)
+        // Positive infinity means an unobstructed ray. NaN fails the comparison.
+        guard distance >= 0 else { throw .invalidClearance }
+        return distance
     }
 }
 

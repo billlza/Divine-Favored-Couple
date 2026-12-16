@@ -1,0 +1,15 @@
+{
+ "format": "hero.style",
+ "version": 4,
+ "label": "F",
+ "identity": "../identities/e.json",
+ "face_scale": 0.94,
+ "face_width": 1.0,
+ "jaw_taper": 0.0,
+ "eyes": {"scale": 1.07, "outward_mm": 1.0, "back_mm": 0.0, "up_mm": 0.0, "iris_diameter_mm": 13.8,
+          "lid_cover": 0.0, "outer_corner_lift_mm": 0.0, "pretarsal_roll_mm": 0.0},
+ "handles": {"cheek": [3.5, 3.0, 0.0], "zygoma": [1.5, 1.5, 0.5], "chin": [0.0, 0.5, 6.0],
+             "chin_side": [1.5, 0.0, 1.0], "midface": [0.0, 0.0, -1.0], "lips": [0.0, 0.0, -2.0],
+             "nostril": [-3.5, 0.0, 0.0], "mouth_corner": [-2.5, 0.0, 0.0], "nose_tip": [0.0, -0.8, 1.5]},
+ "notes": "For the third gate (journal, 2026-11-20, fifth round), on the identity of E, measured against both paintings with the same face landmarks and seen as they are, square on. Beside them E's face was narrower for its length and its nose and mouth sat higher, over a chin that came to a point: the face below the eyes keeps its full width while it is shortened, the chin is raised and rounded at its sides, the nose and mouth sit lower, and the base of the nose and the mouth are narrowed. The iris is drawn as large as a tinted lens shows it, 13.8 mm. The sixth round dropped the fifth round's lowered lids (a sixth of a blink at rest): they closed the eyes further than either painting shows them."
+}

@@ -6,9 +6,34 @@ import SceneKit
         let moment: RentalMoment
         let active, inspecting, handset, clay, reducedMotion: Bool
         var flute = false
+
+        var frame: RainShot {
+            RainShot.frame(moment, paper: inspecting, throughHandset: handset, flute: flute)
+        }
+
+        var liveScreen: RainStageSet? {
+            guard frame.set == .rental, moment.inHands, moment != .balance, moment != .home, !inspecting else { return nil }
+            return flute ? .flute : .hut
+        }
+
+        var stages: [RainStageSet] {
+            if let liveScreen { return [frame.set, liveScreen] }
+            return [frame.set]
+        }
+
+        /// Read one scene ahead while the current line is playing.
+        var upcoming: RainStageSet? {
+            guard active, !inspecting, !flute else { return nil }
+            switch moment {
+            case .television, .desk, .balance, .home: return .hut
+            case .leak, .repaired, .meal, .reply: return .flute
+            case .wolves, .warning, .safe: return .landing
+            case .landing, .parcel, .memory: return nil
+            }
+        }
     }
     private weak var view: StageInputView?
-    private var sets: [RainStageSet: RainSet] = [:]
+    let assets: RainStageAssets
     private var feed: HandsetFeed?
     private var timer: Timer?
     private var state: State?
@@ -16,76 +41,75 @@ import SceneKit
     private var yaw: Float = 0
     private var elevation: Float = 0
     private var zoom: Float = 1
-    private var lastSignal: RentalMoment?
+    private var closeup: RainCloseup?
     private var renderLCD = false
-    private var balanceMasked = false
 
-    init(_ view: StageInputView) { self.view = view }
-
-    private func load(_ stage: RainStageSet) throws -> RainSet {
-        if let old = sets[stage] { return old }
-        let set = try RainSet(stage)
-        sets[stage] = set
-        return set
+    init(_ view: StageInputView) {
+        self.view = view
+        assets = RainStageAssets(view)
     }
 
+    /// The entire shot, including the live phone feed, has to be ready before
+    /// changing the first node of the visible graph.
     func update(_ next: State) throws {
         guard next != state, let view else { return }
         let previous = state
-        let frame = RainShot.frame(next.moment, paper: next.inspecting, throughHandset: next.handset, flute: next.flute)
-        let set = try load(frame.set)
+        let frame = next.frame
+        let set = try assets.require(frame.set)
+        let screen = try next.liveScreen.map(assets.require)
+        // Returning to the bank or resuming the chapter starts a new cue.
+        // Changing the surface or the viewing camera keeps the current one.
+        if next.flute && next.active && (previous?.flute != true || previous?.active != true) {
+            guard let recital = (screen ?? set).recital else { throw StageAssetError.missing("溪边演奏") }
+            recital.restart()
+        }
+        if let screen { try stageHandset(screen, next) }
+
+        // A prepared graph already has a presentation tree. Commit the
+        // handset, grip and camera together before enabling hit tests.
+        SCNTransaction.begin()
+        defer { SCNTransaction.commit() }
+        SCNTransaction.disableActions = true
         if frame != shot {
             yaw = 0; elevation = 0; zoom = 1
             if view.scene !== set.scene { view.scene = set.scene }
             view.pointOfView = set.camera
         }
+        if frame != shot || previous?.moment != next.moment || previous?.flute != next.flute || !next.active {
+            closeup = nil
+        }
         configure(set, next)
-        try set.pose(frame, yaw: yaw, elevation: elevation, zoom: zoom)
+        try set.pose(frame, yaw: yaw, elevation: elevation, zoom: zoom, closeup: closeup)
         renderLCD = false
         switch frame.set {
         case .rental:
-            let glass = try set.material("TVGlass", below: set.required("SignalGlass"))
-            if previous?.moment != next.moment || shot?.set != .rental {
-                glass.lightingModel = .constant
-                guard let television = AppResources.bundle.url(forResource: "rental_telecast", withExtension: "jpg") else {
-                    throw StageAssetError.missing("电视节目")
-                }
-                glass.diffuse.contents = next.moment == .television ? NSImage(contentsOf: television) : NSColor(white: 0.025, alpha: 1)
-            }
+            guard let desk = set.desk else { throw StageAssetError.missing("出租屋书桌") }
             let lifted = next.moment.inHands && !next.inspecting
+            desk.stage(broadcast: next.moment == .television, lifted: lifted, reducedMotion: next.reducedMotion)
             let handset = try set.required("Handset")
             let portrait = next.moment == .balance || next.moment == .home
             try set.required("Grip").isHidden = !lifted || portrait
             try set.required("PortraitGrip").isHidden = !lifted || !portrait
             let mount = lifted ? (portrait ? "PhoneUpright" : "PhoneRaised") : "PhoneRest"
             handset.simdWorldTransform = try set.required(mount).simdWorldTransform
-            let pixels = try set.material("ScreenPixels", below: set.required("DisplayPixels"))
-            pixels.lightingModel = .constant
-            if next.moment.inHands && next.moment != .balance && next.moment != .home && !next.inspecting {
-                let hut = try load(next.flute ? .flute : .hut)
-                configure(hut, next)
-                try hut.pose(.frame(next.moment, paper: false, throughHandset: false, flute: next.flute), yaw: 0, elevation: 0, zoom: 1)
+            if let hut = screen {
                 if feed?.stage != hut.stage { feed = try HandsetFeed(view: view, hut: hut) }
-                pixels.diffuse.contents = feed?.color
-                pixels.diffuse.contentsTransform = SCNMatrix4Identity
-                pixels.isDoubleSided = true
+                guard let feed else { throw StageAssetError.missing("手机实时画面") }
+                try feed.draw(at: CACurrentMediaTime())
+                desk.screen.show(feed.color)
                 renderLCD = true
-                feed?.draw(at: CACurrentMediaTime())
-                lastSignal = nil
-            } else if lastSignal != next.moment || previous?.inspecting != next.inspecting || shot?.set != .rental {
-                pixels.diffuse.contentsTransform = SCNMatrix4Identity
-                pixels.diffuse.contents = next.moment == .television ? NSColor.black : HandsetInterface.draw(next.moment, masked: balanceMasked)
-                lastSignal = next.moment
+            } else {
+                desk.screen.show(next.moment)
             }
         case .hut, .flute: break
         case .landing:
-            try set.required("Wrapped").isHidden = next.moment != .landing
-            try set.required("Opened").isHidden = next.moment == .landing
+            guard let delivery = set.delivery else { throw StageAssetError.missing("清晨的信物") }
+            delivery.stage(next.moment, after: previous?.moment, reducedMotion: next.reducedMotion)
         }
         state = next
         shot = frame
-        for (key, world) in sets {
-            world.scene.isPaused = !next.active || (key != frame.set && !(key == (next.flute ? .flute : .hut) && renderLCD))
+        for (key, world) in assets.sets {
+            world.scene.isPaused = !next.active || (key != frame.set && key != screen?.stage)
         }
         view.isPlaying = next.active
         view.rendersContinuously = next.active
@@ -96,41 +120,85 @@ import SceneKit
         }
     }
 
+    /// The offscreen renderer draws before the end of this run-loop turn. Commit the new
+    /// camera and wardrobe together, even if the scene was paused on the previous chapter.
+    private func stageHandset(_ set: RainSet, _ state: State) throws {
+        SCNTransaction.begin()
+        defer { SCNTransaction.commit() }
+        SCNTransaction.disableActions = true
+        configure(set, state)
+        let shot = RainShot.frame(state.moment, paper: false, throughHandset: false, flute: state.flute)
+        try set.pose(shot, yaw: 0, elevation: 0, zoom: 1, aspect: HandsetFeed.aspect)
+    }
+
     private func configure(_ set: RainSet, _ state: State) {
         set.performance?.stage(state.flute ? .meal : state.moment, reducedMotion: state.reducedMotion)
+        set.river?.stage(reducedMotion: state.reducedMotion)
         set.setClay(state.clay)
     }
 
     @objc private func tick() {
         guard state?.active == true else { return }
         if state?.flute != true {
-            sets[.hut]?.articulate(AudioService.shared.rentalArticulation)
-            sets[.hut]?.performance?.tick()
+            assets.sets[.hut]?.articulate(AudioService.shared.rentalArticulation)
         }
-        if renderLCD { feed?.draw(at: CACurrentMediaTime()) }
+        if renderLCD {
+            do {
+                guard let feed else { throw StageAssetError.missing("手机实时画面") }
+                try feed.draw(at: CACurrentMediaTime())
+            } catch {
+                timer?.invalidate()
+                view?.onError?(error.localizedDescription)
+            }
+        }
+    }
+
+    func toggleCloseup(at point: CGPoint) {
+        guard state?.active == true, let view, let shot, let set = assets.sets[shot.set] else { return }
+        if closeup != nil {
+            closeup = nil
+        } else {
+            do {
+                closeup = try RainCloseup.picking(at: point, in: view, eye: set.camera.simdWorldPosition)
+                guard closeup != nil else { return }
+            } catch {
+                view.onError?(error.localizedDescription)
+                return
+            }
+        }
+        position(set, shot)
     }
 
     func orbit(dx: CGFloat, dy: CGFloat, scroll: CGFloat) {
-        guard state?.active == true, let shot, let set = sets[shot.set] else { return }
-        let limit: Float = ["Held", "Portrait"].contains(shot.name) ? 0.83 : 1.48
-        yaw = max(-limit, min(limit, yaw - Float(dx) * 0.007))
-        elevation = max(-0.67, min(0.77, elevation + Float(dy) * 0.005))
-        zoom = max(0.55, min(1.7, zoom * exp(Float(scroll) * 0.014)))
-        // This shot's anchors were verified on activation.
-        do { try set.pose(shot, yaw: yaw, elevation: elevation, zoom: zoom) }
+        guard state?.active == true, let shot, let set = assets.sets[shot.set] else { return }
+        if closeup != nil, let view, let lens = set.camera.camera {
+            closeup?.adjust(dx: dx, dy: dy, scroll: scroll, width: view.bounds.width, fieldOfView: lens.fieldOfView)
+        } else {
+            let limit: Float = ["Held", "Portrait"].contains(shot.name) ? 0.83 : 1.48
+            yaw = max(-limit, min(limit, yaw - Float(dx) * 0.007))
+            elevation = max(-0.67, min(0.77, elevation + Float(dy) * 0.005))
+            zoom = max(0.55, min(1.7, zoom * exp(Float(scroll) * 0.014)))
+        }
+        position(set, shot)
+    }
+
+    private func position(_ set: RainSet, _ shot: RainShot) {
+        do { try set.pose(shot, yaw: yaw, elevation: elevation, zoom: zoom, closeup: closeup) }
         catch { view?.onError?(error.localizedDescription) }
     }
 
-    func resetLook() { yaw = 0; elevation = 0; zoom = 1; orbit(dx: 0, dy: 0, scroll: 0) }
+    func resetLook() {
+        closeup = nil
+        yaw = 0
+        elevation = 0
+        zoom = 1
+        orbit(dx: 0, dy: 0, scroll: 0)
+    }
 
     func toggleBalanceVisibility(at hit: SCNHitTestResult) -> Bool {
         guard state?.moment == .balance, state?.inspecting == false,
-              hit.node.name == "DisplayPixels", let surface = hit.node.geometry?.firstMaterial else { return false }
-        let uv = hit.textureCoordinates(withMappingChannel: 0)
-        guard uv.y > 0.75, (0.215...0.30).contains(1-uv.x) else { return false }
-        balanceMasked.toggle()
-        surface.diffuse.contents = HandsetInterface.draw(.balance, masked: balanceMasked)
-        return true
+              let screen = assets.sets[.rental]?.desk?.screen else { return false }
+        return screen.toggleBalance(at: hit)
     }
 
     func action(for hit: SCNHitTestResult) -> RentalAction? {
@@ -158,9 +226,20 @@ import SceneKit
         return nil
     }
 
+    func suspend() {
+        timer?.invalidate()
+        timer = nil
+        view?.isPlaying = false
+        view?.rendersContinuously = false
+        for set in assets.sets.values { set.scene.isPaused = true }
+        state = nil
+    }
+
     func close() {
-        timer?.invalidate(); timer = nil; feed = nil
-        view?.isPlaying = false; view?.rendersContinuously = false
-        view?.scene = nil; sets.removeAll()
+        suspend()
+        feed = nil
+        view?.pointOfView = nil
+        view?.scene = nil
+        assets.close()
     }
 }

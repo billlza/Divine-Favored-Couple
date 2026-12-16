@@ -11,10 +11,95 @@ final class CharacterNativeRuntimeTests: XCTestCase {
             .deletingLastPathComponent().appendingPathComponent("Sources/DivineFavoredCoupleApp/Resources/LiQingran3D")
     }
 
+    private func sampleSurface(_ name: String, count: Int, kernelSource: String) throws -> [SIMD4<Float>] {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let shader = package.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Rendering/Shaders.metal")
+        let source = try MetalLibraryLoader.shaderSource([shader]) + kernelSource
+        let library = try device.makeLibrary(source: source, options: nil)
+        let kernel = try XCTUnwrap(library.makeFunction(name: name))
+        let pipeline = try device.makeComputePipelineState(function: kernel)
+        let queue = try XCTUnwrap(device.makeCommandQueue())
+        let command = try XCTUnwrap(queue.makeCommandBuffer())
+        let encoder = try XCTUnwrap(command.makeComputeCommandEncoder())
+        let buffer = try XCTUnwrap(device.makeBuffer(length: MemoryLayout<SIMD4<Float>>.stride * count, options: .storageModeShared))
+        encoder.setComputePipelineState(pipeline)
+        encoder.setBuffer(buffer, offset: 0, index: 0)
+        encoder.dispatchThreads(MTLSize(width: count, height: 1, depth: 1),
+                                threadsPerThreadgroup: MTLSize(width: pipeline.threadExecutionWidth, height: 1, depth: 1))
+        encoder.endEncoding()
+        command.commit()
+        command.waitUntilCompleted()
+        if let error = command.error { throw error }
+        XCTAssertEqual(command.status, .completed, "\(name) did not finish")
+        let data = buffer.contents().bindMemory(to: SIMD4<Float>.self, capacity: count)
+        return Array(UnsafeBufferPointer(start: data, count: count))
+    }
+
+    func testIrisRefractionStaysContinuousAcrossTheCorneaAndStopsAtTheSclera() throws {
+        let count = 65
+        let samples = try sampleSurface("inspectCornea", count: count, kernelSource: """
+        kernel void inspectCornea(device float4 *out [[buffer(0)]], uint i [[thread_position_in_grid]],
+                                  uint count [[threads_per_grid]]) {
+            float2 uv = float2(float(i) / float(count - 1), .5);
+            float3 t(1, 0, 0), b(0, 1, 0);
+            out[i] = float4(irisProjection(uv, float3(0, 0, 1), t, b).x,
+                            irisProjection(uv, float3(.8, 0, .6), t, b).x,
+                            irisProjection(uv, float3(-.8, 0, .6), t, b).x,
+                            irisProjection(uv.yx, float3(0, .8, .6), t, b).y);
+        }
+        """)
+        // A 32 mm chart should displace the pigment by less than the depth of
+        // the clear cap, with no mirror reversal or folds at the limbus.
+        let centre = samples[count / 2]
+        XCTAssertGreaterThan(centre.y - centre.x, 0.01)
+        XCTAssertLessThan(centre.y - centre.x, 0.034)
+        for i in 0..<count {
+            let u = Float(i) / Float(count - 1)
+            let p = samples[i]
+            XCTAssertEqual(p.x, u, accuracy: 0.00001)
+            XCTAssertEqual(p.y + p.z, 2 * u, accuracy: 0.00001)
+            XCTAssertEqual(p.y, p.w, accuracy: 0.00001)
+            if abs(u - 0.5) > 0.31 {
+                XCTAssertEqual(p.y, u, accuracy: 0.00001)
+            }
+            if i > 0 {
+                XCTAssertGreaterThan(p.y, samples[i - 1].y)
+                XCTAssertGreaterThan(p.z, samples[i - 1].z)
+            }
+        }
+    }
+
+    func testSkinScatteringAcrossTheLightTerminator() throws {
+        let count = 65
+        let samples = try sampleSurface("illuminateSkin", count: count, kernelSource: """
+        kernel void illuminateSkin(device float4 *out [[buffer(0)]], uint i [[thread_position_in_grid]],
+                                   uint count [[threads_per_grid]]) {
+            float cosine = 2. * float(i) / float(count - 1) - 1.;
+            out[i] = float4(wrappedSkinDiffuse(cosine, .192), wrappedSkinDiffuse(cosine, .29),
+                            wrappedSkinDiffuse(cosine, .388), cosine);
+        }
+        """)
+        // Numerically integrate the clamped response across the scattering
+        // interval. Include flat and highly curved skin, full light and deep shade.
+        let taps = 128
+        for (i, row) in samples.enumerated() {
+            let cosine = 2 * Float(i) / Float(count - 1) - 1
+            XCTAssertEqual(row.w, cosine, accuracy: 1e-6)
+            for (lane, wrap) in [Float(0.192), 0.29, 0.388].enumerated() {
+                var sum: Float = 0
+                for tap in 0..<taps {
+                    let offset = 0.72 * ((Float(tap) + 0.5) / Float(taps) - 0.5)
+                    sum += max(cosine + wrap + offset, 0) / (1 + wrap)
+                }
+                XCTAssertEqual(row[lane], sum / Float(taps), accuracy: 0.00002, "cosine \(cosine), wrap \(wrap)")
+            }
+        }
+    }
+
     func testLightingUniformsHaveTheSameLayoutOnTheGPU() throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let shader = package.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Rendering/Shaders.metal")
-        let source = try MetalLibraryLoader.shaderSource([shader], header: shader.deletingLastPathComponent().appendingPathComponent("SwordLighting.metalh")) + """
+        let source = try MetalLibraryLoader.shaderSource([shader]) + """
         kernel void inspectCharacterLighting(constant LightingUniforms& lighting [[buffer(0)]],
             device float* out [[buffer(1)]]) {
             out[0] = sizeof(Light); out[1] = sizeof(LightingUniforms);
@@ -42,6 +127,153 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         XCTAssertEqual(values[4],2);XCTAssertEqual(values[5],0.8,accuracy: 0.001)
     }
 
+    /// Her surface uniforms keep one layout on the CPU and the GPU, and the cloud reads one point of its field for every
+    /// surface on a line of sight from the lens, and another point on another line.
+    func testCloudErosionUniformsKeepTheirLayoutAndReadOnePointPerLineOfSight() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let shader = package.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Rendering/Shaders.metal")
+        let source = try MetalLibraryLoader.shaderSource([shader]) + """
+        kernel void inspectCloudErosion(constant CharacterSurfaceUniforms& surface [[buffer(0)]],
+            device float* out [[buffer(1)]]) {
+            out[0] = sizeof(CharacterSurfaceUniforms); out[1] = uint(surface.finish); out[2] = surface.hasDetail;
+            out[3] = surface.cloudDissolve;
+            out[4] = surface.cloudLens.x; out[5] = surface.cloudLens.y; out[6] = surface.cloudLens.z;
+            out[7] = surface.cloudCentre.x; out[8] = surface.cloudCentre.y; out[9] = surface.cloudCentre.z;
+            float3 sight = normalize(surface.cloudCentre - surface.cloudLens + float3(.21, -.34, .12));
+            for (int k = 0; k < 3; k++) {
+                out[10 + k] = cloudFolds(cloudSight(surface.cloudLens + sight * (3.6 + .3 * k), surface));
+            }
+            float3 other = normalize(sight + float3(0, .05, 0));
+            out[13] = cloudFolds(cloudSight(surface.cloudLens + other * 3.9, surface));
+            out[14] = surface.fibreVariance;
+        }
+        """
+        let library = try device.makeLibrary(source: source, options: nil)
+        let pipeline = try device.makeComputePipelineState(function: XCTUnwrap(library.makeFunction(name: "inspectCloudErosion")))
+        let queue = try XCTUnwrap(device.makeCommandQueue()), command = try XCTUnwrap(queue.makeCommandBuffer())
+        let encoder = try XCTUnwrap(command.makeComputeCommandEncoder())
+        var surface = CharacterSurfaceUniforms(CharacterSurfaceMaterial(
+            color: SIMD3(0.5, 0.4, 0.3), roughness: 0.6, metallic: 0, surface: .cloth, albedo: nil, detail: nil))
+        surface.cloudDissolve = 0.43
+        surface.fibreVariance = 0.12
+        surface.cloudLens = SIMD3(4.45, 1.93, -3.08)
+        surface.cloudCentre = SIMD3(0.12, 0.90, -0.31)
+        let samples = 15
+        let result = try XCTUnwrap(device.makeBuffer(length: samples * MemoryLayout<Float>.stride, options: .storageModeShared))
+        encoder.setComputePipelineState(pipeline)
+        encoder.setBytes(&surface, length: MemoryLayout<CharacterSurfaceUniforms>.stride, index: 0)
+        encoder.setBuffer(result, offset: 0, index: 1)
+        encoder.dispatchThreads(MTLSize(width: 1, height: 1, depth: 1), threadsPerThreadgroup: MTLSize(width: 1, height: 1, depth: 1))
+        encoder.endEncoding(); command.commit(); command.waitUntilCompleted()
+        let values = Array(UnsafeBufferPointer(start: result.contents().bindMemory(to: Float.self, capacity: samples), count: samples))
+        XCTAssertEqual(values[14], surface.fibreVariance)
+        XCTAssertEqual(values[0], Float(MemoryLayout<CharacterSurfaceUniforms>.stride))
+        XCTAssertEqual(Array(values[1...9]), [3, 0, 0.43, 4.45, 1.93, -3.08, 0.12, 0.90, -0.31])
+        XCTAssertEqual(values[10], values[11], accuracy: 1e-5)
+        XCTAssertEqual(values[10], values[12], accuracy: 1e-5)
+        XCTAssertGreaterThan(abs(values[13] - values[10]), 0.01, "another line of sight reads elsewhere in the field")
+    }
+
+    func testStandingHeightUsesTheScalpAndBothSolesInWorldMetres() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let asset = try CharacterNativePackage.loadBundled(device: device)
+        let mesh = try XCTUnwrap(asset.mesh(forLOD: 0))
+        let origin = SIMD3<Float>(0.7, 0.36, -1.8)
+        let placement = CharacterPlacement.model(at: origin, facing: 0.9, metreCoordinates: asset.usesMetreCoordinates)
+        XCTAssertEqual(placement.columns.3, SIMD4(origin, 1))
+
+        func extent(_ group: MeshGroup, _ prefix: String, top: Bool) throws -> Float {
+            let surface = try XCTUnwrap(mesh.getMesh(group))
+            let points = surface.vertices.contents().bindMemory(to: CharacterVertex.self, capacity: surface.vertexCount)
+            let indices = surface.indices.contents().bindMemory(to: UInt32.self, capacity: surface.indexCount)
+            let parts = surface.submeshes.filter { $0.id.hasPrefix(prefix) }
+            XCTAssertFalse(parts.isEmpty, prefix)
+            var edge: Float = top ? -.infinity : .infinity
+            for part in parts {
+                for i in part.indexStart..<(part.indexStart + part.indexCount) {
+                    let y = (placement * SIMD4(points[Int(indices[i])].position, 1)).y
+                    edge = top ? max(edge, y) : min(edge, y)
+                }
+            }
+            return edge
+        }
+
+        let crown = try extent(.body, "Qingran complexion_", top: true)
+        for side in ["L", "R"] {
+            let sole = try extent(.innerRobe, "Tailored shoe_" + side + "_", top: false)
+            XCTAssertEqual(crown - sole, 1.69, accuracy: 0.00001)
+        }
+    }
+
+    func testRaisedBrowHairsOverlayTwoArchesSharingOneStrokeAtlas() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let asset = try CharacterNativePackage.loadBundled(device: device)
+        let face = try XCTUnwrap(asset.mesh(forLOD: 0)?.getMesh(.face))
+        let order = face.submeshes.map(\.id)
+        let raised = try XCTUnwrap(order.firstIndex(of: "Sable eyebrows_0"))
+        let hairs = try XCTUnwrap(asset.authoredMaterials[face.submeshes[raised].materialId])
+        XCTAssertNil(hairs.detail)
+        let profile = try XCTUnwrap(hairs.albedo)
+        XCTAssertEqual(profile.width, 64)
+        XCTAssertEqual(profile.height, 64)
+        let strokes = try ["Brush brow R_0", "Brush brow L_0"].map { name in
+            let index = try XCTUnwrap(order.firstIndex(of: name))
+            XCTAssertLessThan(index, raised)
+            let arch = try XCTUnwrap(asset.authoredMaterials[face.submeshes[index].materialId])
+            let colour = try XCTUnwrap(arch.albedo)
+            let detail = try XCTUnwrap(arch.detail)
+            for image in [colour, detail] {
+                XCTAssertEqual(image.width, 256)
+                XCTAssertEqual(image.height, 1024)
+                XCTAssertGreaterThan(image.mipmapLevelCount, 1)
+            }
+            XCTAssertFalse(colour === profile)
+            return colour
+        }
+        XCTAssertTrue(strokes[0] === strokes[1])
+    }
+
+    func testLooseLengthsBlendBetweenDepthWritingCardsAndFineHairs() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let asset = try CharacterNativePackage.loadBundled(device: device)
+        let mesh = try XCTUnwrap(asset.mesh(forLOD: 0)?.getMesh(.hair))
+        let expected: Set<String> = ["Inner cascade_0", "Layered black silk_0", "HairCards_LOD0_back_0", "HairCards_LOD0_flyaways_0"]
+        var lengths = Set<String>()
+        var opaque = Set<String>()
+        var strands = 0
+        for part in mesh.submeshes {
+            let material = try XCTUnwrap(asset.authoredMaterials[part.materialId])
+            let layered = HairLayers.readsDepthOnly(part: part.id, material: material)
+            let variance = HairLayers.fibreVariance(part: part.id)
+            if part.id == "Combed crown_0" {
+                XCTAssertGreaterThan(variance, 0)
+            } else {
+                XCTAssertEqual(variance, 0, part.id)
+            }
+            if material.coverage == .strand {
+                XCTAssertTrue(layered, part.id)
+                strands += 1
+            } else if layered {
+                lengths.insert(part.id)
+            } else {
+                opaque.insert(part.id)
+            }
+        }
+        let ends = "Falling sidelocks_1"
+        XCTAssertEqual(lengths, expected.union([ends]))
+        func layer(_ part: String) throws -> CharacterSurfaceMaterial {
+            let meshPart = try XCTUnwrap(mesh.submeshes.first { $0.id == part })
+            XCTAssertGreaterThan(meshPart.indexCount, 0, part)
+            return try XCTUnwrap(asset.authoredMaterials[meshPart.materialId])
+        }
+        let roots = try layer("Falling sidelocks_0")
+        let tips = try layer(ends)
+        XCTAssertTrue(try XCTUnwrap(roots.albedo) === XCTUnwrap(tips.albedo))
+        XCTAssertTrue(try XCTUnwrap(roots.detail) === XCTUnwrap(tips.detail))
+        XCTAssertGreaterThan(strands, 0)
+        XCTAssertTrue(opaque.isSuperset(of: ["Combed crown_0", "HairCards_LOD0_crown_0", "Swept forelocks_0", "Falling sidelocks_0"]))
+    }
+
     @MainActor
     func testBundledHumanRendersFromBothSidesAndWalksInTheActualWorld() throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
@@ -54,15 +286,62 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         let mesh = try XCTUnwrap(asset.mesh(forLOD: 0))
         XCTAssertEqual(Set(mesh.meshes.keys), Set(MeshGroup.allCases))
         let eye = try XCTUnwrap(asset.authoredMaterials.values.first { $0.surface == .eye })
-        let skin = try XCTUnwrap(asset.authoredMaterials.values.first { $0.surface == .skin && $0.albedo != nil })
+        // The head and the body occupy independent UV tiles. Dictionary order must not select the portrait.
+        let manifestURL = try XCTUnwrap(AppResources.bundle.url(forResource: "liqingran.native", withExtension: "json"))
+        let manifest = try JSONDecoder().decode(CharacterNativePackage.self, from: Data(contentsOf: manifestURL))
+        XCTAssertEqual(manifest.schemaVersion, 4)
+        XCTAssertLessThanOrEqual(manifest.indexCount / 3, 320_000)
+        let plain = try XCTUnwrap(manifest.travelCloth)
+        let woven = manifest.materials.filter { $0.surface == .cloth && $0.albedo != nil }
+        let silk = woven.filter { $0.coverage == nil }
+        let drops = woven.filter { $0.coverage == .tassel }
+        XCTAssertEqual(woven.count, 8)
+        XCTAssertEqual(Set(drops.map(\.name)), ["Silver tassel", "Blue tassel"])
+        XCTAssertTrue(Set(drops.map(\.id)).isDisjoint(with: plain.dyes.keys))
+        XCTAssertEqual(silk.count, 6)
+        XCTAssertEqual(Set(silk.map(\.id)), Set(plain.dyes.keys))
+        for length in silk {
+            let source = try XCTUnwrap(asset.authoredMaterials[length.id])
+            let linen = source.dressedForTravel()
+            let dye = try XCTUnwrap(plain.dyes[length.id])
+            XCTAssertEqual(linen.color, SIMD3(dye[0], dye[1], dye[2]))
+            XCTAssertEqual(linen.albedo?.width, 1024)
+            XCTAssertEqual(linen.detail?.width, 1024)
+            XCTAssertFalse(linen.albedo === source.albedo)
+            XCTAssertFalse(linen.detail === source.detail)
+        }
+        XCTAssertTrue(eye.albedo === eye.dressedForTravel().albedo)
+        func skinLayer(_ name: String) throws -> CharacterSurfaceMaterial {
+            let layers = manifest.materials.filter { $0.name == name && $0.surface == .skin }
+            XCTAssertEqual(layers.count, 1, name)
+            let layer = try XCTUnwrap(layers.first)
+            XCTAssertTrue(manifest.parts.contains { $0.material == layer.id })
+            return try XCTUnwrap(asset.authoredMaterials[layer.id])
+        }
+        let skin = try skinLayer("Complexion")
+        let body = try skinLayer("Complexion body")
         let irisAtlas = try XCTUnwrap(eye.albedo)
         let skinAtlas = try XCTUnwrap(skin.albedo)
         XCTAssertFalse(irisAtlas === skinAtlas)
         XCTAssertEqual(irisAtlas.width, 1024)
         XCTAssertEqual(skinAtlas.width, 4096)
+        XCTAssertEqual(skinAtlas.height, 4096)
+        let bodyAtlas = try XCTUnwrap(body.albedo)
+        XCTAssertFalse(skinAtlas === bodyAtlas)
+        XCTAssertEqual(bodyAtlas.width, 2048)
+        XCTAssertEqual(bodyAtlas.height, 2048)
+        XCTAssertEqual(body.detail?.width, 2048)
         let detail = try XCTUnwrap(skin.detail)
         XCTAssertEqual(detail.width, 2048)
         XCTAssertFalse([MTLPixelFormat.rgba8Unorm_srgb, .bgra8Unorm_srgb].contains(detail.pixelFormat))
+        let response = try XCTUnwrap(skin.skinResponse)
+        XCTAssertFalse(response === detail)
+        XCTAssertEqual(response.width, detail.width)
+        XCTAssertEqual(response.height, detail.height)
+        XCTAssertTrue([MTLPixelFormat.rgba8Unorm, .bgra8Unorm].contains(response.pixelFormat))
+        XCTAssertNil(body.skinResponse)
+        XCTAssertEqual(CharacterSurfaceUniforms(skin).hasSkinResponse, 1)
+        XCTAssertEqual(CharacterSurfaceUniforms(body).hasSkinResponse, 0)
         XCTAssertLessThan(eye.roughness, skin.roughness)
         let rig = try XCTUnwrap(asset.authoredRig)
         XCTAssertEqual(Set(rig.clips.map(\.name)), ["idle", "walking"])
@@ -115,6 +394,9 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         renderer.modelMatrix.columns.3 = SIMD4(p,1)
         try capture(renderer, device: device, eye: p+SIMD3(0.8,1.6,-3.4), target: p+SIMD3(0,1,0),
                     name: "LiQingran_in_Pingxi", scene: scene)
+        XCTAssertTrue(renderer.inPlainClothes)
+        renderer.setScenery(nil)
+        XCTAssertFalse(renderer.inPlainClothes)
         // Twelve seconds with forward held take her from the spawn into the town.
         var forward = InputFrame(context: .world, device: .keyboardMouse)
         forward.move = SIMD2(0, 1)
@@ -148,6 +430,98 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         XCTAssertEqual(stage.simulation.motor.position, end)
         XCTAssertGreaterThan(simd_distance(played.simulation.motor.position, end), 0.5)
         XCTAssertTrue(state.character3DRuntimeAssetStatus.isReady)
+    }
+
+    func testTravelDyesAndDistinctColourAndNormalMapsAreRequired() throws {
+        let url = package.appendingPathComponent("liqingran.native.json")
+        let original = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        let cloth = try XCTUnwrap(original["travelCloth"] as? [String: Any])
+        let dyes = try XCTUnwrap(cloth["dyes"] as? [String: [Double]])
+        let first = try XCTUnwrap(dyes.keys.sorted().first)
+
+        func validated(_ changes: [String: Any]) throws -> Set<String> {
+            let data = try JSONSerialization.data(withJSONObject: original.merging(changes) { _, new in new })
+            return try JSONDecoder().decode(CharacterNativePackage.self, from: data).dataTextureNames()
+        }
+
+        let detail = try XCTUnwrap(cloth["detail"] as? String)
+        let albedo = try XCTUnwrap(cloth["albedo"] as? String)
+        let maps = try validated([:])
+        XCTAssertTrue(maps.contains(detail))
+        XCTAssertFalse(maps.contains(albedo))
+        let layers = try XCTUnwrap(original["materials"] as? [[String: Any]])
+        let faceIndex = try XCTUnwrap(layers.firstIndex { $0["name"] as? String == "Complexion" })
+        let mask = try XCTUnwrap(layers[faceIndex]["skinResponse"] as? String)
+        XCTAssertTrue(maps.contains(mask))
+        for wrong in [NSNull(), detail, albedo, "unknown.png"] as [Any] {
+            var invalid = layers
+            invalid[faceIndex]["skinResponse"] = wrong
+            XCTAssertThrowsError(try validated(["materials": invalid]))
+        }
+        var switched = layers
+        let bodyIndex = try XCTUnwrap(layers.firstIndex { $0["name"] as? String == "Complexion body" })
+        switched[bodyIndex]["skinResponse"] = switched[faceIndex].removeValue(forKey: "skinResponse")
+        XCTAssertThrowsError(try validated(["materials": switched]))
+        XCTAssertThrowsError(try validated(["travelCloth": NSNull()]))
+        XCTAssertThrowsError(try validated(["schemaVersion": 2]))
+        XCTAssertThrowsError(try validated(["schemaVersion": 3]))
+        XCTAssertThrowsError(try validated(["schemaVersion": 5]))
+        for invalid in [[], [0.2, 0.3], [1.1, 0, 0], [0, -0.1, 0.2]] {
+            var changed = cloth
+            var broken = dyes
+            broken[first] = invalid
+            changed["dyes"] = broken
+            XCTAssertThrowsError(try validated(["travelCloth": changed]))
+        }
+        var missing = cloth
+        missing["dyes"] = dyes.filter { $0.key != first }
+        XCTAssertThrowsError(try validated(["travelCloth": missing]))
+        for invalid in [albedo, "absent-detail.png"] {
+            var changed = cloth
+            changed["detail"] = invalid
+            XCTAssertThrowsError(try validated(["travelCloth": changed]))
+        }
+    }
+
+    func testMalformedContactShadeAndLidsAreRejectedEvenWithAnUpdatedDigest() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        addTeardownBlock { try FileManager.default.removeItem(at: directory) }
+        let name = "liqingran.native.json"
+        let url = directory.appendingPathComponent(name)
+        let source = try Data(contentsOf: package.appendingPathComponent(name))
+        var manifest = try XCTUnwrap(JSONSerialization.jsonObject(with: source) as? [String: Any])
+        for role in ["indices", "rig", "swordplay"] {
+            let file = try XCTUnwrap(manifest[role] as? [String: Any])
+            let path = try XCTUnwrap(file["path"] as? String)
+            try FileManager.default.copyItem(at: package.appendingPathComponent(path), to: directory.appendingPathComponent(path))
+        }
+        var record = try XCTUnwrap(manifest["vertices"] as? [String: Any])
+        let path = try XCTUnwrap(record["path"] as? String)
+        let original = try Data(contentsOf: package.appendingPathComponent(path))
+        XCTAssertEqual(CharacterVertex.stride, 96)
+        XCTAssertEqual(CharacterVertex.vertexDescriptor.attributes[7].offset, 12)
+        func rejected(_ bytes: Data, reason: String) throws {
+            record["sha256"] = CharacterNativePackage.File.hash(bytes)
+            manifest["vertices"] = record
+            try bytes.write(to: directory.appendingPathComponent(path))
+            try JSONSerialization.data(withJSONObject: manifest).write(to: url)
+            XCTAssertThrowsError(try CharacterNativePackage.load(manifestURL: url, device: device)) { error in
+                XCTAssertTrue(error.localizedDescription.contains(reason + " at vertex 0"), "\(error)")
+            }
+        }
+        for invalid: Float in [-0.001, 1.002, .nan] {
+            var bytes = original
+            bytes.withUnsafeMutableBytes { $0.storeBytes(of: invalid, toByteOffset: 12, as: Float.self) }
+            try rejected(bytes, reason: "occlusion")
+        }
+        let invalidLids: [SIMD4<Int16>] = [[0, -12_480, 0, 0], [0, -12_480, 0, 2_496], [31_000, 0, 0, 0]]
+        for invalid in invalidLids {
+            var bytes = original
+            bytes.withUnsafeMutableBytes { $0.storeBytes(of: invalid, toByteOffset: 56, as: SIMD4<Int16>.self) }
+            try rejected(bytes, reason: "eyelid")
+        }
     }
 
     func testCorruptMeshAndInvalidRigCannotBecomeReady() throws {
@@ -386,6 +760,239 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         }
     }
 
+    /// Cloud Without Form erodes her along the lens's lines of sight, so a hole opens onto the world behind her and never
+    /// onto the inside of her clothes or a limb they hide: from any side, each pixel of the eroded figure shows the
+    /// surface the whole figure shows there, or nothing. It takes her in drifts, not in grain, wherever she stands.
+    func testCloudErosionOpensOntoTheWorldBehindHerAndNeverOntoHerInside() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let renderer = try Character3DRenderer(device: device, asset: try CharacterNativePackage.loadBundled(device: device))
+        renderer.update(time: 1, seconds: 0, traveller: try traveller(phase: 0, travelWeight: 0), gaze: .ahead)
+        let place = SIMD3<Float>(30, 0, -20)
+        renderer.modelMatrix = simd_float4x4(columns: (
+            SIMD4(1, 0, 0, 0), SIMD4(0, 1, 0, 0), SIMD4(0, 0, 1, 0), SIMD4(place, 1)))
+        let moment = SwordMoment(
+            form: .cloudWithoutForm, seconds: 0.30, origin: place, target: place + SIMD3(0, 0, -3.45), heading: 0)
+        XCTAssertEqual(moment.bodyDissolve, 0.5, accuracy: 0.05)
+        let pipeline = try figurePipeline(device: device)
+        let target = place + SIMD3(0, 0.92, 0)
+        for offset in [SIMD3<Float>(0, 1.08, -3.0), SIMD3(2.2, 1.4, -2.2), SIMD3(0.4, 1.2, 3.0)] {
+            let eye = place + offset
+            renderer.swordMoments = []
+            let whole = try depth(of: renderer, pipeline: pipeline, device: device, eye: eye, target: target)
+            renderer.swordMoments = [moment]
+            let eroded = try depth(of: renderer, pipeline: pipeline, device: device, eye: eye, target: target)
+            let figure = whole.indices.filter { whole[$0] < 1 }
+            let left = figure.filter { eroded[$0] < 1 }
+            XCTAssertGreaterThan(figure.count, 20_000, "\(offset)")
+            // The cloud takes a real share of her and leaves a real share.
+            XCTAssertLessThan(Double(left.count), 0.85 * Double(figure.count), "\(offset)")
+            XCTAssertGreaterThan(Double(left.count), 0.15 * Double(figure.count), "\(offset)")
+            let hidden = left.filter { eroded[$0] != whole[$0] }
+            XCTAssertLessThanOrEqual(hidden.count, figure.count / 1000, "\(offset): eroded pixels show what her front hides")
+            // Along a row of her figure, what the cloud takes and what it leaves seldom change places.
+            let neighbours = figure.filter { ($0 + 1) % Self.depthSize.width != 0 && whole[$0 + 1] < 1 }
+            let changes = neighbours.filter { (eroded[$0] < 1) != (eroded[$0 + 1] < 1) }
+            XCTAssertLessThan(Double(changes.count), 0.04 * Double(neighbours.count), "\(offset): drifts, not grain")
+        }
+        // At the release the cloud has taken all of her.
+        let gone = SwordMoment(
+            form: .cloudWithoutForm, seconds: Float(SwordForm.cloudWithoutForm.beats.release) / 30, origin: place,
+            target: place + SIMD3(0, 0, -3.45), heading: 0)
+        XCTAssertEqual(gone.bodyDissolve, 1)
+        renderer.swordMoments = [gone]
+        let empty = try depth(of: renderer, pipeline: pipeline, device: device, eye: place + SIMD3(0, 1.08, -3.0), target: target)
+        XCTAssertTrue(empty.allSatisfy { $0 == 1 }, "\(empty.filter { $0 < 1 }.count) pixels of her remain")
+    }
+
+    /// The cloud takes her a little at a time from its first moment to its last: as it starts almost none of her is gone,
+    /// and as it ends almost none of her lingers, so neither end shows a share of her vanishing in one frame.
+    func testCloudErosionStartsAndEndsWithoutAJump() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let renderer = try Character3DRenderer(device: device, asset: try CharacterNativePackage.loadBundled(device: device))
+        renderer.update(time: 1, seconds: 0, traveller: try traveller(phase: 0, travelWeight: 0), gaze: .ahead)
+        let pipeline = try figurePipeline(device: device)
+        let form = SwordForm.cloudWithoutForm
+        let release = Float(form.beats.release) / 30
+        /// The first moment of the wind-up at which the cloud has taken `share` of her.
+        func taking(_ share: Float) -> SwordMoment {
+            var moment = SwordMoment(form: form, seconds: 0.13, origin: .zero, target: SIMD3(0, 0, -3.45), heading: 0)
+            while moment.bodyDissolve < share, moment.seconds < release { moment.seconds += 0.0001 }
+            return moment
+        }
+        let target = SIMD3<Float>(0, 0.92, 0)
+        for eye in [SIMD3<Float>(0, 1.08, -3.0), SIMD3(2.2, 1.4, -2.2), SIMD3(0.4, 1.2, 3.0)] {
+            func figure() throws -> Int {
+                try depth(of: renderer, pipeline: pipeline, device: device, eye: eye, target: target).filter { $0 < 1 }.count
+            }
+            renderer.swordMoments = []
+            let whole = try figure()
+            renderer.swordMoments = [taking(0.01)]
+            let starting = try figure()
+            renderer.swordMoments = [taking(0.99)]
+            let ending = try figure()
+            XCTAssertGreaterThan(Double(starting), 0.99 * Double(whole), "\(eye): \(whole - starting) of \(whole) pixels gone at once")
+            XCTAssertLessThan(Double(ending), 0.01 * Double(whole), "\(eye): \(ending) of \(whole) pixels linger")
+            // In the cloud's first frames, a fifth of a hundredth taken leaves all but a sliver of her.
+            renderer.swordMoments = [taking(0.002)]
+            let first = try figure()
+            XCTAssertGreaterThan(Double(first), 0.999 * Double(whole), "\(eye): \(whole - first) of \(whole) pixels gone in the first frames")
+        }
+    }
+
+    /// The mist at the cloud's fringe gathers with the cloud: in its first frame the cloud has turned no part of her to
+    /// bright mist, and what it has made of her by its tenth is mist.
+    func testTheCloudsMistGathersWithIt() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let renderer = try Character3DRenderer(device: device, asset: try CharacterNativePackage.loadBundled(device: device))
+        renderer.update(time: 1, seconds: 0, traveller: try traveller(phase: 0, travelWeight: 0), gaze: .ahead)
+        let form = SwordForm.cloudWithoutForm
+        let eye = SIMD3<Float>(0, 1.08, -3.0), target = SIMD3<Float>(0, 0.92, 0)
+        func cloud(at seconds: Float) -> SwordMoment {
+            SwordMoment(form: form, seconds: seconds, origin: .zero, target: SIMD3(0, 0, -3.45), heading: 0)
+        }
+        // The cloud's first frame at sixty frames a second, and a moment by which it has taken a tenth of her.
+        let first = cloud(at: 0.13 + 1.0 / 60)
+        XCTAssertGreaterThan(first.bodyDissolve, 0)
+        XCTAssertLessThan(first.bodyDissolve, 0.02)
+        var tenth = cloud(at: 0.13)
+        while tenth.bodyDissolve < 0.1 { tenth.seconds += 0.001 }
+        renderer.swordMoments = []
+        let whole = try capture(renderer, device: device, eye: eye, target: target, name: "cloud-mist-before")
+        renderer.swordMoments = [first]
+        let starting = try capture(renderer, device: device, eye: eye, target: target, name: "cloud-mist-first-frame")
+        renderer.swordMoments = [tenth]
+        let gathered = try capture(renderer, device: device, eye: eye, target: target, name: "cloud-mist-tenth")
+        // The corner of the picture shows what she stands against.
+        let ground = (whole[0], whole[1], whole[2])
+        /// Pixels of her figure, and those of them `image` shows brighter by more than a tenth of the scale.
+        func misted(_ image: [UInt8]) -> (figure: Int, misted: Int) {
+            var figure = 0, misted = 0
+            for i in stride(from: 0, to: whole.count, by: 4) where (whole[i], whole[i + 1], whole[i + 2]) != ground {
+                figure += 1
+                let lift = (0..<3).map { Int(image[i + $0]) - Int(whole[i + $0]) }.min() ?? 0
+                if lift > 25 { misted += 1 }
+            }
+            return (figure, misted)
+        }
+        let early = misted(starting), later = misted(gathered)
+        XCTAssertGreaterThan(early.figure, 50_000)
+        XCTAssertLessThan(Double(early.misted), 0.001 * Double(early.figure),
+                          "\(early.misted) of \(early.figure) pixels of her turned to mist in the cloud's first frame")
+        XCTAssertGreaterThan(Double(later.misted), 0.01 * Double(later.figure), "by its tenth the cloud shows its mist")
+    }
+
+    /// The soft shadow at her feet goes into cloud with her, and is back when she is.
+    func testTheShadowAtHerFeetGoesIntoCloudWithHer() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let renderer = try Character3DRenderer(device: device, asset: try CharacterNativePackage.loadBundled(device: device))
+        let whole = renderer.contactShadow
+        XCTAssertGreaterThan(whole, 0)
+        let form = SwordForm.cloudWithoutForm
+        for frame in 0...form.beats.end {
+            let moment = SwordMoment(
+                form: form, seconds: Float(frame) / 30, origin: .zero, target: SIMD3(0, 0, -3.45), heading: 0)
+            renderer.swordMoments = [moment]
+            XCTAssertEqual(renderer.contactShadow, whole * (1 - moment.bodyDissolve), accuracy: 1e-6, "frame \(frame)")
+        }
+        let gone = SwordMoment(
+            form: form, seconds: Float(form.beats.release) / 30, origin: .zero, target: SIMD3(0, 0, -3.45), heading: 0)
+        renderer.swordMoments = [gone]
+        XCTAssertEqual(renderer.contactShadow, 0, "all of her is cloud, and nothing darkens the court at her feet")
+        // A cast cut short while she is cloud lets her gather back, and her shadow with her.
+        var gathering = gone
+        gathering.fade = 0.25
+        renderer.swordMoments = [gathering]
+        XCTAssertEqual(renderer.cloudDissolve, 0.25, accuracy: 1e-6)
+        XCTAssertEqual(renderer.contactShadow, whole * 0.75, accuracy: 1e-6)
+        // A cast started over it takes her into cloud no further than the one of them that takes most of her.
+        let starting = SwordMoment(form: form, seconds: 0.36, origin: .zero, target: SIMD3(0, 0, -3.45), heading: 0)
+        XCTAssertGreaterThan(starting.bodyDissolve, 0.25)
+        renderer.swordMoments = [gathering, starting]
+        XCTAssertEqual(renderer.cloudDissolve, starting.bodyDissolve, accuracy: 1e-6)
+        renderer.swordMoments = [starting, gathering]
+        XCTAssertEqual(renderer.cloudDissolve, starting.bodyDissolve, accuracy: 1e-6)
+        renderer.swordMoments = []
+        XCTAssertEqual(renderer.contactShadow, whole)
+    }
+
+    /// At the morning sun angle the upper body projects well beyond the small
+    /// depth volume that encloses the caster. Ground there still receives the silhouette.
+    func testMorningShadowReachesTheRoadBeyondTheCharacterDepthRange() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let renderer = try Character3DRenderer(device: device, asset: CharacterNativePackage.loadBundled(device: device))
+        let road = try CangyunRuntimeScene.load(.pingxi, device: device)
+        let stage = try WorldStage(route: CangyunWalkRoute.load(.pingxi), checkpoint: nil,
+                                   clips: LegacyLocomotion.walkOnly(), settings: PlaySettings())
+        let foot = stage.simulation.motor.position
+        renderer.modelMatrix.columns.3 = SIMD4(foot, 1)
+        renderer.update(time: 0, seconds: 0, traveller: stage.shown.traveller, gaze: stage.shown.gaze)
+        let target = foot + SIMD3(1.38, 0, -0.94)
+        let eye = target + SIMD3(0, 4.55, 0.54)
+        let vp = projection(eye: eye, target: target, aspect: 1.2)
+        let control = try capture(renderer, device: device, eye: eye, target: target,
+                                  name: "Pingxi_shadow_control", scene: road, shadowStrength: 0)
+        let lit = try capture(renderer, device: device, eye: eye, target: target, name: "Pingxi_shadow", scene: road)
+        let sun = WalkDaylight.sun
+        func shade(at height: Float, side: Float = 0) -> Int {
+            let point = foot + SIMD3(0, height, 0) - sun * (height / sun.y) + SIMD3(sun.z, 0, -sun.x) * side
+            let clip = vp * SIMD4(point, 1)
+            let cx = Int(600 * (1 + clip.x / clip.w)), cy = Int(500 * (1 - clip.y / clip.w))
+            var darker = 0
+            for y in (cy - 22)...(cy + 22) {
+                for x in (cx - 22)...(cx + 22) {
+                    let pixel = (y * 1200 + x) * 4 + 1
+                    if Int(control[pixel]) - Int(lit[pixel]) > 5 { darker += 1 }
+                }
+            }
+            return darker
+        }
+        XCTAssertGreaterThan(shade(at: 0.43), 800, "Skirt")
+        XCTAssertGreaterThan(shade(at: 1.06), 800, "Bodice")
+        XCTAssertLessThan(shade(at: 1.06, side: 0.83), 20, "Clear ground beside the silhouette")
+    }
+
+    /// Her shadow is cast by what the lens leaves of her: while the cloud erodes her, the same pose casts another shadow
+    /// for a lens elsewhere, and while she is whole, one shadow whatever the lens.
+    func testHerErodedShadowIsCastByWhatTheLensLeavesOfHer() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let renderer = try Character3DRenderer(device: device, asset: try CharacterNativePackage.loadBundled(device: device))
+        renderer.update(time: 1, seconds: 0, traveller: try traveller(phase: 0, travelWeight: 0), gaze: .ahead)
+        let shader = package.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Rendering/Shaders.metal")
+        let source = try MetalLibraryLoader.shaderSource([shader])
+        let library = try device.makeLibrary(source: source, options: nil)
+        let description = MTLRenderPipelineDescriptor()
+        description.vertexFunction = library.makeFunction(name: "authoredCharacterVertexShader")
+        description.fragmentFunction = library.makeFunction(name: "authoredCharacterDepthCoverage")
+        description.vertexDescriptor = CharacterVertex.vertexDescriptor
+        description.depthAttachmentPixelFormat = .depth32Float
+        let pipeline = try device.makeRenderPipelineState(descriptor: description)
+        let depthState = MTLDepthStencilDescriptor(); depthState.isDepthWriteEnabled = true; depthState.depthCompareFunction = .less
+        let test = try XCTUnwrap(device.makeDepthStencilState(descriptor: depthState))
+        let queue = try XCTUnwrap(device.makeCommandQueue())
+        func shadow(lens: SIMD3<Float>) throws -> [Float] {
+            let size = 512
+            let image = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: size, height: size, mipmapped: false)
+            image.usage = [.renderTarget, .shaderRead]; image.storageMode = .private
+            let texture = try XCTUnwrap(device.makeTexture(descriptor: image))
+            let command = try XCTUnwrap(queue.makeCommandBuffer())
+            try CharacterKeyShadow.encode(renderer, on: command, texture: texture, depthState: test, strength: 0.65,
+                                      biasMetres: 0.002, lens: lens) { _ in pipeline }
+            XCTAssertTrue(renderer.shadowMapTexture === texture, "her key light casts a shadow")
+            return try readDepth(texture, on: command, device: device)
+        }
+        let front = SIMD3<Float>(0, 1.08, -3.0), side = SIMD3<Float>(2.6, 1.3, 0.4)
+        renderer.swordMoments = []
+        let whole = try shadow(lens: front)
+        XCTAssertEqual(whole, try shadow(lens: side))
+        renderer.swordMoments = [SwordMoment(
+            form: .cloudWithoutForm, seconds: 0.30, origin: .zero, target: SIMD3(0, 0, -3.45), heading: 0)]
+        let seenAhead = try shadow(lens: front), seenAside = try shadow(lens: side)
+        let cast = whole.filter { $0 < 1 }.count
+        XCTAssertGreaterThan(cast, 5_000)
+        XCTAssertLessThan(seenAhead.filter { $0 < 1 }.count, cast)
+        XCTAssertGreaterThan(zip(seenAhead, seenAside).filter { ($0 < 1) != ($1 < 1) }.count, cast / 20)
+    }
+
     /// The bones of one of `rig`'s clip frames in her model space, found from the frame alone.
     private func posed(_ rig: CharacterRigAnimation, _ frame: [CharacterRigAnimation.Transform]) -> [simd_float4x4] {
         var world: [simd_float4x4] = []
@@ -409,19 +1016,113 @@ final class CharacterNativeRuntimeTests: XCTestCase {
                              playbackRate: gait.playbackRate, travelWeight: travelWeight, lean: lean)
     }
 
-    @discardableResult
-    private func capture(_ renderer: Character3DRenderer, device: MTLDevice, eye: SIMD3<Float>,
-                         target: SIMD3<Float>, name: String, scene: CangyunRuntimeScene? = nil,
-                         minimumShades: Int = 100) throws -> [UInt8] {
-        let width = 1200, height = 1000
+    /// Her authored surfaces as the game draws them, into a colour and a depth target.
+    private func figurePipeline(device: MTLDevice) throws -> MTLRenderPipelineState {
         let shader = package.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Rendering/Shaders.metal")
-        let source = try MetalLibraryLoader.shaderSource([shader], header: shader.deletingLastPathComponent().appendingPathComponent("SwordLighting.metalh"))
+        let source = try MetalLibraryLoader.shaderSource([shader])
         let library = try device.makeLibrary(source: source, options: nil)
         let description = MTLRenderPipelineDescriptor()
         description.vertexFunction = library.makeFunction(name: "authoredCharacterVertexShader")
         description.fragmentFunction = library.makeFunction(name: "authoredCharacterFragmentShader")
         description.vertexDescriptor = CharacterVertex.vertexDescriptor
         description.colorAttachments[0].pixelFormat = .bgra8Unorm
+        CharacterSurfaceMaterial.configureCoverage(description.colorAttachments[0])
+        description.depthAttachmentPixelFormat = .depth32Float
+        return try device.makeRenderPipelineState(descriptor: description)
+    }
+
+    private static let depthSize = (width: 600, height: 500)
+
+    private func colorPass(_ device: MTLDevice, width: Int, height: Int,
+                           depth: MTLDepthStencilState) throws -> Character3DRenderer.RenderPass {
+        let readOnly = MTLDepthStencilDescriptor()
+        readOnly.depthCompareFunction = .lessEqual
+        readOnly.isDepthWriteEnabled = false
+        let strandDepth = try XCTUnwrap(device.makeDepthStencilState(descriptor: readOnly))
+        return .color(width: width, height: height, depth: depth, readOnlyDepth: strandDepth)
+    }
+
+    /// The depth of her figure alone, as last posed, seen from `eye`: 1 wherever nothing of her is drawn. Rows run along
+    /// `depthSize.width`.
+    private func depth(of renderer: Character3DRenderer, pipeline: MTLRenderPipelineState, device: MTLDevice,
+                       eye: SIMD3<Float>, target: SIMD3<Float>) throws -> [Float] {
+        let (width, height) = Self.depthSize
+        let colorDescriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: width, height: height, mipmapped: false)
+        colorDescriptor.usage = .renderTarget; colorDescriptor.storageMode = .private
+        let depthDescriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: width, height: height, mipmapped: false)
+        depthDescriptor.usage = .renderTarget; depthDescriptor.storageMode = .private
+        let depthTexture = try XCTUnwrap(device.makeTexture(descriptor: depthDescriptor))
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = try XCTUnwrap(device.makeTexture(descriptor: colorDescriptor))
+        pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .dontCare
+        pass.depthAttachment.texture = depthTexture
+        pass.depthAttachment.loadAction = .clear; pass.depthAttachment.clearDepth = 1; pass.depthAttachment.storeAction = .store
+        let depthState = MTLDepthStencilDescriptor(); depthState.isDepthWriteEnabled = true; depthState.depthCompareFunction = .less
+        let queue = try XCTUnwrap(device.makeCommandQueue()), command = try XCTUnwrap(queue.makeCommandBuffer())
+        let encoder = try XCTUnwrap(command.makeRenderCommandEncoder(descriptor: pass))
+        let depthTest = try XCTUnwrap(device.makeDepthStencilState(descriptor: depthState))
+        encoder.setRenderPipelineState(pipeline)
+        renderer.render(encoder: encoder, viewProjection: projection(eye: eye, target: target, aspect: Float(width) / Float(height)),
+                        cameraPosition: eye, pass: try colorPass(device, width: width, height: height, depth: depthTest),
+                        pipelineForGroup: { _ in pipeline })
+        encoder.endEncoding()
+        return try readDepth(depthTexture, on: command, device: device)
+    }
+
+    /// Commits `command` and reads back the depth `texture` it draws, row by row.
+    private func readDepth(_ texture: MTLTexture, on command: MTLCommandBuffer, device: MTLDevice) throws -> [Float] {
+        let (width, height) = (texture.width, texture.height)
+        let readback = try XCTUnwrap(device.makeBuffer(length: width * height * 4, options: .storageModeShared))
+        let blit = try XCTUnwrap(command.makeBlitCommandEncoder())
+        blit.copy(from: texture, sourceSlice: 0, sourceLevel: 0, sourceOrigin: MTLOrigin(x: 0, y: 0, z: 0),
+                  sourceSize: MTLSize(width: width, height: height, depth: 1), to: readback, destinationOffset: 0,
+                  destinationBytesPerRow: width * 4, destinationBytesPerImage: width * height * 4)
+        blit.endEncoding()
+        command.commit(); command.waitUntilCompleted()
+        XCTAssertEqual(command.status, .completed, "\(String(describing: command.error))")
+        return Array(UnsafeBufferPointer(start: readback.contents().bindMemory(to: Float.self, capacity: width * height),
+                                         count: width * height))
+    }
+
+    struct Framing {
+        let width, height: Int
+        let verticalScale, roll: Float
+
+        static let landscape = Framing(width: 1200, height: 1000, verticalScale: 2.4, roll: 0)
+
+        /// The height in metres is measured on the plane through the look-at point.
+        static func portrait(width: Int, height: Int, metres: Float, distance: Float, roll: Float = 0) -> Self {
+            Framing(width: width, height: height, verticalScale: 2 * distance / metres, roll: roll)
+        }
+    }
+
+    @discardableResult
+    func capture(_ renderer: Character3DRenderer, device: MTLDevice, eye: SIMD3<Float>,
+                 target: SIMD3<Float>, name: String, scene: CangyunRuntimeScene? = nil,
+                 minimumShades: Int = 100, shadowStrength: Float = 0.65, eyeMask: Bool = false,
+                 framing: Framing = .landscape,
+                 background: MTLClearColor = MTLClearColorMake(0.16, 0.20, 0.21, 1)) throws -> [UInt8] {
+        let width = framing.width, height = framing.height
+        let shader = package.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Rendering/Shaders.metal")
+        var source = try MetalLibraryLoader.shaderSource([shader])
+        if eyeMask {
+            // Isolate the cornea from the actual posed lid. A fringe or dark lash
+            // over the opening must not conceal an intersection in the skin.
+            source += """
+
+            fragment float4 tearFilmMask(constant CharacterSurfaceUniforms& surface [[buffer(4)]]) {
+                if (surface.finish == CharacterFinish::hair) discard_fragment();
+                return float4(float3(surface.finish == CharacterFinish::eye ? 1. : 0.), 1.);
+            }
+            """
+        }
+        let library = try device.makeLibrary(source: source, options: nil)
+        let description = MTLRenderPipelineDescriptor()
+        description.vertexFunction = library.makeFunction(name: "authoredCharacterVertexShader")
+        description.fragmentFunction = library.makeFunction(name: eyeMask ? "tearFilmMask" : "authoredCharacterFragmentShader")
+        description.vertexDescriptor = CharacterVertex.vertexDescriptor
+        description.colorAttachments[0].pixelFormat = .bgra8Unorm
+        CharacterSurfaceMaterial.configureCoverage(description.colorAttachments[0])
         description.depthAttachmentPixelFormat = .depth32Float
         let pipeline = try device.makeRenderPipelineState(descriptor: description)
         let colorDescriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm,width: width,height: height,mipmapped: false)
@@ -432,7 +1133,7 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = color;pass.colorAttachments[0].loadAction = .clear
         pass.colorAttachments[0].storeAction = .store
-        pass.colorAttachments[0].clearColor = MTLClearColor(red: 0.16,green: 0.20,blue: 0.21,alpha: 1)
+        pass.colorAttachments[0].clearColor = background
         pass.depthAttachment.texture = device.makeTexture(descriptor: depthDescriptor)
         pass.depthAttachment.loadAction = .clear;pass.depthAttachment.clearDepth = 1
         let queue = try XCTUnwrap(device.makeCommandQueue()), command = try XCTUnwrap(queue.makeCommandBuffer())
@@ -442,24 +1143,32 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         shadowImage.usage = [.renderTarget, .shaderRead]
         shadowImage.storageMode = .private
         description.fragmentFunction = try XCTUnwrap(library.makeFunction(name: "authoredCharacterDepthCoverage"))
+        description.colorAttachments[0].isBlendingEnabled = false
         description.colorAttachments[0].pixelFormat = .invalid
         let shadowPipeline = try device.makeRenderPipelineState(descriptor: description)
-        renderer.walkDaylight = scene?.daylight
-        CharacterKeyShadow.encode(renderer, on: command, texture: try XCTUnwrap(device.makeTexture(descriptor: shadowImage)),
-                                  depthState: depthTest, strength: 0.65, biasMetres: 0.002) { _ in shadowPipeline }
+        renderer.setScenery(scene)
+        try CharacterKeyShadow.encode(renderer, on: command, texture: try XCTUnwrap(device.makeTexture(descriptor: shadowImage)),
+                                  depthState: depthTest, strength: shadowStrength, biasMetres: 0.002, lens: eye) { _ in shadowPipeline }
         let encoder = try XCTUnwrap(command.makeRenderCommandEncoder(descriptor: pass))
         encoder.setDepthStencilState(depthTest)
-        let vp = projection(eye: eye,target: target,aspect: Float(width)/Float(height))
+        let vp = projection(eye: eye, target: target, aspect: Float(width) / Float(height),
+                            verticalScale: framing.verticalScale, roll: framing.roll)
         if let scene {
             scene.encode(encoder, viewProjection: vp, eye: eye, time: 0, character: renderer)
         }
         encoder.setRenderPipelineState(pipeline)
-        renderer.render(encoder: encoder,viewProjection: vp,cameraPosition: eye,pipelineForGroup: { _ in pipeline })
+        renderer.render(encoder: encoder, viewProjection: vp, cameraPosition: eye,
+                        pass: try colorPass(device, width: width, height: height, depth: depthTest),
+                        pipelineForGroup: { _ in pipeline })
         encoder.endEncoding();command.commit();command.waitUntilCompleted()
         XCTAssertEqual(command.status,.completed,"\(String(describing: command.error))")
         var bytes = [UInt8](repeating: 0,count: width*height*4)
         color.getBytes(&bytes,bytesPerRow: width*4,from: MTLRegionMake2D(0,0,width,height),mipmapLevel: 0)
-        XCTAssertGreaterThan(sampledColorCount(in: bytes, byteStride: 412), minimumShades)
+        if eyeMask {
+            XCTAssertTrue(bytes.contains(0), "The face never reached the corneal mask")
+        } else {
+            XCTAssertGreaterThan(sampledColorCount(in: bytes, byteStride: 412), minimumShades)
+        }
         if let folder = ProcessInfo.processInfo.environment["DFC_CHARACTER_EVIDENCE"] {
             let directory = URL(fileURLWithPath: folder)
             try FileManager.default.createDirectory(at: directory,withIntermediateDirectories: true)
@@ -471,13 +1180,16 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         return bytes
     }
 
-    private func projection(eye: SIMD3<Float>, target: SIMD3<Float>, aspect: Float) -> simd_float4x4 {
-        let f = simd_normalize(target-eye),right = simd_normalize(simd_cross(f,SIMD3<Float>(0,1,0)))
-        let up = simd_cross(right,f)
+    private func projection(eye: SIMD3<Float>, target: SIMD3<Float>, aspect: Float,
+                            verticalScale: Float = Framing.landscape.verticalScale, roll: Float = 0) -> simd_float4x4 {
+        let f = simd_normalize(target - eye)
+        let horizontal = simd_normalize(simd_cross(f, SIMD3<Float>(0, 1, 0)))
+        let right = horizontal * cos(roll) - simd_cross(horizontal, f) * sin(roll)
+        let up = simd_cross(right, f)
         let view = simd_float4x4(columns: (
             SIMD4(right.x,up.x,-f.x,0),SIMD4(right.y,up.y,-f.y,0),SIMD4(right.z,up.z,-f.z,0),
             SIMD4(-simd_dot(right,eye),-simd_dot(up,eye),simd_dot(f,eye),1)))
-        let y: Float = 2.4, near: Float = 0.04, far: Float = 900, z = far/(near-far)
+        let y = verticalScale, near: Float = 0.04, far: Float = 900, z = far/(near-far)
         return simd_float4x4(columns:(SIMD4(y/aspect,0,0,0),SIMD4(0,y,0,0),SIMD4(0,0,z,-1),SIMD4(0,0,z*near,0)))*view
     }
 }

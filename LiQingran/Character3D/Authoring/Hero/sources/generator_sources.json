@@ -1,0 +1,35 @@
+{
+  "format": "hero.generator_sources",
+  "version": 1,
+  "name": "MPFB (MakeHuman Plugin For Blender) 2.0.17",
+  "use": "The body generator. Its code runs as a tool, from an isolated Blender profile under .build/tooling, and nothing of it is copied into the repository. Its assets (base mesh, targets, rigs, weights) are what the body is made from.",
+  "archive": {
+    "path": ".build/tooling/mpfb2-v2.0.17.tar.gz",
+    "bytes": 43464772,
+    "sha256": "92409ef66fa1108fa13a9b842048e0568a5a7dec5983cc5ccb728e0696195bbe",
+    "origin": "The tag archive of github.com/makehumancommunity/mpfb2 for v2.0.17, cached by the earlier character pipeline before this rebuild; the address it was fetched from is not recorded locally."
+  },
+  "installed": {
+    "path": ".build/tooling/character-blender-profile/extensions/user_default/mpfb",
+    "files": 2384,
+    "sha256": "dc9c4f29bc991edd78843701191e8df8279305ef3b99b756d1a295d5df5bd883",
+    "digest": "The sha256 of one line per file, in order of path: the file's sha256 and its path from the installed folder, as tools/tree_digest.py writes them. Python's bytecode caches (__pycache__) are left out. The installed folder is the archive's src/mpfb, file for file: the archive's has the same digest.",
+    "checked": "lib/mpfb.py checks it each time the generator is enabled, and refuses to run on any other."
+  },
+  "license": {
+    "code": "GPL-3.0-or-later (LICENSE.CODE.md). The code is used as a tool only.",
+    "assets": "CC0-1.0 (LICENSE.ASSETS.md). The body, its targets, rig and weights.",
+    "output": "LICENSE.md, part D: the makers claim nothing of what the generator outputs.",
+    "texts": {
+      "sources/licenses/mpfb2-2.0.17/LICENSE.md": "6ba23d2cc0f8066225bc1d44834f275e3c1511c9431e26ade8a5c6a7d677532a",
+      "sources/licenses/mpfb2-2.0.17/LICENSE.CODE.md": "79d5438661223dfd96e655b3a8b92b8fa1182d2ac279883d309cb6f18b223055",
+      "sources/licenses/mpfb2-2.0.17/LICENSE.ASSETS.md": "f6089cba01cb570a24712b41ab8a586ccd3cc5ef53dc266ca50b95c288956d2c"
+    },
+    "upstream_texts": {
+      "sources/licenses/mpfb2-2.0.17/LICENSE.md": "5cefb60680cb9efd4550a2e65d719021cfbec9dad3658481d11d48ae863ce04d",
+      "sources/licenses/mpfb2-2.0.17/LICENSE.CODE.md": "26c03bc049c15fc5b9e52d791a06f1a6bc32f89edc8f8c701ab0aadf66e85b82",
+      "sources/licenses/mpfb2-2.0.17/LICENSE.ASSETS.md": "f6089cba01cb570a24712b41ab8a586ccd3cc5ef53dc266ca50b95c288956d2c"
+    },
+    "formatting": "The checked-in Markdown copies omit trailing whitespace and use a hash heading for LICENSE. All terms and notices are unchanged. upstream_texts records the unformatted source hashes."
+  }
+}

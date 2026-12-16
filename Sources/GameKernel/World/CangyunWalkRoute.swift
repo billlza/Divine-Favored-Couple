@@ -117,6 +117,34 @@ public struct CangyunWalkRoute: Sendable {
         return section(at: point.distance).height
     }
 
+    /// The local ground under a stride, including a change of grade at the nearest
+    /// station. Distance increases along -Z. The authored track is level beyond either end.
+    public struct Grade: Equatable, Sendable {
+        public let offset: Float
+        public let before: Float
+        public let after: Float
+
+        public func rise(by distance: Float) -> Float {
+            let beyond = max(0, distance - offset) - max(0, -offset)
+            return distance * before + beyond * (after - before)
+        }
+    }
+
+    public func grade(near distance: Float) -> Grade {
+        precondition(distance.isFinite)
+        let right = stations.firstIndex { $0.distance > distance } ?? stations.count
+        let knot: Int
+        if right == 0 { knot = 0 }
+        else if right == stations.count { knot = right - 1 }
+        else { knot = distance - stations[right - 1].distance < stations[right].distance - distance ? right - 1 : right }
+        func slope(_ index: Int) -> Float {
+            guard index >= 0, index + 1 < stations.count else { return 0 }
+            let a = stations[index], b = stations[index + 1]
+            return (b.height - a.height) / (b.distance - a.distance)
+        }
+        return Grade(offset: stations[knot].distance - distance, before: slope(knot - 1), after: slope(knot))
+    }
+
     public func restore(_ checkpoint: CangyunWalkCheckpoint) throws -> SIMD3<Float> {
         guard checkpoint.route == id, checkpoint.facing.isFinite,
               abs(checkpoint.facing) <= 2 * .pi, let floor = height(at: checkpoint.point) else {

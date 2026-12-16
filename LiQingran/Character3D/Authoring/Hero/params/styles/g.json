@@ -1,0 +1,15 @@
+{
+ "format": "hero.style",
+ "version": 4,
+ "label": "G",
+ "identity": "../identities/e.json",
+ "face_scale": 0.94,
+ "face_width": 1.0,
+ "jaw_taper": 0.0,
+ "eyes": {"scale": 1.07, "outward_mm": 1.0, "back_mm": 0.0, "up_mm": 0.0, "iris_diameter_mm": 13.8,
+          "lid_cover": 0.2, "outer_corner_lift_mm": 1.2, "pretarsal_roll_mm": 0.0},
+ "handles": {"cheek": [1.5, 1.0, 0.0], "zygoma": [1.0, 1.0, 0.5], "chin": [0.0, 0.5, 6.0],
+             "chin_side": [1.5, 0.0, 1.0], "midface": [0.0, 0.0, -1.0], "lips": [0.0, 0.0, -2.0],
+             "nostril": [-3.5, 0.0, 0.0], "mouth_corner": [-2.5, 0.0, 0.0], "nose_tip": [0.0, -0.8, 1.5]},
+ "notes": "For the fourth gate (journal, 2026-11-20, seventh round): F with the eyes of both paintings and less fill under the cheekbones. The upper lid hides a fifth of the iris at rest, where F's hid about a seventh, and the outer corner of each eye is raised 1.2 mm, both by turning the lids about the eye. The hollow under the cheekbone is filled 1.5 mm outward and 1 mm forward (F: 3.5 and 3), the cheekbone 1 mm outward and 1 mm forward (F: 1.5 and 1.5): with the side locks framing the face, F's cheeks still read full in three-quarter view."
+}

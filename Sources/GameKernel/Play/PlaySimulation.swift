@@ -144,7 +144,7 @@ public struct PlaySimulation<Surface: WalkableSurface>: Sendable {
             throw .motor(error)
         }
         do {
-            camera = try OrbitCameraRig(subject: OrbitCameraRig.Subject(position: motor.position, facing: motor.facing))
+            camera = try OrbitCameraRig(subject: OrbitCameraRig.Subject(position: motor.position, facing: motor.facing, shape: .traveller))
         } catch {
             throw .camera(error)
         }
@@ -193,7 +193,7 @@ public struct PlaySimulation<Surface: WalkableSurface>: Sendable {
         // Across a stall there is nothing to draw in between.
         if due.restarted { previous = snapshot }
         buffer.ingest(input)
-        camera.frame(input.context == .dialogue ? .dialogue : nil)
+        if input.context != .dialogue { camera.frame(nil) }
         // Looking around does not wait for a step: it reaches the camera in the frame it was made in.
         if input.context == .world {
             camera.look(input.lookRadians)
@@ -209,10 +209,14 @@ public struct PlaySimulation<Surface: WalkableSurface>: Sendable {
         let shown = previous.blended(with: snapshot, share: due.fraction)
         let subject = OrbitCameraRig.Subject(
             position: shown.position, facing: shown.facing, isMoving: motor.speed > 0,
-            isSprinting: motor.speed > CharacterMotor.speed(of: .jog))
+            isSprinting: motor.speed > CharacterMotor.speed(of: .jog), shape: .traveller)
         let conditions = OrbitCameraRig.Conditions(
             device: input.device, autoRecentre: settings.autoRecentre, reduceMotion: settings.reduceMotion)
         do {
+            if input.context == .dialogue {
+                try camera.beginDialogue(at: motor.position, facing: motor.facing,
+                                         reduceMotion: settings.reduceMotion, clearance: clearance)
+            }
             try camera.update(following: subject, seconds: due.restarted ? 0 : Float(frameSeconds),
                               conditions: conditions, clearance: clearance)
         } catch {

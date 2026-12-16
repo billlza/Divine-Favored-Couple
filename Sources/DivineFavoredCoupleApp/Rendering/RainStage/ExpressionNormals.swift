@@ -7,17 +7,22 @@ struct ExpressionNormals {
     private let manifest: [String: Entry]
     private let data: Data
 
-    init(bundle: Bundle) throws {
-        guard let index = bundle.url(forResource: "expression_normals", withExtension: "json", subdirectory: "RainStage"),
-              let source = bundle.url(forResource: "expression_normals", withExtension: "bin", subdirectory: "RainStage")
-        else { throw StageAssetError.missing("表情曲面") }
+    enum Subject: String {
+        case portrait = "expression_normals"
+        case forest = "forest_normals"
+    }
+
+    init(bundle: Bundle, subject: Subject = .portrait) throws {
+        guard let index = bundle.url(forResource: subject.rawValue, withExtension: "json", subdirectory: "RainStage"),
+              let source = bundle.url(forResource: subject.rawValue, withExtension: "bin", subdirectory: "RainStage")
+        else { throw StageAssetError.missing(subject.rawValue) }
         manifest = try JSONDecoder().decode([String: Entry].self, from: Data(contentsOf: index))
         data = try Data(contentsOf: source, options: .mappedIfSafe)
     }
 
-    func install(on actor: SCNNode) throws {
+    func install(on root: SCNNode) throws {
         var nodes: [SCNNode] = []
-        actor.enumerateChildNodes { node, _ in if node.morpher != nil { nodes.append(node) } }
+        root.enumerateChildNodes { node, _ in if node.morpher != nil { nodes.append(node) } }
         guard !nodes.isEmpty else { throw StageAssetError.missing("表情节点") }
         for node in nodes {
             guard let name = node.geometry?.name, let entry = manifest[name], let mesh = node.geometry,

@@ -78,6 +78,8 @@ public struct CharacterUniforms: Sendable {
     public var cameraPosition: SIMD3<Float>
     public var time: Float
     public var groundContact: Float
+    var viewportSize = SIMD2<Float>.zero
+    var footing = TravelFooting.Fit()
     
     public init() {
         self.modelMatrix = matrix_identity_float4x4
@@ -134,10 +136,19 @@ public final class Character3DRenderer {
     private let blendShapes: BlendShapeSystem
     private let physics: VerletPhysicsEngine
     private let materials: PBRMaterialSystem
-    /// Poses the authored rig, when the asset has one; the procedural rig is posed by the subsystems otherwise.
+    /// The light her casts shine on her this frame, as the frame's sword packet gathers it; none without a cast.
     var swordLamps = SwordLamps()
-    var swordMoment: SwordMoment?
+    /// Every cast moment the picture shows, oldest first: what it still holds of casts cut short, then the cast under
+    /// way. Each poses her over the ones before it, and as much of it as the picture still holds.
+    var swordMoments: [SwordMoment] = []
+    /// How much of her the cloud has taken, from 0 to 1: as much as the cast that takes most of her. Her surface, the
+    /// shadow she casts from the key light and the soft shadow at her feet all read this one value.
+    var cloudDissolve: Float { swordMoments.map(\.bodyDissolve).max() ?? 0 }
+    /// How dark the soft shadow at her feet is: it goes into cloud with her.
+    var contactShadow: Float { 0.35 * (1 - cloudDissolve) }
+    /// How long ago she was struck down, while she lies defeated; nil while she stands.
     var defeatSeconds: Float?
+    /// Poses the authored rig, when the asset has one; the procedural rig is posed by the subsystems otherwise.
     let authoredRigPlayer: CharacterRigPlayer?
     private let surfaceSampler: MTLSamplerState?
     private let whiteTexture: MTLTexture?
@@ -172,8 +183,22 @@ public final class Character3DRenderer {
     /// 环境光颜色
     public var ambientColor: SIMD3<Float> = SIMD3<Float>(0.1, 0.1, 0.15)
 
-    /// Shadow map texture (depth)
-    var walkDaylight: WalkDaylight? {
+    private var walkway: CangyunWalkRoute?
+    var inPlainClothes: Bool { walkway?.id == .pingxi }
+
+    var travelGround: (feet: TravelFooting, grade: CangyunWalkRoute.Grade)? {
+        guard let walkway, let feet = authoredRigPlayer?.footing else { return nil }
+        return (feet, walkway.grade(near: -modelMatrix.columns.3.z))
+    }
+
+    /// Pingxi is visited in ordinary travelling clothes. The light pass and colour pass must
+    /// draw the same silhouette, including when returning to the court in the next frame.
+    func setScenery(_ scene: CangyunRuntimeScene?) {
+        walkway = scene?.walkway
+        walkDaylight = scene?.daylight
+    }
+
+    private var walkDaylight: WalkDaylight? {
         didSet { if oldValue !== walkDaylight { updateLightingBuffer() } }
     }
     var keyDirection: SIMD3<Float>? { walkDaylight == nil ? lights.first?.position : WalkDaylight.sun }
@@ -200,7 +225,14 @@ public final class Character3DRenderer {
     
     /// 模型变换矩阵
     public var modelMatrix: simd_float4x4 = matrix_identity_float4x4
-    
+
+    /// Her middle in the world, 0.9 model units above her feet: where her key light's shadow is centred and where the
+    /// cloud's lines of sight are read.
+    var middle: SIMD3<Float> {
+        let point = modelMatrix * SIMD4<Float>(0, 0.90, 0, 1)
+        return SIMD3(point.x, point.y, point.z)
+    }
+
     /// 动画时间: the seconds of ambience her shaders follow, as of the latest update.
     private var time: Float = 0
     
@@ -209,10 +241,11 @@ public final class Character3DRenderer {
     public init(device: MTLDevice, asset: CharacterAsset) throws {
         self.device = device
         self.characterAsset = asset
-        self.authoredRigPlayer = try asset.authoredRig.map { try CharacterRigPlayer(rig: $0, device: device) }
+        self.authoredRigPlayer = try asset.authoredRig.map { try CharacterRigPlayer(rig: $0, device: device, soles: asset.soles) }
         let sampler = MTLSamplerDescriptor()
         sampler.minFilter = .linear; sampler.magFilter = .linear; sampler.mipFilter = .linear
         sampler.sAddressMode = .repeat; sampler.tAddressMode = .repeat
+        sampler.maxAnisotropy = 4
         self.surfaceSampler = device.makeSamplerState(descriptor: sampler)
         let whiteDescriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm,
             width: 1, height: 1, mipmapped: false)
@@ -265,29 +298,29 @@ public final class Character3DRenderer {
         )
     }
     
-    /// 设置默认光源
     private func setupDefaultLighting() {
-        // 主光源 (方向光)
-        lights.append(Light(
-            type: .directional,
-            position: normalize(usesAuthoredSurfaces ? SIMD3<Float>(0.45, 0.74, -1) : SIMD3<Float>(0.5, 1, 0.3)),
-            color: SIMD3<Float>(1, 0.95, 0.9),
-            intensity: usesAuthoredSurfaces ? 2.0 : 1.2
-        ))
-        
-        // 补光 (方向光)
-        lights.append(Light(
-            type: .directional,
-            position: normalize(usesAuthoredSurfaces ? SIMD3<Float>(-0.65, 0.2, -0.65) : SIMD3<Float>(-0.3, 0.5, -0.5)),
-            color: SIMD3<Float>(0.6, 0.7, 0.9),
-            intensity: usesAuthoredSurfaces ? 0.65 : 0.4
-        ))
+        func directional(_ direction: SIMD3<Float>, color: SIMD3<Float>, intensity: Float) -> Light {
+            Light(type: .directional, position: normalize(direction), color: color, intensity: intensity)
+        }
+
         if usesAuthoredSurfaces {
-            lights.append(Light(type: .directional, position: normalize(SIMD3<Float>(-0.55, 0.7, 0.88)),
-                                color: SIMD3<Float>(0.78, 0.86, 1), intensity: 0.85))
+            // Keep the shadow key first. A low side light picks out the silk
+            // ridges, and a broad cool return separates the knot from the back.
+            // Walking uses the sun and sky in updateLightingBuffer instead.
+            lights = [
+                directional([-0.28, 0.56, -1], color: [1, 0.95, 0.92], intensity: 1.51),
+                directional([0.74, 0.25, -0.68], color: [0.79, 0.83, 0.96], intensity: 0.63),
+                directional([-1, 0.42, 0.44], color: [1, 0.95, 0.92], intensity: 4.96),
+                directional([0.16, 0.9, 1], color: [0.79, 0.83, 0.96], intensity: 1.19)
+            ]
+        } else {
+            lights = [
+                directional([0.5, 1, 0.3], color: [1, 0.95, 0.9], intensity: 1.2),
+                directional([-0.3, 0.5, -0.5], color: [0.6, 0.7, 0.9], intensity: 0.4)
+            ]
         }
     }
-    
+
     private func selectLOD(preferredLOD: Int) {
         guard let mesh = lodMeshes[preferredLOD] else { return }
         characterMesh = mesh
@@ -317,7 +350,7 @@ public final class Character3DRenderer {
     public func update(time: Double, seconds: Float, traveller: TravellerPose, gaze: GazePose) {
         precondition(time.isFinite, "the ambience's time is a number of seconds")
         self.time = Float(time)
-        authoredRigPlayer?.show(time: time, traveller: traveller, gaze: gaze, sword: swordMoment, defeatSeconds: defeatSeconds)
+        authoredRigPlayer?.show(time: time, traveller: traveller, gaze: gaze, swords: swordMoments, defeatSeconds: defeatSeconds)
         guard seconds.isFinite, seconds > 0 else { return }
 
         if authoredRigPlayer == nil {
@@ -377,15 +410,25 @@ public final class Character3DRenderer {
     
     // MARK: - Render
     
+    /// The camera filters fine strands at its actual raster size. The light
+    /// always sees the original geometry and writes the whole shadow map.
+    public enum RenderPass {
+        case shadow
+        case color(width: Int, height: Int, depth: MTLDepthStencilState, readOnlyDepth: MTLDepthStencilState)
+    }
+
     /// 渲染角色
     /// - Parameters:
     ///   - encoder: 渲染命令编码器
     ///   - viewProjection: 视图投影矩阵
+    ///   - cameraPosition: The main camera's eye, even when drawing her from her key light: her surfaces are lit
+    ///     toward it, and Cloud Without Form erodes her along its lines of sight in every pass.
     ///   - pipelineForGroup: 可选的网格组渲染管线选择器（用于皮肤/头发/衣物等不同 shader）
     public func render(
         encoder: MTLRenderCommandEncoder,
         viewProjection: simd_float4x4,
-        cameraPosition: SIMD3<Float> = .zero,
+        cameraPosition: SIMD3<Float>,
+        pass: RenderPass,
         pipelineForGroup: ((MeshGroup) -> MTLRenderPipelineState?)? = nil
     ) {
         guard let mesh = characterMesh else { return }
@@ -398,6 +441,14 @@ public final class Character3DRenderer {
         uniforms.cameraPosition = cameraPosition
         uniforms.time = time
         uniforms.groundContact = defeatSeconds == nil ? 0 : 1
+        if case let .color(width, height, depth, _) = pass {
+            precondition(width > 0 && height > 0)
+            uniforms.viewportSize = SIMD2(Float(width), Float(height))
+            encoder.setDepthStencilState(depth)
+        }
+        if let (feet, grade) = travelGround {
+            uniforms.footing = feet.fit(grade, model: modelMatrix)
+        }
         
         // 绑定通用缓冲区
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<CharacterUniforms>.stride, index: 1)
@@ -435,36 +486,63 @@ public final class Character3DRenderer {
             encoder.setVertexBuffer(blendBuffer, offset: 0, index: 3)
         }
         
-        // 渲染顺序: 身体 → 面部 → 衣物 → 头发 → 饰品
-        if let p = pipelineForGroup?(.body) { encoder.setRenderPipelineState(p) }
-        renderMeshGroup(encoder: encoder, mesh: mesh, group: .body)
-        if let p = pipelineForGroup?(.face) { encoder.setRenderPipelineState(p) }
-        renderMeshGroup(encoder: encoder, mesh: mesh, group: .face)
-        if let p = pipelineForGroup?(.innerRobe) { encoder.setRenderPipelineState(p) }
-        renderMeshGroup(encoder: encoder, mesh: mesh, group: .innerRobe)
-        if let p = pipelineForGroup?(.outerRobe) { encoder.setRenderPipelineState(p) }
-        renderMeshGroup(encoder: encoder, mesh: mesh, group: .outerRobe)
-        if let p = pipelineForGroup?(.hair) { encoder.setRenderPipelineState(p) }
-        renderMeshGroup(encoder: encoder, mesh: mesh, group: .hair)
-        if let p = pipelineForGroup?(.ornaments) { encoder.setRenderPipelineState(p) }
-        renderMeshGroup(encoder: encoder, mesh: mesh, group: .ornaments)
+        func draw(_ group: MeshGroup, tassels: Bool = false) {
+            if let p = pipelineForGroup?(group) { encoder.setRenderPipelineState(p) }
+            renderMeshGroup(encoder: encoder, mesh: mesh, group: group, lens: cameraPosition, pass: pass, tassels: tassels)
+        }
+        for group: MeshGroup in [.body, .face, .innerRobe, .outerRobe] { draw(group) }
+        // Neither silk filaments nor loose lengths write depth. The dense
+        // lengths sit behind the drops in head space, so blend the far layer
+        // first. Opaque jewellery and the cap keep their normal depth tests.
+        if !inPlainClothes { draw(.ornaments) }
+        guard !inPlainClothes, let player = authoredRigPlayer else {
+            draw(.hair)
+            return
+        }
+        if case .color = pass, player.seesNape(from: cameraPosition, model: modelMatrix) {
+            draw(.ornaments, tassels: true)
+            draw(.hair)
+        } else {
+            draw(.hair)
+            draw(.ornaments, tassels: true)
+        }
     }
-    
+
     /// 渲染单个网格组
-    private func renderMeshGroup(encoder: MTLRenderCommandEncoder, mesh: CharacterMeshCollection, group: MeshGroup) {
+    private func renderMeshGroup(encoder: MTLRenderCommandEncoder, mesh: CharacterMeshCollection, group: MeshGroup,
+                                 lens: SIMD3<Float>, pass: RenderPass, tassels: Bool) {
         guard let meshData = mesh.getMesh(group) else { return }
         precondition(!meshData.submeshes.isEmpty, "Verified character runtime meshes must carry submesh draw ranges")
         
         // 绑定顶点缓冲区
         encoder.setVertexBuffer(meshData.vertices, offset: 0, index: 0)
         
+        var readingDepth = false
         for submesh in meshData.submeshes {
-            if let material = characterAsset.authoredMaterials[submesh.materialId] {
+            let authored = characterAsset.authoredMaterials[submesh.materialId]
+            if group == .ornaments, (authored?.coverage == .tassel) != tassels { continue }
+            if let original = authored {
+                let material = inPlainClothes ? original.dressedForTravel() : original
+                if group == .hair || tassels, case let .color(_, _, depth, readOnly) = pass {
+                    // Transparent lengths alternate with solid cards. Restore
+                    // depth writes at each boundary, including before the bangs.
+                    let layered = tassels || HairLayers.readsDepthOnly(part: submesh.id, material: material)
+                    if readingDepth != layered {
+                        encoder.setDepthStencilState(layered ? readOnly : depth)
+                        readingDepth = layered
+                    }
+                }
                 var surface = CharacterSurfaceUniforms(material)
-                surface.cloudDissolve = swordMoment?.bodyDissolve ?? 0
+                if group == .hair {
+                    surface.fibreVariance = HairLayers.fibreVariance(part: submesh.id)
+                }
+                surface.cloudDissolve = cloudDissolve
+                surface.cloudLens = lens
+                surface.cloudCentre = middle
                 encoder.setFragmentBytes(&surface, length: MemoryLayout<CharacterSurfaceUniforms>.stride, index: 4)
                 encoder.setFragmentTexture(material.albedo ?? whiteTexture, index: 0)
                 encoder.setFragmentTexture(material.detail ?? whiteTexture, index: 1)
+                encoder.setFragmentTexture(material.skinResponse ?? whiteTexture, index: 2)
                 encoder.setFragmentSamplerState(surfaceSampler, index: 0)
             }
             guard let materialGroup = characterAsset.materialGroup(
@@ -483,6 +561,9 @@ public final class Character3DRenderer {
                 indexBuffer: meshData.indices,
                 indexBufferOffset: submesh.indexStart * MemoryLayout<UInt32>.stride
             )
+        }
+        if readingDepth, case let .color(_, _, depth, _) = pass {
+            encoder.setDepthStencilState(depth)
         }
     }
 

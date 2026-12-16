@@ -1,0 +1,14 @@
+{
+ "format": "hero.pose",
+ "version": 1,
+ "weights": {
+  "browInnerUp_L": 0.7,
+  "browInnerUp_R": 0.7,
+  "browOuterUp_L": 0.6,
+  "browOuterUp_R": 0.6,
+  "eyeWide_L": 0.6,
+  "eyeWide_R": 0.6,
+  "jawOpen": 0.3
+ },
+ "notes": "Brows up, eyes wide, jaw dropped."
+}

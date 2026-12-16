@@ -12,6 +12,7 @@ struct OpeningChapterView: View {
     @State private var impression: NarrativeProgress.FirstImpression?
     @State private var selection = 0
     @State private var busy = false
+    @State private var display = RainStageDisplay.waiting
     @State private var holdStarted: Date?
     @State private var throughHandset = false
     @State private var clay = false
@@ -33,26 +34,32 @@ struct OpeningChapterView: View {
         _impression = State(initialValue: progress.firstImpression)
     }
 
-    private var running: Bool { active && phase == .active }
+    private var stage: RainStagePlayer.State {
+        .init(moment: moment, active: active && phase == .active, inspecting: inspecting, handset: throughHandset,
+              clay: clay, reducedMotion: reduced, flute: playingFlute)
+    }
+
+    private var ready: Bool { display.isReady(for: stage) }
+    private var running: Bool { stage.active && ready }
     private var selected: RentalAction? { moment.actions.indices.contains(selection) ? moment.actions[selection] : nil }
     private var canInspect: Bool { !moment.atDoor && moment != .television && moment != .warning }
     private var line: DialogueLine? { inspecting ? .report : moment.line(impression: impression) }
 
     var body: some View {
         ZStack {
-            RainStageView(moment: moment, active: running, inspecting: inspecting, handset: throughHandset,
-                          clay: clay, flute: playingFlute, choose: choose, beginHold: startHold, endHold: cancelHold)
-            if !playingFlute {
-                RentalCaptions(moment: moment, line: line, inspecting: inspecting, canInspect: canInspect,
-                           replay: commit == nil, memory: OpeningChapter.keepsakeMemory(impression),
-                           inspect: toggleInspection, pause: pause)
+            RainStageSurface(state: stage, display: $display, readAhead: true,
+                             choose: choose, beginHold: startHold, endHold: cancelHold)
+            if !playingFlute || !ready {
+                RentalCaptions(moment: moment, line: line, ready: ready, inspecting: inspecting, canInspect: canInspect,
+                               replay: commit == nil, memory: OpeningChapter.keepsakeMemory(impression),
+                               inspect: toggleInspection, pause: pause)
             }
-            if !inspecting && !playingFlute {
+            if ready && !inspecting && !playingFlute {
                 VStack { Spacer(); RentalCommands(moment: moment, selected: selected, holding: holdStarted,
                     choose: choose, select: select, beginHold: startHold, endHold: cancelHold) }
                     .padding(.bottom, moment == .memory ? 132 : 108)
             }
-            if canViewHut && !inspecting {
+            if ready && canViewHut && !inspecting {
                 VStack {
                     HStack {
                         Button(throughHandset ? "V  走近清然" : "V  看手中手机") { throughHandset.toggle() }
@@ -64,7 +71,7 @@ struct OpeningChapterView: View {
                     }
                     Spacer()
                 }.font(.caption).buttonStyle(.borderless).padding(.leading, 25).padding(.top, 28)
-            } else {
+            } else if ready {
                 Button(clay ? "C  恢复材质" : "C  看素模") { clay.toggle() }
                     .font(.caption).buttonStyle(.borderless)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

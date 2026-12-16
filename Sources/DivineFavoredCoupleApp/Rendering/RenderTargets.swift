@@ -46,6 +46,10 @@ extension MetalRenderer {
         let height: Int
         let sceneColor: MTLTexture
         let sceneDepth: MTLTexture
+        /// The White Stag's nearest surface, which it hides its far side behind and veils the cast's light behind, and
+        /// how much of what lies behind that surface the stag covers.
+        let stagDepth: MTLTexture
+        let stagCover: MTLTexture
         let fog: MTLTexture
         let ambientOcclusion: MTLTexture
         let godRays: MTLTexture
@@ -108,6 +112,8 @@ extension MetalRenderer {
             self.height = height
             sceneColor = try texture(color, width, height, drawn)
             sceneDepth = try texture(depth, width, height, depthUsage)
+            stagDepth = try texture(depth, width, height, depthUsage)
+            stagCover = try texture(SwordArtRenderer.coverFormat, width, height, [.renderTarget, .shaderRead])
             fog = try texture(color, width, height, drawn)
             ambientOcclusion = try texture(color, width, height, drawn)
             godRays = try texture(color, width, height, drawn)

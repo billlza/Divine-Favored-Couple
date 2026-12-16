@@ -17,12 +17,14 @@ final class PortraitRenderingTests: XCTestCase {
 
         var eyes: [SCNNode] = []
         var blinks: [(SCNMorpher, Int)] = []
+        var arcs: [(SCNMorpher, Int)] = []
         actor.enumerateHierarchy { node, _ in
             node.removeAllAnimations()
             if let morph = node.morpher {
                 for (index, target) in morph.targets.enumerated() {
                     morph.setWeight(0, forTargetAt: index)
                     if target.name == "Blink" { blinks.append((morph, index)) }
+                    if target.name == "LidArc" { arcs.append((morph, index)) }
                 }
             }
             guard let geometry = node.geometry else { return }
@@ -41,7 +43,8 @@ final class PortraitRenderingTests: XCTestCase {
         }
         XCTAssertEqual(eyes.count, 2)
         XCTAssertTrue(eyes.allSatisfy { $0.skinner != nil && $0.morpher == nil })
-        XCTAssertFalse(blinks.isEmpty)
+        XCTAssertEqual(blinks.count, 3)
+        XCTAssertEqual(arcs.count, 3)
         let skin = try XCTUnwrap(actor.childNodes(passingTest: { node, _ in
             node.morpher != nil && (node.skinner?.bones.count ?? 0) > 1
         }).first?.skinner)
@@ -70,10 +73,16 @@ final class PortraitRenderingTests: XCTestCase {
 
         let open = try visibleEyePixels(renderer)
         for (morph, index) in blinks { morph.setWeight(0.5, forTargetAt: index) }
+        // Isolate the error from a straight interpolation. At the same amount
+        // of closure the convex lid must cover the protruding corneal pixels.
+        let chord = try visibleEyePixels(renderer)
+        for (morph, index) in arcs { morph.setWeight(1, forTargetAt: index) }
         let half = try visibleEyePixels(renderer)
+        for (morph, index) in arcs { morph.setWeight(0, forTargetAt: index) }
         for (morph, index) in blinks { morph.setWeight(1, forTargetAt: index) }
         let closed = try visibleEyePixels(renderer)
         XCTAssertGreaterThan(open, 250)
+        XCTAssertLessThan(half, chord)
         XCTAssertGreaterThan(half, open / 4)
         XCTAssertLessThan(half, open * 3 / 4)
         XCTAssertLessThanOrEqual(closed, 4, "The cornea penetrates the closed lids")

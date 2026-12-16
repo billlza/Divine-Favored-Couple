@@ -1,0 +1,11 @@
+{
+ "format": "hero.pose",
+ "version": 1,
+ "weights": {
+  "mouthSmile_L": 0.24,
+  "mouthSmile_R": 0.24,
+  "cheekRaiser_L": 0.09,
+  "cheekRaiser_R": 0.09
+ },
+ "notes": "The resting expression for review renders: lips closed, the corners a little lifted and the cheeks a little raised, which brings the lower lids up to the bottom of the iris and no further, where both paintings show them (journal, 2026-11-21)."
+}

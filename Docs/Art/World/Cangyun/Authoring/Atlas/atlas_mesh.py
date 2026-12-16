@@ -6,9 +6,9 @@ from collections import defaultdict
 from pathlib import Path
 
 import bpy
-from elm_boughs import elm_parts
-import valley_surfaces
+import elm_boughs
 import numpy as np
+import valley_surfaces
 from pxr import Sdf, Tf, UsdGeom, Vt
 
 # The macOS Blender distribution includes meshoptimizer. Only the authoring step uses it.
@@ -55,7 +55,7 @@ def surface_parts(obj, mesh):
         if any(n.type == "OUTPUT_MATERIAL" and n.inputs["Volume"].is_linked for n in mat.node_tree.nodes):
             continue
         if mat.get("walk_cutout"):
-            yield from elm_parts(mesh, slot, points, mat)
+            yield from elm_boughs.elm_parts(mesh, slot, points, mat)
             continue
         use = slots == slot
         vi, li = face_vertices[use].ravel(), face_loops[use].ravel()
@@ -122,15 +122,7 @@ def reduce_part(part, pixels, repeated, near_field):
                 indices = indices[~mask]
     if "lettering" in key[0].lower() or (key[0] == "Vermilion lantern silk" and pixels >= 64):
         target = len(indices)
-    if key[1] in ("leaves", "twig"):
-        # Keep complete, spaced blades and branches. Collapsing disconnected leaflets joins
-        # unrelated twigs and generates long triangles through the air.
-        stride = 4 if key[1] == "leaves" else 8
-        pieces = indices.reshape(-1, stride, 3)
-        keep = min(len(pieces), max(8, round(pixels * (0.75 if repeated else 8))))
-        chosen = np.linspace(0, len(pieces) - 1, keep, dtype=int)
-        indices = pieces[chosen].reshape(-1, 3)
-    elif len(indices) > target:
+    if len(indices) > target:
         result = np.empty_like(indices)
         count = _simplify(
             result.ctypes.data,
@@ -246,9 +238,9 @@ def crown_lod(parts):
     return result
 
 
-def visible_placements(scene, camera, arm):
+def visible_instances(camera, arm):
+    """Consume each evaluated object before advancing the Blender instance iterator."""
     view = np.asarray(camera.matrix_world.inverted())
-    groups = {}
     tangent = math.tan(camera.data.angle_x / 2)
     for item in bpy.context.evaluated_depsgraph_get().object_instances:
         obj = item.object
@@ -273,12 +265,19 @@ def visible_placements(scene, camera, arm):
         pixels = min(1600, 825 * diameter / (tangent * max(diameter * 0.38, float(np.mean(depth)), 0.1)))
         if pixels < 1.15:
             continue
+        yield obj, matrix, pixels
+
+
+def visible_placements(camera, arm):
+    groups = {}
+    for obj, matrix, pixels in visible_instances(camera, arm):
         key = (obj.original.as_pointer(), obj.data.as_pointer())
         if key not in groups:
             # Blender invalidates an instance object as soon as the iterator advances.
             mesh = obj.data if obj.type == "MESH" else obj.to_mesh()
             try:
-                groups[key] = (list(surface_parts(obj, mesh)) if mesh and len(mesh.polygons) else [], [])
+                parts = list(surface_parts(obj, mesh)) if mesh and len(mesh.polygons) else []
+                groups[key] = (parts, [], obj.original.get("asset_role"))
             finally:
                 if obj.type != "MESH":
                     obj.to_mesh_clear()
@@ -314,26 +313,31 @@ def renderable_chunk(world, normal, uv, tint, faces):
     )
 
 
-def build_geometry(stage, scene, camera, arm):
+def build_geometry(stage, camera, arm, site):
     batches = defaultdict(list)
     collapsed = 0
-    for parts, placements in visible_placements(scene, camera, arm).values():
+    for parts, placements, role in visible_placements(camera, arm).values():
         lods = {}
         repeated = len(placements) > 6
-        crowns = crown_lod(parts) if repeated else None
+        grove = site == "pingxi" and role in elm_boughs.ROLES
+        crowns = crown_lod(parts) if repeated and not grove else None
         for matrix, pixels in placements:
             level = 2 ** round(math.log2(max(4, pixels)))
-            crown = crowns is not None and pixels < 310
-            key = 0 if crown else level
+            if site == "pingxi" and role == "townsfolk":
+                # A small portrait still needs an unbroken jaw, nose, fingers and a fitted pair of lids.
+                level = max(128, level * 2)
+            crown = (grove or crowns is not None) and pixels < 310
+            key = (level, crown)
             if key not in lods:
                 near_field = (
                     (matrix, np.asarray(camera.matrix_world.translation), min(100, max(32, arm * 4)))
                     if len(placements) == 1
                     else None
                 )
-                lods[key] = (
-                    crowns if crown else [reduce_part(p, level, repeated, near_field) for p in parts]
-                )
+                if grove:
+                    lods[key] = elm_boughs.grove(parts, role, level, crown)
+                else:
+                    lods[key] = crowns if crown else [reduce_part(p, level, repeated, near_field) for p in parts]
             rotation = matrix[:3, :3]
             normal_matrix = np.linalg.inv(rotation)
             for material, p, n, uv, tint, faces in lods[key]:
