@@ -83,13 +83,14 @@ final class HutGesture {
         let glance = RetreatPath.ease(t, 10.45, 11.07) * (1 - RetreatPath.ease(t, 11.38, 11.86))
             + RetreatPath.ease(t, 16.03, 16.87) * (1 - RetreatPath.ease(t, 16.94, WindowSalute.kneel))
         let shake = WindowSalute.hesitation(t)
-        let sky = RetreatPath.ease(t, WindowSalute.kneel, 19.43) - RetreatPath.ease(t, 19.63, 20.34)
+        let sky = RetreatPath.ease(t, WindowSalute.kneel, 20.93) - RetreatPath.ease(t, 21.13, 21.84)
+        let checkBolt = RetreatPath.ease(t, 29.97, 30.88) - RetreatPath.ease(t, 31.26, 32.08)
         let effort = 0.30 * RetreatPath.weightOnTable(t) + 0.52 * RetreatPath.flinch(t)
         for joint in joints {
             // A cold renderer may have missed the whole initial turn.
             if joint.bone.hasActions { joint.bone.removeAction(forKey: Self.key) }
             joint.bow.influenceFactor = CGFloat(effort)
-            joint.glance.influenceFactor = CGFloat(min(1, glance + 0.38 * max(0, shake)))
+            joint.glance.influenceFactor = CGFloat(min(1, glance + 0.38 * max(0, shake) + 0.89 * checkBolt))
             joint.turn.influenceFactor = CGFloat(first + 0.46 * max(0, -shake))
             joint.sky.influenceFactor = CGFloat(sky)
         }

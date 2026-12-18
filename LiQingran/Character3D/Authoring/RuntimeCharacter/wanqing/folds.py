@@ -382,8 +382,11 @@ def billow(height, along):
     loose = smooth(1.205, .878, height) * smooth(.113, -.151, along)
     belly = loose * smooth(.627, .974, height)
     tip = loose * smooth(.968, .626, height)
-    lift = .042 * tip + .012 * belly * np.sin(13.6 * along + 2.32)
-    spread = .075 * belly + .035 * tip
+    # The hem turns up after the heavier belly has fallen. Keep the
+    # second, finer ridge in phase around both sides of the closed tube.
+    bias = 12.8 * along + 4.2 * (height - .83)
+    lift = .059 * tip + .016 * belly * np.sin(bias + 2.32)
+    spread = .104 * belly + .059 * tip
     return spread, lift
 
 
@@ -402,8 +405,8 @@ def trailing_fold(grid):
     wing[:, :, 2] += .8 * fold + .012 * free
     # Lift the return below the elbow and let the weighted hem fall
     # before it curls back. Carry the ridge around the whole closed ring.
-    wave = 16.2 * run + 6.4 * cross
-    wing[:, :, 2] += free * (.027 * np.sin(wave - .44) + .011 * np.cos(wave * 1.6))
+    wave = 15.4 * run + 7.2 * cross
+    wing[:, :, 2] += free * (.032 * np.sin(wave - .49) + .012 * np.cos(wave * 1.6))
     wing[:, :, :2] += (.014 * free * np.sin(wave + .76))[:, :, None] * OUTWARD
     # The heavier return hangs nearly straight beneath the elbow.
     # Rotate both faces of the loose bias together, then curl the last

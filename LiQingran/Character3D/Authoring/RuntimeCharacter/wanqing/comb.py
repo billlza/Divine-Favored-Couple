@@ -315,14 +315,14 @@ def _lock(rng, colour):
     loose = smooth(.572, .913, t)
     gather = np.sin(3.4 * phase + 1.2)
     u += loose * (.044 * np.sin(8.5 * t + phase) + .023 * gather * np.cos(12.7 * t + phase))
-    u += loose * (.018 * np.sin(221. * strand + 8.7 * t) + .039 * np.sin(27.3 * strand + 12.1 * t))
+    u += loose * (.024 * np.sin(221. * strand + 8.7 * t) + .047 * np.sin(27.3 * strand + 12.1 * t))
     # The longer filaments have enough length to drift away from the
     # lock and curl back. Keep different lengths within each wisp so a
     # row of neighbouring ends cannot form a comb of rigid parallel teeth.
     turn = smooth(.656, 1., t)
     flick = np.sin(19.6 * t + 1.7 * phase)
     u += turn * (.064 * flick + .041 * np.sin(31.4 * strand + 4. * phase))
-    u += turn * (.043 * np.cos(9.8 * t + 45. * strand) + .008 * np.sin(957. * strand))
+    u += turn * (.052 * np.cos(9.8 * t + 45. * strand) + .012 * np.sin(957. * strand))
     # Only the exposed ends can separate. Preserve the denser upper curtain.
     u += smooth(.755, .964, t) * (.071 * np.sin(phase + 13. * t) + .058 * short * np.cos(phase))
     # Linear splatting followed by a small transverse kernel approximates the projected fibre diameter.
@@ -365,7 +365,7 @@ def _lock(rng, colour):
     thickness = depth + (fine - depth) * (.265 * smooth(.62, .954, t) + .538 * feather)
     # A cluster retains its dark core until the last turn. The shallower
     # outside layers reveal the skin between neighbouring clumps.
-    transmission = 1. - feather * (.068 + .419 * smooth(.25, .87, edge))
+    transmission = 1. - feather * (.083 + .46 * smooth(.21, .855, edge))
     optical_depth = thickness * (1. - (1. - sparse) * tapered) * envelope * transmission + core
     opacity = -np.expm1(-optical_depth) * smooth(1., .707 + .082 * np.cos(6.1 * t), edge)
 

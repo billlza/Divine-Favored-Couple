@@ -1240,8 +1240,8 @@ inline float hairCoverage(constant CharacterSurfaceUniforms& surface, float alph
     if (surface.hasDetail) {
         // At a dense overlap, fill only the uncovered fraction of the
         // pixel. Transparent flyaways keep their measured area.
-        float bundle = smoothstep(.24, .73, alpha);
-        coverage += .56 * bundle * alpha * (1. - alpha);
+        float bundle = smoothstep(.13, .58, alpha);
+        coverage += .96 * bundle * alpha * (1. - alpha);
     }
     if (coverage < .065) discard_fragment();
     return coverage;

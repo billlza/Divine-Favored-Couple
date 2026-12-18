@@ -174,6 +174,10 @@ final class HutPerformance {
         case .waiting, .holding: table
         }
         wardrobe.show(pose, at: mark, relativeTo: table)
+        if pose == .refuge && !reducedMotion {
+            wardrobe.run(at: RetreatPath.rest)
+            retreat.holdAtDoor()
+        }
         gesture.stage(moment, reducedMotion: reducedMotion)
         consent.stage(moment, reducedMotion: reducedMotion)
         steam.stage(moment, reducedMotion: reducedMotion)
@@ -231,7 +235,8 @@ private struct Wardrobe {
         foldedArms = folded.filter { !shared.contains($0.geometry?.name ?? "") }
         washing = try select("Rinse_", including: ["Rinse_hand_L", "Rinse_hand_R",
                                                   "Rinse_hanging_sleeve_L", "Rinse_hanging_sleeve_R"])
-        flight = try select("Flight_", including: ["Flight_overskirt", "Flight_shoe_L", "Flight_shoe_R"])
+        flight = try select("Flight_", including: ["Flight_overskirt", "Flight_shoe_L", "Flight_shoe_R",
+                                                   "Flight_stocking_L", "Flight_stocking_R"])
         kneeling = try select("Kneeling_", including: ["Kneeling_folds"])
         hiding = try select("Bed_", including: ["Bed_gathered_skirt", "Bed_hand_R", "Bed_hand_L", "Bed_Damp_wisps"])
         upright = try select("Upright_", including: ["Upright_Damp_wisps"])
@@ -244,13 +249,18 @@ private struct Wardrobe {
     }
 
     func run(at t: Float) {
-        let unfolded = t >= RetreatPath.rise && t < RetreatPath.fold
-        let lowered = unfolded && t >= WindowSalute.kneel
-        for node in drawnUp where node.geometry?.name != "Storm_Rain_locks" { node.isHidden = unfolded }
-        for node in flight { node.isHidden = !unfolded || lowered }
-        for node in kneeling { node.isHidden = !lowered }
-        for node in washing { node.isHidden = t >= RetreatPath.fold }
-        for node in foldedArms { node.isHidden = t < RetreatPath.fold }
+        let unfolded = t >= RetreatPath.rise
+        // One skin from the return to the window through the door dialogue.
+        // Both shoes remain bound even when the gathering hides them.
+        let gathered = t >= WindowSalute.watch
+        for node in drawnUp { node.isHidden = unfolded && node.geometry?.name != "Storm_Rain_locks" }
+        for node in flight {
+            let covered = node.geometry?.name?.hasPrefix("Flight_shoe_") != true
+            node.isHidden = !unfolded || (gathered && covered)
+        }
+        for node in kneeling { node.isHidden = !gathered }
+        for node in washing { node.isHidden = false }
+        for node in foldedArms { node.isHidden = true }
     }
 
     func show(_ pose: HutPose, at mark: SCNNode, relativeTo origin: SCNNode) {

@@ -370,4 +370,7 @@ def verify(folder):
     check(len(wood.objects["Stack Heartwood"].data.vertices) == 35 * 26, "Incomplete stack of split cedar")
     check(len(wood.objects["Ridge Drooping cedar sprays"].data.polygons) == 29 * 4 * 5 * 14,
           "Incomplete reverse-angle cedars")
+    wall = wood.objects["SouthBoards"]
+    check(len([piece for piece in wall.children if piece.name.startswith("Cedar tie")]) == 4,
+          "Incomplete coil on the cedar partition")
     print("Wanqing verification complete")

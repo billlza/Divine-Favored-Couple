@@ -54,7 +54,7 @@ final class RetreatTests: XCTestCase {
     func testFootfallsStayPlantedWithReachableKneesAndClearTheSill() {
         var crossed = Set<Int>()
         let first = Int(ceil(RetreatPath.rise * 120))
-        let end = Int(RetreatPath.fold * 120)
+        let end = Int(WindowSalute.watch * 120)
         var previous = RetreatPath.stride(at: RetreatPath.rise)
         for sample in first...end {
             let stride = RetreatPath.stride(at: Float(sample) / 120)
@@ -85,17 +85,17 @@ final class RetreatTests: XCTestCase {
 
     func testKneelingKeepsTheHemFixedAndTransfersWeightToBothHands() throws {
         XCTAssertNil(WindowSalute(WindowSalute.kneel - 0.001))
-        XCTAssertNil(WindowSalute(RetreatPath.fold))
+        XCTAssertNil(WindowSalute(RefugePath.lift))
         let floor = SIMD3<Float>(0.18, 0.517, 0.32)
         let anchor = WindowSalute.anchor + WindowSalute.heading.act(floor - RetreatPath.hip)
         var previous: SIMD3<Float>?
-        for index in 2250..<2838 {
+        for index in 2430..<3018 {
             let pose = try XCTUnwrap(WindowSalute(Float(index) / 120))
             XCTAssertLessThan(simd_distance(pose.body.point(pose.fixed(floor)), anchor), 0.00001)
             let shoulders = pose.body.point([0, 1.38, 0])
             if let previous { XCTAssertLessThan(simd_distance(previous, shoulders), 0.022) }
             previous = shoulders
-            if (2550...2630).contains(index) {
+            if (2730...2810).contains(index) {
                 XCTAssertEqual(pose.depth, 1)
                 for side: Float in [-1, 1] {
                     let wrist = pose.body.point(pose.wrist(side))
@@ -104,6 +104,48 @@ final class RetreatTests: XCTestCase {
                 }
             }
         }
+    }
+
+    func testTheWindowAndDoorShareOneContinuousCameraAndTwoPlantedFeet() throws {
+        typealias Path = RetreatPath
+        let set = try RainSet(.hut)
+        let scale = set.stage.metresPerUnit
+        let door = try set.required("RefugeMark")
+        let origin = try set.required("ActorMark")
+        let rest = Path.Pose(position: door.simdWorldPosition / scale,
+                             rotation: door.simdWorldOrientation * origin.simdWorldOrientation.inverse)
+        let end: RefugePath.Shot = (try set.required("ShelterEye").simdWorldPosition / scale,
+                                    try set.required("ShelterAim").simdWorldPosition / scale, 24)
+        var prior = try XCTUnwrap(RefugePath(WindowSalute.watch, refuge: rest))
+        let start = Path.stride(at: Path.window)
+        XCTAssertLessThan(simd_distance(prior.body.position, start.body.position), 0.0001)
+        var leftSteps = 0, rightSteps = 0
+        for tick in 2000...4020 {
+            let time = Float(tick) / 120
+            let pose = try XCTUnwrap(RefugePath(time, refuge: rest))
+            let a = prior.camera(end: end), b = pose.camera(end: end)
+            XCTAssertLessThan(simd_distance(a.eye, b.eye), 0.024, "camera at \(tick)")
+            XCTAssertLessThan(simd_distance(a.aim, b.aim), 0.021)
+            XCTAssertLessThan(abs(a.lens - b.lens), 0.31)
+            XCTAssertLessThan(simd_distance(prior.body.point(Path.hip), pose.body.point(Path.hip)), 0.011)
+            XCTAssertLessThan(simd_distance(prior.body.point([0, 1.52, 0]), pose.body.point([0, 1.52, 0])), 0.014)
+            for (before, now) in [(prior.stride.left, pose.stride.left), (prior.stride.right, pose.stride.right)] {
+                XCTAssertLessThan(simd_distance(before.position, now.position), 0.027)
+            }
+            let l = pose.stride.left.position.y, r = pose.stride.right.position.y
+            XCTAssertEqual(min(l, r), 0.108, accuracy: 0.0001, "Both feet lost contact at \(tick)")
+            if (RefugePath.walk..<RefugePath.arrive).contains(time) {
+                if l > 0.118 && prior.stride.left.position.y <= 0.118 { leftSteps += 1 }
+                if r > 0.118 && prior.stride.right.position.y <= 0.118 { rightSteps += 1 }
+            }
+            prior = pose
+        }
+        XCTAssertEqual(leftSteps, 5)
+        XCTAssertEqual(rightSteps, 6)
+        XCTAssertLessThan(simd_distance(prior.body.position, rest.position), 0.00001)
+        XCTAssertGreaterThan(abs(simd_dot(prior.body.rotation.vector, rest.rotation.vector)), 0.99999)
+        XCTAssertLessThan(simd_distance(prior.camera(end: end).eye, end.eye), 0.00001)
+        XCTAssertLessThan(simd_distance(prior.camera(end: end).aim, end.aim), 0.00001)
     }
 
     func testRunRendersInTheChapterAndResetsForReplayAndReducedMotion() throws {
@@ -130,6 +172,12 @@ final class RetreatTests: XCTestCase {
         let shoe = try part("Flight_shoe_R")
         let skirt = try part("Flight_overskirt")
         let folded = try part("Storm_gathered_skirt")
+        let stocking = try part("Flight_stocking_R")
+        let wall = try set.required("SouthBoards")
+        let lamp = try set.required("BambooLamp_001")
+        let beam = SIMD3<Float>(0, 0, 2.55 - lamp.simdPosition.z)
+        let hangingPoint = lamp.simdConvertPosition(beam, to: nil)
+        let lampRest = lamp.simdWorldPosition
         let kneeling = try part("Kneeling_folds")
         let bones = try XCTUnwrap(shoe.skinner?.bones)
         let anchor = try XCTUnwrap(bones.first { $0.name == "Kneel_hem" })
@@ -150,7 +198,8 @@ final class RetreatTests: XCTestCase {
                       178: "PushTable", 228: "ToWindow", 261: "AtLattice", 268: "DoorRush",
                       276: "DoorFire",
                       319: "WindowFire", 346: "LastWolf", 370: "SkyFire", 408: "AfterStorm",
-                      470: "Salute", 513: "Kowtow", 548: "RiseAgain"]
+                      459: "Lower", 506: "Salute", 549: "Kowtow", 584: "RiseAgain", 624: "Plant",
+                      674: "Aisle", 742: "AtBar", 766: "SitDown", 800: "DoorRest"]
         let wolves = try (0..<5).map { try set.required("Wolf" + String($0)) }
         let charms = try (0..<5).map { try set.required("Thunder" + String($0)) }
         let positions = wolves.map(\.simdPosition)
@@ -163,11 +212,15 @@ final class RetreatTests: XCTestCase {
         let actorByWindow = RetreatPath.stride(at: RetreatPath.window).body.position
         var dragged = SIMD3<Float>.zero
         var last: [UInt8]?
+        let support = try XCTUnwrap(bones.first { $0.name == "Wrist_L" })
+        var previousGrip: simd_quatf?
         // Skip release and other key frames. The same physical pose must be
         // reached even when a redraw was missed during the change of camera.
         for frame in [0, 31, 47, 60, 73, 82, 86, 95, 102, 110, 120, 126, 130, 132, 143, 155, 169, 178,
                       204, 228, 261, 268, 276, 292, 319, 337, 346, 356, 370, 391, 408, 435,
-                      449, 450, 470, 489, 513, 520, 534, 548, 562, 567, 568, 579] {
+                      449, 450, 459, 470, 485, 486, 506, 525, 549, 556, 570, 584, 598, 603, 604, 615, 624,
+                      644, 661, 674, 686, 700, 715, 722, 723, 724, 725, 726, 727, 728, 742, 753, 754, 755,
+                      756, 757, 758, 759, 760, 761, 762, 763, 764, 765, 766, 767, 768, 776, 788, 800, 804] {
             try autoreleasepool {
                 let t = Double(frame) / 24
                 SCNTransaction.begin()
@@ -184,9 +237,29 @@ final class RetreatTests: XCTestCase {
                     }
                     last = pixels
                 }
-                let moving = (60..<450).contains(frame)
-                let lowered = (450..<568).contains(frame)
-                XCTAssertEqual(kneeling.isHidden, !lowered)
+                // The orientation of the gripping palm must not switch
+                // to the complementary arc as she withdraws the elbow.
+                if (722...728).contains(frame) || (753...768).contains(frame) {
+                    let now = support.presentation.simdWorldOrientation
+                    if let previousGrip {
+                        XCTAssertGreaterThan(abs(simd_dot(previousGrip.vector, now.vector)), 0.84, "wrist at \(frame)")
+                    }
+                    previousGrip = now
+                } else {
+                    previousGrip = nil
+                }
+                let standing = frame >= 60
+                let gathered = frame >= 400
+                let lowered = (486..<604).contains(frame)
+                XCTAssertEqual(wall.isHidden, !gathered)
+                XCTAssertLessThan(simd_distance(lamp.simdConvertPosition(beam, to: nil), hangingPoint), 0.0001)
+                if frame == 143 { XCTAssertGreaterThan(simd_distance(lampRest, lamp.simdWorldPosition), 0.018) }
+                XCTAssertEqual(kneeling.isHidden, !gathered)
+                XCTAssertEqual(stocking.isHidden, !standing || gathered)
+                if gathered {
+                    XCTAssertGreaterThanOrEqual(try minimumHeight(kneeling) / scale, 0.019)
+                    XCTAssertGreaterThanOrEqual(try minimumHeight(shoe) / scale, 0.019)
+                }
                 if lowered {
                     let fixed = anchor.presentation.simdWorldPosition
                     XCTAssertLessThan(simd_distance(fixed, WindowSalute.anchor * scale), 0.0001)
@@ -196,20 +269,22 @@ final class RetreatTests: XCTestCase {
                         let palm = try minimumHeight(hand) / scale
                         XCTAssertGreaterThanOrEqual(palm, 0.019)
                         XCTAssertGreaterThanOrEqual(try minimumHeight(sleeve) / scale, 0.019)
-                        if frame == 513 || frame == 520 {
+                        if frame == 549 || frame == 556 {
                             XCTAssertLessThan(palm, 0.021)
                             XCTAssertFalse(patch.isHidden)
                         }
                     }
                     XCTAssertEqual(try minimumHeight(kneeling) / scale, 0.023, accuracy: 0.0002)
                 }
-                XCTAssertEqual(shoe.isHidden, !moving)
-                XCTAssertEqual(skirt.isHidden, !moving)
-                XCTAssertEqual(folded.isHidden, moving || lowered)
+                XCTAssertEqual(shoe.isHidden, !standing)
+                XCTAssertEqual(skirt.isHidden, !standing || gathered)
+                XCTAssertEqual(folded.isHidden, standing)
                 XCTAssertEqual(bolt.isHidden, frame < 131)
                 XCTAssertGreaterThan(head.presentation.simdWorldPosition.y, 0)
-                if moving {
-                    let stride = RetreatPath.stride(at: Float(t))
+                if standing {
+                    let seat = RetreatPath.Pose(position: end.simdWorldPosition / scale,
+                                               rotation: end.simdWorldOrientation * (try set.required("ActorMark")).simdWorldOrientation.inverse)
+                    let stride = RefugePath(Float(t), refuge: seat)?.stride ?? RetreatPath.stride(at: Float(t))
                     for (bone, goal) in [(left, stride.left), (right, stride.right)] {
                         XCTAssertLessThan(simd_distance(bone.presentation.simdWorldPosition, goal.position * scale),
                                           0.0001, "Unplanted ankle at \(frame)")
@@ -283,25 +358,40 @@ final class RetreatTests: XCTestCase {
                     XCTAssertLessThan(simd_distance(actor.presentation.simdWorldPosition, actorByWindow * scale), 0.0001)
                     XCTAssertFalse(glow.isHidden || charms[1].isHidden)
                     XCTAssertTrue(try XCTUnwrap(charms[1].childNode(withName: "RainFire", recursively: true)).opacity > 0)
-                case 470, 562:
+                case 506, 598:
                     XCTAssertGreaterThan(head.presentation.simdWorldPosition.y, 0.88)
                     XCTAssertEqual(face.weight(forTargetAt: blink), 0, accuracy: 0.001)
-                case 513, 520:
+                case 549, 556:
                     XCTAssertLessThan(head.presentation.simdWorldPosition.y, 0.39)
                     XCTAssertEqual(face.weight(forTargetAt: blink), 1, accuracy: 0.001)
                     XCTAssertFalse(glow.isHidden || charms[1].isHidden)
-                case 579:
+                case 742:
+                    let grip = support.presentation.simdWorldPosition / scale
+                    XCTAssertLessThan(simd_distance(grip, SIMD3(1.808, 1.1178, 0.482)), 0.001)
+                case 800, 804:
                     XCTAssertTrue(glow.isHidden && charms[1].isHidden)
                     XCTAssertLessThan(simd_distance(actor.presentation.simdWorldPosition, end.simdWorldPosition), 0.0001)
                 default: break
                 }
             }
         }
+        let seated = actor.simdWorldTransform
+        let camera = set.camera.simdWorldTransform
+        let lens = try XCTUnwrap(set.camera.camera).fieldOfView
+        story.stage(.safe, reducedMotion: false)
+        try set.pose(.frame(.safe, paper: false, throughHandset: false), yaw: 0, elevation: 0, zoom: 1)
+        XCTAssertFalse(kneeling.isHidden || shoe.isHidden)
+        XCTAssertTrue(stocking.isHidden && folded.isHidden)
+        for column in 0..<4 {
+            XCTAssertLessThan(simd_distance(actor.simdWorldTransform[column], seated[column]), 0.0001)
+            XCTAssertLessThan(simd_distance(set.camera.simdWorldTransform[column], camera[column]), 0.0001)
+        }
+        XCTAssertEqual(try XCTUnwrap(set.camera.camera).fieldOfView, lens, accuracy: 0.0001)
         // Interrupt at the lowest point, with both the lash override and
         // the skirt anchors still active. A reduced-motion replay must
         // release them even if the end of the first take was never shown.
         story.stage(.warning, reducedMotion: false)
-        story.playWarning(at: 21.5, aspect: HandsetFeed.aspect)
+        story.playWarning(at: 23, aspect: HandsetFeed.aspect)
         XCTAssertFalse(kneeling.isHidden)
         XCTAssertEqual(face.weight(forTargetAt: blink), 1)
         for moment: RentalMoment in [.safe, .wolves, .warning] {
@@ -309,7 +399,8 @@ final class RetreatTests: XCTestCase {
             story.playWarning(at: 4.3, aspect: HandsetFeed.aspect)
             XCTAssertTrue(shoe.isHidden && skirt.isHidden && kneeling.isHidden && !folded.isHidden)
             XCTAssertEqual(face.weight(forTargetAt: blink), 0)
-            XCTAssertTrue(glow.isHidden)
+            XCTAssertTrue(glow.isHidden && wall.isHidden)
+            XCTAssertLessThan(simd_distance(lamp.simdWorldPosition, lampRest), 0.00001)
             XCTAssertTrue(contacts.allSatisfy { $0.2.isHidden })
             XCTAssertEqual(bolt.isHidden, moment != .safe)
             XCTAssertLessThan(simd_distance(actor.simdWorldPosition, (moment == .safe ? end : start).simdWorldPosition), 0.0001)
@@ -348,7 +439,8 @@ final class RetreatTests: XCTestCase {
             XCTAssertGreaterThan(bounds.max.x, 12)
         }
         for (tick, label) in [(328, "WideWindow"), (383, "WidePursuit"),
-                              (408, "WideWatch"), (513, "WideSalute")] {
+                              (408, "WideWatch"), (459, "WideLower"), (549, "WideSalute"),
+                              (644, "WideStand"), (686, "WideAisle"), (766, "WideSit")] {
             let t = Double(tick) / 24
             story.playWarning(at: t, aspect: aspect)
             let image = renderer.snapshot(atTime: t, with: CGSize(width: 2080, height: 960),

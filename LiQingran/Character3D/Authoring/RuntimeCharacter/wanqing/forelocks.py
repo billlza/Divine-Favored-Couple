@@ -13,9 +13,9 @@ from .loom import smooth
 BROW_COMB = (
     (-67, -68, -2, .80), (-64, -65, -6, .64), (-60, -61, 14, .74), (-56, -59, 21, .66),
     (-51, -51, 28, .79), (-46, -49, 33, .77), (-41, -46, 36, .56), (-37, -45, 30, .46),
-    (-31, -39.7, 36.4, .65), (-25, -37.3, 32.4, .95), (-19, -34.6, 35.1, .89), (-15, -31.8, 38.7, .47),
-    (-10, -27.6, 33.1, .93), (-5, -19.9, 37.5, .67), (0, -16.2, 34.8, 1.), (6, -13.7, 32.6, .94),
-    (11, -10.3, 34.9, .74), (16, -5.6, 40.6, .38), (22, 3.5, 33.1, .96), (27, 6.9, 35.3, .86),
+    (-31, -39.7, 36.4, .65), (-25, -37.3, 32.4, .95), (-19, -34.6, 35.1, .89), (-15, -30.3, 37.8, .56),
+    (-10, -27.6, 33.1, .93), (-5, -20.45, 38.3, .58), (0, -16.2, 34.8, 1.), (6, -12.6, 31.8, .90),
+    (11, -10.3, 34.9, .74), (16, -4.0, 39.2, .42), (22, 2.8, 33.5, .94), (27, 8.7, 36.5, .77),
     (34, 40, 30, .52), (41, 43, 29, .79), (46, 47, 28, .72), (51, 55, 19, .86),
     (55, 64, 8, .73), (60, 64, -6, .49), (64, 68, -3, .58), (67, 69, 6, .85),
 )
@@ -90,6 +90,10 @@ def _frontal_arc(t, index, end, comb_x, curve, inner_left, jitter):
     group = np.interp(end, (-31., -19., -10., -5., 6., 16., 22., 27., 34.),
                       (0., -1.45, -1.28, 1.67, 1.87, .47, 1.68, 1.22, 0.))
     x += group * np.sin(np.pi * smooth(.67, 1., t))
+    # Keep the bases together over the brow. The shorter strands leave
+    # the mass at different heights and turn in again just at the tip.
+    turn = smooth(.761, .961, t)
+    x += 1.63 * fringe * np.sin(1.81 * index) * np.sin(np.pi * turn)
     for _ in range(3):
         x[1:-1] += .25 * (x[:-2] + x[2:] - 2. * x[1:-1])
     return x
@@ -123,7 +127,12 @@ def _half_width(t, end, width, taper, inner_left):
     half *= 1 + (.053 + .165 * part) * smooth(.048, .37, t) * smooth(.936, .69, t)
     # Hold the lower part together until the fringe divides at the brows.
     separate = smooth(.785, .929, t) * smooth(42., 19., abs(end))
-    half *= 1. + .382 * separate
+    half *= 1. + .405 * separate
+    body = smooth(.564, .724, t) * smooth(.93, .807, t)
+    # Fill the wedge where the long sweep leaves the short return.
+    # Keep this backing well above the ends so the eyebrows still show.
+    backing = smooth(8., 22., end) * smooth(44., 33., end)
+    half *= 1. + body * (.149 * smooth(46., 23., abs(end)) + .27 * backing)
     # Widen the body of each lock before it tapers. Isolated wisps
     # follow a smaller radius and peel away from the fuller locks.
     half *= 1. + separate * (.58 * (taper - .82) - .12 * smooth(.87, 1., t))

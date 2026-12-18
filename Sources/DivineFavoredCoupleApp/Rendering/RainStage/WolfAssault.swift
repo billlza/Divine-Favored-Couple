@@ -38,7 +38,7 @@ final class WolfAssault {
             coat.shaderModifiers = [.geometry: WolfAssault.stride]
             strike = ThunderSeal(name: "Thunder\(run.index)", from: run.castFrom, impact: run.impact,
                                  at: run.hit, lead: run.index == 1 ? 0.23 : 0.11,
-                                 burnsUntil: run.index == 1 ? Path.fold : nil)
+                                 burnsUntil: run.index == 1 ? RefugePath.lift : nil)
             set.scene.rootNode.addChildNode(strike.node)
         }
 
@@ -194,7 +194,7 @@ final class WolfAssault {
         // Light transmitted by the paper screen after the last strike.
         // The direct flame is outside the reach of the interior light.
         let age = t - Path.lastStrike
-        let fire = Path.ease(age, 0, 0.13) * (1 - Path.ease(t, WindowSalute.watch, Path.fold))
+        let fire = Path.ease(age, 0, 0.13) * (1 - Path.ease(t, WindowSalute.watch, RefugePath.lift))
         let ripple = 2.74 + 0.33 * sin(13 * age) + 0.23 * sin(19.6 * age + 0.9)
         windowLight.isHidden = light + fire == 0
         windowLight.light?.intensity = CGFloat(7.2 * light + fire * ripple)

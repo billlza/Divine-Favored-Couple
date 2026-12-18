@@ -130,15 +130,18 @@ final class PortraitExpressions {
     func brace(at t: Float) {
         let strain = 0.26 * RetreatPath.weightOnTable(t) + 0.32 * RetreatPath.flinch(t)
         let relief = RetreatPath.ease(t, WindowSalute.watch, WindowSalute.kneel)
+            - RetreatPath.ease(t, RefugePath.lift, RetreatPath.rest)
         for channel in frown { channel.set(CGFloat(0.52 + strain - 0.39 * relief)) }
-        guard t >= WindowSalute.watch, t < RetreatPath.fold else {
+        let recovering = (RefugePath.sit..<RetreatPath.rest).contains(t)
+        guard recovering || (WindowSalute.watch..<RefugePath.lift).contains(t) else {
             if gaze == .saluting { look(.animated) }
             return
         }
         look(.saluting)
         let blink = RetreatPath.ease(t, 17.29, 17.38) - RetreatPath.ease(t, 17.38, 17.55)
-        let prayer = RetreatPath.ease(t, 19.75, 20.23) - RetreatPath.ease(t, 22.69, WindowSalute.upright)
-        let closure = CGFloat(blink + prayer)
+        let prayer = RetreatPath.ease(t, 21.25, 21.73) - RetreatPath.ease(t, 24.19, WindowSalute.upright)
+        let exhale = RetreatPath.ease(t, 31.82, 32.11) - RetreatPath.ease(t, 32.39, 32.93)
+        let closure = CGFloat(blink + prayer + exhale)
         for lid in lids {
             lid.closure.set(closure)
             lid.arc.set(4 * closure * (1 - closure))

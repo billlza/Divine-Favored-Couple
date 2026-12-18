@@ -103,6 +103,41 @@ def hillside(root):
     cedars.finish(root, prefix="Ridge ", timber="Rain bark")
 
 
+def south_wall(root):
+    """Inside face of the cedar store, seen as the camera follows the aisle.
+
+    The face sits behind the last floor plank. Keep the front of the
+    rack at the west end so the camera can clear the centre of the room.
+    """
+    from workshop import Blocks, empty, tube
+
+    wall = empty("SouthBoards", parent=root)
+    frame = Blocks()
+    frame.brick((0, -2.165, 1.31), (4.32, .076, 2.68), "Rain bark")
+    for i in range(31):
+        x = (i - 15) * .138
+        frame.brick((x, -2.097 + .003 * math.sin(4.5 * i), 1.305), (.134, .068, 2.646), "Cedar slats")
+    for x in (-1.93, -.71, .70, 1.94):
+        frame.brick((x, -2.056, 1.33), (.112, .1, 2.62), "Rain bark")
+        frame.brick((x, -2.054, .112), (.161, .133, .196), "Fieldstone")
+        for z in (.236, 2.24):
+            frame.brick((x, -2.056, z), (.128, .114, .034), "Wrought iron")
+    for z in (.161, 1.49, 2.355):
+        frame.brick((0, -2.054, z), (4.202, .081, .091), "Cedar slats")
+    # An empty peg rail and the coiled tie for the split firewood.
+    for i in range(4):
+        frame.brick((-1.71 + .23 * i, -1.964, 1.49), (.03, .146, .029), "Sapwood")
+    frame.build(wall, prefix="Partition ", bevel=.003)
+    for i in range(4):
+        loop = []
+        for j in range(57):
+            theta = math.tau * j / 56
+            radius = .084 + .003 * math.cos(3 * theta + i)
+            loop.append((-1.48 + radius * math.sin(theta), -1.982 + .013 * i + .01 * math.sin(2 * theta),
+                         1.354 + (.153 + .002 * i) * math.cos(theta)))
+        tube("Cedar tie", loop, .006, "Earlywood", wall, 7, guide=(0, 1, 0))
+
+
 def build(art, rain):
     from actor import export_usdz
     from blender_packing import index_textures
@@ -139,6 +174,7 @@ def build(art, rain):
         board.rotation_euler.y = .20
     logs(root)
     hillside(root)
+    south_wall(root)
     if bpy.ops.file.pack_all() != {"FINISHED"}:
         raise RuntimeError("Unpacked shed materials")
     index_textures("WoodStore")

@@ -140,12 +140,12 @@ def alar_curve(points):
     # Round the entrance in section. Keep tangential compression gentle
     # near the septum so the inner corner does not end in a straight slit.
     crown = falloff(centre, 2.51)
-    lower += margin * (.282 - 1.135 * crown)
+    lower += margin * (.348 - 1.29 * crown)
     narrow += (.119 * centre - .22) * margin
     # The cheek-side wing turns back more gradually than the septum.
     # Round the outside wall below the highlight without pinching the lumen.
     wing = nose * falloff(width - 12.6, 4.23) * falloff(z + 10.0, 4.92) * arch
-    narrow += .55 * wing
+    narrow += .68 * wing
     lower -= .226 * wing
     lower += .196 * nose * crown * smooth(-106., -102., depth)
     # Distribute the projection over the cartilage instead of sharpening
@@ -157,9 +157,20 @@ def alar_curve(points):
     # whole rather than stretching the curved edges into long slits.
     floor = nose * smooth(-101., -108., depth) * smooth(-5., -10., z)
     pad = floor * falloff(width, 4.25)
-    lower += .48 * floor * falloff(width - 11.6, 3.64) - 1.28 * pad
-    push += .50 * pad
-    narrow -= .91 * nose * arch * smooth(0., 4.5, width) * smooth(17., 12., width)
+    # The outer corner rolls down towards the cheek. Lift the inner
+    # return and deepen the upper margin to soften the diagonal slit.
+    lower += .83 * floor * falloff(width - 11.6, 3.64) - 1.54 * pad
+    opening = floor * falloff(centre, 3.56)
+    lower -= .53 * opening * smooth(-111., -105., depth)
+    push += .39 * opening * smooth(-110., -104., depth)
+    # Keep a soft, shallow roll where the lower rim meets the upper
+    # lip. Spread the return in depth so it rounds under the side light.
+    lining = smooth(-100., -106., depth) * smooth(-118., -112., depth)
+    lining *= falloff(centre, 4.3) * smooth(2.5, 6., width)
+    lower += .56 * lining * smooth(-11.8, -15.8, z) * smooth(-20., -16., z)
+    lower -= .46 * lining * falloff(z + 6.2, 2.71)
+    push += .77 * pad
+    narrow -= 1.20 * nose * arch * smooth(0., 4.5, width) * smooth(17., 12., width)
     return np.column_stack((-np.sign(x) * narrow, push, -lower)) * .001
 
 

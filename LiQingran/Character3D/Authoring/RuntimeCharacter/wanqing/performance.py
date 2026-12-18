@@ -53,6 +53,8 @@ def wardrobe(collection, rig, maps):
             obj.name = obj.name.replace("Tailored ", "Flight ")
             for i, material in enumerate(obj.data.materials):
                 obj.data.materials[i] = seam if "Sole" in material.name or "backstitch" in obj.name else repair[0]
+            if obj.name in ("Flight shoe_L", "Flight shoe_R"):
+                flight_rig.separate_stocking(obj, collection)
             continue
         if obj.name in ("Forearms", *KNOT) or obj.name.startswith(SLEEVES + STANDING) or obj.get("group") == "ornaments":
             bpy.data.objects.remove(obj, do_unlink=True)

@@ -26,8 +26,11 @@ final class RetreatRig {
             node.constraints = [constraint]
         }
 
-        func set(_ rotation: simd_quatf, offset: Point = .zero) {
+        func set(_ rotation: simd_quatf, offset: Point = .zero, stretch: Point = Point(repeating: 1)) {
             var transform = simd_float4x4(rotation)
+            transform.columns.0 *= stretch.x
+            transform.columns.1 *= stretch.y
+            transform.columns.2 *= stretch.z
             transform.columns.3 = SIMD4(pivot + offset, 1)
             driver.simdTransform = transform
             constraint.influenceFactor = 1
@@ -66,8 +69,15 @@ final class RetreatRig {
             inward = simd_cross(fingers, hinge)
         }
 
-        func open(forearm: simd_quatf, down: Point, amount: Float) {
-            let flat = simd_quatf(from: inward, to: forearm.inverse.act(down))
+        func open(forearm: simd_quatf, down: Point, amount: Float, alongBar: Point?) {
+            let vertical = forearm.inverse.act(down)
+            var flat = simd_quatf(from: inward, to: vertical)
+            if let alongBar {
+                let reach = flat.act(simd_normalize(knuckles.pivot))
+                let point = forearm.inverse.act(alongBar)
+                let turn = atan2(simd_dot(vertical, simd_cross(reach, point)), simd_dot(reach, point))
+                flat = simd_quatf(angle: turn, axis: vertical) * flat
+            }
             let turn = simd_slerp(simd_quatf(real: 1, imag: .zero), flat, amount)
             wrist.set(turn * wrist.rest)
             knuckles.set(simd_quatf(angle: 0.58 * amount, axis: hinge) * knuckles.rest)
@@ -117,18 +127,26 @@ final class RetreatRig {
 
         // Solve the knee in the actor's frame. The thigh and shin lengths come
         // from the exported rest matrices. Counter-rotate the planted ankle.
-        func plant(_ target: Pose, in stride: RetreatPath.Stride, root: Point, t: Float) {
+        func plant(_ target: Pose, in stride: RetreatPath.Stride, root: Point, t: Float, journey: RefugePath? = nil) {
             let hip = root + thigh.pivot
             let upper = thigh.rest.act(calf.pivot)
             let lower = (thigh.rest * calf.rest).act(foot.pivot)
             let ankle = stride.body.local(target.position)
+            let direction = stride.body.rotation.inverse * (journey?.heading ?? stride.body.rotation)
+            let splay = 0.17 - 0.095 * (journey?.kneeling ?? 0)
             let (swingThigh, swingShin) = RetreatRig.solve(upper: upper, lower: lower,
-                                                          target: ankle - hip, pole: Point(0.17 * sign, 0, 1))
+                                                          target: ankle - hip, pole: direction.act(Point(splay * sign, 0, 1)))
             let top = swingThigh * thigh.rest
             let shin = swingShin * thigh.rest * calf.rest
             thigh.set(top)
             calf.set(top.inverse * shin)
             foot.set(shin.inverse * stride.body.rotation.inverse * target.rotation * thigh.rest * calf.rest * foot.rest)
+
+            let floor: Float = target.position.x < 2.08 ? 0.0215 : 0.001
+            shadow.simdPosition = Point(target.position.x, -target.position.z - 0.041, floor)
+            shadow.opacity = CGFloat(0.59 * (1 - RetreatPath.ease(target.position.y - floor, 0.1, 0.24)))
+            shadow.isHidden = false
+            if journey != nil { return }
 
             let kneeShift = swingThigh.act(upper) - upper
             let heelShift = ankle - (hip + upper + lower)
@@ -144,10 +162,6 @@ final class RetreatRig {
             kneeFold.set(kneeFold.rest, offset: crease + 0.24 * sail)
             hem.set(hem.rest, offset: heelShift * 0.89 + 0.11 * kneeShift + sail + lift)
 
-            let floor: Float = target.position.x < 2.08 ? 0.0215 : 0.001
-            shadow.simdPosition = Point(target.position.x, -target.position.z - 0.041, floor)
-            shadow.opacity = CGFloat(0.59 * (1 - RetreatPath.ease(target.position.y - floor, 0.1, 0.24)))
-            shadow.isHidden = false
         }
 
         // Palm centres relative to Brace in the two asymmetric rinse poses.
@@ -164,15 +178,26 @@ final class RetreatRig {
             bend = simd_slerp(bend, top.inverse * lower, weight)
         }
 
-        func kneel(_ pose: WindowSalute, root: Point) {
-            let lock = pose.body.rotation.inverse * WindowSalute.heading
-            let patch = WindowSalute.anchor + WindowSalute.heading.act(Point(0.103 * sign, 0, 0.17))
-            shadow.simdPosition = [patch.x, -patch.z, 0.0215]
-            shadow.opacity = 0.52
-            shadow.isHidden = false
+        func returnToDoor(_ pose: RefugePath, root: Point) {
+            let ankle = sign > 0 ? pose.stride.left : pose.stride.right
+            plant(ankle, in: pose.stride, root: root, t: pose.time, journey: pose)
+            let lock = pose.body.rotation.inverse * pose.heading
+            let hands = pose.prayer?.hands ?? 0
+            let patch = pose.support + pose.heading.act(Point(0.103 * sign, 0, 0.17))
+            let contact = Point(patch.x, -patch.z, 0.0215)
+            shadow.simdPosition += pose.kneeling * (contact - shadow.simdPosition)
 
             let target = pose.wrist(sign) - (root + shoulder.pivot)
-            let pole = lock.act(Point(0.92 * sign, -0.22 + 2.48 * pose.hands, -0.24))
+            let free = 1 - pose.kneeling
+            var pole = lock.act(Point((0.92 - 0.46 * free) * sign, -0.22 + 2.48 * hands, -0.24 - 0.58 * free))
+            if sign > 0 {
+                let clear = RetreatPath.ease(pose.time, 29.32, 30.15) - RetreatPath.ease(pose.time, 31.84, 32.55)
+                // Carry the elbow outside the wrist on withdrawal. Holding
+                // the approach direction here would pass through the IK axis.
+                let leave = RetreatPath.ease(pose.time, 31.23, 31.98)
+                let away = Point(-0.32, -0.36, 0.96) + leave * Point(1.12, 0.77, -0.49)
+                pole += clear * (pose.body.rotation.inverse.act(away) - pole)
+            }
             let shaft = hand.wrist.pivot
             let (upper, lower) = RetreatRig.solve(upper: elbow.pivot, lower: shaft, target: target, pole: pole)
             // Pronation about the forearm preserves the solved reach. Roll
@@ -182,11 +207,20 @@ final class RetreatRig {
             let down = lock.act(Point(0, -1, 0))
             let angle = atan2(simd_dot(axis, simd_cross(normal, down)),
                               simd_dot(normal, down) - simd_dot(normal, axis) * simd_dot(down, axis))
-            let twist = simd_quatf(angle: angle * pose.hands, axis: axis)
-            shoulder.set(upper)
+            let twist = simd_quatf(angle: angle * hands, axis: axis)
             let forearm = twist * lower
-            elbow.set(upper.inverse * forearm)
-            hand.open(forearm: forearm, down: down, amount: pose.hands)
+            let weight = RetreatPath.ease(pose.time, 17.44, 18.97)
+            if weight < 1 {
+                let guardPose = reach(t: WindowSalute.watch, phase: 0, root: root, apply: false)
+                shoulder.set(simd_slerp(guardPose.upper, upper, weight))
+                elbow.set(simd_slerp(guardPose.bend, upper.inverse * forearm, weight))
+            } else {
+                shoulder.set(upper)
+                elbow.set(upper.inverse * forearm)
+            }
+            let brace = sign > 0 ? pose.palmSupport : 0
+            hand.open(forearm: forearm, down: down, amount: hands + brace,
+                      alongBar: brace > 0 ? pose.body.rotation.inverse.act(Point(1, 0, 0)) : nil)
 
             let wrist = root + shoulder.pivot + upper.act(elbow.pivot) + forearm.act(shaft)
             let centre = pose.body.point(wrist + forearm.act(hand.knuckles.pivot) * 0.72)
@@ -196,7 +230,8 @@ final class RetreatRig {
         }
 
         /// Carry the platter in the forearm frame until the release.
-        func reach(t: Float, phase: Float, root: Point, handle: Point? = nil, table: Point? = nil, apply: Bool = true) -> Pose {
+        func reach(t: Float, phase: Float, root: Point, handle: Point? = nil, table: Point? = nil,
+                   apply: Bool = true) -> (palm: Pose, upper: simd_quatf, bend: simd_quatf) {
             if apply {
                 handShadow.isHidden = true
                 hand.release()
@@ -235,7 +270,7 @@ final class RetreatRig {
             }
             let centre = joint + upper.act(elbow.pivot)
             let rotation = upper * bend
-            return Pose(position: centre - rotation.act(joint + elbow.pivot), rotation: rotation)
+            return (Pose(position: centre - rotation.act(joint + elbow.pivot), rotation: rotation), upper, bend)
         }
     }
 
@@ -258,7 +293,7 @@ final class RetreatRig {
         hair = try [("hair_0", "head"), ("hair_1", "hair_0"), ("hair_2", "hair_1")].map {
             try Joint(bones, $0.0, parent: $0.1)
         }
-        releaseHand = right.reach(t: RetreatPath.release, phase: 0, root: root, apply: false)
+        releaseHand = right.reach(t: RetreatPath.release, phase: 0, root: root, apply: false).palm
     }
 
     func reset() {
@@ -269,37 +304,46 @@ final class RetreatRig {
         for joint in hair { joint.release() }
     }
 
-    private func drape(_ pose: WindowSalute) {
-        // Lock the hem to the boards while the top courses move with
-        // the torso. The middle courses gather over the knees.
-        let lock = pose.body.rotation.inverse * WindowSalute.heading
-        let pivot = root + planted.pivot
-        planted.set(lock * planted.rest, offset: pose.fixed(pivot) - pivot)
-        let thigh = root + lap.pivot
-        let grip: Float = 0.81
-        let turn = simd_slerp(simd_quatf(real: 1, imag: .zero), lock, grip)
-        lap.set(turn * lap.rest, offset: grip * (pose.fixed(thigh) - thigh))
+    func returnToDoor(_ pose: RefugePath) {
+        // Both cloth pivots share the hip. Extend the pleats about the
+        // waistband and take up slack as the knees approach the boards.
+        let lock = pose.body.rotation.inverse * pose.heading
+        let hem = root + planted.pivot
+        let height = pose.support.y - WindowSalute.anchor.y
+        let length = height / 0.627
+        let step = abs(pose.swing)
+        let gather = pose.breath + 0.42 * step
+        let lapReach = 0.057 * (1 - pose.kneeling) + 0.082 * gather + 0.125 * pose.sitting
+        func place(_ joint: Joint, grip: Float, overKnee: Bool) {
+            // Let the leading knee carry the middle seam forward. The
+            // lower return trails behind while remaining on the boards.
+            let forward = overKnee ? lapReach : 0.081 * pose.sitting + 0.048 * gather
+            let rise = overKnee ? 0.074 * gather + 0.185 * pose.sitting : 0
+            let breeze = Point(0.028 * pose.swing, -0.197 * length + rise, forward)
+            let stretch = Point(1 - 0.03 * length + 0.079 * gather, 1 + length, 1 - 0.12 * length + 0.15 * gather)
+            let world = pose.support + pose.heading.act(hem - RetreatPath.hip + breeze)
+            let turn = simd_slerp(simd_quatf(real: 1, imag: .zero), lock, grip)
+            joint.set(turn * joint.rest, offset: grip * (pose.body.local(world) - hem), stretch: stretch)
+        }
+        place(planted, grip: 1, overKnee: false)
+        place(lap, grip: 0.81, overKnee: true)
+        for (index, joint) in hair.enumerated() {
+            let motion = WindowSalute.hair(at: pose.time, segment: index)
+            let scale = Float(index + 1)
+            let follow = RetreatPath.pitch(0.032 * scale * pose.breath) * RetreatPath.roll(0.027 * scale * pose.swing)
+            joint.set(joint.rest * motion * follow)
+        }
+        left.returnToDoor(pose, root: root)
+        right.returnToDoor(pose, root: root)
     }
 
     func pose(at t: Float, stride: RetreatPath.Stride, handle: Point,
-              grips: (left: Point, right: Point), salute: WindowSalute?) -> Pose {
-        if t >= RetreatPath.fold {
-            reset()
+              grips: (left: Point, right: Point), journey: RefugePath?) -> Pose {
+        if let journey {
+            returnToDoor(journey)
             return releaseHand
         }
-        for (index, joint) in hair.enumerated() {
-            if t < WindowSalute.watch {
-                joint.release()
-            } else {
-                joint.set(joint.rest * WindowSalute.hair(at: t, segment: index))
-            }
-        }
-        if let salute {
-            drape(salute)
-            left.kneel(salute, root: root)
-            right.kneel(salute, root: root)
-            return releaseHand
-        }
+        for joint in hair { joint.release() }
         planted.release()
         lap.release()
         if t >= RetreatPath.rise {
@@ -307,7 +351,7 @@ final class RetreatRig {
             right.plant(stride.right, in: stride, root: root, t: t)
         }
         _ = left.reach(t: t, phase: stride.phase, root: root, handle: handle, table: grips.left)
-        let palm = right.reach(t: t, phase: stride.phase, root: root, table: grips.right)
-        return t <= RetreatPath.release ? palm : releaseHand
+        let reach = right.reach(t: t, phase: stride.phase, root: root, table: grips.right)
+        return t <= RetreatPath.release ? reach.palm : releaseHand
     }
 }

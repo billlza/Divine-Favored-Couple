@@ -146,7 +146,8 @@ class Performance:
         from .shelter_sleeve import COLUMNS
 
         charts = self.hemp_charts(scene)
-        parts = ["Supper lap", "Kneeling folds", "Flight overskirt", "Flight shoe_L", "Flight shoe_R"]
+        parts = ["Supper lap", "Kneeling folds", "Flight overskirt", "Flight shoe_L", "Flight shoe_R",
+                 "Flight stocking_L", "Flight stocking_R"]
         for label in ("Storm", "Bed"):
             name = label + " knee"
             parts.extend((name, label + " gathered skirt", label + " patched hem"))

@@ -324,7 +324,9 @@ final class WanqingRenderingTests: XCTestCase {
                 XCTAssertFalse(parts.isEmpty, group)
                 for part in parts {
                     let name = try XCTUnwrap(part.geometry?.name)
-                    let shared = outside && folded.contains(name)
+                    let atDoor = moment == .safe && !reduced
+                    let shared = (outside && folded.contains(name))
+                        || (atDoor && (name == "Storm_Rain_locks" || name.hasPrefix("Flight_shoe_")))
                     XCTAssertEqual(part.isHidden, !shared && !visible.contains(group), "\(moment), \(name)")
                 }
             }
@@ -341,7 +343,8 @@ final class WanqingRenderingTests: XCTestCase {
             // A saved game can enter directly at the forest or return to the other dinner branch.
             try assertPose(.wolves, mark: "WashMark", visible: ["Rinse_", "Upright_"], reduced: reduced)
             try assertPose(.warning, mark: "WashMark", visible: ["Rinse_", "Upright_"], reduced: reduced)
-            try assertPose(.safe, mark: "RefugeMark", visible: ["Storm_", "Upright_"], reduced: reduced)
+            try assertPose(.safe, mark: "RefugeMark", visible: reduced ? ["Storm_", "Upright_"]
+                           : ["Rinse_", "Kneeling_", "Upright_"], reduced: reduced)
             try assertPose(.reply(.gesture), mark: "ActorMark",
                            visible: ["Upright_", "Supper_", "Taking_", "HeldChopstick"], reduced: reduced)
             try assertPose(.reply(.voice), mark: "ActorMark", visible: waiting, reduced: reduced)

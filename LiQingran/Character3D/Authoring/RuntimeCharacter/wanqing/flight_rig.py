@@ -1,5 +1,6 @@
 """The worn robe opening into a stride, and the arms that lift from the wash basin."""
 
+import bmesh
 import bpy
 import numpy as np
 from lib.paths import require
@@ -90,6 +91,35 @@ def sleeve(part, rig, side, rows):
     cap = 1 - smooth(.07, .29, t)
     lower = smooth(.39, .64, t)
     bind(part, rig, {"chest": cap, "Reach_" + side: 1 - cap - lower, "Brace_" + side: lower})
+
+
+def separate_stocking(shoe, collection):
+    """Split the stocking at its first straight course above the boot.
+
+    The running skirt can lift above the calf. The closed, floor-length
+    garment covers the stocking when both knees fold. Keep the shoe and
+    ankle skinned in both poses, without drawing a knee through the cloth.
+    """
+    original = len(shoe.data.polygons)
+    stocking = shoe.copy()
+    stocking.data = shoe.data.copy()
+    stocking.name = "Flight stocking_" + shoe.name[-1]
+    collection.objects.link(stocking)
+    seams = []
+    for obj in (shoe, stocking):
+        mesh = bmesh.new()
+        try:
+            mesh.from_mesh(obj.data)
+            remove = [face for face in mesh.faces if (face.calc_center_median().z > .23) == (obj == shoe)]
+            bmesh.ops.delete(mesh, geom=remove, context="FACES")
+            seam = {tuple(v.co) for v in mesh.verts if v.is_boundary and .20 < v.co.z < .225}
+            seams.append(seam)
+            mesh.to_mesh(obj.data)
+            obj.data.update()
+        finally:
+            mesh.free()
+    require(len(seams[0]) == 48 and seams[0] == seams[1], f"Open ankle seam on {shoe.name}")
+    require(original == len(shoe.data.polygons) + len(stocking.data.polygons), f"Lost stocking on {shoe.name}")
 
 
 def overskirt(collection, rig, hemp, edge):

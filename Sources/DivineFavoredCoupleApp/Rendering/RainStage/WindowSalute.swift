@@ -1,7 +1,7 @@
 import simd
 
-/// The last reverse shot follows the light from the trees back to the
-/// window. The next angle picks up the kneeling pose, facing the sky.
+/// The planted portion of the bow. RefugePath lowers the hips onto
+/// this support and picks them up at the same position after the bow.
 /// Distances are in the unscaled hut, Y up. All motion is sampled from
 /// the warning clock so a pause or a late frame cannot skip a contact.
 struct WindowSalute {
@@ -9,11 +9,11 @@ struct WindowSalute {
     typealias Point = Path.Point
 
     static let watch: Float = 16.66
-    static let kneel: Float = 18.75
-    static let descend: Float = 19.87
-    static let low: Float = 21.25
-    static let rise: Float = 21.92
-    static let upright: Float = 23.24
+    static let kneel: Float = 20.25
+    static let descend: Float = 21.37
+    static let low: Float = 22.75
+    static let rise: Float = 23.42
+    static let upright: Float = 24.74
 
     // The bed is north of her hands and the displaced table is behind
     // her right shoulder. Keep the lower folds fixed on the dry boards.
@@ -26,16 +26,14 @@ struct WindowSalute {
     let hands: Float
 
     init?(_ t: Float) {
-        guard t >= Self.kneel, t < Path.fold else { return nil }
-        let settle = Path.ease(t, Self.kneel, 19.42)
+        guard t >= Self.kneel, t < RefugePath.lift else { return nil }
         let down = Path.ease(t, Self.descend, Self.low)
         let up = Path.ease(t, Self.rise, Self.upright)
         depth = down - up
-        hands = Path.ease(t, 19.54, 20.94) - Path.ease(t, 22.13, 23.39)
-        let inhale = sin(.pi * Path.ease(t, 19.05, 19.95))
-        let lean = 0.125 - 0.106 * settle - 0.079 * inhale + 1.866 * depth + 0.08 * up
-        let hip = Self.anchor + Self.heading.act(Point(0, 0.069 * (1 - settle) - 0.091 * depth,
-                                                       0.041 * (1 - settle) - 0.052 * depth))
+        hands = Path.ease(t, 21.04, 22.44) - Path.ease(t, 23.63, 24.89)
+        let inhale = sin(.pi * Path.ease(t, 20.55, 21.45))
+        let lean = 0.019 - 0.079 * inhale + 1.866 * depth + 0.08 * up
+        let hip = Self.anchor + Self.heading.act(Point(0, -0.091 * depth, -0.126 * depth))
         let rotation = Self.heading * Path.pitch(lean)
         body = Path.Pose(position: hip - rotation.act(Path.hip), rotation: rotation)
     }
@@ -47,12 +45,12 @@ struct WindowSalute {
 
     func wrist(_ sign: Float) -> Point {
         let lap = Point(0.155 * sign, 0.909, 0.163)
-        let ground = Point(0.169 * sign, 0.538 + 0.032 * (1 - depth), 0.631 + 0.013 * sign)
+        let ground = Point(0.169 * sign, 0.538 + 0.032 * (1 - depth), 0.557 + 0.013 * sign)
         return fixed(lap + hands * (ground - lap))
     }
 
     // A small, diminishing shake precedes the bow. Return to neutral
-    // before looking upwards, including on the last sample before a cut.
+    // before the first knee takes weight and she looks up.
     static func hesitation(_ t: Float) -> Float {
         let phase = Path.ease(t, 17.22, 18.67)
         return sin(3 * .pi * phase) * sin(.pi * phase) * (1 - 0.46 * phase)
@@ -68,17 +66,5 @@ struct WindowSalute {
         let bend = (0.035 + 0.028 * rank) * swing + (0.030 - 0.087 * rank) * bow
         let sway = 0.067 * hesitation(time) + (0.063 + 0.062 * rank) * bow
         return Path.pitch(bend) * Path.roll(sway)
-    }
-
-    static func camera(at t: Float) -> ShelterDefence.Shot {
-        if t < kneel {
-            let ease = Path.ease(t, watch, kneel)
-            return (Point(0.63, 1.42, 0.394) + ease * Point(-0.39, -0.01, 0.16),
-                    Point(-0.697, 1.381, -0.242), 52 - ease * 2)
-        }
-        let move = Path.ease(t, kneel, upright)
-        let lower = Path.ease(t, descend, low) - Path.ease(t, rise, upright)
-        return (Point(0.78, 1.169, 0.352) + move * Point(0.31, -0.215, -0.152),
-                Point(-0.717 + 0.175 * lower, 0.631 - 0.35 * lower, -0.052), 22.6 + 8.2 * lower)
     }
 }

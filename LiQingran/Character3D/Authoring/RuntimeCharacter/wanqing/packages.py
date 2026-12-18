@@ -143,7 +143,8 @@ def check_wash_arms(stage):
         thigh = "root/thigh_" + side
         calf = thigh + "/calf_" + side
         foot = calf + "/foot_" + side
-        check_weighted_joints(stage, "Flight_shoe_" + side, {thigh, calf, foot})
+        check_weighted_joints(stage, "Flight_shoe_" + side, {calf, foot})
+        check_weighted_joints(stage, "Flight_stocking_" + side, {thigh, calf})
         check_weighted_joints(stage, "Flight_shoe_" + side + "_backstitch", {foot})
     check_weighted_joints(stage, "Kneeling_folds", {"root", "root/Kneel_lap", "root/Kneel_hem"})
     check_weighted_joints(stage, "Flight_overskirt", {"root", *(f"root/skirt_{i}" for i in range(4))})
@@ -218,6 +219,13 @@ def check_package(path, domain):
     if path.stem == "WoodStore":
         store = stage.GetDefaultPrim().GetChild("WoodStore")
         check(store and store.IsActive(), "Missing wood store")
+        wall = store.GetChild("SouthBoards")
+        check(wall and wall.IsActive(), "Missing timber partition at the end of the aisle")
+        boards = [m for m in Usd.PrimRange(wall) if m.IsA(UsdGeom.Mesh) and m.GetName() == "Partition_Cedar_slats"]
+        check(len(boards) == 1, "Missing south wall cedar")
+        panel = np.asarray(UsdGeom.Mesh(boards[0]).GetPointsAttr().Get())
+        check(panel[:, 0].min() < -2.04 and panel[:, 0].max() > 2.04
+              and panel[:, 1].max() < -2. and np.ptp(panel[:, 2]) > 2.6, "Open seam in south return")
         finishes = ("rough_wood_diff_2k", "chinese_cedar_bark_diff_2k", "rock_01_diff_2k")
         check(all(f"textures/{name}.jpg" in textures for name in finishes), "Missing timber, bark or stone")
         pieces = {prim.GetName(): UsdGeom.Mesh(prim) for prim in Usd.PrimRange(store) if prim.IsA(UsdGeom.Mesh)}
