@@ -81,11 +81,11 @@ final class ShelterDefence {
         if t < Path.pursuit + 0.20 {
             return (Point(3.71, 1.235, -1.56), Point(5.19, 0.95, -2.36), 32)
         }
-        if t < 16.66 {
+        if t < WindowSalute.watch {
             let chase = Path.ease(t, Path.pursuit + 0.20, Path.lastStrike)
             return (Point(3.42, 1.12, -4.44) + Point(-0.06, 0.26, 0.12) * chase,
                     Point(5.91, 1.02, -3.19) + Point(-0.16, -0.16, -1.66) * chase, 22.0 + 2 * chase)
         }
-        return (Point(0.437, 1.414, 0.697), Point(-0.715, 1.391, -0.198), 52)
+        return WindowSalute.camera(at: t)
     }
 }

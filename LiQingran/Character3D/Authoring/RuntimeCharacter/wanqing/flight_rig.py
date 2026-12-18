@@ -5,36 +5,47 @@ import numpy as np
 from lib.paths import require
 from mathutils import Vector
 
+from . import folds
 from .drapery import SLEEVE_ROWS, tube_grid
 from .loom import smooth
 
 SKIRT = "Flight overskirt"
+KNEEL = "Kneeling folds"
 COLUMNS = 80
 SHOULDER = (.161, -.067, 1.318)
 
 
-def sleeve_controls(rig, side, elbow):
+def sleeve_controls(rig, side, pose):
     """An independent shoulder and elbow, at rest in the rinse pose.
 
     The forearm used for the chopsticks has its own four-second action. Neither
     that clip nor the movement of the breathing chest may shift a planted palm.
+    """
+    shoulder = Vector(SHOULDER)
+    if side == "R":
+        shoulder.x *= -1
+    upper, lower, wrist = "Reach_" + side, "Brace_" + side, "Wrist_" + side
+    knuckles = pose.wrist + .076 * pose.axes[1]
+    controls(rig, ((upper, "root", shoulder), (lower, upper, Vector(pose.elbow)),
+                   (wrist, lower, Vector(pose.wrist)), ("Knuckles_" + side, wrist, Vector(knuckles)),
+                   ("Thumb_" + side, wrist, Vector(pose.targets[0, 0]))))
+
+
+def controls(rig, marks):
+    """Build unscaled pivots. The moving overlay and the baked pose
+    have identical rest matrices even after USD stores half-precision scale.
     """
     previous = bpy.context.view_layer.objects.active
     bpy.context.view_layer.objects.active = rig
     try:
         require(bpy.ops.object.mode_set(mode="EDIT") == {"FINISHED"}, "Cannot fit wash controls")
         joints = rig.data.edit_bones
-        shoulder = Vector(SHOULDER)
-        if side == "R":
-            shoulder.x *= -1
-        parent = joints["root"]
-        for name, centre in (("Reach_", shoulder), ("Brace_", Vector(elbow))):
-            require(name + side not in joints, "Duplicate wash control")
-            joint = joints.new(name + side)
-            joint.parent = parent
+        for name, parent, centre in marks:
+            require(name not in joints, "Duplicate control " + name)
+            joint = joints.new(name)
+            joint.parent = joints[parent]
             joint.head = centre
             joint.tail = centre + Vector((0, 0, .08))
-            parent = joint
     finally:
         if rig.mode == "EDIT":
             require(bpy.ops.object.mode_set(mode="OBJECT") == {"FINISHED"}, "Cannot finish wash controls")
@@ -56,6 +67,22 @@ def bind(part, rig, weights):
         for i in np.flatnonzero(share):
             group.add([int(i)], float(share[i]), "REPLACE")
     part.modifiers.new("Flight", "ARMATURE").object = rig
+
+
+def hand(part, rig, side, rest):
+    """Uncurl the grasp without changing the silhouette of the wash pose.
+
+    Use the subdivided rest hand. In the bent pose a fingertip can be
+    closer to the opposing thumb than to its own knuckle. The fully
+    weighted distal areas carry the nail plates rigidly.
+    """
+    across, along, depth = rest.T
+    wrist = smooth(-.023, .016, along)
+    thumb = smooth(.017, .033, -across) * smooth(.004, .016, depth) * smooth(.019, .052, along)
+    thumb *= smooth(.104, .082, along)
+    fingers = smooth(.057, .087, along) * (1 - thumb)
+    bind(part, rig, {"Brace_" + side: 1 - wrist, "Wrist_" + side: wrist * (1 - thumb - fingers),
+                     "Thumb_" + side: wrist * thumb, "Knuckles_" + side: wrist * fingers})
 
 
 def sleeve(part, rig, side, rows):
@@ -88,3 +115,14 @@ def overskirt(collection, rig, hemp, edge):
         weight[f"skirt_{i}"] = ((knee - cuff) * side).ravel()
         weight[f"skirt_{i + 2}"] = (cuff * side).ravel()
     bind(cloth, rig, weight)
+
+    # The waist, lap and lower return articulate independently. The
+    # opposite side is gathered under the same continuous length of hemp.
+    hip = Vector((0, .006, .95))
+    controls(rig, (("Kneel_lap", "root", hip), ("Kneel_hem", "root", hip)))
+    rings, influence = folds.kneeling_hem(COLUMNS)
+    courses = np.zeros(len(rings) - 1, dtype=int)
+    courses[[2, -2]] = 1
+    folded = tube_grid(KNEEL, collection, rings, [hemp, edge], courses)
+    bind(folded, rig, {key: influence[..., i].ravel()
+                       for i, key in enumerate(("root", "Kneel_lap", "Kneel_hem"))})

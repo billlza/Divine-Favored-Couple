@@ -189,12 +189,12 @@ def pattern(shadow):
     thread = np.maximum(embroidery, ripples * smooth(.002, .025, edge))
     # Keep the broad cloth light and make the troughs cooler. Occlusion is
     # local to the worn sleeve and averaged over several points in the gust.
-    depth = np.minimum(.85, shadow**.78)
+    depth = np.minimum(.83, shadow**.85)
     tint = smooth(.24, .018, edge) + .33 * smooth(.89, 1., np.mod(y * 2, 1))
     raised, pressed = creases(SIZE)
-    base = (.730, .758, .770) - tint[..., None] * (.139, .093, .078)
+    base = (.758, .766, .787) - tint[..., None] * (.139, .093, .078)
     base *= (1 + .051 * fibre)[..., None]
-    base += ((.199, .436, .463) - base) * (.286 * thread)[..., None]
+    base += ((.199, .436, .463) - base) * (.343 * thread)[..., None]
     panel, piping, threadwork = cuff(u, y)
     base *= 1. - panel[..., None] * (.58, .29, .193)
     base *= 1. - piping[..., None] * (.732, .494, .417)
@@ -207,12 +207,15 @@ def pattern(shadow):
     # contact bake within a few threads of that seam.
     at_seam = np.minimum(edge, np.minimum(y % .5, .5 - y % .5) - MARGIN)
     depth *= smooth(0., .019, at_seam)
-    base *= 1. - depth[..., None] * (.87, .776, .670)
+    base *= 1. - depth[..., None] * (.819, .783, .707)
     base += ((.744, .782, .742) - base) * smooth(.011, 0., at_seam)[..., None]
-    relief = 1.07 * raised + .083 * fibre + (.86 + .151 * twist) * thread
+    relief = 1.19 * raised + .068 * fibre + (.86 + .151 * twist) * thread
     relief += 2.61 * lip + .94 * stitch - 1.68 * shadow
     relief += .94 * piping + .76 * threadwork - .42 * panel
-    rough = .515 + .043 * fibre - .137 * thread + .083 * pressed - .076 * threadwork
+    # The float changes direction on the double weave. Break the long
+    # highlight across the warp without baking lighting into the dye.
+    float_yarn = np.sin(26 * u + 4 * v + .9 * np.sin(8 * u - 12 * v))
+    rough = .49 + .037 * fibre + .018 * float_yarn - .128 * thread + .083 * pressed - .076 * threadwork
     rough += .113 * shadow - .061 * lip - .097 * stitch
     return base, relief, rough
 

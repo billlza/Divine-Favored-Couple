@@ -131,16 +131,21 @@ def check_wash_arms(stage):
         shoulder = "root/Reach_" + side
         elbow = shoulder + "/Brace_" + side
         hand = "Rinse_hand_" + side
-        parts = [hand, *(hand + "_nail_" + str(i) for i in range(5))]
-        parts.extend(f"Rinse_{item}_{side}" for item in ("turned_cuff", "mended_sleeve"))
-        for name in parts:
-            check_weighted_joints(stage, name, {elbow})
+        wrist = elbow + "/Wrist_" + side
+        fingers = wrist + "/Knuckles_" + side
+        thumb = wrist + "/Thumb_" + side
+        check_weighted_joints(stage, hand, {elbow, wrist, fingers, thumb})
+        for index in range(5):
+            check_weighted_joints(stage, f"{hand}_nail_{index}", {thumb if index == 0 else fingers})
+        for item in ("turned_cuff", "mended_sleeve"):
+            check_weighted_joints(stage, f"Rinse_{item}_{side}", {elbow})
         check_weighted_joints(stage, "Rinse_hanging_sleeve_" + side, {"root/spine/chest", shoulder, elbow})
         thigh = "root/thigh_" + side
         calf = thigh + "/calf_" + side
         foot = calf + "/foot_" + side
         check_weighted_joints(stage, "Flight_shoe_" + side, {thigh, calf, foot})
         check_weighted_joints(stage, "Flight_shoe_" + side + "_backstitch", {foot})
+    check_weighted_joints(stage, "Kneeling_folds", {"root", "root/Kneel_lap", "root/Kneel_hem"})
     check_weighted_joints(stage, "Flight_overskirt", {"root", *(f"root/skirt_{i}" for i in range(4))})
 
 

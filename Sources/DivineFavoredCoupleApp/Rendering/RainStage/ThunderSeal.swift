@@ -11,14 +11,17 @@ final class ThunderSeal {
     let node = SCNNode()
     private let instant: Float
     private let lead: Float
+    private let burnsUntil: Float
     private let strokes: [SCNNode]
     private let embers: [SCNNode]
     private let light = SCNLight()
     private let flame = ThunderSeal.firebed()
 
-    init(name: String, from origin: SIMD3<Float>, impact: SIMD3<Float>, at instant: Float, lead: Float = 0.10) {
+    init(name: String, from origin: SIMD3<Float>, impact: SIMD3<Float>, at instant: Float,
+         lead: Float = 0.10, burnsUntil: Float? = nil) {
         self.instant = instant
         self.lead = lead
+        self.burnsUntil = burnsUntil ?? instant + 1.96
         node.name = name
         node.simdPosition = impact
         node.isHidden = true
@@ -67,11 +70,12 @@ final class ThunderSeal {
 
     func update(_ time: Float) {
         let t = time - instant
-        node.isHidden = t < -lead || t > 1.96
+        node.isHidden = t < -lead || time >= burnsUntil
         guard !node.isHidden else { return }
         let charge = Path.ease(t, -lead, 0)
         let arc = charge * (1 - Path.ease(t, 0.08, 0.33))
-        let linger = 1 - Path.ease(t, 0.18, 1.96)
+        // The last seal burns in the rain long after the sparks have fallen.
+        let linger = 1 - Path.ease(t, 0.18, burnsUntil - instant)
         light.intensity = CGFloat(17 * arc + 3.5 * charge * linger)
         flame.isHidden = t <= 0
         if t > 0 {

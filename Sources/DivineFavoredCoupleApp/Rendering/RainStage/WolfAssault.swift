@@ -37,7 +37,8 @@ final class WolfAssault {
             coat = surface
             coat.shaderModifiers = [.geometry: WolfAssault.stride]
             strike = ThunderSeal(name: "Thunder\(run.index)", from: run.castFrom, impact: run.impact,
-                                 at: run.hit, lead: run.index == 1 ? 0.23 : 0.11)
+                                 at: run.hit, lead: run.index == 1 ? 0.23 : 0.11,
+                                 burnsUntil: run.index == 1 ? Path.fold : nil)
             set.scene.rootNode.addChildNode(strike.node)
         }
 
@@ -51,7 +52,19 @@ final class WolfAssault {
 
         func sample(_ t: Float) {
             strike.update(t)
-            guard t >= run.begin else { return }
+            guard t >= run.begin else {
+                // The last wolf rocks back towards the eaves, then turns
+                // away. Pivot about the rear paws in the Z-up import.
+                if run.index == 1 {
+                    let test = Path.ease(t, 13.71, 14.08) - Path.ease(t, 14.12, run.begin)
+                    let pivot = Point(0, 0.46, 0)
+                    let lift = Path.pitch(-0.12 * test)
+                    var transform = simd_float4x4(lift)
+                    transform.columns.3 = SIMD4(pivot - lift.act(pivot), 1)
+                    body.simdTransform = rest * transform
+                }
+                return
+            }
             let u = min(1, (t - run.begin) / (run.hit - run.begin))
             let turn = Path.ease(u, 0, 0.31)
             let move = Path.ease(u, 0.12, 1)
@@ -178,8 +191,13 @@ final class WolfAssault {
         guard t >= 10.4 else { return }
         for wolf in wolves { wolf.sample(t) }
         let light = Path.ease(t, 12.35, 13.22) * (1 - Path.ease(t, 13.38, 14.16))
-        windowLight.isHidden = light == 0
-        windowLight.light?.intensity = CGFloat(7.2 * light)
+        // Light transmitted by the paper screen after the last strike.
+        // The direct flame is outside the reach of the interior light.
+        let age = t - Path.lastStrike
+        let fire = Path.ease(age, 0, 0.13) * (1 - Path.ease(t, WindowSalute.watch, Path.fold))
+        let ripple = 2.74 + 0.33 * sin(13 * age) + 0.23 * sin(19.6 * age + 0.9)
+        windowLight.isHidden = light + fire == 0
+        windowLight.light?.intensity = CGFloat(7.2 * light + fire * ripple)
         charm.isHidden = t <= Path.pursuit || t >= Path.lastStrike
         if !charm.isHidden {
             let u = Path.ease(t, Path.pursuit, Path.lastStrike)

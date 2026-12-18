@@ -14,6 +14,30 @@ def rings(rows, columns, radius, step):
 
 
 class RiverWardrobeTests(unittest.TestCase):
+    def test_folded_hemp_tapers_between_the_sewn_waist_and_the_ground(self):
+        rings, weights = folds.kneeling_hem(80)
+        np.testing.assert_allclose(weights.sum(axis=2), 1.)
+        self.assertTrue((weights >= 0.).all())
+        self.assertTrue((weights[0, :, 0] == 1).all())
+        self.assertTrue((weights[-1, :, 2] == 1).all())
+        self.assertTrue(np.all(np.diff(rings[:, :, 2], axis=0) < 0))
+        # Board tops are 19 mm above the origin. The damp hem hangs
+        # clear even with the lowest point of the last ripple.
+        floor = rings[-1, :, 2] - .95 + .456 - .019
+        self.assertTrue(((floor > .003) & (floor < .011)).all())
+        self.assertGreater(np.ptp(rings[-1, :, 1]), .70)
+        with self.assertRaisesRegex(ValueError, "pleats"):
+            folds.kneeling_hem(32)
+
+    def test_silk_opens_below_the_elbow_and_turns_up_at_the_corner(self):
+        z = np.array([1.34, 1.03, .91, .60])
+        spread, lift = folds.billow(z, -.26)
+        self.assertEqual(spread[0], 0.)
+        self.assertGreater(spread[2], spread[1])
+        self.assertGreater(spread[2], spread[3])
+        self.assertGreater(lift[3], .035)
+        np.testing.assert_array_equal(folds.billow(z, .16), np.zeros((2, len(z))))
+
     def test_river_dyes_keep_the_loom_and_microsurface_of_the_white_robe(self):
         self.assertEqual(set(loom.RIVER_SILK), {"Mist", "Reed", "Peacock"})
         for name, dyes in loom.RIVER_SILK.items():

@@ -114,7 +114,8 @@ def chapter(path, maps, rain, *, riverside):
                  parent=collection)
     else:
         weather.bind(rain)
-        parts = (("Storm ", False), ("Rinse ", False), ("Flight ", False), ("Bed ", False), ("Upright ", True), ("Supper ", True),
+        parts = (("Storm ", False), ("Rinse ", False), ("Flight ", False), ("Kneeling ", False),
+                 ("Bed ", False), ("Upright ", True), ("Supper ", True),
                  ("HeldChopstick", False), ("Await ", True), ("Taking ", False))
         for prefix, visible in parts:
             organize(prefix.strip(), (o for o in bpy.context.scene.objects if o.name.startswith(prefix)),

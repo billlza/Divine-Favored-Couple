@@ -94,7 +94,7 @@ def write(obj, samples):
         # The gusset over the knees is outside the damp edge.
         shade = values[:-1, 0].reshape(wet.shape)
         shade += (1. - shade) * wet
-    elif obj.name == flight_rig.SKIRT:
+    elif obj.name in (flight_rig.SKIRT, flight_rig.KNEEL):
         # Carry the soaked lower edge out of the seated pose. The open
         # hem has no gusset. Measure uptake along the new, unfolded warp.
         wet = soaked_edge(points.reshape(-1, flight_rig.COLUMNS, 3))
@@ -119,8 +119,8 @@ def bake(stage):
     try:
         # The flight skirt unfolds only after she leaves the basin. Its
         # occlusion must not contain the impression of the folded knee.
-        flight = [stage.objects["Flight overskirt"]]
-        samples[flight[0].name].append(occlusion.sample(flight, blockers=[stage.objects["Tailored robe"]]))
+        for name in ("Flight overskirt", "Kneeling folds"):
+            samples[name].append(occlusion.sample([stage.objects[name]], blockers=[stage.objects["Tailored robe"]]))
         for pose in POSES:
             # The torso is shared. The two gestures at the table also share a lap and belt.
             prefixes = ("Tailored ", pose + " ")

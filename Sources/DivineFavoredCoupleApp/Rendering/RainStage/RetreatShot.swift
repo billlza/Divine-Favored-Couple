@@ -157,9 +157,12 @@ final class RetreatShot {
 
     func frame(_ t: Float, aspect: Double) {
         let stride = Path.stride(at: t)
+        let salute = WindowSalute(t)
         let body: Pose
         if t < Path.rise {
             body = dodge(t, into: stride.body)
+        } else if let salute {
+            body = salute.body
         } else if t < Path.fold {
             body = stride.body
         } else {
@@ -179,7 +182,7 @@ final class RetreatShot {
         let grip = bolt.simdConvertPosition(Point(-0.105, -0.082, 0), to: nil) / scale
         let target = simd_mix(edge, grip, Point(repeating: Path.ease(t, Path.shut, 5.69)))
         let grips = defence.tableGrips(at: t, body: body)
-        let hand = rig.pose(at: t, stride: stride, handle: body.local(target), grips: grips)
+        let hand = rig.pose(at: t, stride: stride, handle: body.local(target), grips: grips, salute: salute)
         let origin = t > Path.release ? launch : body
         throwPlate(t, from: origin, hand: hand)
         attack(t)

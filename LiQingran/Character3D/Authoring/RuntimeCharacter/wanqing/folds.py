@@ -226,15 +226,15 @@ RIVERSIDE = (
     (.143, 1.304, .029, 1.107, -.012, .016, .016),
     (.158, 1.305, .122, 1.073, .019, .024, .020),
     (.177, 1.241, -.108, 1.093, .033, .022, .026),
-    (.169, 1.206, -.163, 1.025, .017, .020, .022),
-    (.135, 1.135, -.174, .971, .006, .026, .031),
+    (.169, 1.206, -.163, 1.025, .028, .018, .024),
+    (.135, 1.135, -.174, .971, .014, .031, .026),
     (.156, 1.087, -.224, .918, .035, .016, .013),
     (.081, 1.023, -.211, .912, -.019, .030, .025),
     (.002, 1.012, -.245, .858, -.041, .033, .018),
     # Two shallower returns ease out of the main elbow fold towards the
     # hem. Their ends stop inside the panel, away from the turning edge.
-    (.104, 1.168, -.141, 1.059, -.012, .017, .0075),
-    (.059, 1.055, -.184, .973, -.018, .021, .0085),
+    (.104, 1.168, -.141, 1.059, -.019, .015, .0125),
+    (.059, 1.055, -.184, .973, -.026, .018, .012),
 )
 
 
@@ -301,6 +301,40 @@ TRIM_ROWS = 9
 PIPING = ((-8, .5), (-1, 1.), (1, 0.))
 
 
+def kneeling_hem(columns):
+    """Old hemp folded over both shins. Metres in the Z-up rig's rest frame.
+
+    The open skirt would pool through the floor when the hips drop.
+    The top follows the existing waistband. Short folds spread across
+    the knees and finish in one continuous, slightly uneven contact ring.
+    """
+    if columns < 48:
+        raise ValueError("Insufficient pleats for the kneeling hem")
+    angle = np.linspace(0., 2 * np.pi, columns, endpoint=False)
+    u = np.linspace(0., 1., 41)[:, None]
+    knee = smooth(.28, .85, u)
+    pool = smooth(.74, .99, u)
+    roundness = smooth(.12, .59, u)
+    phase = 12 * angle + .75 * np.sin(3 * angle + 3.3 * u) + 1.7 * u
+    fold = (.003 + .013 * roundness) * (np.sin(phase) + .31 * np.sin(2 * phase + .7))
+    fold += .009 * knee * np.sin(7 * angle + 12 * u)
+    width = .132 + .038 * roundness + .047 * knee + .038 * pool
+    radius = .114 + .051 * roundness + .159 * knee + .043 * pool
+    x = -(width + fold) * np.sin(angle)
+    y = -.036 + .086 * knee - (radius + fold) * np.cos(angle)
+    # The knees hold up the leading quadrant. Take the excess cloth
+    # into diagonal wrinkles that flatten at the boards.
+    held = smooth(-.22, .95, np.cos(angle))
+    gathered = np.sin(np.pi * u) * (.072 * held + .010 * np.sin(5 * angle + 13 * u))
+    z = 1.147 - .627 * u + gathered + .003 * pool * np.cos(7 * angle)
+    cloth = np.stack((x, y, z), axis=2)
+    check_panels(cloth, "kneeling skirt")
+    waist = 1. - smooth(.04, .41, u)
+    edge = smooth(.39, .85, u)
+    weights = np.broadcast_to(np.dstack((waist, 1. - waist - edge, edge)), cloth.shape)
+    return cloth, weights
+
+
 def fan(grid):
     """Open the hanging corner along the wind, keeping both layers of the cuff free."""
     _check_pattern(grid)
@@ -336,6 +370,21 @@ def fan(grid):
     check_facing(grid, wing)
     check_panels(wing, "windswept sleeve")
     return wing
+
+
+def billow(height, along):
+    """Wind pressure below the elbow, in the plane of the silk.
+
+    The shoulder, inner cuff and hand stay sewn in. The broad middle
+    bows out before the much lighter corner curls up. Both faces of a
+    fold follow the same displacement, including at the closing seam.
+    """
+    loose = smooth(1.205, .878, height) * smooth(.113, -.151, along)
+    belly = loose * smooth(.627, .974, height)
+    tip = loose * smooth(.968, .626, height)
+    lift = .042 * tip + .012 * belly * np.sin(13.6 * along + 2.32)
+    spread = .075 * belly + .035 * tip
+    return spread, lift
 
 
 def trailing_fold(grid):
@@ -378,6 +427,14 @@ def trailing_fold(grid):
     for _ in range(8):
         neighbours = sum(np.roll(wing, step, axis=axis) for axis in (0, 1) for step in (-1, 1))
         wing += .20 * loose[:, :, None] * (neighbours - 4 * wing)
+    along = wing[:, :, :2] @ ALONG
+    span, lift = billow(wing[..., 2], along)
+    # Height alone includes the underside of the armhole. Fade by
+    # pattern course as well to protect the yoke and both cuff seams.
+    row = np.arange(len(grid))[:, None]
+    slack = smooth(5, 20, row) * smooth(trim + 4, trim - 5, row)
+    wing[..., :2] -= (slack * span)[..., None] * ALONG
+    wing[..., 2] += slack * lift
     check_facing(grid, wing)
     check_panels(wing, "trailing sleeve")
     return wing

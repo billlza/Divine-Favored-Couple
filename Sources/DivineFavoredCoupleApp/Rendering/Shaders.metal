@@ -1251,12 +1251,14 @@ inline float3 combHighlight(float3 strand, float3 halfway, float roughness) {
     // keeps the area of each profile as the highlight becomes broader.
     float polish = 1. - smoothstep(.27, .486, roughness);
     float spread = (.43 - .282 * polish) * roughness;
-    float2 width = float2(.059, .219);
+    float2 width = float2(.068, .232);
     float2 inverseWidth = rsqrt(width * width + spread * spread);
     float2 offset = (cosine + float2(-.041, .129) + shift) * inverseWidth;
     float2 lobe = width * inverseWidth * exp(-offset * offset);
-    float3 primary = float3(.054, .050, .054) + float3(.217, .210, .215) * polish * polish;
-    return (1.0 - roughness) * (primary * lobe.x + float3(.011, .007, .006) * lobe.y);
+    // A narrow surface return sits above a softer, warmer reflection
+    // inside the bundle. Preserve both when the individual hairs merge.
+    float3 primary = float3(.066, .061, .066) + float3(.238, .232, .247) * polish * polish;
+    return (1.0 - roughness) * (primary * lobe.x + float3(.021, .013, .009) * lobe.y);
 }
 
 // Silk spreads a reflected light farther across its warp. Project the
@@ -1318,7 +1320,9 @@ inline float3 skinRimScatter(float occlusion, float poreLight, float curvature, 
     float rim = smoothstep(.15, .58, occlusion) * (1. - smoothstep(.88, 1., occlusion));
     float grazing = 1. - smoothstep(.12, .85, abs(facing));
     float path = (.62 + .38 * smoothstep(.04, .42, curvature)) * (1. - poreLight);
-    return float3(.402, .193, .113) * (rim * grazing * path);
+    // A thin curved rim takes some colour from the lit tissue behind
+    // it. Taper before the occlusion reaches the interior of the cavity.
+    return float3(.521, .248, .159) * (rim * grazing * path);
 }
 
 // In a covered scene the upper opening, the walls and the floor occupy
@@ -1489,9 +1493,9 @@ fragment float4 authoredCharacterFragmentShader(
     if (tissueSurface) {
         // In smooth, exposed patches a thin surface film narrows the
         // reflection. Keep the wider lobe in creases and at the lash line.
-        float film = (1. - smoothstep(.286, .353, roughness)) * poreLight;
+        float film = (1. - smoothstep(.298, .363, roughness)) * poreLight;
         film *= 1. - smoothstep(.066, .334, in.occlusion);
-        roughness = min(.92, roughness + mix(.063, .105, smoothstep(.30, .52, roughness)) - .044 * film);
+        roughness = min(.92, roughness + mix(.063, .105, smoothstep(.30, .52, roughness)) - .065 * film);
         // The normal can turn through a large angle within a single pixel
         // at a rolled eyelid or the rim of a nostril. Integrate the spread
         // of the smooth normal into the GGX slope variance before lighting.
@@ -1536,7 +1540,7 @@ fragment float4 authoredCharacterFragmentShader(
         // The light and dark lines in the groom are aligned with the fibres.
         // Preserve that pattern through both the direct and panoramic highlights.
         constexpr float dyedHair = .0078; // linear green reference for the dark hair swatches
-        filamentGain = lock ? clamp(.045 + .691 * (dye / dyedHair), .137, 2.025) : .32;
+        filamentGain = lock ? clamp(.057 + .774 * (dye / dyedHair), .153, 2.15) : .32;
     }
     if (scenery.strength > 0) {
         // Open sky and the warmer road contribute separately in the shadow of an eave.

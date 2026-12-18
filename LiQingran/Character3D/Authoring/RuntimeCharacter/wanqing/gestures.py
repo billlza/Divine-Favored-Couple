@@ -165,7 +165,7 @@ def hands(rig, collection, cloths, caps, repair):
             if label == "Taking":
                 bone = "forearm_R" if side == "R" else "root"
             elif label == "Rinse":
-                flight_rig.sleeve_controls(rig, side, pose.elbow)
+                flight_rig.sleeve_controls(rig, side, pose)
                 bone = "Brace_" + side
             elif label == "Bed" and side == "R":
                 bone = "head"
@@ -182,8 +182,8 @@ def hands(rig, collection, cloths, caps, repair):
             press = None
             if label == "Storm" and side == "R":
                 press = ravel.reach_into_cuff(pose.wrist, pose.elbow)
-            palm, _ = pose_hand(f"{label} hand {side}", None, source, pose.wrist, pose.axes, pose.targets,
-                                "QingranHand", HAND_SCALE, elbow=pose.elbow, levels=1, skinned=True, press=press)
+            palm, original = pose_hand(f"{label} hand {side}", None, source, pose.wrist, pose.axes, pose.targets,
+                                       "QingranHand", HAND_SCALE, elbow=pose.elbow, levels=1, skinned=True, press=press)
             if side == "R":
                 palm.data.materials[0] = wrist
             if pose.sticks:
@@ -191,7 +191,13 @@ def hands(rig, collection, cloths, caps, repair):
             for index, (a, b) in enumerate(pose.sticks):
                 wanqing_chopsticks.make(f"HeldChopstick{index}", f"HeldChopstickInlay{index}", a, b)
             for obj in sorted(set(bpy.context.scene.objects) - before, key=lambda part: part.name):
-                attach(obj, rig, bone)
+                if label != "Rinse":
+                    attach(obj, rig, bone)
+                elif obj == palm:
+                    flight_rig.hand(palm, rig, side, original)
+                else:
+                    require(obj.name.startswith(palm.name + " nail "), f"Unknown wash attachment {obj.name}")
+                    attach(obj, rig, ("Thumb_" if obj.name.endswith(" 0") else "Knuckles_") + side)
 
 
 def verify_grip():

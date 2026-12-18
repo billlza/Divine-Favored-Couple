@@ -50,9 +50,9 @@ struct RetreatPath {
     static let windowStrike: Float = 13.23
     static let pursuit: Float = 14.42
     static let lastStrike: Float = 15.42
-    static let fold: Float = 17.65
-    static let rest: Float = 18.08
-    static let duration: TimeInterval = 18.25
+    static let fold: Float = 23.65
+    static let rest: Float = 24.08
+    static let duration: TimeInterval = 24.25
 
     // Pass the tub on its forest side, plant short of the raised sill, clear it
     // in one step and brake before the table. The last contacts turn back to the door.

@@ -121,37 +121,45 @@ def alar_curve(points):
     x, depth, z = (points * 1000.).T
     width = np.abs(x)
     nose = smooth(20., 10., width) * smooth(-19., -12., z) * smooth(6., -4., z)
-    ala = falloff(width - 7.1, 4.82)
+    ala = falloff(width - 7.4, 5.14)
     rim = smooth(-103.8, -112.5, depth)
     arch = smooth(-95., -104., depth)
     lower = nose * (.438 * arch + rim * (.137 + .512 * ala))
-    narrow = .364 * nose * ala * (width - 7.63) * smooth(0., 3., width) * arch
+    narrow = .314 * nose * ala * (width - 7.56) * smooth(0., 3., width) * arch
     # The septum rolls away under the tip. A little more fullness at
     # each outer rim brings the opening in as it turns down the cheek.
     lower += .139 * nose * smooth(5.1, 11., width) * rim
     lower -= .12 * nose * falloff(width - 7., 4.) * smooth(-109., -104., depth)
     # Roll the paired domes of the tip into a single light-catching plane.
-    apex = falloff(width, 8.1) * falloff(z + 4.0, 8.6)
-    # Round the two corners into the opening. Keep the columella and
+    apex = falloff(width, 8.65) * falloff(z + 4.4, 8.9)
+    # Round the two corners into the opening. Keep the septal base and
     # the deep lining fixed, letting the small central arch rise between them.
     centre = width - 7.6
-    margin = nose * arch * falloff(z + 12.6, 3.1) * falloff(depth + 108., 5.8)
+    margin = nose * arch * falloff(z + 12.85, 3.48) * falloff(depth + 109.1, 5.32)
     margin *= smooth(2.3, 4.9, width) * smooth(14., 10., width)
-    crown = falloff(centre, 2.33)
-    lower += margin * (.32 - 1.045 * crown)
-    narrow += (.17 * centre - .35) * margin
+    # Round the entrance in section. Keep tangential compression gentle
+    # near the septum so the inner corner does not end in a straight slit.
+    crown = falloff(centre, 2.51)
+    lower += margin * (.282 - 1.135 * crown)
+    narrow += (.119 * centre - .22) * margin
     # The cheek-side wing turns back more gradually than the septum.
     # Round the outside wall below the highlight without pinching the lumen.
-    wing = nose * falloff(width - 12.4, 3.86) * falloff(z + 10.2, 4.58) * arch
-    narrow += .46 * wing
-    lower -= .32 * wing
+    wing = nose * falloff(width - 12.6, 4.23) * falloff(z + 10.0, 4.92) * arch
+    narrow += .55 * wing
+    lower -= .226 * wing
     lower += .196 * nose * crown * smooth(-106., -102., depth)
     # Distribute the projection over the cartilage instead of sharpening
     # the midline. Lift the dorsum slightly, clear of the alar rim.
-    push = nose * rim * (.12 * falloff(width, 7.) - .86 * apex) - .35 * wing
+    push = nose * rim * (.12 * falloff(width, 7.) - .79 * apex) - .405 * wing
     lower -= .46 * nose * rim * apex * smooth(-12., -6., z)
     lower += .203 * rim * nose * falloff(width, 8.8) - .228 * arch * nose * ala
-    lower -= .381 * nose * rim * falloff(width, 3.61) * smooth(-9., -14., z)
+    # Ease the septum into the floor. Translate both openings as a
+    # whole rather than stretching the curved edges into long slits.
+    floor = nose * smooth(-101., -108., depth) * smooth(-5., -10., z)
+    pad = floor * falloff(width, 4.25)
+    lower += .48 * floor * falloff(width - 11.6, 3.64) - 1.28 * pad
+    push += .50 * pad
+    narrow -= .91 * nose * arch * smooth(0., 4.5, width) * smooth(17., 12., width)
     return np.column_stack((-np.sign(x) * narrow, push, -lower)) * .001
 
 
@@ -176,7 +184,7 @@ def polish(points, triangles):
     # The transition onto the inner wall is visible through the opening.
     # Relax the corners more than the crown to preserve the opening height.
     corner = falloff(width - 5.3, 1.8) + falloff(width - 10.6, 2.1)
-    amount = np.maximum(amount, (.50 + .18 * corner) * roll)
+    amount = np.maximum(amount, (.57 + .21 * corner) * roll)
     amount = np.maximum(amount, .43 * chin)
     return normal_offset(points, triangles, amount, steps=8)
 

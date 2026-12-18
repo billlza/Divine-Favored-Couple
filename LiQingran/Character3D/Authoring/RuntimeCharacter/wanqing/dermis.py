@@ -143,13 +143,13 @@ def response(samples):
     pigment -= (temple * area)[:, None] * (.132, .201, .216)
     # The alar crease turns into the plane below the tip. Keep pigment off
     # the bridge and let the specular response describe that change of plane.
-    nostril = falloff(lateral - 12.5, 3.67) * falloff(z + 9.3, 5.46)
-    pigment -= (nostril * area)[:, None] * (.149, .255, .259)
+    nostril = falloff(lateral - 12.4, 4.13) * falloff(z + 9.3, 5.46)
+    pigment -= (nostril * area)[:, None] * (.122, .209, .224)
     # Warm the rim of the nostril where the side plane rolls into the
     # recess. The columella and the plane above the tip stay lighter.
-    ala = falloff(lateral - 7.81, 3.97) * falloff(z + 13.8, 3.12)
+    ala = falloff(lateral - 7.72, 4.21) * falloff(z + 13.85, 3.48)
     under = ala * smooth(-98., -107.5, depth)
-    pigment -= under[:, None] * (.119, .368, .411)
+    pigment -= under[:, None] * (.13, .325, .374)
     pigment -= (bridge * area)[:, None] * (.379, .429, .389)
     edge = falloff(lateral - 53., 11.) * falloff(z + 15., 27.) * smooth(-26., -54., depth)
     pigment += edge[:, None] * (.091, .106, .111)
@@ -165,8 +165,8 @@ def response(samples):
     sidewall = falloff(lateral - 10.7, 6.42) * falloff(z + 5., 9.8) * area
     bulb = falloff(lateral, 6.55) * falloff(z + 6.1, 6.64) * area
     philtrum = falloff(lateral, 7.3) * falloff(z + 19., 4.9) * area
-    pigment -= sidewall[:, None] * (.224, .264, .249)
-    pigment -= bulb[:, None] * (.301, .362, .356)
+    pigment -= sidewall[:, None] * (.212, .253, .249)
+    pigment -= bulb[:, None] * (.277, .335, .346)
     pigment -= philtrum[:, None] * (.278, .263, .196)
     # The brow ridge turns under the overlapping fringe. Distinguish the
     # thinner skin there from the warmer, more exposed forehead above it.
@@ -183,11 +183,11 @@ def response(samples):
     roughness += .158 * brow - .055 * bow - .113 * cushion + .057 * fold
     roughness += lid_roughness + .059 * furrow
     # The rim turns into shadow at the lower edge of the nose.
-    roughness += .263 * under + .079 * sidewall - .067 * bulb + .097 * philtrum
+    roughness += .245 * under + .055 * sidewall - .044 * bulb + .097 * philtrum
     # A narrow crest above each opening catches the incident light.
     crest = falloff(lateral - 6.78, 4.41) * falloff(z + 6.5, 4.16) * smooth(-102., -109., depth)
-    roughness -= .068 * crest
-    colour *= 1. - under[:, None] * (.063, .173, .201)
+    roughness -= .061 * crest
+    colour *= 1. - under[:, None] * (.045, .136, .16)
     relief = lid_relief - .229 * furrow
     return np.column_stack((colour, roughness, relief)).astype(np.float32)
 

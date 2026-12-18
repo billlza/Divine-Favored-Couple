@@ -5,7 +5,7 @@
   "displayName": "李清然",
   "source": {
     "file": "Qingran_Wanqing.blend",
-    "sha256": "90b1ac8faf732595e2e6de15a7e738a0abdeac448c7a04054558bfe2151eb745",
+    "sha256": "981f10ba821f0097cb121a6972bcfa885f6441ce5de7a6653c879fb4635bfa9c",
     "body": "Continuous anatomical MPFB mesh",
     "head": "ICT FaceKit · fitted H portrait",
     "license": "LIQINGRAN_BODY_LICENSE.md, ICT-FaceKit-LICENSE.txt"
@@ -28,7 +28,7 @@
   "vertices": {
     "path": "liqingran.vertices",
     "sizeBytes": 19609728,
-    "sha256": "da6db6635815542c5838443e29fa2e609412182e101e880772139399fc65d810"
+    "sha256": "890624dcbad629c440fa65f087b050875b0575b85db6787cdffba533af0fd56a"
   },
   "indices": {
     "path": "liqingran.indices",
@@ -83,13 +83,13 @@
     },
     {
       "path": "Forelock.png",
-      "sizeBytes": 2542032,
-      "sha256": "dc35b35f726b86396ccbf546eb13679ad06a924e31b3586fb97b0276131d7272"
+      "sizeBytes": 2472815,
+      "sha256": "09dcdc029f53769eaa0a1922337498313152d5157dd8522cab270a127a4182ee"
     },
     {
       "path": "ForelockDetail.png",
-      "sizeBytes": 2947924,
-      "sha256": "9da7610c761203e5b8db3aa56fd88bef4abc55b0bfcd321c399f0cebee538230"
+      "sizeBytes": 2831838,
+      "sha256": "07f79836a1d224d8b94eacb3768a64fcf35d0f731a27a8d0edec7c6b7f5a794e"
     },
     {
       "path": "Guard.png",
@@ -148,8 +148,8 @@
     },
     {
       "path": "NapeDetail.png",
-      "sizeBytes": 3178146,
-      "sha256": "477bcc0af5cdf3faf8128482a2407424bffef2417b2e43c025ef0c88ceea9141"
+      "sizeBytes": 3178058,
+      "sha256": "49efe1fa93cbd73fedcc1edf0ad964323f95b781ddec2ba155106b344ea4ba68"
     },
     {
       "path": "Peacock.png",
@@ -163,13 +163,13 @@
     },
     {
       "path": "Porcelain.png",
-      "sizeBytes": 6391561,
-      "sha256": "a24e86c7c75d060347d803d13b11f6f0fffea3e320042238ba04ec0be0721385"
+      "sizeBytes": 6388118,
+      "sha256": "9367ddf906034e1dfbb24881552e291611def1ad572b8ca1a2fa466a30c37c58"
     },
     {
       "path": "PorcelainDetail.png",
-      "sizeBytes": 5855117,
-      "sha256": "c5a4e0786349b8cf69980f6c5819b82b816127b4a8a9e23b22f2a2aa03219162"
+      "sizeBytes": 5855190,
+      "sha256": "f64c053edb5941df26da4a91663bb1e14b9b5866b370ff9ef243bbd8c2741274"
     },
     {
       "path": "Reed.png",

@@ -280,9 +280,9 @@ def verify(folder):
         check(image and image.packed_file and image.packed_file.data == (rain / layer).read_bytes(),
               f"Weather layer differs from the game: {layer}")
     first_expression(stage)
-    for name in ("Storm", "Rinse", "Flight", "Bed", "Upright", "Taking", "Await", "Supper", "HeldChopstick"):
+    for name in ("Storm", "Rinse", "Flight", "Kneeling", "Bed", "Upright", "Taking", "Await", "Supper", "HeldChopstick"):
         group = bpy.data.collections[name]
-        hidden = name in ("Storm", "Rinse", "Flight", "Bed", "Taking", "HeldChopstick")
+        hidden = name in ("Storm", "Rinse", "Flight", "Kneeling", "Bed", "Taking", "HeldChopstick")
         check(group.hide_render == group.hide_viewport == hidden, f"Wrong meal visibility for {name}")
         group.hide_viewport = False
     bpy.context.view_layer.update()

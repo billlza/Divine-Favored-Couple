@@ -37,7 +37,7 @@ final class HutGesture {
     private static let key = "hut-gesture"
     private struct Joint {
         let bone: SCNNode
-        let bow, glance, turn: SCNTransformConstraint
+        let bow, glance, sky, turn: SCNTransformConstraint
     }
 
     private let joints: [Joint]
@@ -55,14 +55,16 @@ final class HutGesture {
             let bow = Self.rotation(pitch: angle, yaw: 0)
             let turn = Self.rotation(pitch: lift, yaw: yaw)
             let glance = Self.rotation(pitch: 0, yaw: -1.18 * yaw)
-            joint.constraints = [bow, glance, turn]
-            return Joint(bone: joint, bow: bow, glance: glance, turn: turn)
+            let sky = Self.rotation(pitch: 1.33 * lift, yaw: 0, axis: WindowSalute.heading.act([1, 0, 0]))
+            joint.constraints = [bow, glance, sky, turn]
+            return Joint(bone: joint, bow: bow, glance: glance, sky: sky, turn: turn)
         }
     }
 
-    private static func rotation(pitch: Float, yaw: Float) -> SCNTransformConstraint {
+    private static func rotation(pitch: Float, yaw: Float,
+                                 axis: SIMD3<Float> = [1, 0, 0]) -> SCNTransformConstraint {
         let horizontal = simd_quatf(angle: yaw, axis: [0, 1, 0])
-        let vertical = simd_quatf(angle: pitch, axis: [1, 0, 0])
+        let vertical = simd_quatf(angle: pitch, axis: axis)
         let rotation = simd_float4x4(horizontal * vertical)
         let constraint = SCNTransformConstraint(inWorldSpace: true) { _, original in
             let matrix = simd_float4x4(original)
@@ -79,14 +81,17 @@ final class HutGesture {
         guard current == .warning, t >= RetreatPath.lift else { return }
         let first = 1 - RetreatPath.ease(t, RetreatPath.lift, 1.91)
         let glance = RetreatPath.ease(t, 10.45, 11.07) * (1 - RetreatPath.ease(t, 11.38, 11.86))
-            + RetreatPath.ease(t, 16.03, 16.87) * (1 - RetreatPath.ease(t, 16.94, 17.53))
+            + RetreatPath.ease(t, 16.03, 16.87) * (1 - RetreatPath.ease(t, 16.94, WindowSalute.kneel))
+        let shake = WindowSalute.hesitation(t)
+        let sky = RetreatPath.ease(t, WindowSalute.kneel, 19.43) - RetreatPath.ease(t, 19.63, 20.34)
         let effort = 0.30 * RetreatPath.weightOnTable(t) + 0.52 * RetreatPath.flinch(t)
         for joint in joints {
             // A cold renderer may have missed the whole initial turn.
             if joint.bone.hasActions { joint.bone.removeAction(forKey: Self.key) }
             joint.bow.influenceFactor = CGFloat(effort)
-            joint.glance.influenceFactor = CGFloat(glance)
-            joint.turn.influenceFactor = CGFloat(first)
+            joint.glance.influenceFactor = CGFloat(min(1, glance + 0.38 * max(0, shake)))
+            joint.turn.influenceFactor = CGFloat(first + 0.46 * max(0, -shake))
+            joint.sky.influenceFactor = CGFloat(sky)
         }
     }
 
@@ -104,6 +109,7 @@ final class HutGesture {
             joint.bone.removeAction(forKey: Self.key)
             joint.bow.influenceFactor = 0
             joint.glance.influenceFactor = 0
+            joint.sky.influenceFactor = 0
             joint.turn.influenceFactor = 0
             let constraint = turning ? joint.turn : joint.bow
             constraint.influenceFactor = cue.amount(at: 0)

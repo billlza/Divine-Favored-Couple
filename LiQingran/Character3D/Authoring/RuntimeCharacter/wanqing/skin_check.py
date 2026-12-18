@@ -118,7 +118,7 @@ class Performance:
     def hemp_charts(self, scene):
         """Check the independent weave and contact data after USD indexing and skinning."""
         required = {"Tailored shirt", "Tailored robe", "Supper Tailored band", "Supper lap",
-                    "Storm gathered skirt", "Bed gathered skirt", "Flight overskirt"}
+                    "Storm gathered skirt", "Bed gathered skirt", "Flight overskirt", "Kneeling folds"}
         required.update(f"{pose} {part} {side}" for pose in cloth_light.POSES for side in "LR"
                         for part in ("hanging sleeve", "turned cuff"))
         cloth = cloth_light.surfaces(scene)
@@ -146,7 +146,7 @@ class Performance:
         from .shelter_sleeve import COLUMNS
 
         charts = self.hemp_charts(scene)
-        parts = ["Supper lap", "Flight overskirt", "Flight shoe_L", "Flight shoe_R"]
+        parts = ["Supper lap", "Kneeling folds", "Flight overskirt", "Flight shoe_L", "Flight shoe_R"]
         for label in ("Storm", "Bed"):
             name = label + " knee"
             parts.extend((name, label + " gathered skirt", label + " patched hem"))

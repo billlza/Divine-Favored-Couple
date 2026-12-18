@@ -99,6 +99,8 @@ def cut(label, side, wrist, elbow, cap):
         # Both wrists are raised to the basin. Ease the upper seam away
         # from the shoulder before it turns down the outside of the arm.
         crest += .016 * outward
+        exposed = smooth(.224, .249, sign * crest[:, 0])
+        crest -= exposed[:, None] * (.010 * outward + .010 * UP)
     seam = armhole(cap, outward, crest)
     bend = unit(upper + lower)
     hanging = {"Await": .045, "Taking": .061, "Bed": .008, "Storm": .008, "Rinse": .021}[label]

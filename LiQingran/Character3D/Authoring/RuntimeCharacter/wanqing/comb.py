@@ -298,15 +298,15 @@ def _lock(rng, colour):
     cluster = np.searchsorted(parts, strand) - 1
     middle = (parts[cluster] + parts[cluster + 1]) / 2
     # Disperse the undersides of shorter bunches. Outer hairs curl inward as they separate.
-    end = .994 - .015 * (2 * strand - 1) ** 2 + rng.uniform(-.035, .024, groups)[cluster]
+    end = 1.001 - .013 * (2 * strand - 1) ** 2 + rng.uniform(-.047, .021, groups)[cluster]
     # Let a few filaments of each bundle finish short of their neighbours.
     # This shifts the pigment and normal paths together with the silhouette.
     short = smooth(.18, .49, np.abs(strand - middle) / (parts[cluster + 1] - parts[cluster]))
-    end = np.clip(end + rng.normal(0, .029, fibres) - .042 * short, .74, 1.)
+    end = np.clip(end + rng.normal(0, .027, fibres) - .049 * short, .74, 1.)
     spread = .015 + .026 * np.abs(2 * strand - 1)
     root = .5 + (strand - .5) * .98
     bend = rng.uniform(-.022, .022, groups)[cluster]
-    tip = root + .684 * (middle - strand) + rng.normal(0, .624, fibres) * spread + bend
+    tip = root + .808 * (middle - strand) + rng.normal(0, .510, fibres) * spread + bend
     curl = rng.uniform(-.021, .021, groups)[cluster] + rng.normal(0, .007, fibres)
     phase = rng.uniform(-np.pi, np.pi, groups)[cluster]
     u = root + (tip - root) * t**2 + curl * np.sin(t * 5.37 + phase) * np.sin(t * np.pi)
@@ -315,14 +315,14 @@ def _lock(rng, colour):
     loose = smooth(.572, .913, t)
     gather = np.sin(3.4 * phase + 1.2)
     u += loose * (.044 * np.sin(8.5 * t + phase) + .023 * gather * np.cos(12.7 * t + phase))
-    u += loose * (.032 * np.sin(221. * strand + 8.7 * t) + .034 * np.sin(27.3 * strand + 12.1 * t))
+    u += loose * (.018 * np.sin(221. * strand + 8.7 * t) + .039 * np.sin(27.3 * strand + 12.1 * t))
     # The longer filaments have enough length to drift away from the
     # lock and curl back. Keep different lengths within each wisp so a
     # row of neighbouring ends cannot form a comb of rigid parallel teeth.
     turn = smooth(.656, 1., t)
     flick = np.sin(19.6 * t + 1.7 * phase)
     u += turn * (.064 * flick + .041 * np.sin(31.4 * strand + 4. * phase))
-    u += turn * (.056 * np.cos(9.8 * t + 45. * strand) + .013 * np.sin(957. * strand))
+    u += turn * (.043 * np.cos(9.8 * t + 45. * strand) + .008 * np.sin(957. * strand))
     # Only the exposed ends can separate. Preserve the denser upper curtain.
     u += smooth(.755, .964, t) * (.071 * np.sin(phase + 13. * t) + .058 * short * np.cos(phase))
     # Linear splatting followed by a small transverse kernel approximates the projected fibre diameter.
@@ -365,7 +365,7 @@ def _lock(rng, colour):
     thickness = depth + (fine - depth) * (.265 * smooth(.62, .954, t) + .538 * feather)
     # A cluster retains its dark core until the last turn. The shallower
     # outside layers reveal the skin between neighbouring clumps.
-    transmission = 1. - feather * (.128 + .338 * smooth(.21, .79, edge))
+    transmission = 1. - feather * (.068 + .419 * smooth(.25, .87, edge))
     optical_depth = thickness * (1. - (1. - sparse) * tapered) * envelope * transmission + core
     opacity = -np.expm1(-optical_depth) * smooth(1., .707 + .082 * np.cos(6.1 * t), edge)
 

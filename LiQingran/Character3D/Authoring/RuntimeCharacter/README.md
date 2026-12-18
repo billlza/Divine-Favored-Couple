@@ -26,7 +26,7 @@
 
 ## 饭后示警与归屋
 
-[原著第三章](https://fanqienovel.com/reader/7442185102727053886)交代屋内用饭。[第四章](https://fanqienovel.com/reader/7442238996136067646)写到雨中洗碗和五只黑狼，前三只、后两只。归屋后她试图拖桌抵门，来不及堵住门又退到窗边。门窗上的雷火符先后挡住四只狼，最后一只逃回林间。檐下的灯、木盆、柴棚和落闩位置是为交代退路所作的场景设计。游戏将原著中购买并投放第三张符的操作合并为一次施符，不涉及付费。
+[原著第三章](https://fanqienovel.com/reader/7442185102727053886)交代屋内用饭。[第四章](https://fanqienovel.com/reader/7442238996136067646)写到雨中洗碗和五只黑狼，前三只、后两只。归屋后她试图拖桌抵门，来不及堵住门又退到窗边。门窗上的雷火符先后挡住四只狼，最后一只转向林间，第三道符在半空中追上它。雷火留在雨中。李清然望向窗外，摇头，向天跪拜。檐下的灯、木盆、柴棚和落闩位置是为交代退路所作的场景设计。游戏将原著中购买并投放第三张符的操作合并为一次施符，不涉及付费。
 
 | 游戏状态 | 机位和站位 | 检查重点 |
 | --- | --- | --- |
@@ -34,17 +34,18 @@
 | `warning` | 檐下 `WashMark` 拉至全景，开门时切进屋 | 回头、侧滚避扑、右手掷盘、起身绕过木盆、左手推门、跨槛、转身关门、落闩。开启减少动态效果时保留抬头后转场 |
 | `warning` 室内 | 拖桌近景转窗边 | 两次用力，桌腿与双手同向，受惊后松手绕行。桌子只挪动一段，仍没能挡住门 |
 | `warning` 屋外 | 正门、窗棂、林间 | 门前两只，窗边两只。最后一只转身时等待玩家点击按钮、按空格或回车，第三张符从空中落下 |
+| `warning` 窗内 | 窗边近景切至床与桌之间 | 望向余火、摇头、抬眼、闭目伏拜、撑起上身。检查两手、额发和膝前衣褶，窗纸上的反光应缓慢消退 |
 | `safe` | 门内 `RefugeMark` | 坐回门后，护符余光已退，手收回膝前。门闩、鞋和手臂的动态约束已复位 |
 
-[旧衫骨架](wanqing/flight_rig.py)给盆边手臂添加独立的肩肘控制。裙身在腰头固定，下摆跟随膝和踝。改骨架时同时检查 [USD 绑定](wanqing/packages.py) 与 [游戏中的关节位置](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/RetreatRig.swift)。
+[旧衫骨架](wanqing/flight_rig.py)给盆边手臂添加独立的肩肘控制。裙身在腰头固定，下摆跟随膝和踝。[窗前叩谢](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/WindowSalute.swift)在 18.75 秒切入，23.65 秒收回。此时换用 `Kneeling_folds`，腰部随身，膝部零件 `Kneel_lap` 随倾身收折，`Kneel_hem` 把衣摆留在木板上。两根控制骨均采用单位缩放，避免将原裙骨的缩放舍入到 USD 的半精度后产生位置误差。改骨架时同时检查 [USD 绑定](wanqing/packages.py) 与 [游戏中的关节位置](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/RetreatRig.swift)。
 
-[步点与时间](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/RetreatPath.swift)使用场景缩放前的米制坐标，Y 轴向上。场景与手机共用[示警时钟](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/WarningClock.swift)。正常演出长 18.25 秒，不含暂停和 14.42 秒处等待施符的时间。迟到的回调也不会越过等待点。漏帧时用离手时刻计算盘子初始位置。[门扇与机位](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/RetreatShot.swift)使用同一根门轴带动木板、铜环与雷火符。[拖桌与运镜](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/ShelterDefence.swift)将桌缘位置转入角色局部坐标，再由手臂约束解算。转入门后坐姿时使用切镜。桌子留在移动后的地方，重播时回到原位。
+[步点与时间](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/RetreatPath.swift)使用场景缩放前的米制坐标，Y 轴向上。场景与手机共用[示警时钟](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/WarningClock.swift)。正常演出长 24.25 秒，不含暂停和 14.42 秒处等待施符的时间。迟到的回调也不会越过等待点。漏帧时用离手时刻计算盘子初始位置。[门扇与机位](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/RetreatShot.swift)使用同一根门轴带动木板、铜环与雷火符。[拖桌与运镜](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/ShelterDefence.swift)将桌缘位置转入角色局部坐标，再由手臂约束解算。窗前站姿切到跪姿，起身后再切到门后坐姿。桌子留在移动后的地方，重播时回到原位。
 
 [狼群](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/WolfAssault.swift)的起跑与落点使用场景坐标。[雷火](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/ThunderSeal.swift)按命中时间逐段展开。修改门窗或地面时同时检查符纸起点、狼的落脚点和照在窗棂上的反光。屋后柴棚和两侧岩坡由[场景脚本](../../../../Docs/Art/Interface/RentalRoom/Blender/wanqing_store.py)生成，与茅屋和角色统一换算为米。镜头反打可见的 29 棵杉树和林间树木共用[树干和针叶的制作方法](../../../../Docs/Art/Interface/RentalRoom/Blender/wanqing_woodland.py)，各自的根系沿对应坡面铺开。
 
 [屋檐和门闩](../../../../Docs/Art/Interface/RentalRoom/Blender/wanqing_eaves.py)定义两处站位。调整盆、盘或门板时，在[动作校验](wanqing/wash_check.py)里复核双手在 97 帧中是否漂移、两侧接触间距及衣摆与地面的关系。[抬头与行礼](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/HutGesture.swift)共用呼吸骨架，换场时先清除上个动作的约束权重。宽袖随河畔演出的骨架运动，盆边用单独的旧衫袖片。
 
-在支持 Metal 的 Mac 上从仓库根目录复拍。`Woods`、`Warning`、`Afterward` 对应三个机位，`PhoneWarning` 和 `PhoneRefuge` 用来核对手持手机里的二次渲染。检查途中五帧时，按 Dodge、Platter、Run、Sill、Lock 的顺序查看。再打开 WideDoor 检查 13∶6 的手机画幅右边缘。镜头会根据俯仰和视角向床侧转，避免拍到木墙外。拖桌与退让看 PushTable、ToWindow 和 AtLattice。宽画幅下另看 WideWindow 和 WidePursuit，确认屋角和林道后方都有山坡与杉树。扑门和门窗两次触发看 DoorRush、DoorFire、WindowFire。依次检查 LastWolf、SkyFire 和 AfterStorm，核对施符前后及雨中余烬。
+在支持 Metal 的 Mac 上从仓库根目录复拍。`Woods`、`Warning`、`Afterward` 对应三个机位，`PhoneWarning` 和 `PhoneRefuge` 用来核对手持手机里的二次渲染。检查途中五帧时，按 Dodge、Platter、Run、Sill、Lock 的顺序查看。再打开 WideDoor 检查 13∶6 的手机画幅右边缘。镜头会根据俯仰和视角向床侧转，避免拍到木墙外。拖桌与退让看 PushTable、ToWindow 和 AtLattice。宽画幅下另看 WideWindow 和 WidePursuit，确认屋角和林道后方都有山坡与杉树。扑门和门窗两次触发看 DoorRush、DoorFire、WindowFire。依次检查 LastWolf、SkyFire 和 AfterStorm，核对施符前后及雨中余烬。跪谢的抬头、俯身和回升对应 Salute、Kowtow、RiseAgain。用 WideWatch 和 WideSalute 检查手机画幅的窗格与手指。
 
 ```sh
 set -eu

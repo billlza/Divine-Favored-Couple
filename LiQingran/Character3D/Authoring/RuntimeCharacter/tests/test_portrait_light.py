@@ -38,6 +38,17 @@ class PortraitLightTests(unittest.TestCase):
         self.assertGreater(np.diff(fitted[:, 0]).min(), 1.25)
         self.assertLess(fitted[2, 0] - fitted[0, 0], 4.1)
 
+    def test_nostril_return_does_not_pinch_the_septum(self):
+        width = np.linspace(4., 12., 129)
+        section = np.column_stack((width, np.full_like(width, -108.), np.full_like(width, -12.6)))
+        bent = section + 1000 * planes.alar_curve(.001 * section)
+        # Preserve at least half the original spacing through the tightest
+        # part of the roll, including the two sides of the apex.
+        self.assertGreater(np.gradient(bent[:, 0], width).min(), .50)
+        self.assertTrue(6.8 < width[bent[:, 2].argmax()] < 8.4)
+        green = dermis.response(np.array([[8., -110., -13., 10., .5]]))[0, 1]
+        self.assertGreater(green, .65)
+
     def test_pigment_fades_gradually_into_the_alar_crease(self):
         depth = np.linspace(-99., -113., 57)
         samples = np.tile([8., 0., -13.5, 10., .5], (len(depth), 1))
