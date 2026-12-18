@@ -152,4 +152,40 @@ final class RetreatTests: XCTestCase {
             }
         }
     }
+
+    func testInteriorShotKeepsBothRightCornersOnTheTimberWall() throws {
+        let set = try RainSet(.hut)
+        let story = try XCTUnwrap(set.performance)
+        let lens = try XCTUnwrap(set.camera.camera)
+        let renderer = SCNRenderer(device: try XCTUnwrap(MTLCreateSystemDefaultDevice()), options: nil)
+        renderer.scene = set.scene
+        renderer.pointOfView = set.camera
+        let shot = RainShot.frame(.warning, paper: false, throughHandset: false)
+        for aspect in [RainShot.compositionAspect, HandsetFeed.aspect] {
+            try set.pose(shot, yaw: 0, elevation: 0, zoom: 1, aspect: aspect)
+            story.stage(.warning, reducedMotion: false)
+            var farthest: Float = -.infinity
+            for tick in 95...155 {
+                let t = Double(tick) / 24
+                story.playWarning(at: t, aspect: aspect)
+                let eye = set.camera.simdWorldPosition / set.stage.metresPerUnit
+                let width = tan(Float(lens.fieldOfView) * .pi / 360)
+                let height = width / Float(aspect)
+                // wanqing_shelter builds the east return to Z = 2.052 m.
+                // Cast through both corners. Pitch makes the two rays different.
+                for y in [-height, height] {
+                    let ray = set.camera.simdConvertVector([width, y, -1], to: nil)
+                    XCTAssertGreaterThan(ray.x, 0)
+                    let z = eye.z + ray.z * (2.03 - eye.x) / ray.x
+                    farthest = max(farthest, z)
+                }
+                if tick == 124 && aspect == HandsetFeed.aspect {
+                    let image = renderer.snapshot(atTime: t, with: CGSize(width: 2080, height: 960),
+                                                  antialiasingMode: .multisampling2X)
+                    _ = try inspectStageFrame(image, named: "WideDoor")
+                }
+            }
+            XCTAssertLessThan(farthest, 2.052, "The sky shows past the wall at aspect \(aspect)")
+        }
+    }
 }

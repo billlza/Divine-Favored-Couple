@@ -39,7 +39,7 @@
 
 [屋檐和门闩](../../../../Docs/Art/Interface/RentalRoom/Blender/wanqing_eaves.py)定义两处站位。调整盆、盘或门板时，在[动作校验](wanqing/wash_check.py)里复核双手在 97 帧中是否漂移、两侧接触间距及衣摆与地面的关系。[抬头与行礼](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/HutGesture.swift)共用呼吸骨架，换场时先清除上个动作的约束权重。宽袖随河畔演出的骨架运动，盆边用单独的旧衫袖片。
 
-在支持 Metal 的 Mac 上从仓库根目录复拍。`Woods`、`Warning`、`Afterward` 对应三个机位，`PhoneWarning` 和 `PhoneRefuge` 用来核对手持手机里的二次渲染。检查途中五帧时，按 Dodge、Platter、Run、Sill、Lock 的顺序查看。
+在支持 Metal 的 Mac 上从仓库根目录复拍。`Woods`、`Warning`、`Afterward` 对应三个机位，`PhoneWarning` 和 `PhoneRefuge` 用来核对手持手机里的二次渲染。检查途中五帧时，按 Dodge、Platter、Run、Sill、Lock 的顺序查看。再打开 WideDoor 检查 13∶6 的手机画幅右边缘。镜头会根据俯仰和视角向床侧转，避免拍到木墙外。
 
 ```sh
 set -eu

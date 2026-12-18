@@ -181,6 +181,19 @@ final class RetreatShot {
         compose(t, aspect: aspect)
     }
 
+    /// The eastern wall ends just beyond the door. Pan towards the bed
+    /// only as far as needed to keep the wide phone image inside the set.
+    /// Pitch makes the nearer of the two right corners the limiting ray.
+    private func interiorAim(eye: Point, target: Point, slope: Float, aspect: Float) -> Point {
+        let look = target - eye
+        let heading = atan2(look.x, -look.z)
+        let horizontal = simd_length(SIMD2(look.x, look.z))
+        let corner = atan2(slope * simd_length(look), horizontal - abs(look.y) * slope / aspect)
+        // Leave a 5 cm margin before the end of the boards at Z = 2.052.
+        let wall = atan2(2.03 - eye.x, eye.z - 2.002)
+        return eye + Path.yaw(max(0, heading + corner - wall)).act(look)
+    }
+
     private func compose(_ t: Float, aspect: Double) {
         let eye, target: Point
         let lens: Float
@@ -206,11 +219,13 @@ final class RetreatShot {
             target = shelterAim.simdWorldPosition / scale - rest * Point(0.02, 0.032, 0)
             lens = 24 + 0.8 * rest
         }
+        let slope = 18 * max(1, aspect / RainShot.compositionAspect) / Double(lens)
+        let interior = (Path.reverse..<Path.fold).contains(t)
+        let aim = interior ? interiorAim(eye: eye, target: target, slope: Float(slope), aspect: Float(aspect)) : target
         camera.simdWorldPosition = scale * eye
-        camera.simdLook(at: scale * target, up: Point(0, 1, 0), localFront: Point(0, 0, -1))
-        camera.camera?.focusDistance = CGFloat(simd_distance(eye, target) * scale)
-        let halfWidth = 18 * max(1, aspect / RainShot.compositionAspect)
-        camera.camera?.fieldOfView = 2 * atan(halfWidth / Double(lens)) * 180 / .pi
+        camera.simdLook(at: scale * aim, up: Point(0, 1, 0), localFront: Point(0, 0, -1))
+        camera.camera?.focusDistance = CGFloat(simd_distance(eye, aim) * scale)
+        camera.camera?.fieldOfView = 2 * atan(slope) * 180 / .pi
     }
 }
 
