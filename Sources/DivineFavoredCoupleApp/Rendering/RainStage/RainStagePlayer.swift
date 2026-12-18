@@ -201,13 +201,21 @@ import SceneKit
         return screen.toggleBalance(at: hit)
     }
 
+    func controlHit(at point: CGPoint) -> SCNHitTestResult? {
+        guard let view, let shot, state != nil, view.bounds.contains(point) else { return nil }
+        if shot.set == .rental && shot.name == "Desk" {
+            return RentalDesk.hit(at: point, in: view)
+        }
+        return view.hitTest(point, options: [.searchMode: SCNHitTestSearchMode.closest.rawValue]).first
+    }
+
     func action(for hit: SCNHitTestResult) -> RentalAction? {
         guard let state, !state.inspecting, !state.flute else { return nil }
         var path = ""; var node: SCNNode? = hit.node
         while let part = node { path += "/" + (part.name ?? "").lowercased(); node = part.parent }
         let choices = state.moment.actions
         switch state.moment {
-        case .television: return path.contains("remote") || path.contains("receiver") ? .turnOffTV : nil
+        case .television: return assets.sets[.rental]?.desk?.controlsBroadcast(hit) == true ? .turnOffTV : nil
         case .desk: return path.contains("handset") ? .liftPhone : nil
         case .balance:
             guard path.contains("displaypixels") else { return nil }

@@ -6,6 +6,7 @@ import SceneKit
 final class RentalDesk {
     let window: WetlandWindow
     let screen: HandsetInterface
+    private let receiver, remote: SCNNode
     private let programme: NSImage
     private let tube: SCNMaterial
     private let spill = SCNLight()
@@ -15,6 +16,8 @@ final class RentalDesk {
     init(in room: RainSet) throws {
         window = try WetlandWindow(in: room)
         screen = try HandsetInterface(in: room)
+        receiver = try room.required("Receiver")
+        remote = try room.required("Remote")
         contact = try room.required("PhoneContact")
         let face = try room.required("SignalGlass")
         tube = try room.material("TVGlass", below: face)
@@ -36,6 +39,32 @@ final class RentalDesk {
         spill.attenuationEndDistance = 0.793
         screen.light = spill
         stage(broadcast: false, lifted: false, reducedMotion: true)
+    }
+
+    func controlsBroadcast(_ hit: SCNHitTestResult) -> Bool {
+        var node: SCNNode? = hit.node
+        while let part = node {
+            if part === receiver || part === remote { return true }
+            node = part.parent
+        }
+        return false
+    }
+
+    /// Desk props are rigid. Trace the presented pixel through the whole room,
+    /// including occluders, and compare distances in one frame of reference.
+    @MainActor static func hit(at point: CGPoint, in view: SCNView) -> SCNHitTestResult? {
+        guard let root = view.scene?.rootNode, view.bounds.contains(point) else { return nil }
+        let near = view.unprojectPoint(SCNVector3(point.x, point.y, 0))
+        let far = view.unprojectPoint(SCNVector3(point.x, point.y, 1))
+        let hits = root.hitTestWithSegment(from: root.convertPosition(near, from: nil),
+                                           to: root.convertPosition(far, from: nil), options: [
+            SCNHitTestOption.searchMode.rawValue: SCNHitTestSearchMode.all.rawValue,
+            SCNHitTestOption.ignoreHiddenNodes.rawValue: true
+        ])
+        let origin = SIMD3<Float>(near)
+        return hits.min {
+            simd_distance_squared($0.simdWorldCoordinates, origin) < simd_distance_squared($1.simdWorldCoordinates, origin)
+        }
     }
 
     func stage(broadcast: Bool, lifted: Bool, reducedMotion: Bool) {

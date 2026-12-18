@@ -97,7 +97,7 @@ enum RainStageDisplay: Equatable {
     override func mouseDown(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
         start = point; previous = point; dragging = false
-        touched = hitTest(point, options: [.searchMode: SCNHitTestSearchMode.closest.rawValue]).first
+        touched = player?.controlHit(at: point)
         pending = touched.flatMap { player?.action(for: $0) }
         homeGesture = pending == .showHome
         if pending == .sendWarning { beginHold?() }

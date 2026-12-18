@@ -21,7 +21,7 @@ final class RentalDetailTests: XCTestCase {
             let point = view.projectPoint(SCNVector3(world))
             let screen = CGPoint(x: point.x, y: point.y)
             XCTAssertTrue(view.bounds.contains(screen), name)
-            return try XCTUnwrap(view.hitTest(screen, options: [.searchMode: SCNHitTestSearchMode.closest.rawValue]).first, name)
+            return try XCTUnwrap(player.controlHit(at: screen), "\(name) at \(screen), target \(world)")
         }
         func show(_ moment: RentalMoment, inspect: Bool = false, clay: Bool = false) throws {
             try player.update(.init(moment: moment, active: false, inspecting: inspect, handset: false, clay: clay, reducedMotion: true))
@@ -41,8 +41,30 @@ final class RentalDetailTests: XCTestCase {
         try show(.television)
         let spill = try XCTUnwrap(node("BroadcastLight").light)
         XCTAssertGreaterThan(spill.intensity, 0)
-        XCTAssertEqual(player.action(for: try centre("SignalGlass")), .turnOffTV)
+        for name in ["SignalGlass", "Remote"] {
+            let hit = try centre(name)
+            XCTAssertEqual(player.action(for: hit), .turnOffTV,
+                           "\(name) hit \(hit.node.name ?? "unnamed") at \(hit.simdWorldCoordinates)")
+        }
+        XCTAssertNil(player.controlHit(at: CGPoint(x: -1, y: 60)))
+        XCTAssertNil(player.action(for: try centre("DisplayPixels")))
+        // Place an unrelated foreground prop on the same ray. A name containing
+        // "remote" must not grant it the controls of the real device behind it.
+        let cover = SCNNode(geometry: SCNSphere(radius: 0.05))
+        cover.name = "Remote cable"
+        let eye = try XCTUnwrap(view.pointOfView).simdWorldPosition
+        let target = try node("Remote").simdWorldPosition
+        let scene = try XCTUnwrap(view.scene)
+        scene.rootNode.addChildNode(cover)
+        cover.simdWorldPosition = (eye + target) * 0.5
+        XCTAssertEqual(view.snapshot().size, view.bounds.size)
+        let blocked = try centre("Remote")
+        XCTAssertTrue(blocked.node === cover, blocked.node.name ?? "unnamed surface")
+        XCTAssertNil(player.action(for: blocked))
+        cover.isHidden = true
+        XCTAssertEqual(view.snapshot().size, view.bounds.size)
         XCTAssertEqual(player.action(for: try centre("Remote")), .turnOffTV)
+        cover.removeFromParentNode()
         let mark = try node("PhoneContact")
         XCTAssertFalse(mark.isHidden)
         try show(.desk)
@@ -158,7 +180,7 @@ final class RentalDetailTests: XCTestCase {
             let p = view.projectPoint(SCNVector3(target.simdConvertPosition(centre, to: nil)))
             let point = CGPoint(x: p.x, y: p.y)
             XCTAssertTrue(view.bounds.contains(point))
-            let hit = try XCTUnwrap(view.hitTest(point, options: [.searchMode: SCNHitTestSearchMode.closest.rawValue]).first)
+            let hit = try XCTUnwrap(player.controlHit(at: point))
             return player.action(for: hit)
         }
         for still in [true, false, true, false] {
