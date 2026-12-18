@@ -50,21 +50,36 @@ final class RentalDesk {
         return false
     }
 
-    /// Desk props are rigid. Trace the presented pixel through the whole room,
-    /// including occluders, and compare distances in one frame of reference.
+    /// In the wide desk shot a scene-wide query can return the curtain or
+    /// wetland behind a prop. Intersect each visible rigid mesh in its own
+    /// space. Keep the original hit so selection, UVs and occlusion agree.
     @MainActor static func hit(at point: CGPoint, in view: SCNView) -> SCNHitTestResult? {
         guard let root = view.scene?.rootNode, view.bounds.contains(point) else { return nil }
         let near = view.unprojectPoint(SCNVector3(point.x, point.y, 0))
         let far = view.unprojectPoint(SCNVector3(point.x, point.y, 1))
-        let hits = root.hitTestWithSegment(from: root.convertPosition(near, from: nil),
-                                           to: root.convertPosition(far, from: nil), options: [
-            SCNHitTestOption.searchMode.rawValue: SCNHitTestSearchMode.all.rawValue,
-            SCNHitTestOption.ignoreHiddenNodes.rawValue: true
-        ])
         let origin = SIMD3<Float>(near)
-        return hits.min {
-            simd_distance_squared($0.simdWorldCoordinates, origin) < simd_distance_squared($1.simdWorldCoordinates, origin)
+        let options: [String: Any] = [
+            SCNHitTestOption.ignoreChildNodes.rawValue: true,
+            SCNHitTestOption.searchMode.rawValue: SCNHitTestSearchMode.closest.rawValue
+        ]
+        var nearest: SCNHitTestResult?
+        var distance = Float.infinity
+        func visit(_ node: SCNNode) {
+            // A mesh query alone cannot see a hidden ancestor (e.g. the lowered grip).
+            guard !node.isHidden, node.opacity > 0 else { return }
+            if node.geometry != nil,
+               let hit = node.hitTestWithSegment(from: node.convertPosition(near, from: nil),
+                                                 to: node.convertPosition(far, from: nil), options: options).first {
+                let squared = simd_distance_squared(hit.simdWorldCoordinates, origin)
+                if squared < distance {
+                    distance = squared
+                    nearest = hit
+                }
+            }
+            for child in node.childNodes { visit(child) }
         }
+        visit(root)
+        return nearest
     }
 
     func stage(broadcast: Bool, lifted: Bool, reducedMotion: Bool) {

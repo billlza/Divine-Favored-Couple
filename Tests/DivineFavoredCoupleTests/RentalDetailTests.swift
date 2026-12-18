@@ -46,6 +46,14 @@ final class RentalDetailTests: XCTestCase {
             XCTAssertEqual(player.action(for: hit), .turnOffTV,
                            "\(name) hit \(hit.node.name ?? "unnamed") at \(hit.simdWorldCoordinates)")
         }
+        // These rays continued through the controls to the curtain and wetland
+        // on a virtualized Mac. Project independent world points behind the props.
+        for background in [SIMD3<Float>(-1.522665, 1.019544, -1.185715), SIMD3(0.639761, -0.44, -3.931057)] {
+            let projected = view.projectPoint(SCNVector3(background))
+            let hit = try XCTUnwrap(player.controlHit(at: CGPoint(x: projected.x, y: projected.y)))
+            XCTAssertEqual(player.action(for: hit), .turnOffTV, hit.node.name ?? "unnamed surface")
+            XCTAssertGreaterThan(simd_distance(hit.simdWorldCoordinates, background), 1)
+        }
         XCTAssertNil(player.controlHit(at: CGPoint(x: -1, y: 60)))
         XCTAssertNil(player.action(for: try centre("DisplayPixels")))
         // Place an unrelated foreground prop on the same ray. A name containing
@@ -55,7 +63,9 @@ final class RentalDetailTests: XCTestCase {
         let eye = try XCTUnwrap(view.pointOfView).simdWorldPosition
         let target = try node("Remote").simdWorldPosition
         let scene = try XCTUnwrap(view.scene)
-        scene.rootNode.addChildNode(cover)
+        let mount = SCNNode()
+        scene.rootNode.addChildNode(mount)
+        mount.addChildNode(cover)
         cover.simdWorldPosition = (eye + target) * 0.5
         XCTAssertEqual(view.snapshot().size, view.bounds.size)
         let blocked = try centre("Remote")
@@ -64,7 +74,11 @@ final class RentalDetailTests: XCTestCase {
         cover.isHidden = true
         XCTAssertEqual(view.snapshot().size, view.bounds.size)
         XCTAssertEqual(player.action(for: try centre("Remote")), .turnOffTV)
-        cover.removeFromParentNode()
+        cover.isHidden = false
+        mount.isHidden = true
+        XCTAssertEqual(view.snapshot().size, view.bounds.size)
+        XCTAssertEqual(player.action(for: try centre("Remote")), .turnOffTV)
+        mount.removeFromParentNode()
         let mark = try node("PhoneContact")
         XCTAssertFalse(mark.isHidden)
         try show(.desk)
