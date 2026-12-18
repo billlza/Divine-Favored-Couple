@@ -361,11 +361,11 @@ def _lock(rng, colour):
     fine = _spread(_spread(_spread(depth)))
     # Conserve optical depth across the fine hairs at the final turn.
     # Filter within this strip only, before converting density to opacity.
-    feather = smooth(.678, .904, t)
-    thickness = depth + (fine - depth) * (.265 * smooth(.62, .954, t) + .538 * feather)
+    feather = smooth(.71, .925, t)
+    thickness = depth + (fine - depth) * (.23 * smooth(.64, .974, t) + .426 * feather)
     # A cluster retains its dark core until the last turn. The shallower
     # outside layers reveal the skin between neighbouring clumps.
-    transmission = 1. - feather * (.083 + .46 * smooth(.21, .855, edge))
+    transmission = 1. - feather * (.104 + .522 * smooth(.18, .837, edge))
     optical_depth = thickness * (1. - (1. - sparse) * tapered) * envelope * transmission + core
     opacity = -np.expm1(-optical_depth) * smooth(1., .707 + .082 * np.cos(6.1 * t), edge)
 
@@ -384,7 +384,7 @@ def _lock(rng, colour):
     lightness = np.clip(lightness, .164, 2.82)
     relief = (.183 * grain + .156 * signal + .103 * body + .153 * group) * smooth(.992, .89, edge)
     relief *= smooth(.002, .052, t) * smooth(.998, .937, t) * (1. - .42 * feather)
-    roughness = np.clip(.425 + .145 * root + .069 * feather - .118 * signal - .084 * grain - .062 * group, .272, .79)
+    roughness = np.clip(.431 + .145 * root + .083 * feather - .105 * signal - .065 * grain - .068 * group, .272, .79)
     return Atlas(opacity, lightness, relief, roughness)
 
 

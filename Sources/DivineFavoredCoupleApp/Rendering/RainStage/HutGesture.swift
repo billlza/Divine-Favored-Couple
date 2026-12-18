@@ -37,7 +37,7 @@ final class HutGesture {
     private static let key = "hut-gesture"
     private struct Joint {
         let bone: SCNNode
-        let bow, glance, sky, turn: SCNTransformConstraint
+        let bow, glance, sky, incline, turn: SCNTransformConstraint
     }
 
     private let joints: [Joint]
@@ -55,9 +55,11 @@ final class HutGesture {
             let bow = Self.rotation(pitch: angle, yaw: 0)
             let turn = Self.rotation(pitch: lift, yaw: yaw)
             let glance = Self.rotation(pitch: 0, yaw: -1.18 * yaw)
-            let sky = Self.rotation(pitch: 1.33 * lift, yaw: 0, axis: WindowSalute.heading.act([1, 0, 0]))
-            joint.constraints = [bow, glance, sky, turn]
-            return Joint(bone: joint, bow: bow, glance: glance, sky: sky, turn: turn)
+            let across = WindowSalute.heading.act([1, 0, 0])
+            let sky = Self.rotation(pitch: 1.33 * lift, yaw: 0, axis: across)
+            let incline = Self.rotation(pitch: -lift, yaw: 0, axis: across)
+            joint.constraints = [bow, glance, sky, incline, turn]
+            return Joint(bone: joint, bow: bow, glance: glance, sky: sky, incline: incline, turn: turn)
         }
     }
 
@@ -84,6 +86,12 @@ final class HutGesture {
             + RetreatPath.ease(t, 16.03, 16.87) * (1 - RetreatPath.ease(t, 16.94, WindowSalute.kneel))
         let shake = WindowSalute.hesitation(t)
         let sky = RetreatPath.ease(t, WindowSalute.kneel, 20.93) - RetreatPath.ease(t, 21.13, 21.84)
+        // The gaze leaves the sky before the shoulders fold and returns
+        // after the wrists have cleared the boards. At the opposite wall
+        // the same transverse axis points back towards the window.
+        let bow = RetreatPath.ease(t, 21.16, 21.71) - RetreatPath.ease(t, 21.83, 22.60)
+        let lift = RetreatPath.ease(t, 23.52, 24.18) - RetreatPath.ease(t, 24.30, 25.13)
+        let sit = RetreatPath.ease(t, 31.47, 32.28) - RetreatPath.ease(t, 32.52, RetreatPath.rest)
         let checkBolt = RetreatPath.ease(t, 29.97, 30.88) - RetreatPath.ease(t, 31.26, 32.08)
         let effort = 0.30 * RetreatPath.weightOnTable(t) + 0.52 * RetreatPath.flinch(t)
         for joint in joints {
@@ -92,7 +100,8 @@ final class HutGesture {
             joint.bow.influenceFactor = CGFloat(effort)
             joint.glance.influenceFactor = CGFloat(min(1, glance + 0.38 * max(0, shake) + 0.89 * checkBolt))
             joint.turn.influenceFactor = CGFloat(first + 0.46 * max(0, -shake))
-            joint.sky.influenceFactor = CGFloat(sky)
+            joint.sky.influenceFactor = CGFloat(sky + 0.32 * sit)
+            joint.incline.influenceFactor = CGFloat(0.60 * bow + 0.47 * lift)
         }
     }
 
@@ -111,6 +120,7 @@ final class HutGesture {
             joint.bow.influenceFactor = 0
             joint.glance.influenceFactor = 0
             joint.sky.influenceFactor = 0
+            joint.incline.influenceFactor = 0
             joint.turn.influenceFactor = 0
             let constraint = turning ? joint.turn : joint.bow
             constraint.influenceFactor = cue.amount(at: 0)

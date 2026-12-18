@@ -317,15 +317,19 @@ def kneeling_hem(columns):
     roundness = smooth(.12, .59, u)
     phase = 12 * angle + .75 * np.sin(3 * angle + 3.3 * u) + 1.7 * u
     fold = (.003 + .013 * roundness) * (np.sin(phase) + .31 * np.sin(2 * phase + .7))
-    fold += .009 * knee * np.sin(7 * angle + 12 * u)
-    width = .132 + .038 * roundness + .047 * knee + .038 * pool
+    # A pair of wide bias folds runs diagonally towards the sides. The
+    # return softens where the underside of the pleat meets the floor.
+    bias = 7 * angle + 10 * u + .62 * np.sin(5 * angle - 4 * u)
+    fold += .012 * knee * np.sin(bias)
+    fold += .007 * roundness * np.sin(4 * angle - 5 * u) * (1 - .63 * pool)
+    width = .132 + .041 * roundness + .049 * knee + .049 * pool
     radius = .114 + .051 * roundness + .159 * knee + .043 * pool
     x = -(width + fold) * np.sin(angle)
     y = -.036 + .086 * knee - (radius + fold) * np.cos(angle)
     # The knees hold up the leading quadrant. Take the excess cloth
     # into diagonal wrinkles that flatten at the boards.
     held = smooth(-.22, .95, np.cos(angle))
-    gathered = np.sin(np.pi * u) * (.072 * held + .010 * np.sin(5 * angle + 13 * u))
+    gathered = np.sin(np.pi * u) * (.075 * held + .013 * np.sin(5 * angle + 11 * u))
     z = 1.147 - .627 * u + gathered + .003 * pool * np.cos(7 * angle)
     cloth = np.stack((x, y, z), axis=2)
     check_panels(cloth, "kneeling skirt")
@@ -333,6 +337,30 @@ def kneeling_hem(columns):
     edge = smooth(.39, .85, u)
     weights = np.broadcast_to(np.dstack((waist, 1. - waist - edge, edge)), cloth.shape)
     return cloth, weights
+
+
+def skirt_returns(rings, edge):
+    """Split the hem influence into a fixed centre and two soft side returns.
+
+    Only the sides can lag behind the wearer. Keep the front of the skirt
+    on the shins and the back seam on the original hem control.
+    """
+    x = rings[..., 0]
+    fullness = smooth(.036, .218, np.abs(x))
+    free = edge * fullness
+    return edge - free, np.where(x > 0, free, 0.), np.where(x < 0, free, 0.)
+
+
+def hanging_sleeve(t):
+    """Follow the forearm at both seams while freeing the elbow pocket.
+
+    Interpolate on the same cloth courses for the patch and the underlying
+    sleeve. The cuff return, including all courses beyond 1, stays rigid.
+    """
+    cap = 1 - smooth(.07, .29, t)
+    forearm = smooth(.39, .64, t)
+    drape = forearm * smooth(.96, .69, t)
+    return cap, 1 - cap - forearm, forearm - drape, drape
 
 
 def fan(grid):
@@ -384,9 +412,9 @@ def billow(height, along):
     tip = loose * smooth(.968, .626, height)
     # The hem turns up after the heavier belly has fallen. Keep the
     # second, finer ridge in phase around both sides of the closed tube.
-    bias = 12.8 * along + 4.2 * (height - .83)
-    lift = .059 * tip + .016 * belly * np.sin(bias + 2.32)
-    spread = .104 * belly + .059 * tip
+    bias = 13.6 * along + 5.7 * (height - .83)
+    lift = .073 * tip + .023 * belly * np.sin(bias + 2.15)
+    spread = .118 * belly + .073 * tip
     return spread, lift
 
 
@@ -405,8 +433,8 @@ def trailing_fold(grid):
     wing[:, :, 2] += .8 * fold + .012 * free
     # Lift the return below the elbow and let the weighted hem fall
     # before it curls back. Carry the ridge around the whole closed ring.
-    wave = 15.4 * run + 7.2 * cross
-    wing[:, :, 2] += free * (.032 * np.sin(wave - .49) + .012 * np.cos(wave * 1.6))
+    wave = 15.9 * run + 7.8 * cross
+    wing[:, :, 2] += free * (.036 * np.sin(wave - .62) + .014 * np.cos(wave * 1.6))
     wing[:, :, :2] += (.014 * free * np.sin(wave + .76))[:, :, None] * OUTWARD
     # The heavier return hangs nearly straight beneath the elbow.
     # Rotate both faces of the loose bias together, then curl the last
@@ -416,7 +444,7 @@ def trailing_fold(grid):
     wing[:, :, :2] += (.069 * weight)[:, :, None] * ALONG
     wing[:, :, 2] -= .064 * hang - .023 * free * np.sin(19. * run + 4. * cross)
     ripple = pin((cross + .05 + .038 * np.cos(10. * run)) / .039)
-    wing[:, :, :2] += (.016 * free * ripple)[:, :, None] * OUTWARD
+    wing[:, :, :2] += (.021 * free * ripple)[:, :, None] * OUTWARD
     # The corner now falls past the four loose belt ends. Carry both
     # layers forward at the low point without moving the elbow or cuff.
     wing[:, :, 1] -= .041 * smooth(.995, .689, wing[:, :, 2]) * smooth(.051, -.122, wing[:, :, 0])

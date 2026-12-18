@@ -38,7 +38,7 @@ final class WolfAssault {
             coat.shaderModifiers = [.geometry: WolfAssault.stride]
             strike = ThunderSeal(name: "Thunder\(run.index)", from: run.castFrom, impact: run.impact,
                                  at: run.hit, lead: run.index == 1 ? 0.23 : 0.11,
-                                 burnsUntil: run.index == 1 ? RefugePath.lift : nil)
+                                 burnsUntil: run.index == 1 ? RefugePath.arrive : nil)
             set.scene.rootNode.addChildNode(strike.node)
         }
 
@@ -84,6 +84,7 @@ final class WolfAssault {
     }
 
     private let wolves: [Wolf]
+    private let screen: HutWindow
     private let windowLight = SCNNode()
     private let charm: SCNNode
     private let castFrom, impact: Point
@@ -91,6 +92,7 @@ final class WolfAssault {
     init(_ set: RainSet) throws {
         let door = try set.required("DoorSeal")
         let window = try set.required("WindowSeal")
+        screen = try HutWindow(set.required("Mended"))
         try Self.backOfHouse(set, window: window, door: door)
         let outside = door.simdWorldPosition + Point(0.19, 0, 0)
         let lattice = window.simdWorldPosition - Point(0, 0, 0.35)
@@ -182,22 +184,26 @@ final class WolfAssault {
     }
 
     func reset() {
+        screen.reset()
         for wolf in wolves { wolf.reset() }
         charm.isHidden = true
         windowLight.isHidden = true
     }
 
     func stage(_ t: Float) {
-        guard t >= 10.4 else { return }
-        for wolf in wolves { wolf.sample(t) }
+        if t >= 10.4 {
+            for wolf in wolves { wolf.sample(t) }
+        }
         let light = Path.ease(t, 12.35, 13.22) * (1 - Path.ease(t, 13.38, 14.16))
         // Light transmitted by the paper screen after the last strike.
         // The direct flame is outside the reach of the interior light.
         let age = t - Path.lastStrike
-        let fire = Path.ease(age, 0, 0.13) * (1 - Path.ease(t, WindowSalute.watch, RefugePath.lift))
-        let ripple = 2.74 + 0.33 * sin(13 * age) + 0.23 * sin(19.6 * age + 0.9)
+        let fire = Path.ease(age, 0, 0.13) * (1 - Path.ease(t, WindowSalute.watch, RefugePath.arrive))
+        let ripple = 1 + 0.13 * sin(13 * age) + 0.084 * sin(19.6 * age + 0.9)
+        let heat = fire * ripple
+        screen.sample(t, heat: light + heat)
         windowLight.isHidden = light + fire == 0
-        windowLight.light?.intensity = CGFloat(7.2 * light + fire * ripple)
+        windowLight.light?.intensity = CGFloat(7.2 * light + 2.74 * heat)
         charm.isHidden = t <= Path.pursuit || t >= Path.lastStrike
         if !charm.isHidden {
             let u = Path.ease(t, Path.pursuit, Path.lastStrike)

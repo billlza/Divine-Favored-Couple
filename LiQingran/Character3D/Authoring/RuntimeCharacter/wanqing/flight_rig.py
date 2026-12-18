@@ -28,6 +28,7 @@ def sleeve_controls(rig, side, pose):
     upper, lower, wrist = "Reach_" + side, "Brace_" + side, "Wrist_" + side
     knuckles = pose.wrist + .076 * pose.axes[1]
     controls(rig, ((upper, "root", shoulder), (lower, upper, Vector(pose.elbow)),
+                   ("Drape_" + side, lower, Vector(pose.elbow)),
                    (wrist, lower, Vector(pose.wrist)), ("Knuckles_" + side, wrist, Vector(knuckles)),
                    ("Thumb_" + side, wrist, Vector(pose.targets[0, 0]))))
 
@@ -88,9 +89,8 @@ def hand(part, rig, side, rest):
 
 def sleeve(part, rig, side, rows):
     t = rows / (SLEEVE_ROWS - 1)
-    cap = 1 - smooth(.07, .29, t)
-    lower = smooth(.39, .64, t)
-    bind(part, rig, {"chest": cap, "Reach_" + side: 1 - cap - lower, "Brace_" + side: lower})
+    cap, upper, lower, drape = folds.hanging_sleeve(t)
+    bind(part, rig, {"chest": cap, "Reach_" + side: upper, "Brace_" + side: lower, "Drape_" + side: drape})
 
 
 def separate_stocking(shoe, collection):
@@ -149,10 +149,12 @@ def overskirt(collection, rig, hemp, edge):
     # The waist, lap and lower return articulate independently. The
     # opposite side is gathered under the same continuous length of hemp.
     hip = Vector((0, .006, .95))
-    controls(rig, (("Kneel_lap", "root", hip), ("Kneel_hem", "root", hip)))
+    controls(rig, (("Kneel_lap", "root", hip), ("Kneel_hem", "root", hip),
+                   ("Fan_L", "Kneel_hem", hip), ("Fan_R", "Kneel_hem", hip)))
     rings, influence = folds.kneeling_hem(COLUMNS)
     courses = np.zeros(len(rings) - 1, dtype=int)
     courses[[2, -2]] = 1
     folded = tube_grid(KNEEL, collection, rings, [hemp, edge], courses)
-    bind(folded, rig, {key: influence[..., i].ravel()
-                       for i, key in enumerate(("root", "Kneel_lap", "Kneel_hem"))})
+    centre, left, right = folds.skirt_returns(rings, influence[..., 2])
+    bind(folded, rig, {"root": influence[..., 0].ravel(), "Kneel_lap": influence[..., 1].ravel(),
+                       "Kneel_hem": centre.ravel(), "Fan_L": left.ravel(), "Fan_R": right.ravel()})

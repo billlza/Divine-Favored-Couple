@@ -106,6 +106,48 @@ final class RetreatTests: XCTestCase {
         }
     }
 
+    func testLeftPalmLeadsAndTheRightHeelPlantsBeforeStanding() throws {
+        for t: Float in [21.62, 24.18] {
+            let pose = try XCTUnwrap(WindowSalute(t))
+            XCTAssertGreaterThan(pose.placement(1), pose.placement(-1) + 0.09)
+            let lead = pose.body.point(pose.wrist(1))
+            let other = pose.body.point(pose.wrist(-1))
+            XCTAssertLessThan(lead.y, other.y - 0.032)
+        }
+        let door = RetreatPath.Pose(position: .zero, rotation: RetreatPath.yaw(0))
+        let planted = try XCTUnwrap(RefugePath(25.81, refuge: door))
+        XCTAssertEqual(planted.stride.right.position.y, 0.108, accuracy: 0.0001)
+        XCTAssertGreaterThan(planted.kneeling, 0.76)
+        XCTAssertGreaterThan(planted.breath, 0.85)
+    }
+
+    func testClothLagsBehindTheStepAndComesToRestOnTheSameFrameAfterSeeking() throws {
+        let door = RetreatPath.Pose(position: .zero, rotation: RetreatPath.yaw(0))
+        func cloth(_ time: Float, _ side: Float) throws -> RefugeCloth {
+            RefugeCloth(try XCTUnwrap(RefugePath(time, refuge: door)), side: side)
+        }
+        let footfall = RefugePath.walk + 4 * RefugePath.stepDuration
+        let left = try cloth(footfall, 1)
+        let right = try cloth(footfall, -1)
+        XCTAssertGreaterThan(abs(left.skirt.z - right.skirt.z), 0.065)
+        XCTAssertGreaterThan(abs(left.sleeve.z - right.sleeve.z), 0.05)
+        for sign: Float in [1, -1] {
+            let bow = try cloth(23, sign)
+            XCTAssertEqual(bow.skirt, .zero)
+            XCTAssertEqual(bow.turn, 0)
+            let arrived = try cloth(RetreatPath.rest, sign)
+            let settling = try cloth(32.87, sign)
+            XCTAssertGreaterThan(simd_length(settling.skirt), 0.001)
+            let end = try cloth(Float(RetreatPath.duration), sign)
+            XCTAssertEqual(arrived.skirt, .zero)
+            XCTAssertEqual(arrived.turn, 0)
+            XCTAssertEqual(end.sleeve, .zero)
+        }
+        let replay = try cloth(footfall, 1)
+        XCTAssertEqual(replay.skirt, left.skirt)
+        XCTAssertEqual(replay.sleeve, left.sleeve)
+    }
+
     func testTheWindowAndDoorShareOneContinuousCameraAndTwoPlantedFeet() throws {
         typealias Path = RetreatPath
         let set = try RainSet(.hut)
@@ -189,6 +231,13 @@ final class RetreatTests: XCTestCase {
         let face = try XCTUnwrap(part("Qingran_complexion").morpher)
         let blink = try XCTUnwrap(face.targets.firstIndex { $0.name == "Blink" })
         let glow = try set.required("WindowReturn")
+        let paper = try set.material("Lattice_wash", below: set.required("Mended"))
+        func weather() throws -> SCNVector3 {
+            guard let value = paper.value(forKey: "paperWeather") as? NSValue else {
+                throw StageAssetError.missing("窗纸雨光")
+            }
+            return value.scnVector3Value
+        }
         let head = try XCTUnwrap(bones.first { $0.name == "head" })
         let left = try XCTUnwrap(bones.first { $0.name == "foot_L" })
         let right = try XCTUnwrap(bones.first { $0.name == "foot_R" })
@@ -213,14 +262,16 @@ final class RetreatTests: XCTestCase {
         var dragged = SIMD3<Float>.zero
         var last: [UInt8]?
         let support = try XCTUnwrap(bones.first { $0.name == "Wrist_L" })
+        let sleeveJoint = try XCTUnwrap(bones.first { $0.name == "Brace_L" })
+        var previousElbow: simd_quatf?
         var previousGrip: simd_quatf?
         // Skip release and other key frames. The same physical pose must be
         // reached even when a redraw was missed during the change of camera.
         for frame in [0, 31, 47, 60, 73, 82, 86, 95, 102, 110, 120, 126, 130, 132, 143, 155, 169, 178,
                       204, 228, 261, 268, 276, 292, 319, 337, 346, 356, 370, 391, 408, 435,
-                      449, 450, 459, 470, 485, 486, 506, 525, 549, 556, 570, 584, 598, 603, 604, 615, 624,
+                      449, 450, 459, 470, 485, 486, 506, 525, 539, 549, 556, 570, 584, 598, 603, 604, 615, 624,
                       644, 661, 674, 686, 700, 715, 722, 723, 724, 725, 726, 727, 728, 742, 753, 754, 755,
-                      756, 757, 758, 759, 760, 761, 762, 763, 764, 765, 766, 767, 768, 776, 788, 800, 804] {
+                      756, 757, 758, 759, 760, 761, 762, 763, 764, 765, 766, 767, 768, 772, 775, 776, 779, 788, 800, 804] {
             try autoreleasepool {
                 let t = Double(frame) / 24
                 SCNTransaction.begin()
@@ -244,8 +295,15 @@ final class RetreatTests: XCTestCase {
                     if let previousGrip {
                         XCTAssertGreaterThan(abs(simd_dot(previousGrip.vector, now.vector)), 0.84, "wrist at \(frame)")
                     }
+                    let elbow = sleeveJoint.presentation.simdWorldOrientation
+                    if let previousElbow {
+                        let halfAngle = acos(min(1, abs(simd_dot(previousElbow.vector, elbow.vector))))
+                        XCTAssertLessThan(2 * halfAngle, 0.45, "Forearm at \(frame)")
+                    }
+                    previousElbow = elbow
                     previousGrip = now
                 } else {
+                    previousElbow = nil
                     previousGrip = nil
                 }
                 let standing = frame >= 60
@@ -269,6 +327,13 @@ final class RetreatTests: XCTestCase {
                         let palm = try minimumHeight(hand) / scale
                         XCTAssertGreaterThanOrEqual(palm, 0.019)
                         XCTAssertGreaterThanOrEqual(try minimumHeight(sleeve) / scale, 0.019)
+                        if frame == 506 || frame == 598 {
+                            // Keep the palms in front of the folded cloth at
+                            // knee height, on both sides of the prostration.
+                            let ahead = WindowSalute.heading.act([0, 0, 1])
+                            let front = try minimumProjection(hand, along: ahead) / scale
+                            XCTAssertGreaterThan(front - simd_dot(WindowSalute.anchor, ahead), 0.26)
+                        }
                         if frame == 549 || frame == 556 {
                             XCTAssertLessThan(palm, 0.021)
                             XCTAssertFalse(patch.isHidden)
@@ -355,21 +420,38 @@ final class RetreatTests: XCTestCase {
                 case 391, 408:
                     XCTAssertTrue(wolves.allSatisfy(\.isHidden) && flying.isHidden)
                 case 435:
+                    XCTAssertGreaterThan(try weather().z, 0.5)
                     XCTAssertLessThan(simd_distance(actor.presentation.simdWorldPosition, actorByWindow * scale), 0.0001)
                     XCTAssertFalse(glow.isHidden || charms[1].isHidden)
                     XCTAssertTrue(try XCTUnwrap(charms[1].childNode(withName: "RainFire", recursively: true)).opacity > 0)
                 case 506, 598:
                     XCTAssertGreaterThan(head.presentation.simdWorldPosition.y, 0.88)
                     XCTAssertEqual(face.weight(forTargetAt: blink), 0, accuracy: 0.001)
+                case 539:
+                    let lead = try minimumHeight(part("Rinse_hand_L")) / scale
+                    let other = try minimumHeight(part("Rinse_hand_R")) / scale
+                    XCTAssertLessThan(lead, 0.021)
+                    XCTAssertGreaterThan(other - lead, 0.005)
                 case 549, 556:
                     XCTAssertLessThan(head.presentation.simdWorldPosition.y, 0.39)
                     XCTAssertEqual(face.weight(forTargetAt: blink), 1, accuracy: 0.001)
                     XCTAssertFalse(glow.isHidden || charms[1].isHidden)
+                case 644:
+                    XCTAssertGreaterThan(try weather().z, 0.09)
+                    XCTAssertFalse(charms[1].isHidden)
                 case 742:
                     let grip = support.presentation.simdWorldPosition / scale
                     XCTAssertLessThan(simd_distance(grip, SIMD3(1.808, 1.1178, 0.482)), 0.001)
+                case 772...779:
+                    // The right palm passes the tabletop during the descent.
+                    // Its fingertips must already be on the door side of the edge.
+                    let rightPalm = try part("Rinse_hand_R")
+                    let near = try minimumProjection(rightPalm, along: [1, 0, 0])
+                    XCTAssertGreaterThan(near / scale, 1.128, "Right hand through table at \(frame)")
                 case 800, 804:
                     XCTAssertTrue(glow.isHidden && charms[1].isHidden)
+                    XCTAssertEqual(try weather().y, 0)
+                    XCTAssertEqual(try weather().z, 0)
                     XCTAssertLessThan(simd_distance(actor.presentation.simdWorldPosition, end.simdWorldPosition), 0.0001)
                 default: break
                 }
@@ -380,6 +462,7 @@ final class RetreatTests: XCTestCase {
         let lens = try XCTUnwrap(set.camera.camera).fieldOfView
         story.stage(.safe, reducedMotion: false)
         try set.pose(.frame(.safe, paper: false, throughHandset: false), yaw: 0, elevation: 0, zoom: 1)
+        XCTAssertEqual(try weather().x, 0)
         XCTAssertFalse(kneeling.isHidden || shoe.isHidden)
         XCTAssertTrue(stocking.isHidden && folded.isHidden)
         for column in 0..<4 {
@@ -490,6 +573,10 @@ private extension RetreatTests {
     /// Evaluate the live skin after SceneKit constraint resolution. Using
     /// the bind bounding box would miss both the wrist turn and the cuff.
     func minimumHeight(_ node: SCNNode) throws -> Float {
+        try minimumProjection(node, along: [0, 1, 0])
+    }
+
+    func minimumProjection(_ node: SCNNode, along axis: SIMD3<Float>) throws -> Float {
         let skin = try XCTUnwrap(node.skinner)
         let points = try XCTUnwrap(skin.baseGeometry?.sources(for: .vertex).first)
         let indices = skin.boneIndices, weights = skin.boneWeights
@@ -503,9 +590,9 @@ private extension RetreatTests {
               inverse.count == skin.bones.count else { throw StageAssetError.missing("跪姿蒙皮数据") }
 
         let bind = simd_float4x4(skin.baseGeometryBindTransform)
-        let height = zip(skin.bones, inverse).map { bone, rest in
+        let projections = zip(skin.bones, inverse).map { bone, rest in
             let world = bone.presentation.simdWorldTransform * simd_float4x4(rest.scnMatrix4Value) * bind
-            return world.transpose.columns.1
+            return world.transpose * SIMD4(axis, 0)
         }
         let vertices = try components(points, Float.self)
         let factors = try components(weights, Float.self)
@@ -520,13 +607,13 @@ private extension RetreatTests {
         for vertex in 0..<points.vectorCount {
             let i = vertex * 3
             let point = SIMD4(vertices[i], vertices[i + 1], vertices[i + 2], 1)
-            var y: Float = 0
+            var distance: Float = 0
             for k in vertex * width..<(vertex + 1) * width where factors[k] != 0 {
-                guard height.indices.contains(joints[k]) else { throw StageAssetError.missing("跪姿骨骼范围") }
-                y += factors[k] * simd_dot(height[joints[k]], point)
+                guard projections.indices.contains(joints[k]) else { throw StageAssetError.missing("跪姿骨骼范围") }
+                distance += factors[k] * simd_dot(projections[joints[k]], point)
             }
-            guard y.isFinite else { throw StageAssetError.missing("跪姿顶点高度") }
-            low = min(low, y)
+            guard distance.isFinite else { throw StageAssetError.missing("跪姿顶点投影") }
+            low = min(low, distance)
         }
         return low
     }

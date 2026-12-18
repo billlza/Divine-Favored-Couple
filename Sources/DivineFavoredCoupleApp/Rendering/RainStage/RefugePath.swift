@@ -15,6 +15,7 @@ struct RefugePath {
     static let walk: Float = 26.84
     static let arrive: Float = 30.98
     static let sit: Float = 31.18
+    static let seated: Float = 32.78
 
     // The bed and the dragged table leave a narrow passage on the
     // centreline. Shorten the last steps before turning her back to the bar.
@@ -32,6 +33,8 @@ struct RefugePath {
         Path.Step(1.580, 0.307, -1.103, floor: 0.019)
     ]
 
+    static let stepDuration = (arrive - walk) / Float(steps.count)
+
     let time: Float
     let stride: Path.Stride
     /// Centre of the waistband before leaning, and the direction of the shins.
@@ -48,8 +51,12 @@ struct RefugePath {
         prayer = WindowSalute(t)
         let turn = Path.ease(t, Self.turn, 19.46)
         let down = Path.ease(t, Self.lower, WindowSalute.kneel)
-        let up = Path.ease(t, Self.lift, Self.walk)
-        let settle = Path.ease(t, Self.sit, Path.rest)
+        // Rock forward to plant the right foot before asking it to
+        // lift the torso. Decelerate again as her back meets the door.
+        let push = Path.ease(t, Self.lift, 25.90)
+        let up = 0.18 * push + 0.82 * Path.ease(t, 25.68, Self.walk)
+        let seat = Path.ease(t, Self.sit, Self.seated)
+        let settle = 0.93 * seat + 0.07 * Path.ease(t, 32.38, Path.rest)
         kneeling = down - up
         sitting = settle
         let begin = Path.stride(at: Path.window)
@@ -58,19 +65,24 @@ struct RefugePath {
         let step = Self.crossing(t)
         let pace = Path.ease(t, Self.walk, Self.walk + 0.57) * (1 - Path.ease(t, 29.44, Self.arrive))
         swing = pace * sin(.pi * step.phase)
-        let effort = sin(.pi * down) + sin(.pi * up)
-        let shift = sin(.pi * settle)
+        let folding = sin(.pi * down)
+        let lifting = sin(.pi * Path.ease(t, Self.lift, Self.walk))
+        let effort = folding + lifting
+        let shift = sin(.pi * seat)
         breath = effort + 0.62 * shift
         let turnInPlace = Path.yaw(1.16 + (WindowSalute.direction - 1.16) * turn)
         heading = simd_slerp(turnInPlace, step.rotation, up)
         let towardsDoor = step.position + step.rotation.act(Point(0.019 * swing, 0, 0))
         let lowered = Self.mix(start, WindowSalute.anchor, down)
         let pelvis = Self.mix(Self.mix(lowered, towardsDoor, up), end, settle)
-        support = pelvis + heading.act(Point(-0.036 * sin(.pi * down) + 0.043 * sin(.pi * up),
-                                            0, 0.033 * effort + 0.088 * shift))
+        // Move over the supporting leg as the other one tucks under.
+        // Finish with a small lean towards the hand that met the bar.
+        let balance = -0.033 * sin(2 * .pi * down) - 0.036 * sin(2 * .pi * up)
+        let transfer = 0.049 * lifting * push + 0.027 * shift
+        support = pelvis + heading.act(Point(balance + transfer, 0, 0.042 * effort + 0.088 * shift))
         let bend = 0.066 - 0.047 * down + 0.08 * Path.ease(t, WindowSalute.rise, WindowSalute.upright)
-        let lean = bend + 0.34 * effort + 0.026 * pace + 0.49 * shift
-        let facing = heading * Path.pitch(lean) * Path.roll(0.033 * swing)
+        let lean = bend + 0.29 * folding + 0.403 * lifting + 0.026 * pace + 0.49 * shift
+        let facing = heading * Path.pitch(lean) * Path.roll(0.033 * swing - 0.87 * transfer)
         let rotation = simd_slerp(facing, refuge.rotation, settle)
         let torso = prayer?.body ?? Pose(position: support - rotation.act(Path.hip), rotation: rotation)
         let left = Self.foot(t, sign: 1, from: begin.left, phase: step.phase, seat: end)
@@ -83,7 +95,7 @@ struct RefugePath {
     private static func crossing(_ t: Float) -> (position: Point, rotation: simd_quatf, phase: Float) {
         let last = steps.count - 1
         // One extra beat lets the trailing foot close beside the lead.
-        let phase = Float(steps.count) * simd_clamp((t - walk) / (arrive - walk), 0, 1)
+        let phase = simd_clamp((t - walk) / stepDuration, 0, Float(steps.count))
         let k = min(Int(phase), last - 1)
         let u = min(phase - Float(k), 1)
         let a = steps[k], b = steps[k + 1]
@@ -91,7 +103,7 @@ struct RefugePath {
         let tangentB = k + 1 == last ? Point.zero : 0.5 * (steps[k + 2].centre - a.centre)
         let centre = mix(a.centre, b.centre, Path.ease(u, 0, 1))
             + (tangentA * (1 - u) - tangentB * u) * (u * (1 - u))
-        let height = 0.871 - 0.026 * pow(sin(.pi * phase), 2)
+        let height = 0.871 - 0.017 * pow(sin(.pi * phase), 2)
         let yaw = a.yaw + (b.yaw - a.yaw) * Path.ease(u, 0, 1)
         return (centre + Point(0, height, 0), Path.yaw(yaw), phase)
     }
@@ -115,7 +127,7 @@ struct RefugePath {
             // One foot supports her while the other draws back. Reverse
             // the order as she plants the lead foot to push herself up.
             let fold = Path.ease(t, left ? 18.26 : 18.95, left ? 18.92 : 19.68)
-            let stand = Path.ease(t, left ? 25.93 : 25.16, left ? 26.72 : 25.91)
+            let stand = Path.ease(t, left ? 25.86 : 25.16, left ? 26.68 : 25.80)
             let knee = move(from, tucked, fold, lift: 0.056)
             return move(knee, footprint(steps[0]), stand, lift: 0.076)
         }
@@ -127,7 +139,7 @@ struct RefugePath {
         // Each foot owns one beat. There is no flight phase on the
         // walk back, even while turning in front of the door.
         let u = Path.ease(phase, Float(next - 1), Float(next))
-        let stride = move(start, end, u, lift: next <= last ? 0.083 : 0.04)
+        let stride = move(start, end, u, lift: next <= last ? 0.061 : 0.032)
         let facing = Path.yaw(steps[last].yaw)
         let rest = seat + facing.act(Point(sign * 0.097, 0, 0.321 + 0.04 * sign))
         let heel = Pose(position: Point(rest.x, 0.108, rest.z), rotation: facing)
@@ -137,7 +149,7 @@ struct RefugePath {
 
     /// A last look at the bar, then a brief rest on the dry top of it.
     var brace: Float {
-        Path.ease(time, 29.93, 30.82) - Path.ease(time, 31.42, 32.22)
+        Path.ease(time, 29.83, 30.82) - Path.ease(time, 31.42, 32.34)
     }
 
     // Turn the palm back towards the skirt as soon as the fingers
@@ -149,10 +161,22 @@ struct RefugePath {
     func wrist(_ sign: Float) -> Point {
         if let prayer { return prayer.wrist(sign) }
         let hang = Point(0.248 * sign, 0.869 + 0.071 * breath, 0.119 + 0.131 * swing * sign)
-        let lap = Point(0.155 * sign, 0.909, 0.163)
-        let rest = Point(sign * 0.086, sign < 0 ? 1.204 : 1.102, 0.355)
+        let lap = WindowSalute.lap(sign)
+        let rest = sign < 0 ? Point(-0.12, 1.257, 0.407) : Point(0.155, 1.191, 0.423)
         let local = Self.mix(Self.mix(hang, lap, kneeling), rest, sitting)
-        let wrist = support + heading.act(local - Path.hip)
+        // Keep the palm ahead of the leading knee until it bears weight.
+        // The other hand opens sideways to balance the first step.
+        let rise = Path.ease(time, Self.lift, 25.77) - Path.ease(time, 25.94, Self.walk)
+        let push = sign < 0 ? Point(-0.054, 0.019, 0.10) : Point(0.035, 0.020, 0.081)
+        // Lift the injured hand clear of the folds, then draw it
+        // inwards before the fingertips pass the near table edge.
+        let tuck = Path.ease(time, 31.68, 32.18)
+        let cradle = Self.mix(Point(0.040, 0.214, 0.030), Point(0.064, 0.165, 0.003), tuck)
+        let clearLap = sign < 0 ? cradle : Point(0.04, 0.028, 0.083)
+        let withdraw = Path.ease(time, 31.14, 32.12) - Path.ease(time, 32.28, Path.rest)
+        let gather = sin(.pi * kneeling)
+        let open = Point(0.037 * sign, 0.019, 0.072) * gather
+        let wrist = support + heading.act(local - Path.hip + rise * push + withdraw * clearLap + open)
         // Bring the fingertips above the bar before reaching forward.
         // Withdraw them in the same order before sitting down.
         guard sign > 0 else { return body.local(wrist) }
@@ -161,9 +185,10 @@ struct RefugePath {
         let clear = Path.ease(time, 29.44, 30.04) - Path.ease(time, 32.12, 32.46)
         let release = Path.ease(time, 31.17, 31.42)
         let arc = sin(.pi * brace)
-        reach.x -= (0.068 * (1 - brace) + 0.089 * arc) * clear
-        reach.y += (0.114 + 0.097 * release) * arc - 0.226 * release * arc * arc
-        reach.z += 0.115 * release * arc
+        let turnOut = Path.ease(time, 29.15, 29.71) - Path.ease(time, 29.79, 30.55)
+        reach.x += 0.111 * turnOut - (0.068 * (1 - brace) + (0.055 + 0.038 * release) * arc) * clear
+        reach.y += (0.114 + 0.097 * release) * arc - 0.285 * release * arc * arc
+        reach.z += (-0.073 + 0.265 * release) * arc
         return body.local(reach)
     }
 }

@@ -143,13 +143,13 @@ def response(samples):
     pigment -= (temple * area)[:, None] * (.132, .201, .216)
     # The alar crease turns into the plane below the tip. Keep pigment off
     # the bridge and let the specular response describe that change of plane.
-    nostril = falloff(lateral - 12.65, 4.50) * falloff(z + 9.1, 5.89)
-    pigment -= (nostril * area)[:, None] * (.148, .224, .248)
+    nostril = falloff(lateral - 12.3, 5.12) * falloff(z + 9.6, 6.26)
+    pigment -= (nostril * area)[:, None] * (.122, .188, .209)
     # Warm the rim of the nostril where the side plane rolls into the
     # recess. The columella and the plane above the tip stay lighter.
     ala = falloff(lateral - 7.72, 4.21) * falloff(z + 13.85, 3.48)
     under = ala * smooth(-98., -107.5, depth)
-    pigment -= under[:, None] * (.13, .325, .374)
+    pigment -= under[:, None] * (.14, .291, .332)
     pigment -= (bridge * area)[:, None] * (.379, .429, .389)
     edge = falloff(lateral - 53., 11.) * falloff(z + 15., 27.) * smooth(-26., -54., depth)
     pigment += edge[:, None] * (.091, .106, .111)
@@ -185,8 +185,8 @@ def response(samples):
     # The rim turns into shadow at the lower edge of the nose.
     roughness += .245 * under + .055 * sidewall - .044 * bulb + .097 * philtrum
     # A narrow crest above each opening catches the incident light.
-    crest = falloff(lateral - 7.12, 4.68) * falloff(z + 6.1, 4.29) * smooth(-102., -109., depth)
-    roughness -= .061 * crest
+    crest = falloff(lateral - 7.43, 4.95) * falloff(z + 6.6, 4.74) * smooth(-102., -109., depth)
+    roughness -= .071 * crest
     colour *= 1. - under[:, None] * (.045, .136, .16)
     relief = lid_relief - .229 * furrow
     return np.column_stack((colour, roughness, relief)).astype(np.float32)

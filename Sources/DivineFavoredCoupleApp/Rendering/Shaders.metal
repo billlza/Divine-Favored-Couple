@@ -1240,8 +1240,8 @@ inline float hairCoverage(constant CharacterSurfaceUniforms& surface, float alph
     if (surface.hasDetail) {
         // At a dense overlap, fill only the uncovered fraction of the
         // pixel. Transparent flyaways keep their measured area.
-        float bundle = smoothstep(.13, .58, alpha);
-        coverage += .96 * bundle * alpha * (1. - alpha);
+        float bundle = smoothstep(.114, .49, alpha);
+        coverage += bundle * alpha * (1. - alpha);
     }
     if (coverage < .065) discard_fragment();
     return coverage;
@@ -1548,7 +1548,7 @@ fragment float4 authoredCharacterFragmentShader(
         // The light and dark lines in the groom are aligned with the fibres.
         // Preserve that pattern through both the direct and panoramic highlights.
         constexpr float dyedHair = .0078; // linear green reference for the dark hair swatches
-        filamentGain = lock ? clamp(.057 + .774 * (dye / dyedHair), .153, 2.15) : .32;
+        filamentGain = lock ? clamp(.088 + .701 * (dye / dyedHair), .18, 2.03) : .32;
     }
     if (scenery.strength > 0) {
         // Open sky and the warmer road contribute separately in the shadow of an eave.

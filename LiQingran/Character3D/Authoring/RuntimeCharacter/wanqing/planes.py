@@ -139,18 +139,18 @@ def alar_curve(points):
     margin *= smooth(2.3, 4.9, width) * smooth(14., 10., width)
     # Round the entrance in section. Keep tangential compression gentle
     # near the septum so the inner corner does not end in a straight slit.
-    crown = falloff(centre, 2.51)
-    lower += margin * (.348 - 1.29 * crown)
-    narrow += (.119 * centre - .22) * margin
+    crown = falloff(centre, 2.32)
+    lower += margin * (.44 - 1.52 * crown)
+    narrow += (.100 * centre - .22) * margin
     # The cheek-side wing turns back more gradually than the septum.
     # Round the outside wall below the highlight without pinching the lumen.
     wing = nose * falloff(width - 12.6, 4.23) * falloff(z + 10.0, 4.92) * arch
-    narrow += .68 * wing
-    lower -= .226 * wing
+    narrow += .727 * wing
+    lower -= .103 * wing
     lower += .196 * nose * crown * smooth(-106., -102., depth)
     # Distribute the projection over the cartilage instead of sharpening
     # the midline. Lift the dorsum slightly, clear of the alar rim.
-    push = nose * rim * (.12 * falloff(width, 7.) - .79 * apex) - .405 * wing
+    push = nose * rim * (.12 * falloff(width, 7.) - .79 * apex) - .582 * wing
     lower -= .46 * nose * rim * apex * smooth(-12., -6., z)
     lower += .203 * rim * nose * falloff(width, 8.8) - .228 * arch * nose * ala
     # Ease the septum into the floor. Translate both openings as a
@@ -159,7 +159,7 @@ def alar_curve(points):
     pad = floor * falloff(width, 4.25)
     # The outer corner rolls down towards the cheek. Lift the inner
     # return and deepen the upper margin to soften the diagonal slit.
-    lower += .83 * floor * falloff(width - 11.6, 3.64) - 1.54 * pad
+    lower += 1.05 * floor * falloff(width - 11.4, 3.56) - 1.62 * pad
     opening = floor * falloff(centre, 3.56)
     lower -= .53 * opening * smooth(-111., -105., depth)
     push += .39 * opening * smooth(-110., -104., depth)
@@ -167,8 +167,8 @@ def alar_curve(points):
     # lip. Spread the return in depth so it rounds under the side light.
     lining = smooth(-100., -106., depth) * smooth(-118., -112., depth)
     lining *= falloff(centre, 4.3) * smooth(2.5, 6., width)
-    lower += .56 * lining * smooth(-11.8, -15.8, z) * smooth(-20., -16., z)
-    lower -= .46 * lining * falloff(z + 6.2, 2.71)
+    lower += .70 * lining * smooth(-11.8, -15.8, z) * smooth(-20., -16., z)
+    lower -= .55 * lining * falloff(z + 6.2, 2.71)
     push += .77 * pad
     narrow -= 1.20 * nose * arch * smooth(0., 4.5, width) * smooth(17., 12., width)
     return np.column_stack((-np.sign(x) * narrow, push, -lower)) * .001
@@ -195,7 +195,7 @@ def polish(points, triangles):
     # The transition onto the inner wall is visible through the opening.
     # Relax the corners more than the crown to preserve the opening height.
     corner = falloff(width - 5.3, 1.8) + falloff(width - 10.6, 2.1)
-    amount = np.maximum(amount, (.57 + .21 * corner) * roll)
+    amount = np.maximum(amount, (.65 + .19 * corner) * roll)
     amount = np.maximum(amount, .43 * chin)
     return normal_offset(points, triangles, amount, steps=8)
 

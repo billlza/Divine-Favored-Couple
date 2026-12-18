@@ -38,9 +38,13 @@
 | `warning` 回门 | 从床边绕桌角跟拍到门闩 | 先后收脚，撑起后沿过道回门，左掌扶闩，撤手后慢慢坐下。双脚轮流支撑，桌缘和床脚不穿过衣裙 |
 | `safe` | 门内 `RefugeMark` | 坐回门后，护符余光已退，手收回膝前。保留最后一帧的站位、衣裙和手臂约束。开启减少动态效果时直接使用静态避险姿势 |
 
-[旧衫骨架](wanqing/flight_rig.py)给盆边手臂添加独立的肩肘控制。裙身在腰头固定，下摆跟随膝和踝。[窗前叩谢](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/WindowSalute.swift)用 20.25 至 25.15 秒之间的稳定跪姿解算伏拜。镜头在 16.66 秒回到室内时，`Kneeling_folds` 已沿腰线展开。同一张裙网从站姿延续到门后对白。`Kneel_lap` 为屈膝留出布量，`Kneel_hem` 控制衣摆与地板的距离。鞋面和袜筒在踝上方按同一圈顶点分开，长裙收拢时只隐藏上段。两根控制骨均采用单位缩放，避免将原裙骨的缩放舍入到 USD 的半精度后产生位置误差。改骨架时同时检查 [USD 绑定](wanqing/packages.py) 与 [游戏中的关节位置](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/RetreatRig.swift)。
+[旧衫骨架](wanqing/flight_rig.py)给盆边手臂添加独立的肩肘控制。裙身在腰头固定，下摆跟随膝和踝。[窗前叩谢](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/WindowSalute.swift)用 20.25 至 25.15 秒之间的稳定跪姿解算伏拜。镜头在 16.66 秒回到室内时，`Kneeling_folds` 已沿腰线展开。同一张裙网从站姿延续到门后对白。`Kneel_lap` 为屈膝留出布量，`Kneel_hem` 控制衣摆与地板的距离。鞋面和袜筒在踝上方按同一圈顶点分开，长裙收拢时只隐藏上段。两侧的 Fan_L 和 Fan_R 只分担下摆外侧的权重，前后中缝仍归 Kneel_hem。Drape_L 和 Drape_R 在前臂下方牵动肘袋，沿布面行号给补丁与底布分配相同的权重。新增控制骨均采用单位缩放，避免将原裙骨的缩放舍入到 USD 的半精度后产生位置误差。改骨架时同时检查 [USD 绑定](wanqing/packages.py) 与 [游戏中的关节位置](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/RetreatRig.swift)。
+
+[布料运动](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/RefugeCloth.swift)按示警时钟和脚步相位求值，左右两片错开跟随。她先以左掌承重，让受伤的右腕晚落、先收。起身时先踩实右脚，把腰抬出跪姿后再跨步。扶闩时，前臂经过向内下垂的中间方向，避免朝向与绑定姿势相反时突然翻转。左手离开门闩后，右手在桌角门侧收回。落座后余摆在对白开始前消失。重复采样、暂停和切换到手中手机都应得到同一时刻的姿态。
 
 [步点与时间](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/RetreatPath.swift)使用场景缩放前的米制坐标，Y 轴向上。场景与手机共用[示警时钟](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/WarningClock.swift)。正常演出长 33.5 秒，不含暂停和 14.42 秒处等待施符的时间。迟到的回调也不会越过等待点。漏帧时用离手时刻计算盘子初始位置。[门扇与机位](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/RetreatShot.swift)使用同一根门轴带动木板、铜环与雷火符。[拖桌与运镜](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/ShelterDefence.swift)将桌缘位置转入角色局部坐标，再由手臂约束解算。[窗前到门后](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/RefugePath.swift)在同一个镜头内完成下跪、伏拜、起身、行走、转身和坐下。相机先拉开再下移，跨过桌角时沿过道转向，最后对齐 ShelterEye 和 ShelterAim。桌子留在移动后的地方，重播时回到原位。
+
+[窗纸透光](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/HutWindow.swift)把雨线和枝影画在两扇油纸的现有材质上。两扇共享世界坐标与时间，雷火余光和室内补光同相变化，冷雨在回到门边后才渐隐。白模检查替换原物体材质时，这层效果会一起卸下。
 
 [狼群](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/WolfAssault.swift)的起跑与落点使用场景坐标。室内两盏竹灯按各自吊绳的长度摆动。关门、撞门和雷击提供依次衰减的冲量。跟拍时会看到柴棚朝屋内的板墙，`SouthBoards` 与柴棚一起导出到 WoodStore。[雷火](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/ThunderSeal.swift)按命中时间逐段展开。修改门窗或地面时同时检查符纸起点、狼的落脚点和照在窗棂上的反光。屋后柴棚和两侧岩坡由[场景脚本](../../../../Docs/Art/Interface/RentalRoom/Blender/wanqing_store.py)生成，与茅屋和角色统一换算为米。镜头反打可见的 29 棵杉树和林间树木共用[树干和针叶的制作方法](../../../../Docs/Art/Interface/RentalRoom/Blender/wanqing_woodland.py)，各自的根系沿对应坡面铺开。
 
@@ -58,6 +62,8 @@ printf '%s\n' "$frames"
 ```
 
 ## 游戏资源与 CI
+
+开发分支推送用 Apple 芯片的 macOS 15 环境验证最低支持版本，工作流显式选择 Xcode 26.3，以编译受系统版本保护的 Metal 4 分支。主分支推送及合并请求仍在 macOS 26 上验证。两条路径使用同一套渲染测试、签名检查和证据图清单。后续同一开发分支的新推送会取代该分支尚未结束的旧 macOS 作业。检查队列时同时查看 GitHub 作业的 runner_id、runner_name 和 steps，单看 started_at 可能读到创建时间。
 
 [资源检查](../../../../Scripts/verify_character_assets.py)可直接从仓库根目录运行，依赖项和版本见 [CI 工作流](../../../../.github/workflows/ci.yml)。它读取随游戏分发的网格、纹理和法线，核对主模摘要，逐一打开角色与布景的七个 USDZ。Blender 复核与它共用[同一组文件检查](wanqing/packages.py)，之后再检查源工程、动作和接触关系。
 

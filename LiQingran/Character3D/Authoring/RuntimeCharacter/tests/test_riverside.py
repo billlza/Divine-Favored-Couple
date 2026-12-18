@@ -29,6 +29,33 @@ class RiverWardrobeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "pleats"):
             folds.kneeling_hem(32)
 
+    def test_side_returns_split_the_hem_without_moving_the_sewn_waist(self):
+        grid, weights = folds.kneeling_hem(80)
+        edge = weights[..., 2]
+        centre, left, right = folds.skirt_returns(grid, edge)
+        np.testing.assert_allclose(centre + left + right, edge)
+        self.assertTrue((np.stack((centre, left, right)) >= 0).all())
+        self.assertTrue((left * right == 0).all())
+        self.assertEqual(centre[-1, 0], 1)
+        self.assertEqual(centre[-1, 40], 1)
+        self.assertEqual(left[-1, 60], 1)
+        self.assertEqual(right[-1, 20], 1)
+        self.assertLessEqual(np.count_nonzero(np.stack((*np.moveaxis(weights[..., :2], 2, 0),
+                                                         centre, left, right)), axis=0).max(), 4)
+
+    def test_loose_sleeve_surrounds_the_elbow_but_holds_both_seams(self):
+        stations = np.linspace(0., 1.12, 561)
+        weights = np.stack(folds.hanging_sleeve(stations))
+        np.testing.assert_allclose(weights.sum(axis=0), 1.)
+        self.assertTrue((weights >= 0.).all())
+        self.assertTrue((weights[0, stations < .07] == 1).all())
+        self.assertTrue((weights[2, stations >= .96] == 1).all())
+        self.assertEqual(weights[3].max(), 1)
+        self.assertLess(np.max(abs(np.diff(weights[3]))), .015)
+        # The repair is sewn onto intermediate, fractional courses.
+        patch = folds.hanging_sleeve(np.array([.697, .749, .80, .932]))[3]
+        self.assertTrue(np.all(np.diff(patch) < 0))
+
     def test_silk_opens_below_the_elbow_and_turns_up_at_the_corner(self):
         z = np.array([1.34, 1.03, .91, .60])
         spread, lift = folds.billow(z, -.26)

@@ -137,16 +137,18 @@ def check_wash_arms(stage):
         check_weighted_joints(stage, hand, {elbow, wrist, fingers, thumb})
         for index in range(5):
             check_weighted_joints(stage, f"{hand}_nail_{index}", {thumb if index == 0 else fingers})
-        for item in ("turned_cuff", "mended_sleeve"):
-            check_weighted_joints(stage, f"Rinse_{item}_{side}", {elbow})
-        check_weighted_joints(stage, "Rinse_hanging_sleeve_" + side, {"root/spine/chest", shoulder, elbow})
+        drape = elbow + "/Drape_" + side
+        check_weighted_joints(stage, "Rinse_turned_cuff_" + side, {elbow})
+        check_weighted_joints(stage, "Rinse_mended_sleeve_" + side, {elbow, drape})
+        check_weighted_joints(stage, "Rinse_hanging_sleeve_" + side, {"root/spine/chest", shoulder, elbow, drape})
         thigh = "root/thigh_" + side
         calf = thigh + "/calf_" + side
         foot = calf + "/foot_" + side
         check_weighted_joints(stage, "Flight_shoe_" + side, {calf, foot})
         check_weighted_joints(stage, "Flight_stocking_" + side, {thigh, calf})
         check_weighted_joints(stage, "Flight_shoe_" + side + "_backstitch", {foot})
-    check_weighted_joints(stage, "Kneeling_folds", {"root", "root/Kneel_lap", "root/Kneel_hem"})
+    check_weighted_joints(stage, "Kneeling_folds", {"root", "root/Kneel_lap", "root/Kneel_hem",
+                                                    "root/Kneel_hem/Fan_L", "root/Kneel_hem/Fan_R"})
     check_weighted_joints(stage, "Flight_overskirt", {"root", *(f"root/skirt_{i}" for i in range(4))})
 
 

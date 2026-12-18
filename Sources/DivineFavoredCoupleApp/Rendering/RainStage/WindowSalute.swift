@@ -23,17 +23,20 @@ struct WindowSalute {
 
     let body: Path.Pose
     let depth: Float
-    let hands: Float
+    private let time: Float
 
     init?(_ t: Float) {
         guard t >= Self.kneel, t < RefugePath.lift else { return nil }
         let down = Path.ease(t, Self.descend, Self.low)
         let up = Path.ease(t, Self.rise, Self.upright)
         depth = down - up
-        hands = Path.ease(t, 21.04, 22.44) - Path.ease(t, 23.63, 24.89)
+        time = t
         let inhale = sin(.pi * Path.ease(t, 20.55, 21.45))
         let lean = 0.019 - 0.079 * inhale + 1.866 * depth + 0.08 * up
-        let hip = Self.anchor + Self.heading.act(Point(0, -0.091 * depth, -0.126 * depth))
+        // The hips shift back before the shoulders go down. On the
+        // return the hands take the first load while the pelvis stays low.
+        let weight = Path.ease(t, 21.19, 22.66) - Path.ease(t, 23.54, Self.upright)
+        let hip = Self.anchor + Self.heading.act(Point(0, -0.091 * weight, -0.126 * weight))
         let rotation = Self.heading * Path.pitch(lean)
         body = Path.Pose(position: hip - rotation.act(Path.hip), rotation: rotation)
     }
@@ -43,10 +46,30 @@ struct WindowSalute {
         body.local(Self.anchor + Self.heading.act(local - Path.hip))
     }
 
+    /// Her left palm takes weight first and releases last, sparing
+    /// the injured right wrist. Use the same phase for finger extension.
+    func placement(_ sign: Float) -> Float {
+        let lead: Float = sign > 0 ? 0.083 : -0.124
+        return Path.ease(time + lead, 21.06, 22.43) - Path.ease(time - lead, 23.66, 24.92)
+    }
+
+    /// On the knee, ahead of both gathered folds. Shared by the
+    /// descending and rising arms so the wrists never cross the skirt.
+    static func lap(_ sign: Float) -> Point {
+        Point(0.205 * sign, 0.976, 0.321)
+    }
+
     func wrist(_ sign: Float) -> Point {
-        let lap = Point(0.155 * sign, 0.909, 0.163)
-        let ground = Point(0.169 * sign, 0.538 + 0.032 * (1 - depth), 0.557 + 0.013 * sign)
-        return fixed(lap + hands * (ground - lap))
+        let hands = placement(sign)
+        let lap = Self.lap(sign)
+        // Once the left hand is down, let the shoulders finish their
+        // descent around it. The right hand remains free a little longer.
+        let contact = sign > 0 ? Path.ease(time, Self.descend, 22.44) - Path.ease(time, 23.57, Self.upright) : depth
+        let ground = Point(0.169 * sign, 0.538 + 0.032 * (1 - contact), 0.557 + 0.013 * sign)
+        let clear = sin(.pi * hands)
+        let cushion: Float = sign < 0 ? 0.037 : 0.008
+        let sweep = Point(0.026 * sign, cushion, 0.045) * clear
+        return fixed(lap + hands * (ground - lap) + sweep)
     }
 
     // A small, diminishing shake precedes the bow. Return to neutral
