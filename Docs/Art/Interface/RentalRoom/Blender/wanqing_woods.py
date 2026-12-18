@@ -18,7 +18,7 @@ from wanqing_pelage import garnet
 from wanqing_trail import EXTENT, LEVEL, sampling
 from wanqing_wash import washing
 from wanqing_wolves import breathing, paw_centres
-from wanqing_woodland import ALDER, Cedars, litter
+from wanqing_woodland import ALDER, Cedars, ferns, litter
 from workshop import (
     GRAIN_UV,
     MAT,
@@ -263,3 +263,4 @@ def build(mended):
     litter(terrain, paws, (rocks, cedar))
     _, leaves = assembly([objects["Leaves on the path"]])
     grass(rng, paws, terrain, (rocks, cedar, leaves))
+    ferns(terrain)

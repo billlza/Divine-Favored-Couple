@@ -196,4 +196,4 @@ def verify():
                 print(f"Checked supper and shelter frame {frame}, height {low:.4f}–{high:.4f} m, cheek {1000 * margin:.3f} mm")
     finally:
         stage.frame_set(original)
-    print(f"Checked 8 turned cuffs in {len(turns)} poses, largest hem turn {max(turns):.2f} degrees")
+    print(f"Checked 10 turned cuffs in {len(turns)} poses, largest hem turn {max(turns):.2f} degrees")

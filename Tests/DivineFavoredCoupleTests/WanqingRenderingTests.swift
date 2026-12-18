@@ -70,7 +70,7 @@ final class WanqingRenderingTests: XCTestCase {
             let set = try RainSet(stage)
             let actor = try XCTUnwrap(set.actor)
             let nodes = actor.childNodes { node, _ in node.geometry != nil }
-            let poses = stage == .hut ? ["Storm", "Bed", "Await", "Taking"] : ["Playing"]
+            let poses = stage == .hut ? ["Storm", "Bed", "Await", "Taking", "Rinse"] : ["Playing"]
             // The wrist template has 1,693 quads. One subdivision for the hut,
             // two for the close view of the instrument. SceneKit retains the USD polygons.
             let quads = 1_693 * (stage == .hut ? 4 : 16)
@@ -210,7 +210,7 @@ final class WanqingRenderingTests: XCTestCase {
         let garments = actor.childNodes { node, _ in
             node.geometry?.materials.contains { ["Washed_hemp", "Faded_hemp"].contains($0.name ?? "") } == true
         }.compactMap(\.geometry)
-        XCTAssertEqual(garments.count, 22)
+        XCTAssertEqual(garments.count, 26)
         let cloth = try garments.map { try XCTUnwrap($0.firstMaterial) }
         for clay in [false, true, false] {
             hut.setClay(clay)
@@ -253,7 +253,11 @@ final class WanqingRenderingTests: XCTestCase {
         let actor = try XCTUnwrap(hut.actor)
         let film = try hut.material("Complexion", below: actor).clearCoat
         let meshes = actor.childNodes { node, _ in node.geometry != nil }
-        let groups = ["Storm_", "Bed_", "Upright_", "Supper_", "Await_", "Taking_", "HeldChopstick"]
+        let groups = ["Storm_", "Rinse_", "Bed_", "Upright_", "Supper_", "Await_", "Taking_", "HeldChopstick"]
+        let folded: Set<String> = ["Storm_gathered_skirt", "Storm_knee", "Storm_patched_hem", "Storm_Rain_locks"]
+        XCTAssertTrue(folded.isSubset(of: Set(meshes.compactMap { $0.geometry?.name })))
+        let runoff = try XCTUnwrap(hut.required("RainLip").particleSystems?.first)
+        let water = try hut.material("Rainwater", below: hut.required("Waterline"))
         let knees = meshes.filter { $0.geometry?.firstMaterial?.name == "Shelter_knee" }
         XCTAssertEqual(knees.compactMap { $0.geometry?.name }.sorted(), ["Bed_knee", "Storm_knee"])
         XCTAssertTrue(knees.allSatisfy { $0.skinner != nil })
@@ -265,6 +269,8 @@ final class WanqingRenderingTests: XCTestCase {
         let steam = try XCTUnwrap(hut.required("RiceSteam").particleSystems?.first)
         let answer = try hut.required("MealConsent")
         XCTAssertNotNil(steam.particleImage)
+        XCTAssertNotNil(rain.particleImage)
+        XCTAssertNotNil(runoff.particleImage)
         let wolves = try (0..<5).map { try hut.required("Wolf" + String($0)) }
         for wolf in wolves {
             let coat = try XCTUnwrap(wolf.childNodes { node, _ in node.morpher != nil }.first)
@@ -285,7 +291,19 @@ final class WanqingRenderingTests: XCTestCase {
             let leaking = moment == .leak
             let outside = moment == .wolves || moment == .warning
             let lifting = moment == .reply(.gesture)
-            XCTAssertEqual(film.intensity, leaking ? 1 : (moment == .repaired ? 0.72 : 0.23), accuracy: 1e-5)
+            let wetness: CGFloat = switch moment {
+            case .leak: 1
+            case .repaired: 0.72
+            case .wolves, .warning: 0.91
+            case .safe: 0.78
+            default: 0.23
+            }
+            XCTAssertEqual(film.intensity, wetness, accuracy: 1e-5)
+            XCTAssertEqual(try hut.required("DoorLatch").isHidden, moment != .safe)
+            XCTAssertEqual(try hut.required("PorchLight").isHidden, !outside)
+            XCTAssertEqual(runoff.birthRate > 0, outside && !reduced)
+            let flow = try XCTUnwrap(water.value(forKey: "washTimeScale") as? NSNumber)
+            XCTAssertEqual(flow.floatValue, outside && !reduced ? 1 : 0)
             XCTAssertEqual(try hut.required("Mended").isHidden, leaking)
             XCTAssertEqual(try hut.required("Leaking").isHidden, !leaking)
             XCTAssertEqual(try hut.required("UnderBedContact").isHidden, moment != .repaired)
@@ -302,7 +320,11 @@ final class WanqingRenderingTests: XCTestCase {
             for group in groups {
                 let parts = meshes.filter { $0.geometry?.name?.hasPrefix(group) == true }
                 XCTAssertFalse(parts.isEmpty, group)
-                XCTAssertTrue(parts.allSatisfy { $0.isHidden == !visible.contains(group) }, "\(moment), \(group)")
+                for part in parts {
+                    let name = try XCTUnwrap(part.geometry?.name)
+                    let shared = outside && folded.contains(name)
+                    XCTAssertEqual(part.isHidden, !shared && !visible.contains(group), "\(moment), \(name)")
+                }
             }
             XCTAssertEqual(face.weight(forTargetAt: pain) > 0, leaking || moment == .repaired || outside || moment == .safe)
             let before = face.weight(forTargetAt: pain)
@@ -315,9 +337,9 @@ final class WanqingRenderingTests: XCTestCase {
         let waiting: Set<String> = ["Upright_", "Supper_", "Await_"]
         for reduced in [false, true] {
             // A saved game can enter directly at the forest or return to the other dinner branch.
-            try assertPose(.wolves, mark: "ActorMark", visible: waiting, reduced: reduced)
-            try assertPose(.warning, mark: "ActorMark", visible: waiting, reduced: reduced)
-            try assertPose(.safe, mark: "ActorMark", visible: waiting, reduced: reduced)
+            try assertPose(.wolves, mark: "WashMark", visible: ["Rinse_", "Upright_"], reduced: reduced)
+            try assertPose(.warning, mark: "WashMark", visible: ["Rinse_", "Upright_"], reduced: reduced)
+            try assertPose(.safe, mark: "RefugeMark", visible: ["Storm_", "Upright_"], reduced: reduced)
             try assertPose(.reply(.gesture), mark: "ActorMark",
                            visible: ["Upright_", "Supper_", "Taking_", "HeldChopstick"], reduced: reduced)
             try assertPose(.reply(.voice), mark: "ActorMark", visible: waiting, reduced: reduced)
@@ -327,7 +349,7 @@ final class WanqingRenderingTests: XCTestCase {
         }
     }
 
-    func testOnlyTheStormPoseClumpsWetLocksOverTheBrow() throws {
+    func testRainLocksDryByTheFireAndReturnOutside() throws {
         let hut = try RainSet(.hut)
         let actor = try XCTUnwrap(hut.actor)
         let player = try XCTUnwrap(hut.performance)
@@ -355,9 +377,9 @@ final class WanqingRenderingTests: XCTestCase {
                 XCTAssertNotNil(finish.shaderModifiers?[.surface])
                 XCTAssertNotNil(finish.shaderModifiers?[.fragment])
             }
-            for moment: RentalMoment in [.leak, .repaired, .meal, .reply(.voice), .reply(.gesture), .leak] {
+            for moment: RentalMoment in [.leak, .repaired, .meal, .reply(.voice), .reply(.gesture), .wolves, .warning, .safe, .meal, .leak] {
                 player.stage(moment, reducedMotion: true)
-                XCTAssertEqual(wet.isHidden, moment != .leak)
+                XCTAssertEqual(wet.isHidden, ![.leak, .wolves, .warning, .safe].contains(moment))
             }
         }
     }
@@ -540,7 +562,8 @@ final class WanqingRenderingTests: XCTestCase {
         var previousMip: [UInt8]?
         let shots = [("PhoneArrival", RentalMoment.leak, false, false), ("PhoneTable", .meal, false, false),
                      ("PhoneReply", .reply(.voice), false, true), ("PhoneUnderBed", .repaired, false, true),
-                     ("PhoneFlute", .meal, true, false), ("PhoneWoods", .wolves, false, false)]
+                     ("PhoneFlute", .meal, true, false), ("PhoneWoods", .wolves, false, false),
+                     ("PhoneWarning", .warning, false, false), ("PhoneRefuge", .safe, false, false)]
         for (name, moment, flute, active) in shots {
             try player.update(.init(moment: moment, active: active, inspecting: false, handset: true,
                                     clay: false, reducedMotion: true, flute: flute))
@@ -1103,7 +1126,8 @@ final class WanqingRenderingTests: XCTestCase {
         renderer.pointOfView = hut.camera
         var frames: [[UInt8]] = []
         for (name, moment) in [("Arrival", RentalMoment.leak), ("Mended", .repaired), ("Supper", .meal),
-                               ("Voice", .reply(.voice)), ("Chopsticks", .reply(.gesture)), ("Woods", .wolves), ("Afterward", .safe)] {
+                               ("Voice", .reply(.voice)), ("Chopsticks", .reply(.gesture)), ("Woods", .wolves),
+                               ("Warning", .warning), ("Afterward", .safe)] {
             player.stage(moment, reducedMotion: true)
             let shot = RainShot.frame(moment, paper: false, throughHandset: false)
             try hut.pose(shot, yaw: 0, elevation: 0, zoom: 1)

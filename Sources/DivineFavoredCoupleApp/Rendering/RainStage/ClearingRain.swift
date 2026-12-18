@@ -7,10 +7,20 @@ final class ClearingRain {
     let reflection: SCNNode
     private let field = SCNNode()
     private let runoff: SCNNode
-    private let film: SCNMaterial
+    private let film, bracken: SCNMaterial
     private let bed: ReflectionBed
 
     init(in hut: RainSet) throws {
+        let ferns = try hut.required("Rain_ferns")
+        let bank = ferns.childNodes { node, _ in node.geometry?.name == "Rain_ferns" }
+        guard bank.count == 1, let fronds = bank.first?.geometry, fronds.materials.count == 1,
+              let leaves = fronds.firstMaterial, leaves.name == "Wet_alder",
+              let finish = leaves.copy() as? SCNMaterial else { throw StageAssetError.missing("林下蕨叶") }
+        bracken = finish
+        bracken.isDoubleSided = true
+        bracken.shaderModifiers = [.geometry: Self.gust]
+        bracken.setValue(NSNumber(value: Float.zero), forKey: "rainTimeScale")
+        fronds.firstMaterial = finish
         runoff = try hut.required("TrailRunoff")
         let layers = runoff.childNodes { node, _ in node.geometry?.firstMaterial?.name == "Standing_water" }
         guard layers.count == 1, let pool = layers.first, let mesh = pool.geometry, mesh.materials.count == 1 else {
@@ -65,8 +75,24 @@ final class ClearingRain {
         bed.expose(outside)
         field.isHidden = !outside
         runoff.isHidden = !outside
-        film.setValue(NSNumber(value: Float(reducedMotion || !outside ? 0 : 1)), forKey: "rainTimeScale")
+        let flow = NSNumber(value: Float(reducedMotion || !outside ? 0 : 1))
+        film.setValue(flow, forKey: "rainTimeScale")
+        bracken.setValue(flow, forKey: "rainTimeScale")
     }
+
+    // The fern mesh uses the same Z-up metre axes as the trail. Root
+    // vertices below the soil and the first few centimetres stay fixed.
+    private static let gust = """
+        #pragma arguments
+        float rainTimeScale;
+        #pragma body
+        float3 p = _geometry.position.xyz;
+        float flex = smoothstep(.035, .504, p.z);
+        float phase = dot(p.xy, float2(3.1, -.76)) - 3.91 * p.z;
+        float t = scn_frame.time * rainTimeScale;
+        float gust = sin(1.98*t - phase) + .32 * sin(4.62*t - .71*phase);
+        _geometry.position.xyz += float3(-.029, .006, -.009) * (flex * gust * rainTimeScale);
+        """
 
     private static let rings = """
         #pragma arguments

@@ -13,9 +13,9 @@ from .loom import smooth
 BROW_COMB = (
     (-67, -68, -2, .80), (-64, -65, -6, .64), (-60, -61, 14, .74), (-56, -59, 21, .66),
     (-51, -51, 28, .79), (-46, -49, 33, .77), (-41, -46, 36, .56), (-37, -45, 30, .46),
-    (-31, -38, 36, .59), (-25, -37, 33, .96), (-19, -34, 34.5, .91), (-15, -31, 38, .61),
-    (-10, -26, 35, .47), (-5, -19, 36.5, .76), (0, -15, 33.8, .98), (6, -11, 32.1, 1.),
-    (11, -8, 34.7, .79), (16, -2.3, 38.6, .46), (22, 3.4, 35.2, .87), (27, 9.5, 33.3, .98),
+    (-31, -38, 36, .59), (-25, -37, 33, .96), (-19, -34, 34.5, .91), (-15, -31.6, 37.7, .68),
+    (-10, -28.9, 35.4, .59), (-5, -18.2, 37.4, .75), (0, -14.4, 35.9, .97), (6, -10.9, 34.8, 1.),
+    (11, -6.8, 36.8, .91), (16, -1.8, 40.4, .48), (22, 2.4, 35.3, .93), (27, 8.3, 34.5, .99),
     (34, 40, 30, .52), (41, 43, 29, .79), (46, 47, 28, .72), (51, 55, 19, .86),
     (55, 64, 8, .73), (60, 64, -6, .49), (64, 68, -3, .58), (67, 69, 6, .85),
 )
@@ -71,6 +71,10 @@ def _frontal_arc(t, index, end, comb_x, curve, inner_left, jitter):
     opening = smooth(-30., -19., end) * smooth(-6., -11., end)
     x -= 1.416 * inner_right * np.sin(np.pi * smooth(.445, 1., t))
     x -= 3.39 * opening * np.sin(np.pi * smooth(.48, 1., t))
+    # Continue the diagonal opening up from the cut edge. The two
+    # sides curve towards their neighbours before reaching the brow.
+    parting = np.tanh((end + 7.5) / 2.7) * smooth(19., 4., abs(end + 7.5))
+    x += 3.6 * parting * np.sin(np.pi * smooth(.51, 1., t))
     # Turn the outer tips in toward the face. Keep the last few
     # millimetres free of the crown spring.
     end_turn = (t - 1.) * smooth(.65, .9, t)
@@ -117,7 +121,7 @@ def _half_width(t, end, width, taper, inner_left):
     # The diagonal part opens just above the brow. Let the short
     # strokes break cleanly while retaining the dense layer above.
     cut = smooth(.682, .931, t) * smooth(.999, .824, t)
-    half *= 1. - .47 * cut * smooth(42., 23., abs(end))
+    half *= 1. - .263 * cut * smooth(42., 23., abs(end))
     half *= 1. - (.146 * smooth(50., 28., abs(end)) + .054 * inner_left) * smooth(.635, .85, t)
     return half
 

@@ -31,9 +31,9 @@ def armhole(cap, outward, crest):
     return np.roll(cap, int(np.argmin(cost)), axis=1)
 
 
-def loft(cap, crest, upper, bend, forearm, flare, outward, lip):
+def loft(cap, crest, upper, bend, forearm, flare, outward, lip, ease):
     """Interpolate and relax only the intervals between the anchor rows and the binding."""
-    guides = ((CAP_ROWS, cap[-1] + .005 * outward), (9, crest), (16, upper), (26, bend), (37, forearm),
+    guides = ((CAP_ROWS, cap[-1] + ease * outward), (9, crest), (16, upper), (26, bend), (37, forearm),
               (45, flare[0]), (ROWS - 2, flare[1]), (ROWS - 1, lip))
     rings = np.empty((ROWS, COLUMNS, 3))
     rings[:CAP_ROWS] = cap
@@ -58,7 +58,7 @@ def turnback(rings, opening, wrist, lower, theta):
 
 def cut(label, side, wrist, elbow, cap):
     """Shape the free cloth, before pressing it against planks or the serving table."""
-    require(label in ("Storm", "Bed", "Await", "Taking") and side in ("L", "R"), "Unknown seated sleeve")
+    require(label in ("Storm", "Bed", "Await", "Taking", "Rinse") and side in ("L", "R"), "Unknown seated sleeve")
     sign = 1 if side == "L" else -1
     outward = np.array([sign, 0., 0.])
     theta = np.arange(COLUMNS) * (2 * np.pi / COLUMNS)
@@ -95,9 +95,13 @@ def cut(label, side, wrist, elbow, cap):
     panel = shaft(.32, upper, .057)
     midway = unit(outward + upper)
     crest = shoulder + (panel @ common)[:, None] * common + (panel @ axis)[:, None] * np.cross(common, midway)
+    if label == "Rinse":
+        # Both wrists are raised to the basin. Ease the upper seam away
+        # from the shoulder before it turns down the outside of the arm.
+        crest += .016 * outward
     seam = armhole(cap, outward, crest)
     bend = unit(upper + lower)
-    hanging = {"Await": .045, "Taking": .061, "Bed": .008, "Storm": .008}[label]
+    hanging = {"Await": .045, "Taking": .061, "Bed": .008, "Storm": .008, "Rinse": .021}[label]
     if label == "Bed" and side == "R":
         # Pressed between the cheek, the drawn-up knee and the floor.
         bicep = shoulder + .41 * (elbow - shoulder) + shaft(.32, upper, .042, .72)
@@ -111,6 +115,6 @@ def cut(label, side, wrist, elbow, cap):
     flare = (.21 * elbow + .79 * opening + drape(.90, radius + .007, hanging * .94),
              .034 * elbow + .966 * opening + drape(.98, radius + .0016, hanging * .64))
     lip = opening + drape(1., radius, hanging * .62)
-    rings = loft(seam, crest, bicep, elbow_ring, forearm, flare, outward, lip)
+    rings = loft(seam, crest, bicep, elbow_ring, forearm, flare, outward, lip, .013 if label == "Rinse" else .005)
     outer, lining = turnback(rings, opening, wrist, lower, theta)
     return outer, lining, rain_folds.elbow(ROWS, v, theta)

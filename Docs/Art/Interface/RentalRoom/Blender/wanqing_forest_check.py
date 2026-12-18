@@ -14,6 +14,7 @@ from wanqing_mesh import assembly, components
 from wanqing_trail import LEVEL
 from wanqing_tree_check import pines
 from wanqing_wash import HEIGHT, STAVES
+from wanqing_woodland import FERNS, FRONDS
 
 
 def above(ground, p):
@@ -101,7 +102,7 @@ def boundaries(stage, obstacles, graph):
 
 
 def exterior(stage, ground, litter):
-    vegetation = ("Rain cedar", "Drooping cedar sprays", "Bent sedge")
+    vegetation = ("Rain cedar", "Drooping cedar sprays", "Bent sedge", "Rain ferns")
     obstacles = {name: assembly([stage.objects[name]])[1] for name in vegetation}
     rocks = [obj for obj in stage.objects if obj.name.startswith("Rain dark stone")]
     require(len(rocks) == 51, "Missing stones")
@@ -139,6 +140,11 @@ def pack(stage):
     require(np.max(np.abs(pool.points[:, 2] - LEVEL)) < 1.e-6 and len(litter.points) >= 158 * 24, "Missing water or leaves")
     require(not litter.tree.overlap(ground) and not litter.tree.overlap(pool.tree), "Leaves cut through the trail")
     obstacles = exterior(stage, ground, litter.tree)
+    ferns = stage.objects["Rain ferns"].data
+    roots = components(ferns)
+    require(len(roots) == len(FERNS) * FRONDS + 1 and ferns.materials[0].name == "Wet alder", "Incomplete fern bank")
+    anchored = [ferns.loop_triangles[i].vertices[0] for i, _ in obstacles["Rain ferns"].overlap(ground)]
+    require(len(np.unique(np.searchsorted(roots, anchored, side="right"))) == len(roots) - 1, "Unseated fern")
     sedge = obstacles["Bent sedge"]
     blades = stage.objects["Bent sedge"].data
     require(len(blades.uv_layers) == 1 and blades.materials[0].name == "Wet alder", "Missing sedge veins")

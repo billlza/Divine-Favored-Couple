@@ -43,7 +43,7 @@ def comb_maps(folder):
     travel = (np.arange(comb.SIZE) + .5) / comb.SIZE
     tip = smooth(.731, .953, travel)[:, None, None]
     # Cold blue-black under the knot, with warmer exposed lengths.
-    ink = np.array((.0049, .00457, .00574)) + tip * np.array((.0085, .0051, .0034))
+    ink = np.array((.0049, .00457, .00574)) + tip * np.array((.033, .019, .014))
     rgba[:, :, :3] = texture.srgb(locks.lightness[:, :, None] * ink)
     rgba[:, :, 3] = locks.coverage
     write_data(folder / "Forelock.png", rgba)
@@ -125,7 +125,7 @@ def undercomb(combed):
     inset = .0031 * np.exp(-centre**2)
     # The shorter strokes leave their roots exposed on the negative-X
     # arch. Carry the inner veil a little farther down on that side.
-    inset += .0104 * np.exp(-((across + .017) / .010)**2)
+    inset += .0087 * np.exp(-((across + .014) / .008)**2)
     inset += .0064 * np.exp(-((across - .023) / .012)**2)
     points[:, :, 2] -= (inset - .0053 * smooth(.055, .023, abs(across))) * smooth(.59, .84, cut[:, None])
     for _ in range(2):
@@ -207,6 +207,9 @@ def lock_grid(line, width, index, columns, lift, field, *, arch=False):
         # on a slight diagonal, so groups of hairs end at different heights.
         angle = lane * 2.39 + .94 * layer
         edge = .00236 * np.cos(angle) * across + .00129 * np.sin(angle) * across ** 2
+        # The sheared temple tips run down the cheek. The fuller
+        # central bundles break in smaller steps against the forehead.
+        edge *= .49 + .51 * smooth(.018, .039, abs(line[-1, 0]))
         grid[:, :, 2] += smooth(.76, 1., t)[:, None] * edge
         along = forelocks.progress(t, line[-1, 0])
     tile = comb.lock_uv(lane, along, across)
@@ -270,8 +273,8 @@ def locks(collection, binding, material, finer, guides, scalp):
             # Keep the wisps near the brow in small, uneven pairs. Tilt
             # across a lock as its outline narrows, clear of the temples.
             turn = smooth(.038, .015, abs(line[-1, 0])) * smooth(.72, 1., t)
-            strand[:, 0] += turn * (.0023 * np.cos(i + .83 * j) - .0021 * shift)
-            strand[:, 2] += turn * (.0026 * shift - .0018 * np.cos(.77 * i + .48 * j))
+            strand[:, 0] += turn * (.0018 * np.cos(i + .83 * j) - .0016 * shift)
+            strand[:, 2] += turn * (.0022 + .0023 * shift - .0016 * np.cos(.77 * i + .48 * j))
             loose.append(strand[trace])
             radii.append(rng.uniform(.000076, .000146) * (1 - .99 * t[trace] ** 2.42))
     # The shorter brow hairs skip covered rows up at the root. The arc past

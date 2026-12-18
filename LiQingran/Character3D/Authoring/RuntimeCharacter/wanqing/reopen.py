@@ -254,6 +254,7 @@ def verify(folder):
         passage,
         skin_check,
         temple_fall,
+        wash_check,
     )
 
     art, native, rain = ((folder / "blender", folder / "native", folder / "rain") if folder is not None
@@ -279,9 +280,9 @@ def verify(folder):
         check(image and image.packed_file and image.packed_file.data == (rain / layer).read_bytes(),
               f"Weather layer differs from the game: {layer}")
     first_expression(stage)
-    for name in ("Storm", "Bed", "Upright", "Taking", "Await", "Supper", "HeldChopstick"):
+    for name in ("Storm", "Rinse", "Bed", "Upright", "Taking", "Await", "Supper", "HeldChopstick"):
         group = bpy.data.collections[name]
-        hidden = name in ("Storm", "Bed", "Taking", "HeldChopstick")
+        hidden = name in ("Storm", "Rinse", "Bed", "Taking", "HeldChopstick")
         check(group.hide_render == group.hide_viewport == hidden, f"Wrong meal visibility for {name}")
         group.hide_viewport = False
     bpy.context.view_layer.update()
@@ -293,13 +294,14 @@ def verify(folder):
     supper.oral_surfaces(stage, rain / "Qingran.usdz")
     face_check.motion(stage, supper.stage)
     meals = (1, 25, 49, 73, 97)
-    supper.hands(stage, ("Storm", "Bed", "Await", "Taking"), meals)
+    supper.hands(stage, ("Storm", "Bed", "Await", "Taking", "Rinse"), meals)
     lengths = [f"{pose} {name}" for pose in ("Bed", "Upright") for name in (*fringe.BACK, "Damp wisps")]
     check(not any(n in stage.objects for n in (temple_fall.NAME, temple_fall.BANK)), "Dry locks on the rain-soaked collar")
     supper.groom(stage, (*lengths, rain_locks.NAME), meals)
     gestures.verify_grip()
     clearance.verify()
     dinner = dining.sample(stage)
+    washing = wash_check.sample(stage)
     stage = reopen(art / "Qingran_Riverside.blend", camera="Phrase", fps=24, end=passage.END)
     first_expression(stage, playing=True)
     verify_bamboo(stage.objects["FlutePerformance"])
@@ -346,6 +348,7 @@ def verify(folder):
     reply(stage)
     rainfall(stage)
     dining.verify(stage, dinner)
+    wash_check.verify(stage, washing)
     stage = reopen(art / "Riverside.blend", camera="Flute", fps=24, end=passage.END, dependencies=("//Qingran_Riverside.blend",))
     actor = stage.objects["Qingran at the stream"]
     check(actor.instance_collection and np.allclose(actor.location, MUSICIAN_MARK), "Wrong performance at the stream")

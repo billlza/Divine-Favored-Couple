@@ -1,4 +1,4 @@
-"""Low-frequency contact and fold relief on the four cuts of the old blue-green robe.
+"""Low-frequency contact and fold relief on the fitted cuts of the old blue-green robe.
 
 The first UV layer follows the weave. A second one carries local surface
 measurements. Its values follow the skinned vertex even over a fabric seam.
@@ -10,7 +10,7 @@ from .loom import smooth
 
 LAYER = "st1"
 MATERIALS = ("Washed hemp", "Faded hemp")
-POSES = ("Storm", "Bed", "Await", "Taking")
+POSES = ("Storm", "Bed", "Await", "Taking", "Rinse")
 
 
 def field(points, normals, edges, samples):
@@ -115,6 +115,8 @@ def bake(stage):
             prefixes = ("Tailored ", pose + " ")
             if pose in ("Await", "Taking"):
                 prefixes += ("Supper ",)
+            elif pose == "Rinse":
+                prefixes += ("Storm gathered skirt",)
             group = [obj for obj in cloth if obj.name.startswith(prefixes)]
             names = ("Qingran complexion", "Lapel robe", "Lapel shirt", pose + " hand L", pose + " hand R")
             blockers = [stage.objects[name] for name in names]

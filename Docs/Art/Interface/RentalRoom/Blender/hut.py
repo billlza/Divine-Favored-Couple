@@ -13,6 +13,7 @@ from mathutils import Vector
 
 
 def furnished():
+    from wanqing_eaves import bar, porch
     from wanqing_shelter import BED, BED_LEVEL, bed, stonework, stove, timbers
     from wanqing_table import lamp, lay, seal
     from wanqing_textiles import folded_clothes
@@ -21,6 +22,8 @@ def furnished():
     root = empty("Mended")
     timbers(root, False)
     stonework(root)
+    porch(root)
+    bar(root)
     bed(root)
     stove(root)
     lay(root)
@@ -35,6 +38,7 @@ def furnished():
 
 
 def marks():
+    from wanqing_eaves import stations
     from wanqing_layout import (
         ACTOR_MARK,
         BED_HIDE,
@@ -65,8 +69,10 @@ def marks():
     portrait = seated("Meal", (.441, -1.796, 1.649), (.039, .013, 1.239), 40)
     seated("Reply", (-.273, -.943, 1.558), (.061, .137, 1.484), 47)
     seated("Fingers", (-.449, -.837, 1.364), (-.026, -.154, 1.064), 45)
-    camera("Wolves", (2.68, -2.35, 1.01), (4.03, 2.24, .763), 39)
-    seated("Shelter", (-.626, -1.53, 1.526), (.023, .166, 1.384), 48)
+    stations()
+    camera("Wolves", (2.78, -2.37, 1.115), (3.93, 2.24, .751), 38)
+    camera("Rinse", (3.551, -1.271, 1.095), (2.706, .763, .736), 36)
+    camera("Shelter", (.695, -1.867, 1.046), (1.728, -.29, .916), 24)
     light("Cold window", (-.56, 1.163, 1.959), (.04, .18, 1.3), 89, (.52, .72, 1), 1.02)
     light("Fire bounce", (-1, -.43, 1.20), (.06, .16, 1.38), 51, (1, .55, .25), .73)
     light("Clouds", (.65, -1.22, 2.06), (0, .19, 1.43), 106, (.89, .82, .70), 1.42)

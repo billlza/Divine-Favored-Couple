@@ -84,6 +84,39 @@ def check_combed_normals(stage, path):
     check_hair_faces(xyz[indices].reshape(-1, 3, 3), n.reshape(-1, 3, 3), path.name)
 
 
+def check_wash_set(stage):
+    """The two seats are world marks. Moving either under a prop would change the actor frame."""
+    root = stage.GetDefaultPrim()
+    marks = ["WashMark", "RefugeMark"]
+    marks.extend(camera + part for camera in ("Wolves", "Rinse", "Shelter")
+                 for part in ("Eye", "Aim", "TravelMin", "TravelMax"))
+    for name in marks:
+        mark = root.GetChild(name)
+        check(mark and mark.IsActive() and mark.IsA(UsdGeom.Xform), f"Missing stage mark {name}")
+    for path in ("Mended/WashEave/EaveLantern", "Mended/WashEave/RainLip", "Mended/DoorLatch",
+                 "Mended/WashBasin/Waterline", "Mended/WashBasin/Washed_platter", "Rain_ferns"):
+        prop = stage.GetPrimAtPath(root.GetPath().AppendPath(path))
+        check(prop and prop.IsActive() and prop.IsA(UsdGeom.Xform), f"Missing prop {path}")
+        if not path.endswith("/RainLip"):
+            check(any(p.IsA(UsdGeom.Mesh) for p in Usd.PrimRange(prop)), f"Empty prop {path}")
+
+
+def check_wash_arms(stage):
+    """Reject a visible but unbound hand or a sleeve lost during packaging."""
+    for side in "LR":
+        hand = "Rinse_hand_" + side
+        parts = [hand, *(hand + "_nail_" + str(i) for i in range(5))]
+        parts.extend(f"Rinse_{item}_{side}" for item in ("hanging_sleeve", "turned_cuff", "mended_sleeve"))
+        for name in parts:
+            path = stage.GetDefaultPrim().GetPath().AppendPath(f"LiQingran_Rig/{name}/{name}")
+            prim = stage.GetPrimAtPath(path)
+            check(prim and prim.IsActive() and prim.IsA(UsdGeom.Mesh) and prim.HasAPI(UsdSkel.BindingAPI),
+                  f"Missing bound mesh {name}")
+            binding = UsdSkel.BindingAPI(prim)
+            check(binding.GetInheritedSkeleton() and binding.GetJointWeightsPrimvar().HasValue()
+                  and binding.GetJointIndicesPrimvar().HasValue(), f"Missing armature or weights on {name}")
+
+
 def check_package(path, domain):
     """Resolve each actual USD texture and cross-check mesh point IDs with the binary normal streams."""
     entries, normals = domain
@@ -151,9 +184,12 @@ def check_package(path, domain):
             check(f"textures/Bank{name}.png" in textures and f"textures/{name}.png" not in textures,
                   f"Incorrect river dye for {name}")
     if path.stem == "Hut":
+        check_wash_set(stage)
         check("textures/GarnetirisAlbedo.png" in textures and len(seen) == 5, "Missing eyes or breathing coat")
     if path.stem == "Qingran":
         from wanqing_hemp import CUTS
+
+        check_wash_arms(stage)
 
         layers = {f"textures/{name}{layer}.png" for name in CUTS for layer in ("", "Normal", "Roughness")}
         check(layers <= textures, f"Missing worn fabrics in {path.name}: {layers - textures}")

@@ -145,6 +145,29 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         }
     }
 
+    func testFoldRimScattersWarmLightOnlyAlongTheGrazingArc() throws {
+        let samples = try sampleSurface("inspectRim", count: 65, kernelSource: """
+        kernel void inspectRim(device float4 *out [[buffer(0)]], uint i [[thread_position_in_grid]],
+                               uint count [[threads_per_grid]]) {
+            float t = float(i) / float(count - 1);
+            float3 rim = skinRimScatter(.65, .18, .4, t);
+            float masked = skinRimScatter(0., .18, .4, t).r + skinRimScatter(1., .18, .4, t).r
+                         + skinRimScatter(.6, 1., .4, t).r;
+            out[i] = float4(rim, masked);
+        }
+        """)
+        let side = try XCTUnwrap(samples.first)
+        XCTAssertGreaterThan(side.x, side.y)
+        XCTAssertGreaterThan(side.y, side.z)
+        XCTAssertGreaterThan(side.z, 0)
+        XCTAssertEqual(samples.last, .zero)
+        for (first, next) in zip(samples, samples.dropFirst()) {
+            XCTAssertEqual(first.w, 0)
+            XCTAssertLessThanOrEqual(next.x, first.x)
+            XCTAssertLessThan(first.x - next.x, 0.012)
+        }
+    }
+
     func testSkinScatteringAcrossTheLightTerminator() throws {
         let count = 65
         let samples = try sampleSurface("illuminateSkin", count: count, kernelSource: """

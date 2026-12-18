@@ -119,7 +119,7 @@ final class RoofLeak {
         }
     }
 
-    private static func droplet() -> NSImage {
+    static func droplet() -> NSImage {
         NSImage(size: .init(width: 32, height: 32), flipped: false) { rect in
             for (margin, alpha) in [(1.0, 0.14), (4, 0.54), (9, 0.97)] {
                 NSColor.white.withAlphaComponent(alpha).setFill()

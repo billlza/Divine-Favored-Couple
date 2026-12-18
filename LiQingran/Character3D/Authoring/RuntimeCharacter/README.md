@@ -7,7 +7,7 @@
 | 要处理的内容 | Blender 工程或源代码 | 在游戏里负责什么 |
 | --- | --- | --- |
 | 脸、头发、全身比例、待机和走路 | [Qingran_Wanqing.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Qingran_Wanqing.blend) | Metal 主角。默认相机为 `Full length`，近景选 `Portrait`、`Front study` 或 `Temple detail` |
-| 雨夜蜷缩、床下、桌旁两套手势 | [Qingran_Shelter.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Qingran_Shelter.blend) | `Qingran.usdz`，通过集合切换姿势，`Chopsticks` 相机可检查手指与筷子 |
+| 雨夜蜷缩、床下、桌旁两套手势与盆边洗碗 | [Qingran_Shelter.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Qingran_Shelter.blend) | `Qingran.usdz`，通过集合切换姿势，`Chopsticks` 相机可检查手指与筷子 |
 | 茅屋、饭桌与林外 | [Wanqing.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Wanqing.blend) | 布景和灯位，链接同目录的 `Qingran_Shelter.blend` |
 | 笛子、指法与袖口 | [Qingran_Riverside.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Qingran_Riverside.blend) | `QingranFlute.usdz`，`Phrase` 看整体，`Playing portrait` 看上半身，`Fingering` 看整段指法，复核双手在 29 个动作采样中的取景，`Hairpin detail` 看银簪。每秒 24 帧，第 577 帧接回第 1 帧 |
 | 溪流与岸边 | [Riverside.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Riverside.blend) | `FluteBank.usdz`，链接同目录的 `Qingran_Riverside.blend` |
@@ -22,6 +22,29 @@
 - [鼻翼](wanqing/planes.py)在头部局部坐标中修形，单位为毫米。鼻孔两角下垂，中央成拱。下缘沿表面法线平滑，各种口型共用同一份位移。[皮肤贴图](wanqing/dermis.py)在原始烘焙坐标中采样。鼻翼背光面的颜色和粗糙度连续变化，鼻孔开口保留几何深度。
 - 河畔演出的右袖由 [Trailing silk R 和 Silk corner R](wanqing/breeze.py) 依次带动。后一个关节只接收相对前一个关节的旋转差。两者的蒙皮权重之和等于这块布原有的受风权重，单个顶点最多受四个关节影响。腰绦沿用前一个关节。行走角色的 60 个关节和原绑定保持不变。
 - [动作曲线](wanqing/silk_motion.py)在 24 秒内闭合，外角比肘下晚四分之一秒转向。修改衣褶后，先在定型的袖片上重新计算权重，再运行 `verify_wanqing.py` 检查 577 帧中的接触、翻面、法线与 USD 回读位置。`WanqingRenderingTests.testTheBrocadeTurnsWithTheBreezeAndClosesTheLoop` 通过游戏内的 SceneKit 骨架确认袖角有相对运动，两节都能回到循环起点。
+
+## 饭后到示警
+
+[原著第三章](https://fanqienovel.com/reader/7442185102727053886)交代屋内用饭。[第四章](https://fanqienovel.com/reader/7442238996136067646)写到雨中洗碗和五只黑狼，前三只、后两只。檐下的灯、木盆和落闩位置是为了让玩家看清动作和退路所作的美术设计。
+
+| 游戏状态 | 机位和站位 | 检查重点 |
+| --- | --- | --- |
+| `wolves` | 林边全景，`WashMark` | 近处三狼，林中两狼。手分别贴近木盆边和盘沿，桌边的手与筷子已隐藏 |
+| `warning` | 檐下近景，仍在 `WashMark` | 颈、首转向门口，两手留在盆边。开启减少动态效果后直接到抬头姿势 |
+| `safe` | 切至门内的 `RefugeMark` | 门闩与护符可见，双手收回。镜头切换省略了从盆边跑回门内的过程 |
+
+[屋檐和门闩](../../../../Docs/Art/Interface/RentalRoom/Blender/wanqing_eaves.py)定义两处站位。调整盆、盘或门板时，在[动作校验](wanqing/wash_check.py)里复核双手在 97 帧中是否漂移、两侧接触间距及衣摆与地面的关系。[抬头与行礼](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/HutGesture.swift)共用呼吸骨架，换场时先清除上个动作的约束权重。宽袖随河畔演出的骨架运动，盆边用单独的旧衫袖片。
+
+在支持 Metal 的 Mac 上从仓库根目录复拍。`Woods`、`Warning`、`Afterward` 对应三个机位，`PhoneWarning` 和 `PhoneRefuge` 用来核对手持手机里的二次渲染。
+
+```sh
+set -eu
+mkdir -p .build
+frames=$(mktemp -d "$PWD/.build/eaves.XXXXXX")
+DFC_CHARACTER_EVIDENCE="$frames" swift test --build-system native --jobs 3 \
+  --filter 'WanqingRenderingTests.testChapterShots|WanqingRenderingTests.testHandsetReceivesFreshDrawsAcrossChapterAndFluteSwitches|PortraitExpressionTests.testTheWarningTurnsHerHeadAndResetsWhenSheLeavesTheBasin'
+printf '%s\n' "$frames"
+```
 
 ## 游戏资源与 CI
 

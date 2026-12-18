@@ -62,6 +62,17 @@ def rest(rig, side, label, fingers):
         shoulder = np.array([.153, -.085, 1.31])
         pole = np.array([.235, -.28, 1.175])
         axes = palm(side, (-1, -.13, -.19), (0, 1, 0))
+    elif label == "Rinse":
+        # Kneeling behind the low tub. Reach past each side of the raised
+        # knee, the injured wrist beside the platter and the other at the rim.
+        shoulder = np.array([.161 * sign, -.067, 1.318])
+        pole = np.array([.428 * sign, -.24, 1.214])
+        if side == "R":
+            wrist = np.array([-.148, -.52095, 1.461])
+            axes = palm(side, (.281, -.96, -.031), (.55, .16, -.82))
+        else:
+            wrist = np.array([.155, -.491, 1.454])
+            axes = palm(side, (-.30, -.94, -.23), (-.57, .23, -.81))
     elif label == "Storm":
         z = 1.136 if side == "L" else 1.234
         # The upper hand rests on the high knee and the lower touches the projecting front pleat.
@@ -144,7 +155,7 @@ def hands(rig, collection, cloths, caps, repair):
     wrist = injured_wrist(source)
     wanqing_chopsticks.finishes()
     chain = source[2] * HAND_SCALE
-    for label in ("Await", "Taking", "Storm", "Bed"):
+    for label in ("Await", "Taking", "Storm", "Bed", "Rinse"):
         for side in ("R", "L"):
             drawing = TABLE.get((label, side))
             pose = table_gesture(rig, side, label, drawing, chain) if drawing else rest(rig, side, label, chain)
@@ -153,6 +164,8 @@ def hands(rig, collection, cloths, caps, repair):
             # world space during the lift. The lower hand under the bed moves with her cheek.
             if label == "Taking":
                 bone = "forearm_R" if side == "R" else "root"
+            elif label == "Rinse":
+                bone = "root"
             elif label == "Bed" and side == "R":
                 bone = "head"
             else:

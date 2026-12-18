@@ -6,10 +6,11 @@ import SceneKit
 /// Each transition establishes the complete appearance, including a load straight from a save.
 final class HutPerformance {
     private let broken, mended, clothes, tableSticks: SCNNode
-    private let mat, bed, underBed, table, meal, washing: SCNNode
+    private let mat, bed, underBed, table, meal: SCNNode
+    private let washing: WashPlace
     private let wardrobe: Wardrobe
     private let expressions: PortraitExpressions
-    private let bow: TableSalute
+    private let gesture: HutGesture
     private let consent: MealConsent
     private let steam: RiceSteam
     private let glaze: GlazeDrops
@@ -33,7 +34,7 @@ final class HutPerformance {
         clothes = try set.required("FoldedClothes")
         tableSticks = try set.required("MealChopsticks")
         meal = try set.required("HotMeal")
-        washing = try set.required("WashBasin")
+        washing = try WashPlace(in: set)
         mat = try set.required("MatMark")
         bed = try set.required("BedMark")
         underBed = try set.required("UnderBedContact")
@@ -44,7 +45,7 @@ final class HutPerformance {
         try RainLights.complexion(face: skin, body: nape)
         rainFilm = try Self.weathering(on: skin)
         leak = try RoofLeak(set)
-        bow = try TableSalute(actor: wardrobe.actor)
+        gesture = try HutGesture(actor: wardrobe.actor)
         consent = try MealConsent(set)
         steam = try RiceSteam(set)
         glaze = try GlazeDrops(set)
@@ -67,18 +68,21 @@ final class HutPerformance {
         RainLights.tableReturn(on: meal)
         let canopy = SCNNode()
         canopy.name = "ForestRain"
-        canopy.simdPosition = [4.91, 4.1, -3.35]
-        rain.emitterShape = SCNBox(width: 5.8, height: 0.01, length: 5.4, chamferRadius: 0)
+        // Leave the space between the eaves and the warning camera clear.
+        // The roof has a separate, much slower curtain of runoff.
+        canopy.simdPosition = [5.62, 4.1, -2.99]
+        rain.emitterShape = SCNBox(width: 4.12, height: 0.01, length: 6.18, chamferRadius: 0)
         rain.birthLocation = .volume
         rain.birthDirection = .constant
         rain.emittingDirection = SCNVector3(-0.12, -1, 0.02)
         rain.particleVelocity = 6
         rain.particleVelocityVariation = 0.61
-        rain.stretchFactor = 0.021
-        rain.particleSize = 0.0031
+        rain.particleImage = RoofLeak.droplet()
+        rain.stretchFactor = 0.012
+        rain.particleSize = 0.0035
         rain.particleSizeVariation = 0.0006
         rain.particleLifeSpan = 0.72
-        rain.particleColor = NSColor(srgbRed: 0.63, green: 0.74, blue: 0.83, alpha: 0.185)
+        rain.particleColor = NSColor(srgbRed: 0.63, green: 0.74, blue: 0.83, alpha: 0.32)
         canopy.addParticleSystem(rain)
         set.scene.rootNode.addChildNode(canopy)
 
@@ -117,15 +121,17 @@ final class HutPerformance {
     func stage(_ moment: RentalMoment, reducedMotion: Bool) {
         let pose = HutPose(moment)
         let leaking = pose == .sheltering
-        let outside = moment == .wolves || moment == .warning
+        let outside = pose == .washing
         let cleared = outside || moment == .safe
         rainFilm.intensity = switch pose {
         case .sheltering: 1
+        case .washing: 0.91
+        case .refuge: 0.78
         case .hiding: 0.72
         case .waiting, .holding: 0.23
         }
         meal.isHidden = cleared
-        washing.isHidden = !cleared
+        washing.stage(outside: outside, barred: pose == .refuge, reducedMotion: reducedMotion)
         broken.isHidden = !leaking
         mended.isHidden = leaking
         clothes.isHidden = leaking
@@ -134,11 +140,13 @@ final class HutPerformance {
         // The moving pair is skinned to the same bone as the hand. The resting pair belongs to the table.
         let mark: SCNNode = switch pose {
         case .sheltering: mat
+        case .washing: washing.outside
+        case .refuge: washing.inside
         case .hiding: bed
         case .waiting, .holding: table
         }
         wardrobe.show(pose, at: mark, relativeTo: table)
-        bow.stage(moment, reducedMotion: reducedMotion)
+        gesture.stage(moment, reducedMotion: reducedMotion)
         consent.stage(moment, reducedMotion: reducedMotion)
         steam.stage(moment, reducedMotion: reducedMotion)
         glaze.stage(visible: !leaking && !cleared, reducedMotion: reducedMotion)
@@ -156,11 +164,13 @@ final class HutPerformance {
 }
 
 private enum HutPose {
-    case sheltering, hiding, waiting, holding
+    case sheltering, hiding, waiting, holding, washing, refuge
 
     init(_ moment: RentalMoment) {
         switch moment {
         case .leak: self = .sheltering
+        case .wolves, .warning: self = .washing
+        case .safe: self = .refuge
         case .repaired: self = .hiding
         case .reply(.gesture): self = .holding
         default: self = .waiting
@@ -170,7 +180,7 @@ private enum HutPose {
 
 private struct Wardrobe {
     let actor: SCNNode
-    let crouched, hiding, upright, eating, salute, held: [SCNNode]
+    let drawnUp, foldedArms, washing, hiding, upright, eating, salute, held: [SCNNode]
 
     init(_ set: RainSet) throws {
         guard let actor = set.actor else { throw StageAssetError.missing("李清然") }
@@ -184,7 +194,13 @@ private struct Wardrobe {
             }
             return matching
         }
-        crouched = try select("Storm_", including: ["Storm_gathered_skirt", "Storm_hand_R", "Storm_hand_L"])
+        let folded = try select("Storm_", including: ["Storm_gathered_skirt", "Storm_patched_hem", "Storm_knee",
+                                                     "Storm_hand_R", "Storm_hand_L", "Storm_Rain_locks"])
+        let shared = Set(["Storm_gathered_skirt", "Storm_patched_hem", "Storm_knee", "Storm_Rain_locks"])
+        drawnUp = folded.filter { shared.contains($0.geometry?.name ?? "") }
+        foldedArms = folded.filter { !shared.contains($0.geometry?.name ?? "") }
+        washing = try select("Rinse_", including: ["Rinse_hand_L", "Rinse_hand_R",
+                                                  "Rinse_hanging_sleeve_L", "Rinse_hanging_sleeve_R"])
         hiding = try select("Bed_", including: ["Bed_gathered_skirt", "Bed_hand_R", "Bed_hand_L", "Bed_Damp_wisps"])
         upright = try select("Upright_", including: ["Upright_Damp_wisps"])
         eating = try select("Supper_", including: ["Supper_lap", "Supper_Tailored_band"])
@@ -198,7 +214,10 @@ private struct Wardrobe {
     func show(_ pose: HutPose, at mark: SCNNode, relativeTo origin: SCNNode) {
         actor.simdWorldPosition = mark.simdWorldPosition
         actor.simdWorldOrientation = mark.simdWorldOrientation * origin.simdWorldOrientation.inverse
-        for node in crouched { node.isHidden = pose != .sheltering }
+        let folded = pose == .sheltering || pose == .refuge
+        for node in drawnUp { node.isHidden = !folded && pose != .washing }
+        for node in foldedArms { node.isHidden = !folded }
+        for node in washing { node.isHidden = pose != .washing }
         for node in hiding { node.isHidden = pose != .hiding }
         for node in upright { node.isHidden = pose == .hiding }
         for node in eating { node.isHidden = pose != .waiting && pose != .holding }

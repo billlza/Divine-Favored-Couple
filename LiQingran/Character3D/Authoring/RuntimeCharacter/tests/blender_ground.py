@@ -28,7 +28,8 @@ class GroundTests(unittest.TestCase):
         sys.dont_write_bytecode = True
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
         from build_wanqing import RESOURCES, WORKSHOP
-        from wanqing import uv_check
+        sys.path.insert(0, str(WORKSHOP))
+        from wanqing import packages, uv_check
 
         parser = argparse.ArgumentParser(description=__doc__)
         parser.add_argument("--stage", type=Path)
@@ -36,6 +37,7 @@ class GroundTests(unittest.TestCase):
         scene_file = (folder / "blender" if folder else WORKSHOP) / "Wanqing.blend"
         cls.archive = (folder / "rain" if folder else RESOURCES.parent / "RainStage") / "Hut.usdz"
         cls.charts = uv_check
+        cls.packages = packages
         if bpy.ops.wm.open_mainfile(filepath=str(scene_file.resolve()), load_ui=False, use_scripts=False) != {"FINISHED"}:
             raise RuntimeError(f"Failed to open {scene_file}")
         # A broken fixture could make the negative tests pass for the wrong reason.
@@ -55,6 +57,44 @@ class GroundTests(unittest.TestCase):
 
     def tearDown(self):
         self.assertFalse(self.stage.GetRootLayer().dirty, "A mutation escaped the USD session layer")
+
+    def test_seats_and_lens_marks_survive_the_conversion_to_y_up(self):
+        self.packages.check_wash_set(self.stage)
+        cache = UsdGeom.XformCache(self.time)
+        for name in ("WashMark", "RefugeMark", "WolvesEye", "RinseEye", "ShelterEye", "RinseAim"):
+            with self.subTest(name=name):
+                mark = self.stage.GetDefaultPrim().GetChild(name)
+                actual = np.asarray(cache.GetLocalToWorldTransform(mark))
+                source = np.asarray(bpy.context.scene.objects[name].matrix_world)
+                expected = source[[0, 2, 1], :] * np.array([[1.], [1.], [-1.]])
+                np.testing.assert_allclose(actual.T[:3] * UsdGeom.GetStageMetersPerUnit(self.stage),
+                                           expected, rtol=0, atol=1.e-6)
+
+    def test_missing_wash_position_or_empty_door_bolt_fails_the_scene_check(self):
+        self.packages.check_wash_set(self.stage)
+        seat = self.stage.GetDefaultPrim().GetChild("WashMark")
+        seat.SetActive(False)
+        with self.assertRaisesRegex(ValueError, "Missing stage mark WashMark"):
+            self.packages.check_wash_set(self.stage)
+        seat.SetActive(True)
+        self.packages.check_wash_set(self.stage)
+        bolt = self.stage.GetDefaultPrim().GetChild("Mended").GetChild("DoorLatch")
+        for child in list(bolt.GetChildren()):
+            child.SetActive(False)
+        with self.assertRaisesRegex(ValueError, "Empty prop Mended/DoorLatch"):
+            self.packages.check_wash_set(self.stage)
+
+    def test_unbound_rinsing_hand_cannot_ship(self):
+        from pxr import UsdSkel
+
+        body = Usd.Stage.Open(str(self.archive.with_name("Qingran.usdz").resolve()))
+        body.SetEditTarget(body.GetSessionLayer())
+        self.packages.check_wash_arms(body)
+        hand = body.GetDefaultPrim().GetChild("LiQingran_Rig").GetChild("Rinse_hand_L").GetChild("Rinse_hand_L")
+        UsdSkel.BindingAPI(hand).GetJointWeightsPrimvar().GetAttr().Block()
+        with self.assertRaisesRegex(ValueError, "Missing armature or weights on Rinse_hand_L"):
+            self.packages.check_wash_arms(body)
+        self.assertFalse(body.GetRootLayer().dirty)
 
     def test_shared_shader_coordinates_continue_across_the_sill(self):
         self.assertEqual(UsdGeom.GetStageUpAxis(self.stage), UsdGeom.Tokens.y)

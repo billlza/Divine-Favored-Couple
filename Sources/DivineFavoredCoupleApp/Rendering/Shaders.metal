@@ -1234,7 +1234,9 @@ inline float hairCoverage(constant CharacterSurfaceUniforms& surface, float alph
     if (surface.finish != CharacterFinish::hair) return 1.0;
     // Solid hair has alpha 1. Fine strands encode their area directly, while the broader
     // cards have filaments packed densely into the alpha atlas.
-    float coverage = surface.hasDetail ? smoothstep(.085, .92, alpha) : alpha;
+    // The atlas already integrates the projected widths. Preserve the
+    // half-covered pixels at the tips instead of thresholding them twice.
+    float coverage = surface.hasDetail ? mix(alpha, smoothstep(.035, .985, alpha), .24) : alpha;
     if (coverage < .065) discard_fragment();
     return coverage;
 }
@@ -1308,6 +1310,15 @@ inline float skinHorizon(float occlusion, float facing) {
 inline float3 skinFoldBounce(float occlusion, float poreLight) {
     float returnPath = (1. - poreLight) * smoothstep(.23, .79, occlusion);
     return float3(.104, .068, .057) * returnPath;
+}
+
+// Light returning through thin skin at the rim of a fold travels a
+// shorter path than light scattered out of the centre of the cavity.
+inline float3 skinRimScatter(float occlusion, float poreLight, float curvature, float facing) {
+    float rim = smoothstep(.15, .58, occlusion) * (1. - smoothstep(.88, 1., occlusion));
+    float grazing = 1. - smoothstep(.12, .85, abs(facing));
+    float path = (.62 + .38 * smoothstep(.04, .42, curvature)) * (1. - poreLight);
+    return float3(.402, .193, .113) * (rim * grazing * path);
 }
 
 // In a covered scene the upper opening, the walls and the floor occupy
@@ -1501,7 +1512,11 @@ fragment float4 authoredCharacterFragmentShader(
     // The pigment swatch represents one fibre. Short paths through the outer
     // layers of a lock are still attenuated by the neighbouring shafts.
     float dye = albedo.g;
-    if (lock) albedo *= float3(.322, .242, .273);
+    if (lock) {
+        // Light travels through fewer layers of pigment at an open tip.
+        float core = smoothstep(.17, .96, sampleColor.a);
+        albedo *= mix(float3(.87, .72, .65), float3(.322, .242, .273), core);
+    }
     float3 color = albedo * float3(.27,.29,.32) * (1. - surface.metallic);
     if (surface.finish == CharacterFinish::skin) {
         float up = smoothstep(-.73, .41, N.y);
@@ -1595,6 +1610,7 @@ fragment float4 authoredCharacterFragmentShader(
     color *= openSky;
     if (surface.hasSkinResponse) {
         color += albedo * skinFoldBounce(in.occlusion, poreLight);
+        color += sqrt(albedo) * skinRimScatter(in.occlusion, poreLight, curvature, dot(normal, V));
     }
     for (int i=0;i<lighting.activeLightCount && i<MAX_LIGHTS;i++) {
         Light light = lighting.lights[i];

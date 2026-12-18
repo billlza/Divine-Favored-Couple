@@ -21,8 +21,9 @@ struct RainShot: Equatable {
         case .meal: return Self(set: .hut, name: "Meal", lens: 40)
         case .reply(.voice): return Self(set: .hut, name: "Reply", lens: 47)
         case .reply(.gesture): return Self(set: .hut, name: "Fingers", lens: 45)
-        case .wolves, .warning: return Self(set: .hut, name: "Wolves", lens: 39)
-        default: return Self(set: .hut, name: "Shelter", lens: 48)
+        case .wolves: return Self(set: .hut, name: "Wolves", lens: 38)
+        case .warning: return Self(set: .hut, name: "Rinse", lens: 36)
+        default: return Self(set: .hut, name: "Shelter", lens: 24)
         }
     }
 }

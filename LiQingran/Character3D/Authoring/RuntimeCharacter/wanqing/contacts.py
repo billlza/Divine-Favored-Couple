@@ -271,7 +271,7 @@ def cuff(stage, graph, label, side):
 
 
 def clothing(stage, graph):
-    """Inspect the four wardrobes separately. Hidden alternatives occupy the same space."""
+    """Inspect the wardrobes separately. Hidden alternatives occupy the same space."""
     robe = BVHTree.FromObject(stage.objects["Tailored robe"], graph)
     head = BVHTree.FromObject(stage.objects["Qingran complexion"], graph)
 
@@ -282,12 +282,12 @@ def clothing(stage, graph):
 
     upright = drape("Upright Damp wisps")
     wet = {"Storm": (upright, drape(rain_locks.NAME)), "Bed": (drape("Bed Damp wisps"),),
-           "Await": (upright,), "Taking": (upright,)}
+           "Await": (upright,), "Taking": (upright,), "Rinse": (upright,)}
     lap = skin(stage.objects["Supper lap"], graph)
     sharpest = 0.
-    for label in ("Storm", "Bed", "Await", "Taking"):
-        skirt = skin(stage.objects[label + " gathered skirt"], graph) if label in ("Storm", "Bed") else lap
-        hair = wet[label]
+    for label, hair in wet.items():
+        legs = "Storm" if label == "Rinse" else label
+        skirt = skin(stage.objects[legs + " gathered skirt"], graph) if legs in ("Storm", "Bed") else lap
         require(not any(skirt.overlap(lock) for lock in hair), f"Hair through {label} skirt at {stage.frame_current}")
         require(not skirt.overlap(head), f"{label} skirt reaches bare skin at {stage.frame_current}")
         sleeves = []
@@ -303,9 +303,9 @@ def clothing(stage, graph):
                 for name, other in (("hand", palm), ("robe", robe), ("skin", head), ("skirt", skirt)):
                     require(not surface.overlap(other), f"{label} {side} {part} crosses {name} at {stage.frame_current}")
             sleeves.append((outer, inner, thread, palm))
-        if label in ("Storm", "Bed"):
-            knee = skin(stage.objects[label + " knee"], graph)
-            yarn = BVHTree.FromObject(stage.objects[label + " patched hem"], graph)
+        if legs in ("Storm", "Bed"):
+            knee = skin(stage.objects[legs + " knee"], graph)
+            yarn = BVHTree.FromObject(stage.objects[legs + " patched hem"], graph)
             require(not knee.overlap(skirt) and not knee.overlap(yarn), f"{label} knee through fabric at {stage.frame_current}")
             require(not any(knee.overlap(piece) for arm in sleeves for piece in arm), f"Arm through {label} knee at {stage.frame_current}")
         right, left = sleeves

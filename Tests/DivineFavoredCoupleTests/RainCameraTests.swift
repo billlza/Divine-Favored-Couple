@@ -10,7 +10,7 @@ final class RainCameraTests: XCTestCase {
                        .frame(.desk, paper: true, throughHandset: false),
                        .frame(.home, paper: false, throughHandset: false),
                        .frame(.leak, paper: false, throughHandset: true)]),
-            (.hut, [RentalMoment.leak, .repaired, .meal, .reply(.voice), .reply(.gesture), .wolves, .safe].map {
+            (.hut, [RentalMoment.leak, .repaired, .meal, .reply(.voice), .reply(.gesture), .wolves, .warning, .safe].map {
                 RainShot.frame($0, paper: false, throughHandset: false)
             }),
             (.flute, [.frame(.meal, paper: false, throughHandset: false, flute: true)]),
@@ -58,9 +58,10 @@ final class RainCameraTests: XCTestCase {
             XCTAssertLessThan(high.x, try point("Right_wall").x - 0.1)
             XCTAssertGreaterThan(low.y, try point("Bookmatched_plank_0").y + 0.05)
         case .hut:
-            if shot.name == "Wolves" {
+            if shot.name == "Wolves" || shot.name == "Rinse" {
                 XCTAssertGreaterThan(low.x, try point("Door").x + 0.2)
                 XCTAssertGreaterThan(low.y, 0.3)
+                XCTAssertGreaterThan(low.z, try point("WashBasin").z + 0.45)
             } else {
                 XCTAssertGreaterThan(low.x, try point("West_stone_wall").x + 0.1, shot.name)
                 XCTAssertLessThan(high.x, try point("Door").x - 0.1, shot.name)

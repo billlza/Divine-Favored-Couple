@@ -170,3 +170,55 @@ class Cedars:
         for i in (1, 2):
             sprays.data.materials.append(MAT[f"Rain needles {i}"])
         sprays.data.polygons.foreach_set("material_index", self.dyes)
+
+
+# At the edge of the clearing the smaller ferns sit in the lee of the taller clump.
+# Keep a clear sight line over the wash and across the reflected silhouette.
+FERNS = ((4.941, .482, .36), (5.152, .694, .49), (5.535, 1.124, .28), (5.743, .933, .39))
+FRONDS = 7
+
+
+def ferns(terrain):
+    """Arch the rachis above the soil. Each pair of folded leaflets joins its real edges."""
+    rng = random.Random(472)
+    points, faces, chart_uv = [], [], []
+    for x, y, height in FERNS:
+        for i in range(FRONDS):
+            a = i * 2.4 + rng.uniform(-.28, .28)
+            out = Vector((math.cos(a), math.sin(a), 0.))
+            across = Vector((-out.y, out.x, 0.))
+            site = Vector((x, y, 1.)) + out * rng.uniform(.018, .062)
+            root = terrain.ray_cast(site, (0, 0, -1), 2.)[0]
+            if root is None or root.z < LEVEL:
+                raise ValueError(f"Bracken outside the dry bank at {site}")
+            root.z -= min(.006, (root.z - LEVEL) * .64)
+            height_scale = height * rng.uniform(.65, 1.27)
+            length = rng.uniform(.43, 1.32)
+            start = len(points)
+            for j in range(12):
+                t = j / 11
+                bend = .94 * t ** 1.43
+                rise = 1.98 * t - 1.32 * t**2
+                centre = root + height_scale * (out * (length * bend) + Vector((0., 0., rise)))
+                half = .0031 * (1 - .88 * t)
+                points.extend((centre - half * across, centre + half * across))
+                chart_uv.extend(((.119, t), (.131, t)))
+            for j in range(11):
+                k = start + 2 * j
+                faces.append((k, k + 1, k + 3, k + 2))
+                if j < 2:
+                    continue
+                span = height_scale * (.21 - .13 * (j / 10)**2) * rng.uniform(.86, 1.12)
+                for side in (0, 1):
+                    a, b = k + side, k + side + 2
+                    axis = (points[b] - points[a]).normalized()
+                    origin = (points[a] + points[b]) * .5
+                    vein = span * ((2 * side - 1) * across + .52 * axis)
+                    centre = origin + .54 * vein + Vector((0, 0, .18 * span))
+                    n = len(points)
+                    points.extend((centre - .122 * span * axis, centre + Vector((0, 0, .069 * span)),
+                                   centre + .122 * span * axis, origin + vein - Vector((0, 0, .12 * span))))
+                    chart_uv.extend(((.024, .53), (.125, .54), (.226, .53), (.125, .982)))
+                    quads = ((a, n, n + 1), (a, n + 1, b), (b, n + 1, n + 2), (n, n + 3, n + 1), (n + 1, n + 3, n + 2))
+                    faces.extend(tuple(reversed(face)) if side else face for face in quads)
+    chart(mesh("Rain ferns", points, faces, ALDER, smooth=True), chart_uv, "Midrib")

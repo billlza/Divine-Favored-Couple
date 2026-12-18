@@ -111,6 +111,50 @@ final class PortraitExpressionTests: XCTestCase {
         }
     }
 
+    func testTheWarningTurnsHerHeadAndResetsWhenSheLeavesTheBasin() throws {
+        let shot = try Performance(.hut)
+        let scene = try XCTUnwrap(shot.set.performance)
+        let head = try XCTUnwrap(shot.face.skinner?.bones.first { $0.name == "head" })
+        let actor = try XCTUnwrap(shot.set.actor)
+        let door = try shot.set.required("Door")
+        let latch = try shot.set.required("DoorLatch")
+        let mark = try shot.set.required("WashMark")
+        let ferns = try shot.set.material("Wet_alder", below: shot.set.required("Rain_ferns"))
+        let litter = try shot.set.material("Wet_alder", below: shot.set.required("Leaves_on_the_path"))
+        XCTAssertFalse(ferns === litter)
+        XCTAssertNotNil(ferns.shaderModifiers?[.geometry])
+        XCTAssertNil(litter.shaderModifiers?[.geometry])
+        try shot.set.pose(.frame(.warning, paper: false, throughHandset: false), yaw: 0, elevation: 0, zoom: 1)
+        scene.stage(.wolves, reducedMotion: false)
+        _ = try shot.draw(0)
+        let initial = head.presentation.simdWorldFront
+        let towardsDoor = simd_normalize(door.simdWorldPosition - head.presentation.simdWorldPosition)
+        scene.stage(.warning, reducedMotion: false)
+        for tick in 1...16 {
+            if tick == 6 { scene.stage(.warning, reducedMotion: false) }
+            _ = try shot.draw(Double(tick) / 10)
+            XCTAssertLessThan(simd_distance(actor.presentation.simdWorldPosition, mark.simdWorldPosition), 0.00001)
+            XCTAssertTrue(latch.isHidden)
+        }
+        // The local front of this imported head points back.
+        let alerted = head.presentation.simdWorldFront
+        XCTAssertGreaterThan(simd_dot(initial - alerted, towardsDoor), 0.12)
+        XCTAssertGreaterThan(initial.y - alerted.y, 0.14)
+        scene.stage(.safe, reducedMotion: false)
+        _ = try shot.draw(1.7)
+        XCTAssertFalse(latch.isHidden)
+        XCTAssertFalse(head.hasActions)
+        XCTAssertGreaterThan(simd_distance(actor.presentation.simdWorldPosition, mark.simdWorldPosition), 1)
+        scene.stage(.warning, reducedMotion: true)
+        _ = try shot.draw(1.8)
+        XCTAssertLessThan(simd_distance(head.presentation.simdWorldFront, alerted), 0.1)
+        XCTAssertFalse(head.hasActions)
+        scene.stage(.wolves, reducedMotion: true)
+        _ = try shot.draw(1.9)
+        XCTAssertLessThan(simd_distance(head.presentation.simdWorldFront, initial), 0.1)
+        XCTAssertEqual((ferns.value(forKey: "rainTimeScale") as? NSNumber)?.floatValue, 0)
+    }
+
     func testGoldenReplyIsSingleShotAndCannotSurviveAChangeOfScene() throws {
         let shot = try Performance(.hut)
         let table = try XCTUnwrap(shot.set.performance)

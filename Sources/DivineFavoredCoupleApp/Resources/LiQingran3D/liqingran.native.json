@@ -5,7 +5,7 @@
   "displayName": "李清然",
   "source": {
     "file": "Qingran_Wanqing.blend",
-    "sha256": "dccaba3cb3c494fa31d2a244889fc6f5d6e2ec6f64fd39e10789c60dd46c10e3",
+    "sha256": "c1f39eef81cc3c9dd9703f2f570d68464fbc1dcc458125fcbffd3b30e0a9a7a5",
     "body": "Continuous anatomical MPFB mesh",
     "head": "ICT FaceKit · fitted H portrait",
     "license": "LIQINGRAN_BODY_LICENSE.md, ICT-FaceKit-LICENSE.txt"
@@ -28,7 +28,7 @@
   "vertices": {
     "path": "liqingran.vertices",
     "sizeBytes": 19609728,
-    "sha256": "0b2ee077bbd27c4bef1cedf83ebb8ed117b0f45143ed3ef9952a5cd41ace6225"
+    "sha256": "d2d6e12dced084b12dac5aecced0f4666cd5e4b024bbef5e246380924182023d"
   },
   "indices": {
     "path": "liqingran.indices",
@@ -83,13 +83,13 @@
     },
     {
       "path": "Forelock.png",
-      "sizeBytes": 2517070,
-      "sha256": "5e6029ad2f45a81000f5cb7c31bae5df4e705022cf81c72e581d8f4eb052225e"
+      "sizeBytes": 2523499,
+      "sha256": "c5bd948331c922266e31aaac49431ec14bab35a13d9cb4ab7c3ee18d1bcd1c9d"
     },
     {
       "path": "ForelockDetail.png",
-      "sizeBytes": 3029213,
-      "sha256": "1ce99cb27b7ac233c461d0d3e4fc0963cdc7434c2b9db7ea70c9f785b5496417"
+      "sizeBytes": 2924251,
+      "sha256": "a720f5c979f4c2b4250be53b840221603489128ed7c6b6fa65bf385a3c1dc30f"
     },
     {
       "path": "Guard.png",
@@ -163,13 +163,13 @@
     },
     {
       "path": "Porcelain.png",
-      "sizeBytes": 6391205,
-      "sha256": "65f9b582d44dfa402fc9f62b7c26b8158a3b1664f64076e3d63d14392529e0d0"
+      "sizeBytes": 6393298,
+      "sha256": "614b587d2506c34f25d090646ae4764486370dbdf9d39df87cfe641a50d307c3"
     },
     {
       "path": "PorcelainDetail.png",
-      "sizeBytes": 5855163,
-      "sha256": "d4c00ed9c04c34693d8e63d2b4afe37b288f29d3d2d37c5cf23367f140a0ccc0"
+      "sizeBytes": 5855185,
+      "sha256": "3fad9095d60c79d22adb6cc9a5a47ea3aec80c6b7d868234ea65311545be9737"
     },
     {
       "path": "Reed.png",

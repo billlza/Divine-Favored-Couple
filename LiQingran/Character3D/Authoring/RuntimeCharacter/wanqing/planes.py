@@ -138,12 +138,17 @@ def alar_curve(points):
     margin = nose * arch * falloff(z + 12.6, 3.1) * falloff(depth + 108., 5.8)
     margin *= smooth(2.3, 4.9, width) * smooth(14., 10., width)
     crown = falloff(centre, 2.16)
-    lower += margin * (.51 - .66 * crown)
-    narrow += .158 * centre * margin
+    lower += margin * (.36 - .95 * crown)
+    narrow += (.113 * centre - .49) * margin
+    # The cheek-side wing turns back more gradually than the septum.
+    # Round the outside wall below the highlight without pinching the lumen.
+    wing = nose * falloff(width - 12.4, 3.86) * falloff(z + 10.2, 4.58) * arch
+    narrow += .37 * wing
+    lower -= .44 * wing
     lower += .196 * nose * crown * smooth(-106., -102., depth)
     # Distribute the projection over the cartilage instead of sharpening
     # the midline. Lift the dorsum slightly, clear of the alar rim.
-    push = nose * rim * (.12 * falloff(width, 7.) - .92 * apex)
+    push = nose * rim * (.12 * falloff(width, 7.) - .86 * apex) - .35 * wing
     lower -= .46 * nose * rim * apex * smooth(-12., -6., z)
     lower += .203 * rim * nose * falloff(width, 8.8) - .228 * arch * nose * ala
     lower -= .381 * nose * rim * falloff(width, 3.61) * smooth(-9., -14., z)
@@ -168,7 +173,7 @@ def polish(points, triangles):
     # alar roll faces away from the main light even in a frontal view.
     roll = falloff(width - 8.1, 5.4) * falloff(z + 12., 3.9)
     roll *= smooth(-98., -106., depth) * smooth(-18., -14., z)
-    amount = np.maximum(amount, .29 * roll)
+    amount = np.maximum(amount, .41 * roll)
     amount = np.maximum(amount, .43 * chin)
     return normal_offset(points, triangles, amount, steps=8)
 

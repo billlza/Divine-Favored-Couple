@@ -346,16 +346,28 @@ def trailing_fold(grid):
     run = -.8 * u - .6 * z
     cross = .6 * u - .8 * z
     free = smooth(.170, .69, run)
-    fold = .473 * free * cross
-    drift = free * .039
+    fold = .344 * free * cross
+    drift = free * .018
     wing = grid.copy()
     wing[:, :, :2] -= (.6 * fold + drift)[:, :, None] * ALONG
-    wing[:, :, 2] += .8 * fold + .038 * free
+    wing[:, :, 2] += .8 * fold + .012 * free
     # Lift the return below the elbow and let the weighted hem fall
     # before it curls back. Carry the ridge around the whole closed ring.
     wave = 16.2 * run + 6.4 * cross
     wing[:, :, 2] += free * (.027 * np.sin(wave - .44) + .011 * np.cos(wave * 1.6))
     wing[:, :, :2] += (.014 * free * np.sin(wave + .76))[:, :, None] * OUTWARD
+    # The heavier return hangs nearly straight beneath the elbow.
+    # Rotate both faces of the loose bias together, then curl the last
+    # course back into the wind. Coordinates are in the arm plane.
+    hang = smooth(.161, .672, run)
+    weight = hang * smooth(.28, .06, cross)
+    wing[:, :, :2] += (.069 * weight)[:, :, None] * ALONG
+    wing[:, :, 2] -= .064 * hang - .023 * free * np.sin(19. * run + 4. * cross)
+    ripple = pin((cross + .05 + .038 * np.cos(10. * run)) / .039)
+    wing[:, :, :2] += (.016 * free * ripple)[:, :, None] * OUTWARD
+    # The corner now falls past the four loose belt ends. Carry both
+    # layers forward at the low point without moving the elbow or cuff.
+    wing[:, :, 1] -= .041 * smooth(.995, .689, wing[:, :, 2]) * smooth(.051, -.122, wing[:, :, 0])
     # Open the diamonds on the inside bend. The long bias courses have
     # nearly parallel edges here, so deforming only their four endpoints
     # would fold one of the triangles back into the lining.

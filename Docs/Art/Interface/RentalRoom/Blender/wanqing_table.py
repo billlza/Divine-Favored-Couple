@@ -138,7 +138,7 @@ def lay(root):
     return table
 
 
-def lamp(root, x, y, z):
+def lamp(root, x, y, z, *, suspension=2.55):
     body = empty("BambooLamp", (x, y, z), root)
     profile = [(.059, -.136), (.079, -.113), (.095, -.072), (.103, 0), (.096, .072), (.079, .113), (.061, .136)]
     lathe("Warm rice paper", (0, 0, 0), profile, "Lantern paper", body, 60)
@@ -150,11 +150,12 @@ def lamp(root, x, y, z):
         lathe("Joined lamp rim", (0, 0, .134 * sign), [(.061, -.014), (.073, -.009), (.071, .008), (.058, .016)],
               "Walnut", body)
         ring("Lamp binding", body, 0, 0, sign * .103, .084, .0024, "Cord")
-    rod("Suspension", (0, 0, .136), (0, 0, 2.55 - z), .004, "Cord", body)
+    rod("Suspension", (0, 0, .136), (0, 0, suspension - z), .004, "Cord", body)
     for i in range(17):
         a = i * math.tau / 17
         rod("Red silk", (0, 0, -.145), (.019 * math.cos(a), .019 * math.sin(a), -.279 + .013 * math.sin(3 * a)),
             .0018, "Cord", body)
+    return body
 
 
 def seal(root, name, xyz, rotation):

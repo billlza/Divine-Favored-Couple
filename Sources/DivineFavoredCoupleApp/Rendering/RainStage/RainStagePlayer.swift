@@ -229,7 +229,7 @@ import SceneKit
             if path.contains("displaypixels") { return hit.textureCoordinates(withMappingChannel: 0).x < 0.5 ? .turnUpVolume : .watchChopsticks }
         case .landing, .parcel, .memory: return path.contains("wrapped") || path.contains("opened") ? choices.first : nil
         default:
-            if ["displaypixels","leaking","mended","liqingran","table","bowl","wolf","quilt","door"].contains(where: path.contains) { return choices.first }
+            if ["displaypixels","leaking","mended","liqingran","table","bowl","washbasin","wolf","quilt","door"].contains(where: path.contains) { return choices.first }
         }
         return nil
     }

@@ -1,0 +1,102 @@
+import SceneKit
+import simd
+
+/// Add a bow at the table or a glance towards the door to the shared
+/// breathing clip. The washing hands stay fixed to the basin.
+final class HutGesture {
+    private enum Cue: Equatable, Sendable {
+        case none, request, gratitude, warning, alerted
+
+        var duration: TimeInterval {
+            switch self {
+            case .none, .alerted: 0
+            case .request: 3.6
+            case .gratitude: 1.9
+            case .warning: 1.32
+            }
+        }
+
+        func amount(at time: CGFloat) -> CGFloat {
+            func dip(from start: CGFloat, to end: CGFloat) -> CGFloat {
+                guard time > start && time < end else { return 0 }
+                let phase = (time - start) / (end - start)
+                return 0.5 - 0.5 * cos(2 * .pi * phase)
+            }
+            switch self {
+            case .none: return 0
+            case .alerted: return 1
+            case .warning:
+                let lift = min(1, max(0, (time - 0.08) / 0.64))
+                return lift * lift * (3 - 2 * lift) - 0.09 * dip(from: 0.72, to: 1.32)
+            case .request: return dip(from: 0.12, to: 1.78) + 0.78 * dip(from: 1.76, to: 3.58)
+            case .gratitude: return 0.53 * dip(from: 0.12, to: 1.87)
+            }
+        }
+    }
+
+    private static let key = "hut-gesture"
+    private struct Joint {
+        let bone: SCNNode
+        let bow, turn: SCNTransformConstraint
+    }
+
+    private let joints: [Joint]
+    private var current = Cue.none
+
+    init(actor: SCNNode) throws {
+        guard let bones = actor.childNodes(passingTest: { node, _ in node.geometry?.name == "Qingran_complexion" }).first?.skinner?.bones
+        else { throw StageAssetError.missing("行礼骨架") }
+        let turns: [(String, Float, Float, Float)] = [
+            ("chest", 0.072, 0, 0), ("neck", 0.094, -0.072, -0.158), ("head", 0.176, -0.173, -0.365)
+        ]
+        joints = try turns.map { name, angle, lift, yaw in
+            guard let joint = bones.first(where: { $0.name == name }), joint.constraints?.isEmpty != false
+            else { throw StageAssetError.missing("行礼骨骼 " + name) }
+            let bow = Self.rotation(pitch: angle, yaw: 0)
+            let turn = Self.rotation(pitch: lift, yaw: yaw)
+            joint.constraints = [bow, turn]
+            return Joint(bone: joint, bow: bow, turn: turn)
+        }
+    }
+
+    private static func rotation(pitch: Float, yaw: Float) -> SCNTransformConstraint {
+        let horizontal = simd_quatf(angle: yaw, axis: [0, 1, 0])
+        let vertical = simd_quatf(angle: pitch, axis: [1, 0, 0])
+        let rotation = simd_float4x4(horizontal * vertical)
+        let constraint = SCNTransformConstraint(inWorldSpace: true) { _, original in
+            let matrix = simd_float4x4(original)
+            var result = rotation * matrix
+            result.columns.3 = matrix.columns.3
+            return SCNMatrix4(result)
+        }
+        constraint.isIncremental = false
+        constraint.influenceFactor = 0
+        return constraint
+    }
+
+    func stage(_ moment: RentalMoment, reducedMotion: Bool) {
+        let cue: Cue = switch moment {
+        case .meal where !reducedMotion: .request
+        case .reply(.voice) where !reducedMotion: .gratitude
+        case .warning: reducedMotion ? .alerted : .warning
+        default: .none
+        }
+        guard cue != current else { return }
+        current = cue
+        let turning = cue == .warning || cue == .alerted
+        for joint in joints {
+            joint.bone.removeAction(forKey: Self.key)
+            joint.bow.influenceFactor = 0
+            joint.turn.influenceFactor = 0
+            let constraint = turning ? joint.turn : joint.bow
+            constraint.influenceFactor = cue.amount(at: 0)
+            guard cue.duration > 0 else { continue }
+            let move = SCNAction.customAction(duration: cue.duration) { node, elapsed in
+                // The two constraints are installed together in bow, turn order.
+                let active = turning ? node.constraints?.last : node.constraints?.first
+                active?.influenceFactor = cue.amount(at: elapsed)
+            }
+            joint.bone.runAction(move, forKey: Self.key)
+        }
+    }
+}
