@@ -35,11 +35,23 @@ jobs:
 
   build-and-test:
     name: macOS game and render tests
-    runs-on: macos-26
+    # Exercise the minimum supported OS on branch pushes. Integration
+    # builds retain the macOS 26 image and its default Metal toolchain.
+    runs-on: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' && 'macos-15' || 'macos-26' }}
+    concurrency:
+      group: ${{ github.workflow }}-macos-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Record toolchain and graphics device
         run: |
+          sw_vers
+          # macOS 15 defaults to Xcode 16, which predates MTLGPUFamily.metal4.
+          if [[ "$(sw_vers -productVersion)" == 15.* ]]; then
+            export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
+            test -d "$DEVELOPER_DIR"
+            echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          fi
           xcodebuild -version
           swift --version
           system_profiler SPDisplaysDataType
