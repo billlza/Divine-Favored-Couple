@@ -5,7 +5,7 @@ import SceneKit
 /// from inside the door. All positions come from the authored room.
 final class WashPlace {
     let outside, inside: SCNNode
-    private let basin, latch, light: SCNNode
+    private let basin, latch, light, woodStore: SCNNode
     private let runoff = SCNParticleSystem()
     private let water: SCNMaterial
 
@@ -13,6 +13,7 @@ final class WashPlace {
         outside = try set.required("WashMark")
         inside = try set.required("RefugeMark")
         latch = try set.required("DoorLatch")
+        woodStore = try set.required("WoodStore")
         basin = try set.required("WashBasin")
         let lantern = try set.required("EaveLantern")
         let lip = try set.required("RainLip")
@@ -42,7 +43,7 @@ final class WashPlace {
         let returnLight = Self.spill(at: .zero, intensity: 0.86,
                                     tint: NSColor(srgbRed: 1, green: 0.723, blue: 0.46, alpha: 1))
         latch.addChildNode(returnLight)
-        returnLight.simdWorldPosition = latch.simdWorldPosition + [-0.86, 0.51, 0.17]
+        returnLight.simdWorldPosition = latch.simdWorldPosition + [-1.02, 0.68, 0.77]
         runoff.emitterShape = SCNBox(width: 0.006, height: 2.83, length: 0.003, chamferRadius: 0)
         runoff.birthLocation = .volume
         runoff.birthDirection = .constant
@@ -74,6 +75,7 @@ final class WashPlace {
     }
 
     func stage(outside: Bool, barred: Bool, reducedMotion: Bool) {
+        woodStore.isHidden = !outside
         basin.isHidden = !outside && !barred
         latch.isHidden = !barred
         light.isHidden = !outside

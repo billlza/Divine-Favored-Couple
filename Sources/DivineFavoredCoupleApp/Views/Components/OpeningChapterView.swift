@@ -18,6 +18,7 @@ struct OpeningChapterView: View {
     @State private var clay = false
     @State private var playingFlute = false
     @State private var warning = WarningClock()
+    @State private var reachedDoor = false
     @State private var holdTask: Task<Void, Never>?
     @EnvironmentObject private var audio: AudioService
     @Environment(\.scenePhase) private var phase
@@ -51,11 +52,30 @@ struct OpeningChapterView: View {
             RainStageSurface(state: stage, display: $display, readAhead: true,
                              choose: choose, beginHold: startHold, endHold: cancelHold)
             if !playingFlute || !ready {
-                RentalCaptions(moment: moment, line: line, ready: ready, inspecting: inspecting, canInspect: canInspect,
+                RentalCaptions(moment: moment, line: moment == .warning && reachedDoor ? nil : line, ready: ready, inspecting: inspecting, canInspect: canInspect,
                                replay: commit == nil, memory: OpeningChapter.keepsakeMemory(impression),
                                inspect: toggleInspection, pause: pause)
             }
-            if ready && !inspecting && !playingFlute {
+            if ready && moment == .warning && warning.seal == .waiting && !reduced {
+                VStack {
+                    Spacer()
+                    Button(action: castSeal) {
+                        HStack(spacing: 12) {
+                            Image(systemName: "bolt.fill").foregroundStyle(Folio.brass)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("截住最后一匹狼").font(Folio.title(19))
+                                Text("空格 / 回车    祭出雷火符").font(.system(size: 13))
+                            }
+                        }
+                        .foregroundStyle(Folio.paper)
+                        .padding(.horizontal, 23).padding(.vertical, 12)
+                        .background(.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 5))
+                        .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Folio.brass.opacity(0.74)))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("祭出雷火符，截住最后一匹狼")
+                }.padding(.bottom, 47)
+            } else if ready && !inspecting && !playingFlute {
                 VStack { Spacer(); RentalCommands(moment: moment, selected: selected, holding: holdStarted,
                     choose: choose, select: select, beginHold: startHold, endHold: cancelHold) }
                     .padding(.bottom, moment == .memory ? 132 : 108)
@@ -148,6 +168,12 @@ struct OpeningChapterView: View {
         }
     }
 
+    private func castSeal() {
+        guard running, moment == .warning, !reduced, !busy, warning.cast(at: CACurrentMediaTime()) else { return }
+        audio.playRentalEffect(.touch)
+        focused = true
+    }
+
     private func cancelHold() {
         holdTask?.cancel()
         holdTask = nil
@@ -162,6 +188,10 @@ struct OpeningChapterView: View {
             return .handled
         }
         guard press.phase == .down else { return .handled }
+        if moment == .warning && (press.key == .return || press.key == .space) {
+            castSeal()
+            return .handled
+        }
         if press.key == "c" { clay.toggle(); return .handled }
         if press.key == "f", canPlayFlute { toggleFlute(); return .handled }
         if playingFlute && press.key != "c" && press.key != "v" { return .handled }
@@ -193,20 +223,53 @@ struct OpeningChapterView: View {
     }
 
     private func waitForAnswer() async {
-        guard running, moment == .warning, warning.isPlaying else { return }
-        // One clock gates the subtitle, the screen inside the phone and the direct shot.
-        // Loading and pauses spend no performance time. Speech still has a bounded tail.
-        let duration = reduced ? 3.6 : RetreatPath.duration
+        guard running, moment == .warning else { return }
+        let playback = warning
+        guard playback.isPlaying || (reduced && playback.seal == .waiting) else { return }
+        let began = playback.elapsed(at: CACurrentMediaTime())
+        func wait(until cue: TimeInterval) async throws {
+            let delay = cue - playback.elapsed(at: CACurrentMediaTime())
+            if delay > 0 { try await Task.sleep(for: .seconds(delay)) }
+            try Task.checkCancellation()
+        }
         do {
-            let remaining = duration - warning.elapsed(at: CACurrentMediaTime())
-            if remaining > 0 { try await Task.sleep(for: .seconds(remaining)) }
-            while audio.rentalLineInFlight && warning.elapsed(at: CACurrentMediaTime()) < 11 {
-                try await Task.sleep(for: .milliseconds(100))
+            if reduced {
+                try await wait(until: 3.6)
+                while audio.rentalLineInFlight && playback.isPlaying &&
+                        playback.elapsed(at: CACurrentMediaTime()) < 11 {
+                    try await Task.sleep(for: .milliseconds(100))
+                }
+            } else if playback.seal == .approaching {
+                // Re-entering after a pause must not repeat a previous strike.
+                let cues: [(Float, RentalEffect)] = [
+                    (RetreatPath.shut, .shutter), (RetreatPath.grip, .cloth),
+                    (RetreatPath.doorStrike, .send), (RetreatPath.windowStrike, .send)
+                ]
+                for (time, sound) in cues where Double(time) > began {
+                    try await wait(until: Double(time))
+                    if time == RetreatPath.shut { reachedDoor = true }
+                    audio.playRentalEffect(sound)
+                }
+                try await wait(until: Double(RetreatPath.pursuit))
+                guard running, moment == .warning, warning == playback else { return }
+                warning.waitForSeal()
+                return
+            } else {
+                if began < Double(RetreatPath.lastStrike) {
+                    try await wait(until: Double(RetreatPath.lastStrike))
+                    audio.playRentalEffect(.send)
+                }
+                try await wait(until: RetreatPath.duration)
             }
             try Task.checkCancellation()
-        } catch { return }
-        guard running, moment == .warning else { return }
-        audio.playRentalEffect(.send)
+        } catch is CancellationError {
+            return
+        } catch {
+            display = .failed(error.localizedDescription)
+            return
+        }
+        guard running, moment == .warning, warning == playback else { return }
+        if reduced { audio.playRentalEffect(.send) }
         withAnimation(reduced ? nil : .easeInOut(duration: 0.5)) { moment = .safe }
     }
 
@@ -224,7 +287,7 @@ struct OpeningChapterView: View {
             audio.playRentalEffect(.motor)
             return
         }
-        guard let line else { return }
+        guard let line, moment != .warning || !reachedDoor else { return }
         do { try await Task.sleep(for: .milliseconds(reduced ? 120 : 430)) } catch { return }
         audio.speakRentalLine(line, handsetAmplified: impression == .voice)
     }

@@ -37,7 +37,7 @@ final class HutGesture {
     private static let key = "hut-gesture"
     private struct Joint {
         let bone: SCNNode
-        let bow, turn: SCNTransformConstraint
+        let bow, glance, turn: SCNTransformConstraint
     }
 
     private let joints: [Joint]
@@ -54,8 +54,9 @@ final class HutGesture {
             else { throw StageAssetError.missing("行礼骨骼 " + name) }
             let bow = Self.rotation(pitch: angle, yaw: 0)
             let turn = Self.rotation(pitch: lift, yaw: yaw)
-            joint.constraints = [bow, turn]
-            return Joint(bone: joint, bow: bow, turn: turn)
+            let glance = Self.rotation(pitch: 0, yaw: -1.18 * yaw)
+            joint.constraints = [bow, glance, turn]
+            return Joint(bone: joint, bow: bow, glance: glance, turn: turn)
         }
     }
 
@@ -74,13 +75,18 @@ final class HutGesture {
         return constraint
     }
 
-    func releaseTurn(at t: Float) {
+    func warning(at t: Float) {
         guard current == .warning, t >= RetreatPath.lift else { return }
-        let influence = 1 - RetreatPath.ease(t, RetreatPath.lift, 1.91)
+        let first = 1 - RetreatPath.ease(t, RetreatPath.lift, 1.91)
+        let glance = RetreatPath.ease(t, 10.45, 11.07) * (1 - RetreatPath.ease(t, 11.38, 11.86))
+            + RetreatPath.ease(t, 16.03, 16.87) * (1 - RetreatPath.ease(t, 16.94, 17.53))
+        let effort = 0.30 * RetreatPath.weightOnTable(t) + 0.52 * RetreatPath.flinch(t)
         for joint in joints {
             // A cold renderer may have missed the whole initial turn.
             if joint.bone.hasActions { joint.bone.removeAction(forKey: Self.key) }
-            joint.turn.influenceFactor = CGFloat(influence)
+            joint.bow.influenceFactor = CGFloat(effort)
+            joint.glance.influenceFactor = CGFloat(glance)
+            joint.turn.influenceFactor = CGFloat(first)
         }
     }
 
@@ -97,12 +103,13 @@ final class HutGesture {
         for joint in joints {
             joint.bone.removeAction(forKey: Self.key)
             joint.bow.influenceFactor = 0
+            joint.glance.influenceFactor = 0
             joint.turn.influenceFactor = 0
             let constraint = turning ? joint.turn : joint.bow
             constraint.influenceFactor = cue.amount(at: 0)
             guard cue.duration > 0 else { continue }
             let move = SCNAction.customAction(duration: cue.duration) { node, elapsed in
-                // The two constraints are installed together in bow, turn order.
+                // Bow and turn bookend the window glance.
                 let active = turning ? node.constraints?.last : node.constraints?.first
                 active?.influenceFactor = cue.amount(at: elapsed)
             }

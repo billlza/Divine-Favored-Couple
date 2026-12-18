@@ -127,6 +127,11 @@ final class PortraitExpressions {
         enamel.setValue(NSNumber(value: Float(opening)), forKey: "opening")
     }
 
+    func brace(at t: Float) {
+        let strain = 0.26 * RetreatPath.weightOnTable(t) + 0.32 * RetreatPath.flinch(t)
+        for channel in frown { channel.set(CGFloat(0.52 + strain)) }
+    }
+
     func stage(fearful: Bool, wary: Bool, asking: Bool, take: TimeInterval, reducedMotion: Bool) {
         let tension: CGFloat = fearful ? 0.84 : (wary ? 0.52 : 0)
         for channel in frown { channel.set(tension) }

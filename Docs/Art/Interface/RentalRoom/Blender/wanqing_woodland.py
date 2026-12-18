@@ -3,13 +3,12 @@
 import math
 import random
 
-import bpy
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from surface_image import chart, glaze
 from wanqing_trail import LEVEL
-from workshop import MAT, mesh, metric_uv, tube_geometry
+from workshop import MAT, material, mesh, metric_uv, tube_geometry
 
 ALDER = "Wet alder"
 
@@ -82,11 +81,11 @@ def litter(terrain, paws, obstacles):
 class Cedars:
     """Forked branches and short drooping sprays share materials and draw calls across trees."""
 
-    def __init__(self):
+    def __init__(self, terrain):
         self.rng = random.Random(5383)
         self.bark, self.branches = [], []
         self.needles, self.sprays, self.dyes = [], [], []
-        self.ground = BVHTree.FromObject(bpy.context.scene.objects["Saturated trail"], bpy.context.evaluated_depsgraph_get())
+        self.ground = terrain
 
     def limb(self, axis, radii, sides=6):
         points, faces = tube_geometry(axis, radii, n=sides)
@@ -163,10 +162,12 @@ class Cedars:
                 self.limb([start, tip], [.009, .0016], 4)
                 self.spray(start, tip, 1.1)
 
-    def finish(self):
-        bark = mesh("Rain cedar", self.bark, self.branches, "Bark", smooth=True)
+    def finish(self, parent=None, *, prefix="", timber="Bark"):
+        for i, hue in enumerate(((.021, .062, .042), (.038, .087, .065), (.078, .127, .086))):
+            material(f"Rain needles {i}", hue, .69)
+        bark = mesh(prefix + "Rain cedar", self.bark, self.branches, timber, parent, smooth=True)
         metric_uv(bark)
-        sprays = mesh("Drooping cedar sprays", self.needles, self.sprays, "Rain needles 0")
+        sprays = mesh(prefix + "Drooping cedar sprays", self.needles, self.sprays, "Rain needles 0", parent)
         for i in (1, 2):
             sprays.data.materials.append(MAT[f"Rain needles {i}"])
         sprays.data.polygons.foreach_set("material_index", self.dyes)

@@ -110,6 +110,8 @@ final class RainSet {
         if stage == .hut {
             // Apply the forest normals before taking material snapshots or adding the portrait rig.
             try ExpressionNormals(bundle: AppResources.bundle, subject: .forest).install(on: scene.rootNode)
+            let store = try Self.load("WoodStore")
+            scene.rootNode.addChildNode(store.rootNode)
         }
         let clearing = stage == .hut ? try ClearingRain(in: self) : nil
         if let clearing {

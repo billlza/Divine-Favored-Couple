@@ -366,4 +366,8 @@ def verify(folder):
     reopen(art / "Threshold.blend", camera="Door", fps=24, end=LAST)
     packed_surfaces(rain / "Landing.usdz", {"Chencuff": 1024})
     delivery()
+    wood = reopen(art / "WoodStore.blend", camera="Stack", fps=24, end=1)
+    check(len(wood.objects["Stack Heartwood"].data.vertices) == 35 * 26, "Incomplete stack of split cedar")
+    check(len(wood.objects["Ridge Drooping cedar sprays"].data.polygons) == 29 * 4 * 5 * 14,
+          "Incomplete reverse-angle cedars")
     print("Wanqing verification complete")

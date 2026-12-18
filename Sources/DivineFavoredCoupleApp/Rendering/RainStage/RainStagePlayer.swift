@@ -143,7 +143,7 @@ import SceneKit
     private func playWarning(_ state: State, in set: RainSet, at time: TimeInterval) {
         guard state.moment == .warning, !state.reducedMotion else { return }
         let aspect = state.liveScreen == .hut ? HandsetFeed.aspect : RainShot.compositionAspect
-        set.performance?.playWarning(at: state.warning.elapsed(at: time), aspect: aspect)
+        set.performance?.playWarning(at: state.warning.playhead(at: time), aspect: aspect)
     }
 
     @objc private func tick() {

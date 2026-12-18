@@ -210,6 +210,23 @@ def check_package(path, domain):
         for name in RIVER_SILK:
             check(f"textures/Bank{name}.png" in textures and f"textures/{name}.png" not in textures,
                   f"Incorrect river dye for {name}")
+    if path.stem == "WoodStore":
+        store = stage.GetDefaultPrim().GetChild("WoodStore")
+        check(store and store.IsActive(), "Missing wood store")
+        finishes = ("rough_wood_diff_2k", "chinese_cedar_bark_diff_2k", "rock_01_diff_2k")
+        check(all(f"textures/{name}.jpg" in textures for name in finishes), "Missing timber, bark or stone")
+        pieces = {prim.GetName(): UsdGeom.Mesh(prim) for prim in Usd.PrimRange(store) if prim.IsA(UsdGeom.Mesh)}
+        check(sum(key.startswith("Drip_board") for key in pieces) == 7, "Incomplete drip course")
+        for name in ("Rocky_banks", "Ridge_Rain_cedar", "Ridge_Drooping_cedar_sprays"):
+            mesh = pieces.get(name)
+            check(mesh, f"Missing hillside layer {name}")
+            points = np.asarray(mesh.GetPointsAttr().Get())
+            check(np.min(points[:, 0]) < -7 and np.max(points[:, 0]) > 12,
+                  f"Both sides of the clearing must have cover in {name}")
+            check(np.min(points[:, 1]) < -4, f"Missing ground or trees behind the shed in {name}")
+        for finish in ("Heartwood", "Sapwood", "Earlywood", "Rain_bark"):
+            mesh = pieces.get("Stack_" + finish)
+            check(mesh and len(mesh.GetPointsAttr().Get()) >= 35 * 13, f"Missing log surface {finish}")
     if path.stem == "Hut":
         check_wash_set(stage)
         check("textures/GarnetirisAlbedo.png" in textures and len(seen) == 5, "Missing eyes or breathing coat")
@@ -239,7 +256,7 @@ def verify_runtime(native, master, rain):
     check_package(rain / "Qingran.usdz", face)
     check_package(rain / "QingranFlute.usdz", face)
     check_package(rain / "Hut.usdz", normal_domain(rain, "forest"))
-    for filename in ("FluteBank.usdz", "Rental.usdz", "Landing.usdz"):
+    for filename in ("FluteBank.usdz", "Rental.usdz", "Landing.usdz", "WoodStore.usdz"):
         check_package(rain / filename, ({}, np.empty((0, 3))))
     for layer in WEATHER_MAPS:
         check(image_size(rain / layer) == (2048, 2048), f"Invalid weather layer {layer}")

@@ -138,6 +138,7 @@ def build(output):
     from hut import hut
     from wanqing_bank import river
     from wanqing_handset import handheld
+    from wanqing_store import build as wood_store
     from wanqing_threshold import threshold
 
     folder, native, rain = (output / key for key in ("blender", "native", "rain"))
@@ -152,6 +153,7 @@ def build(output):
         river(rain, player)
         handheld(rain)
         threshold(rain)
+        wood_store(folder, rain)
     halt.if_warned()
     print(f"Wanqing build complete in {output}")
 

@@ -96,8 +96,9 @@ final class RetreatRig {
             let sail = wind * Point(0.035 * sign, 0.048 + 0.028 * swing, -0.11 + 0.041 * swing)
             // When crouched the folds gather around the shins. Carrying
             // the entire knee's rise to the front pleat would invert it.
-            let gathering = RetreatPath.ease(t, RetreatPath.rise, 2.88) * (1 - RetreatPath.ease(t, 6.1, RetreatPath.fold))
+            let gathering = RetreatPath.ease(t, RetreatPath.rise, 2.88)
             let lift = (1 - gathering) * Point(0, 0.071, 0.038)
+                + RetreatPath.weightOnTable(t) * Point(0, 0.066, -0.018)
             let crease = kneeShift * Point(0.88, 0.60 + 0.28 * gathering, 0.79)
             kneeFold.set(kneeFold.rest, offset: crease + 0.24 * sail)
             hem.set(hem.rest, offset: heelShift * 0.89 + 0.11 * kneeShift + sail + lift)
@@ -111,7 +112,7 @@ final class RetreatRig {
         /// The left palm catches the outer grip and then the inner rail. Bend
         /// the elbow towards the floor while pulling, preserving both lengths.
         func guide(_ hand: Point, from joint: Point, upper: inout simd_quatf, bend: inout simd_quatf, weight: Float) {
-            let forearm = Point(-0.110, 0.068, 0.234)
+            let forearm = sign > 0 ? Point(-0.110, 0.068, 0.234) : Point(0.064, 0.061, 0.265)
             let (top, lower) = RetreatRig.solve(upper: elbow.pivot, lower: forearm,
                                                 target: hand - joint, pole: Point(0.54, -1, 0))
             upper = simd_slerp(upper, top, weight)
@@ -119,7 +120,7 @@ final class RetreatRig {
         }
 
         /// Carry the platter in the forearm frame until the release.
-        func reach(t: Float, phase: Float, root: Point, handle: Point? = nil, apply: Bool = true) -> Pose {
+        func reach(t: Float, phase: Float, root: Point, handle: Point? = nil, table: Point? = nil, apply: Bool = true) -> Pose {
             let tuck = RetreatPath.ease(t, RetreatPath.lift, 1.89)
             let stand = RetreatPath.ease(t, 2.39, 2.83)
             let sprint = RetreatPath.ease(t, 2.81, 3.18) * (1 - RetreatPath.ease(t, 4.58, 5.14))
@@ -131,11 +132,22 @@ final class RetreatRig {
             let drop = 1.16 * tuck + 0.68 * stand + 0.83 * swing - 1.34 * cast
             let spread = sign * (0.33 * tuck - 0.17 * stand + 2.08 * cast)
             let lift = sin(.pi * RetreatPath.ease(t, RetreatPath.lift, 1.94))
-            var upper = RetreatPath.yaw(spread) * RetreatPath.pitch(drop - 0.43 * lift - 0.42 * RetreatPath.ease(t, 6.12, RetreatPath.fold))
-            var bend = RetreatPath.pitch(-1.65 * tuck + 0.37 * stand + 0.72 * cast - 0.18 * RetreatPath.ease(t, 6.12, RetreatPath.fold))
+            let alarm = RetreatPath.flinch(t)
+            let run = RetreatPath.ease(t, 8.49, 8.97) * (1 - RetreatPath.ease(t, 10.3, RetreatPath.window))
+            let cover = RetreatPath.ease(t, 10.32, 10.96)
+            let guardFace = alarm * (sign > 0 ? 1 : 0.42)
+            let sweep = run * cos(.pi * phase) * sign
+            let raised = 0.43 * lift + 0.24 * run + 0.37 * cover + 0.69 * guardFace
+            var upper = RetreatPath.yaw(spread - sign * (0.22 * cover + 0.21 * guardFace))
+                * RetreatPath.pitch(drop - raised + 0.51 * sweep)
+            var bend = RetreatPath.pitch(-1.65 * tuck + 0.37 * stand + 0.72 * cast - 0.46 * cover - 0.22 * alarm)
             let joint = root + shoulder.pivot
             if let handle, push + pull > 0 {
                 guide(handle, from: joint, upper: &upper, bend: &bend, weight: push + pull)
+            }
+            let weight = RetreatPath.ease(t, 6.21, RetreatPath.grip) * (1 - RetreatPath.ease(t, RetreatPath.recoil, 8.79))
+            if let table, weight > 0 {
+                guide(table, from: joint, upper: &upper, bend: &bend, weight: weight)
             }
             if apply {
                 shoulder.set(upper)
@@ -167,13 +179,17 @@ final class RetreatRig {
         right.reset()
     }
 
-    func pose(at t: Float, stride: RetreatPath.Stride, handle: Point) -> Pose {
+    func pose(at t: Float, stride: RetreatPath.Stride, handle: Point, grips: (left: Point, right: Point)) -> Pose {
+        if t >= RetreatPath.fold {
+            reset()
+            return releaseHand
+        }
         if t >= RetreatPath.rise {
             left.plant(stride.left, in: stride, root: root, t: t)
             right.plant(stride.right, in: stride, root: root, t: t)
         }
-        _ = left.reach(t: t, phase: stride.phase, root: root, handle: handle)
-        let palm = right.reach(t: t, phase: stride.phase, root: root)
+        _ = left.reach(t: t, phase: stride.phase, root: root, handle: handle, table: grips.left)
+        let palm = right.reach(t: t, phase: stride.phase, root: root, table: grips.right)
         return t <= RetreatPath.release ? palm : releaseHand
     }
 }

@@ -22,6 +22,7 @@ final class HutPerformance {
     private let leak: RoofLeak
     private let clearing: ClearingRain
     private let rain = SCNParticleSystem()
+    private let rearRain: SCNParticleSystem
 
     init(_ set: RainSet, expressions: PortraitExpressions, clearing: ClearingRain) throws {
         self.clearing = clearing
@@ -54,7 +55,7 @@ final class HutPerformance {
         glaze = try GlazeDrops(set)
         wolves = try (0..<5).map { try set.required("Wolf" + String($0)) }
         // Parent these local lights to the renovated room. No firelight can leak into the opening shot.
-        for (position, intensity) in [(SIMD3<Float>(-0.50, 1.43, -0.51), 1.16), (SIMD3<Float>(1.61, 1.52, -0.61), 1.12),
+        for (position, intensity) in [(SIMD3<Float>(-0.50, 1.53, -1.03), 1.16), (SIMD3<Float>(1.61, 1.52, -0.61), 1.12),
                                       (SIMD3<Float>(-1.06, 0.72, -0.93), 1.07),
                                       (SIMD3<Float>(0.48, 0.14, -0.39), 0.24)] {
             let node = SCNNode()
@@ -88,6 +89,17 @@ final class HutPerformance {
         rain.particleColor = NSColor(srgbRed: 0.63, green: 0.74, blue: 0.83, alpha: 0.32)
         canopy.addParticleSystem(rain)
         set.scene.rootNode.addChildNode(canopy)
+        // A separate curtain behind the north wall leaves the cot dry.
+        guard let shower = rain.copy() as? SCNParticleSystem else {
+            throw StageAssetError.missing("窗外雨幕")
+        }
+        rearRain = shower
+        let north = SCNNode()
+        north.name = "WindowRain"
+        north.simdPosition = [-0.52, 3.77, -3.56]
+        rearRain.emitterShape = SCNBox(width: 5.86, height: 0.01, length: 3.07, chamferRadius: 0)
+        north.addParticleSystem(rearRain)
+        set.scene.rootNode.addChildNode(north)
 
         for (index, wolf) in wolves.enumerated() {
             let coats = wolf.childNodes { node, _ in node.morpher != nil }
@@ -126,14 +138,15 @@ final class HutPerformance {
     func playWarning(at seconds: TimeInterval, aspect: Double) {
         guard playingWarning, seconds >= Double(RetreatPath.widen) else { return }
         let t = Float(min(seconds, RetreatPath.duration))
-        gesture.releaseTurn(at: t)
+        gesture.warning(at: t)
+        expressions.brace(at: t)
         wardrobe.run(at: t)
         retreat.frame(t, aspect: aspect)
     }
 
     func stage(_ moment: RentalMoment, reducedMotion: Bool) {
         playingWarning = moment == .warning && !reducedMotion
-        retreat.reset()
+        retreat.reset(afterAttack: moment == .safe)
         let pose = HutPose(moment)
         let leaking = pose == .sheltering
         let outside = pose == .washing
@@ -174,6 +187,8 @@ final class HutPerformance {
         clearing.stage(outside: outside, reducedMotion: reducedMotion)
         leak.stage(active: leaking && !reducedMotion)
         rain.birthRate = reducedMotion ? 0 : 1_500
+        rearRain.birthRate = playingWarning ? 775 : 0
+        if !playingWarning { rearRain.reset() }
         if reducedMotion { rain.reset() }
     }
 }

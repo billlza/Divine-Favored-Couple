@@ -10,6 +10,7 @@ final class RetreatShot {
     private typealias Pose = Path.Pose
 
     private let rig: RetreatRig
+    private let defence: ShelterDefence
     private let actor, door, bolt, plate, firstWolf, secondWolf: SCNNode
     private let camera, wash, refuge, rinseEye, rinseAim, shelterEye, shelterAim: SCNNode
     private let flash = SCNNode()
@@ -23,6 +24,7 @@ final class RetreatShot {
     init(_ set: RainSet, actor: SCNNode) throws {
         self.actor = actor
         rig = try RetreatRig(in: set, actor: actor)
+        defence = try ShelterDefence(set)
         scale = set.stage.metresPerUnit
         camera = set.camera
         door = try set.required("DoorPivot")
@@ -69,10 +71,11 @@ final class RetreatShot {
         bounce.light = reflected
         set.scene.rootNode.addChildNode(bounce)
         flash.simdPosition = Point(-0.195, -0.549, 1.62)
-        reset()
+        reset(afterAttack: false)
     }
 
-    func reset() {
+    func reset(afterAttack: Bool) {
+        defence.reset(afterAttack: afterAttack)
         rig.reset()
         door.simdOrientation = Path.yaw(0)
         bolt.simdTransform = boltRest
@@ -140,13 +143,14 @@ final class RetreatShot {
         door.simdOrientation = Path.roll(-1.65 * swing)
         bolt.isHidden = t < Path.shut
         bolt.simdPosition = boltRest.translation + Point(0, 0, (1 - Path.ease(t, Path.shut, Path.barred)) * 0.146)
-        let light = Path.ease(t, Path.barred, 5.96) * (1 - Path.ease(t, 5.96, 6.34))
+        let wake = Path.ease(t, Path.barred, 5.96) * (1 - Path.ease(t, 5.96, 6.34))
+        let light = wake + 1.9 * Path.ease(t, 11.06, Path.doorStrike) * (1 - Path.ease(t, 11.53, 12.21))
         flash.isHidden = light == 0
         flash.light?.intensity = CGFloat(5.2 * light)
-        let fill = Path.ease(t, 2.54, 3.33) * (1 - Path.ease(t, 5.34, 6.21))
+        let fill = Path.ease(t, 2.54, 3.33) * (1 - Path.ease(t, 8.34, 9.21))
         // Keep the lamp outside the route. A hard cut to the interior
         // also changes which wall contributes the reflected light.
-        bounce.simdPosition = scale * (t < Path.reverse ? Point(2.68, 2.04, 1.53) : Point(0.46, 1.86, 1.59))
+        bounce.simdPosition = scale * (t < Path.reverse ? Point(2.68, 2.04, 1.53) : Point(0.24, 1.72, 1.56))
         bounce.isHidden = fill == 0
         bounce.light?.intensity = CGFloat(2.9 * fill)
     }
@@ -174,10 +178,12 @@ final class RetreatShot {
         let edge = door.simdConvertPosition(contact, to: nil) / scale
         let grip = bolt.simdConvertPosition(Point(-0.105, -0.082, 0), to: nil) / scale
         let target = simd_mix(edge, grip, Point(repeating: Path.ease(t, Path.shut, 5.69)))
-        let hand = rig.pose(at: t, stride: stride, handle: body.local(target))
+        let grips = defence.tableGrips(at: t, body: body)
+        let hand = rig.pose(at: t, stride: stride, handle: body.local(target), grips: grips)
         let origin = t > Path.release ? launch : body
         throwPlate(t, from: origin, hand: hand)
         attack(t)
+        defence.stage(t)
         compose(t, aspect: aspect)
     }
 
@@ -205,9 +211,13 @@ final class RetreatShot {
             eye = simd_mix(rinseEye.simdWorldPosition / scale, dolly, Point(repeating: wide))
             target = simd_mix(rinseAim.simdWorldPosition / scale, centre, Point(repeating: wide))
             lens = 36 - 11 * wide + 0.3 * run
+        } else if let shot = defence.camera(at: t) {
+            eye = shot.eye
+            target = shot.aim
+            lens = shot.lens
         } else if t < Path.fold {
             let enter = Path.ease(t, Path.reverse, 4.95)
-            let sit = Path.ease(t, 5.99, Path.fold)
+            let sit = Path.ease(t, 5.99, 6.45)
             let close = Point(0.41, 1.12, 1.36) + enter * Point(-0.21, 0.16, 1.07)
             let centre = Point(2.16, 0.99, 0.31) + enter * Point(-0.824, -0.086, 0.36)
             eye = close + sit * Point(0.06, -0.17, 0)
@@ -220,7 +230,7 @@ final class RetreatShot {
             lens = 24 + 0.8 * rest
         }
         let slope = 18 * max(1, aspect / RainShot.compositionAspect) / Double(lens)
-        let interior = (Path.reverse..<Path.fold).contains(t)
+        let interior = (Path.reverse..<ShelterDefence.cut).contains(t)
         let aim = interior ? interiorAim(eye: eye, target: target, slope: Float(slope), aspect: Float(aspect)) : target
         camera.simdWorldPosition = scale * eye
         camera.simdLook(at: scale * aim, up: Point(0, 1, 0), localFront: Point(0, 0, -1))

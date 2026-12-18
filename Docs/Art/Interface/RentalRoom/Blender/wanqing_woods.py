@@ -92,8 +92,6 @@ def grove(rng, terrain):
         if not set(names) <= set(library.objects):
             raise ValueError("The Cangyun pine meshes are missing")
         selected.objects = names
-    for i, hue in enumerate(((.021, .062, .042), (.038, .087, .065), (.078, .127, .086))):
-        material(f"Rain needles {i}", hue, .69)
     trees = []
     for source in selected.objects:
         trees.append(source.data.copy())
@@ -113,7 +111,7 @@ def grove(rng, terrain):
         scale = rng.uniform(.31, .56)
         obj.scale = (scale, scale, scale * rng.uniform(.93, 1.14))
     wanqing_grove.grow(bpy.context.scene, wanqing_grove.FOREST)
-    cedars = Cedars()
+    cedars = Cedars(terrain)
     for i in range(27):
         cedars.tree(rng.uniform(-3, 11), rng.uniform(5.62, 11), rng.uniform(5, 8), rng.uniform(-.37, .36), rng.uniform(.065, .18))
     for x, y in ((1.72, 4.12), (7.12, 1.4), (1.627, 3.519), (6.553, 4.063), (-1.287, 4.034)):
