@@ -29,6 +29,14 @@
 
 演武和吹笛共用眉眼与脸颊的微调、沿额面梳理的发束、莲形耳坠。演武服另有随肩臂骨骼变形的双层肩片和绣线，吹笛服沿用专用袖型。[角色同机位对照](Preview/QingranComparison.jpg) · [招式同帧对照](Preview/EffectComparison.jpg) · [道生一剑实机窗口](../../World/Cangyun/Authoring/TrainingCourt/Preview/DaoOne.jpg)
 
+## 读招与落点
+
+[剑势轨迹](../../../../Sources/DivineFavoredCoupleApp/Rendering/World3D/SwordArtGeometry.swift)使用招式时钟。惊枝头先见锋光，碎叶稍后离枝。雨淋漓的四十九次起势逐次缩短间隔，前四十八道在最后一剑到达前收光。最后一剑落在目标迎击面。树影婆娑让叶脉透光，地面的光斑随叶影摆动。长风破浪把雾沫吹向两侧，剑凌沧洲的五弧在同一处收锋。云霓无相聚散时，风带走原处的云，另一侧的雾收向人形。
+
+白鹿青崖的白虹从剑尖连上鹿影。命中后两片剑幕沿蹄前分离，落空时不出现破幕。道生一剑让紫金雷柱从内部裂开，中间只留一线素光。劫雷与破幕按命中时钟消散，短暂停顿期间仍会变化。减弱动态时保留收势，减少碎光与剑幕层数。战斗数值、招式装配和存档版本保持原样。
+
+[材质与辉光](../../../../Sources/DivineFavoredCoupleApp/Rendering/Shaders.metal)从最亮通道计算光晕压缩量，让层叠的光线保留各自色相。[回归测试](../../../../Tests/DivineFavoredCoupleTests/SwordPerformanceTests.swift)检验出招、命中、停顿、落空与收势。可在支持 Metal 的 Mac 上设置 `DFC_SWORD_EVIDENCE` 为输出目录，设置 `DFC_SWORD_FRAMES=1`，运行 `swift test --filter SwordPerformanceTests`，取出演武场每秒 30 帧的逐帧实渲。
+
 ## 游戏中试招
 
 进入演武场即可用键盘或点击屏幕上的招式。默认四个槽位依次为 **U 长风破浪、I 剑凌沧洲、O 云霓无相、L 道生一剑**。在功法面板内选中「白鹿青崖」或任一小无相剑招，再点目标槽位即可换招。「装配四式」可恢复上述组合。已有自定义装配的存档保留原来的槽位。战斗过程中打开菜单会暂停动作，系统的减弱动态效果设置会关闭出招镜头的位移。

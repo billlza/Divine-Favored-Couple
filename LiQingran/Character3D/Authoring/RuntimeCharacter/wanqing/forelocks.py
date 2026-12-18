@@ -13,9 +13,9 @@ from .loom import smooth
 BROW_COMB = (
     (-67, -68, -2, .80), (-64, -65, -6, .64), (-60, -61, 14, .74), (-56, -59, 21, .66),
     (-51, -51, 28, .79), (-46, -49, 33, .77), (-41, -46, 36, .56), (-37, -45, 30, .46),
-    (-31, -39.7, 36.4, .65), (-25, -37.3, 33.6, .89), (-19, -34.2, 36.7, .85), (-15, -30.3, 39.0, .53),
-    (-10, -27.2, 34.7, .89), (-5, -20.2, 37.9, .64), (0, -16.6, 35.9, .99), (6, -12.2, 33.4, .94),
-    (11, -9.6, 36.2, .72), (16, -4.7, 39.4, .47), (22, 1.4, 34.9, .90), (27, 8.0, 36.3, .74),
+    (-31, -39.7, 36.4, .65), (-25, -37.3, 33.6, .89), (-19, -34.2, 36.7, .85), (-15, -30.5, 38.1, .52),
+    (-10, -27.2, 34.7, .89), (-5, -20.7, 37.5, .58), (0, -16.9, 36.3, .95), (6, -12.6, 34.0, .98),
+    (11, -8.9, 36.8, .76), (16, -4.1, 39.9, .43), (22, 2.1, 35.6, .92), (27, 7.6, 37.2, .71),
     (34, 40, 30, .52), (41, 43, 29, .79), (46, 47, 28, .72), (51, 55, 19, .86),
     (55, 64, 8, .73), (60, 64, -6, .49), (64, 68, -3, .58), (67, 69, 6, .85),
 )
@@ -64,7 +64,7 @@ def _frontal_arc(t, index, end, comb_x, curve, inner_left, jitter):
     tip = comb_x + (.68 * drift + 10. * np.cos(index * 1.38) + 9.9) * (1 - t)
     x += centre * (tip - x) * smooth(.381, .845, t)
     x += 1.48 * centre * np.sin(np.pi * smooth(.555, 1., t))
-    x += 5.51 * inner_right * np.sin(np.pi * smooth(.62, 1., t))
+    x += 4.48 * inner_right * np.sin(np.pi * smooth(.62, 1., t))
     x += fringe * (1.28 + 1.29 * np.sin(2.21 * index)) * np.sin(np.pi * smooth(.409, 1., t))
     # Open a narrow part above the brow. The long bundle to the left
     # turns in sooner than the finer strokes that return over the nose.
@@ -74,7 +74,7 @@ def _frontal_arc(t, index, end, comb_x, curve, inner_left, jitter):
     # Continue the diagonal opening up from the cut edge. The two
     # sides curve towards their neighbours before reaching the brow.
     parting = np.tanh((end + 7.5) / 2.7) * smooth(19., 4., abs(end + 7.5))
-    x += 2.34 * parting * np.sin(np.pi * smooth(.51, 1., t))
+    x += 2.07 * parting * np.sin(np.pi * smooth(.51, 1., t))
     # Turn the outer tips in toward the face. Keep the last few
     # millimetres free of the crown spring.
     end_turn = (t - 1.) * smooth(.65, .9, t)
@@ -92,9 +92,10 @@ def _frontal_arc(t, index, end, comb_x, curve, inner_left, jitter):
     x += group * np.sin(np.pi * smooth(.67, 1., t))
     # Keep the bases together over the brow. The shorter strands leave
     # the mass at different heights and turn in again just at the tip.
-    split = .756 + .042 * np.cos(1.57 * index)
+    split = .77 + .048 * np.cos(1.57 * index)
     turn = smooth(split, .978, t)
-    x += 1.29 * fringe * np.sin(1.81 * index) * np.sin(np.pi * turn)
+    curl = 1.04 * np.sin(1.81 * index) + .85 * np.sin(.54 * index)
+    x += curl * fringe * np.sin(np.pi * turn)
     for _ in range(3):
         x[1:-1] += .25 * (x[:-2] + x[2:] - 2. * x[1:-1])
     return x
@@ -133,7 +134,7 @@ def _half_width(t, end, width, taper, inner_left):
     # Fill the wedge where the long sweep leaves the short return.
     # Keep this backing well above the ends so the eyebrows still show.
     backing = smooth(8., 22., end) * smooth(44., 33., end)
-    half *= 1. + body * (.174 * smooth(46., 23., abs(end)) + .35 * backing)
+    half *= 1. + body * (.178 * smooth(46., 23., abs(end)) + .34 * backing)
     # Widen the body of each lock before it tapers. Isolated wisps
     # follow a smaller radius and peel away from the fuller locks.
     half *= 1. + separate * (.58 * (taper - .82) - .12 * smooth(.87, 1., t))

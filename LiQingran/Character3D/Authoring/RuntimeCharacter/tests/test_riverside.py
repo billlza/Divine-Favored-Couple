@@ -43,6 +43,21 @@ class RiverWardrobeTests(unittest.TestCase):
         self.assertLessEqual(np.count_nonzero(np.stack((*np.moveaxis(weights[..., :2], 2, 0),
                                                          centre, left, right)), axis=0).max(), 4)
 
+    def test_knee_tuck_is_continuous_and_leaves_the_floor_and_waist_fixed(self):
+        rings, weights = folds.kneeling_hem(80)
+        panels = folds.kneeling_panels(rings, weights)
+        tuck = panels["Kneel_tuck"]
+        np.testing.assert_allclose(sum(panels.values()), 1., atol=1.e-12)
+        self.assertTrue((np.stack(list(panels.values())) >= 0).all())
+        self.assertLessEqual(np.count_nonzero(list(panels.values()), axis=0).max(), 4)
+        np.testing.assert_array_equal(tuck[[0, -1]], 0.)
+        np.testing.assert_array_equal(tuck[:, 40], 0.)
+        np.testing.assert_allclose(tuck[:, 1:40], tuck[:, :40:-1], atol=1.e-12)
+        self.assertGreater(tuck[30, 0], .80)
+        self.assertLess(np.max(abs(np.diff(tuck, axis=0))), .16)
+        with self.assertRaisesRegex(ValueError, "matching skirt"):
+            folds.kneeling_panels(rings, weights[:-1])
+
     def test_loose_sleeve_surrounds_the_elbow_but_holds_both_seams(self):
         stations = np.linspace(0., 1.12, 561)
         weights = np.stack(folds.hanging_sleeve(stations))

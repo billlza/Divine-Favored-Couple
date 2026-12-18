@@ -1219,6 +1219,109 @@ final class SwordPerformanceTests: XCTestCase {
     }
   }
 
+  func testWideCastUsesThePictureWidthAndLeavesTheStagAndStormInsideTheGate() throws {
+    let base = CameraPose(eye: SIMD3(4.45, 1.93, -3.08), target: SIMD3(0, 1.01, -1.02), fieldOfView: 38)
+    let lens = try CameraProjection(near: 0.1, far: 100)
+    for form in SwordForm.allCases {
+      let target = SIMD3<Float>(0, 0, -3.45)
+      let shot = SwordMoment(form: form, seconds: Float(form.impactFrame) / 30,
+                             origin: .zero, target: target, heading: 0)
+      var squareHeight: Float = 0
+      for aspect: Float in [1, 0.8, 1.6, 16.0 / 9, 2.35] {
+        let pose = shot.camera(base, reduceMotion: false, aspect: aspect)
+        let vp = try lens.matrix(fieldOfView: pose.fieldOfView, aspect: aspect) * pose.viewMatrix()
+        func project(_ point: SIMD3<Float>) -> SIMD3<Float> {
+          let p = vp * SIMD4(point, 1)
+          XCTAssertGreaterThan(p.w, 0)
+          return p.xyzForTest / p.w
+        }
+        let height = project(SIMD3(0, 1.74, 0)).y - project(.zero).y
+        if aspect == 1 { squareHeight = height }
+        if aspect >= 1.6 && form == .breakingWaves {
+          XCTAssertGreaterThan(height, 1.12 * squareHeight)
+        }
+        var points: [SIMD3<Float>] = [.zero, SIMD3(0, 2.32, 0), target]
+        if form == .daoOne {
+          points += [target + SIMD3(-1.31, 3.74, 0), target + SIMD3(1.31, 3.74, 0)]
+        } else if form == .whiteStag {
+          points += [SIMD3(0, 3.71, -0.79), target + SIMD3(0, 1.95, 0)]
+        }
+        for p in points {
+          let q = project(p)
+          XCTAssertLessThan(abs(q.x), 0.96, form.title)
+          XCTAssertLessThan(abs(q.y), 0.93, form.title)
+        }
+        XCTAssertEqual(shot.camera(base, reduceMotion: true, aspect: aspect), base)
+      }
+    }
+  }
+
+  func testAllFortyNineRainStrokesAccelerateToTheAuthoredBeat() throws {
+    let form = SwordForm.drivingRain
+    XCTAssertEqual(SwordArtGeometry.rainCount, 49)
+    let births = (0..<SwordArtGeometry.rainCount).map(SwordArtGeometry.rainBirth)
+    XCTAssertEqual(births.first, 0)
+    let intervals = zip(births.dropFirst(), births).map(-)
+    for (earlier, later) in zip(intervals, intervals.dropFirst()) {
+      XCTAssertGreaterThan(earlier, later)
+      XCTAssertGreaterThan(later, 0)
+    }
+    let contact = try XCTUnwrap(births.last) + SwordArtGeometry.rainFlight
+    XCTAssertEqual(contact, Float(form.impactFrame - form.beats.release) / 30, accuracy: 1e-6)
+  }
+
+  func testTheStagsCurtainSplitsOnContactAndFadesIndependentlyOfTheHeldPose() throws {
+    let play = try swordplay()
+    let t = Float(SwordForm.whiteStag.impactFrame) / 30
+    func curtain(_ age: Float?, reduced: Bool = false) throws -> [SwordVertex] {
+      try effects(.whiteStag, at: t, contact: age, reduced: reduced, in: play).vertices
+        .filter { $0.normal.w == 3 && $0.color.xyzForTest == SIMD3(0.53, 0.79, 0.88) }
+    }
+    XCTAssertTrue(try curtain(nil).isEmpty)
+    let start = try curtain(0)
+    let split = try curtain(0.14)
+    XCTAssertEqual(start.count, split.count)
+    let bounds = { (v: [SwordVertex]) in v.map { abs($0.position.x) }.max() }
+    XCTAssertGreaterThan(try XCTUnwrap(bounds(split)), try XCTUnwrap(bounds(start)) + 0.2)
+    let thinned = try curtain(0.14, reduced: true)
+    XCTAssertFalse(thinned.isEmpty)
+    XCTAssertLessThan(thinned.count, split.count)
+    XCTAssertTrue(try curtain(0.36).isEmpty)
+  }
+
+  func testRainResolvesIntoOneThrustAtTheReceiverAndDoesNotBloomAgainDuringHitStop() throws {
+    let play = try swordplay()
+    let form = SwordForm.drivingRain
+    let impact = Float(form.impactFrame) / 30
+    for reduced in [false, true] {
+      func rain(_ seconds: Float, _ contact: Float? = nil) throws -> [SwordVertex] {
+        try effects(form, at: seconds, contact: contact, reduced: reduced, in: play)
+          .vertices.filter { $0.normal.w == 3 && $0.color.xyzForTest == SIMD3(0.49, 0.76, 0.96) }
+      }
+      XCTAssertGreaterThan(try rain(impact - 0.16).count, 42)
+      XCTAssertTrue(try rain(impact, 0).isEmpty)
+      XCTAssertTrue(try rain(impact, form.hitStop).isEmpty)
+      let stroke = try effects(form, at: impact, contact: 0, reduced: reduced, in: play)
+        .vertices.filter { $0.normal.w == 3 && $0.color.xyzForTest == SIMD3(0.79, 0.95, 1) }
+      let tips = stroke.filter { $0.detail.x == 1 }
+      XCTAssertEqual(tips.count, 3)
+      let left = try XCTUnwrap(tips.first { $0.detail.y == -1 })
+      let right = try XCTUnwrap(tips.first { $0.detail.y == 1 })
+      let end = (left.position.xyzForTest + right.position.xyzForTest) * 0.5
+      XCTAssertLessThan(simd_distance(end, SIMD3(0, 1, -3.45 + SwordArtGeometry.receiverRadius)), 0.001)
+    }
+  }
+
+  func testBoughMovesBeforeAnyLeavesComeLoose() throws {
+    let play = try swordplay()
+    let release = Float(SwordForm.startledBough.beats.release) / 30
+    let edge = try effects(.startledBough, at: release + 0.025, in: play).vertices
+    XCTAssertTrue(edge.contains { $0.normal.w == 3 && $0.color.xyzForTest == SIMD3(0.79, 0.95, 1) })
+    XCTAssertFalse(edge.contains { $0.normal.w == 7 })
+    let wake = try effects(.startledBough, at: release + 0.15, in: play).vertices
+    XCTAssertTrue(wake.contains { $0.normal.w == 7 })
+  }
+
   /// The stag leaps down onto the receiver: at the blow its hooves are on the court and its front meets the receiver's
   /// surface without passing through it. From the blow it breaks into shards that fly apart and fade.
   func testTheStagLandsOnTheReceiverAndBreaksIntoShards() throws {
@@ -1890,7 +1993,8 @@ final class SwordPerformanceTests: XCTestCase {
         let subject = state.character3DPosition
         let base = CameraPose(
           eye: SIMD3(4.45, 1.93, -3.08), target: SIMD3(0, 1.01, -1.02), fieldOfView: 38)
-        let pose = state.swordMoment?.camera(base, reduceMotion: false) ?? base
+        let aspect = Float(size.width / size.height)
+        let pose = state.castCamera(base, reduceMotion: false, aspect: aspect)
         let moment = state.swordMoment
         if let moment {
           hands.append(

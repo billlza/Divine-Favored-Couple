@@ -150,11 +150,10 @@ def overskirt(collection, rig, hemp, edge):
     # opposite side is gathered under the same continuous length of hemp.
     hip = Vector((0, .006, .95))
     controls(rig, (("Kneel_lap", "root", hip), ("Kneel_hem", "root", hip),
-                   ("Fan_L", "Kneel_hem", hip), ("Fan_R", "Kneel_hem", hip)))
+                   ("Kneel_tuck", "Kneel_hem", hip), ("Fan_L", "Kneel_hem", hip), ("Fan_R", "Kneel_hem", hip)))
     rings, influence = folds.kneeling_hem(COLUMNS)
     courses = np.zeros(len(rings) - 1, dtype=int)
     courses[[2, -2]] = 1
     folded = tube_grid(KNEEL, collection, rings, [hemp, edge], courses)
-    centre, left, right = folds.skirt_returns(rings, influence[..., 2])
-    bind(folded, rig, {"root": influence[..., 0].ravel(), "Kneel_lap": influence[..., 1].ravel(),
-                       "Kneel_hem": centre.ravel(), "Fan_L": left.ravel(), "Fan_R": right.ravel()})
+    panels = folds.kneeling_panels(rings, influence)
+    bind(folded, rig, {name: share.ravel() for name, share in panels.items()})

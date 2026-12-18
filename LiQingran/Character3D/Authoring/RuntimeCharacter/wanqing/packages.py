@@ -148,6 +148,7 @@ def check_wash_arms(stage):
         check_weighted_joints(stage, "Flight_stocking_" + side, {thigh, calf})
         check_weighted_joints(stage, "Flight_shoe_" + side + "_backstitch", {foot})
     check_weighted_joints(stage, "Kneeling_folds", {"root", "root/Kneel_lap", "root/Kneel_hem",
+                                                    "root/Kneel_hem/Kneel_tuck",
                                                     "root/Kneel_hem/Fan_L", "root/Kneel_hem/Fan_R"})
     check_weighted_joints(stage, "Flight_overskirt", {"root", *(f"root/skirt_{i}" for i in range(4))})
 

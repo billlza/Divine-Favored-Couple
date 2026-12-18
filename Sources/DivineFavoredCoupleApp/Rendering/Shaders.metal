@@ -3826,10 +3826,13 @@ static SwordShade shadeSword(SwordArtVarying v,constant SwordArtFrame& f,texture
         float r=max(.01,v.detail.w);
         float3 sampleOrigin=(v.world-center)/r + center*1.21 - float3(f.flow.y,.17,f.flow.z)*t*.29;
         float trans=1, radiance=0;
+        float backlight=pow(saturate(dot(-view,light)),3.0);
         for (int k=0;k<5;k++) {
             float z=(.8-.4*float(k))*interval;
             float3 p=sampleOrigin+view*z+v.normal.z*.21;
-            float field=swordFbm(p*2.4);
+            // Density stretches in the prevailing wind. Low wisps stay
+            // cool and their thin edges catch the sky.
+            float field=swordFbm(p*float3(2.1,3.1,2.2)+float3(.18*sin(4*p.y+t),0,0));
             float boundary=saturate(1-dot(plane,plane)-z*z);
             float rho=smoothstep(.32,.75,field+.18*boundary)*sqrt(boundary);
             float scatter=(1-exp(-rho*interval*.83))*trans;
@@ -3837,7 +3840,8 @@ static SwordShade shadeSword(SwordArtVarying v,constant SwordArtFrame& f,texture
             trans-=scatter;
         }
         s.opacity*=1-trans;
-        s.color=base*(.65+.49*radiance/max(.001,1-trans));
+        float thin=trans*(1-trans);
+        s.color=base*(.56+.43*radiance/max(.001,1-trans))+float3(.61,.86,.94)*thin*(.46+backlight);
         s.emission=float3(0);
     } else if (kind < .5) {
         s.color=base*(.91+.35*v.color.a);
@@ -3858,9 +3862,11 @@ static SwordShade shadeSword(SwordArtVarying v,constant SwordArtFrame& f,texture
             float phase=9*p.z+5*p.y+grain*5.5-t*3.1;
             float veins=pow(saturate(.5+.5*cos(phase)),13.0)*(.38+.62*grain);
             float pigment=saturate(dot(base,float3(.28,.58,.14))*1.5);
-            s.color=base*(.20+.20*diffuse)+pigment*(float3(.40,.64,.68)*rim+.34*veins);
-            s.opacity*=.30+.60*rim+.10*veins;
-            s.emission=pigment*(float3(.67,.91,1)*(.95*rim+.55*veins))+base*.12;
+            float comb=swordNoise(p*float3(30,54,7)+float3(0,2*grain,-t));
+            float coat=.17*smoothstep(.32,.84,comb)*(1-rim);
+            s.color=base*(.35+.23*diffuse+coat)+pigment*(float3(.48,.71,.76)*rim+.32*veins);
+            s.opacity*=.44+.46*rim+.10*veins;
+            s.emission=pigment*(float3(.70,.93,1)*(.88*rim+.43*veins))+base*.09;
         } else {
             float2 uv=v.detail.xy;
             float middle=uv.y*2-1;
@@ -3868,8 +3874,10 @@ static SwordShade shadeSword(SwordArtVarying v,constant SwordArtFrame& f,texture
             float main=swordLine(middle,.021,max(.018,fwidth(middle)));
             float small=(1-smoothstep(.008,.080,lateral))*smoothstep(.03,.33,abs(middle));
             float edge=pow(abs(middle),5.0);
-            s.color=base*(.59+.46*diffuse+.12*small)+float3(.56,.66,.29)*(main*.54+edge*.21)+rim*.17;
-            s.emission=base*(.08+.45*main+.25*edge);
+            float through=pow(saturate(dot(-n,light)),1.7);
+            float3 transmitted=float3(.79,.62,.19)*through*(1-.57*small);
+            s.color=base*(.48+.49*diffuse+.12*small)+float3(.56,.66,.29)*(main*.54+edge*.21)+rim*.17+transmitted;
+            s.emission=base*(.08+.45*main+.25*edge)+.18*transmitted;
         }
     } else if (kind < 3.5) {
         float u=v.detail.x, across=v.detail.y;
@@ -3886,9 +3894,10 @@ static SwordShade shadeSword(SwordArtVarying v,constant SwordArtFrame& f,texture
             float core=swordLine(across-curl,.16,aa+.07);
             float wire=swordLine(abs(across-curl)-(.48+.10*sin(u*16+v.detail.z)),.025,aa+.024);
             float grain=swordNoise(float3(u*34-t*9,v.detail.z,2.1));
-            s.opacity*=end*saturate(.84*core+.44*wire*(.38+.62*grain)+.53*sheath);
-            s.color=mix(base,float3(.96,.99,1),core*.65)*(.88+.49*core);
-            s.emission=mix(base,s.color,.30)*(core*1.9+.67*wire+.27*sheath);
+            float silk=swordLine(across-curl*.66+.27+.12*sin(u*11-t*5+v.detail.z),.022,aa+.04);
+            s.opacity*=end*saturate(.80*core+.40*wire*(.38+.62*grain)+.32*sheath+.23*silk);
+            s.color=mix(base,float3(.96,.99,1),core*.38)*(.86+.36*core);
+            s.emission=mix(base,s.color,.25)*(core*1.52+.52*wire+.20*sheath+.29*silk);
         }
     } else if (kind < 4.5) {
         float2 art=v.detail.xy;
@@ -3905,11 +3914,18 @@ static SwordShade shadeSword(SwordArtVarying v,constant SwordArtFrame& f,texture
         float2 uv=v.position.xy*inv+n.xz*(.0025+.003*saturate(art.y))*extent;
         constexpr sampler scene(address::clamp_to_edge,filter::linear);
         float3 behind=background.sample(scene,clamp(uv,inv*.5,extent-inv*.5)).rgb;
-        float foam=smoothstep(.60,.86,art.y*.54+chatter*.61+.09*ripple);
+        // A porous lip rides above a translucent wall. The long
+        // striations run with the breaker, on both sides of the blade.
+        float crest=smoothstep(.35,.99,art.y);
+        float lace=swordNoise(float3(art.x*43-t*11,art.y*17+chatter*2,v.detail.z));
+        float foam=smoothstep(.63,.90,crest*.62+chatter*.43+.15*lace+.06*ripple);
+        float caustic=swordLine(ripple+.4*sin(art.y*24+t*3),.045,.15+min(.36,fwidth(ripple)));
+        float sun=pow(saturate(dot(n,normalize(light+view))),40.0);
         float3 reflected=mix(float3(.13,.48,.50),float3(.51,.75,.78),saturate(n.y*.5+.5));
-        s.color=mix(behind*float3(.60,.88,.88),reflected,fresnel)+float3(.68,.85,.83)*foam*(.43+.24*chatter);
-        s.opacity*=saturate(.52+.31*fresnel+.42*foam);
-        s.emission=float3(.54,.85,.80)*foam*foam*.69;
+        float3 foamLight=float3(.74,.92,.91)*foam*(.51+.32*lace);
+        s.color=mix(behind*float3(.46,.81,.85),reflected,fresnel)+foamLight+float3(.43,.84,.85)*(.31*caustic+sun);
+        s.opacity*=saturate(.61+.29*fresnel+.42*foam);
+        s.emission=foamLight*(.40*foam+.16)+float3(.56,.83,.85)*(.11*caustic+.62*sun);
     } else if (kind < 5.5) {
         // The steel's wake: a thin hot band along the edge's path, brightest at its newest end and combed into
         // streaks along the cut, over a faint veil where the rest of the blade passed.
@@ -3928,8 +3944,8 @@ static SwordShade shadeSword(SwordArtVarying v,constant SwordArtFrame& f,texture
         float r=length(q), spin=v.detail.z, strength=v.color.a;
         float2 ray=float2(cos(spin)*q.x+sin(spin)*q.y,cos(spin)*q.y-sin(spin)*q.x);
         float fall=saturate(1-r);
-        float core=exp(-r*r*14.0);
-        float halo=exp(-r*r*3.0)*fall;
+        float core=exp(-r*r*25.0);
+        float halo=exp(-r*r*4.2)*fall;
         float rays=(exp(-abs(ray.y)*13.0)*pow(saturate(1-abs(ray.x)),1.5)
                    +exp(-abs(ray.x)*13.0)*pow(saturate(1-abs(ray.y)),1.5))*fall;
         s.opacity=saturate(strength*(core+.30*halo+.70*rays));
@@ -3951,8 +3967,9 @@ static SwordShade shadeSword(SwordArtVarying v,constant SwordArtFrame& f,texture
         // Sunlight on the court through leaves that are still shaking: a soft pool broken by moving leaf shadows.
         float2 q=v.detail.xy;
         float pool=1-smoothstep(.35,1.0,length(q));
-        float leaves=swordFbm(float3(q*2.6+v.detail.z,t*.7));
-        float lit=pool*smoothstep(.40,.62,leaves);
+        float2 offset=float2(sin(t*3+v.detail.z),cos(t*2.6+v.detail.z))*.15;
+        float leaves=swordFbm(float3((q+offset)*float2(3.2,2.1)+v.detail.z,t*.7));
+        float lit=pool*smoothstep(.43,.62,leaves);
         s.opacity=saturate(v.color.a*lit*.9);
         s.color=base;
         s.emission=base*lit*.8*v.color.a;
@@ -3966,6 +3983,9 @@ static SwordShade shadeSword(SwordArtVarying v,constant SwordArtFrame& f,texture
         float hot=seam*smoothstep(.26,.68,turbulence)+.48*pow(saturate(sin(section-.2)),6.0)*turbulence;
         float rim=pow(1-saturate(dot(n,view)),2.4);
         float3 ash=mix(float3(.13,.14,.19),float3(.42,.35,.43),turbulence)*(.68+.42*saturate(dot(n,light)));
+        float split=smoothstep(.02,.36,v.detail.w)*(1-smoothstep(.36,1.0,v.detail.w));
+        float exposed=split*smoothstep(.59,.94,abs(sin(theta)))*(.25+.75*turbulence);
+        hot+=exposed;
         s.color=ash+float3(1,.59,.19)*hot+float3(.38,.35,.53)*rim*.8;
         s.opacity*=.65+.30*smoothstep(.21,.71,turbulence);
         s.emission=float3(1,.50,.15)*hot*1.85+float3(.31,.28,.51)*rim*.36;
@@ -4038,7 +4058,10 @@ fragment float4 swordGlowComposite(PostProcessVertexOut3D in [[stage_in]],textur
         sampler linearSampler [[sampler(0)]],constant ContentRect& picture [[buffer(1)]],
         constant SwordFlare& flare [[buffer(2)]]) {
     float3 energy=mask.sample(linearSampler,inPicture(pictureUV(in.texCoord,picture),picture)).rgb;
-    float3 glow=(.56+.29*flare.tint.w)*(1-exp(-energy*1.55));
+    // Compress the light mask by its peak channel so overlapping
+    // filaments retain their hue around a white contact.
+    float peak=max(energy.r,max(energy.g,energy.b));
+    float3 glow=(.53+.22*flare.tint.w)*energy*(1.55/(1+1.55*peak));
     // For a couple of frames the blow washes the picture around the contact, a quarter of its height across.
     float2 d=(in.texCoord-flare.centre.xy)*float2(flare.centre.w,1);
     float wash=flare.centre.z*exp(-dot(d,d)/(2*.25*.25));

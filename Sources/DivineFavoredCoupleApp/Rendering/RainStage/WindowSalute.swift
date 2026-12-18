@@ -36,7 +36,7 @@ struct WindowSalute {
         // The hips shift back before the shoulders go down. On the
         // return the hands take the first load while the pelvis stays low.
         let weight = Path.ease(t, 21.19, 22.66) - Path.ease(t, 23.54, Self.upright)
-        let hip = Self.anchor + Self.heading.act(Point(0, -0.091 * weight, -0.126 * weight))
+        let hip = Self.anchor + Self.heading.act(Point(0, -0.091 * weight, -0.084 * weight))
         let rotation = Self.heading * Path.pitch(lean)
         body = Path.Pose(position: hip - rotation.act(Path.hip), rotation: rotation)
     }

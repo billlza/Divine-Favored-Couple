@@ -564,8 +564,10 @@ public class RenderState: ObservableObject {
 
     /// The lens the sword casts the picture shows frame from the player's `base` framing. A cast cut short lets go of
     /// the lens gradually, and a cast started over it frames from wherever that leaves the lens.
-    func castCamera(_ base: CameraPose, reduceMotion: Bool) -> CameraPose {
-        swordMomentsShown.reduce(base) { lens, moment in moment.camera(lens, reduceMotion: reduceMotion) }
+    func castCamera(_ base: CameraPose, reduceMotion: Bool, aspect: Float = 1) -> CameraPose {
+        swordMomentsShown.reduce(base) { lens, moment in
+            moment.camera(lens, reduceMotion: reduceMotion, aspect: aspect)
+        }
     }
 
     /// Notes the cast's moment as the picture shows it now. When the moment the picture last showed does not carry on

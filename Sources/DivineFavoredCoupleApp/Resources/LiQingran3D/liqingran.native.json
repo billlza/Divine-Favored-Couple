@@ -5,7 +5,7 @@
   "displayName": "李清然",
   "source": {
     "file": "Qingran_Wanqing.blend",
-    "sha256": "54c9a582710aa1ab23df77af8e0f0c2849fae44189823becd092facfbee8d770",
+    "sha256": "af062a3a9e4cbc6ad9f51ee88e09ca7ccd74e34755f869d0db1b30a501da359f",
     "body": "Continuous anatomical MPFB mesh",
     "head": "ICT FaceKit · fitted H portrait",
     "license": "LIQINGRAN_BODY_LICENSE.md, ICT-FaceKit-LICENSE.txt"
@@ -28,7 +28,7 @@
   "vertices": {
     "path": "liqingran.vertices",
     "sizeBytes": 19609728,
-    "sha256": "5cba8bae711d2895e50cbd3d46dabdad662c161a3d0e3bea1f578c9189415d22"
+    "sha256": "d2df5a8ddafa23c277b452a168ec6f2de1569dd862adfe5845e4f76da5612942"
   },
   "indices": {
     "path": "liqingran.indices",
@@ -83,13 +83,13 @@
     },
     {
       "path": "Forelock.png",
-      "sizeBytes": 2538001,
-      "sha256": "0ee45cc8774ce3e3237379d5a11f591b7282157f44f0db3c34f681393ec04d25"
+      "sizeBytes": 2533776,
+      "sha256": "82139ea3b5d0da09dd495894a9095c1092a8698d73e0ffc8d559b3c37d3cb41b"
     },
     {
       "path": "ForelockDetail.png",
-      "sizeBytes": 2844850,
-      "sha256": "79f98d801758a8c9b22e3c376073e61b6c6c6b87e7ffe4ccfda81f6e5efd4cd0"
+      "sizeBytes": 2814637,
+      "sha256": "0cb26de067785c30bf6689b687e9826917da97b1c994182a50ed4d908cded815"
     },
     {
       "path": "Guard.png",
@@ -143,13 +143,13 @@
     },
     {
       "path": "Nape.png",
-      "sizeBytes": 1171770,
-      "sha256": "c3c805b5f58fb3ad3776ab7c4cbe0ef6d5878d7c2895049ef90bb96336119307"
+      "sizeBytes": 1171792,
+      "sha256": "bfdc24eaed7ecc8d2dbbf5915fce0d5c0d8d413b73c5e55e6fd3f834fb0422a1"
     },
     {
       "path": "NapeDetail.png",
-      "sizeBytes": 3178058,
-      "sha256": "49efe1fa93cbd73fedcc1edf0ad964323f95b781ddec2ba155106b344ea4ba68"
+      "sizeBytes": 3178067,
+      "sha256": "271c7bc195d1b35a7b6544d3763bc9eb29b7a1b6f4b70de5ab4dc31bd95f41c9"
     },
     {
       "path": "Peacock.png",
@@ -163,13 +163,13 @@
     },
     {
       "path": "Porcelain.png",
-      "sizeBytes": 6386041,
-      "sha256": "46e1b10572103edeb249557245d00b10e63aba0f691508cfd124593ddced8ecb"
+      "sizeBytes": 6385038,
+      "sha256": "f87c8fe2a56e99f7743f64822ba790220d6a81003db4b615a7b5e17107ef81f9"
     },
     {
       "path": "PorcelainDetail.png",
-      "sizeBytes": 5855131,
-      "sha256": "6d0e333904d8ab4575e6e4df26ae46981bc97437c3368e4bb8e77e07dc2fa318"
+      "sizeBytes": 5854943,
+      "sha256": "2a81d10277a577812c3a9e51130d9fed7a7bcb92134b9bebdb8e44294c64b152"
     },
     {
       "path": "Reed.png",

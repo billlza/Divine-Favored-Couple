@@ -122,7 +122,7 @@ def alar_curve(points):
     width = np.abs(x)
     nose = smooth(20., 10., width) * smooth(-19., -12., z) * smooth(6., -4., z)
     ala = falloff(width - 7.4, 5.14)
-    rim = smooth(-103.8, -112.5, depth)
+    rim = smooth(-103.6, -112.8, depth)
     arch = smooth(-95., -104., depth)
     lower = nose * (.438 * arch + rim * (.137 + .512 * ala))
     narrow = .314 * nose * ala * (width - 7.56) * smooth(0., 3., width) * arch
@@ -139,14 +139,14 @@ def alar_curve(points):
     margin *= smooth(2.3, 4.9, width) * smooth(14., 10., width)
     # Round the entrance in section. Keep tangential compression gentle
     # near the septum so the inner corner does not end in a straight slit.
-    crown = falloff(centre, 2.32)
-    lower += margin * (.44 - 1.52 * crown)
+    crown = falloff(centre, 2.21)
+    lower += margin * (.481 - 1.74 * crown)
     narrow += (.100 * centre - .22) * margin
     # The cheek-side wing turns back more gradually than the septum.
     # Round the outside wall below the highlight without pinching the lumen.
     wing = nose * falloff(width - 12.6, 4.23) * falloff(z + 10.0, 4.92) * arch
     narrow += .727 * wing
-    lower -= .103 * wing
+    lower -= .045 * wing
     lower += .196 * nose * crown * smooth(-106., -102., depth)
     # Distribute the projection over the cartilage instead of sharpening
     # the midline. Lift the dorsum slightly, clear of the alar rim.
@@ -159,15 +159,15 @@ def alar_curve(points):
     pad = floor * falloff(width, 4.25)
     # The outer corner rolls down towards the cheek. Lift the inner
     # return and deepen the upper margin to soften the diagonal slit.
-    lower += 1.05 * floor * falloff(width - 11.4, 3.56) - 1.62 * pad
+    lower += 1.21 * floor * falloff(width - 11.1, 3.62) - 1.76 * pad
     opening = floor * falloff(centre, 3.56)
     lower -= .53 * opening * smooth(-111., -105., depth)
-    push += .39 * opening * smooth(-110., -104., depth)
+    push += .45 * opening * smooth(-110., -104., depth)
     # Keep a soft, shallow roll where the lower rim meets the upper
     # lip. Spread the return in depth so it rounds under the side light.
     lining = smooth(-100., -106., depth) * smooth(-118., -112., depth)
     lining *= falloff(centre, 4.3) * smooth(2.5, 6., width)
-    lower += .70 * lining * smooth(-11.8, -15.8, z) * smooth(-20., -16., z)
+    lower += .785 * lining * smooth(-11.8, -15.8, z) * smooth(-20., -16., z)
     lower -= .55 * lining * falloff(z + 6.2, 2.71)
     push += .77 * pad
     narrow -= 1.20 * nose * arch * smooth(0., 4.5, width) * smooth(17., 12., width)

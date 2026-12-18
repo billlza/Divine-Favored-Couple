@@ -13,7 +13,7 @@ struct RefugeCloth {
 
     init(_ pose: RefugePath, side: Float) {
         let t = pose.time
-        let delay: Float = side > 0 ? 0.105 : 0.152
+        let delay: Float = side > 0 ? 0.113 : 0.161
         let pace = RetreatPath.ease(t, RefugePath.walk, 27.44) - RetreatPath.ease(t, 29.84, RefugePath.arrive)
         let beat = Float.pi * pose.stride.phase
         let step = pace * sin(beat - .pi * delay / RefugePath.stepDuration) * side
@@ -33,18 +33,19 @@ struct RefugeCloth {
         // Stitches and cuff seams share their original bind positions.
         // Let the pocket come down behind the wrist without sweeping
         // through the floor when her weight rests on the palms.
-        let fall = 0.021 * (kneel - stand + settle) - 0.015 * pace + 0.012 * follow
-        let swing = 0.032 * (bow - lift) - 0.039 * step - 0.025 * tuck
-        sleeve = Point(side * (0.018 * spread + 0.016 * sin(.pi * hand) + 0.012 * trail),
+        let fall = 0.026 * (kneel - stand + settle) - 0.015 * pace + 0.012 * follow
+        let swing = 0.039 * (bow - lift) - 0.045 * step - 0.025 * tuck
+        sleeve = Point(side * (0.023 * spread + 0.016 * sin(.pi * hand) + 0.012 * trail),
                        (1 - hand) * fall + 0.006 * hand, swing)
 
         // Swirl about the waist as the hips turn, then let the heavier
         // back pleat catch up. Never raise a grounded hem during the bow.
-        let open = 0.036 * spread + 0.014 * step + 0.015 * follow
-        let billow = 0.019 * (spread + max(0, step)) + 0.011 * trail
-        let drag = 0.029 * kneel - 0.032 * stand - 0.035 * pace + 0.031 * settle
-        skirt = Point(side * open, billow, drag + 0.047 * step - 0.041 * side * trail)
-        turn = 0.142 * trail - 0.073 * stand + side * (0.059 * spread + 0.052 * follow)
+        let opening = Self.fold(t - delay * 1.75, RefugePath.lift, RefugePath.walk)
+        let open = 0.040 * spread + 0.016 * step + 0.019 * follow + 0.014 * opening
+        let billow = 0.022 * (spread + max(0, step)) + 0.011 * trail
+        let drag = 0.035 * kneel - 0.039 * opening - 0.035 * pace + 0.031 * settle
+        skirt = Point(side * open, billow, drag + 0.053 * step - 0.048 * side * trail)
+        turn = 0.168 * trail - 0.087 * opening + side * (0.059 * spread + 0.052 * follow)
     }
 
     private static func fold(_ time: Float, _ start: Float, _ end: Float) -> Float {

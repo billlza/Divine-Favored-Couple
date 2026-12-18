@@ -152,7 +152,7 @@ final class PlaySession: ObservableObject {
 
     /// Runs one display frame `interval` seconds after the previous one, with the window standing as `focus`.
     /// Returns what to draw, or nil when nothing is to be drawn.
-    func runFrame(interval: Double, focus: HostFocus) -> WorldFrame? {
+    func runFrame(interval: Double, focus: HostFocus, aspect: Float = 1) -> WorldFrame? {
         synchroniseHost(focus)
         applyMode()
         // The controller is read against the standing just taken, and before the input is resolved, so what it does
@@ -169,7 +169,7 @@ final class PlaySession: ObservableObject {
         if visit != nil {
             shot = walk(input, interval: interval, ambienceSeconds: ambienceSeconds, directive: directive)
         } else if machine.scene == .arena {
-            shot = playArena(input, ambienceSeconds: ambienceSeconds, directive: directive)
+            shot = playArena(input, ambienceSeconds: ambienceSeconds, directive: directive, aspect: aspect)
         } else {
             router.route(input)
             renderState.update(dt: ambienceSeconds)
@@ -311,7 +311,8 @@ final class PlaySession: ObservableObject {
 
     /// One frame of the arena: its camera's look, the arena's own actions, the weather and the encounter, and the
     /// camera following the traveller.
-    private func playArena(_ input: InputFrame, ambienceSeconds: Float, directive: PlayDirective) -> Shot? {
+    private func playArena(_ input: InputFrame, ambienceSeconds: Float, directive: PlayDirective,
+                           aspect: Float) -> Shot? {
         let state = renderState
         var stage: ArenaStage
         if let arena {
@@ -347,7 +348,7 @@ final class PlaySession: ObservableObject {
         let encounter = stage.frameEncounter(camera, player:state.character3DPosition,
             enemy:state.combatEnemy.isAlive ? state.combatEnemy.position : nil,
             seconds:directive.simulationRuns ? ambienceSeconds : 0, defeated:state.isPlayerDefeated)
-        let framed = state.castCamera(encounter, reduceMotion: settings.reduceMotion)
+        let framed = state.castCamera(encounter, reduceMotion: settings.reduceMotion, aspect: aspect)
         arena = stage
         return Shot(
             figure: WorldFrame.Figure(position: state.character3DPosition, facing: state.character3DYawRadians,

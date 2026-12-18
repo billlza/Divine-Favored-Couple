@@ -448,9 +448,11 @@ struct SwordArtGeometry {
         let swelling = energetic * (0.72 + 0.28 * cos(6 * u - t * 4 + side * 0.43))
         let perturb = 0.065 * sin(18 * u - t * 8 + q * 2) + 0.028 * sin(39 * u + t * 6)
         // The lip curls forward over the face of the wave as it runs.
-        let curl = 0.28 * v[1] * v[1] * v[1] * swelling
+        let curl = 0.38 * v[1] * v[1] * v[1] * swelling
+        let breaker = q * q * swelling * SwordMoment.ease(0.24, 0.87, u)
+        let lip = v[0] * swelling + 0.16 * breaker * sin(8 * u - 4 * t + side)
         let foot = point(
-          side * (0.10 + 0.26 * u + v[0] * swelling), 0.044 + v[1] * swelling + perturb * q,
+          side * (0.10 + 0.26 * u + lip), 0.044 + v[1] * swelling + perturb * q + 0.15 * breaker,
           u * length + curl)
         let pos = simd_mix(bladeTip, foot, V(repeating: SwordMoment.ease(0, 0.20, u)))
         let tail = 1 - SwordMoment.ease(0.83, 1, v[6])
@@ -473,6 +475,14 @@ struct SwordArtGeometry {
           length * u)
         let motion =
           right * side * (0.4 + noise(j, 29)) + up * (1.4 + noise(j, 12) * 1.8) + forward * 0.48
+        // Wind tears a veil off the far side of the crest. Drift it
+        // outward so it never crosses the hand or the central blade.
+        if j.isMultiple(of: 3), age > 0, age < 0.47, u > 0.38 {
+          let drift = right * side * 0.66 + up * 0.74 + forward * 0.53 + wind * 0.25
+          puff(
+            p + drift * age, radius: 0.14 + 0.32 * age, color: V(0.56, 0.80, 0.81),
+            alpha: 0.37 * life * sin(.pi * age / 0.47), seed: u * 9 + side)
+        }
         let droplet = p + motion * age + wind * age * age - up * 3.6 * age * age
         if droplet.y > moment.origin.y + 0.05 {
           spark(
@@ -524,8 +534,12 @@ struct SwordArtGeometry {
         let f = Float(j) / 26
         let u = tail + (head - tail) * f
         let bow = sin(.pi * u)
-        let twist = rank * 0.37 * bow + sin(6.4 * u + rank * 0.58) * 0.12
-        let apex = point(twist, 0.88 + bow * (1.23 + 0.15 * rank) + 0.065 * u * rank, u * length)
+        // Open a fan above the water, then braid all five tips into
+        // the same landing. Distinct arcs remain legible in profile.
+        let sweep = 0.18 * sin(6.4 * u + rank * 0.58)
+        let twist = (rank * 0.49 + sweep) * bow
+        let height = 0.88 + 0.17 * u + bow * (1.22 + 0.23 * rank)
+        let apex = point(twist, height, u * (length - Self.receiverRadius))
         let p = simd_mix(bladeTip, apex, V(repeating: SwordMoment.ease(0, 0.19, u)))
         edge.append(p)
         back.append(
@@ -593,13 +607,14 @@ struct SwordArtGeometry {
       let base = into ? moment.target : moment.origin
       let spin = noise(i, 68) * tau + u * (into ? -2.8 : 2.4)
       let rise = noise(i, 69)
-      let radius = 0.18 + 0.31 * rise + 0.19 * u
+      let dissolve = into ? 1 - travel : travel
+      let radius = 0.15 + 0.25 * rise + 0.30 * dissolve
       let p =
         base + right * (cos(spin) * radius) + forward * (sin(spin) * radius) + up
-        * (0.14 + 1.43 * rise + u * 0.18) + wind * (u * u * 0.47)
+        * (0.12 + 1.43 * rise + dissolve * 0.24) + wind * (dissolve * dissolve * 0.58)
       let tint = simd_mix(V(0.29, 0.42, 0.48), V(0.80, 0.85, 0.84), V(repeating: rise))
       puff(
-        p, radius: 0.31 + 0.30 * noise(i, 17), color: tint, alpha: life * 0.68,
+        p, radius: 0.28 + 0.22 * noise(i, 17) + 0.08 * dissolve, color: tint, alpha: life * 0.61,
         seed: Float(i) * 0.731 + moment.seconds * 0.70)
     }
     let connecting = sin(.pi * travel)
@@ -608,10 +623,11 @@ struct SwordArtGeometry {
       let puffs = reduced ? 4 : 10
       for j in 0..<puffs {
         let q = Float(j) / Float(puffs - 1)
-        let p =
-          simd_mix(moment.origin, moment.target, V(repeating: q)) + up
-          * (0.22 + 0.64 * sin(.pi * q))
-          + forward * (0.15 * sin(q * 6 + u * 3)) + wind * (0.20 * q)
+        let lift = sin(.pi * q)
+        let curl = sin(tau * q - 4.6 * u) * lift
+        let p = simd_mix(moment.origin, moment.target, V(repeating: q))
+          + up * (0.22 + 0.64 * lift + 0.18 * curl)
+          + right * (0.34 * curl) + wind * (0.20 * q)
         puff(
           p, radius: 0.12 + 0.18 * sin(.pi * q), color: V(0.61, 0.74, 0.78),
           alpha: 0.48 * connecting, seed: Float(j) + u * 2)
@@ -686,6 +702,16 @@ struct SwordArtGeometry {
       vertices.append(contentsOf: [a, b, c])
     }
     spiritSurface = start..<vertices.count
+    // A white arc gathers into the stag before its hooves descend.
+    let gather = SwordMoment.ease(-0.34, -0.05, t) * (1 - SwordMoment.ease(0, 0.32, t))
+    if gather > 0 {
+      let shoulder = center + top * 0.89 + north * 0.18
+      let arc = (0...24).map { i -> V in
+        let u = Float(i) / 24
+        return simd_mix(bladeTip, shoulder, V(repeating: u)) + up * (0.42 * sin(.pi * u))
+      }
+      ribbon(arc, width: 0.082, color: silver, alpha: gather * (reduced ? 0.38 : 0.77))
+    }
     // A single soft streak of light trails the leap; it goes out as the stag breaks.
     let pale = V(0.87, 0.98, 0.96)
     let streak = alpha * 0.26 * (1 - SwordMoment.ease(0, 0.15, burst))
@@ -697,6 +723,7 @@ struct SwordArtGeometry {
     }
     ribbon(path, width: 0.10, color: pale, alpha: streak)
     if let a = moment.sinceContact {
+      brokenCurtain(age: a)
       // A ring of pale sparks bursts from the blow, on the receiver's near side.
       let blow = contactPoint - up * 0.11
       // Reduced motion thins the ring out; it still rings the whole blow.
@@ -706,6 +733,26 @@ struct SwordArtGeometry {
         let dir = right * cos(theta) + up * sin(theta)
         let spot = blow + dir * (0.20 + a * (1.35 + noise(i, 2)))
         spark(spot, along: dir, size: 0.19 * max(0, 1 - 2 * a), color: pale, alpha: alpha)
+      }
+    }
+  }
+
+  /// The two halves of the sword curtain peel away from the hooves.
+  /// This belongs to the receiver, so a missed leap leaves no split.
+  private mutating func brokenCurtain(age: Float) {
+    let fade = 1 - SwordMoment.ease(0.04, 0.34, age)
+    guard fade > 0 else { return }
+    let run = 1 - exp(-7 * age)
+    for sign: Float in [-1, 1] {
+      for i in 0..<(reduced ? 2 : 5) {
+        let rank = Float(i) / (reduced ? 1 : 4)
+        let path = (0...10).map { j -> V in
+          let u = Float(j) / 10
+          let side = 0.05 + u * 0.58 + run * (0.28 + 0.43 * rank)
+          let height = (rank - 0.5) * (0.48 + 0.99 * u) - 3.6 * age * age
+          return contactPoint + right * (sign * side) + up * height - forward * (0.16 * u)
+        }
+        ribbon(path, width: 0.026, color: V(0.53, 0.79, 0.88), alpha: 0.68 * fade)
       }
     }
   }
@@ -789,6 +836,7 @@ struct SwordArtGeometry {
         }
       }
     }
+    stormColumn(from: apex, age: age)
     if t >= moment.release {
       let reach = SwordMoment.ease(moment.release, Float(moment.form.impactFrame) / 30, t)
       let direction = apex - bladeTip
@@ -796,8 +844,8 @@ struct SwordArtGeometry {
       let extend = 1 + 0.55 / distance * SwordMoment.ease(0, 0.12, after)
       let path = (0...16).map { bladeTip + direction * (Float($0) / 16 * reach * extend) }
       let fade = 1 - SwordMoment.ease(0.17, 0.65, after)
-      ribbon(path, width: 0.32, color: V(1, 0.80, 0.52), alpha: 0.24 * fade)
-      ribbon(path, width: 0.10, color: V(1, 0.96, 0.80), alpha: fade)
+      ribbon(path, width: 0.12, color: V(0.48, 0.36, 0.30), alpha: 0.30 * fade, underlay: true)
+      ribbon(path, width: 0.034, color: V(1, 0.96, 0.80), alpha: 0.92 * fade)
     }
     if age >= 0 {
       for i in 0..<(reduced ? 23 : 73) {
@@ -821,6 +869,30 @@ struct SwordArtGeometry {
           p, along: dir * speed - up * (4.8 * age), size: (0.10 + 0.08 * noise(i, 95)) * life,
           color: gold, alpha: life)
       }
+    }
+  }
+
+  /// Purple and gold wind down from the eye. At the blow the empty
+  /// centre widens from the inside out, without an extra flash.
+  private mutating func stormColumn(from apex: V, age: Float) {
+    let charge = SwordMoment.ease(-0.51, -0.14, age)
+    let split = SwordMoment.ease(0, 0.32, age)
+    let glow = charge * (1 - split) * (reduced ? 0.28 : 0.58)
+    guard glow > 0.005 else { return }
+    let count = reduced ? 3 : 7
+    let axis = bladeTip - apex
+    for i in 0..<count {
+      let phase = tau * Float(i) / Float(count)
+      let path = (0...24).map { j -> V in
+        let u = Float(j) / 24 * charge
+        let angle = phase + 2.1 * u - age * 1.7
+        let radius = (0.20 + 0.26 * sin(.pi * u) + 0.84 * split) * (1 - 0.61 * u)
+        let shell = right * cos(angle) + (forward + up) * (0.68 * sin(angle))
+        return apex + axis * (u * 0.78) + shell * radius
+      }
+      let warm = i.isMultiple(of: 3)
+      ribbon(path, width: warm ? 0.025 : 0.078, color: warm ? gold : V(0.55, 0.32, 0.83),
+             alpha: glow * (warm ? 0.88 : 0.54))
     }
   }
 
@@ -885,7 +957,7 @@ struct SwordArtGeometry {
     }
     for i in 0..<(reduced ? 6 : 15) {
       let u = noise(i, 16)
-      let age = t - 0.084 * u
+      let age = t - (0.041 + 0.098 * u)
       guard age >= 0 else { continue }
       let sign: Float = i.isMultiple(of: 2) ? 1 : -1
       let dir =
@@ -947,9 +1019,10 @@ struct SwordArtGeometry {
       let u = 0.30 + 0.80 * noise(i, 61)
       let shown = SwordMoment.ease(u * 0.30 - 0.05, u * 0.30 + 0.10, t) * fade
       guard shown > 0.01 else { continue }
-      let side = (noise(i, 63) - 0.5) * 1.8
+      let sway = sin(7 * t + 3.6 * u + noise(i, 32) * tau) * (reduced ? 0.024 : 0.11)
+      let side = (noise(i, 63) - 0.5) * 1.8 + sway
       dapple(
-        point(side, 0.03, u * length), radius: 0.16 + 0.22 * noise(i, 65),
+        point(side, 0.03, u * length + 0.32 * sway), radius: 0.19 + 0.25 * noise(i, 65),
         color: V(1, 0.88, 0.55), alpha: 0.85 * shown, seed: Float(i) * 1.37)
     }
   }
@@ -967,17 +1040,28 @@ struct SwordArtGeometry {
     let (a, b, c, d) = (corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1))
     vertices.append(contentsOf: [a, b, c, a, c, d])
   }
+  /// Keep the last stroke on the authored impact beat even if the
+  /// duration of the wind-up changes. Only this stroke reaches the centre.
+  static let rainCount = 49
+  static let rainFlight: Float = 0.065
+  static func rainBirth(_ index: Int) -> Float {
+    let form = SwordForm.drivingRain
+    let span = Float(form.impactFrame - form.beats.release) / 30
+    let progress = Float(index) / Float(rainCount - 1)
+    return (span - rainFlight) * (1 - pow(1 - progress, 1.55))
+  }
+
   private mutating func rain() {
     let t = moment.afterRelease
     guard t >= 0 else { return }
-    for i in 0..<49 {
-      // The repeated lights accelerate into one last clear streak.
-      let n = Float(i) / 48
-      let birth = 0.77 * (1 - pow(1 - n, 1.55))
-      let age = t - birth
-      guard (0...0.26).contains(age), !reduced || i.isMultiple(of: 3) || i == 48 else { continue }
+    let gather = SwordMoment.ease(-0.16, -0.004, moment.sinceImpact)
+    for i in 0..<Self.rainCount {
+      let age = t - Self.rainBirth(i)
+      let last = i == Self.rainCount - 1
+      guard (0...0.26).contains(age), !reduced || i.isMultiple(of: 3) || last else { continue }
+      let energy = (1 - age / 0.27) * (last ? 1 : 1 - gather)
+      guard energy > 0.006 else { continue }
       let a = noise(i, 1) * tau
-      let last = i == 48
       let start = point(
         last ? 0 : cos(a) * 0.78, last ? 2.55 : 1.42 + noise(i, 3) * 1.26, 0.32 + noise(i, 5) * 0.25
       )
@@ -985,21 +1069,22 @@ struct SwordArtGeometry {
       let end = point(
         last ? 0 : cos(a) * 0.55, last ? 1.0 : 0.72 + noise(i, 6) * 0.62,
         length - Self.receiverRadius)
-      let reach = min(1, age / (last ? 0.065 : 0.12))
+      let reach = min(1, age / (last ? Self.rainFlight : 0.12))
       let tail = max(0, reach - (last ? 0.77 : 0.28 + 0.18 * noise(i, 23)))
       let path = (0...7).map { j in
         let u = tail + (reach - tail) * Float(j) / 7
-        return simd_mix(start, end, V(repeating: u)) + right
-          * (sin(.pi * u) * (last ? 0 : 0.22 * cos(a))) + wind * (age * age * 0.24)
+        let spread = last ? 0 : sin(.pi * u) * (1 - gather)
+        let drift = right * (0.22 * cos(a)) + wind * (age * age * 0.24)
+        return simd_mix(start, end, V(repeating: u)) + drift * spread
       }
       if !last, let tip = path.last {
         spark(
           tip, along: end - start, size: 0.047 + 0.028 * noise(i, 23), color: silver,
-          alpha: 1 - age / 0.27)
+          alpha: energy)
       }
       ribbon(
-        path, width: last ? 0.100 : 0.037, color: last ? silver : V(0.49, 0.76, 0.96),
-        alpha: 1 - age / 0.27)
+        path, width: last ? 0.083 : 0.030, color: last ? silver : V(0.49, 0.76, 0.96),
+        alpha: energy)
     }
   }
 }

@@ -174,7 +174,11 @@ final class PlayHostController {
         let since = previousTarget ?? timestamp
         let interval = max(0, targetTimestamp - since)
         previousTarget = max(since, targetTimestamp)
-        guard let frame = session.runFrame(interval: interval, focus: focus) else { return }
+        // A zero-sized drawable still consumes the input frame while
+        // presentation is deferred. Use the square rehearsal gate then.
+        let size = view.drawableSize
+        let aspect = size.width > 0 && size.height > 0 ? Float(size.width / size.height) : 1
+        guard let frame = session.runFrame(interval: interval, focus: focus, aspect: aspect) else { return }
         let timing = FrameTiming(budget: targetTimestamp - timestamp, cpuSeconds: previousCPUSeconds)
         switch presenter.present(frame, timing: timing, in: view) {
         case .drawn: session.recordDraw(fault: nil)

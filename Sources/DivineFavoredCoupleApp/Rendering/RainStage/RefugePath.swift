@@ -54,9 +54,9 @@ struct RefugePath {
         // Rock forward to plant the right foot before asking it to
         // lift the torso. Decelerate again as her back meets the door.
         let push = Path.ease(t, Self.lift, 25.90)
-        let up = 0.18 * push + 0.82 * Path.ease(t, 25.68, Self.walk)
+        let up = 0.128 * push + 0.872 * Path.ease(t, 25.65, Self.walk)
         let seat = Path.ease(t, Self.sit, Self.seated)
-        let settle = 0.93 * seat + 0.07 * Path.ease(t, 32.38, Path.rest)
+        let settle = 0.91 * seat + 0.09 * Path.ease(t, 32.34, Path.rest)
         kneeling = down - up
         sitting = settle
         let begin = Path.stride(at: Path.window)
@@ -67,6 +67,10 @@ struct RefugePath {
         swing = pace * sin(.pi * step.phase)
         let folding = sin(.pi * down)
         let lifting = sin(.pi * Path.ease(t, Self.lift, Self.walk))
+        // The shoulders lead both changes of support. Release the lean
+        // gradually as the foot takes weight, then as her back finds the bar.
+        let press = sin(.pi * Path.ease(t, Self.lift, 26.42))
+        let reach = sin(.pi * Path.ease(t, 31.10, 32.59))
         let effort = folding + lifting
         let shift = sin(.pi * seat)
         breath = effort + 0.62 * shift
@@ -79,9 +83,10 @@ struct RefugePath {
         // Finish with a small lean towards the hand that met the bar.
         let balance = -0.033 * sin(2 * .pi * down) - 0.036 * sin(2 * .pi * up)
         let transfer = 0.049 * lifting * push + 0.027 * shift
-        support = pelvis + heading.act(Point(balance + transfer, 0, 0.042 * effort + 0.088 * shift))
+        support = pelvis + heading.act(Point(balance + transfer, 0, 0.042 * effort + 0.027 * press + 0.088 * shift))
         let bend = 0.066 - 0.047 * down + 0.08 * Path.ease(t, WindowSalute.rise, WindowSalute.upright)
-        let lean = bend + 0.29 * folding + 0.403 * lifting + 0.026 * pace + 0.49 * shift
+        let lean = bend + 0.29 * folding + 0.285 * lifting + 0.152 * press
+            + 0.026 * pace + 0.32 * shift + 0.17 * reach
         let facing = heading * Path.pitch(lean) * Path.roll(0.033 * swing - 0.87 * transfer)
         let rotation = simd_slerp(facing, refuge.rotation, settle)
         let torso = prayer?.body ?? Pose(position: support - rotation.act(Path.hip), rotation: rotation)

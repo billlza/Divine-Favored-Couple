@@ -190,6 +190,25 @@ final class RetreatTests: XCTestCase {
         XCTAssertLessThan(simd_distance(prior.camera(end: end).aim, end.aim), 0.00001)
     }
 
+    func testRainSteamFollowsTheStrikeAndRewindsWithTheFire() throws {
+        let seal = ThunderSeal(name: "Storm", from: SIMD3(1, 3, 0), impact: SIMD3(0, 0.8, 0),
+                               at: 1, burnsUntil: 5)
+        let steam = try XCTUnwrap(seal.node.childNode(withName: "RainSteam", recursively: true))
+        seal.update(1.03)
+        XCTAssertTrue(steam.isHidden)
+        seal.update(1.64)
+        XCTAssertFalse(steam.isHidden)
+        let weight = steam.opacity
+        XCTAssertGreaterThan(weight, 0.90)
+        seal.update(4.8)
+        XCTAssertLessThan(steam.opacity, weight * 0.2)
+        seal.update(5)
+        XCTAssertTrue(seal.node.isHidden)
+        seal.update(1.64)
+        XCTAssertFalse(seal.node.isHidden || steam.isHidden)
+        XCTAssertEqual(steam.opacity, weight)
+    }
+
     func testRunRendersInTheChapterAndResetsForReplayAndReducedMotion() throws {
         let set = try RainSet(.hut)
         let story = try XCTUnwrap(set.performance)
@@ -433,6 +452,12 @@ final class RetreatTests: XCTestCase {
                     XCTAssertLessThan(lead, 0.021)
                     XCTAssertGreaterThan(other - lead, 0.005)
                 case 549, 556:
+                    let apron = try bowCoordinates(kneeling, scale: scale)
+                    for (_, sleeve, _) in contacts {
+                        let cap = try bowCoordinates(sleeve, scale: scale)
+                        let clearance = try shoulderClearance(cap, against: apron)
+                        XCTAssertGreaterThan(clearance, 0.002, "Sleeve root crossed the skirt at frame \(frame)")
+                    }
                     XCTAssertLessThan(head.presentation.simdWorldPosition.y, 0.39)
                     XCTAssertEqual(face.weight(forTargetAt: blink), 1, accuracy: 0.001)
                     XCTAssertFalse(glow.isHidden || charms[1].isHidden)
@@ -577,6 +602,55 @@ private extension RetreatTests {
     }
 
     func minimumProjection(_ node: SCNNode, along axis: SIMD3<Float>) throws -> Float {
+        try XCTUnwrap(skinnedPoints(node).lazy.map { simd_dot($0, axis) }.min())
+    }
+
+    func bowCoordinates(_ node: SCNNode, scale: Float) throws -> [SIMD3<Float>] {
+        let inverse = WindowSalute.heading.inverse
+        return try skinnedPoints(node).map { inverse.act($0 / scale - WindowSalute.anchor) }
+    }
+
+    /// Project from the shoulders towards the knees along the bow axis.
+    /// Test both diagonals of each quad so the result does not depend on
+    /// which one the USD importer chooses. Units are metres.
+    func shoulderClearance(_ sleeve: [SIMD3<Float>], against skirt: [SIMD3<Float>]) throws -> Float {
+        typealias Point = SIMD3<Float>
+        let columns = 80
+        guard skirt.count == 41 * columns, sleeve.count == 56 * 64 else {
+            throw StageAssetError.missing("跪裙及袖山网格")
+        }
+        let cap = sleeve.prefix(9 * 64)
+        let minCap = cap.reduce(cap[0], simd_min)
+        let maxCap = cap.reduce(cap[0], simd_max)
+        var closest = Float.infinity
+        func check(_ a: Point, _ b: Point, _ c: Point) {
+            let u = b - a, v = c - a
+            let det = u.x * v.y - u.y * v.x
+            guard abs(det) > 1e-10 else { return }
+            let low = simd_min(a, simd_min(b, c)), high = simd_max(a, simd_max(b, c))
+            guard high.x >= minCap.x, low.x <= maxCap.x, high.y >= minCap.y, low.y <= maxCap.y else { return }
+            for p in cap where p.x >= low.x && p.x <= high.x && p.y >= low.y && p.y <= high.y {
+                let q = p - a
+                let s = (q.x * v.y - q.y * v.x) / det
+                let t = (u.x * q.y - u.y * q.x) / det
+                if s >= 0, t >= 0, s + t <= 1 { closest = min(closest, q.z - s * u.z - t * v.z) }
+            }
+        }
+        for row in 0..<40 {
+            for column in 0..<columns {
+                let i = row * columns + column, j = row * columns + (column + 1) % columns
+                let a = skirt[i], b = skirt[j], c = skirt[j + columns], d = skirt[i + columns]
+                check(a, b, c)
+                check(a, c, d)
+                check(a, b, d)
+                check(b, c, d)
+            }
+        }
+        guard closest.isFinite else { throw StageAssetError.missing("袖山与膝前衣褶投影") }
+        return closest
+    }
+
+    func skinnedPoints(_ node: SCNNode) throws -> [SIMD3<Float>] {
         let skin = try XCTUnwrap(node.skinner)
         let points = try XCTUnwrap(skin.baseGeometry?.sources(for: .vertex).first)
         let indices = skin.boneIndices, weights = skin.boneWeights
@@ -590,9 +664,8 @@ private extension RetreatTests {
               inverse.count == skin.bones.count else { throw StageAssetError.missing("跪姿蒙皮数据") }
 
         let bind = simd_float4x4(skin.baseGeometryBindTransform)
-        let projections = zip(skin.bones, inverse).map { bone, rest in
-            let world = bone.presentation.simdWorldTransform * simd_float4x4(rest.scnMatrix4Value) * bind
-            return world.transpose * SIMD4(axis, 0)
+        let transforms = zip(skin.bones, inverse).map { bone, rest in
+            bone.presentation.simdWorldTransform * simd_float4x4(rest.scnMatrix4Value) * bind
         }
         let vertices = try components(points, Float.self)
         let factors = try components(weights, Float.self)
@@ -603,19 +676,19 @@ private extension RetreatTests {
         case 4: joints = try components(indices, UInt32.self).map(Int.init)
         default: throw StageAssetError.missing("跪姿骨骼索引")
         }
-        var low = Float.infinity
-        for vertex in 0..<points.vectorCount {
+        return try (0..<points.vectorCount).map { vertex in
             let i = vertex * 3
             let point = SIMD4(vertices[i], vertices[i + 1], vertices[i + 2], 1)
-            var distance: Float = 0
+            var position = SIMD4<Float>.zero
             for k in vertex * width..<(vertex + 1) * width where factors[k] != 0 {
-                guard projections.indices.contains(joints[k]) else { throw StageAssetError.missing("跪姿骨骼范围") }
-                distance += factors[k] * simd_dot(projections[joints[k]], point)
+                guard transforms.indices.contains(joints[k]) else { throw StageAssetError.missing("跪姿骨骼范围") }
+                position += factors[k] * (transforms[joints[k]] * point)
             }
-            guard distance.isFinite else { throw StageAssetError.missing("跪姿顶点投影") }
-            low = min(low, distance)
+            guard position.x.isFinite, position.y.isFinite, position.z.isFinite else {
+                throw StageAssetError.missing("跪姿蒙皮顶点")
+            }
+            return SIMD3(position.x, position.y, position.z)
         }
-        return low
     }
 
     func components<T: BitwiseCopyable>(_ source: SCNGeometrySource, _ type: T.Type) throws -> [T] {

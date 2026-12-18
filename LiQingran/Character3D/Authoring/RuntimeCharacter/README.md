@@ -34,15 +34,19 @@
 | `warning` | 檐下 `WashMark` 拉至全景，开门时切进屋 | 回头、侧滚避扑、右手掷盘、起身绕过木盆、左手推门、跨槛、转身关门、落闩。开启减少动态效果时保留抬头后转场 |
 | `warning` 室内 | 拖桌近景转窗边 | 两次用力，桌腿与双手同向，受惊后松手绕行。桌子只挪动一段，仍没能挡住门 |
 | `warning` 屋外 | 正门、窗棂、林间 | 门前两只，窗边两只。最后一只转身时等待玩家点击按钮、按空格或回车，第三张符从空中落下 |
-| `warning` 窗内 | 窗边近景切至床与桌之间 | 望向余火、摇头、抬眼、闭目伏拜、撑起上身。检查两手、额发和膝前衣褶，窗纸上的反光应缓慢消退 |
+| `warning` 窗内 | 从窗边连续后移至床与桌之间 | 望向余火、摇头、抬眼、闭目伏拜、撑起上身。检查两手、额发和膝前衣褶，窗纸上的反光应缓慢消退 |
 | `warning` 回门 | 从床边绕桌角跟拍到门闩 | 先后收脚，撑起后沿过道回门，左掌扶闩，撤手后慢慢坐下。双脚轮流支撑，桌缘和床脚不穿过衣裙 |
 | `safe` | 门内 `RefugeMark` | 坐回门后，护符余光已退，手收回膝前。保留最后一帧的站位、衣裙和手臂约束。开启减少动态效果时直接使用静态避险姿势 |
 
-[旧衫骨架](wanqing/flight_rig.py)给盆边手臂添加独立的肩肘控制。裙身在腰头固定，下摆跟随膝和踝。[窗前叩谢](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/WindowSalute.swift)用 20.25 至 25.15 秒之间的稳定跪姿解算伏拜。镜头在 16.66 秒回到室内时，`Kneeling_folds` 已沿腰线展开。同一张裙网从站姿延续到门后对白。`Kneel_lap` 为屈膝留出布量，`Kneel_hem` 控制衣摆与地板的距离。鞋面和袜筒在踝上方按同一圈顶点分开，长裙收拢时只隐藏上段。两侧的 Fan_L 和 Fan_R 只分担下摆外侧的权重，前后中缝仍归 Kneel_hem。Drape_L 和 Drape_R 在前臂下方牵动肘袋，沿布面行号给补丁与底布分配相同的权重。新增控制骨均采用单位缩放，避免将原裙骨的缩放舍入到 USD 的半精度后产生位置误差。改骨架时同时检查 [USD 绑定](wanqing/packages.py) 与 [游戏中的关节位置](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/RetreatRig.swift)。
+[旧衫骨架](wanqing/flight_rig.py)给盆边手臂添加独立的肩肘控制。裙身在腰头固定，下摆跟随膝和踝。[窗前叩谢](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/WindowSalute.swift)用 20.25 至 25.15 秒之间的稳定跪姿解算伏拜。镜头在 16.66 秒回到室内时，`Kneeling_folds` 已沿腰线展开。同一张裙网从站姿延续到门后对白。`Kneel_lap` 为屈膝留出布量，`Kneel_hem` 控制衣摆与地板的距离。鞋面和袜筒在踝上方按同一圈顶点分开，长裙收拢时只隐藏上段。左右 `Fan_L` 与 `Fan_R` 控制裙侧余摆，贴地的一圈始终跟随 `Kneel_hem`。Drape_L 和 Drape_R 在前臂下方牵动肘袋，沿布面行号给补丁与底布分配相同的权重。新增控制骨均采用单位缩放，避免将原裙骨的缩放舍入到 USD 的半精度后产生位置误差。改骨架时同时检查 [USD 绑定](wanqing/packages.py) 与 [游戏中的关节位置](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/RetreatRig.swift)。
+
+伏拜时，肩部随重心略向前送。膝上的布由 `Kneel_lap` 收回，膝前的浮褶由 `Kneel_hem` 下的 `Kneel_tuck` 向内压，两者共用伏拜深度。蒙皮只从原有下摆权重中分配，单点至多受四根骨骼影响。两侧宽袖的袖山仍缝在肩上。调整[裙褶分配](wanqing/folds.py)后，用 [RetreatTests](../../../../Tests/DivineFavoredCoupleTests/RetreatTests.swift) 回读第 549、556 帧。沿俯身方向，把两边袖根前九圈顶点投向膝前衣褶，每个四边面分别取两条对角线，前后距离须超过 2 毫米。
 
 [布料运动](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/RefugeCloth.swift)按示警时钟和脚步相位求值，左右两片错开跟随。她先以左掌承重，让受伤的右腕晚落、先收。起身时先踩实右脚，把腰抬出跪姿后再跨步。扶闩时，前臂经过向内下垂的中间方向，避免朝向与绑定姿势相反时突然翻转。左手离开门闩后，右手在桌角门侧收回。落座后余摆在对白开始前消失。重复采样、暂停和切换到手中手机都应得到同一时刻的姿态。
 
 [步点与时间](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/RetreatPath.swift)使用场景缩放前的米制坐标，Y 轴向上。场景与手机共用[示警时钟](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/WarningClock.swift)。正常演出长 33.5 秒，不含暂停和 14.42 秒处等待施符的时间。迟到的回调也不会越过等待点。漏帧时用离手时刻计算盘子初始位置。[门扇与机位](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/RetreatShot.swift)使用同一根门轴带动木板、铜环与雷火符。[拖桌与运镜](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/ShelterDefence.swift)将桌缘位置转入角色局部坐标，再由手臂约束解算。[窗前到门后](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/RefugePath.swift)在同一个镜头内完成下跪、伏拜、起身、行走、转身和坐下。相机先拉开再下移，跨过桌角时沿过道转向，最后对齐 ShelterEye 和 ShelterAim。桌子留在移动后的地方，重播时回到原位。
+
+[雷火符](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/ThunderSeal.swift)把金色电光分成细芯与雨雾散光。火焰先附在湿地上，水汽随后升起，底部染上火色，顶部转冷。火星、蒸汽与室内反光均按同一示警时间采样，跳帧和重播时回到对应位置。水汽与运镜属于场景演出。
 
 [窗纸透光](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/HutWindow.swift)把雨线和枝影画在两扇油纸的现有材质上。两扇共享世界坐标与时间，雷火余光和室内补光同相变化，冷雨在回到门边后才渐隐。白模检查替换原物体材质时，这层效果会一起卸下。
 

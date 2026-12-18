@@ -179,7 +179,7 @@ struct SwordMoment: Equatable {
     return reduced ? dim * 0.5 : dim
   }
 
-  func camera(_ base: CameraPose, reduceMotion: Bool) -> CameraPose {
+  func camera(_ base: CameraPose, reduceMotion: Bool, aspect: Float = 1) -> CameraPose {
     guard !reduceMotion else { return base }
     // A cubic ease-out: the lens moves most at the start of the wind-up and arrives without a late drift.
     let lead = min(1, max(0, seconds / framed))
@@ -202,11 +202,14 @@ struct SwordMoment: Equatable {
     }
     let level = SIMD3<Float>(0, 1, 0)
     let centre = (origin + target) * 0.5 + level * (height * 0.48)
-    let field = min(110, base.fieldOfView + 3)
+    let wide = Self.ease(1, 1.68, aspect)
+    let field = min(110, base.fieldOfView + 3 - 3 * wide)
     let tangent = tan(field * .pi / 360)
-    var reach = arm
-    // Include the whole stag or storm eye for the playable camera, including a
-    // strike toward the lens. A square fitting window leaves space for the HUD.
+    var reach = arm * (1 - 0.12 * wide)
+    // Use the width of the picture to bring the cast closer, reserving
+    // room for the HUD and for the hoof, antlers and storm eye. Even
+    // on an ultrawide display, keep the receiver near the centre.
+    let horizontalLimit = 0.92 * min(1.55, aspect)
     for point in [
       origin + level * 0.05, origin + level * 2.32, target,
       target + level * height + horizontal * spread, target + level * height - horizontal * spread,
@@ -214,7 +217,7 @@ struct SwordMoment: Equatable {
     ] {
       let relative = point - centre
       let extent = max(
-        abs(simd_dot(relative, horizontal)) / 0.92, abs(simd_dot(relative, vertical)) / 0.79)
+        abs(simd_dot(relative, horizontal)) / horizontalLimit, abs(simd_dot(relative, vertical)) / 0.79)
       reach = max(reach, simd_dot(relative, back) + extent / tangent)
     }
     let eye = centre + back * reach

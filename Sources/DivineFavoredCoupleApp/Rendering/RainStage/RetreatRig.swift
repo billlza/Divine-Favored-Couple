@@ -301,7 +301,7 @@ final class RetreatRig {
 
     private let root: Point
     private let left, right: Side
-    private let lap, planted: Joint
+    private let lap, planted, tuck: Joint
     private let hair: [Joint]
     private let releaseHand: Pose
 
@@ -315,6 +315,7 @@ final class RetreatRig {
         right = try Side(bones, set: set, left: false)
         lap = try Joint(bones, "Kneel_lap", parent: "root")
         planted = try Joint(bones, "Kneel_hem", parent: "root")
+        tuck = try Joint(bones, "Kneel_tuck", parent: "Kneel_hem")
         hair = try [("hair_0", "head"), ("hair_1", "hair_0"), ("hair_2", "hair_1")].map {
             try Joint(bones, $0.0, parent: $0.1)
         }
@@ -326,6 +327,7 @@ final class RetreatRig {
         right.reset()
         lap.release()
         planted.release()
+        tuck.release()
         for joint in hair { joint.release() }
     }
 
@@ -338,7 +340,8 @@ final class RetreatRig {
         let length = height / 0.627
         let step = pose.swing * pose.swing
         let gather = pose.breath + 0.42 * step
-        let lapReach = 0.057 * (1 - pose.kneeling) + 0.082 * gather + 0.125 * pose.sitting
+        let bow = pose.prayer?.depth ?? 0
+        let lapReach = 0.057 * (1 - pose.kneeling) + 0.082 * gather + 0.125 * pose.sitting - 0.081 * bow
         func place(_ joint: Joint, grip: Float, overKnee: Bool) {
             // Let the leading knee carry the middle seam forward. The
             // lower return trails behind while remaining on the boards.
@@ -352,6 +355,9 @@ final class RetreatRig {
         }
         place(planted, grip: 1, overKnee: false)
         place(lap, grip: 0.81, overKnee: true)
+        // The chest takes up the loose folds between the knees. Work
+        // in the planted hem frame, independent of the pitching spine.
+        tuck.set(tuck.rest, offset: Point(0, -0.008, -0.135) * bow)
         for (index, joint) in hair.enumerated() {
             let motion = WindowSalute.hair(at: pose.time, segment: index)
             let scale = Float(index + 1)
@@ -370,6 +376,7 @@ final class RetreatRig {
         }
         for joint in hair { joint.release() }
         planted.release()
+        tuck.release()
         lap.release()
         if t >= RetreatPath.rise {
             left.plant(stride.left, in: stride, root: root, t: t)

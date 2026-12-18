@@ -15,10 +15,10 @@ def gust(phase):
     """Bend and twist in radians, continuous in both angle and speed at the loop."""
     # A slow swell changes the force on successive lifts. The cloth
     # unwinds as the pressure falls. All frequencies close on a full turn.
-    pressure = .976 + .143 * np.cos(phase - .84) - .071 * np.sin(2 * phase)
+    pressure = .978 + .15 * np.cos(phase - .84) - .074 * np.sin(2 * phase)
     bend = pressure * (.101 * np.sin(6 * phase - 1.51) + .026 * np.sin(11 * phase + .44))
     bend += .039 * np.cos(3 * phase)
-    twist = .029 * np.sin(6 * phase + .47) + .012 * np.sin(13 * phase) + .008 * np.cos(phase - .4)
+    twist = .030 * np.sin(6 * phase + .52) + .012 * np.sin(13 * phase) + .008 * np.cos(phase - .4)
     return bend, twist
 
 

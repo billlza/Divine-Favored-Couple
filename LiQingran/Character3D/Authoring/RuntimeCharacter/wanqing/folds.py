@@ -351,6 +351,25 @@ def skirt_returns(rings, edge):
     return edge - free, np.where(x > 0, free, 0.), np.where(x < 0, free, 0.)
 
 
+def kneeling_panels(rings, weights):
+    """Gather the cloth above the shins while the shoulder passes the knee.
+
+    The first column is the centre front of the skirt. Feather the tuck
+    around both legs and leave the whole ground ring on the original hem.
+    Split only the hem weight so no vertex needs a fifth influence.
+    """
+    if weights.shape != rings.shape or rings.ndim != 3 or rings.shape[2] != 3:
+        raise ValueError("Expected matching skirt rings and weights")
+    courses, columns, _ = rings.shape
+    u = np.linspace(0., 1., courses)[:, None]
+    front = np.cos(np.arange(columns) * (2 * np.pi / columns))
+    waist, lap, edge = np.moveaxis(weights, 2, 0)
+    tuck = edge * smooth(.42, .62, u) * smooth(1., .738, u) * smooth(-.65, .56, front)
+    centre, left, right = skirt_returns(rings, edge - tuck)
+    return {"root": waist, "Kneel_lap": lap, "Kneel_hem": centre,
+            "Kneel_tuck": tuck, "Fan_L": left, "Fan_R": right}
+
+
 def hanging_sleeve(t):
     """Follow the forearm at both seams while freeing the elbow pocket.
 
@@ -412,9 +431,11 @@ def billow(height, along):
     tip = loose * smooth(.968, .626, height)
     # The hem turns up after the heavier belly has fallen. Keep the
     # second, finer ridge in phase around both sides of the closed tube.
-    bias = 13.6 * along + 5.7 * (height - .83)
-    lift = .073 * tip + .023 * belly * np.sin(bias + 2.15)
-    spread = .118 * belly + .073 * tip
+    bias = 13.8 * along + 5.85 * (height - .83)
+    # A broad diagonal valley separates the rolling edge from the elbow.
+    valley = np.sin(bias + 2.08) + .09 * np.cos(2 * bias - .43)
+    lift = .079 * tip + .023 * belly * valley
+    spread = .121 * belly + .078 * tip
     return spread, lift
 
 
@@ -434,7 +455,7 @@ def trailing_fold(grid):
     # Lift the return below the elbow and let the weighted hem fall
     # before it curls back. Carry the ridge around the whole closed ring.
     wave = 15.9 * run + 7.8 * cross
-    wing[:, :, 2] += free * (.036 * np.sin(wave - .62) + .014 * np.cos(wave * 1.6))
+    wing[:, :, 2] += free * (.036 * np.sin(wave - .64) + .014 * np.cos(wave * 1.6))
     wing[:, :, :2] += (.014 * free * np.sin(wave + .76))[:, :, None] * OUTWARD
     # The heavier return hangs nearly straight beneath the elbow.
     # Rotate both faces of the loose bias together, then curl the last
@@ -442,9 +463,9 @@ def trailing_fold(grid):
     hang = smooth(.161, .672, run)
     weight = hang * smooth(.28, .06, cross)
     wing[:, :, :2] += (.069 * weight)[:, :, None] * ALONG
-    wing[:, :, 2] -= .064 * hang - .023 * free * np.sin(19. * run + 4. * cross)
+    wing[:, :, 2] -= .066 * hang - .023 * free * np.sin(19. * run + 4. * cross)
     ripple = pin((cross + .05 + .038 * np.cos(10. * run)) / .039)
-    wing[:, :, :2] += (.021 * free * ripple)[:, :, None] * OUTWARD
+    wing[:, :, :2] += (.022 * free * ripple)[:, :, None] * OUTWARD
     # The corner now falls past the four loose belt ends. Carry both
     # layers forward at the low point without moving the elbow or cuff.
     wing[:, :, 1] -= .041 * smooth(.995, .689, wing[:, :, 2]) * smooth(.051, -.122, wing[:, :, 0])
