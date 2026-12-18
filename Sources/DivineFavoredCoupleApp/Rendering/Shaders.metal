@@ -1236,7 +1236,13 @@ inline float hairCoverage(constant CharacterSurfaceUniforms& surface, float alph
     // cards have filaments packed densely into the alpha atlas.
     // The atlas already integrates the projected widths. Preserve the
     // half-covered pixels at the tips instead of thresholding them twice.
-    float coverage = surface.hasDetail ? mix(alpha, smoothstep(.035, .985, alpha), .24) : alpha;
+    float coverage = alpha;
+    if (surface.hasDetail) {
+        // At a dense overlap, fill only the uncovered fraction of the
+        // pixel. Transparent flyaways keep their measured area.
+        float bundle = smoothstep(.24, .73, alpha);
+        coverage += .56 * bundle * alpha * (1. - alpha);
+    }
     if (coverage < .065) discard_fragment();
     return coverage;
 }
@@ -1318,7 +1324,9 @@ inline float3 skinFoldBounce(float occlusion, float poreLight) {
 // shorter path than light scattered out of the centre of the cavity.
 inline float3 skinRimScatter(float occlusion, float poreLight, float curvature, float facing) {
     float rim = smoothstep(.15, .58, occlusion) * (1. - smoothstep(.88, 1., occlusion));
-    float grazing = 1. - smoothstep(.12, .85, abs(facing));
+    // Spread the stronger return over a wider range of angles. Keep
+    // its midpoint fixed as the cheek turns away from the camera.
+    float grazing = 1. - smoothstep(.035, .935, abs(facing));
     float path = (.62 + .38 * smoothstep(.04, .42, curvature)) * (1. - poreLight);
     // A thin curved rim takes some colour from the lit tissue behind
     // it. Taper before the occlusion reaches the interior of the cavity.
