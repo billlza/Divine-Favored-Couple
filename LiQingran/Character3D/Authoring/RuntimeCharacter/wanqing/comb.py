@@ -298,15 +298,15 @@ def _lock(rng, colour):
     cluster = np.searchsorted(parts, strand) - 1
     middle = (parts[cluster] + parts[cluster + 1]) / 2
     # Disperse the undersides of shorter bunches. Outer hairs curl inward as they separate.
-    end = .984 - .017 * (2 * strand - 1) ** 2 + rng.uniform(-.036, .021, groups)[cluster]
+    end = .994 - .015 * (2 * strand - 1) ** 2 + rng.uniform(-.035, .024, groups)[cluster]
     # Let a few filaments of each bundle finish short of their neighbours.
     # This shifts the pigment and normal paths together with the silhouette.
     short = smooth(.18, .49, np.abs(strand - middle) / (parts[cluster + 1] - parts[cluster]))
-    end = np.clip(end + rng.normal(0, .024, fibres) - .044 * short, .74, 1.)
+    end = np.clip(end + rng.normal(0, .029, fibres) - .042 * short, .74, 1.)
     spread = .015 + .026 * np.abs(2 * strand - 1)
     root = .5 + (strand - .5) * .98
     bend = rng.uniform(-.022, .022, groups)[cluster]
-    tip = root + .553 * (middle - strand) + rng.normal(0, .624, fibres) * spread + bend
+    tip = root + .684 * (middle - strand) + rng.normal(0, .624, fibres) * spread + bend
     curl = rng.uniform(-.021, .021, groups)[cluster] + rng.normal(0, .007, fibres)
     phase = rng.uniform(-np.pi, np.pi, groups)[cluster]
     u = root + (tip - root) * t**2 + curl * np.sin(t * 5.37 + phase) * np.sin(t * np.pi)
@@ -329,7 +329,7 @@ def _lock(rng, colour):
     local = u * width - .5
     left = np.floor(local).astype(np.int32)
     blend = local - left
-    value = smooth(0., rng.uniform(.028, ROOT_FADE_END, fibres), t) * smooth(end, end - .033, t)
+    value = smooth(0., rng.uniform(.028, ROOT_FADE_END, fibres), t) * smooth(end, end - .041, t)
     value *= rng.uniform(1.03, 2.39, fibres) * (1 - .32 * smooth(.762, .992, t))
     # Use the very same projected paths for pigment and opacity. Keep the two
     # random streams separate so a dye change cannot move a single strand.
@@ -362,10 +362,10 @@ def _lock(rng, colour):
     # Conserve optical depth across the fine hairs at the final turn.
     # Filter within this strip only, before converting density to opacity.
     feather = smooth(.678, .904, t)
-    thickness = depth + (fine - depth) * (.226 * smooth(.62, .954, t) + .467 * feather)
+    thickness = depth + (fine - depth) * (.265 * smooth(.62, .954, t) + .538 * feather)
     # A cluster retains its dark core until the last turn. The shallower
     # outside layers reveal the skin between neighbouring clumps.
-    transmission = 1. - feather * (.187 + .263 * smooth(.21, .79, edge))
+    transmission = 1. - feather * (.128 + .338 * smooth(.21, .79, edge))
     optical_depth = thickness * (1. - (1. - sparse) * tapered) * envelope * transmission + core
     opacity = -np.expm1(-optical_depth) * smooth(1., .707 + .082 * np.cos(6.1 * t), edge)
 

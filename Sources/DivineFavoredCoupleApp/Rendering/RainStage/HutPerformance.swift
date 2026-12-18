@@ -10,6 +10,8 @@ final class HutPerformance {
     private let washing: WashPlace
     private let wardrobe: Wardrobe
     private let expressions: PortraitExpressions
+    private let retreat: RetreatShot
+    private var playingWarning = false
     private let gesture: HutGesture
     private let consent: MealConsent
     private let steam: RiceSteam
@@ -46,6 +48,7 @@ final class HutPerformance {
         rainFilm = try Self.weathering(on: skin)
         leak = try RoofLeak(set)
         gesture = try HutGesture(actor: wardrobe.actor)
+        retreat = try RetreatShot(set, actor: wardrobe.actor)
         consent = try MealConsent(set)
         steam = try RiceSteam(set)
         glaze = try GlazeDrops(set)
@@ -118,7 +121,19 @@ final class HutPerformance {
         return skin.clearCoat
     }
 
+    /// Called by both the direct camera and the live texture on the handset.
+    /// Keep the initial close-up free for the head-turn constraint.
+    func playWarning(at seconds: TimeInterval, aspect: Double) {
+        guard playingWarning, seconds >= Double(RetreatPath.widen) else { return }
+        let t = Float(min(seconds, RetreatPath.duration))
+        gesture.releaseTurn(at: t)
+        wardrobe.run(at: t)
+        retreat.frame(t, aspect: aspect)
+    }
+
     func stage(_ moment: RentalMoment, reducedMotion: Bool) {
+        playingWarning = moment == .warning && !reducedMotion
+        retreat.reset()
         let pose = HutPose(moment)
         let leaking = pose == .sheltering
         let outside = pose == .washing
@@ -180,7 +195,7 @@ private enum HutPose {
 
 private struct Wardrobe {
     let actor: SCNNode
-    let drawnUp, foldedArms, washing, hiding, upright, eating, salute, held: [SCNNode]
+    let drawnUp, foldedArms, washing, hiding, upright, eating, salute, held, flight: [SCNNode]
 
     init(_ set: RainSet) throws {
         guard let actor = set.actor else { throw StageAssetError.missing("李清然") }
@@ -201,6 +216,7 @@ private struct Wardrobe {
         foldedArms = folded.filter { !shared.contains($0.geometry?.name ?? "") }
         washing = try select("Rinse_", including: ["Rinse_hand_L", "Rinse_hand_R",
                                                   "Rinse_hanging_sleeve_L", "Rinse_hanging_sleeve_R"])
+        flight = try select("Flight_", including: ["Flight_overskirt", "Flight_shoe_L", "Flight_shoe_R"])
         hiding = try select("Bed_", including: ["Bed_gathered_skirt", "Bed_hand_R", "Bed_hand_L", "Bed_Damp_wisps"])
         upright = try select("Upright_", including: ["Upright_Damp_wisps"])
         eating = try select("Supper_", including: ["Supper_lap", "Supper_Tailored_band"])
@@ -211,7 +227,16 @@ private struct Wardrobe {
                                             "Taking_hanging_sleeve_R", "Taking_hanging_sleeve_L"])
     }
 
+    func run(at t: Float) {
+        let standing = t >= RetreatPath.rise && t < RetreatPath.fold
+        for node in drawnUp where node.geometry?.name != "Storm_Rain_locks" { node.isHidden = standing }
+        for node in flight { node.isHidden = !standing }
+        for node in washing { node.isHidden = t >= RetreatPath.fold }
+        for node in foldedArms { node.isHidden = t < RetreatPath.fold }
+    }
+
     func show(_ pose: HutPose, at mark: SCNNode, relativeTo origin: SCNNode) {
+        for node in flight { node.isHidden = true }
         actor.simdWorldPosition = mark.simdWorldPosition
         actor.simdWorldOrientation = mark.simdWorldOrientation * origin.simdWorldOrientation.inverse
         let folded = pose == .sheltering || pose == .refuge

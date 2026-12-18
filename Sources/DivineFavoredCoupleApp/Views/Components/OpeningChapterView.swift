@@ -17,6 +17,7 @@ struct OpeningChapterView: View {
     @State private var throughHandset = false
     @State private var clay = false
     @State private var playingFlute = false
+    @State private var warning = WarningClock()
     @State private var holdTask: Task<Void, Never>?
     @EnvironmentObject private var audio: AudioService
     @Environment(\.scenePhase) private var phase
@@ -36,7 +37,7 @@ struct OpeningChapterView: View {
 
     private var stage: RainStagePlayer.State {
         .init(moment: moment, active: active && phase == .active, inspecting: inspecting, handset: throughHandset,
-              clay: clay, reducedMotion: reduced, flute: playingFlute)
+              clay: clay, reducedMotion: reduced, flute: playingFlute, warning: warning)
     }
 
     private var ready: Bool { display.isReady(for: stage) }
@@ -85,7 +86,10 @@ struct OpeningChapterView: View {
         }
         .task(id: SoundCue(moment: moment, running: running, inspecting: inspecting,
                            muted: audio.isMuted, voices: audio.spokenLinesEnabled, flute: playingFlute)) { await playScene() }
-        .task(id: running && moment == .warning) { await waitForAnswer() }
+        .onChange(of: running && moment == .warning, initial: true) { _, playing in
+            warning.setPlaying(playing, at: CACurrentMediaTime())
+        }
+        .task(id: WarningPlayback(clock: warning, reduced: reduced)) { await waitForAnswer() }
         .onDisappear { cancelHold(); if active { audio.endRentalScene() } }
         .onKeyPress(keys: [.return, .space, .upArrow, .downArrow, .leftArrow, .rightArrow, "1", "2", "r", "v", "c", "f"],
                     phases: [.down, .up, .repeat], action: handleKey)
@@ -183,15 +187,22 @@ struct OpeningChapterView: View {
         let running, inspecting, muted, voices, flute: Bool
     }
 
+    private struct WarningPlayback: Equatable {
+        let clock: WarningClock
+        let reduced: Bool
+    }
+
     private func waitForAnswer() async {
-        guard running, moment == .warning else { return }
-        // Give the caption reading time even with muted speech. A stalled system voice
-        // cannot hold the story indefinitely. Pausing cancels this entire exchange.
-        let clock = ContinuousClock()
-        let deadline = clock.now.advanced(by: .seconds(11))
+        guard running, moment == .warning, warning.isPlaying else { return }
+        // One clock gates the subtitle, the screen inside the phone and the direct shot.
+        // Loading and pauses spend no performance time. Speech still has a bounded tail.
+        let duration = reduced ? 3.6 : RetreatPath.duration
         do {
-            try await Task.sleep(for: .seconds(3.6))
-            while audio.rentalLineInFlight && clock.now < deadline { try await Task.sleep(for: .milliseconds(100)) }
+            let remaining = duration - warning.elapsed(at: CACurrentMediaTime())
+            if remaining > 0 { try await Task.sleep(for: .seconds(remaining)) }
+            while audio.rentalLineInFlight && warning.elapsed(at: CACurrentMediaTime()) < 11 {
+                try await Task.sleep(for: .milliseconds(100))
+            }
             try Task.checkCancellation()
         } catch { return }
         guard running, moment == .warning else { return }

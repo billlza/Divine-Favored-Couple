@@ -74,6 +74,16 @@ final class HutGesture {
         return constraint
     }
 
+    func releaseTurn(at t: Float) {
+        guard current == .warning, t >= RetreatPath.lift else { return }
+        let influence = 1 - RetreatPath.ease(t, RetreatPath.lift, 1.91)
+        for joint in joints {
+            // A cold renderer may have missed the whole initial turn.
+            if joint.bone.hasActions { joint.bone.removeAction(forKey: Self.key) }
+            joint.turn.influenceFactor = CGFloat(influence)
+        }
+    }
+
     func stage(_ moment: RentalMoment, reducedMotion: Bool) {
         let cue: Cue = switch moment {
         case .meal where !reducedMotion: .request

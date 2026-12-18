@@ -13,7 +13,7 @@ from mathutils import Vector
 
 
 def furnished():
-    from wanqing_eaves import bar, porch
+    from wanqing_eaves import door, porch
     from wanqing_shelter import BED, BED_LEVEL, bed, stonework, stove, timbers
     from wanqing_table import lamp, lay, seal
     from wanqing_textiles import folded_clothes
@@ -23,14 +23,13 @@ def furnished():
     timbers(root, False)
     stonework(root)
     porch(root)
-    bar(root)
+    door(root)
     bed(root)
     stove(root)
     lay(root)
     lamp(root, -.527, .874, 1.577)
     lamp(root, 1.612, .771, 1.726)
     seal(root, "WindowSeal", (-.619, 1.391, 1.42), (.016, .076, .005))
-    seal(root, "DoorSeal", (1.973, -.382, 1.622), (0, .057, -1.571))
     seal(root, "RafterSeal", (.41, 1.381, 2.426), (.177, -.087, 0))
     # The new clothes are still folded and untouched when she first sees the change.
     folded_clothes(root, (BED[0] + .371, BED[1] - .309, BED_LEVEL))

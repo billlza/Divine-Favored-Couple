@@ -210,7 +210,8 @@ final class WanqingRenderingTests: XCTestCase {
         let garments = actor.childNodes { node, _ in
             node.geometry?.materials.contains { ["Washed_hemp", "Faded_hemp"].contains($0.name ?? "") } == true
         }.compactMap(\.geometry)
-        XCTAssertEqual(garments.count, 26)
+        XCTAssertEqual(garments.count, 27)
+        XCTAssertEqual(garments.filter { $0.name == "Flight_overskirt" }.count, 1)
         let cloth = try garments.map { try XCTUnwrap($0.firstMaterial) }
         for clay in [false, true, false] {
             hut.setClay(clay)
@@ -253,7 +254,7 @@ final class WanqingRenderingTests: XCTestCase {
         let actor = try XCTUnwrap(hut.actor)
         let film = try hut.material("Complexion", below: actor).clearCoat
         let meshes = actor.childNodes { node, _ in node.geometry != nil }
-        let groups = ["Storm_", "Rinse_", "Bed_", "Upright_", "Supper_", "Await_", "Taking_", "HeldChopstick"]
+        let groups = ["Storm_", "Flight_", "Rinse_", "Bed_", "Upright_", "Supper_", "Await_", "Taking_", "HeldChopstick"]
         let folded: Set<String> = ["Storm_gathered_skirt", "Storm_knee", "Storm_patched_hem", "Storm_Rain_locks"]
         XCTAssertTrue(folded.isSubset(of: Set(meshes.compactMap { $0.geometry?.name })))
         let runoff = try XCTUnwrap(hut.required("RainLip").particleSystems?.first)

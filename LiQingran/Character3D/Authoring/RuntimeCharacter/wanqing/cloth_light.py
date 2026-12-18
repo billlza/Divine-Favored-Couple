@@ -76,6 +76,7 @@ def soaked_edge(grid):
 def write(obj, samples):
     from lib.paths import require
 
+    from . import flight_rig
     from .binding import positions
 
     mesh = obj.data
@@ -92,6 +93,12 @@ def write(obj, samples):
         wet = soaked_edge(grid)
         # The gusset over the knees is outside the damp edge.
         shade = values[:-1, 0].reshape(wet.shape)
+        shade += (1. - shade) * wet
+    elif obj.name == flight_rig.SKIRT:
+        # Carry the soaked lower edge out of the seated pose. The open
+        # hem has no gusset. Measure uptake along the new, unfolded warp.
+        wet = soaked_edge(points.reshape(-1, flight_rig.COLUMNS, 3))
+        shade = values[:, 0].reshape(wet.shape)
         shade += (1. - shade) * wet
     require(len(mesh.uv_layers) == 1 and mesh.uv_layers.active.name == "UVMap", f"Lost loom coordinates on {obj.name}")
     uv = mesh.uv_layers.new(name=LAYER, do_init=False)
@@ -110,6 +117,10 @@ def bake(stage):
     samples = {obj.name: [] for obj in cloth}
     original = stage.frame_current
     try:
+        # The flight skirt unfolds only after she leaves the basin. Its
+        # occlusion must not contain the impression of the folded knee.
+        flight = [stage.objects["Flight overskirt"]]
+        samples[flight[0].name].append(occlusion.sample(flight, blockers=[stage.objects["Tailored robe"]]))
         for pose in POSES:
             # The torso is shared. The two gestures at the table also share a lap and belt.
             prefixes = ("Tailored ", pose + " ")

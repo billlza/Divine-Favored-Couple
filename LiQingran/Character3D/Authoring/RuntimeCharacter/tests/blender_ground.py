@@ -84,6 +84,28 @@ class GroundTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Empty prop Mended/DoorLatch"):
             self.packages.check_wash_set(self.stage)
 
+    def test_door_cannot_lose_the_seal_and_still_open(self):
+        self.packages.check_wash_set(self.stage)
+        pivot = self.stage.GetDefaultPrim().GetChild("Mended").GetChild("DoorPivot")
+        pivot.GetChild("DoorSeal").SetActive(False)
+        with self.assertRaisesRegex(ValueError, "Missing prop Mended/DoorPivot/DoorSeal"):
+            self.packages.check_wash_set(self.stage)
+
+    def test_bound_shoe_cannot_follow_the_wrong_leg(self):
+        from pxr import UsdSkel
+
+        body = Usd.Stage.Open(str(self.archive.with_name("Qingran.usdz").resolve()))
+        body.SetEditTarget(body.GetSessionLayer())
+        self.packages.check_wash_arms(body)
+        shoe = body.GetDefaultPrim().GetChild("LiQingran_Rig").GetChild("Flight_shoe_L").GetChild("Flight_shoe_L")
+        binding = UsdSkel.BindingAPI(shoe)
+        joints = binding.GetInheritedSkeleton().GetJointsAttr().Get()
+        swapped = [name.replace("_L", "_R") if name.startswith("root/thigh_L") else name for name in joints]
+        binding.CreateJointsAttr().Set(swapped)
+        with self.assertRaisesRegex(ValueError, "Incorrect moving joints on Flight_shoe_L"):
+            self.packages.check_wash_arms(body)
+        self.assertFalse(body.GetRootLayer().dirty)
+
     def test_unbound_rinsing_hand_cannot_ship(self):
         from pxr import UsdSkel
 

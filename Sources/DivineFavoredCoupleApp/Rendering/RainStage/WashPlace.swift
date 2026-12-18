@@ -35,14 +35,14 @@ final class WashPlace {
         // the wet hands from the dark staves without lighting the whole path.
         let warm = Self.spill(at: lantern.simdWorldPosition, intensity: 1.98,
                               tint: NSColor(srgbRed: 1, green: 0.603, blue: 0.29, alpha: 1))
-        let cool = Self.spill(at: lip.simdWorldPosition + [0.36, -1.07, 0.46], intensity: 1.7,
+        let cool = Self.spill(at: lip.simdWorldPosition + [1.32, 0.08, 1.35], intensity: 2.2,
                               tint: NSColor(srgbRed: 0.679, green: 0.842, blue: 1, alpha: 1))
         light.addChildNode(warm)
         light.addChildNode(cool)
         let returnLight = Self.spill(at: .zero, intensity: 0.86,
                                     tint: NSColor(srgbRed: 1, green: 0.723, blue: 0.46, alpha: 1))
         latch.addChildNode(returnLight)
-        returnLight.simdWorldPosition = latch.simdWorldPosition + [-0.66, 0.13, 0.55]
+        returnLight.simdWorldPosition = latch.simdWorldPosition + [-0.86, 0.51, 0.17]
         runoff.emitterShape = SCNBox(width: 0.006, height: 2.83, length: 0.003, chamferRadius: 0)
         runoff.birthLocation = .volume
         runoff.birthDirection = .constant

@@ -15,7 +15,7 @@ from surface_image import tile
 from wanqing_rice import mouthful
 from workshop import MAT
 
-from . import ravel
+from . import flight_rig, ravel
 from .drapery import SLEEVE_COLUMNS, SLEEVE_ROWS, sleeve
 from .geometry import bend, unit
 from .table_hands import TABLE, Drawing
@@ -65,7 +65,7 @@ def rest(rig, side, label, fingers):
     elif label == "Rinse":
         # Kneeling behind the low tub. Reach past each side of the raised
         # knee, the injured wrist beside the platter and the other at the rim.
-        shoulder = np.array([.161 * sign, -.067, 1.318])
+        shoulder = np.array(flight_rig.SHOULDER) * (sign, 1, 1)
         pole = np.array([.428 * sign, -.24, 1.214])
         if side == "R":
             wrist = np.array([-.148, -.52095, 1.461])
@@ -77,7 +77,7 @@ def rest(rig, side, label, fingers):
         z = 1.136 if side == "L" else 1.234
         # The upper hand rests on the high knee and the lower touches the projecting front pleat.
         wrist = np.array([sign * .046, -.405 if side == "L" else -.376, z])
-        shoulder = np.array([.161 * sign, -.067, 1.318])
+        shoulder = np.array(flight_rig.SHOULDER) * (sign, 1, 1)
         pole = np.array([.240 * sign, -.294, z + (.030 if side == "L" else -.038)])
         axes = palm(side, (-sign, .405, -.21), (0, 1, 0))
     else:
@@ -165,13 +165,18 @@ def hands(rig, collection, cloths, caps, repair):
             if label == "Taking":
                 bone = "forearm_R" if side == "R" else "root"
             elif label == "Rinse":
-                bone = "root"
+                flight_rig.sleeve_controls(rig, side, pose.elbow)
+                bone = "Brace_" + side
             elif label == "Bed" and side == "R":
                 bone = "head"
             else:
                 bone = "chest"
-            bind_sleeve(bag, rig, bone, np.arange(len(bag.data.vertices)) // SLEEVE_COLUMNS)
-            bind_sleeve(patch, rig, bone, rows)
+            courses = np.arange(len(bag.data.vertices)) // SLEEVE_COLUMNS
+            for part, stations in ((bag, courses), (patch, rows)):
+                if label == "Rinse":
+                    flight_rig.sleeve(part, rig, side, stations)
+                else:
+                    bind_sleeve(part, rig, bone, stations)
             attach(cuff, rig, bone)
             before = set(bpy.context.scene.objects)
             press = None

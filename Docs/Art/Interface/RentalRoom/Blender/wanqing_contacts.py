@@ -149,6 +149,10 @@ def contacts(folder, leaking, mended):
     # Keep the floor clear once she sits at the table. These receivers and the pose change together.
     from workshop import empty
 
+    # Two travelling patches use the same measured falloff as the wolf paws.
+    for side in "LR":
+        step = empty("Footfall_" + side, parent=mended)
+        receiver(step, (0, 0, 0), (.131, .204))
     corner = empty("UnderBedContact", parent=mended)
     receiver(corner, (BED_HIDE[0], .932, FLOOR + .0013), (.714, .63))
     receiver(corner, (.264, 1.063, FLOOR + .0016), (.305, .321))

@@ -72,7 +72,7 @@ jobs:
         run: |
           mkdir -p "$DFC_WORLD_EVIDENCE"
           swift test --build-system native --jobs 3
-          for shot in ReferenceFace Eye Blink3 Knot Tie Sash Standing PingxiDay StageRainClose StageFluteClose Woods Warning Afterward PhoneWarning PhoneRefuge; do
+          for shot in ReferenceFace Eye Blink3 Knot Tie Sash Standing PingxiDay StageRainClose StageFluteClose Woods Warning Dodge Platter Run Sill Lock Afterward PhoneWarning PhoneRefuge; do
             test -s "$DFC_CHARACTER_EVIDENCE/$shot.png" || { echo "::error::Missing character capture $shot"; exit 1; }
           done
       - name: Upload rendered scene views

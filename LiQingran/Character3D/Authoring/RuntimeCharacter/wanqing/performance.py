@@ -13,6 +13,7 @@ from . import (
     damp_hair,
     drapery,
     feather,
+    flight_rig,
     gestures,
     knot,
     ravel,
@@ -46,6 +47,13 @@ def wardrobe(collection, rig, maps):
             continue
         if obj.name.startswith("Tailored sleeve_"):
             caps[obj.name[-1]] = positions(obj).reshape(-1, shelter_sleeve.COLUMNS, 3)[:shelter_sleeve.CAP_ROWS]
+        if obj.name.startswith("Tailored shoe_"):
+            # Preserve the standing ankle, stocking and sole weights. She
+            # still wears the old shoes, without the brocade or silver.
+            obj.name = obj.name.replace("Tailored ", "Flight ")
+            for i, material in enumerate(obj.data.materials):
+                obj.data.materials[i] = seam if "Sole" in material.name or "backstitch" in obj.name else repair[0]
+            continue
         if obj.name in ("Forearms", *KNOT) or obj.name.startswith(SLEEVES + STANDING) or obj.get("group") == "ornaments":
             bpy.data.objects.remove(obj, do_unlink=True)
         elif obj.get("group") in COSTUME:
@@ -58,6 +66,7 @@ def wardrobe(collection, rig, maps):
                     obj.data.materials[i] = seam
             if obj.name not in ("Tailored shirt", "Tailored robe", "Lapel shirt", "Lapel robe"):
                 obj.name = "Supper " + obj.name
+    flight_rig.overskirt(collection, rig, hemp, seam)
     gestures.attach(drapery.lap(collection, hemp), rig, "root")
     skirts = [drapery.seated_skirt(collection, hemp, repair, hidden=hidden) for hidden in (False, True)]
     # The same injury stays fixed on the skin while the surrounding cloth settles.

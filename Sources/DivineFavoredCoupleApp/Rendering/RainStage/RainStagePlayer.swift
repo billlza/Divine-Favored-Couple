@@ -6,6 +6,7 @@ import SceneKit
         let moment: RentalMoment
         let active, inspecting, handset, clay, reducedMotion: Bool
         var flute = false
+        var warning = WarningClock()
 
         var frame: RainShot {
             RainShot.frame(moment, paper: inspecting, throughHandset: handset, flute: flute)
@@ -80,6 +81,7 @@ import SceneKit
         }
         configure(set, next)
         try set.pose(frame, yaw: yaw, elevation: elevation, zoom: zoom, closeup: closeup)
+        if frame.set == .hut { playWarning(next, in: set, at: CACurrentMediaTime()) }
         renderLCD = false
         switch frame.set {
         case .rental:
@@ -129,6 +131,7 @@ import SceneKit
         configure(set, state)
         let shot = RainShot.frame(state.moment, paper: false, throughHandset: false, flute: state.flute)
         try set.pose(shot, yaw: 0, elevation: 0, zoom: 1, aspect: HandsetFeed.aspect)
+        playWarning(state, in: set, at: CACurrentMediaTime())
     }
 
     private func configure(_ set: RainSet, _ state: State) {
@@ -137,15 +140,26 @@ import SceneKit
         set.setClay(state.clay)
     }
 
+    private func playWarning(_ state: State, in set: RainSet, at time: TimeInterval) {
+        guard state.moment == .warning, !state.reducedMotion else { return }
+        let aspect = state.liveScreen == .hut ? HandsetFeed.aspect : RainShot.compositionAspect
+        set.performance?.playWarning(at: state.warning.elapsed(at: time), aspect: aspect)
+    }
+
     @objc private func tick() {
-        guard state?.active == true else { return }
-        if state?.flute != true {
-            assets.sets[.hut]?.articulate(AudioService.shared.rentalArticulation)
+        guard let state, state.active else { return }
+        let time = CACurrentMediaTime()
+        if !state.flute, let hut = assets.sets[.hut] {
+            SCNTransaction.begin()
+            SCNTransaction.disableActions = true
+            hut.articulate(AudioService.shared.rentalArticulation)
+            playWarning(state, in: hut, at: time)
+            SCNTransaction.commit()
         }
         if renderLCD {
             do {
                 guard let feed else { throw StageAssetError.missing("手机实时画面") }
-                try feed.draw(at: CACurrentMediaTime())
+                try feed.draw(at: time)
             } catch {
                 timer?.invalidate()
                 view?.onError?(error.localizedDescription)
@@ -154,7 +168,7 @@ import SceneKit
     }
 
     func toggleCloseup(at point: CGPoint) {
-        guard state?.active == true, let view, let shot, let set = assets.sets[shot.set] else { return }
+        guard state?.active == true, state?.moment != .warning, let view, let shot, let set = assets.sets[shot.set] else { return }
         if closeup != nil {
             closeup = nil
         } else {
@@ -170,7 +184,7 @@ import SceneKit
     }
 
     func orbit(dx: CGFloat, dy: CGFloat, scroll: CGFloat) {
-        guard state?.active == true, let shot, let set = assets.sets[shot.set] else { return }
+        guard state?.active == true, state?.moment != .warning, let shot, let set = assets.sets[shot.set] else { return }
         if closeup != nil, let view, let lens = set.camera.camera {
             closeup?.adjust(dx: dx, dy: dy, scroll: scroll, width: view.bounds.width, fieldOfView: lens.fieldOfView)
         } else {

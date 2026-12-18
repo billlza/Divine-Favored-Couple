@@ -94,6 +94,7 @@ def check_wash_set(stage):
         mark = root.GetChild(name)
         check(mark and mark.IsActive() and mark.IsA(UsdGeom.Xform), f"Missing stage mark {name}")
     for path in ("Mended/WashEave/EaveLantern", "Mended/WashEave/RainLip", "Mended/DoorLatch",
+                 "Mended/DoorPivot/Door", "Mended/DoorPivot/DoorSeal", "Mended/Footfall_L", "Mended/Footfall_R",
                  "Mended/WashBasin/Waterline", "Mended/WashBasin/Washed_platter", "Rain_ferns"):
         prop = stage.GetPrimAtPath(root.GetPath().AppendPath(path))
         check(prop and prop.IsActive() and prop.IsA(UsdGeom.Xform), f"Missing prop {path}")
@@ -101,20 +102,46 @@ def check_wash_set(stage):
             check(any(p.IsA(UsdGeom.Mesh) for p in Usd.PrimRange(prop)), f"Empty prop {path}")
 
 
+def check_weighted_joints(stage, name, expected):
+    """Check the actual influences, not just the existence of an armature."""
+    path = stage.GetDefaultPrim().GetPath().AppendPath(f"LiQingran_Rig/{name}/{name}")
+    prim = stage.GetPrimAtPath(path)
+    check(prim and prim.IsActive() and prim.IsA(UsdGeom.Mesh) and prim.HasAPI(UsdSkel.BindingAPI),
+          f"Missing bound mesh {name}")
+    binding = UsdSkel.BindingAPI(prim)
+    rig = binding.GetInheritedSkeleton()
+    weights, indices = binding.GetJointWeightsPrimvar(), binding.GetJointIndicesPrimvar()
+    check(rig and weights.HasValue() and indices.HasValue(), f"Missing armature or weights on {name}")
+    joints = binding.GetJointsAttr().Get()
+    if joints is None:
+        joints = rig.GetJointsAttr().Get()
+    w, i = np.asarray(weights.ComputeFlattened()), np.asarray(indices.ComputeFlattened())
+    count = len(UsdGeom.Mesh(prim).GetPointsAttr().Get())
+    width = weights.GetElementSize()
+    check(joints and count and width > 0 and width == indices.GetElementSize() and w.shape == i.shape == (width * count,)
+          and i.min() >= 0 and i.max() < len(joints) and np.all(w >= 0)
+          and np.allclose(w.reshape(count, width).sum(axis=1), 1, rtol=0, atol=1.e-5), f"Invalid weights on {name}")
+    active = {joints[int(k)] for k in np.unique(i[w > 0])}
+    check(active == expected, f"Incorrect moving joints on {name}: {sorted(active)}")
+
+
 def check_wash_arms(stage):
-    """Reject a visible but unbound hand or a sleeve lost during packaging."""
+    """Follow the wash pose into the throw and the run through the door."""
     for side in "LR":
+        shoulder = "root/Reach_" + side
+        elbow = shoulder + "/Brace_" + side
         hand = "Rinse_hand_" + side
         parts = [hand, *(hand + "_nail_" + str(i) for i in range(5))]
-        parts.extend(f"Rinse_{item}_{side}" for item in ("hanging_sleeve", "turned_cuff", "mended_sleeve"))
+        parts.extend(f"Rinse_{item}_{side}" for item in ("turned_cuff", "mended_sleeve"))
         for name in parts:
-            path = stage.GetDefaultPrim().GetPath().AppendPath(f"LiQingran_Rig/{name}/{name}")
-            prim = stage.GetPrimAtPath(path)
-            check(prim and prim.IsActive() and prim.IsA(UsdGeom.Mesh) and prim.HasAPI(UsdSkel.BindingAPI),
-                  f"Missing bound mesh {name}")
-            binding = UsdSkel.BindingAPI(prim)
-            check(binding.GetInheritedSkeleton() and binding.GetJointWeightsPrimvar().HasValue()
-                  and binding.GetJointIndicesPrimvar().HasValue(), f"Missing armature or weights on {name}")
+            check_weighted_joints(stage, name, {elbow})
+        check_weighted_joints(stage, "Rinse_hanging_sleeve_" + side, {"root/spine/chest", shoulder, elbow})
+        thigh = "root/thigh_" + side
+        calf = thigh + "/calf_" + side
+        foot = calf + "/foot_" + side
+        check_weighted_joints(stage, "Flight_shoe_" + side, {thigh, calf, foot})
+        check_weighted_joints(stage, "Flight_shoe_" + side + "_backstitch", {foot})
+    check_weighted_joints(stage, "Flight_overskirt", {"root", *(f"root/skirt_{i}" for i in range(4))})
 
 
 def check_package(path, domain):

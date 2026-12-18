@@ -42,9 +42,9 @@ def trailing_panel(panel_grid, rows):
     panel = smooth(1.236, .901, z) * smooth(.057, -.194, x)
     # The weight of the hanging silk draws the seam beneath the elbow.
     # Leave the material above the bend free to turn towards the hand.
-    z -= .324 * smooth(1.063, .871, z)
-    x -= .051 * smooth(.953, .778, z)
-    y += .015 * billow * np.sin(27 * x + 26 * z)
+    z -= .296 * smooth(1.063, .871, z)
+    x -= .073 * smooth(.953, .778, z)
+    y += .012 * billow * np.sin(27 * x + 26 * z)
     y += .009 * billow * np.sin(59 * z - 27 * x)
     z += .017 * panel * np.sin(20.2 * x + 9 * y + 1.7)
     # Relax the elbow between the anchored shoulder and the turned-in cuff. These are closed
@@ -55,7 +55,12 @@ def trailing_panel(panel_grid, rows):
     # The long creases converge towards the inner wrist.
     span = smooth(.048, -.164, x) * smooth(1.287, 1.013, z)
     arch = (1.383 - z) / (.94 - x)
-    y += span * (.009 * np.sin(86 * arch + 1.71) + .004 * np.sin(143 * arch + 1.6))
+    # Broad bias folds carry most of the weight. Two smaller folds merge
+    # into the underside where the silk curls back towards the trailing seam.
+    ridge = 45 * arch - 6 * x
+    free_hem = smooth(.98, .665, z)
+    y += span * (.013 * np.sin(ridge) + .006 * np.sin(86 * arch + 1.71))
+    y += free_hem * (.015 * np.sin(29 * x + 9 * z) - .009 * np.cos(52 * x - 17 * z))
     z += span * .019 * np.sin(18.1 * x - 4.1)
     relax(panel_grid, loose, 3)
 

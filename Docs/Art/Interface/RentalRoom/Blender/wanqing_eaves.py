@@ -2,7 +2,8 @@
 
 import math
 
-from wanqing_table import lamp
+from mathutils import Vector
+from wanqing_table import lamp, seal
 from workshop import box, ellipsoid, empty, rod, tube
 
 # The hands reach the near rim and the edge of the propped platter.
@@ -49,16 +50,52 @@ def porch(root):
     empty("RainLip", (3.057, .25, 2.176), eave)
 
 
-def bar(root):
+# Inside edge of the hinge stile. The open leaf lies along the bed side
+# of the doorway and clears the stone sill by five millimetres.
+HINGE = (2.015, .167, 0.)
+
+
+def door(wall):
+    """Move the boards, bronze pull, charm and inner guides as one leaf."""
+    root = empty("DoorPivot", parent=wall)
+    box("Door", (2.068, -.381, 1.131), (.068, 1.089, 2.118), "Timber", .007, root)
+    for i in range(7):
+        board = box("Door facing", (2.028, -.849 + .156 * i, 1.133), (.017, .153, 2.102), "Timber", .003, root)
+        for uv in board.data.uv_layers.active.uv:
+            uv.vector += Vector((i * .193, i * .271))
+    for z in (.153, 1.055, 2.027):
+        box("Door bar", (2.021, -.383, z), (.082, 1.08, .057), "Walnut", .008, root)
+        for y in (-.842, -.381, .081):
+            ellipsoid("Peg end", (1.981, y, z), (.005, .011, .011), "Cedar joinery", root, 10, 6)
+    box("Seal backing", (1.999, -.382, 1.622), (.049, .116, .251), "Walnut", .004, root)
+    box("Pull plate", (2.013, -.734, 1.268), (.022, .077, .145), "Ink", .006, root)
+    rod("Pull keeper", (1.974, -.734, 1.291), (2.018, -.734, 1.291), .013, "Bronze", root)
+    arc = [(1.986, -.734 + .041 * math.cos(a), 1.237 + .041 * math.sin(a)) for a in (i * math.tau / 40 for i in range(41))]
+    tube("Bronze pull", arc, .006, "Bronze", root, 10)
+    seal(root, "DoorSeal", (1.973, -.382, 1.622), (0, .057, -1.571))
+    for height in (.37, 1.83):
+        rod("Hinge pin", (HINGE[0], HINGE[1], height - .098), (HINGE[0], HINGE[1], height + .098), .014, "Bronze", wall)
+        box("Strap", (2.012, .046, height), (.015, .252, .046), "Ink", .004, root)
+    box("Outer iron", (2.111, -.733, 1.13), (.021, .068, .185), "Ink", .005, root)
+    rod("Outer grip", (2.143, -.733, 1.066), (2.143, -.733, 1.194), .012, "Bronze", root)
+    for height in (1.066, 1.194):
+        rod("Grip peg", (2.116, -.733, height), (2.143, -.733, height), .009, "Bronze", root)
+    bar(wall, root)
+    root.location = HINGE
+    for fitting in root.children:
+        fitting.location -= Vector(HINGE)
+
+
+def bar(wall, leaf):
     """A sliding oak bar rests on two keepers and seats inside the jamb at each end."""
     # The existing door rail is 1.055 m above the sill. The latch moves on its inner face.
-    for y in (-.986, -.676, -.098, .229):
+    for y, root in ((-.986, wall), (-.676, leaf), (-.098, leaf), (.229, wall)):
         for z in (.997, 1.112):
             box("Bolt guide", (1.952, y, z), (.121, .054, .026), "Ink", .003, root)
         box("Keeper", (1.899, y, 1.055), (.023, .056, .133), "Bronze", .003, root)
         for z in (1.008, 1.101):
             ellipsoid("Peened rivet", (1.885, y, z), (.005, .0087, .0087), "Ink", root, 10, 5)
-    bolt = empty("DoorLatch", (1.942, -.381, 1.055), root)
+    bolt = empty("DoorLatch", (1.942, -.381, 1.055), wall)
     box("Oak bolt", (0, 0, 0), (.059, 1.386, .079), "Timber", .004, bolt)
     for y in (-.655, -.176, .176, .655):
         box("Bolt band", (0, y, 0), (.065, .023, .085), "Ink", .002, bolt)

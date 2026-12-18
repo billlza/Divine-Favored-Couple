@@ -190,20 +190,6 @@ def eastern_return(root, *, damaged):
     for start, end in spans:
         box("Bedding mortar", (2.096, (start + end) * .5, 1.349), (.129, end - start, 2.698), "Stone", .002, root)
     box("Wedge course", (2.097, -.381, 2.497), (.13, 1.204, .402), "Stone", .002, root)
-    box("Door", (2.068, -.381, 1.095), (.068, 1.097, 2.19), "Timber", .007, root)
-    for i in range(7):
-        board = box("Door facing", (2.028, -.849 + .156 * i, 1.125), (.017, .153, 2.118), "Timber", .003, root)
-        for uv in board.data.uv_layers.active.uv:
-            uv.vector += Vector((i * .193, i * .271))
-    for z in (.153, 1.055, 2.027):
-        box("Door bar", (2.021, -.383, z), (.082, 1.08, .057), "Walnut", .008, root)
-        for y in (-.842, -.381, .081):
-            ellipsoid("Peg end", (1.981, y, z), (.005, .011, .011), "Cedar joinery", root, 10, 6)
-    box("Seal backing", (1.999, -.382, 1.622), (.049, .116, .251), "Walnut", .004, root)
-    box("Pull plate", (2.013, -.734, 1.268), (.022, .077, .145), "Ink", .006, root)
-    rod("Pull keeper", (1.974, -.734, 1.291), (2.018, -.734, 1.291), .013, "Bronze", root)
-    arc = [(1.986, -.734 + .041 * math.cos(a), 1.237 + .041 * math.sin(a)) for a in (i * math.tau / 40 for i in range(41))]
-    tube("Bronze pull", arc, .006, "Bronze", root, 10)
 
 
 def bed(root):
