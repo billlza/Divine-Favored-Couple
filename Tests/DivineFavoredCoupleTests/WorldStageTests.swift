@@ -73,8 +73,9 @@ final class WorldStageTests: XCTestCase {
         let lens = stage.simulation.camera.pose
         // 1.26 m out, 0.06 m above and 0.14 m beside what it looks at.
         XCTAssertEqual(simd_distance(lens.eye, lens.target), 1.27, accuracy: 0.035)
-        XCTAssertEqual(simd_distance(lens.eye, lens.target), (1.26 * 1.26 + 0.06 * 0.06 + 0.14 * 0.14).squareRoot(),
-                       accuracy: 1e-4)
+        let reach: Float = 1.26, shift: Float = 0.14, rise: Float = 0.06
+        let distanceSquared = reach * reach + rise * rise + shift * shift
+        XCTAssertEqual(simd_distance(lens.eye, lens.target), distanceSquared.squareRoot(), accuracy: 1e-4)
         XCTAssertTrue(stage.route.isWalkable(horizontal(lens.eye)))
 
         try run(&stage, input(), steps: 200)

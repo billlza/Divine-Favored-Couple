@@ -773,7 +773,8 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         }
         XCTAssertLessThan(simd_distance(looking[chest].columns.3, upright[chest].columns.3), 1e-6,
                           "the chest turns where it is")
-        let eyes = rotation(looking[head]) * rotation(upright[head]).inverse * SIMD3<Float>(0, 0, -1)
+        let headTurn: simd_float3x3 = rotation(looking[head]) * rotation(upright[head]).inverse
+        let eyes: SIMD3<Float> = simd_mul(headTurn, SIMD3<Float>(0, 0, -1))
         XCTAssertGreaterThan(eyes.x, 0.5, "to her right")
         XCTAssertGreaterThan(eyes.y, 0.15, "and up")
         func liesBelowTheChest(_ index: Int) -> Bool {

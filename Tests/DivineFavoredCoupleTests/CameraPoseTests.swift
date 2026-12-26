@@ -165,8 +165,9 @@ final class CameraPoseTests: XCTestCase {
         let pose = shot.pose(around: player, facing: facing)
         XCTAssertClose(pose.eye, player + SIMD3(sin(yaw) * 1.26, 1.58, cos(yaw) * 1.26))
         XCTAssertClose(pose.target, player + SIMD3(-0.14 * cos(yaw), 1.52, 0.14 * sin(yaw)))
-        XCTAssertEqual(simd_distance(pose.eye, pose.target), (1.26 * 1.26 + 0.14 * 0.14 + 0.06 * 0.06).squareRoot(),
-                       accuracy: 1e-5)
+        let reach: Float = 1.26, shift: Float = 0.14, rise: Float = 0.06
+        let distanceSquared = reach * reach + shift * shift + rise * rise
+        XCTAssertEqual(simd_distance(pose.eye, pose.target), distanceSquared.squareRoot(), accuracy: 1e-5)
         XCTAssertEqual(simd_distance(pose.eye, pose.target), 1.27, accuracy: 0.035)
         XCTAssertEqual(pose.fieldOfView, 45)
         // It faces her: it stands on the side she is looking towards.
