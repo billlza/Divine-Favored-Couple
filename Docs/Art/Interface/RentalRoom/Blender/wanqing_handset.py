@@ -94,7 +94,9 @@ def handheld(output):
     check_holds(stage)
     placement(stage)
     camera_travel(stage)
-    export_usdz("Rental", output=output)
+    # Supply the same tessellation to rendering and CPU picking. A polygon
+    # import can draw the television but miss it on a macOS 15 segment query.
+    export_usdz("Rental", output=output, triangulate=True)
     transmission()
     broadcast()
     # Handset placement in the exported set is the honest starting position on the desk.

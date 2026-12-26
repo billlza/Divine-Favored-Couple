@@ -15,11 +15,12 @@ RESOURCE = ROOT / "Sources/DivineFavoredCoupleApp/Resources/RainStage"
 SOURCE = ROOT / "LiQingran/Character3D/Deliverables/FullBody_2026-11-17_Expression/LiQingran_FullBody.blend"
 
 
-def export_usdz(name, animate=False, *, output=None, texture_limit=2048):
+def export_usdz(name, animate=False, *, output=None, texture_limit=2048, triangulate=False):
     folder = RESOURCE if output is None else Path(output)
     result = bpy.ops.wm.usd_export(
         filepath=str(folder / (name + ".usdz")),
         export_animation=animate,
+        triangulate_meshes=triangulate,
         export_armatures=True,
         export_shapekeys=True,
         export_subdivision="TESSELLATE",

@@ -175,6 +175,10 @@ def check_package(path, domain):
                 textures.add(name)
         if not prim.IsA(UsdGeom.Mesh):
             continue
+        if path.stem == "Rental":
+            # SceneKit uses this same mesh for desk picking and occlusion.
+            sizes = np.asarray(UsdGeom.Mesh(prim).GetFaceVertexCountsAttr().Get())
+            check(sizes.size > 0 and np.all(sizes == 3), f"Untessellated desk surface {prim.GetPath()}")
         targets = UsdSkel.BindingAPI(prim).GetBlendShapeTargetsRel().GetTargets()
         if not targets:
             continue
