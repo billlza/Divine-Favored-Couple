@@ -3,6 +3,7 @@
 import hashlib
 import json
 import struct
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -304,6 +305,123 @@ def vegetation(manifest, vertices, indices):
         raise ValueError("Incomplete elm geometry on the road or the hills")
 
 
+def harvest(manifest, blend, vertices, indices):
+    """Check both source links, root weights and lighting on repeated harvest meshes."""
+    route = ROOT / "Sources/GameKernel/Config/cangyun_walk_pingxi.json"
+    if (manifest.get("sourceHarvestSHA256") != digest(blend.with_name("Pingxi_Harvest.blend"))
+            or manifest.get("sourceRouteSHA256") != digest(route)):
+        raise ValueError("Pingxi harvest layer or road profile is stale")
+    moving = {"silk", "grain", "grass", "reed", "leaf", "ochre", "linen", "flag", "rust"}
+    fixed = {"bronze", "tea", "fruit", "cord", "cane", "straw", "lacquer", "amber"}
+    placements = np.bincount([item["part"] for item in manifest["instances"]], minlength=len(manifest["parts"]))
+    found = set()
+    for number, part in enumerate(manifest["parts"]):
+        surface = manifest["materials"][part["material"]]
+        if not surface["name"].startswith("Pingxi | "):
+            continue
+        key = surface["name"].removeprefix("Pingxi | ")
+        if key not in moving | fixed:
+            continue
+        if not placements[number] or part["indexCount"] <= 0 or part["indexCount"] % 3:
+            raise ValueError(f"Missing harvest geometry on {key}")
+        found.add(key)
+        weight = surface.get("leafMotion", 0)
+        if (key in moving and not 0 < weight <= .384) or (key in fixed and weight != 0):
+            raise ValueError(f"Incorrect wind response on {key}")
+        start = part["firstIndex"]
+        block = vertices[indices[start:start + part["indexCount"]]]
+        pins = block["tint"][:, 3]
+        if key in {"flag", "grass", "reed", "leaf", "ochre"} and (pins.max() != 1 or pins.min() >= .5):
+            raise ValueError(f"Missing fixed roots or movable tips on {key}")
+        if key in {"grass", "reed"} and not np.all(pins[block["shape"][:, 1] < 0] == 1):
+            raise ValueError(f"Moving below-ground roots on {key}")
+        if key in {"grain", "silk"} and (pins.min() != 0 or pins.max() >= .5):
+            raise ValueError(f"Missing free grain or plume tips on {key}")
+        if key in {"grain", "leaf", "cane"} and not np.any(block["shape"][:, 3] > 0):
+            raise ValueError(f"Missing local occlusion on {key}")
+    if missing := (moving | fixed) - found:
+        raise ValueError(f"Missing Pingxi harvest materials {sorted(missing)}")
+
+
+def valley(manifest, vertices, indices):
+    """Audit the actual coordinates used for the mountain spring in the Metal pack."""
+    if len(manifest["instances"]) > 12000:
+        raise ValueError("Pingxi exceeds its placement budget")
+    counts = np.bincount([item["part"] for item in manifest["instances"]], minlength=len(manifest["parts"]))
+    by_style = {}
+    for number, part in enumerate(manifest["parts"]):
+        surface = manifest["materials"][part["material"]]
+        key = surface.get("valleySurface")
+        if key is None:
+            continue
+        if (part.get("glance") or part.get("anchor") or counts[number] < 1
+                or any(surface.get(k) for k in ("cornea", "reflection", "cutout", "silt", "hillside", "leafMotion"))):
+            raise ValueError(f"Incompatible valley state on {key}")
+        if (key == "plaster") != bool(surface.get("texture")) or (key == "plaster") != bool(surface.get("surfaceMap")):
+            raise ValueError(f"Missing or unexpected maps on {key}")
+        by_style.setdefault(key, []).append(number)
+    if set(by_style) != {"cliff", "pine", "plaster", "fall", "pool"}:
+        raise ValueError("Incomplete valley surface set")
+    for key in ("pine", "cliff"):
+        if not any(counts[i] > 1 for i in by_style[key]):
+            raise ValueError(f"Lost geometry sharing for {key}")
+
+    def stream(key):
+        matches = by_style[key]
+        if len(matches) != 1 or counts[matches[0]] != 1:
+            raise ValueError(f"Expected one {key} mesh")
+        item = next(item for item in manifest["instances"] if item["part"] == matches[0])
+        if not np.array_equal(item["matrix"], np.eye(4).ravel()):
+            raise ValueError(f"{key} must be baked in world coordinates")
+        part = manifest["parts"][matches[0]]
+        first = part["firstIndex"]
+        return vertices["shape"][np.unique(indices[first:first + part["indexCount"]])]
+
+    pool, fall = stream("pool"), stream("fall")
+    level = pool[0, 1]
+    if np.ptp(pool[:, 1]) > .001 or not np.allclose(pool[:, [0, 2]] - pool[:, 4:6] * [1, -1],
+                                                     pool[0, [0, 2]] - pool[0, 4:6] * [1, -1], atol=.001):
+        raise ValueError("Invalid impact coordinates or non-level basin")
+    across, seconds = fall[:, 4:6].T
+    # Each streamline starts on the shelf. After the lip, the fall distance
+    # is 1/2 g t^2. A flipped or cropped UV island gives the wrong water speed.
+    lip = fall[seconds == 0]
+    if len(lip) < 4 or np.ptp(lip[:, 1]) > .25 or np.median(lip[:, 1]) < level + 10:
+        raise ValueError("Missing or collapsed waterfall lip")
+    for u in np.unique(across):
+        row = fall[across == u]
+        profile = row[:, 1] + 4.905 * np.maximum(0, row[:, 5]) ** 2
+        if (row[:, 5].min() >= 0 or np.ptp(profile) > .002 or row[:, 1].min() >= level
+                or np.max(np.diff(np.sort(row[row[:, 5] >= 0, 5])), initial=0.) > .15):
+            raise ValueError(f"Discontinuous stream at {u:.3f} m")
+
+
+def mesh_buffer(manifest, kind, count, dtype):
+    """Verify the stored file and the exact byte sequence Metal will read."""
+    name = manifest[kind + "File"]
+    if not name or Path(name).name != name or ".." in name or "\\" in name:
+        raise ValueError(f"Invalid {kind} file")
+    path = WALK / name
+    expected = count * np.dtype(dtype).itemsize
+    file_hash = "sha256" if kind == "vertex" else "indexSHA256"
+    if not 0 < path.stat().st_size < 100 * 1024 * 1024 or digest(path) != manifest[file_hash]:
+        raise ValueError(f"Damaged or oversize mesh buffer {name}")
+    content_key = kind + "ContentSHA256"
+    encoding = manifest.get("bufferEncoding")
+    if encoding is None:
+        if content_key in manifest or path.stat().st_size != expected:
+            raise ValueError(f"Invalid raw mesh buffer {name}")
+        return np.memmap(path, dtype=dtype, mode="r")
+    if encoding != "zlib":
+        raise ValueError(f"Unknown mesh encoding {encoding}")
+    reader = zlib.decompressobj()
+    data = reader.decompress(path.read_bytes(), expected + 1)
+    if (not reader.eof or reader.unused_data or reader.unconsumed_tail or len(data) != expected
+            or hashlib.sha256(data).hexdigest() != manifest[content_key]):
+        raise ValueError(f"Invalid decoded mesh buffer {name}")
+    return np.frombuffer(data, dtype=dtype)
+
+
 def check(name, blend):
     manifest = json.loads((WALK / (name + ".runtime.json")).read_bytes())
     if digest(blend) != manifest["sourceBlendSHA256"]:
@@ -312,16 +430,11 @@ def check(name, blend):
     stride = 40 if street else 48
     if manifest["vertexStride"] != stride or manifest["version"] != (3 if street else 2):
         raise ValueError(f"{name}: unexpected landscape vertex layout")
-    for file_key, hash_key, count_key, size in (
-        ("vertexFile", "sha256", "vertexCount", stride),
-        ("indexFile", "indexSHA256", "indexCount", 4),
-    ):
-        path = WALK / manifest[file_key]
-        if path.stat().st_size != manifest[count_key] * size or digest(path) != manifest[hash_key]:
-            raise ValueError(f"{name}: damaged buffer {path.name}")
+    if not 3 <= manifest["vertexCount"] <= 4_000_000 or not 3 <= manifest["indexCount"] <= 12_000_000:
+        raise ValueError(f"{name}: invalid mesh element counts")
     layout = np.dtype([("shape", "<f4", 8), ("tint", "<f2" if street else "<f4", 4)])
-    vertices = np.memmap(WALK / manifest["vertexFile"], dtype=layout, mode="r")
-    indices = np.memmap(WALK / manifest["indexFile"], dtype="<u4", mode="r")
+    vertices = mesh_buffer(manifest, "vertex", manifest["vertexCount"], layout)
+    indices = mesh_buffer(manifest, "index", manifest["indexCount"], "<u4")
     if not all(np.isfinite(vertices[key]).all() for key in ("shape", "tint")) or indices.max() >= manifest["vertexCount"]:
         raise ValueError(f"{name}: invalid mesh data")
     if street:
@@ -337,6 +450,8 @@ def check(name, blend):
         water(manifest, vertices, indices)
         street_surface(manifest, vertices, indices)
         vegetation(manifest, vertices, indices)
+        harvest(manifest, blend, vertices, indices)
+        valley(manifest, vertices, indices)
     elif (any("glance" in part or "blink" in part for part in manifest["parts"])
           or any("reflection" in material or "cornea" in material for material in manifest["materials"])):
         raise ValueError("Only Pingxi has residents and local reflection captures")

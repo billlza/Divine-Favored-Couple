@@ -77,6 +77,8 @@ def export_surface(material, target):
     result["surfaceMap"] = file.name
     if material.get("walk_silt"):
         result["silt"] = True
+    if any(node.type == "ATTRIBUTE" and node.attribute_name == "Fields and windbreaks" for node in nodes):
+        result["hillside"] = True
     return result
 
 

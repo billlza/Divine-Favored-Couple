@@ -17,4 +17,22 @@ inline float cornealGleam(float3 ray, float3 source, float aperture) {
     float spread = aperture + (dot(dx, dx) + dot(dy, dy)) / 12;
     return (aperture / spread) * exp(-dot(delta, delta) / spread);
 }
+// World-space canopy gaps. Projecting along the sun keeps the patches
+// on the stone, the traveller and the intervening air in registration.
+inline float pineGap(float3 world, float3 sun) {
+    float2 q = world.xz - world.y * sun.xz / sun.y;
+    float2 p = float2(.86*q.x + .52*q.y, -.52*q.x + .86*q.y);
+    float bough = sin(p.x*2.17 + .93*sin(p.y*1.63)) + .74*cos(p.y*3.17 - .57*p.x);
+    float needle = .35*sin(6.7*p.y + 2.9*p.x) + .17*cos(10.5*p.x - 7.61*p.y);
+    return smoothstep(-.99, .91, bough + needle + .16);
+}
+
+// Mist between the camera and the lower woods has a shorter clear path
+// than the air above the ridge. Integrate a decaying height profile.
+inline float pineMist(float3 start, float3 end) {
+    float metres = max(distance(start,end) - 3.8, 0.0);
+    float altitude = max(0.0, start.y + end.y) * .5;
+    float rate = .012 + .023*exp(-altitude*.32);
+    return 1 - exp(-metres*rate);
+}
 #endif

@@ -143,9 +143,11 @@ struct SwordArtGeometry {
       guard late > 0 else { continue }
       let outward = right * cos(a) + forward * sin(a)
       // The dust rises from the court just outside the receiver, never from inside it.
-      let place =
-        moment.target + outward * (Self.receiverRadius + 0.04 + late * (1.25 + noise(i, 12)))
-        + wind * late * late + up * (0.045 + 0.18 * sin(.pi * min(1, late / 0.64)))
+      let radius: Float = Self.receiverRadius + 0.04 + late * (1.25 + noise(i, 12))
+      let downwind: V = wind * late * late
+      let rise: Float = 0.045 + 0.18 * sin(Float.pi * min(1, late / 0.64))
+      let start: V = moment.target + outward * radius
+      let place: V = start + downwind + up * rise
       puff(
         place, radius: 0.08 + late * (0.30 + 0.18 * noise(i, 19)), color: hue,
         alpha: 0.51 * exp(-4.2 * late), seed: Float(i) + moment.seconds)
@@ -431,9 +433,10 @@ struct SwordArtGeometry {
       let windup = 1 + t / 0.25
       for i in 0..<(reduced ? 4 : 10) {
         let a = noise(i, 14) * tau + windup * 0.7
-        let p =
-          bladeTip + (right * cos(a) + forward * sin(a)) * (0.42 * (1 - windup) + 0.07) + up
-          * (noise(i, 21) - 0.5) * 0.24
+        let radial: V = right * cos(a) + forward * sin(a)
+        let radius: Float = 0.42 * (1 - windup) + 0.07
+        let offset: V = up * (noise(i, 21) - 0.5) * 0.24
+        let p: V = bladeTip + radial * radius + offset
         spark(p, along: bladeTip - p, size: 0.048, color: silver, alpha: windup * 0.75)
       }
       return
@@ -478,7 +481,9 @@ struct SwordArtGeometry {
         // Wind tears a veil off the far side of the crest. Drift it
         // outward so it never crosses the hand or the central blade.
         if j.isMultiple(of: 3), age > 0, age < 0.47, u > 0.38 {
-          let drift = right * side * 0.66 + up * 0.74 + forward * 0.53 + wind * 0.25
+          let outward: V = right * side * 0.66
+          let rising: V = outward + up * 0.74
+          let drift: V = rising + forward * 0.53 + wind * 0.25
           puff(
             p + drift * age, radius: 0.14 + 0.32 * age, color: V(0.56, 0.80, 0.81),
             alpha: 0.37 * life * sin(.pi * age / 0.47), seed: u * 9 + side)
@@ -495,9 +500,13 @@ struct SwordArtGeometry {
             let spray =
               forward * (0.9 + noise(j * 3 + s, 31)) + up * (0.8 + 1.2 * noise(j * 3 + s, 33))
               + right * side * (0.3 + 0.6 * noise(j * 3 + s, 35))
+            let launched: V = p + up * 0.05 + spray * age
+            let windDrift: V = wind * age * age
+            let fall: V = up * 2.4 * age * age
+            let position: V = launched + windDrift - fall
+            let velocity: V = spray - up * 4.8 * age
             spark(
-              p + up * 0.05 + spray * age + wind * age * age - up * 2.4 * age * age,
-              along: spray - up * 4.8 * age, size: 0.07 + 0.05 * noise(j * 3 + s, 37),
+              position, along: velocity, size: 0.07 + 0.05 * noise(j * 3 + s, 37),
               color: V(0.80, 0.95, 0.92), alpha: 0.7 * life * (1 - age / 0.38))
           }
         }
@@ -802,9 +811,11 @@ struct SwordArtGeometry {
     for i in 0..<(reduced ? 9 : 18) {
       let a = Float(i) * 2.39996 + twist
       let r = 0.68 + 0.52 * noise(i, 8)
-      let p =
-        apex + tangent * cos(a) * r + lift * sin(a) * r * 0.77 - axis * 0.22 + wind * 0.12
-        * sin(a + t)
+      let across: V = tangent * cos(a) * r
+      let rise: V = lift * sin(a) * r * 0.77
+      let ring: V = apex + across + rise
+      let sway: V = wind * 0.12 * sin(a + t)
+      let p: V = ring - axis * 0.22 + sway
       puff(
         p, radius: 0.23 + 0.25 * noise(i, 30), color: V(0.24, 0.23, 0.31),
         alpha: charge * life * 0.39, seed: Float(i) * 0.7 + t * 0.53)

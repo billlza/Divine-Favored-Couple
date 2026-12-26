@@ -1,9 +1,9 @@
 {
   "scene": "Pingxi woodland landing and town road",
   "blender": "5.2.1 LTS",
-  "blend_sha256": "914981a443251798cf570ca2ed713362e5e7e6d28a9ad527bf683e80b64fefad",
-  "render_sha256": "e14acac4bd467025499ecb70b5319f805f17b5cd73786c706188d21a4b446578",
-  "route_sha256": "baf314ce8635751166f0c7273a10dceb03e0cff1a6c73a6f502f28e1ea04f45a",
+  "blend_sha256": "1eb4679df6a2fcc8c716451d0b2e7c3b1e83d6e41ce025b581a5156b080d8363",
+  "render_sha256": "cd449106af4681eff6cc046f2952dc3460b1a1324aa17a6940e0e6abbc944d2d",
+  "route_sha256": "d0589ef7e0109e34f3f44b5e16fa7a9ad04778057e011b6d6e5026cf7aff3ba9",
   "size": [
     1672,
     941
@@ -214,7 +214,7 @@
     },
     "foliage": {
       "tiles": 16,
-      "rooted": 24050,
+      "rooted": 24002,
       "min_embed_mm": 11.07,
       "fallen": 1155,
       "max_litter_midrib_mm": 1.26,
@@ -225,7 +225,7 @@
         "max_joint_gap_mm": 0.00053
       },
       "woodland": {
-        "trees": 3846,
+        "trees": 3746,
         "min_trunk_burial_mm": 54.512,
         "sun_gap_mm": 650.001,
         "boughs_per_prototype": {
@@ -240,9 +240,9 @@
     },
     "street": {
       "start_m": 9.2,
-      "walkable_faces": 27204,
-      "paved_faces": 16585,
-      "blend_vertices": 1621,
+      "walkable_faces": 47026,
+      "paved_faces": 36407,
+      "blend_vertices": 2471,
       "uv_scale_range": [
         0.6623,
         1.303
@@ -317,7 +317,7 @@
       -0.0055,
       -0.0143
     ],
-    "probe_count": 5960,
+    "probe_count": 162400,
     "body_height_m": 1.73,
     "body_radius_m": 0.34,
     "jars": [
@@ -372,7 +372,7 @@
       0.0166,
       0.0162
     ],
-    "max_floor_difference_m": 0.000423,
+    "max_floor_difference_m": 0.000596,
     "tree_root_embeds_m": [
       0.16,
       0.16

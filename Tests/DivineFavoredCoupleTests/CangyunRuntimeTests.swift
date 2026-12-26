@@ -94,6 +94,23 @@ final class CangyunRuntimeTests: XCTestCase {
         XCTAssertFalse(valid(open + lids(0.11, shade: 0x3c01)))
     }
 
+    func testImpactUsesThePoolChartAndRejectsSkewOrANonLevelBank() throws {
+        let layout = try WalkVertexLayout(version: 3)
+        let indices = [UInt32(0), 1, 2].withUnsafeBytes { Data($0) }
+        func point(_ u: Float, _ v: Float, height: Float = 3, shift: Float = 0) -> Data {
+            let values: [Float] = [5 + u, height, -8 - v, 0, u, v + shift, 0, 1]
+            return values.withUnsafeBytes { Data($0) } + Data(count: 8)
+        }
+        let pair = point(-2, 1) + point(4, -2)
+        func centre(_ last: Data) throws -> SIMD3<Float> {
+            try layout.springImpact(vertices: pair + last, indices: indices, range: 0..<3)
+        }
+        XCTAssertEqual(try centre(point(8, 0)), [5, 3, -8])
+        XCTAssertThrowsError(try centre(point(8, 0, height: 3.01)))
+        XCTAssertThrowsError(try centre(point(8, 0, shift: 0.01)))
+        XCTAssertThrowsError(try centre(Data()))
+    }
+
     func testRainwaterTrianglesStayInsideOneOfEightProbes() throws {
         let layout = try WalkVertexLayout(version: 3)
         var vertices = Data()
@@ -133,7 +150,7 @@ final class CangyunRuntimeTests: XCTestCase {
             ("verge", [-2.55, 0.44, -0.66], [-2.65, 0.1, -2.32], false)
         ]
         for shot in shots {
-            let plants = sheets.filter { ($0.count > 1) == shot.repeated }
+            let plants = sheets.filter { ($0.draws.contains { $0.placements.count > 1 }) == shot.repeated }
             XCTAssertFalse(plants.isEmpty)
             let scene = CangyunRuntimeScene(walkway: view.walkway, vertices: view.vertices, indices: view.indices,
                                             materials: view.materials, parts: view.parts, batches: plants,
@@ -244,7 +261,8 @@ final class CangyunRuntimeTests: XCTestCase {
         let matte = view.materials.map { part in
             CangyunRuntimeScene.Material(color: part.color, texture: part.texture, cutout: part.cutout, detail: part.detail,
                                          reflection: part.reflection, cornea: false, silt: part.silt,
-                                         response: part.response, horizon: part.horizon)
+                                         response: part.response, horizon: part.horizon, hillside: part.hillside,
+                                         valleySurface: part.valleySurface)
         }
         let control = CangyunRuntimeScene(walkway: view.walkway, vertices: view.vertices, indices: view.indices,
                                           materials: matte, parts: view.parts, batches: view.batches,
@@ -328,13 +346,39 @@ final class CangyunRuntimeTests: XCTestCase {
     func testCulledAndUnculledTreesGiveTheSameImageInBothDirections() throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let view = try CangyunRuntimeScene.load(.pingxi, device: device)
-        let direct = view.batches.map { batch in
-            CangyunRuntimeScene.Batch(part: batch.part, matrices: batch.matrices, count: batch.count, groves: [])
+        // Rebuild the unbatched reference with independent buffers, zero
+        // base instance and no culling, including every placement.
+        let direct = try view.batches.flatMap { batch in
+            try batch.draws.map { draw -> CangyunRuntimeScene.Batch in
+                let stride = MemoryLayout<simd_float4x4>.stride
+                let source = batch.matrices.contents().advanced(by: draw.placements.lowerBound * stride)
+                let matrices = try XCTUnwrap(device.makeBuffer(bytes: source, length: draw.placements.count * stride,
+                                                               options: .storageModeShared))
+                return .init(part: draw.part, matrices: matrices,
+                             draws: [.init(part: draw.part, placements: 0..<draw.placements.count, groves: [])])
+            }
         }
+        XCTAssertEqual(direct.count, view.parts.count)
+        XCTAssertEqual(Set(direct.map(\.part)), Set(view.parts.indices))
+        for batch in view.batches {
+            var offset = 0
+            for draw in batch.draws {
+                XCTAssertEqual(draw.placements.lowerBound, offset)
+                XCTAssertFalse(draw.placements.isEmpty)
+                offset = draw.placements.upperBound
+                XCTAssertEqual(view.parts[draw.part].material, view.parts[batch.part].material)
+                if batch.draws.count > 1 {
+                    XCTAssertNil(view.parts[draw.part].glance)
+                    XCTAssertNil(view.parts[draw.part].anchor)
+                }
+            }
+            XCTAssertEqual(offset * MemoryLayout<simd_float4x4>.stride, batch.matrices.length)
+        }
+        XCTAssertLessThan(view.batches.count, direct.count)
         let complete = CangyunRuntimeScene(walkway: view.walkway, vertices: view.vertices, indices: view.indices,
                                           materials: view.materials, parts: view.parts, batches: direct,
                                           hasTrainingDummy: view.hasTrainingDummy, daylight: view.daylight)
-        let groups = view.batches.flatMap(\.groves)
+        let groups = view.batches.flatMap(\.draws).flatMap(\.groves)
         XCTAssertFalse(groups.isEmpty)
         let eye: SIMD3<Float> = [0, 1.42, -6.3]
         let targets: [SIMD3<Float>] = [[0, 1, -21], [-2, 1.56, 4], [1.7, 2.5, -7.4]]
@@ -347,6 +391,11 @@ final class CangyunRuntimeTests: XCTestCase {
             let visible = try render(view, device: device, position: position, name: "Pingxi_groves_\(i)",
                                      focus: target, time: 2.46)
             XCTAssertTrue(all.elementsEqual(visible), "Grove changed the visible scene for camera \(i)")
+        }
+        for (index, spot) in [SIMD3<Float>(3, -1.11, -34), [1, 16, -163]].enumerated() {
+            let all = try render(complete, device: device, position: spot, name: "Unbatched_\(index)", time: 1.4)
+            let grouped = try render(view, device: device, position: spot, name: "Grouped_\(index)", time: 1.4)
+            XCTAssertTrue(all.elementsEqual(grouped), "Placement mismatch at \(spot)")
         }
     }
 
@@ -440,10 +489,49 @@ final class CangyunRuntimeTests: XCTestCase {
     }
 
     @MainActor
+    func testDappledCourtSeparatesWarmPavingFromCoolShade() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let scene = try CangyunRuntimeScene.trainingCourt(device: device, colorFormat: .bgra8Unorm)
+        let eye = SIMD3<Float>(4.45, 1.93, -3.08)
+        let target = SIMD3<Float>(0, 1.01, -1.02)
+        let pixels = try render(scene, device: device, position: eye - SIMD3(0, 1.65, 0),
+                                name: "Court_pines", horizonOrigin: .zero, focus: target)
+        // Sample the interior of the terrace with no actor, dummy or spell.
+        // Use averaged patches to ignore seams, engraving and stone grain.
+        let vp = projection(eye: eye, target: target, aspect: 1104.0 / 621)
+        var patches: [SIMD3<Float>] = []
+        for x in -8...4 {
+            for z in -11...5 {
+                let p = vp * SIMD4(Float(x) * 0.4, 0, Float(z) * 0.4, 1)
+                guard p.w > 0, abs(p.x / p.w) < 0.94, abs(p.y / p.w) < 0.94 else { continue }
+                let u = Int((p.x / p.w + 1) * 552), v = Int((1 - p.y / p.w) * 310.5)
+                var rgb = SIMD3<Float>.zero
+                for row in v-4...v+4 {
+                    for col in u-4...u+4 {
+                        let k = (row * 1104 + col) * 4
+                        rgb += SIMD3(Float(pixels[k+2]), Float(pixels[k+1]), Float(pixels[k]))
+                    }
+                }
+                patches.append(rgb / 81)
+            }
+        }
+        XCTAssertGreaterThan(patches.count, 100)
+        let brightness = patches.map { simd_dot($0, SIMD3(0.21, 0.72, 0.07)) }.sorted()
+        let warmth = patches.map { $0.x - $0.z }.sorted()
+        let low = patches.count / 10, high = patches.count * 9 / 10
+        guard brightness.indices.contains(high) else { return }
+        XCTAssertGreaterThan(brightness[high] - brightness[low], 25)
+        XCTAssertLessThan(warmth[low], -5)
+        XCTAssertGreaterThan(warmth[high], 9)
+        XCTAssertLessThan(brightness[high], 211)
+    }
+
+    @MainActor
     func testAuthoredPostAndItsShadowFollowTheLiveCombatTarget() throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let scene = try CangyunRuntimeScene.trainingCourt(device: device, colorFormat: .bgra8Unorm)
         XCTAssertTrue(scene.hasTrainingDummy)
+        XCTAssertEqual(scene.daylight.valleyShadow.strength, 0)
         let post = RenderState.CombatDummyState().position
         let camera = post + SIMD3<Float>(0, 0, 4.3)
         let gone = try render(scene, device: device, position: camera, name: "Court_post_gone")
@@ -468,6 +556,54 @@ final class CangyunRuntimeTests: XCTestCase {
         let center = post + SIMD3<Float>(0, 1.04, 0)
         XCTAssertGreaterThan(abs(intensity(live, at: center) - intensity(gone, at: center)), 12)
         XCTAssertEqual(intensity(moved, at: center), intensity(gone, at: center), accuracy: 3)
+    }
+
+    @MainActor
+    func testSpringReplaysAtZeroAndFallsBetweenFixedBanks() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let scene = try CangyunRuntimeScene.load(.pingxi, device: device)
+        for finish: CangyunRuntimeScene.Material.Surface in [.pine, .cliff, .fall, .pool, .plaster] {
+            XCTAssertTrue(scene.materials.contains { $0.surface == finish }, "Missing \(finish)")
+        }
+        // The original road map misses the foot of the cliff. The secondary
+        // sun projection must cover the spring lip and adjacent pine stands.
+        XCTAssertEqual(scene.daylight.springImpact.w, 1)
+        XCTAssertEqual(scene.daylight.springImpact.y, 12.35, accuracy: 0.001)
+        let sunlight = scene.daylight.valleyShadow
+        XCTAssertGreaterThan(sunlight.strength, 0)
+        for point: SIMD4<Float> in [[9.6, 27.1, -204.4, 1], [9.6, 12.35, -200, 1], [40, 43, -221, 1]] {
+            let sample = sunlight.lightViewProjectionMatrix * point
+            XCTAssertLessThan(max(abs(sample.x), abs(sample.y)), 1)
+            XCTAssertTrue((0...1).contains(sample.z))
+        }
+        // Close enough to keep the ledge and the falling water in front of the
+        // first mist slice. No actor, foliage, or animated reflection probes.
+        let banks = scene.batches.filter { batch in
+            let style = scene.materials[scene.parts[batch.part].material].surface
+            return style == .cliff || style == .fall || style == .pool || style == .hillside
+        }
+        let isolated = CangyunRuntimeScene(walkway: scene.walkway, vertices: scene.vertices, indices: scene.indices,
+            materials: scene.materials, parts: scene.parts, batches: banks, hasTrainingDummy: false, daylight: scene.daylight)
+        func capture(_ seconds: Float, _ name: String) throws -> [UInt8] {
+            try render(isolated, device: device, position: [9.6, 17.85, -183.8], name: name,
+                       focus: [9.6, 19.5, -203], time: seconds)
+        }
+        let still = try capture(0, "SpringStill")
+        let falling = try capture(0.31, "SpringFlow")
+        let restored = try capture(0, "SpringRestored")
+        XCTAssertTrue(still.elementsEqual(restored))
+        // Observe movement across the upper, middle and lower stream, not
+        // just the impact ripples. A broken shelf occludes the middle band.
+        for y in [142, 284, 426] {
+            var changed = 0
+            for row in y..<(y + 54) {
+                for col in 460..<644 {
+                    let green = 4 * (row * 1104 + col) + 1
+                    if abs(Int(falling[green]) - Int(still[green])) > 8 { changed += 1 }
+                }
+            }
+            XCTAssertGreaterThan(changed, 400, "Stream interrupted at row \(y)")
+        }
     }
 
     @discardableResult

@@ -12,6 +12,8 @@ public struct PlayerState: Codable, Sendable, Equatable {
     public var legendaryPity: Int
     public var character: CharacterState
     public var dailyAuguryUses: Int
+    /// UTC day of the most recent paid or free reading. Older saves have only the count.
+    public var lastAuguryDay: Int64?
     public var lastDailyClaimDate: Int64?  // UTC 秒
     public var concealmentUntilUtc: Int64?  // 遮掩天机有效期
     public var defenseValue: Int64  // 护道强度 0-1000
@@ -44,6 +46,7 @@ public struct PlayerState: Codable, Sendable, Equatable {
         case legendaryPity
         case character
         case dailyAuguryUses
+        case lastAuguryDay
         case lastDailyClaimDate
         case concealmentUntilUtc
         case defenseValue
@@ -67,6 +70,12 @@ public struct PlayerState: Codable, Sendable, Equatable {
         self.legendaryPity = try container.decode(Int.self, forKey: .legendaryPity)
         self.character = try container.decode(CharacterState.self, forKey: .character)
         self.dailyAuguryUses = try container.decode(Int.self, forKey: .dailyAuguryUses)
+        self.lastAuguryDay = try container.decodeIfPresent(Int64.self, forKey: .lastAuguryDay)
+        guard dailyAuguryUses >= 0, lastAuguryDay.map({ $0 >= 0 }) ?? true, backlashMilli >= 0 else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .dailyAuguryUses, in: container, debugDescription: "Invalid augury history."
+            )
+        }
         self.lastDailyClaimDate = try container.decodeIfPresent(Int64.self, forKey: .lastDailyClaimDate)
         self.concealmentUntilUtc = try container.decodeIfPresent(Int64.self, forKey: .concealmentUntilUtc)
         self.defenseValue = try container.decode(Int64.self, forKey: .defenseValue)
@@ -102,6 +111,7 @@ public struct PlayerState: Codable, Sendable, Equatable {
         try container.encode(legendaryPity, forKey: .legendaryPity)
         try container.encode(character, forKey: .character)
         try container.encode(dailyAuguryUses, forKey: .dailyAuguryUses)
+        try container.encodeIfPresent(lastAuguryDay, forKey: .lastAuguryDay)
         try container.encodeIfPresent(lastDailyClaimDate, forKey: .lastDailyClaimDate)
         try container.encodeIfPresent(concealmentUntilUtc, forKey: .concealmentUntilUtc)
         try container.encode(defenseValue, forKey: .defenseValue)
@@ -218,6 +228,8 @@ public struct SaveState: Codable, Sendable, Equatable {
     public var narrative: NarrativeProgress
     public var walkCheckpoint: CangyunWalkCheckpoint?
     public var interactions: InteractionRecord
+    public var gear: GearState
+    public var progression: AdventureProgress
 
     public init(
         schemaVersion: Int = SaveState.currentVersion,
@@ -231,7 +243,9 @@ public struct SaveState: Codable, Sendable, Equatable {
         shop: ShopState = ShopState(),
         narrative: NarrativeProgress = NarrativeProgress(),
         walkCheckpoint: CangyunWalkCheckpoint? = nil,
-        interactions: InteractionRecord = InteractionRecord()
+        interactions: InteractionRecord = InteractionRecord(),
+        gear: GearState = GearState(),
+        progression: AdventureProgress = AdventureProgress()
     ) {
         self.schemaVersion = schemaVersion
         self.luckModelVersion = luckModelVersion
@@ -245,11 +259,13 @@ public struct SaveState: Codable, Sendable, Equatable {
         self.narrative = narrative
         self.walkCheckpoint = walkCheckpoint
         self.interactions = interactions
+        self.gear = gear
+        self.progression = progression
     }
 
     private enum CodingKeys: String, CodingKey {
         case schemaVersion, luckModelVersion, contentVersion, saveId, lastSaveTimestamp, rngState
-        case player, world, shop, narrative, walkCheckpoint, interactions
+        case player, world, shop, narrative, walkCheckpoint, interactions, gear, progression
     }
 
     public init(from decoder: any Decoder) throws {
@@ -293,5 +309,12 @@ public struct SaveState: Codable, Sendable, Equatable {
         } else {
             interactions = InteractionRecord()
         }
+        // Older v7 saves predate these ledgers. An absent key is an empty
+        // history. Explicit nulls and invalid receipts must fail the load.
+        gear = container.contains(.gear) ? try container.decode(GearState.self, forKey: .gear) : GearState()
+        progression = container.contains(.progression)
+            ? try container.decode(AdventureProgress.self, forKey: .progression)
+            : AdventureProgress()
+        try progression.validate(narrative: narrative, learnedSkillIDs: player.learnedSkillIds)
     }
 }

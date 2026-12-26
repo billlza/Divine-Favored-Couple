@@ -55,10 +55,10 @@ HOUSES = (
     House("Deep lane cottage", 5.97, 28.10, -math.pi / 2 + .03, 5.49, 4.98, 2.40, 1.37),
     House("Plastered grain shed", .02, 31.31, math.pi / 2 + .04, 4.55, 4.87, 2.43, 1.18, True),
     House("Grain house at the bend", 8.8, 39.9, -1.27, 7.6, 5.7, 2.9, 1.7),
-    House("Inner street corner", 5.3, 52.6, -.35, 6.0, 4.8, 2.8, 1.65, True),
+    House("Inner street corner", 9.4, 52.6, -.35, 6.0, 4.8, 2.8, 1.65, True),
     House("Lower croft above the lane", -7.3, 57.1, .44, 8.1, 6.0, 2.5, 1.85),
     House("Far roof behind the bend", 9.5, 62.4, .36, 7.5, 4.9, 3.4, 1.42),
-    House("Distant clustered roof", -1.04, 48.17, .16, 6.54, 5.27, 2.61, 1.42),
+    House("Distant clustered roof", -3.36, 48.17, .16, 6.54, 5.27, 2.61, 1.42),
 )
 
 OLD_TREES = ((-3.10, 1.90, .53, 6.45, 412), (3.38, 1.40, .51, 6.70, 521))

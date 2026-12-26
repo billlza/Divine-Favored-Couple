@@ -23,12 +23,14 @@ struct WalkFrame {
     float4 eyeTime;
     float4 sun;
     float4 anchor;
+    float4 springImpact;
 };
-enum class WalkSurface : uint { solid, albedo, water, cornea, silt };
+enum class WalkAtmosphere : uint { open, valley, court };
+enum class WalkSurface : uint { solid, albedo, water, cornea, silt, hillside, plaster, cliff, pine, fall, pool };
 struct WalkMaterial {
     float4 color;
     float4 response; // roughness, saturation, foliage response, vertex version minus one
-    uint4 maps; // WalkSurface, relief, leaf coverage, valley atmosphere
+    uint4 maps; // WalkSurface, relief, leaf coverage, WalkAtmosphere
     float4 glance; // world-space neck, yaw in radians
     float4 lids; // world-space eye hinge, closure fraction (-1 on other surfaces)
 };
@@ -175,16 +177,201 @@ static float3 walkDisplay(float3 lit) {
     return pow(lit/(1 + .36*lit), float3(1.0/2.2));
 }
 
-// The terraces are hundreds of metres behind the houses. Treat the light in the
-// lower valley as humid air, with a shorter clear path at the bottom of the hill.
-static float3 earlyMorning(float3 radiance, float3 world, float3 eye) {
-    float metres = max(distance(eye, world) - 6.0, 0.0);
-    float humidity = 1.0 - smoothstep(3.0, 41.0, world.y);
-    float density = mix(.0044, .0095, humidity);
-    float transmission = exp(-metres * density);
-    float3 dawn = mix(float3(.46, .535, .628), float3(.383, .447, .494), humidity);
+// A low mist pool hangs between the town and the summit. Integrate its density
+// from both directions so the roofs emerge gradually when looking downhill.
+static float lowMist(float height) {
+    return 1.0 - smoothstep(1., 25., height);
+}
+
+// Interpolate independent patches across the fields without repeating
+// the period of the underlying photograph.
+static float fieldPatch(float2 p) {
+    float2 cell = floor(p);
+    float2 f = fract(p);
+    f = f * f * (3. - 2. * f);
+    float4 x = cell.x + float4(0,1,0,1);
+    float4 y = cell.y + float4(0,0,1,1);
+    float4 h = fract(.1031 * x + .11369 * y);
+    h *= (h + 33.33) * (h + h);
+    h = fract(h);
+    return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
+}
+
+// World-space slices keep the cloud bank on the slopes as the walker turns.
+// Only the distant valley uses these samples. Still mode holds the drift at zero.
+static float ridgeMist(float3 eye, float3 ray, float distance, float time) {
+    if (distance <= 26.) return 0.;
+    float3 direction = ray / distance;
+    float sum = 0.;
+    for (int i = 0; i < 4; ++i) {
+        float depth = 38. + 36. * float(i);
+        float3 p = eye + direction * depth;
+        float2 drift = p.xz - float2(.52, -.16) * time;
+        float cloud = fieldPatch(drift * float2(.032, .048));
+        float fringe = fieldPatch(drift * .103 + cloud);
+        float centre = 12. + 11. * cloud + 2.5 * fringe;
+        float height = (p.y - centre) / (2.5 + 4.2 * cloud);
+        float density = exp(-height * height) * smoothstep(.2, .82, cloud + .24 * (fringe - .5));
+        sum += density * smoothstep(depth - 12., depth + 16., distance);
+    }
+    return 1. - exp(-.227 * sum);
+}
+
+// All shoreline effects use geometry in world metres. The spring's second
+// coordinate is the flight time authored along each falling streamline.
+static float3 fallingWater(float2 flow, float seconds, float3 sky, float sun) {
+    float elapsed = flow.y - seconds;
+    float path = flow.x + .045 * sin(12. * flow.x - elapsed * 8.);
+    float strand = fieldPatch(float2(path * 7., elapsed * 4.5));
+    float spray = fieldPatch(float2(path * 15., elapsed * 9.1));
+    float film = fieldPatch(float2(flow.x * 2., elapsed * 1.3));
+    float turbulence = smoothstep(.12, 1.46, flow.y);
+    float foam = smoothstep(.19,.91, .38*strand + .33*spray + .29*film + .105*turbulence);
+    float3 white = float3(.653,.778,.824) * (.58 + .24*sun + .26*spray);
+    return mix(float3(.012,.051,.067) + .135 * sky, white, foam);
+}
+
+// Integrate the visible chord of a spray plume. The end of the segment
+// is the actual opaque surface, so the terrace and near trunks occlude it.
+static float impactSpray(float3 eye, float3 world, float3 impact, float time) {
+    constexpr float3 scale = float3(.213, .32, .34);
+    float3 origin = (eye - impact) * scale;
+    float3 ray = (world - eye) * scale;
+    float distance = length(ray);
+    float3 direction = ray / max(distance, .0001);
+    float mid = -dot(direction, origin);
+    float3 closest = origin + mid * direction;
+    float span2 = 1. - dot(closest, closest);
+    if (span2 <= 0. || mid < -1. || mid > distance + 1.) return 0.;
+    float halfSpan = sqrt(span2);
+    float enter = max(mid - halfSpan, 0.);
+    float exitDepth = min(mid + halfSpan, distance);
+    if (exitDepth <= enter) return 0.;
+    float3 p = (origin + .5 * (enter + exitDepth) * direction) / scale;
+    float2 chart = p.xy + float2(.38, -.23) * p.z;
+    float eddy = fieldPatch(chart * 1.24 - float2(.34, 1.58) * time);
+    float spray = fieldPatch(chart * 3.2 + eddy - float2(.7, 2.74) * time);
+    float density = (.23 + .64 * eddy + .42 * spray) * exp(-.59 * max(p.y, 0.));
+    return 1. - exp(-density * span2 * (exitDepth - enter));
+}
+
+static float3 plungePool(float2 metres, float seconds, float3 reflected, float grazing) {
+    float radius = length(metres * float2(.63,1.));
+    float drift = fieldPatch(metres * 1.41 - float2(.15,.45) * seconds);
+    float ripples = sin(11.*radius - 5.4*seconds + 4.*drift);
+    float foam = 1. - smoothstep(.36,2.23,radius+.62*(drift-.5)+.16*ripples);
+    float3 water = mix(float3(.018,.108,.099),float3(.088,.28,.239),drift);
+    water = mix(water,reflected,.12+.43*grazing);
+    water += float3(.22,.32,.35) * max(ripples,0.) * exp(-.44*radius);
+    return mix(water,float3(.73,.84,.82)*(.47+.41*drift),foam);
+}
+
+// Relief follows the bedding plane, with a second oblique chart on the
+// returns. Attenuate the fine fissures before they alias at the horizon.
+static float rockDetail(float2 p, float footprint) {
+    float wide = fieldPatch(p);
+    float faces = fieldPatch(p*2.31 + .84*wide);
+    float fine = fieldPatch(p*5.17 + float2(faces,wide)*1.32);
+    float grit = fieldPatch(p*12.03 + float2(fine,faces)*1.93);
+    return .44*wide + .28*faces + .18*mix(fine,.5,smoothstep(.092,.226,footprint))
+         + .10*mix(grit,.5,smoothstep(.033,.097,footprint));
+}
+
+static float3 exposedCliff(float3 pos, thread float3& n, float3 dx, float3 dy) {
+    float2 side = float2(pos.x + .73*pos.z, pos.y + .22*pos.x - .096*pos.z);
+    float footprint = max(length(dx),length(dy));
+    float bed = rockDetail(side * float2(.39,.11),footprint*.39);
+    float2 fissures = side * float2(1.63,.46) + bed*1.79;
+    float seams = rockDetail(fissures,footprint*1.63);
+    float detail = rockDetail(float2(pos.z-.88*pos.x,side.y*1.7) + seams*1.36,footprint*1.7);
+    float erosion = smoothstep(.26,.57,seams*.71 + detail*.29);
+    float stain = fieldPatch(side * float2(2.55,.22) + bed);
+    float moss = smoothstep(.42,.82, .61*max(0.,n.y) + .48*bed + .35*detail + .26*stain - .2);
+    float3 slate = mix(float3(.018,.033,.043),float3(.192,.18,.151),smoothstep(.27,.72,bed));
+    float3 surface = mix(slate*(.31+.66*erosion),float3(.036,.068,.033)*(.35+detail),moss);
+    // Reconstruct the surface-space gradient in metres, keeping the sign
+    // when looking at the opposite face of a shelf.
+    float height = .23*bed + .113*seams + .048*detail;
+    float3 a = cross(dy,n), b = cross(n,dx);
+    float det = dot(dx,a);
+    float3 gradient = (a*dfdx(height) + b*dfdy(height))*sign(det)/max(abs(det),1.e-7);
+    n = normalize(n - gradient * (1.-smoothstep(.2,.77,footprint)));
+    float shadow = mix(.41,.86,smoothstep(12.1,23.,pos.y));
+    return surface * (.32+1.09*detail+.241*stain) * shadow;
+}
+
+
+static float3 plasterPatina(float3 base, float3 p) {
+    float2 wall = float2(p.x + .83*p.z,p.y);
+    float broad = fieldPatch(wall * float2(1.48,1.12));
+    float stain = fieldPatch(wall * float2(13.6,1.57) + broad*.8);
+    float dirt = fieldPatch(wall * float2(16.,22.));
+    // The road falls from the entrance to the level at the granaries.
+    float floorHeight = mix(-.43,-1.11,smoothstep(7.,34.,-p.z));
+    float damp = 1.-smoothstep(.085,.66,p.y-floorHeight+.31*(stain-.5)+.17*(dirt-.5));
+    float lime = smoothstep(.29,.67,broad*.64+stain*.22+dirt*.14);
+    base *= .72 + .28*lime + .23*stain;
+    return mix(base,base*float3(.36,.515,.365),damp*.91);
+}
+
+
+static float3 earlyMorning(float3 radiance, float3 world, float4 eyeTime, float3 sun) {
+    float3 eye = eyeTime.xyz;
+    float3 ray = world - eye;
+    float metres = max(length(ray) - 6.0, 0.0);
+    float humidity = (lowMist(eye.y) + 4. * lowMist(.5 * (eye.y + world.y)) + lowMist(world.y)) / 6.;
+    // The renderer also integrates the distance haze in its depth pass.
+    float transmission = exp(-metres * mix(.0019, .0054, humidity));
+    float forward = saturate(dot(ray, sun) / max(.001, length(ray)));
+    float3 dawn = mix(float3(.235, .356, .465), float3(.272, .364, .39), humidity);
+    dawn += float3(.36, .223, .09) * pow(forward, 5.);
     float3 local = pow(max(radiance, 0.0), float3(1.075)) * float3(1.115,1.108,1.11);
-    return mix(dawn, local, transmission);
+    float bank = ridgeMist(eye, ray, length(ray), eyeTime.w);
+    float3 mist = mix(float3(.519,.616,.7), float3(.94,.83,.69), pow(forward, 3.));
+    return mix(mix(dawn, local, transmission), mist, bank);
+}
+
+struct CranePoint { float4 position; float4 colour; };
+struct CraneVertex { float4 clip [[position]]; float3 world; float3 colour; };
+
+// A formation on an elliptical path, banked into the turn. The shoulder
+// rotates the whole wing. Only the outer panel trails the wrist on upstrokes.
+vertex CraneVertex ridgeCraneVertex(uint id [[vertex_id]], uint bird [[instance_id]],
+                                    device const CranePoint* mesh [[buffer(0)]],
+                                    constant WalkFrame& f [[buffer(1)]]) {
+    float t = f.eyeTime.w;
+    float s = (t - 5.) * .167;
+    float angle = s - (bird == 0 ? 0. : .11 * float(bird));
+    float3 forward = normalize(float3(54. * cos(angle), 0., 34. * sin(angle)));
+    float3 right = float3(-forward.z, 0., forward.x);
+    float3 up = float3(0., 1., 0.);
+    float phase = t * 9.2 + 1.92 * float(bird);
+    float beat = smoothstep(-.45, .44, sin(.87 * t + float(bird)));
+    float3 centre = float3(54. * sin(angle), 31. + 2.2 * sin(s), -130. - 34. * cos(angle));
+    centre += right * (bird == 1 ? 4.4 : (bird == 2 ? -6.3 : 0.));
+    centre.y += float(bird) * .55 - .046 * beat * sin(phase);
+    float3 local = mesh[id].position.xyz;
+    if (mesh[id].position.w > 0) {
+        float span = abs(local.z) - .065;
+        float inner = min(.675, span), tip = span - inner;
+        float flap = .12 + .53 * beat * sin(phase);
+        float bend = flap - .23 * beat * cos(phase);
+        local.y += inner * sin(flap) + tip * sin(bend);
+        local.z = sign(local.z) * (.065 + inner * cos(flap) + tip * cos(bend));
+    }
+    float bank = -.14 - .079 * sin(angle);
+    float3 wing = right * cos(bank) + up * sin(bank);
+    float3 normal = up * cos(bank) - right * sin(bank);
+    float3 p = centre + local.x * forward + local.y * normal + local.z * wing;
+    return {f.projection * float4(p, 1.), p, mesh[id].colour.rgb};
+}
+
+fragment float4 ridgeCraneFragment(CraneVertex v [[stage_in]], constant WalkFrame& f [[buffer(0)]]) {
+    float3 axis = cross(dfdx(v.world), dfdy(v.world));
+    float3 normal = axis * rsqrt(max(dot(axis, axis), 1.e-14));
+    float light = .29 + .68 * saturate(dot(normal, f.sun.xyz));
+    float3 colour = earlyMorning(v.colour * light, v.world, f.eyeTime, f.sun.xyz);
+    return float4(walkDisplay(colour), 1.);
 }
 
 // The exported slopes are already in metres along each chart axis. Recover
@@ -204,8 +391,38 @@ static float3 walkReliefNormal(float3 n, float3 dx, float3 dy, float2 uvDx, floa
     return normalize(n * sqrt(max(.04, 1 - dot(xy, xy))) + u * slope.x + v * slope.y);
 }
 
+// Integrate the shadowed part of the light path. The sampled depth
+// belongs to the real pines and roofs casting onto the court. Midpoints
+// in the same sun-space segment follow the camera without temporal noise.
+static float3 courtAir(float3 rgb, float3 eye, float3 world, float3 sun,
+                       constant WalkShadow& terrain, depth2d<float> shadow) {
+    float3 ray = world - eye;
+    float metres = max(.001, length(ray));
+    float3 direction = ray/metres;
+    float reach = min(metres, 21.);
+    float forward = pow(saturate(dot(direction,sun)), 3.);
+    float shafts = 0.;
+    constexpr sampler pcf(address::clamp_to_edge,filter::linear,compare_func::less_equal);
+    constexpr int steps = 8;
+    for (int i=0; i<steps; ++i) {
+        float3 p = eye + direction * (reach*(float(i)+.5)/float(steps));
+        float3 q = (terrain.projection * float4(p,1)).xyz;
+        float2 uv = q.xy*float2(.5,-.5)+.5;
+        if (all(uv > 0) && all(uv < 1) && q.z > 0 && q.z < 1) {
+            float visible = shadow.sample_compare(pcf,uv,q.z-terrain.bias);
+            shafts += visible * pineGap(p,sun);
+        }
+    }
+    float fog = pineMist(eye,world);
+    float3 mist = mix(float3(.099,.202,.253),float3(.51,.55,.57),smoothstep(9.,64.,metres));
+    mist += float3(.41,.204,.066)*forward;
+    float glow = (shafts/float(steps)) * (1.-exp(-reach*.048)) * (.034+.32*forward);
+    return mix(rgb,mist,fog)+float3(1.,.68,.31)*glow;
+}
+
 fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFrame& f [[buffer(0)]],
     constant WalkMaterial& mat [[buffer(1)]], constant WalkShadow& terrain [[buffer(2)]],
+    constant WalkShadow& hills [[buffer(5)]], depth2d<float> hillDepth [[texture(6)]],
     constant FootShadows& feet [[buffer(6)]],
     constant WalkShadow& traveller [[buffer(3)]], constant WalkShadow& dummy [[buffer(4)]], texture2d<float> albedo [[texture(0)]],
     texture2d<float> surface [[texture(1)]], depth2d<float> staticDepth [[texture(2)]],
@@ -215,7 +432,7 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
     float2 uvDx = dfdx(v.uv), uvDy = dfdy(v.uv);
     float3 base = mat.color.rgb;
     WalkSurface finish = WalkSurface(mat.maps.x);
-    if (finish == WalkSurface::albedo || finish == WalkSurface::silt) {
+    if (finish == WalkSurface::albedo || finish == WalkSurface::silt || finish == WalkSurface::hillside || finish == WalkSurface::plaster) {
         float4 sample = albedo.sample(tiles, v.uv);
         if (mat.maps.z != 0 && sample.a < .24) discard_fragment();
         float3 photo = sample.rgb;
@@ -225,8 +442,33 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
     if (mat.response.w > .5) { base = mix(base, v.tint.rgb, saturate(v.tint.a)); }
     else { n = normalize(cross(dy,dx)); base *= mix(float3(1),v.tint.rgb,.2); }
     n = faceforward(n, -V, n);
+    if (finish == WalkSurface::cliff) base = exposedCliff(v.world, n, dx, dy);
+    if (finish == WalkSurface::plaster) base = plasterPatina(base, v.world);
+    if (finish == WalkSurface::pine) {
+        float variation = fieldPatch(v.world.xz * .37 + v.world.y * .28);
+        float2 spray = v.world.xz * 3.2 + v.world.y*float2(4.7,1.6);
+        float needles = fieldPatch(spray + 1.97*variation);
+        base *= mix(float3(.66,.8,.77),float3(1.52,1.27,.96),variation)*(.32+1.2*needles);
+    }
+    if (finish == WalkSurface::hillside) {
+        // Sample the same rock at two geological scales, on a slanted
+        // projection following the exposed strata. Moss collects on ledges.
+        float2 stone = float2(v.world.x + .49 * v.world.z, v.world.y + .21 * v.world.z - .13 * v.world.x);
+        float2 ledges = stone * float2(.024, .089);
+        float strata = albedo.sample(tiles, ledges).g;
+        float flecks = albedo.sample(tiles, .107 * stone.yx).r;
+        float outcrop = fieldPatch(stone * float2(.064,.14));
+        float vein = fieldPatch(stone * float2(.21,.44) + outcrop * 1.63);
+        float grass = smoothstep(.18,.76, n.y + .78 * (outcrop-.5) + .47 * (vein-.5));
+        float3 slate = mix(float3(.086,.116,.127), float3(.23,.235,.228), saturate(2.7 * flecks));
+        float3 bracken = mix(float3(.04,.086,.056), float3(.119,.165,.075), saturate(2.5 * strata));
+        float relief = fieldPatch(stone * float2(.29,.13) + vein);
+        float3 cover = mix(bracken*.65,bracken*float3(1.43,1.19,.81),relief);
+        base = mix(base*.93, mix(slate * (.49+.73*relief), cover, grass), .64);
+        base *= clamp(.33 + .68 * flecks + .61 * strata + .43 * vein + .16 * outcrop, .37, 1.30);
+    }
     bool water = finish == WalkSurface::water && n.y > .9;
-    if (water) n = rippleNormal(v.world.xz, f.eyeTime.w);
+    if (water || finish == WalkSurface::pool) n = rippleNormal(v.world.xz, f.eyeTime.w);
     float rough = mat.response.x;
     if (mat.maps.y != 0) {
         float3 data = surface.sample(tiles, v.uv, gradient2d(uvDx, uvDy)).rgb;
@@ -237,15 +479,37 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         n = walkReliefNormal(n, dx, dy, uvDx, uvDy, slope);
         rough = mix(rough, data.b, exposure);
     }
+    WalkAtmosphere air = WalkAtmosphere(mat.maps.w);
+    bool court = air == WalkAtmosphere::court;
     float3 L = f.sun.xyz;
     float skyWeight = saturate(n.y * .48 + .52);
     float3 hemi = mix(float3(.25,.215,.17),float3(.66,.76,.87),skyWeight);
     hemi *= 1 - .93 * v.ambientOcclusion;
     float visible = daylightVisible(v.world + n*.018, terrain, staticDepth);
-    visible *= daylightVisible(v.world + n*.0015, traveller, movingDepth, true);
-    visible *= daylightVisible(v.world + n*.004, dummy, dummyDepth);
+    if (air == WalkAtmosphere::valley && hills.strength > 0.) {
+        float3 local = (terrain.projection * float4(v.world,1.)).xyz;
+        float edge = max(max(abs(local.x),abs(local.y)),abs(2.*local.z-1.));
+        if (edge > .85) {
+            float beyond = daylightVisible(v.world + n*.071, hills, hillDepth);
+            visible = mix(visible,beyond,smoothstep(.85,.993,edge));
+        }
+    }
+    float localCasters = daylightVisible(v.world + n*.0015, traveller, movingDepth, true)
+        * daylightVisible(v.world + n*.004, dummy, dummyDepth);
+    visible *= localCasters;
     float nl = saturate(dot(n,L));
-    float3 light = hemi + visible*nl*float3(2.1,1.70,1.28) + swordIncident(v.world,n,lamps);
+    float3 direct = float3(2.1,1.70,1.28);
+    if (court) {
+        // Cool sky fill separates the shaded folds from the sunlit edge.
+        // A nearby caster still occludes part of the bright sky when
+        // an overhead pine has already blocked the direct solar beam.
+        float flag = smoothstep(.4,.9,n.y) * (1.-smoothstep(.01,.10,abs(v.world.y)));
+        float skyAccess = 1. - .46 * flag * (1. - localCasters);
+        hemi *= float3(.46,.64,.83) * skyAccess;
+        visible *= mix(.081,1.,pineGap(v.world,L));
+        direct = float3(4.56,2.87,1.46);
+    }
+    float3 light = hemi + visible*nl*direct + swordIncident(v.world,n,lamps);
     if (mat.maps.z != 0) light += visible * saturate(dot(-n,L)) * float3(.42,.55,.28);
     float3 h = normalize(L+V);
     float a2 = pow(clamp(rough,.12,.97),4);
@@ -255,7 +519,17 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
     constexpr sampler panorama(s_address::repeat,t_address::clamp_to_edge,filter::linear,mip_filter::linear);
     float grazing = pow(1-saturate(dot(n,V)),5);
     float3 radiance;
-    if (water) {
+    if (finish == WalkSurface::fall) {
+        float flight = v.uv.y - f.eyeTime.w;
+        float spread = smoothstep(.02, 1.48, v.uv.y);
+        float fringe = fieldPatch(float2(v.uv.x * 8.1, flight * 10.));
+        float split = fieldPatch(float2(v.uv.x * 12.4 + .82 * fringe, flight * 2.1));
+        float thin = smoothstep(.47, .86, split) * spread;
+        if (v.tint.r < .04 + .16 * fringe + .52 * thin) discard_fragment();
+        radiance = fallingWater(v.uv, f.eyeTime.w, sky.sample(panorama,dawnUV(reflection),level(4)).rgb,visible);
+    } else if (finish == WalkSurface::pool) {
+        radiance = plungePool(v.uv, f.eyeTime.w, sky.sample(panorama,dawnUV(reflection),level(2)).rgb,grazing);
+    } else if (water) {
         float fresnel = .0204 + .9796 * grazing; // air against water, n = 1.333
         float3 reflected = waterReflection(albedo, v.uv, reflection);
         radiance = mix(base * light, reflected, fresnel) + visible * gloss * float3(.072,.062,.038);
@@ -276,7 +550,28 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         float skirt = feet.drape.w * exp(-dot(distance, distance) * 1.38) * (1 - smoothstep(.033, .075, abs(offset.y)));
         radiance *= (1 - left) * (1 - right) * (1 - skirt);
     }
-    if (mat.maps.w != 0) radiance = earlyMorning(radiance, v.world, f.eyeTime.xyz);
+    if (air == WalkAtmosphere::valley) {
+        if (f.springImpact.w > 0. && (finish == WalkSurface::pool || finish == WalkSurface::fall ||
+                                    finish == WalkSurface::cliff || finish == WalkSurface::hillside)) {
+            float mist = impactSpray(f.eyeTime.xyz, v.world, f.springImpact.xyz, f.eyeTime.w);
+            radiance = mix(radiance, float3(.66, .8, .86), mist);
+        }
+        radiance = earlyMorning(radiance, v.world, f.eyeTime, L);
+    }
+    if (court) {
+        // Raking sunlight on the wet flags. Sample the actual normals of
+        // the stone so the gleam breaks across the scanned surface.
+        float paving = (1.-smoothstep(.021,.085,abs(v.world.y))) * smoothstep(.62,.93,n.y);
+        float halfAngle = saturate(dot(n,h));
+        float sheen = pow(halfAngle, mix(91.,27.,rough)) * (.34+.66*grazing);
+        radiance += float3(.82,.50,.19)*visible*sheen*paving;
+        if (paving > 0 && (lamps.edgeColor.w > 0 || lamps.contactColor.w > 0)) {
+            float3 steel = swordGlaze(v.world,n,V,rough,lamps.edge,lamps.edgeColor);
+            float3 blow = swordGlaze(v.world,n,V,rough,lamps.contact,lamps.contactColor);
+            radiance += .21*paving*(steel+blow);
+        }
+        radiance = courtAir(radiance,f.eyeTime.xyz,v.world,L,terrain,staticDepth);
+    }
     return float4(walkDisplay(radiance), mat.color.a);
 }
 
@@ -286,14 +581,25 @@ vertex DawnRay walkSkyVertex(uint id [[vertex_id]]) {
     return {float4(p[id],1,1),p[id]};
 }
 fragment float4 walkSkyFragment(DawnRay ray [[stage_in]], constant float4x4& inverseProjection [[buffer(0)]],
-                                constant float4& eye [[buffer(1)]], texture2d<float> sky [[texture(0)]]) {
+                                constant float4& eye [[buffer(1)]], texture2d<float> sky [[texture(0)]],
+                                constant float4& sun [[buffer(2)]]) {
     float4 point = inverseProjection * float4(ray.ndc,1,1);
     float3 direction = normalize(point.xyz / point.w - eye.xyz);
     constexpr sampler panorama(s_address::repeat,t_address::clamp_to_edge,filter::linear);
     // Retain only the authored sky above the local terrain; soften the bottom against the air.
     float3 d = normalize(float3(direction.x,max(.023,direction.y),direction.z));
-    float3 rgb = sky.sample(panorama,dawnUV(d)).rgb;
+    float2 skyUV = dawnUV(d);
+    // The valley HDR includes nearby treetops up to 15 degrees above its
+    // photographic horizon. Keep that part out of the visible sky dome.
+    if (sun.w == 0) skyUV.y *= .795;
+    float3 rgb = sky.sample(panorama,skyUV).rgb;
     float horizon = 1 - smoothstep(-.04,.13,direction.y);
     rgb = mix(rgb,float3(.54,.605,.64),horizon*.70);
+    if (sun.w > 0) {
+        float cosSun = saturate(dot(direction,sun.xyz));
+        float3 haze = float3(.47,.54,.58) + float3(.4,.22,.09)*pow(cosSun,4.);
+        rgb = mix(rgb*float3(.78,.87,1.),haze, .71*(1.-smoothstep(.03,.55,direction.y)));
+        rgb += float3(1,.71,.36)*(.18*pow(cosSun,29.)+.45*pow(cosSun,473.));
+    }
     return float4(pow(max(rgb,0.0),float3(1.0/2.2)),1);
 }

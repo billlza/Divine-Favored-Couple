@@ -81,6 +81,21 @@ enum WalkVertexLayout {
         }
     }
 
+    /// The pool UVs are distances in metres from the impact, in Blender's XY
+    /// plane. After export +Y points down Metal's -Z. Every corner must agree.
+    func springImpact(vertices: Data, indices: Data, range: Range<Int>) throws -> SIMD3<Float> {
+        var centre: SIMD3<Float>?
+        let valid = allCorners(vertices: vertices, indices: indices, range: range) { _, point in
+            let projected = SIMD3(point.xy.x - point.uv.x, point.xy.y, point.zOcclusion.x + point.uv.y)
+            guard projected.x.isFinite, projected.z.isFinite else { return false }
+            if let centre { return simd_distance_squared(centre, projected) <= 1e-6 }
+            centre = projected
+            return true
+        }
+        guard valid, let centre else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        return centre
+    }
+
     func bounds(vertices: Data, indices: Data, range: Range<Int>) throws -> WalkBounds {
         var result = WalkBounds()
         let valid = allCorners(vertices: vertices, indices: indices, range: range) { _, vertex in

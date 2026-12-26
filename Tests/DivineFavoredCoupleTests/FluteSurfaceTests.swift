@@ -80,6 +80,12 @@ final class FluteSurfaceTests: XCTestCase {
                                                   space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: format))
             context.draw(region, in: CGRect(x: 0, y: 0, width: width, height: height))
         }
+        // SceneKit can render its magenta shader error colour with a
+        // perfectly plausible range in the green channel alone.
+        let invalid = stride(from: 0, to: bytes.count, by: 4).contains { i in
+            Int(min(bytes[i], bytes[i + 2])) - Int(bytes[i + 1]) > 90
+        }
+        XCTAssertFalse(invalid, "SceneKit error colour in the bamboo or hair at (\(x), \(y))")
         return stride(from: channel, to: bytes.count, by: 4).map { bytes[$0] }
     }
 }

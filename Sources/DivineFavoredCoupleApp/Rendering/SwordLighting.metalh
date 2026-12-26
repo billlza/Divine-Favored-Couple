@@ -15,4 +15,17 @@ inline float3 swordIncident(float3 p,float3 n,constant SwordLamps &lights) {
     return swordIrradiance(p,n,lights.edge,lights.edgeColor)
         + swordIrradiance(p,n,lights.contact,lights.contactColor);
 }
+// An emitter broadens in rough stone. Only a light that actually
+// reaches this patch can leave a highlight in the direction of the eye.
+inline float3 swordGlaze(float3 p, float3 n, float3 view, float roughness,
+                        float4 emitter, float4 tint) {
+    float3 toLight = emitter.xyz - p;
+    float d2 = dot(toLight,toLight);
+    float reach = saturate(1. - d2 / max(.001,emitter.w*emitter.w));
+    float3 incoming = toLight * rsqrt(max(d2,.0001));
+    float3 sum = incoming + view;
+    float facing = saturate(dot(n,sum) * rsqrt(max(dot(sum,sum),.0001)));
+    float lobe = pow(facing, mix(128.,18.,roughness)) * saturate(dot(n,incoming));
+    return tint.rgb * (tint.w * reach * reach * lobe / (1. + .67*d2));
+}
 #endif

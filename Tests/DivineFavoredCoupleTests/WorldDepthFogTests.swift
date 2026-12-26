@@ -4,6 +4,17 @@ import XCTest
 @testable import DivineFavoredCoupleApp
 
 final class WorldDepthFogTests: XCTestCase {
+    func testPingxiDepthPassPreservesTheAuthoredMistWithoutChangingCourtFog() {
+        let normal = WorldDepthFogUniforms()
+        let valley = WorldDepthFogUniforms(pingxi: true)
+        XCTAssertEqual(normal.colorAndDensity.w, 0.0045)
+        XCTAssertEqual(normal.depthRange.w, 0.95)
+        XCTAssertEqual(valley.depthRange.z, normal.depthRange.z)
+        XCTAssertGreaterThan(valley.colorAndDensity.w, 0)
+        XCTAssertLessThan(valley.colorAndDensity.w, normal.colorAndDensity.w)
+        XCTAssertLessThan(valley.depthRange.w, 0.4)
+    }
+
     func testActualDepthFogIsUniformAndIncreasesWithDistance() throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let library = try XCTUnwrap(MetalLibraryLoader.loadLibrary(device: device))

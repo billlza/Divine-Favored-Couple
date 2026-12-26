@@ -7,7 +7,7 @@ import numpy as np
 from landscape import ground_at, mesh_object
 from mathutils import Vector
 from pingxi_herb_maps import GUTTER, PIN, SPAN, UV
-from pingxi_layout import RESIDENT_SITES, road
+from pingxi_layout import RESIDENT_SITES, STATIONS, road
 
 
 def clearance(x, y):
@@ -64,7 +64,7 @@ def standing(name, sites, collection, material, seed, *, broad):
     leaves = Leaves()
     for x, y, z, size in sites:
         left, right, _ = road(y)
-        margin = max(left - x, x - right, -8 - y, y - 36)
+        margin = max(left - x, x - right, STATIONS[0, 0] - y, y - STATIONS[-1, 0])
         near = margin <= .67
         room = clearance(x, y)
         rotation = rng.uniform(0, math.tau)

@@ -5,22 +5,28 @@ import simd
 /// while the moving character contributes its current skinned shadow each frame.
 final class WalkDaylight {
     static let sun = simd_normalize(SIMD3<Float>(-0.83, 0.46, 0.54))
+    let springImpact: SIMD4<Float>
+    let isTrainingCourt: Bool
     let sky: MTLTexture
     let shadow: MTLTexture
     let sunShadow: ShadowUniforms
     private let dummyMap: MTLTexture?
+    private let valleyMap: MTLTexture?
+    let valleyShadow: ShadowUniforms
     private let dummyShadow: ShadowUniforms
     let geometry: MTLRenderPipelineState
     let depth: MTLDepthStencilState
     let tiles: MTLSamplerState
     private let skyPipeline: MTLRenderPipelineState
     private let skyDepth: MTLDepthStencilState
+    private let cranes: RidgeCranes?
 
     struct Frame {
         var projection: simd_float4x4
         var eyeTime: SIMD4<Float>
         var sun = SIMD4(WalkDaylight.sun, 0)
         var anchor: SIMD4<Float> = .zero
+        var springImpact: SIMD4<Float> = .zero
     }
 
     struct Surface {
@@ -34,9 +40,12 @@ final class WalkDaylight {
 
     init(device: MTLDevice, colorFormat: MTLPixelFormat, sky: MTLTexture, layout: MTLVertexDescriptor,
          vertices: MTLBuffer, indices: MTLBuffer, materials: [CangyunRuntimeScene.Material],
-         parts: [CangyunRuntimeScene.Part], batches: [CangyunRuntimeScene.Batch]) throws {
+         parts: [CangyunRuntimeScene.Part], batches: [CangyunRuntimeScene.Batch],
+         springImpact: SIMD3<Float>?, isTrainingCourt: Bool) throws {
         typealias Failure = CangyunRuntimeScene.LoadError
         self.sky = sky
+        self.springImpact = springImpact.map { SIMD4($0, 1) } ?? .zero
+        self.isTrainingCourt = isTrainingCourt
         guard let library = MetalLibraryLoader.loadLibrary(device: device) else { throw Failure.invalidAsset }
         func pipeline(_ vertex: String, _ fragment: String?, mesh: Bool, depthOnly: Bool = false) throws -> MTLRenderPipelineState {
             let pass = MTLRenderPipelineDescriptor()
@@ -53,6 +62,8 @@ final class WalkDaylight {
         }
         geometry = try pipeline("walkSurfaceVertex", "walkSurfaceFragment", mesh: true)
         skyPipeline = try pipeline("walkSkyVertex", "walkSkyFragment", mesh: false)
+        cranes = isTrainingCourt ? nil : try RidgeCranes(
+            device: device, pipeline: pipeline("ridgeCraneVertex", "ridgeCraneFragment", mesh: false))
         let shadowPipeline = try pipeline("walkSunDepth", nil, mesh: true)
         let foliageDepth = try pipeline("walkFoliageSunVertex", "walkFoliageSunFragment", mesh: true, depthOnly: true)
         let descriptor = MTLDepthStencilDescriptor()
@@ -75,27 +86,32 @@ final class WalkDaylight {
         guard let tiles = device.makeSamplerState(descriptor: sampler) else { throw Failure.allocationFailed }
         self.tiles = tiles
 
-        // The projection covers the entire 44 m lane and the trees and houses casting onto it.
-        let center = SIMD3<Float>(0, 1, -17)
+        // The lane now runs up to the ridge. Its long axis projects across
+        // the shadow map, so only that dimension needs a second 2048 pixels.
+        let center = isTrainingCourt ? SIMD3<Float>(0, 1, -1.9) : SIMD3<Float>(0, 8, -79)
         let side = simd_normalize(simd_cross(SIMD3<Float>(0,1,0), Self.sun))
         let up = simd_cross(Self.sun, side)
-        let r = side / 42, u = up / 29, z = -Self.sun / 114
+        let r = side / (isTrainingCourt ? 25 : 94)
+        let u = up / (isTrainingCourt ? 19 : 43)
+        let depthMetres: Float = isTrainingCourt ? 114 : 158
+        let z = -Self.sun / depthMetres
         var sun = ShadowUniforms()
         sun.lightViewProjectionMatrix = simd_float4x4(rows: [
             SIMD4(r, -simd_dot(r, center)), SIMD4(u, -simd_dot(u, center)),
             SIMD4(z, 0.5 - simd_dot(z, center)), SIMD4(0,0,0,1)
         ])
         sun.strength = 1
-        sun.bias = 0.00042
-        let resolution = 2048
-        sun.texelSize = SIMD2(repeating: 1 / Float(resolution))
+        sun.bias = 0.00042 * (114 / depthMetres)
+        let width = isTrainingCourt ? 2048 : 4096
+        let height = 2048
+        sun.texelSize = SIMD2(1 / Float(width), 1 / Float(height))
         sunShadow = sun
         guard let queue = device.makeCommandQueue(), let command = queue.makeCommandBuffer() else {
             throw Failure.allocationFailed
         }
-        func bake(_ projection: simd_float4x4, size: Int, anchor: CangyunRuntimeScene.Anchor?) throws -> MTLTexture {
+        func bake(_ projection: simd_float4x4, width: Int, height: Int, anchor: CangyunRuntimeScene.Anchor?) throws -> MTLTexture {
             let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float,
-                width: size, height: size, mipmapped: false)
+                width: width, height: height, mipmapped: false)
             descriptor.usage = [.renderTarget, .shaderRead]
             descriptor.storageMode = .private
             guard let map = device.makeTexture(descriptor: descriptor) else { throw Failure.allocationFailed }
@@ -116,14 +132,32 @@ final class WalkDaylight {
                 let material = materials[part.material]
                 encoder.setRenderPipelineState(material.cutout ? foliageDepth : shadowPipeline)
                 if material.cutout { encoder.setFragmentTexture(material.texture, index: 0) }
-                encoder.setVertexBuffer(batch.matrices, offset: 0, index: 2)
-                encoder.drawIndexedPrimitives(type: .triangle, indexCount: part.count, indexType: .uint32,
-                    indexBuffer: indices, indexBufferOffset: part.start * 4, instanceCount: batch.count)
+                batch.encode(encoder, parts: parts, indices: indices)
             }
             encoder.endEncoding()
             return map
         }
-        shadow = try bake(sun.lightViewProjectionMatrix, size: resolution, anchor: nil)
+        shadow = try bake(sun.lightViewProjectionMatrix, width: width, height: height, anchor: nil)
+        // The road map is deliberately tight around the player. A second,
+        // static, lower-resolution map covers the basin and distant tree roots.
+        var hills = ShadowUniforms()
+        if materials.contains(where: { $0.surface == .cliff }) {
+            let focus = SIMD3<Float>(0, 23, -139)
+            let right = side / 164
+            let rise = up / 90
+            let along = -Self.sun / 356
+            hills.lightViewProjectionMatrix = simd_float4x4(rows: [
+                SIMD4(right, -simd_dot(right, focus)), SIMD4(rise, -simd_dot(rise, focus)),
+                SIMD4(along, 0.5 - simd_dot(along, focus)), SIMD4(0, 0, 0, 1)
+            ])
+            hills.texelSize = SIMD2(repeating: 1.0 / 2048)
+            hills.strength = 0.89
+            hills.bias = 0.13 / 356
+            valleyMap = try bake(hills.lightViewProjectionMatrix, width: 2048, height: 2048, anchor: nil)
+        } else {
+            valleyMap = nil
+        }
+        valleyShadow = hills
         // Bake the rigid post in socket coordinates once. World-space receivers
         // move through this projection only while the encounter supplies a post.
         var post = ShadowUniforms()
@@ -135,7 +169,7 @@ final class WalkDaylight {
         post.texelSize = SIMD2(repeating: 1.0 / 256)
         dummyShadow = post
         dummyMap = parts.contains { $0.anchor == .trainingDummy }
-            ? try bake(post.lightViewProjectionMatrix, size: 256, anchor: .trainingDummy) : nil
+            ? try bake(post.lightViewProjectionMatrix, width: 256, height: 256, anchor: .trainingDummy) : nil
         command.commit()
         command.waitUntilCompleted()
         if let error = command.error { throw error }
@@ -144,16 +178,19 @@ final class WalkDaylight {
     func begin(_ encoder: MTLRenderCommandEncoder, projection: simd_float4x4, eye: SIMD3<Float>,
                time: Float, character: Character3DRenderer?, dummyPosition: SIMD3<Float>?) {
         var inverse = projection.inverse
-        var frame = Frame(projection: projection, eyeTime: SIMD4(eye, time))
+        var frame = Frame(projection: projection, eyeTime: SIMD4(eye, time), springImpact: springImpact)
         encoder.setRenderPipelineState(skyPipeline)
         encoder.setDepthStencilState(skyDepth)
         encoder.setFragmentBytes(&inverse, length: MemoryLayout<simd_float4x4>.stride, index: 0)
         encoder.setFragmentBytes(&frame.eyeTime, length: MemoryLayout<SIMD4<Float>>.stride, index: 1)
+        var skySun = SIMD4(Self.sun, isTrainingCourt ? Float(1) : 0)
+        encoder.setFragmentBytes(&skySun, length: MemoryLayout<SIMD4<Float>>.stride, index: 2)
         encoder.setFragmentTexture(sky, index: 0)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
 
-        encoder.setRenderPipelineState(geometry)
         encoder.setDepthStencilState(depth)
+        cranes?.encode(encoder, frame: frame)
+        encoder.setRenderPipelineState(geometry)
         encoder.setVertexBytes(&frame, length: MemoryLayout<Frame>.stride, index: 1)
         encoder.setFragmentBytes(&frame, length: MemoryLayout<Frame>.stride, index: 0)
         var fixed = sunShadow
@@ -161,6 +198,9 @@ final class WalkDaylight {
         if character?.shadowMapTexture == nil { moving.strength = 0 }
         encoder.setFragmentBytes(&fixed, length: MemoryLayout<ShadowUniforms>.stride, index: 2)
         encoder.setFragmentBytes(&moving, length: MemoryLayout<ShadowUniforms>.stride, index: 3)
+        var hills = valleyShadow
+        encoder.setFragmentBytes(&hills, length: MemoryLayout<ShadowUniforms>.stride, index: 5)
+        encoder.setFragmentTexture(valleyMap ?? shadow, index: 6)
         encoder.setFragmentTexture(shadow, index: 2)
         encoder.setFragmentTexture(character?.shadowMapTexture ?? shadow, index: 3)
         var feet = TravelFooting.Shadows()

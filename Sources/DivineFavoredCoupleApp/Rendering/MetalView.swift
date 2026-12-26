@@ -1152,7 +1152,7 @@ final class MetalRenderer {
             enc.setFragmentTexture(sceneTex, index: 0)
             enc.setFragmentTexture(depthTex, index: 1)
             enc.setFragmentSamplerState(sampler, index: 0)
-            var fog = WorldDepthFogUniforms()
+            var fog = WorldDepthFogUniforms(pingxi: frame.scene?.route == .pingxi)
             fog.depthRange.x = frame.projection.near
             fog.depthRange.y = frame.projection.far
             enc.setFragmentBytes(&fog, length: MemoryLayout<WorldDepthFogUniforms>.stride, index: 0)

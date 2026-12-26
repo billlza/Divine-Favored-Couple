@@ -210,11 +210,15 @@ struct SwordMoment: Equatable {
     // room for the HUD and for the hoof, antlers and storm eye. Even
     // on an ultrawide display, keep the receiver near the centre.
     let horizontalLimit = 0.92 * min(1.55, aspect)
-    for point in [
+    let upperTarget: SIMD3<Float> = target + level * height
+    let lowerTarget: SIMD3<Float> = target + level * 0.80
+    let lateral: SIMD3<Float> = horizontal * spread
+    let framingPoints: [SIMD3<Float>] = [
       origin + level * 0.05, origin + level * 2.32, target,
-      target + level * height + horizontal * spread, target + level * height - horizontal * spread,
-      target + level * 0.80 + horizontal * spread, target + level * 0.80 - horizontal * spread,
-    ] {
+      upperTarget + lateral, upperTarget - lateral,
+      lowerTarget + lateral, lowerTarget - lateral,
+    ]
+    for point in framingPoints {
       let relative = point - centre
       let extent = max(
         abs(simd_dot(relative, horizontal)) / horizontalLimit, abs(simd_dot(relative, vertical)) / 0.79)

@@ -12,8 +12,12 @@ HERE = Path(__file__).resolve().parent
 HDR = HERE.parent / "Candidates/yueying-and-north-gate-2026-11-16/Textures/kloppenheim_01_puresky_4k.hdr"
 
 
-def conifer(mesh_id):
+def conifer(mesh_id, *, terrace=False):
     obj = bpy.data.objects["Ridge pine " + str(mesh_id)]
+    if terrace:
+        obj = obj.copy()
+        obj.data = obj.data.copy()
+        obj.name = obj.data.name = f"Courtyard pine {mesh_id + 1}"
     mesh = obj.data
     rng = random.Random(4299 + mesh_id)
     vertices, faces, slots = [], [], []
@@ -52,6 +56,22 @@ def conifer(mesh_id):
                     + Vector((0, 0, rng.uniform(-0.16, 0.09) * sz))
                 )
             )
+        if terrace:
+            # Groups of needles break the hard edges of the older, distant
+            # crowns. Each group grows out of the rim of the same bough.
+            for j in range(13):
+                start = Vector(vertices[k + 2 + j])
+                other = Vector(vertices[k + 2 + (j + 1) % 13])
+                root = start.lerp(other, .39)
+                direction = (root - ctr).normalized()
+                normal = Vector((0, 0, 1)).cross(direction).normalized()
+                for branch in (-1, 1):
+                    tip = root + sz * (direction * rng.uniform(.21, .52) + normal * (.19 * branch))
+                    tip.z += sz * rng.uniform(.08, .39)
+                    a = len(vertices)
+                    vertices.extend((tuple(start), tuple(other), tuple(tip)))
+                    faces.append((a, a + 1, a + 2))
+                    slots.append(slot if branch < 0 else 2)
         for j in range(13):
             a = k + 2 + j
             b = k + 2 + (j + 1) % 13
@@ -63,8 +83,9 @@ def conifer(mesh_id):
     lean = Vector((rng.uniform(-0.37, 0.52), rng.uniform(-0.26, 0.32), 0))
 
     def trunk(t):
+        turn = .38 * math.sin(5 * t + .45 * mesh_id) * t if terrace else 0
         return (
-            up * (t * h - 0.32)
+            up * (t * h - 0.32) + Vector((turn, turn * .37, 0))
             + lean * t * t
             + Vector((0.11 * math.sin(t * 5), 0.08 * math.sin(7 * t), 0)) * t
         )
@@ -75,11 +96,13 @@ def conifer(mesh_id):
         d = Vector((math.cos(a), math.sin(a), 0))
         tube([trunk(0.13), d * 0.25 - up * 0.03, d * 0.56 - up * 0.40], [0.095, 0.071, 0.014], 0)
     for j in range(24):
-        t = 0.20 + 0.78 * j / 24
+        t = (0.33 + 0.65 * j / 24) if terrace else (0.20 + 0.78 * j / 24)
         a = j * 2.39996 + rng.uniform(-0.33, 0.33)
         d = Vector((math.cos(a), math.sin(a), 0))
         cross = up.cross(d)
         reach = (1.75 - 0.98 * t) * rng.uniform(0.71, 1.22)
+        if terrace:
+            reach *= 1.08 + .29 * math.cos(a)
         root = trunk(t)
         joint = root + d * reach * 0.40 - up * 0.13
         end = root + d * reach + up * (0.09 + 0.19 * t)
@@ -104,6 +127,60 @@ def conifer(mesh_id):
     mesh.polygons.foreach_set("material_index", slots)
     for p in mesh.polygons:
         p.use_smooth = True
+    return obj
+
+
+def terrace_grove():
+    """Frame the paved court without introducing trunks on the walkable floor."""
+    mountains = bpy.data.collections["Three ranges beyond the practice terrace"]
+    # These authored trees belong to the first horizon layer. Leave a
+    # window onto the lookout and frame the open side of the practice ring.
+    sites = (
+        (-11.1, -8.1, 1.74, 1.17), (-13.2, -4.8, 1.36, -.73),
+        (-15.2, -.9, 1.82, .21), (-12.6, 5.1, 1.51, .97),
+        (-10.9, 8.3, 1.95, 2.46), (-8.3, 11.7, 1.32, -2.4),
+        (10.9, 9.8, 1.68, 1.41), (13.8, 5.9, 1.75, -1.72),
+        (13.1, -2.5, 1.35, .36), (11.8, -7.8, 1.76, -.34),
+        (5.0, -12.7, 1.64, -1.13), (-5.6, -13.4, 1.82, .32),
+    )
+    trees = [conifer(k, terrace=True) for k in range(4)]
+    for i, (x, y, scale, yaw) in enumerate(sites):
+        prototype = trees[i % len(trees)]
+        tree = prototype if i < len(trees) else prototype.copy()
+        if not all(m.get("horizon") for m in tree.data.materials):
+            raise ValueError("The pine and every crown layer must share the horizon transform")
+        mountains.objects.link(tree)
+        tree.location = (x, y, -.08)
+        tree.rotation_euler = (0, 0, yaw)
+        tree.scale = (scale,) * 3
+
+    # Gather windblown needles in the joints on the sheltered side of the
+    # outer flags. The slightly folded blades are lit from their own normals.
+    edge = bpy.data.collections["Practice floor and brass corner marks"]
+    dry = surface("Copper pine litter", (.37, .18, .052), .71)
+    green = surface("Fallen juniper tips", (.139, .162, .067), .86)
+    rng = random.Random(8238)
+    vertices, faces, slots = [], [], []
+    for _ in range(112):
+        x = rng.uniform(-6.97, 6.97)
+        y = -5.0 + rng.choice((1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)) * 1.08
+        if math.hypot(x, y - 1.9) < 3.7:
+            continue
+        for _ in range(rng.randrange(4, 11)):
+            root = Vector((x + rng.uniform(-.13, .13), y + rng.uniform(-.085, .085), .0016))
+            angle = rng.uniform(-.75, 1.74)
+            axis = Vector((math.cos(angle), math.sin(angle), 0))
+            side = Vector((-axis.y, axis.x, 0))
+            length = rng.uniform(.058, .126)
+            middle = root + axis * (.43 * length) + Vector((0, 0, rng.uniform(.003, .009)))
+            tip = root + axis * length + side * rng.uniform(-.024, .024)
+            k = len(vertices)
+            vertices.extend((root, middle - side * .006, tip, middle + side * .006, middle + Vector((0, 0, .003))))
+            faces.extend((k + j, k + (j + 1) % 4, k + 4) for j in range(4))
+            slots.extend([int(rng.random() < .37)] * 4)
+    litter = mesh_object("Needles in the joints", vertices, faces, edge, dry, "litter")
+    litter.data.materials.append(green)
+    litter.data.polygons.foreach_set("material_index", slots)
 
 
 def model():

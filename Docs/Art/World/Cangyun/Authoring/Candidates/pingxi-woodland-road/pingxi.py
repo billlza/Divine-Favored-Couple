@@ -19,9 +19,10 @@ from pingxi_coppices import (
 )
 from pingxi_houses import houses
 from pingxi_land import ground, trees, verge
-from pingxi_layout import MORNING_SUN, ROOT, VIEWS
+from pingxi_layout import MORNING_SUN, ROOT, VIEWS, road
 from pingxi_materials import materials, metric_uvs, sackcloth
 from pingxi_ridges import ridge, shale, sink_roots, windbreak
+from pingxi_summit import lookout, mountain_backdrop
 from surface_scans import packed_image
 from townsfolk import street
 from workshop_props import fibre_palette, finish, village_cart
@@ -67,7 +68,9 @@ def terraces(collection, m):
     crowns = crown_templates(m["bark"], m["elm"])
     material = shale()
     for i, (distance, peak, spread, seed) in enumerate(((115, 24, 90, 403), (232, 73, 135, 808), (420, 131, 244, 444))):
-        x, y = np.meshgrid(np.linspace(-spread * 1.82, spread * 1.83, 205), np.linspace(distance - 54, distance + 180, 155))
+        # Spend the denser grid on the ridge the traveller actually crosses.
+        columns, rows = ((205, 155), (167, 128), (142, 99))[i]
+        x, y = np.meshgrid(np.linspace(-spread * 1.82, spread * 1.83, columns), np.linspace(distance - 54, distance + 180, rows))
         dome = np.exp(-((y - distance - 52 + 20 * np.sin(x * .027)) / 84) ** 2)
         flank = .68 + .20 * np.sin(.018 * x + .7 * i) + .19 * noise(x, y, 42, seed)
         z = -1.11 + (peak * flank * dome - 3.6 + 5.6 * noise(x, y, 29, seed + 11)) * smooth(distance - 57, distance - 7, y)
@@ -80,6 +83,11 @@ def terraces(collection, m):
         rows = smooth(.38, .69, noise(x, y, 30.5, seed + 1) * .5 + .5)
         z += 1.21 * rows * terrace
         z += dome * (3.1 + .052 * peak) * (noise(x, y, 16, seed + 21) + .48 * noise(x, y, 7.5, seed + 17))
+        if i == 0:
+            left, right, height = road(y)
+            gap = np.maximum(left - x, x - right)
+            bank = height - 1.23 - 1.5 * smooth(1., 5., gap) + .34 * folds
+            z += (bank - z) * (1 - smooth(4.7, 12., gap)) * (1 - smooth(169., 189., y))
         hill = ridge(i, x, y, z, rows, seed, collection, material)
         slopes.append(hill)
         terrain = terrain_tree([hill]).tree
@@ -93,11 +101,20 @@ def terraces(collection, m):
             height = ground_at(terrain, px, py)
             records.append({"position": (px, py, height - .20), "variant": rng.randrange(3),
                             "scale": rng.uniform(.29, .66), "rotation": rng.uniform(0, math.tau)})
+    # Prevent branches, not just trunks, from crossing the road or the lookout roof.
+    def outside_lane(plant):
+        x, y, _ = plant["position"]
+        left, right, _ = road(y)
+        return y > 177 or max(left - x, x - right) > 4.4 + 2.2 * plant["scale"]
+
+    records = list(filter(outside_lane, records))
+    groves = list(filter(outside_lane, groves))
     surface = terrain_tree(slopes).tree
     sink_roots(records, prototypes, surface)
     sink_roots(groves, crowns, surface)
     field_edges(collection, crowns, groves, m["ground"])
     scatter_object("Tree breaks between terraced fields", records, prototypes, collection)
+    mountain_backdrop(collection, material)
 
 
 def build():
@@ -113,6 +130,7 @@ def build():
     cart = village_cart(land)
     finish(cart, dict(fibre_palette(), wood=m["wood"], darkwood=m["oldwood"], canvas=sackcloth()))
     houses(frontage, m, land)
+    lookout(frontage, m)
     verge(dressing, land, m)
     trees(dressing, land, m)
     terraces(distances, m)

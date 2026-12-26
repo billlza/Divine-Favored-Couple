@@ -203,6 +203,48 @@ final class RiverbankRenderingTests: XCTestCase {
         XCTAssertEqual(shaderError, 0, "SceneKit displayed its magenta material compilation error")
     }
 
+    func testFlowersMoveAtTheBankAndKeepTheFluteSilhouetteClear() throws {
+        let bank = try RainSet(.flute)
+        let river = try XCTUnwrap(bank.river)
+        let plants = try bank.required(RiverHabitat.meshName)
+        let mesh = try XCTUnwrap(plants.geometry)
+        let renderer = SCNRenderer(device: try XCTUnwrap(MTLCreateSystemDefaultDevice()), options: nil)
+        renderer.scene = bank.scene
+        renderer.pointOfView = bank.camera
+        let pose = RainShot.frame(.meal, paper: false, throughHandset: false, flute: true)
+        try bank.pose(pose, yaw: 0, elevation: 0, zoom: 1)
+        bank.scene.isPaused = true
+        river.stage(reducedMotion: true)
+        let still = try raster(renderer)
+        // Hold the water and willows still and compare just the foreground stems.
+        for material in mesh.materials { material.setValue(Float(1), forKey: "riverMotion") }
+        SCNTransaction.flush()
+        let wind = try raster(renderer)
+        XCTAssertGreaterThan(changed(still, wind, 0..<110, 142..<232), 100)
+        XCTAssertGreaterThan(changed(still, wind, 222..<360, 142..<232), 70)
+        river.stage(reducedMotion: true)
+        SCNTransaction.flush()
+        XCTAssertLessThan(changed(still, try raster(renderer), 0..<360, 0..<232), 8)
+        plants.isHidden = true
+        let bare = try raster(renderer)
+        XCTAssertGreaterThan(changed(still, bare, 0..<360, 145..<232), 500)
+        for image in [still, wind] {
+            XCTAssertLessThan(changed(bare, image, 140..<257, 22..<90), 8)
+        }
+        plants.isHidden = false
+        guard let path = ProcessInfo.processInfo.environment["DFC_WORLD_EVIDENCE"] else { return }
+        let folder = URL(fileURLWithPath: path)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let angles: [SIMD3<Float>] = [[0, 0, 1], [0, 0.245, 1.48], [-0.24, 0.035, 1.18]]
+        for (index, angle) in angles.enumerated() {
+            try bank.pose(pose, yaw: angle.x, elevation: angle.y, zoom: angle.z)
+            let frame = renderer.snapshot(atTime: 0.36, with: CGSize(width: 1500, height: 900), antialiasingMode: .multisampling4X)
+            let image = try XCTUnwrap(frame.cgImage(forProposedRect: nil, context: nil, hints: nil))
+            let data = try XCTUnwrap(NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]))
+            try data.write(to: folder.appendingPathComponent("Bank\(index).png"))
+        }
+    }
+
     private func raster(_ renderer: SCNRenderer, at time: TimeInterval = 0.36) throws -> [UInt8] {
         let width = 360, height = 232
         let bounds = CGRect(x: 0, y: 0, width: width, height: height)

@@ -26,7 +26,7 @@ from pingxi_materials import SURFACE_UV, silt
 from pingxi_pools import basins, fill, refine
 from pingxi_verge import ivies, shingle, tufts
 
-PAVING_END = 57.
+PAVING_END = STATIONS[-1, 0] + 1.
 
 
 def terrain_height(x, y):
@@ -37,7 +37,15 @@ def terrain_height(x, y):
     falloff = 1 - smooth(5.0, 58.0, y)
     turf = .34 * noise(x, y, 3.66, 565) + .095 * noise(x, y, .98, 509)
     banks = .32 * falloff + .38 * np.exp(-((x + 7.3) / 7.1) ** 2) * falloff
-    return height + shoulder * (banks + turf)
+    # Hold a level shoulder through the coarse-grid bend, then drop to the fields.
+    field = smooth(63., 95., y)
+    ledge = smooth(.5, 6.8, fringe)
+    ditch = .54 * smooth(.4, 1.35, fringe) + 1.12 * ledge
+    rise = banks + turf
+    surface = height + shoulder * ((1 - field) * rise + field * (turf * .85 - ditch - 4 * ledge))
+    # Bury the outer skirt inside the overlapping ridge mesh, also beyond the parapet.
+    skirt = np.maximum(smooth(9., 19., fringe), smooth(166.3, 168., y))
+    return surface - 23 * skirt * field
 
 
 def road_materials(mesh, palette, x, y):

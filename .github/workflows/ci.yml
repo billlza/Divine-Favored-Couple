@@ -34,31 +34,38 @@ jobs:
           python Scripts/verify_combat_art.py
 
   build-and-test:
-    name: macOS game and render tests
-    # Exercise the minimum supported OS on branch pushes. Integration
-    # builds retain the macOS 26 image and its default Metal toolchain.
-    runs-on: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' && 'macos-15' || 'macos-26' }}
+    name: macOS game and render tests (${{ matrix.image }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: xcode-27
+            developer: /Applications/Xcode_27.3.app/Contents/Developer
+            backend: swiftbuild
+            suffix: ''
+          - image: macos-15
+            developer: /Applications/Xcode_26.3.app/Contents/Developer
+            backend: native
+            suffix: '-macos15'
+    runs-on: ${{ matrix.image }}
+    env:
+      DEVELOPER_DIR: ${{ matrix.developer }}
+      DFC_SWIFT_BUILD_SYSTEM: ${{ matrix.backend }}
     concurrency:
-      group: ${{ github.workflow }}-macos-${{ github.event_name }}-${{ github.ref }}
+      group: ${{ github.workflow }}-macos-${{ matrix.image }}-${{ github.event_name }}-${{ github.ref }}
       cancel-in-progress: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Record toolchain and graphics device
         run: |
           sw_vers
-          # macOS 15 defaults to Xcode 16, which predates MTLGPUFamily.metal4.
-          if [[ "$(sw_vers -productVersion)" == 15.* ]]; then
-            export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
-            test -d "$DEVELOPER_DIR"
-            echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
-          fi
+          test -d "$DEVELOPER_DIR"
           xcodebuild -version
           swift --version
           system_profiler SPDisplaysDataType
           swift -e 'import Metal; print("Metal devices", MTLCopyAllDevices().map(\.name))'
       - name: Build and verify the release app
         env:
-          DFC_SWIFT_BUILD_SYSTEM: native
           DFC_APP_OUTPUT_DIR: ${{ runner.temp }}/release-game
         run: |
           Scripts/build_macos_app.sh release
@@ -68,7 +75,7 @@ jobs:
       - name: Upload the macOS build
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: Divine-Favored-Couple-macOS
+          name: Divine-Favored-Couple-macOS${{ matrix.suffix }}
           path: ${{ runner.temp }}/Divine-Favored-Couple-macOS.zip
           compression-level: 0
           retention-days: 5
@@ -83,14 +90,17 @@ jobs:
           DFC_SWORD_EVIDENCE: ${{ runner.temp }}/scene-evidence/sword-forms
         run: |
           mkdir -p "$DFC_WORLD_EVIDENCE"
-          swift test --build-system native --jobs 3
+          swift test --build-system "$DFC_SWIFT_BUILD_SYSTEM" --jobs 3
+          for shot in Summit Lookout Gorge Tea Descent SpringStill SpringFlow SpringRestored; do
+            test -s "$DFC_WORLD_EVIDENCE/$shot.png" || { echo "::error::Missing Pingxi capture $shot"; exit 1; }
+          done
           for shot in ReferenceFace Eye Blink3 Knot Tie Sash Standing PingxiDay StageRainClose StageFluteClose Woods Warning Dodge Platter Run Sill Lock WideDoor WideWindow WidePursuit PushTable ToWindow AtLattice DoorRush DoorFire WindowFire LastWolf SkyFire AfterStorm Lower Salute Kowtow RiseAgain Plant Aisle AtBar SitDown DoorRest WideWatch WideLower WideSalute WideStand WideAisle WideSit Afterward PhoneWarning PhoneRefuge; do
             test -s "$DFC_CHARACTER_EVIDENCE/$shot.png" || { echo "::error::Missing character capture $shot"; exit 1; }
           done
       - name: Upload rendered scene views
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: scene-render-evidence
+          name: scene-render-evidence${{ matrix.suffix }}
           path: ${{ runner.temp }}/scene-evidence
           if-no-files-found: error
           retention-days: 7

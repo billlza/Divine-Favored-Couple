@@ -402,6 +402,7 @@ def dress(source, output):
         )
         layer.uv.foreach_set("vector", np.ascontiguousarray(uv @ rotation + shift).ravel())
     court_landscape.dress()
+    court_landscape.terrace_grove()
     bpy.data.orphans_purge(do_recursive=True)
     bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=str(output), compress=True)

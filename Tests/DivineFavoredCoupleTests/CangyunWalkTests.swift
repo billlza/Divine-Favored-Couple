@@ -28,12 +28,22 @@ final class CangyunWalkTests: XCTestCase {
 
     func testLargeStepsStopAtWallsAndRouteEnds() throws {
         let route = try CangyunWalkRoute.load(.pingxi)
-        for delta in [SIMD2<Float>(100, 0), SIMD2(-100, 0), SIMD2(0, 100), SIMD2(0, -100), SIMD2(-100, 100)] {
+        for delta in [SIMD2<Float>(100, 0), SIMD2(-100, 0), SIMD2(0, -100)] {
             let point = route.move(from: route.spawn, by: delta)
             XCTAssertTrue(route.contains(point))
             XCTAssertLessThan(abs(point.x), 7)
             XCTAssertGreaterThan(point.distance, -8)
             XCTAssertLessThan(point.distance, 36)
+        }
+        for x: Float in [0, -100] {
+            let ridge = route.move(from: route.spawn, by: SIMD2(x, 100))
+            XCTAssertTrue(route.contains(ridge))
+            XCTAssertLessThan(abs(ridge.x), 7)
+            XCTAssertEqual(ridge.distance, 95.6, accuracy: 0.001)
+            let end = route.move(from: route.spawn, by: SIMD2(x, 200))
+            XCTAssertTrue(route.contains(end))
+            XCTAssertEqual(end.distance, 166 - CangyunWalkRoute.bodyRadius, accuracy: 0.001)
+            XCTAssertEqual(route.move(from: end, by: SIMD2(0, 1)), end)
         }
     }
 

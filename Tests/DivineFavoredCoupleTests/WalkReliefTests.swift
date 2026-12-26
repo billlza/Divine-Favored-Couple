@@ -61,10 +61,10 @@ final class WalkReliefTests: XCTestCase {
             var shadow = ShadowUniforms(), feet = TravelFooting.Shadows(), lights = SwordLamps()
             encoder.setFragmentBytes(&frame, length: MemoryLayout<WalkDaylight.Frame>.stride, index: 0)
             encoder.setFragmentBytes(&surface, length: MemoryLayout<WalkDaylight.Surface>.stride, index: 1)
-            for slot in 2...4 { encoder.setFragmentBytes(&shadow, length: MemoryLayout<ShadowUniforms>.stride, index: slot) }
+            for slot in 2...5 { encoder.setFragmentBytes(&shadow, length: MemoryLayout<ShadowUniforms>.stride, index: slot) }
             encoder.setFragmentBytes(&feet, length: MemoryLayout<TravelFooting.Shadows>.stride, index: 6)
             encoder.setFragmentBytes(&lights, length: MemoryLayout<SwordLamps>.stride, index: 7)
-            encoder.setFragmentTextures([color, relief, depth, depth, color, depth], range: 0..<6)
+            encoder.setFragmentTextures([color, relief, depth, depth, color, depth, depth], range: 0..<7)
             encoder.setFragmentSamplerState(sampler, index: 0)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
             encoder.endEncoding()

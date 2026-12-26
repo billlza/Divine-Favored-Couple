@@ -9,7 +9,7 @@ from build_valley import prism
 from landscape import ground_at, mesh_object, stone_fragments
 from mathutils import Vector
 from pingxi_foliage import clearance, standing
-from pingxi_layout import OLD_TREES, road
+from pingxi_layout import OLD_TREES, STATIONS, road
 from pingxi_pools import POOLS
 
 
@@ -58,7 +58,7 @@ def tufts(collection, ground, m):
             r = radius * math.sqrt(rng.random())
             u, v = x + r * math.cos(angle), y + r * math.sin(angle)
             left, right, _ = road(v)
-            clearance = max(left - u, u - right, -8 - v, v - 36)
+            clearance = max(left - u, u - right, STATIONS[0, 0] - v, v - STATIONS[-1, 0])
             if clearance < .135:
                 continue
             z = ground_at(ground, u, v)

@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import MetalKit
 import GameKernel
@@ -15,15 +14,34 @@ struct CangyunRuntimeScene {
         let silt: Bool
         let response: SIMD4<Float>
         let horizon: Bool
+        var hillside = false
+        var valleySurface: ValleySurface?
+
+        enum ValleySurface: String, Decodable {
+            case plaster, cliff, pine, fall, pool
+        }
 
         /// WalkMaterial.maps.x in WalkLighting.metal. Water and the photographic
         /// surfaces share a texture slot. The cornea reflects the sky directly.
-        enum Surface: UInt32 { case solid, albedo, water, cornea, silt }
+        enum Surface: UInt32 {
+            case solid, albedo, water, cornea, silt, hillside
+            case plaster, cliff, pine, fall, pool
+        }
 
         var surface: Surface {
+            if let valleySurface {
+                switch valleySurface {
+                case .plaster: return .plaster
+                case .cliff: return .cliff
+                case .pine: return .pine
+                case .fall: return .fall
+                case .pool: return .pool
+                }
+            }
             if cornea { return .cornea }
             if reflection != nil { return .water }
             if silt { return .silt }
+            if hillside { return .hillside }
             return texture == nil ? .solid : .albedo
         }
     }
@@ -41,11 +59,32 @@ struct CangyunRuntimeScene {
         let part: Int
         let matrix: simd_float4x4
     }
+    /// A binding batch shares one material, one matrix buffer and one object
+    /// state. Its meshes keep their own triangle ranges and visibility trees.
     struct Batch {
+        struct Draw {
+            let part: Int
+            let placements: Range<Int>
+            let groves: [WalkGrove]
+        }
         let part: Int
         let matrices: MTLBuffer
-        let count: Int
-        let groves: [WalkGrove]
+        let draws: [Draw]
+
+        func encode(_ encoder: MTLRenderCommandEncoder, parts: [Part], indices: MTLBuffer,
+                    frustum: WalkFrustum? = nil) {
+            encoder.setVertexBuffer(matrices, offset: 0, index: 2)
+            for draw in draws {
+                let mesh = parts[draw.part]
+                func submit(_ range: Range<Int>) {
+                    encoder.drawIndexedPrimitives(type: .triangle, indexCount: mesh.count, indexType: .uint32,
+                        indexBuffer: indices, indexBufferOffset: mesh.start * MemoryLayout<UInt32>.stride,
+                        instanceCount: range.count, baseVertex: 0, baseInstance: draw.placements.lowerBound + range.lowerBound)
+                }
+                if let frustum, !draw.groves.isEmpty { frustum.visible(draw.groves, draw: submit) }
+                else { submit(0..<draw.placements.count) }
+            }
+        }
     }
 
     let walkway: CangyunWalkRoute?
@@ -59,6 +98,9 @@ struct CangyunRuntimeScene {
     let hasTrainingDummy: Bool
     let daylight: WalkDaylight
 
+    /// Must match WalkAtmosphere in WalkLighting.metal.
+    private enum Atmosphere: UInt32 { case open, valley, court }
+
     func encode(_ encoder: MTLRenderCommandEncoder, viewProjection: simd_float4x4,
                 eye: SIMD3<Float>, time: Float, character: Character3DRenderer? = nil, horizonOrigin: SIMD3<Float>? = nil,
                 dummyPosition: SIMD3<Float>? = nil, swordLamps: SwordLamps = .init()) {
@@ -66,8 +108,10 @@ struct CangyunRuntimeScene {
         var lamps = swordLamps
         encoder.setFragmentBytes(&lamps,length:MemoryLayout<SwordLamps>.stride,index:7)
         encoder.setVertexBuffer(vertices, offset: 0, index: 0)
+        let atmosphere: Atmosphere = daylight.isTrainingCourt ? .court : (route == .pingxi ? .valley : .open)
         let frustum = WalkFrustum(viewProjection)
-        let nearFrame = WalkDaylight.Frame(projection: viewProjection, eyeTime: SIMD4(eye,time))
+        let nearFrame = WalkDaylight.Frame(projection: viewProjection, eyeTime: SIMD4(eye,time),
+                                           springImpact: daylight.springImpact)
         var shifted = matrix_identity_float4x4
         let origin = horizonOrigin.map { SIMD3($0.x,0,$0.z) } ?? .zero
         shifted.columns.3 = SIMD4(origin,1)
@@ -91,7 +135,7 @@ struct CangyunRuntimeScene {
                 encoder.setFragmentBytes(&camera, length: MemoryLayout<WalkDaylight.Frame>.stride, index: 0)
             }
             var surface = WalkDaylight.Surface(color: material.color, response: material.response,
-                maps: SIMD4(material.surface.rawValue, material.detail == nil ? 0 : 1, material.cutout ? 1 : 0, route == .pingxi ? 1 : 0))
+                maps: SIMD4(material.surface.rawValue, material.detail == nil ? 0 : 1, material.cutout ? 1 : 0, atmosphere.rawValue))
             if let gaze = part.glance {
                 surface.glance = SIMD4(gaze.neck, gaze.turn(towards: traveller, time: time))
             }
@@ -102,14 +146,7 @@ struct CangyunRuntimeScene {
             encoder.setFragmentBytes(&surface, length: MemoryLayout<WalkDaylight.Surface>.stride, index: 1)
             encoder.setFragmentTexture(material.reflection ?? material.texture ?? daylight.sky, index: 0)
             encoder.setFragmentTexture(material.detail ?? daylight.sky, index: 1)
-            func draw(_ range: Range<Int>) {
-                let offset = range.lowerBound * MemoryLayout<simd_float4x4>.stride
-                encoder.setVertexBuffer(batch.matrices, offset: offset, index: 2)
-                encoder.drawIndexedPrimitives(type: .triangle, indexCount: part.count, indexType: .uint32,
-                    indexBuffer: indices, indexBufferOffset: part.start * 4, instanceCount: range.count)
-            }
-            if batch.groves.isEmpty { draw(0..<batch.count) }
-            else { frustum.visible(batch.groves, draw: draw) }
+            batch.encode(encoder, parts: parts, indices: indices, frustum: frustum)
         }
     }
 
@@ -134,6 +171,8 @@ struct CangyunRuntimeScene {
             let reflection: String?
             let cornea: Bool?
             let silt: Bool?
+            let hillside: Bool?
+            let valleySurface: CangyunRuntimeScene.Material.ValleySurface?
             let cutout: Bool?
             let roughness: Float?
             let saturation: Float?
@@ -157,6 +196,9 @@ struct CangyunRuntimeScene {
         let sky: String?
         let route: CangyunWalkRoute.ID?
         let scene: String?
+        let bufferEncoding: WalkMeshBuffer.Encoding?
+        let vertexContentSHA256: String?
+        let indexContentSHA256: String?
         let vertexFile: String
         let vertexStride: Int
         let vertexCount: Int
@@ -204,15 +246,14 @@ struct CangyunRuntimeScene {
               (1...12000).contains(manifest.instances.count), (1...256).contains(manifest.materials.count) else {
             throw LoadError.invalidAsset
         }
-        let data = try Data(contentsOf: file(manifest.vertexFile), options: .mappedIfSafe)
-        let hash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-        guard data.count == manifest.vertexCount * manifest.vertexStride, hash == manifest.sha256, layout.valid(data) else {
-            throw LoadError.invalidAsset
-        }
-        let indexData = try Data(contentsOf: file(manifest.indexFile), options: .mappedIfSafe)
-        let indexHash = SHA256.hash(data: indexData).map { String(format: "%02x", $0) }.joined()
-        guard indexData.count == manifest.indexCount * 4, indexHash == manifest.indexSHA256,
-              indexData.withUnsafeBytes({ $0.bindMemory(to: UInt32.self).allSatisfy { $0 < UInt32(manifest.vertexCount) } }) else {
+        let data = try WalkMeshBuffer.read(file(manifest.vertexFile),
+            byteCount: manifest.vertexCount * manifest.vertexStride, encoding: manifest.bufferEncoding,
+            fileHash: manifest.sha256, contentHash: manifest.vertexContentSHA256)
+        guard layout.valid(data) else { throw LoadError.invalidAsset }
+        let indexData = try WalkMeshBuffer.read(file(manifest.indexFile),
+            byteCount: manifest.indexCount * 4, encoding: manifest.bufferEncoding,
+            fileHash: manifest.indexSHA256, contentHash: manifest.indexContentSHA256)
+        guard indexData.withUnsafeBytes({ $0.bindMemory(to: UInt32.self).allSatisfy { $0 < UInt32(manifest.vertexCount) } }) else {
             throw LoadError.invalidAsset
         }
         let textureLoader = MTKTextureLoader(device: device)
@@ -256,14 +297,23 @@ struct CangyunRuntimeScene {
                 guard layout == .painted, texture == nil, detail == nil, reflection == nil,
                       motion == 0, material.horizon != true else { throw LoadError.invalidAsset }
             }
-            if material.silt == true {
+            if material.silt == true || material.hillside == true {
                 guard layout == .painted, texture != nil, detail != nil, motion == 0,
+                      !(material.silt == true && material.hillside == true),
+                      material.cutout != true, material.horizon != true else { throw LoadError.invalidAsset }
+            }
+            if let style = material.valleySurface {
+                let scanned = style == .plaster
+                guard route == .pingxi, layout == .painted, (texture != nil) == scanned,
+                      (detail != nil) == scanned, motion == 0, reflection == nil,
+                      material.silt != true, material.hillside != true, material.cornea != true,
                       material.cutout != true, material.horizon != true else { throw LoadError.invalidAsset }
             }
             return Material(color: SIMD4(material.color[0], material.color[1], material.color[2], material.color[3]),
                 texture: texture, cutout: material.cutout == true, detail: detail, reflection: reflection, cornea: material.cornea == true,
                 silt: material.silt == true,
-                response: SIMD4(rough, saturation, motion, Float(manifest.version - 1)), horizon: material.horizon == true)
+                response: SIMD4(rough, saturation, motion, Float(manifest.version - 1)), horizon: material.horizon == true,
+                hillside: material.hillside == true, valleySurface: material.valleySurface)
         }
         let parts = try manifest.parts.map { part in
             guard part.firstIndex >= 0, part.indexCount > 0, part.indexCount % 3 == 0,
@@ -325,31 +375,65 @@ struct CangyunRuntimeScene {
         guard layout != .painted || grouped.count == parts.count else {
             throw LoadError.invalidAsset
         }
-        let batches = try grouped.sorted(by: { $0.key < $1.key }).map { part, placements in
-            var transforms = placements.map(\.matrix)
-            // Portraits and water captures have already been placed in metres by the exporter.
-            if parts[part].glance != nil || materials[parts[part].material].reflection != nil {
-                guard transforms.count == 1, transforms[0] == matrix_identity_float4x4 else { throw LoadError.invalidAsset }
+        var springImpact: SIMD3<Float>?
+        for (id, part) in parts.enumerated() where materials[part.material].surface == .pool {
+            guard springImpact == nil, let placements = grouped[id], placements.count == 1,
+                  let pool = placements.first, simd_equal(pool.matrix, matrix_identity_float4x4) else {
+                throw LoadError.invalidAsset
             }
-            var groves: [WalkGrove] = []
-            if layout == .painted && transforms.count > 1 {
-                let mesh = parts[part]
-                let range = mesh.start..<(mesh.start + mesh.count)
-                let bounds = try layout.bounds(vertices: data, indices: indexData, range: range)
-                groves = try WalkGrove.partition(&transforms, bounds: bounds, wind: materials[mesh.material].response.z)
+            springImpact = try layout.springImpact(vertices: data, indices: indexData,
+                                                   range: part.start..<(part.start + part.count))
+        }
+        guard (springImpact != nil) == materials.contains(where: { $0.surface == .fall }) else {
+            throw LoadError.invalidAsset
+        }
+        // Only static, repeated props can share bindings. Keep the authored
+        // order of singletons, moving anchors, portraits and probe surfaces.
+        var bins: [[Int]] = []
+        var binsByMaterial: [Int: Int] = [:]
+        for (id, instances) in grouped.sorted(by: { $0.key < $1.key }) {
+            let part = parts[id]
+            let shared = layout == .painted && instances.count > 1 && part.anchor == nil
+                && part.glance == nil && materials[part.material].reflection == nil
+            if shared, let bin = binsByMaterial[part.material] {
+                bins[bin].append(id)
+            } else {
+                if shared { binsByMaterial[part.material] = bins.count }
+                bins.append([id])
             }
-            let buffer = transforms.withUnsafeBufferPointer { values -> MTLBuffer? in
+        }
+        let batches = try bins.map { ids in
+            var models: [simd_float4x4] = []
+            var draws: [Batch.Draw] = []
+            for id in ids {
+                let mesh = parts[id], material = materials[mesh.material]
+                guard let placements = grouped[id] else { throw LoadError.invalidAsset }
+                var transforms = placements.map(\.matrix)
+                if mesh.glance != nil || material.reflection != nil {
+                    guard transforms.count == 1, transforms[0] == matrix_identity_float4x4 else {
+                        throw LoadError.invalidAsset
+                    }
+                }
+                var groves: [WalkGrove] = []
+                if layout == .painted && transforms.count > 1 {
+                    let range = mesh.start..<(mesh.start + mesh.count)
+                    let bounds = try layout.bounds(vertices: data, indices: indexData, range: range)
+                    groves = try WalkGrove.partition(&transforms, bounds: bounds, wind: material.response.z)
+                }
+                let start = models.count
+                models.append(contentsOf: transforms)
+                draws.append(.init(part: id, placements: start..<models.count, groves: groves))
+            }
+            let buffer = models.withUnsafeBytes { values -> MTLBuffer? in
                 guard let base = values.baseAddress else { return nil }
-                return device.makeBuffer(bytes: base, length: values.count * MemoryLayout<simd_float4x4>.stride,
-                                         options: .storageModeShared)
+                return device.makeBuffer(bytes: base, length: values.count, options: .storageModeShared)
             }
-            guard let matrices = buffer else {
-                throw LoadError.allocationFailed
-            }
-            return Batch(part: part, matrices: matrices, count: transforms.count, groves: groves)
+            guard let matrices = buffer, let first = ids.first else { throw LoadError.allocationFailed }
+            return Batch(part: first, matrices: matrices, draws: draws)
         }
         let daylight = try WalkDaylight(device: device, colorFormat: colorFormat, sky: sky, layout: layout.descriptor,
-                                        vertices: buffer, indices: indexBuffer, materials: materials, parts: parts, batches: batches)
+                                        vertices: buffer, indices: indexBuffer, materials: materials, parts: parts, batches: batches,
+                                        springImpact: springImpact, isTrainingCourt: scene == "training_court")
         return Self(walkway: try route.map(CangyunWalkRoute.load), vertices: buffer, indices: indexBuffer,
                     materials: materials, parts: parts, batches: batches,
                     hasTrainingDummy: parts.contains { $0.anchor == .trainingDummy }, daylight: daylight)

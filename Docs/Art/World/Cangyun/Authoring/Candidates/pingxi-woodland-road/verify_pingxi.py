@@ -170,7 +170,7 @@ def check_jar(obj):
 def geometry(scene):
     from landscape import ground_at, require, terrain_tree
     from pingxi_cartway import GAUGE, TREAD
-    from pingxi_layout import STATIONS, road
+    from pingxi_layout import ROUTE, STATIONS, road
     from pingxi_materials import SURFACE_UV
     from townsfolk.check import check as check_residents
     from verify_pingxi_foliage import foliage
@@ -187,10 +187,27 @@ def geometry(scene):
     collisions = []
     probes = 0
     radius, height = .34, 1.73
-    for y in np.linspace(STATIONS[0, 0] + .38, STATIONS[-1, 0] - .38, 149):
+    # Keep the old landing and village probes, then sample both paths around
+    # the solid plinth. Include points where a body just touches each face.
+    terrace = ROUTE["terrace"]
+    west = terrace["left"] - radius
+    east = terrace["right"] + radius
+    near = terrace["near"] - radius
+    far = terrace["far"] + radius
+    steps = np.unique(np.r_[np.linspace(STATIONS[0, 0] + .38, 36 - .38, 149),
+                            np.linspace(35.66, STATIONS[-1, 0] - .34, 1301),
+                            STATIONS[1:-1, 0], near, far])
+    for y in steps:
         left, right, floor = road(y)
-        for across in (.03, .25, .50, .75, .97):
-            x = float(left + radius + (right - left - 2 * radius) * across)
+        lo, hi = left + radius, right - radius
+        if near < y < far:
+            require(lo < west and hi > east, "Pavilion cuts off the path")
+            samples = np.r_[np.linspace(lo, west, 6), np.linspace(east, hi, 6)]
+        elif y > 35.62:
+            samples = np.linspace(lo, hi, 15)
+        else:
+            samples = lo + (hi - lo) * np.array([.03, .25, .50, .75, .97])
+        for x in samples:
             z = ground_at(support, x, y)
             errors.append(abs(z - float(floor)))
             for angle in np.linspace(0, math.tau, 9)[:-1]:

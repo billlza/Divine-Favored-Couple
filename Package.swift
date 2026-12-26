@@ -1,4 +1,4 @@
-// swift-tools-version: 6.0
+// swift-tools-version: 6.2
 import PackageDescription
 
 let package = Package(
@@ -33,8 +33,8 @@ let package = Package(
             path: "Sources/DivineFavoredCoupleApp",
             exclude: ["Resources/CangyunJourney"],
             resources: [
-                .process("Rendering/Shaders.metal"),
-                .process("Rendering/WalkLighting.metal"),
+                .copy("Rendering/Shaders.metal"),
+                .copy("Rendering/WalkLighting.metal"),
                 .copy("Rendering/SwordLighting.metalh"),
                 .copy("Rendering/Daylight.metalh"),
                 .copy("Resources/Packs"),

@@ -49,8 +49,9 @@ struct WorldStage: Sendable {
 
     /// The name of the place she stands in.
     var location: String {
+        if let district = route.district(at: -simulation.motor.position.z) { return district }
         switch route.id {
-        case .pingxi: isInTown ? "平西镇街口" : "平西镇外树林"
+        case .pingxi: return isInTown ? "平西镇街口" : "平西镇外树林"
         }
     }
 

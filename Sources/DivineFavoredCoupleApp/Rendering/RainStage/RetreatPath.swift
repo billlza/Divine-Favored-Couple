@@ -142,8 +142,10 @@ struct RetreatPath {
         // of velocity at the footfalls, especially at the turn around the tub.
         let entering = (b.centre - steps[max(0, k - 1)].centre) * 0.5
         let leaving = (steps[min(end, k + 2)].centre - a.centre) * 0.5
-        let centre = a.centre + ease(u, 0, 1) * (b.centre - a.centre)
-            + (entering * (1 - u) - leaving * u) * (u * (1 - u))
+        let displacement: Point = ease(u, 0, 1) * (b.centre - a.centre)
+        let remaining: Float = 1 - u
+        let tangent: Point = entering * remaining - leaving * u
+        let centre: Point = a.centre + displacement + tangent * (u * remaining)
         let heading = a.yaw + (b.yaw - a.yaw) * u
         let turn = yaw(heading)
         let stand = ease(t, rise, start)

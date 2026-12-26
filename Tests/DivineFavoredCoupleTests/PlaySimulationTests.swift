@@ -60,6 +60,7 @@ final class PlaySimulationTests: XCTestCase {
         XCTAssertEqual(play.motor.gaitLimit, .walk)
         XCTAssertEqual(play.motor.position, try route.restore(CangyunWalkCheckpoint(route: .pingxi, point: route.spawn, facing: 0)))
         var footsteps = 0
+        var atFormerEnd: Int?
         for frame in 0..<4800 {
             let shown = try play.advance(input(move: forwards, down: [.moveForward, .sprint]), frameSeconds: step,
                                          directive: roaming, clearance: open)
@@ -69,13 +70,18 @@ final class PlaySimulationTests: XCTestCase {
             XCTAssertEqual(play.motor.position.y, try XCTUnwrap(route.height(at: point)), accuracy: 0.001)
             XCTAssertLessThanOrEqual(play.motor.speed, 1.40)
             footsteps += shown.footsteps.count
+            if atFormerEnd == nil, point.distance >= 36 - CangyunWalkRoute.bodyRadius {
+                atFormerEnd = footsteps
+            }
         }
         XCTAssertEqual(play.clock.stepCount, 4800)
         XCTAssertEqual(play.motor.gait, .walk)
         XCTAssertGreaterThan(-play.motor.position.z, route.townEntrance)
-        XCTAssertGreaterThan(-play.motor.position.z, 35, "forty seconds of walking reach the far end of the road")
-        // Forty metres of road at 1.34 m a cycle.
-        XCTAssertTrue((55...70).contains(footsteps), "\(footsteps) footsteps")
+        // The first forty metres still take the same number of strides.
+        XCTAssertTrue((55...70).contains(try XCTUnwrap(atFormerEnd)))
+        XCTAssertEqual(-play.motor.position.z, 51.5, accuracy: 0.2)
+        // Forty seconds now cover nearly 56 metres at 1.34 m a cycle.
+        XCTAssertTrue((82...85).contains(footsteps), "\(footsteps) footsteps")
     }
 
     func testTheSameFramesAlwaysProduceTheSamePlayBitForBit() throws {

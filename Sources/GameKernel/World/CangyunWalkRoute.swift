@@ -46,6 +46,7 @@ public struct CangyunWalkRoute: Sendable {
         let left: Float
         let right: Float
         let height: Float
+        var district: String?
     }
 
     private struct Layout: Decodable {
@@ -53,7 +54,46 @@ public struct CangyunWalkRoute: Sendable {
         let id: ID
         let spawn: CangyunWalkPoint
         let townEntrance: Float
+        let terrace: Terrace
         let stations: [Station]
+    }
+
+    /// The solid stone plinth in the upper court. The same footprint sets
+    /// the Blender dimensions and both the body and lens clearances.
+    private struct Terrace: Decodable, Sendable {
+        let left: Float
+        let right: Float
+        let near: Float
+        let far: Float
+
+        func expanded(by radius: Float) -> Self {
+            Self(left: left - radius, right: right + radius, near: near - radius, far: far + radius)
+        }
+
+        func contains(_ point: CangyunWalkPoint) -> Bool {
+            point.x > left && point.x < right && point.distance > near && point.distance < far
+        }
+
+        /// Intersect a swept centre with the open interior. Tangency is
+        /// allowed. A step may start and finish clear yet cross both faces.
+        func slide(from a: CangyunWalkPoint, to b: CangyunWalkPoint) -> CangyunWalkPoint {
+            guard max(a.distance, b.distance) > near, min(a.distance, b.distance) < far,
+                  max(a.x, b.x) > left, min(a.x, b.x) < right else { return b }
+
+            func crossing(_ start: Float, _ end: Float, _ low: Float, _ high: Float) -> (entry: Float, exit: Float) {
+                if start == end { return (-.infinity, .infinity) }
+                let first = (low - start) / (end - start)
+                let last = (high - start) / (end - start)
+                return (min(first, last), max(first, last))
+            }
+            let x = crossing(a.x, b.x, left, right)
+            let d = crossing(a.distance, b.distance, near, far)
+            guard max(x.entry, d.entry) < min(x.exit, d.exit) else { return b }
+            if x.entry > d.entry {
+                return CangyunWalkPoint(x: a.x < b.x ? left : right, distance: b.distance)
+            }
+            return CangyunWalkPoint(x: b.x, distance: a.distance < b.distance ? near : far)
+        }
     }
 
     public static let bodyRadius: Float = 0.34
@@ -61,6 +101,8 @@ public struct CangyunWalkRoute: Sendable {
     public let spawn: CangyunWalkPoint
     public let townEntrance: Float
     private let stations: [Station]
+    private let bodyBarrier: Terrace
+    private let lensBarrier: Terrace
     /// How far across the corridor a body keeps from its side edges: its radius, measured across the steepest edge.
     private let sideClearance: Float
     private let distanceLimits: ClosedRange<Float>
@@ -80,8 +122,9 @@ public struct CangyunWalkRoute: Sendable {
 
     private init(_ layout: Layout) throws {
         let rows = layout.stations
-        guard layout.version == 1, (2...256).contains(rows.count),
-              rows.allSatisfy({ [$0.distance, $0.left, $0.right, $0.height].allSatisfy(\.isFinite) }) else {
+        guard layout.version == 2, (2...256).contains(rows.count),
+              rows.allSatisfy({ [$0.distance, $0.left, $0.right, $0.height].allSatisfy(\.isFinite) }),
+              rows.compactMap(\.district).allSatisfy({ !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) else {
             throw RouteError.invalidLayout(layout.id)
         }
         var maxSideSlope: Float = 0
@@ -95,13 +138,24 @@ public struct CangyunWalkRoute: Sendable {
         let slant = hypot(1, maxSideSlope)
         let clearance = Self.bodyRadius * slant
         let start = rows[0].distance + Self.bodyRadius, end = rows[rows.count - 1].distance - Self.bodyRadius
+        let terrace = layout.terrace
+        let body = terrace.expanded(by: Self.bodyRadius)
+        // Keep the plinth in one flat span. There must be a continuous
+        // path down *both* sides, including room to turn at either end.
+        let summit = rows.suffix(2)
         guard start < end, rows.allSatisfy({ $0.right - $0.left > 2 * clearance }),
+              terrace.left < terrace.right, terrace.near < terrace.far,
+              body.near > rows[rows.count - 2].distance, body.far < end,
+              summit.allSatisfy({ $0.height == rows[rows.count - 1].height &&
+                  $0.left + clearance < body.left && $0.right - clearance > body.right }),
               layout.townEntrance.isFinite, (start...end).contains(layout.townEntrance),
               layout.townEntrance > layout.spawn.distance else {
             throw RouteError.invalidLayout(layout.id)
         }
         id = layout.id
         stations = rows
+        bodyBarrier = body
+        lensBarrier = terrace.expanded(by: OrbitCameraRig.cameraRadius)
         spawn = layout.spawn
         townEntrance = layout.townEntrance
         sideClearance = clearance
@@ -115,6 +169,12 @@ public struct CangyunWalkRoute: Sendable {
     public func height(at point: CangyunWalkPoint) -> Float? {
         guard contains(point) else { return nil }
         return section(at: point.distance).height
+    }
+
+    /// A new local name begins at its station and holds through the next unnamed spans.
+    public func district(at distance: Float) -> String? {
+        guard distanceLimits.contains(distance) else { return nil }
+        return stations.last(where: { $0.distance <= distance && $0.district != nil })?.district
     }
 
     /// The local ground under a stride, including a change of grade at the nearest
@@ -154,7 +214,7 @@ public struct CangyunWalkRoute: Sendable {
     }
 
     public func contains(_ point: CangyunWalkPoint) -> Bool {
-        lies(point, within: distanceLimits, keeping: sideClearance)
+        lies(point, within: distanceLimits, keeping: sideClearance) && !bodyBarrier.contains(point)
     }
 
     /// Whether `point` lies within `limits` along the corridor and at least `side` from its side edges.
@@ -177,11 +237,19 @@ public struct CangyunWalkRoute: Sendable {
                 let next = stations[forward ? i : stations.count - 1 - i].distance
                 guard forward ? (next > current.distance && next < end) : (next < current.distance && next > end) else { continue }
                 let portion = (next - start.distance) / delta.y
-                current = bounded(x: current.x + delta.x * (portion - used), distance: next)
+                let candidate = bounded(x: current.x + delta.x * (portion - used), distance: next)
+                current = slide(from: current, to: candidate)
+                if current.distance != next { return current }
                 used = portion
             }
         }
-        return bounded(x: current.x + delta.x * (1 - used), distance: end)
+        return slide(from: current, to: bounded(x: current.x + delta.x * (1 - used), distance: end))
+    }
+
+    private func slide(from a: CangyunWalkPoint, to b: CangyunWalkPoint) -> CangyunWalkPoint {
+        let result = bodyBarrier.slide(from: a, to: b)
+        // The outer wall can narrow as the traveller slides across a face.
+        return result.distance == b.distance ? result : bounded(x: result.x, distance: result.distance)
     }
 
     /// `x` moved onto the corridor at `distance`. Every station is wider than a body (the layout is refused
@@ -235,7 +303,8 @@ extension CangyunWalkRoute: RestorableSurface {
 extension CangyunWalkRoute: LensGround {
     public func lensGroundHeight(at point: SIMD2<Float>) -> Float? {
         let point = CangyunWalkPoint(x: point.x, distance: -point.y)
-        guard lies(point, within: lensDistanceLimits, keeping: lensSideClearance) else { return nil }
+        guard lies(point, within: lensDistanceLimits, keeping: lensSideClearance),
+              !lensBarrier.contains(point) else { return nil }
         return section(at: point.distance).height
     }
 }

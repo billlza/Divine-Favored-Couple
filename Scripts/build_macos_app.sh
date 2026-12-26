@@ -20,7 +20,7 @@ esac
 
 cd "$ROOT_DIR"
 
-BUILD_OPTIONS=(--jobs 6)
+BUILD_OPTIONS=(--jobs 3)
 if [ -n "${DFC_SWIFT_BUILD_SYSTEM:-}" ]; then
   BUILD_OPTIONS+=(--build-system "$DFC_SWIFT_BUILD_SYSTEM")
 fi
@@ -88,9 +88,25 @@ cat > "$CONTENTS_DIR/Info.plist" <<PLIST
 </plist>
 PLIST
 
-for bundle in "$BUILD_DIR"/DivineFavoredCouple_*.bundle; do
-  [ -d "$bundle" ] || continue
+# Swift Build embeds resource files under Contents/Resources. The native
+# backend places the same files at the root of the resource bundle.
+for target in GameKernel DivineFavoredCoupleApp; do
+  bundle="$BUILD_DIR/DivineFavoredCouple_$target.bundle"
+  if [ ! -d "$bundle" ]; then
+    echo "Missing game resources at $bundle" >&2
+    exit 1
+  fi
   cp -R "$bundle" "$RESOURCES_DIR/"
+done
+resources="$RESOURCES_DIR/DivineFavoredCouple_DivineFavoredCoupleApp.bundle"
+if [ -d "$resources/Contents/Resources" ]; then
+  resources="$resources/Contents/Resources"
+fi
+for shader in Shaders.metal WalkLighting.metal Daylight.metalh SwordLighting.metalh; do
+  cmp "$ROOT_DIR/Sources/DivineFavoredCoupleApp/Rendering/$shader" "$resources/$shader"
+done
+for mesh in pingxi.runtime.json pingxi.vertices pingxi.indices; do
+  cmp "$ROOT_DIR/Sources/DivineFavoredCoupleApp/Resources/CangyunWalk/$mesh" "$resources/$mesh"
 done
 
 codesign --force --deep --sign - "$APP_DIR" >/dev/null

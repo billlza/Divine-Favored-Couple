@@ -1,8 +1,9 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "pingxi",
   "spawn": { "x": -0.18, "distance": -4.4 },
   "townEntrance": 9.2,
+  "terrace": { "left": -0.02, "right": 4.78, "near": 153.8, "far": 158.2 },
   "stations": [
     { "distance": -8, "left": -2.55, "right": 2.00, "height": 0.08 },
     { "distance": -3, "left": -2.04, "right": 1.95, "height": 0.02 },
@@ -13,6 +14,15 @@
     { "distance": 16, "left": -0.37, "right": 3.74, "height": -0.64 },
     { "distance": 21, "left": 0.11, "right": 4.12, "height": -0.74 },
     { "distance": 28, "left": 0.81, "right": 4.73, "height": -0.92 },
-    { "distance": 36, "left": 1.46, "right": 5.34, "height": -1.11 }
+    { "distance": 36, "left": 1.46, "right": 5.34, "height": -1.11, "district": "平西镇 · 粮巷" },
+    { "distance": 43, "left": 1.77, "right": 5.83, "height": -1.11 },
+    { "distance": 55, "left": 1.1, "right": 5.26, "height": -1.11 },
+    { "distance": 64, "left": 0, "right": 4.24, "height": -1.11, "district": "平西镇 · 田埂" },
+    { "distance": 78, "left": -2.1, "right": 2.7, "height": 0.85 },
+    { "distance": 96, "left": -4.8, "right": 0, "height": 4.8, "district": "平西镇 · 岭上石道" },
+    { "distance": 105, "left": -4.4, "right": -0.5, "height": 5.65 },
+    { "distance": 126, "left": -1.25, "right": 2.65, "height": 11.32 },
+    { "distance": 147, "left": -2.8, "right": 5.8, "height": 16.0, "district": "平西镇 · 望山亭" },
+    { "distance": 166, "left": -5.5, "right": 8.5, "height": 16.0 }
   ]
 }

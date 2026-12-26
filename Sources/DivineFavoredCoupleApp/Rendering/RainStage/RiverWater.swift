@@ -85,9 +85,12 @@ struct RiverWater {
         bank.scene.rootNode.addChildNode(node)
         let shelves = (1...3).map { "Undercut_alluvial_shelf_" + String($0) }
         let bed = ["Scoured_banks_and_river_bed", "Graded_shingle_and_emergent_boulders", "Rounded_ledge_stones"]
-        let clipped = try ReflectionBed(in: bank, below: node, names: bed + shelves, reflectionWarp: Self.reflectionWarp)
+        let clipped = try ReflectionBed(in: bank, below: node, names: bed + shelves, reflectionWarp: Self.reflectionWarp())
+        try RiverHabitat.install(in: bank, datum: datum)
+        let habitat = try ReflectionBed(in: bank, below: node, names: [RiverHabitat.meshName],
+                                        reflectionWarp: Self.reflectionWarp(motion: RiverHabitat.bend))
         reflection = node
-        moving = try [water] + clipped.surfaces + Self.willows(in: bank.scene.rootNode)
+        moving = try [water] + clipped.surfaces + habitat.surfaces + Self.willows(in: bank.scene.rootNode)
         stage(reducedMotion: false)
     }
 
@@ -110,11 +113,13 @@ struct RiverWater {
 
     // The reflected camera sees the bank through the surface. Evaluate the slope at
     // that ray's crossing and pin the waterline. The actual bank and shadows stay put.
-    private static let reflectionWarp = """
+    private static func reflectionWarp(motion: String = "") -> String {
+        """
         #pragma arguments
         float3 axisLevel;
         float riverMotion;
         #pragma body
+        \(motion)
         float3 eye = scn_frame.inverseViewTransform[3].xyz;
         if (eye.y < axisLevel.z) {
             float3 world = (scn_frame.inverseViewTransform * scn_node.modelViewTransform * _geometry.position).xyz;
@@ -133,6 +138,7 @@ struct RiverWater {
             }
         }
         """
+    }
 
     private static func willows(in root: SCNNode) throws -> [SCNMaterial] {
         let trees = root.childNodes { node, _ in

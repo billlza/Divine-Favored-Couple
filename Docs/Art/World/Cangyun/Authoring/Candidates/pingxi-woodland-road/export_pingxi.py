@@ -2,6 +2,7 @@
 import hashlib
 import json
 import sys
+import zlib
 from pathlib import Path
 
 import bpy
@@ -86,17 +87,21 @@ def evaluated_parts(obj, register, *, eyelids=None, probe=None):
         obj.to_mesh_clear()
 
 
-def batch_stationary(prototypes):
+def batch_stationary(prototypes, *, small_props=frozenset()):
     from walk_surfaces import oct_encode
 
     stationary, repeated = {}, []
-    for parts, placements, anchor, gaze, lids in prototypes.values():
+    for key, (parts, placements, anchor, gaze, lids) in prototypes.items():
         for mid, block in parts:
-            if len(placements) == 1:
-                transform = placements[0]
-                block[:, :3] = block[:, :3] @ transform[:3, :3].T + transform[:3, 3]
-                block[:, 6:9] = block[:, 6:9] @ np.linalg.inv(transform[:3, :3])
-                stationary.setdefault((mid, anchor, gaze, lids), []).append(block)
+            # Combine small village fittings by material. Keep repeated crops,
+            # distant trees and rocks instanced so the frustum can cull them.
+            compact = key in small_props and len(placements) <= 18
+            if len(placements) == 1 or compact:
+                for transform in placements:
+                    copy = block if len(placements) == 1 else block.copy()
+                    copy[:, :3] = block[:, :3] @ transform[:3, :3].T + transform[:3, 3]
+                    copy[:, 6:9] = block[:, 6:9] @ np.linalg.inv(transform[:3, :3])
+                    stationary.setdefault((mid, anchor, gaze, lids), []).append(copy)
             else:
                 if gaze is not None:
                     raise ValueError("A neck pivot cannot be shared across world placements")
@@ -143,6 +148,11 @@ def street_vertices(vertices):
     return packed
 
 
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
 def export(blend, target, *, name="pingxi", shared_sky=None):
     from pingxi_reflections import ATLAS, locations, reflect
     from walk_surfaces import export_sky, export_surface
@@ -151,9 +161,25 @@ def export(blend, target, *, name="pingxi", shared_sky=None):
         raise FileExistsError(target)
     target.mkdir(parents=True)
     bpy.ops.wm.open_mainfile(filepath=str(blend.resolve()), load_ui=False, use_scripts=False)
+    source_hash = digest(blend)
+    harvest = set()
+    valley = set()
+    if name == "pingxi":
+        import pingxi_valley
+        from harvest_mesh import connect, shade_prop, verify_clearance
+        from pingxi_layout import ROUTE, ROUTE_PATH
+
+        companion = blend.with_name("Pingxi_Harvest.blend")
+        group = connect(companion, bpy.context.scene)
+        route_hash = digest(ROUTE_PATH)
+        if group["base"] != source_hash or group["route"] != route_hash:
+            raise ValueError("Rebuild the harvest layer for this terrain and route")
+        harvest = verify_clearance(group, ROUTE)
+        valley = pingxi_valley.verify(group.children[pingxi_valley.LAYER], ROUTE)
     probes = locations(bpy.context.scene) if name == "pingxi" else {}
     materials, ids, prototypes = [], {}, {}
     fine_materials = set()
+    small_props = set()
 
     def register(material):
         key = material.as_pointer()
@@ -162,6 +188,11 @@ def export(blend, target, *, name="pingxi", shared_sky=None):
             if material.get("fine_occlusion"):
                 fine_materials.add(ids[key])
             surface = export_surface(material, target)
+            if name == "pingxi":
+                if style := material.get("valley_surface"):
+                    surface["valleySurface"] = style
+                elif surface["texture"] == "worn_plaster_wall_diff_2k.jpg":
+                    surface["valleySurface"] = "plaster"
             if material.get("walk_reflections"):
                 surface["reflection"] = ATLAS
             if material.get("walk_cornea"):
@@ -202,15 +233,25 @@ def export(blend, target, *, name="pingxi", shared_sky=None):
                 raise ValueError(f"Missing head or blink timing on {obj.name}")
             hinge = BASIS @ placement @ np.array((*obj["blink_pivot"], 1.))
             lids = (*hinge[:3].tolist(), *obj["blink_timing"])
-        key = (obj.original.as_pointer(), obj.data.as_pointer(), anchor, gaze, lids)
+        # Linked cliffs and pines have one immutable data-block per design.
+        # Each placement contributes a transform, never a second copy of the mesh.
+        if obj.original in valley:
+            key = ("valley", obj.original.data.as_pointer())
+        else:
+            key = (obj.original.as_pointer(), obj.data.as_pointer(), anchor, gaze, lids)
         if key not in prototypes:
             axis = gaze[3] if lids is not None else None
-            parts = evaluated_parts(obj, register, eyelids=axis, probe=probes.get(obj.original.name))
-            prototypes[key] = (list(parts), [], anchor, gaze, lids)
+            parts = list(evaluated_parts(obj, register, eyelids=axis, probe=probes.get(obj.original.name)))
+            if obj.original in harvest:
+                shade_prop(parts)
+                small_props.add(key)
+            prototypes[key] = (parts, [], anchor, gaze, lids)
         prototypes[key][1].append(BASIS @ placement @ BASIS.T)
-    vertices, indices, groups, placements = batch_stationary(prototypes)
+    vertices, indices, groups, placements = batch_stationary(prototypes, small_props=small_props)
     del prototypes
     if name == "pingxi":
+        if len(vertices) > 4_000_000 or len(indices) > 12_000_000 or len(placements) > 12000:
+            raise ValueError(f"Street exceeds buffer or instance budget: {len(vertices)}, {len(placements)}")
         from pingxi_occlusion import bake
         reflect(bpy.context.scene, probes, target)
         bake(vertices, indices, groups, placements, fine_materials)
@@ -218,19 +259,27 @@ def export(blend, target, *, name="pingxi", shared_sky=None):
     else:
         points = vertices.astype("<f4", copy=False)
     vertex_file, index_file = target / (name+".vertices"), target / (name+".indices")
-    points.tofile(vertex_file)
-    indices.astype("<u4").tofile(index_file)
-
-    def digest(path):
-        with path.open("rb") as stream:
-            return hashlib.file_digest(stream, "sha256").hexdigest()
+    payloads = ((vertex_file, points), (index_file, indices.astype("<u4")))
+    for path, array in payloads:
+        if name == "pingxi":
+            raw = memoryview(array).cast("B")
+            packed = zlib.compress(raw, level=6)
+            if len(packed) >= 100 * 1024 * 1024 or zlib.decompress(packed) != raw:
+                raise ValueError(f"Buffer too large or failed round trip: {path}")
+            path.write_bytes(packed)
+        else:
+            array.tofile(path)
 
     manifest = {"version": 3 if name == "pingxi" else 2, ("route" if name == "pingxi" else "scene"): name,
                 "vertexFile": vertex_file.name, "vertexStride": points.strides[0],
                 "vertexCount": len(vertices), "indexFile": index_file.name, "indexCount": len(indices),
                 "sky": shared_sky or export_sky(bpy.context.scene, target),
                 "materials": materials, "parts": groups, "instances": placements,
-                "sourceBlendSHA256": digest(blend), "indexSHA256": digest(index_file), "sha256": digest(vertex_file)}
+                "sourceBlendSHA256": source_hash, "indexSHA256": digest(index_file), "sha256": digest(vertex_file)}
+    if name == "pingxi":
+        manifest.update(sourceHarvestSHA256=digest(companion), sourceRouteSHA256=route_hash,
+                        bufferEncoding="zlib", vertexContentSHA256=hashlib.sha256(payloads[0][1]).hexdigest(),
+                        indexContentSHA256=hashlib.sha256(payloads[1][1]).hexdigest())
     (target / (name+".runtime.json")).write_text(json.dumps(manifest, separators=(",", ":")) + "\n")
     print(f"EXPORTED {len(vertices)} vertices and {len(placements)} instances")
 
