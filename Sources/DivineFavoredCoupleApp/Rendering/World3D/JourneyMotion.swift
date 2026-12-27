@@ -75,6 +75,33 @@ struct JourneyMotion: Decodable, Sendable {
     let tracks: [Track]
     let heroine: ChapterTake?
     let soles: [ChapterFooting]?
+    /// Prop and wrist tracks on the same ambient cycle share a sample.
+    /// They must be rigid, closed and independent of the chapter clock.
+    let ambientTracks: [Int]?
+
+    private func validateCycles(route: CangyunWalkRoute?) throws {
+        let channels = tracks.indices.filter { tracks[$0].name.hasPrefix("Kitchen | ") }
+        if let route, (route.id == .soulVisit) != !channels.isEmpty {
+            throw CangyunRuntimeScene.LoadError.invalidAsset
+        }
+        guard !channels.isEmpty else {
+            guard ambientTracks == nil else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+            return
+        }
+        guard channels == ambientTracks, channels.count < tracks.count else {
+            throw CangyunRuntimeScene.LoadError.invalidAsset
+        }
+        for index in channels {
+            let track = tracks[index]
+            guard track.hemScale == nil, track.appearance == nil,
+                  let first = track.samples.first, let last = track.samples.last,
+                  simd_distance(first.offset, last.offset) < 0.0001,
+                  min(simd_distance(first.rotation.vector, last.rotation.vector),
+                      simd_distance(first.rotation.vector, -last.rotation.vector)) < 0.0001 else {
+                throw CangyunRuntimeScene.LoadError.invalidAsset
+            }
+        }
+    }
 
     func validate(duration: Float, used: Set<Int>, route: CangyunWalkRoute? = nil) throws {
         guard fps == 24, simd_length(focus) < 1_000, (0.1...150).contains(radius),
@@ -85,6 +112,7 @@ struct JourneyMotion: Decodable, Sendable {
             throw CangyunRuntimeScene.LoadError.invalidAsset
         }
         if route?.id == .yaochiGarden && soles == nil { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        try validateCycles(route: route)
         if let soles { try ChapterFooting.validate(soles, tracks: tracks, route: route) }
         for track in tracks {
             guard (1...128).contains(track.name.utf8.count), simd_length(track.pivot) <= 1_000,
@@ -109,14 +137,37 @@ struct JourneyMotion: Decodable, Sendable {
         }
     }
 
+    /// The mathematical sampler can interpolate a half turn. An authored
+    /// 24 Hz walk must also pass the same continuity check as the exporter.
+    /// Use |dot| because q and -q encode the same orientation.
+    func validatePlayback() throws {
+        for track in tracks {
+            for (from, to) in zip(track.samples, track.samples.dropFirst()) {
+                let cosine = abs(simd_dot(from.rotation.vector, to.rotation.vector))
+                guard cosine > Float(0.5).squareRoot() else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+            }
+        }
+    }
+
     /// Validated on load, sampled once per presentation and shared by both passes.
     func sampleFrame(seconds: Float) -> Float {
         let last = Float(tracks[0].samples.count - 1)
         return min(last, max(0, seconds * Float(fps)))
     }
 
-    func pose(seconds: Float) -> [simd_float4x4] {
-        let t = sampleFrame(seconds: seconds)
-        return tracks.map { $0.matrix(at: t) }
+    /// The visitor can watch a cook before triggering the chapter. Only
+    /// the whitelisted rigid joints wrap. Use the original Double clock so
+    /// a long session cannot lose the fractional part of a film tick.
+    func pose(seconds: Float, ambience: Double? = nil) -> [simd_float4x4] {
+        let chapter = sampleFrame(seconds: seconds)
+        var result = tracks.map { $0.matrix(at: chapter) }
+        if let ambientTracks, let ambience {
+            let period = Double(tracks[0].samples.count - 1) / Double(fps)
+            let cycle = Float(ambience.truncatingRemainder(dividingBy: period)) * Float(fps)
+            for index in ambientTracks {
+                result[index] = tracks[index].matrix(at: cycle)
+            }
+        }
+        return result
     }
 }

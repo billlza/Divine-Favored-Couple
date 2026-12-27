@@ -34,7 +34,9 @@ site=zhongzhou
 
 核对无误后同步同名的 `CangyunWalk` 三件套和生成的 `CangyunAtlas` 三件套。只同步这次产出的 Surfaces 图案。若运行了 all，还要保留这次产出的同名源件。七处原图志的 USD 和天空不由这个步骤覆盖。旧源件、草稿和唯一导出要保留。
 
-大型场景把部分建筑或山体留在独立的几何层。可按 `journey_layers.FACADES` 查找地点和分组。例如百年街市的建筑顶点、法线和面索引单独保存为 `CangyunAtlas/Layers/century_avenue.usdc`。主图层定义模型、顺序、材质和子图层散列。更新该地的图志时一并复制 Layers 下的同名文件，保持目录结构。行走数据仍从原网格一次导出。
+大型场景把部分建筑、山体或人群留在独立的几何层。天泉城考场的候考者较多，静态人物的皮肤、发髻和衣料网格放在 `CangyunAtlas/Layers/tianquan.usdc`，有动作的主角和原有机位仍保留在主图层。可按 `journey_layers.FACADES` 查找地点和分组。例如百年街市的建筑顶点、法线和面索引单独保存为 `CangyunAtlas/Layers/century_avenue.usdc`。主图层定义模型、顺序、材质和子图层散列。更新该地的图志时一并复制 Layers 下的同名文件，保持目录结构。行走数据仍从原网格一次导出。
+
+万青山的枫叶和柳叶各有两处来源，一处来自图志的原山体，一处来自行旅中的近景。导出时 `swatches.draw_ranges` 按首次出现的顺序归并同一静态材质的索引段。合并后，各材质内部的三角形仍按绘制顺序排列。顶点缓冲的顺序不变，形变目标也保留原来的起点。不同动作轨道可以共用材质，禁止同一运动物件和同一材质的重复绘制项。
 
 ### 魔塔城斗兽场的银面具
 
@@ -57,6 +59,8 @@ python3 -B -W error Scripts/verify_journey_frames.py "$DFC_WORLD_EVIDENCE"
 
 独立 Python 校验使用 CI 固定的 OpenUSD 和 NumPy 版本。对已安装的所有路线逐条验地，可以将 `inspect_route.py` 的目录改为 `"$assets/CangyunWalk"`，地区参数支持多个名称。该检查读取解压后的真实顶点、支撑面和身体净空，剑阁另测载人飞剑的足下支撑，婚礼另测红毯露石。采样只能排除受检位置的异常。还应实走转角和门槛，检查随行者、发梢、袖口、裙摆与地形的关系。
 
+即使探针都能通过，窄扶手和伸到路中的袖口仍可能藏在两排采样点之间。`Scripts/verify_journeys.py` 解压行走网格，按各段地面的坡度和边界裁剪三角形。脚心按角色半径 34 厘米和最陡路沿向内收。中心从离地 19 厘米检查到 1.87 米高。离地 53.5 至 160.4 厘米的部分再向外检查 24 厘米，包括每段的端部。斜坡与转角采用保守的外包范围。飘落物和植被沿用 `inspect_route.py` 的排除表，带关节的物体另按变换后的网格复核。这一项找侵入通道的物体，地面支撑仍要单独查。
+
 游戏测试同时检查连续操控、站点、相机净空、读档、互动与加载取消。在 Metal 对照中固定相机、人物、天空和风，先重画相同状态，再单独推进局部事件。可将 `DFC_RECORD_WALKS` 设到新的空目录，额外记录每秒 24 帧的连续画面。每一帧都由游戏模拟并提交给 Metal。SwiftPM 的 native 和 swiftbuild 有不同的资源路径，两种打包方式都在签名前逐文件核对。
 
 ### 控制录制体积
@@ -77,6 +81,12 @@ DFC_RECORD_FORMAT=h264 DFC_RECORD_WALKS="$take/Walk" DFC_RECORD_REPLAYS="$take/R
 
 游戏端的 `JourneyMotion` 按同一支点在相邻时刻做球面插值。投影与可见网格共用姿态、出场权重和裁剪面。斗兽场的两场对手各自带有出场区间，子骨骼继承同一时段。初战打完后停在 8.5 秒，走到北看台再继续。存档只记行走位置和已收录内容。从后段读档时从后一场开始，不会发奖励。降低动态效果时按所在场次取固定姿态。
 
+同一条轨道在相邻采样点的转角必须小于 90 度。凤轩掀帘时应检查掌心翻转的中间姿态，避免只看两端都会通过的握持动作。正负相反的四元数表示同一朝向。
+
+收容所食堂的 `Kitchen | ` 轨道组成独立循环。首尾的位姿必须相合。不要把临别、步行或出场权重放在循环里。行医路和凤轩允许口型与衣摆同时变化，两组形变分别指向不同的关节、顶点范围和权重曲线。用 `ChapterPoseTests.swift` 里的固定镜头核对颜色与深度。
+
+光照覆盖整片场地。宽景投影每个像素对应的宽度超过 5 厘米时，`JourneyShadowDetail` 会增加一张 1024 × 1024 的局部阴影图，覆盖镜头前方 12 米宽的范围。两张图共用光向和深度区间，局部图的平移按光空间像素取整。观察诊棚里手掌与袖口的投影时，也要缓慢绕到人物背后，检查近远交界。
+
 远处雕像与近处灯具共用八个灯位。制作用 `light(..., landmark=True)` 给远处的重要局部光留位，最多四盏。其余灯按距相机的距离排序、逐渐衰减，并始终携带各自的色温。没有独立颜色和固定灯位的旧场景仍使用原有的区域灯色。
 
 ## 近景与连贯动作
@@ -85,6 +95,11 @@ DFC_RECORD_FORMAT=h264 DFC_RECORD_WALKS="$take/Walk" DFC_RECORD_REPLAYS="$take/R
 
 | 位置 | 编辑入口 | 改动后应回看 |
 | --- | --- | --- |
+| 地星同行与临别 | `visitation.py`、`visiting_pair.py`、`preparation.py`、`shelter_checks.py` | 两人走停与回望、食堂循环、手离开食架时托盘的支点 |
+| 剑阁旧味与会众 | `hearth_memory.py`、`remembered_meal.py`、`assembly.py`、`assembly_checks.py` | 食物和手的位置、苏祈年的下颌与胡须、听众足下位置、陈怀安负手 |
+| 行医、寻味与送材料 | `herb_gatherers.py`、`clasp.py`、`private_inquiry.py`、`unusual_gift.py` | 两只背篓随转身而动、拱手左右顺序、行人避让通道、抬袋时手指与袋口 |
+| 谷中追问与山台察觉气息 | `recollection.py`、`divination.py`、`sky_watch.py` | 追问时的视线，随后两次风势、竹叶、云影和转头的次序 |
+| 凤轩 | `phoenix_exit.py`、`silk_screen.py`、`augury.py`、`phoenix_checks.py` | 推演时镜面反光、坐垫与裙褶、帘片接缝和握持，从起身到松手连续观察 |
 | 灵犀谷风口 | `peach_storm.py`、`piper.py`、`jade_flute.py`、`wind_cut.py`、`spectral_host.py` | 吹孔贴唇、指尖抬落、握剑与托剑、剑尖发波、血云和阴兵从同一斜面分开 |
 | 丹宗遗址 | `dan_ruins.py`、`gratitude.py`、`bow_study.py` | 袖口、靴筒、膝褶，额头三次贴地、两次回正和最后一次起身 |
 | 庭中议事 | `council.py`、`council_cast.py`、`jade_bottle.py`、`council_checks.py` | 托瓶时的手腕和瓶内丹药。议事与突破共用一个时钟，清然的睁眼和周围人的反应在回看时也要同步 |

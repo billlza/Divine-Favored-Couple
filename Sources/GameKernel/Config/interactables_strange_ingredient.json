@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "strange_ingredient.stores.inspect",
+      "position": {
+        "x": 0.629,
+        "y": 2.631,
+        "z": 2.417
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "细看炼丹的原料",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "strange_ingredient.stores"
+    },
+    {
+      "id": "strange_ingredient.parcel.inspect",
+      "position": {
+        "x": -0.315,
+        "y": 2.631,
+        "z": -13.571
+      },
+      "radius": 5.634,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "去看玉瑶带来的袋子",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "strange_ingredient.parcel"
+    },
+    {
+      "id": "strange_ingredient.doubt.inspect",
+      "position": {
+        "x": -0.313,
+        "y": 2.631,
+        "z": -17.411
+      },
+      "radius": 3.571,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听丹云发问",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "strange_ingredient.doubt"
+    }
+  ]
+}

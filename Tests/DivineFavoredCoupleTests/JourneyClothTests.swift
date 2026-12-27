@@ -55,6 +55,29 @@ final class JourneyClothTests: XCTestCase {
         XCTAssertThrowsError(try verify(2, cut))
     }
 
+    func testSeatAndDoorStopMustLeadToTwoCompleteWalks() throws {
+        typealias Weight = SIMD2<Float>
+        func validate(_ weights: [Weight]) throws {
+            let binding = JourneyMorph.Binding(track: 0, firstVertex: 0, vertexCount: 3, targets: Data(), weights: weights)
+            try binding.validateRise(fps: 24)
+        }
+        var weights = [Weight](repeating: .zero, count: 409)
+        for i in 0..<200 { weights[i].x = min(1, Float(200-i)/32) }
+        for frame in [217, 227, 237, 247, 294, 304, 314, 324, 334, 344] {
+            for d in -4...4 { weights[frame+d].y = 1 - Float(abs(d))/4 }
+        }
+        try validate(weights)
+        for frame in [178, 232, 264, 348, 379] {
+            var broken = weights
+            broken[frame] = [0, 1]
+            XCTAssertThrowsError(try validate(broken))
+        }
+        var fewer = weights
+        for i in 213...221 { fewer[i] = .zero }
+        XCTAssertThrowsError(try validate(fewer))
+        XCTAssertThrowsError(try validate(Array(weights.dropLast())))
+    }
+
     func testGivingThanksRequiresThreeSupportedBowsAndAFullRecovery() throws {
         let standing = SIMD2<Float>.zero
         let knees = SIMD2<Float>(1, 0)

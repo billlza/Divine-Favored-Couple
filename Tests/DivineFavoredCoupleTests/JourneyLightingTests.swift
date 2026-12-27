@@ -21,7 +21,7 @@ final class JourneyLightingTests: XCTestCase {
         let palette = (0..<12).map { SIMD3(Float($0) * 0.08, 0.41, 0.32) }
         let lights = rig(count: 12, colors: palette)
         try lights.validate()
-        XCTAssertEqual(MemoryLayout<JourneyLighting.Uniforms>.stride, 28 * MemoryLayout<SIMD4<Float>>.stride)
+        XCTAssertEqual(MemoryLayout<JourneyLighting.Uniforms>.stride, 29 * MemoryLayout<SIMD4<Float>>.stride)
         for eye in [SIMD3<Float>.zero, [11, 0, 0], [5.1, 0.7, 0.3]] {
             let frame = lights.uniforms(eye: eye)
             XCTAssertEqual(frame.glow.w, 8)
@@ -30,6 +30,7 @@ final class JourneyLightingTests: XCTestCase {
             XCTAssertEqual(frame.beamAxis, .zero)
             XCTAssertEqual(frame.impactLight, .zero)
             XCTAssertEqual(frame.breach, .zero)
+            XCTAssertEqual(frame.windFront, .zero)
             var sources = Set<Int>()
             for slot in 0..<8 {
                 let lamp = slot < 4 ? frame.near[slot] : frame.far[slot - 4]
@@ -97,6 +98,73 @@ final class JourneyLightingTests: XCTestCase {
                 bytes.copyMemory(from: UnsafeRawBufferPointer(start: result.contents(), count: result.length))
             }
             return values
+        }
+    }
+
+    func testThreeReadingsOfTheMirrorNeverRecoverTheMissingTrace() throws {
+        let probe = try lightingProbe("readOracle", kernel: """
+        kernel void readOracle(constant JourneyLight& lights [[buffer(0)]],
+                               device float4* result [[buffer(1)]], uint i [[thread_position_in_grid]]) {
+            float2 uv = float2(.5+.10*float(i),.5);
+            result[i] = float4(oracleReflection(float3(.11), uv, lights.event.w), 1.);
+        }
+        """)
+        var frame = rig(count: 0, colors: nil).uniforms(eye: .zero)
+        func read(_ t: Float) throws -> [SIMD4<Float>] {
+            frame.event.w = t
+            return try probe(frame)
+        }
+        let dark = try read(17)
+        XCTAssertGreaterThan(try read(0)[0].z, dark[0].z + 0.08)
+        XCTAssertEqual(try read(2.3), dark)
+        for start: Float in [2.39, 4.01, 5.63] {
+            let ring = try read(start + 0.713)
+            XCTAssertEqual(ring[0], dark[0])
+            XCTAssertGreaterThan(ring[3].x, dark[3].x)
+        }
+        XCTAssertEqual(try read(7.25), dark)
+        XCTAssertEqual(try read(13.5), dark)
+    }
+
+    func testTraceCrossesThePoolTwiceAndSettlesWithoutAReturnStrike() throws {
+        let probe = try lightingProbe("probeTrace", kernel: """
+        kernel void probeTrace(constant JourneyLight& lights [[buffer(0)]],
+                               device float4* result [[buffer(1)]], uint i [[thread_position_in_grid]]) {
+            float3 p = lights.event.xyz;
+            if (i == 0) result[i] = lights.windFront;
+            if (i == 1) result[i] = float4(traceShade(p, lights),
+                traceShade(p + float3(24.,0.,0.), lights),
+                traceShade(p + float3(0.,0.,24.), lights), traceDistance(p, lights));
+            if (i == 2) result[i] = float4(traceSky(float3(.5), float3(0.,1.,0.), lights), 1.);
+            if (i == 3) result[i] = float4(journeyWater(p, float3(0.,1.,0.), float3(0.,1.,0.),
+                float3(.15), float3(.3), 0., lights), 1.);
+        }
+        """)
+        func light(_ time: Float) -> JourneyLighting.Uniforms {
+            var frame = rig(count: 0, colors: nil).uniforms(eye: .zero)
+            frame.event = [3.621, 12.713, -15.923, time]
+            frame.traceWind()
+            return frame
+        }
+        let clear = try probe(light(-1))
+        for t: Float in [0, 6.61, 7.121, 13.6, 14.5] {
+            XCTAssertEqual(light(t).windFront, .zero)
+            XCTAssertEqual(try probe(light(t)), clear)
+        }
+        let first = try probe(light(2.875))
+        let echo = try probe(light(9.875))
+        XCTAssertLessThan(abs(first[0].x * echo[0].x + first[0].y * echo[0].y), 0.4)
+        XCTAssertEqual(first[0].w, 1)
+        XCTAssertEqual(echo[0].w, 0.41, accuracy: 0.00001)
+        XCTAssertGreaterThan(first[1].x, 0.95)
+        XCTAssertLessThan(first[1].y, 0.001)
+        XCTAssertLessThan(echo[1].z, 0.001)
+        XCTAssertGreaterThan(echo[1].x, 0.38)
+        XCTAssertGreaterThan(try probe(light(1.875))[1].w, 4)
+        XCTAssertLessThan(try probe(light(3.875))[1].w, -4)
+        for i in [2, 3] {
+            XCTAssertGreaterThan(simd_distance(echo[i], clear[i]), 0.001)
+            XCTAssertGreaterThan(simd_distance(first[i], clear[i]), 2 * simd_distance(echo[i], clear[i]))
         }
     }
 

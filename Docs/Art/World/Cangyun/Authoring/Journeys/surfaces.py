@@ -212,6 +212,7 @@ PALETTE = {
     "rug": Surface((.137,.417,.433), "fabric", .79, saturation=.137),
     "inlaidCloth": Surface((.237,.564,.554), "fabric", .538, saturation=.191),
     "letterPaper": Surface((.976,.899,.77), roughness=.822),
+    "oracleGlass": Surface((.104,.149,.163),roughness=.151,finish="oracleGlass"),
     "bronzeGlass": Surface((.487,.332,.136), roughness=.187, finish="bronzeGlass"),
     "livingGlass": Surface((0.117, 0.37, 0.591), roughness=0.16, finish="livingGlass"),
     "ice": Surface((0.256, 0.56, 0.71), roughness=0.176),

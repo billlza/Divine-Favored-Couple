@@ -6,7 +6,7 @@ remains the rest shape, so the static USD and the real-time mesh agree there.
 
 from math import exp, sin, cos
 import numpy as np
-from drape_checks import SPEAKERS
+from drape_checks import DRAPES, SPEAKERS
 
 
 def sculpt(mesh, deform, weight, last_frame, *, names=("Gather", "Settle")):
@@ -139,32 +139,49 @@ def fold_corners(obj, material, block, linear):
 
 
 def packet(scene, sections, tracks):
-    """At most one separately rigged shape pair per scene. All its material
-    sections must be contiguous. No additional draws or per-frame uploads.
+    """One dedicated track per active shape pair. A face and a hem may
+    share a clock, never an index, triangle range or weight curve.
     """
-    from base64 import b64encode
     from movement import controller
 
-    objects = [o for o in scene.objects if o.type == "MESH" and not o.hide_render and is_drape(o)]
-    if not objects:
-        return None
-    if len(objects) != 1 or controller(objects[0]) not in tracks:
-        raise ValueError("Expected a single morphing mesh on a dedicated track")
-    cloth = objects[0]
-    speaker = SPEAKERS.get(scene["district"])
-    if speaker and speaker[0] != controller(cloth):
-        raise ValueError("The wrong speaker owns the shape keys")
-    names = ["Basis", "Speak", speaker[1]] if speaker else ["Basis", "Gather", "Settle"]
-    if list(cloth.data.shape_keys.key_blocks.keys()) != names:
-        raise ValueError(f"Unexpected shape pair on {cloth.name}")
-    bone = tracks[controller(cloth)]
+    route = scene["district"]
+    required = {}
+    if route in DRAPES:
+        required[DRAPES[route][0]] = ("cloth", ("Gather", "Settle"))
+    if route in SPEAKERS:
+        joint, second = SPEAKERS[route]
+        required[joint] = ("expression", ("Speak", second))
+    shapes = {}
+    for obj in scene.objects:
+        if obj.type != "MESH" or obj.hide_render or not is_drape(obj):
+            continue
+        name = controller(obj)
+        if name in shapes or name not in required or name not in tracks:
+            raise ValueError(f"Unexpected or shared morph track on {obj.name}")
+        field, keys = required[name]
+        if list(obj.data.shape_keys.key_blocks.keys()) != ["Basis", *keys]:
+            raise ValueError(f"Unexpected {field} shape keys on {obj.name}")
+        shapes[name] = obj
+    if shapes.keys() != required.keys():
+        raise ValueError(f"Missing shapes on {required.keys() - shapes.keys()}")
+    bound = {tracks[name] for name in shapes}
+    if any((section.track in bound) != (section.targets is not None) for section in sections):
+        raise ValueError("A separate track is required for each shape pair")
+    return {
+        required[name][0]: shape_range(scene, sections, tracks[name], shapes[name])
+        for name in required
+    }
+
+
+def shape_range(scene, sections, bone, mesh):
+    """Keep the order used by the Metal geometry buffer, across all materials."""
+    from base64 import b64encode
+
     offset = 0
     first = None
     blocks = []
     for section in sections:
-        if (section.track == bone) != (section.targets is not None):
-            raise ValueError("A separate track is required for shape keys")
-        if section.targets is not None:
+        if section.track == bone:
             if first is None:
                 first = offset
             if offset != first + sum(map(len, blocks)) or len(section.targets) != len(section.points):
@@ -178,7 +195,7 @@ def packet(scene, sections, tracks):
     try:
         for frame in range(1, scene.frame_end + 1):
             scene.frame_set(frame)
-            weights.append([round(k.value, 7) for k in cloth.data.shape_keys.key_blocks[1:]])
+            weights.append([round(k.value, 7) for k in mesh.data.shape_keys.key_blocks[1:]])
     finally:
         scene.frame_set(scene["chapter_still"])
     return dict(

@@ -173,6 +173,9 @@ def rig(scene):
         still=scene["chapter_still"] - 1,
         tracks=list(tracks.values()),
     )
+    ambient = [i for i, name in enumerate(names) if scene.objects[name].get("ambient_cycle")]
+    if ambient:
+        data["ambientTracks"] = ambient
     if marks := sole_marks(scene, names):
         data["soles"] = marks
     return data

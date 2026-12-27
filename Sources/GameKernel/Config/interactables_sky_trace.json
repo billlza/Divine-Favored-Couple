@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "sky_trace.wind.inspect",
+      "position": {
+        "x": -1.037,
+        "y": 11.666,
+        "z": 12.322
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "仰望山顶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sky_trace.wind"
+    },
+    {
+      "id": "sky_trace.restraint.inspect",
+      "position": {
+        "x": 0.841,
+        "y": 12.707,
+        "z": -9.951
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "留意张梦初的手",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sky_trace.restraint"
+    },
+    {
+      "id": "sky_trace.echo.inspect",
+      "position": {
+        "x": 0.04,
+        "y": 12.707,
+        "z": -23.728
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "分辨两股气息",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sky_trace.echo"
+    }
+  ]
+}

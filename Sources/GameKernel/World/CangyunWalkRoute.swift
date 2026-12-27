@@ -32,7 +32,11 @@ public struct CangyunWalkRoute: Sendable {
         case deadSite = "dead_site", linchuan, bloodKiln = "blood_kiln"
         case sectSendoff = "sect_sendoff", zhongzhou, ruins, wilds, sectStandoff = "sect_standoff"
         case rosyCliff = "rosy_cliff", yaochiCell = "yaochi_cell", swordTomb = "sword_tomb"
-        case yaochiFurnace = "yaochi_furnace", lingxiStorm = "lingxi_storm", danRuins = "dan_ruins"
+        case soulVisit = "soul_visit", pepperMemory = "pepper_memory", rovingHealers = "roving_healers"
+        case hiddenErrand = "hidden_errand", strangeIngredient = "strange_ingredient"
+        case jiangeAssembly = "jiange_assembly", yaochiFurnace = "yaochi_furnace", lingxiStorm = "lingxi_storm"
+        case lostDisciple = "lost_disciple", danRuins = "dan_ruins", skyTrace = "sky_trace"
+        case phoenixLitter = "phoenix_litter"
         case council, yaochiGarden = "yaochi_garden", yaochiElixir = "yaochi_elixir", shelter
         case clearPool = "clear_pool", zhenwu, skyBarge = "sky_barge", tigerSpire = "tiger_spire"
         case thunderBasin = "thunder_basin", peachIsle = "peach_isle", vault, yueying
@@ -53,7 +57,9 @@ public struct CangyunWalkRoute: Sendable {
             switch self {
             case .mountainPatrol, .qingyunDuel, .tianquan, .ascendantLodge, .wetland, .longteng,
                  .deadSite, .linchuan, .bloodKiln, .sectSendoff, .wilds, .sectStandoff, .rosyCliff,
-                 .yaochiCell, .swordTomb, .yaochiFurnace, .lingxiStorm, .danRuins, .council,
+                 .yaochiCell, .swordTomb, .soulVisit, .pepperMemory, .rovingHealers, .hiddenErrand,
+                 .strangeIngredient, .jiangeAssembly, .yaochiFurnace, .lingxiStorm, .lostDisciple,
+                 .danRuins, .skyTrace, .phoenixLitter, .council,
                  .yaochiGarden, .yaochiElixir, .shelter, .clearPool, .zhenwu, .tigerSpire, .thunderBasin,
                  .peachIsle, .vault, .spiritMine, .cangbo, .nightclub, .tigerSword, .demonTower,
                  .undercourt, .canglan, .gateMirror, .fireBridge, .thunderPrison, .executionDais,

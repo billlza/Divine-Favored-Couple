@@ -77,10 +77,31 @@ struct JourneyLighting: Decodable, Sendable {
         var beamAxis: SIMD4<Float> = .zero
         var impactLight: SIMD4<Float> = .zero
         var breach: SIMD4<Float> = .zero
+        /// Unit propagation in the XZ plane, signed distance of the
+        /// front past the mountain platform, and its pressure envelope.
+        /// Sky, foliage and pool must agree even during a replay scrub.
+        var windFront: SIMD4<Float> = .zero
         var near = matrix_identity_float4x4
         var far = matrix_identity_float4x4
         var nearColors = matrix_identity_float4x4
         var farColors = matrix_identity_float4x4
+
+        /// Chapter 314 has two separate observers. The second disturbance
+        /// is weaker and crosses the first direction. There is no return shot.
+        mutating func traceWind() {
+            let time = event.w
+            let first = time < 6.875
+            let delta = time - (first ? 2.875 : 9.875)
+            let lift = simd_smoothstep(-2.75, -0.42, delta)
+            let settle = 1 - simd_smoothstep(0.28, 3.64, delta)
+            let pressure = (first ? 1 : 0.41) * lift * settle
+            guard pressure > 0 else {
+                windFront = .zero
+                return
+            }
+            let direction = simd_normalize(first ? SIMD2<Float>(1, 0.09) : SIMD2<Float>(-0.23, -1))
+            windFront = SIMD4(direction.x, direction.y, delta * (first ? 4.5 : 3.25), pressure)
+        }
 
         /// Keep the red bounce and the brief cold reflection on the same
         /// clock as the moving cloud ranks, including during a replay.
@@ -174,7 +195,7 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
 
     var isMirror: Bool { self == .livingGlass || self == .portraitGlass || self == .handsetGlass || self == .bronzeGlass }
 
-    case riverMist, movingGlass, cloudSteel, fineHair, ghostHem, swordTrace, bronzeGlass, irisGlaze, fittedSilk
+    case riverMist, movingGlass, cloudSteel, fineHair, ghostHem, swordTrace, bronzeGlass, irisGlaze, fittedSilk, oracleGlass
 
     var index: Float {
         switch self {
@@ -252,6 +273,7 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
         case .bronzeGlass: 71
         case .irisGlaze: 72
         case .fittedSilk: 73
+        case .oracleGlass: 74
         }
     }
 
@@ -279,7 +301,7 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
     var castsShadow: Bool {
         switch self {
         case .matter, .foliage, .snow, .lantern, .silk, .flags, .mountain, .alpine, .basalt, .alloy, .assay: true
-        case .polished, .fittedSilk: true
+        case .polished, .fittedSilk, .oracleGlass: true
         case .pelt: true
         case .drift: true
         case .cinnabar: true

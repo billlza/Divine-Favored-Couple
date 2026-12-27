@@ -107,6 +107,35 @@ struct ChapterPerformance: Sendable {
         case .rosyCliff: Cue(action: .sequence, range: 8.187...22, duration: 13.25, origin: [0.239, 12.21, -25.947])
         case .yaochiCell: Cue(action: .sequence, range: 9.741...20, duration: 13.75, origin: [-0.161, 2.556, -22.137],
             contacts: [Contact(233, .summons), Contact(249, .summons)])
+        case .soulVisit:
+            Cue(action: .sequence, range: -8.765...25.61, duration: 17.25,
+                origin: [3.847, 1.731, -11.124],
+                intermission: Intermission(seconds: 8, resumeAt: 7.171, firstStill: 5.25))
+        case .pepperMemory:
+            Cue(action: .sequence, range: -18.41 ... -1.025, duration: 11.5,
+                origin: [3.551, 7.57, 8.437])
+        case .rovingHealers:
+            Cue(action: .sequence, range: -30.083...34.1, duration: 18.5,
+                origin: [3.617, 8.515, -19.712],
+                intermission: Intermission(seconds: 7.25, resumeAt: 8.071, firstStill: 3.75))
+        case .hiddenErrand:
+            Cue(action: .sequence, range: -0.341...27.3, duration: 13.5,
+                origin: [4.177, 7.294, -12.956])
+        case .strangeIngredient:
+            Cue(action: .sequence, range: -6.231...19.4, duration: 13.75,
+                origin: [-0.673, 2.412, -22.843])
+        case .jiangeAssembly:
+            Cue(action: .sequence, range: 2.62...23.15, duration: 12.5,
+                origin: [3.19, 8.636, -20.151])
+        case .lostDisciple:
+            Cue(action: .sequence, range: -0.65...27.62, duration: 13,
+                origin: [3.946, 10.65, -14.413])
+        case .skyTrace:
+            Cue(action: .sequence, range: -0.21...30, duration: 14.5,
+                origin: [3.621, 12.713, -15.923])
+        case .phoenixLitter:
+            Cue(action: .sequence, range: -0.127...25.71, duration: 17,
+                origin: [4.917, 17.817, -16.83])
         case .yaochiFurnace: Cue(action: .sequence, range: 8.616...19, duration: 11.75, origin: [-0.317, 2.371, -22.753])
         case .swordTomb:
             Cue(action: .sequence, range: -32.271...25, duration: 20, origin: [-0.33, 4.091, -1.33],
@@ -185,6 +214,24 @@ struct ChapterPerformance: Sendable {
         case "yaochi_furnace.dust": (age ?? -1) >= 3.63
         case "sword_tomb.promise": (age ?? -1) >= 4.37
         case "sword_tomb.startle": (age ?? -1) >= 14.23
+        case "soul_visit.walk": (age ?? -1) >= 4.25
+        case "soul_visit.parting": (age ?? -1) >= 14.375
+        case "pepper_memory.taste": (age ?? -1) >= 4.75
+        case "roving_healers.journey": (age ?? -1) >= 2.75
+        case "roving_healers.fee": (age ?? -1) >= 15.75
+        case "roving_healers.venom": (age ?? -1) >= 10.25
+        case "hidden_errand.question": (age ?? -1) >= 7.25
+        case "hidden_errand.flavours": (age ?? -1) >= 10.75
+        case "strange_ingredient.parcel": (age ?? -1) >= 5.75
+        case "strange_ingredient.doubt": (age ?? -1) >= 9.5
+        case "jiange_assembly.welcome": (age ?? -1) >= 5.25
+        case "jiange_assembly.lesson": (age ?? -1) >= 9.625
+        case "lost_disciple.choice": (age ?? -1) >= 6.25
+        case "lost_disciple.silence": (age ?? -1) >= 10.25
+        case "sky_trace.restraint": (age ?? -1) >= 6.25
+        case "sky_trace.echo": (age ?? -1) >= 10.5
+        case "phoenix_litter.curtain": (age ?? -1) >= 13.5
+        case "phoenix_litter.report": (age ?? -1) >= 5.125
         case "lingxi_storm.flute": (age ?? -1) >= 2.125
         case "lingxi_storm.breach": (age ?? -1) >= 8.625
         case "council.bottle": (age ?? -1) >= 6.125

@@ -144,11 +144,11 @@ def support_contact(scene):
     print(f"Longteng | grip gap {gap * 1000:.4f} mm, body clear of the blade", flush=True)
 
 
-def natural_salute(scene):
+def natural_salute(scene, names=("Mu Congyu", "Lin Dong"), floor=1.436):
     """Both palms are rigidly coupled for the clasp; check the actual surfaces."""
     from board_contact import vertices
 
-    for name in ("Mu Congyu", "Lin Dong"):
+    for name in names:
         pair = [scene.objects[f"{name} | cuff {sign}"] for sign in (-1, 1)]
         if not pair[0].parent or pair[0].parent != pair[1].parent:
             raise ValueError(f"{name}: wrists no longer form one clasp")
@@ -166,7 +166,7 @@ def natural_salute(scene):
         if palms[0].overlap(palms[1]) or gap > 0.001:
             raise ValueError(f"{name}: the palms penetrate or separate")
         base = scene.objects[name + " | hem and shoes"]
-        if base.parent or abs(at(base, local(base))[:, 2].min() - 1.436) > 0.008:
+        if base.parent or abs(at(base, local(base))[:, 2].min() - floor) > 0.008:
             raise ValueError(f"{name}: the bow moved the supporting feet")
         print(f"{name} | palms clear, {1000 * gap:.4f} mm gap, fixed feet", flush=True)
 
@@ -510,6 +510,31 @@ def registry(scene):
     )
 
 
+def shopfront_clearance(scene):
+    """Keep sleeves as well as feet on the shop side of the walkable boundary."""
+    from book import PathProfile
+
+    route = PathProfile(scene["district"])
+    gaps = []
+    for index in range(3):
+        key = f"Neighbour {index}"
+        pieces = (scene.objects[key], scene.objects[key + " | visage"])
+        points = np.vstack([at(part, local(part)) for part in pieces])
+        if not len(points) or not np.isfinite(points).all():
+            raise ValueError(f"{key}: invalid shopfront mesh")
+        # The left boundary is piecewise linear. Test both ends of the
+        # occupant's extent and every station between them, even if no
+        # vertex happens to coincide with a corner of the lane.
+        x, y = points[:, :2].T
+        inside = (route.d > y.min()) & (route.d < y.max())
+        span = np.r_[y.min(), route.d[inside], y.max()]
+        space = np.interp(span, route.d, route.left).min() - x.max()
+        if space < 0.08:
+            raise ValueError(f"{key}: {space:.3f} m clearance along the left of the lane")
+        gaps.append(space)
+    print(f"Danzong | shopfront clearance {min(gaps):.3f} m")
+
+
 def verify_action(scene, name):
     if name == "sect_sendoff":
         from sect_checks import counsel
@@ -538,6 +563,36 @@ def verify_action(scene, name):
         from tomb_checks import encounter
 
         encounter(scene)
+    elif name == "hidden_errand":
+        shopfront_clearance(scene)
+    elif name == "jiange_assembly":
+        from assembly_checks import verify_assembly
+
+        verify_assembly(scene)
+    elif name == "pepper_memory":
+        from prop_contact import aftertaste
+
+        aftertaste(scene)
+    elif name == "phoenix_litter":
+        from phoenix_checks import verify_exit
+
+        verify_exit(scene)
+    elif name == "sky_trace":
+        from sky_watch import verify_trace
+
+        verify_trace(scene)
+    elif name == "roving_healers":
+        from herb_gatherers import departure
+
+        departure(scene)
+    elif name == "soul_visit":
+        from shelter_checks import delivery
+
+        delivery(scene)
+    elif name == "strange_ingredient":
+        from yaochi_checks import ingredient
+
+        ingredient(scene)
     elif name == "yaochi_furnace":
         from yaochi_checks import trial
 

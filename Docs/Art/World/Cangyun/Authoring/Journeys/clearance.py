@@ -11,6 +11,31 @@ import numpy as np
 from drape_checks import check_poses
 
 
+# These materials have no rigid volume at shoe or shoulder height.
+SOFT = {
+    "squall",
+    "bulwark",
+    "sprayFoam",
+    "foliage",
+    "flakes",
+    "petals",
+    "sparks",
+    "mist",
+    "stars",
+    "burst",
+    "ribbons",
+    "ring",
+    "lightning",
+    "rune",
+    "flags",
+    "shard",
+}
+
+
+WALL_REACH = 0.24
+WALL_HEIGHTS = (0.535, 1.185, 1.604)
+
+
 def frames(track):
     rows = np.asarray(track["samples"], dtype=float)
     half = (rows[:-1] + rows[1:]) * 0.5
@@ -175,6 +200,62 @@ def check_terrain(p, doc, positions, indices):
             raise ValueError(f"{p.name}: terrain covers walk surface on span {i}: {face.round(3)}")
 
 
+def standing_volumes(profile):
+    """Sweep the clearances of inspect_route between its foot probes.
+
+    The centre can step across a threshold. Hip, chest and shoulder need
+    the horizontal clearance as well, including at turns and on grades.
+    Expanding the six support planes of each convex span is conservative
+    near the end caps. Extend the grade vertically as well as sideways.
+    """
+    for span, foot in enumerate(spans(profile, footing=True)):
+        for label, reach, low, high in (
+            ("centre", 0.0, 0.19, 1.87),
+            ("torso", WALL_REACH, WALL_HEIGHTS[0], WALL_HEIGHTS[-1]),
+        ):
+            planes = foot.copy()
+            # First four planes limit distance and side. The last two
+            # bound height relative to the motor's interpolated floor.
+            planes[:4, 3] += reach * np.linalg.norm(planes[:4, :3], axis=1)
+            planes[4, 3] -= low - 0.01
+            planes[5, 3] += high - 1.87
+            planes[4:, 3] += reach * np.abs(planes[4:, 2])
+            yield span, label, planes
+
+
+def check_static(profile, doc, positions, indices):
+    """Check fixed scenery in the actual packed draw ranges, even between ray samples."""
+    volumes = tuple(standing_volumes(profile))
+    low = np.array([min(profile.left) - WALL_REACH, min(profile.z) + 0.19, -max(profile.d) - WALL_REACH])
+    high = np.array([max(profile.right) + WALL_REACH, max(profile.z) + 1.87, -min(profile.d) + WALL_REACH])
+    xyz = positions[:, :3]
+    for part in doc["parts"]:
+        material = doc["materials"][part["material"]]
+        if part.get("anchor") or material["journeySurface"] in SOFT:
+            continue
+        first, end = part["firstIndex"], part["firstIndex"] + part["indexCount"]
+        for offset in range(first, end, 300_000):
+            faces = indices[offset:min(offset + 300_000, end)].reshape(-1, 3)
+            # A rail can span the whole walkway without a single vertex
+            # falling inside the broad phase. Test full triangle bounds.
+            a, b, c = (xyz[ids] for ids in faces.T)
+            lower = np.minimum(np.minimum(a, b), c)
+            upper = np.maximum(np.maximum(a, b), c)
+            possible = (upper > low).all(axis=1) & (lower < high).all(axis=1)
+            if not possible.any():
+                continue
+            for span, label, planes in volumes:
+                overlap = possible & (upper[:, 2] > -planes[1, 3]) & (lower[:, 2] < planes[0, 3])
+                if not overlap.any():
+                    continue
+                ids, remap = np.unique(faces[overlap], return_inverse=True)
+                for face in intrusions(xyz[ids].astype(float), remap.reshape(-1, 3), planes):
+                    raise ValueError(
+                        f"{profile.name}: {material['name']} blocks {label} on span {span} "
+                        f"near {face.mean(axis=0).round(3)}"
+                    )
+
+
 def intrusions(points, triangles, planes):
     """Reject on separating planes first. Clip only straddling triangles."""
     cuts = points @ planes[:, :3].T + planes[:, 3]
@@ -193,7 +274,7 @@ def sweep(p, doc, positions, indices):
     normals = planes[:, :, :3]
     signs = np.abs(normals)
     checked = 0
-    garment = check_poses(doc, indices, positions) if "cloth" in doc or "expression" in doc else None
+    shapes = check_poses(doc, indices, positions)
     for i, track in enumerate(doc["motion"]["tracks"]):
         pieces = [
             indices[part["firstIndex"] : part["firstIndex"] + part["indexCount"]]
@@ -204,7 +285,7 @@ def sweep(p, doc, positions, indices):
         mesh = positions[used, :3].astype(float)
         triangles = remap.reshape(-1, 3)
         r, t = frames(track)
-        drape = garment if garment and garment.track == i else None
+        drape = shapes.get(i)
         # Every pose is a convex combination. The three endpoint boxes
         # bound the moving cloth, including half frames, before rotation.
         bounds = np.vstack((mesh, mesh + drape.gather, mesh + drape.settle)) if drape else mesh

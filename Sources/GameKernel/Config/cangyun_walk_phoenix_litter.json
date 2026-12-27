@@ -1,0 +1,30 @@
+{
+  "version": 3,
+  "id": "phoenix_litter",
+  "spawn": {
+    "x": -0.711,
+    "distance": -26.411
+  },
+  "pavingStartsAt": -18,
+  "roofs": [
+    {
+      "near": -17,
+      "far": 26,
+      "height": 21.328
+    }
+  ],
+  "stations": [
+    {"distance": -31, "left": -3.353, "right": 0.573, "height": 16.473, "district": "凤轩 · 云上"},
+    {"distance": -24, "left": -1.88, "right": 1.88, "height": 16.473},
+    {"distance": -19, "left": -0.871, "right": 2.091, "height": 16.473, "district": "凤轩 · 外廊"},
+    {"distance": -12, "left": -0.216, "right": 2.452, "height": 16.473},
+    {"distance": -6, "left": -1.844, "right": 1.844, "height": 16.473},
+    {"distance": -1, "left": -1.892, "right": 1.144, "height": 16.473, "district": "凤轩 · 推演"},
+    {"distance": 4, "left": -2.221, "right": 1.139, "height": 16.473},
+    {"distance": 9, "left": -1.817, "right": 1.817, "height": 16.473, "district": "凤轩 · 禀报"},
+    {"distance": 14, "left": -1.68, "right": 1.68, "height": 16.473},
+    {"distance": 19, "left": -1.293, "right": 2.035, "height": 16.473},
+    {"distance": 22, "left": -1.812, "right": 1.526, "height": 16.473, "district": "凤轩 · 帘前"},
+    {"distance": 29, "left": -2.936, "right": 1.196, "height": 16.473}
+  ]
+}

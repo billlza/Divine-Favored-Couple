@@ -318,7 +318,7 @@ def cangbo(p, rng):
     weather(spell, "embers", ((-7, 7), (-19, 18), (1.3, 9.0)), 434, 0.022, rng)
     spell.build()
     for side in (-1, 1):
-        a = p.edge(2.68, side) + side * 0.383
+        a = p.edge(2.68, side) + side * 0.704
         attendant(
             "Formation keeper",
             (a, 2.68, 1.743),

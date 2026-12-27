@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "pepper_memory.taste",
+      "lines": [
+        {
+          "id": "pepper_memory.taste.note",
+          "speaker": "初尝",
+          "text": "苏祈年吃了一根辣条。这一口辣，叫他想起了小时候家里的味道。"
+        }
+      ]
+    },
+    {
+      "id": "pepper_memory.hearth",
+      "lines": [
+        {
+          "id": "pepper_memory.hearth.note",
+          "speaker": "父母的手艺",
+          "text": "母亲的辣酱，父亲头一回做的叫花鸡。许久不曾想起的滋味，一样样又回来了。"
+        }
+      ]
+    },
+    {
+      "id": "pepper_memory.table",
+      "lines": [
+        {
+          "id": "pepper_memory.table.note",
+          "speaker": "下馆子",
+          "text": "家里攒够了钱，全家人头一回下馆子。如今的剑阁阁主，还记得那一顿饭。"
+        }
+      ]
+    }
+  ]
+}

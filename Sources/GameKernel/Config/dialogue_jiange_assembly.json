@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "jiange_assembly.guests",
+      "lines": [
+        {
+          "id": "jiange_assembly.guests.note",
+          "speaker": "百余人",
+          "text": "剑阁第一回开这样的大会。陈怀安望向场中，苏阁主竟请来了百余名女修。"
+        }
+      ]
+    },
+    {
+      "id": "jiange_assembly.welcome",
+      "lines": [
+        {
+          "id": "jiange_assembly.welcome.note",
+          "speaker": "咕咚",
+          "text": "苏祈年轻咳一声，才说了句欢迎，便把这场会的名字说岔了。他扭头去看陈怀安。"
+        }
+      ]
+    },
+    {
+      "id": "jiange_assembly.lesson",
+      "lines": [
+        {
+          "id": "jiange_assembly.lesson.note",
+          "speaker": "股东",
+          "text": "陈怀安背着双手。那两个字，明明已教过许多遍了。苏阁主这回可记清了？"
+        }
+      ]
+    }
+  ]
+}

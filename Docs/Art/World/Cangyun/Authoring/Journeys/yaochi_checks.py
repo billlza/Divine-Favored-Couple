@@ -134,3 +134,13 @@ def trial(scene):
         raise ValueError(f"Dropped or tipped saucer: {frames} poses, travel {delta}, normal {min(tilt)}")
     person(scene, "Danyun")
     print(f"Furnace | {frames} poses, palm gap {distance * 1000:.3f} mm, lift {delta * 100:.2f} cm")
+
+
+def ingredient(scene):
+    """The same prisoner sees food instead of the expected herbs."""
+    from prop_contact import offered_packet
+
+    anchors(scene)
+    offered_packet(scene,"Yuyao | herb substitute","Yuyao | arm +1 | palm",
+        ("Yuyao | arm -1 | palm","Yuyao | visage","Yuyao | arm -1 | cuff",
+         "Danyun | arm +1 | palm","Danyun | arm -1 | palm","Danyun | visage"))

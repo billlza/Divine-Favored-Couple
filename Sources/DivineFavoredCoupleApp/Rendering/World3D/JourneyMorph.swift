@@ -9,12 +9,15 @@ import simd
 struct JourneyMorph {
     enum Purpose: Equatable {
         case collapse, prostration, ascent, procession, speech, counsel, protest, astonishment
+        case inquiry, memory, summons, diagnosis, departure, rising
 
         static func garment(for route: CangyunWalkRoute.ID?) -> Self? {
             switch route {
             case .arenaFinal: .collapse
             case .danRuins: .prostration
             case .yaochiGarden: .ascent
+            case .rovingHealers: .departure
+            case .phoenixLitter: .rising
             case .yaochiElixir: .procession
             default: nil
             }
@@ -23,8 +26,13 @@ struct JourneyMorph {
         static func expression(for route: CangyunWalkRoute.ID?) -> Self? {
             switch route {
             case .bloodKiln: .speech
-            case .sectSendoff, .sectStandoff, .rosyCliff, .swordTomb: .counsel
-            case .yaochiCell: .protest
+            case .sectSendoff, .sectStandoff, .rosyCliff, .swordTomb, .jiangeAssembly, .pepperMemory:
+                .counsel
+            case .yaochiCell, .strangeIngredient: .protest
+            case .hiddenErrand: .inquiry
+            case .lostDisciple: .memory
+            case .phoenixLitter: .summons
+            case .rovingHealers: .diagnosis
             case .council: .astonishment
             default: nil
             }
@@ -34,12 +42,18 @@ struct JourneyMorph {
             switch self {
             case .collapse: "Tang | stride"
             case .prostration: "Zhou | silk"
+            case .departure: "Messenger | stride"
+            case .rising: "Yuyao | stride"
             case .ascent: "Zhang | stride"
             case .procession: "Danyun | stride"
             case .speech: "Broadcast | expression"
             case .counsel: "Su | expression"
             case .protest: "Danyun | expression"
             case .astonishment: "Zhang | expression"
+            case .inquiry: "Dan pupil | expression"
+            case .memory: "Taoist | expression"
+            case .summons: "Yuyao | expression"
+            case .diagnosis: "Healer | expression"
             }
         }
 
@@ -47,13 +61,12 @@ struct JourneyMorph {
             switch self {
             case .collapse: 0.01...0.5
             case .prostration: 0.45...0.61
-            case .ascent, .procession: 0.06...0.231
-            case .speech, .counsel, .protest, .astonishment: 0.003...0.021
+            case .ascent, .procession, .departure: 0.06...0.231
+            case .rising: 0.043...0.79
+            case .speech, .counsel, .protest, .astonishment, .inquiry, .memory, .summons, .diagnosis: 0.003...0.021
             }
         }
     }
-    let purpose: Purpose
-
     struct Binding: Decodable {
         let track: Int
         let firstVertex: Int
@@ -81,6 +94,32 @@ struct JourneyMorph {
                 prior = pose
             }
             guard holds == steps else { throw Failure.invalidAsset }
+        }
+
+        /// The seated panels flatten once. The travelling panels lift
+        /// on each support transfer and rest while Yuyao draws the curtain.
+        func validateRise(fps: Int) throws {
+            guard fps == 24, weights.count == 409 else { throw Failure.invalidAsset }
+            var seat: Float = 1
+            var billow: Float = 0
+            var first = 0, second = 0
+            for (frame, pose) in weights.enumerated() {
+                guard pose.x <= seat, seat - pose.x < 0.083, abs(pose.y - billow) < 0.33,
+                      frame >= 166 || pose.x == 1, frame < 207 || pose.x == 0
+                else { throw Failure.invalidAsset }
+                let lift = billow <= 0.97 && pose.y > 0.97
+                switch frame {
+                case 208..<257:
+                    if lift { first += 1 }
+                case 285..<354:
+                    if lift { second += 1 }
+                default:
+                    guard pose.y == 0 else { throw Failure.invalidAsset }
+                }
+                seat = pose.x
+                billow = pose.y
+            }
+            guard first == 4, second == 6 else { throw Failure.invalidAsset }
         }
 
         /// X is the tall kneel and Y the full weight on hands and knees.
@@ -128,6 +167,8 @@ struct JourneyMorph {
             else { throw Failure.invalidAsset }
             switch purpose {
             case .prostration: try validateBows(fps: motion.fps)
+            case .departure: try validateWalk(steps: 12, fps: motion.fps)
+            case .rising: try validateRise(fps: motion.fps)
             case .ascent: try validateWalk(steps: 18, fps: motion.fps)
             case .procession: try validateWalk(steps: 32, fps: motion.fps)
             default: break
@@ -189,43 +230,81 @@ struct JourneyMorph {
         static let byteCount = MemoryLayout<Self>.stride
     }
 
-    let buffer: MTLBuffer
-    private let stride: Int
-    private let soles: SIMD3<Float>
-    private let range: SIMD2<Float>
-    private let weights: [SIMD2<Float>]
+    /// Two independent ranges share one immutable GPU allocation. Cloth
+    /// comes first in the allocation, even when the facial vertices come
+    /// first in the world mesh. Each range keeps its own animation curve.
+    struct Channel {
+        let purpose: Purpose
+        let joint: Int
+        let pivot: SIMD3<Float>
+        private let range: SIMD2<Float>
+        private let weights: [SIMD2<Float>]
 
-    init(_ binding: Binding, for purpose: Purpose, motion: JourneyMotion, parts: [CangyunRuntimeScene.Part],
-         vertices: Data, indices: Data, device: MTLDevice) throws {
-        self.purpose = purpose
-        try binding.validate(for: purpose, motion: motion, parts: parts, vertices: vertices, indices: indices)
-        let allocation = binding.targets.withUnsafeBytes { raw -> MTLBuffer? in
+        init(_ binding: Binding, purpose: Purpose, motion: JourneyMotion) {
+            self.purpose = purpose
+            joint = binding.track
+            pivot = motion.tracks[binding.track].pivot
+            range = SIMD2(Float(binding.firstVertex), Float(binding.vertexCount))
+            weights = binding.weights
+        }
+
+        func uniform(at frame: Float) -> SIMD4<Float> {
+            let i = Int(frame)
+            let a = weights[i], b = weights[min(i + 1, weights.count - 1)]
+            let w = a + (b - a) * (frame - Float(i))
+            return SIMD4(range.x, range.y, w.x, w.y)
+        }
+    }
+
+    /// Must agree with the two float4 values in WalkFrame.
+    struct Uniforms {
+        var cloth: SIMD4<Float> = .zero
+        var expression: SIMD4<Float> = .zero
+    }
+
+    let buffer: MTLBuffer
+    let cloth: Channel?
+    let expression: Channel?
+
+    init?(cloth: Binding?, expression: Binding?, route: CangyunWalkRoute.ID?,
+          motion: JourneyMotion?, parts: [CangyunRuntimeScene.Part],
+          vertices: Data, indices: Data, device: MTLDevice) throws {
+        let garment = Purpose.garment(for: route)
+        let speaker = Purpose.expression(for: route)
+        guard (garment != nil) == (cloth != nil), (speaker != nil) == (expression != nil) else {
+            throw Failure.invalidAsset
+        }
+        guard cloth != nil || expression != nil else { return nil }
+        guard let motion else { throw Failure.invalidAsset }
+
+        var bytes = Data()
+        func channel(_ source: Binding?, purpose: Purpose?) throws -> Channel? {
+            guard let source, let purpose else { return nil }
+            try source.validate(for: purpose, motion: motion, parts: parts, vertices: vertices, indices: indices)
+            bytes.append(source.targets)
+            return Channel(source, purpose: purpose, motion: motion)
+        }
+        self.cloth = try channel(cloth, purpose: garment)
+        self.expression = try channel(expression, purpose: speaker)
+        let allocation = bytes.withUnsafeBytes { raw -> MTLBuffer? in
             guard let address = raw.baseAddress else { return nil }
             return device.makeBuffer(bytes: address, length: raw.count, options: .storageModeShared)
         }
         guard let allocation else { throw Failure.allocationFailed }
         buffer = allocation
-        stride = binding.track
-        soles = motion.tracks[stride].pivot
-        range = SIMD2(Float(binding.firstVertex), Float(binding.vertexCount))
-        weights = binding.weights
     }
 
-    /// The stride pivot is at the soles on a level floor. As the body
-    /// rolls, widen the diffuse contact shadow along that same moving axis.
+    func uniform(at frame: Float) -> Uniforms {
+        Uniforms(cloth: cloth?.uniform(at: frame) ?? .zero,
+                 expression: expression?.uniform(at: frame) ?? .zero)
+    }
+
     func contact(in pose: [simd_float4x4]) -> (foot: SIMD4<Float>, back: SIMD4<Float>)? {
-        guard purpose == .collapse else { return nil }
-        let transform = pose[stride]
-        let foot = transform * SIMD4(soles + SIMD3(0, 0.12, 0), 1)
-        let back = transform * SIMD4(soles + SIMD3(0, 1.58, 0), 1)
-        let span = max(0, min(1, (0.57 - (back.y - soles.y)) / 0.30))
-        return (SIMD4(foot.x, soles.y, foot.z, 0.58), SIMD4(back.x, soles.y, back.z, span))
-    }
-
-    func uniform(at frame: Float) -> SIMD4<Float> {
-        let i = Int(frame)
-        let a = weights[i], b = weights[min(i + 1, weights.count - 1)]
-        let w = a + (b - a) * (frame - Float(i))
-        return SIMD4(range.x, range.y, w.x, w.y)
+        guard let cloth, cloth.purpose == .collapse else { return nil }
+        let transform = pose[cloth.joint]
+        let foot = transform * SIMD4(cloth.pivot + SIMD3(0, 0.12, 0), 1)
+        let back = transform * SIMD4(cloth.pivot + SIMD3(0, 1.58, 0), 1)
+        let span = max(0, min(1, (0.57 - (back.y - cloth.pivot.y)) / 0.30))
+        return (SIMD4(foot.x, cloth.pivot.y, foot.z, 0.58), SIMD4(back.x, cloth.pivot.y, back.z, span))
     }
 }

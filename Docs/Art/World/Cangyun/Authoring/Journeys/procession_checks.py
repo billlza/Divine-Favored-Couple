@@ -24,7 +24,7 @@ def cast(scene, primary, labels):
     return ms, count, curve
 
 
-def travel(p, ms, count, label, path, pavement):
+def travel(p, ms, count, label, path, pavement, *, measure=None, bearing=0.):
     hem = ms[label + " | hem and shoes"]
     chest = ms[label]
     legs = []
@@ -72,6 +72,8 @@ def travel(p, ms, count, label, path, pavement):
                 expect(a, b, i, touching=True)
             for a, b in ((palm, cuff), (palm, chest), (palm, hem), (cuff, chest), (cuff, hem)):
                 expect(a, b, i)
+        if measure:
+            measure(i, actors)
         gaps.append(check)
         foot_positions.append(positions)
     gaps = np.array(gaps)
@@ -99,8 +101,9 @@ def travel(p, ms, count, label, path, pavement):
         both = positions[pause]
         if gaps[pause].max() > 0.0013 or np.max(np.abs(both - both[0])) > 0.0001:
             raise ValueError(f"{label} shifted during the pause")
-    travel = np.abs(positions[-1, :, 1] - positions[0, :, 1])
-    if largest > 0.0001 or not np.allclose(travel, abs(path.first - path.last), atol=0.008):
+    travel = positions[-1, :, :2] - positions[0, :, :2]
+    planned = (path.last - path.first) * np.array([-np.sin(bearing), np.cos(bearing)])
+    if largest > 0.0001 or not np.allclose(travel, planned, atol=0.008):
         raise ValueError(f"{label}: sliding stance or short walk: {largest} / {travel}")
     print(
         f"{label} | {count} samples, {path.steps} steps, {largest * 1000:.4f} mm slip, "

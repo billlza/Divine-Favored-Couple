@@ -73,8 +73,8 @@
       ]
     ]
   },
-  "sourceRouteSHA256": "481e84b0f9acc968489a9a7ff9be0efe604e7400fcbfecb111ab41aa34ae69f0",
-  "sourceBlendSHA256": "a5e53db3caaad47d34ba8f346241e3bde8df48db113eb05582c5b223583cb2b4",
+  "sourceRouteSHA256": "567fa377ea0429f52a12ef70f5178098d1857aadc55cf9b00a42ebda91fb7c3a",
+  "sourceBlendSHA256": "49f53411e127188ec169add91c46716638a1036fbdc16b29bddbe10d87d52e27",
   "sourceAtlasSHA256": "541506260f9fee210ccfb74ed01731485f50f3c1ed0a38436dc428643edc905a",
   "materials": [
     {
@@ -888,24 +888,6 @@
       ]
     },
     {
-      "name": "mapleSprig",
-      "color": [
-        2.46,
-        0.53,
-        0.235,
-        1.0
-      ],
-      "roughness": 0.706,
-      "journeySurface": "foliage",
-      "texture": "pingxi_elm_bough.png",
-      "cutout": true,
-      "emission": [
-        0.0,
-        0.0,
-        0.0
-      ]
-    },
-    {
       "name": "Detail_moss",
       "color": [
         0.46,
@@ -1104,24 +1086,6 @@
         0,
         0
       ]
-    },
-    {
-      "name": "willowSprig",
-      "color": [
-        0.541,
-        1.038,
-        0.725,
-        1.0
-      ],
-      "roughness": 0.706,
-      "journeySurface": "foliage",
-      "texture": "pingxi_elm_bough.png",
-      "cutout": true,
-      "emission": [
-        0.0,
-        0.0,
-        0.0
-      ]
     }
   ],
   "parts": [
@@ -1157,283 +1121,273 @@
     },
     {
       "firstIndex": 130866,
-      "indexCount": 135000,
+      "indexCount": 173856,
       "material": 6
     },
     {
-      "firstIndex": 265866,
+      "firstIndex": 304722,
       "indexCount": 251370,
       "material": 7
     },
     {
-      "firstIndex": 517236,
+      "firstIndex": 556092,
       "indexCount": 1296,
       "material": 8
     },
     {
-      "firstIndex": 518532,
+      "firstIndex": 557388,
       "indexCount": 72,
       "material": 9
     },
     {
-      "firstIndex": 518604,
+      "firstIndex": 557460,
       "indexCount": 2376,
       "material": 10
     },
     {
-      "firstIndex": 520980,
+      "firstIndex": 559836,
       "indexCount": 648,
       "material": 11
     },
     {
-      "firstIndex": 521628,
+      "firstIndex": 560484,
       "indexCount": 84,
       "material": 12
     },
     {
-      "firstIndex": 521712,
+      "firstIndex": 560568,
       "indexCount": 1056,
       "material": 13
     },
     {
-      "firstIndex": 522768,
+      "firstIndex": 561624,
       "indexCount": 996,
       "material": 14
     },
     {
-      "firstIndex": 523764,
+      "firstIndex": 562620,
       "indexCount": 852144,
       "material": 15
     },
     {
-      "firstIndex": 1375908,
+      "firstIndex": 1414764,
       "indexCount": 3105,
       "material": 16
     },
     {
-      "firstIndex": 1379013,
+      "firstIndex": 1417869,
       "indexCount": 3366,
       "material": 17
     },
     {
-      "firstIndex": 1382379,
-      "indexCount": 403200,
+      "firstIndex": 1421235,
+      "indexCount": 454584,
       "material": 18
     },
     {
-      "firstIndex": 1785579,
+      "firstIndex": 1875819,
       "indexCount": 2962527,
       "material": 19
     },
     {
-      "firstIndex": 4748106,
+      "firstIndex": 4838346,
       "indexCount": 3966,
       "material": 20
     },
     {
-      "firstIndex": 4752072,
+      "firstIndex": 4842312,
       "indexCount": 2844,
       "material": 21
     },
     {
-      "firstIndex": 4754916,
+      "firstIndex": 4845156,
       "indexCount": 72,
       "material": 22
     },
     {
-      "firstIndex": 4754988,
+      "firstIndex": 4845228,
       "indexCount": 33792,
       "material": 23
     },
     {
-      "firstIndex": 4788780,
+      "firstIndex": 4879020,
       "indexCount": 33792,
       "material": 24
     },
     {
-      "firstIndex": 4822572,
+      "firstIndex": 4912812,
       "indexCount": 33792,
       "material": 25
     },
     {
-      "firstIndex": 4856364,
+      "firstIndex": 4946604,
       "indexCount": 32688,
       "material": 26
     },
     {
-      "firstIndex": 4889052,
+      "firstIndex": 4979292,
       "indexCount": 36,
       "material": 27
     },
     {
-      "firstIndex": 4889088,
+      "firstIndex": 4979328,
       "indexCount": 36,
       "material": 28
     },
     {
-      "firstIndex": 4889124,
+      "firstIndex": 4979364,
       "indexCount": 668523,
       "material": 29
     },
     {
-      "firstIndex": 5557647,
+      "firstIndex": 5647887,
       "indexCount": 612951,
       "material": 30
     },
     {
-      "firstIndex": 6170598,
+      "firstIndex": 6260838,
       "indexCount": 6324,
       "material": 31
     },
     {
-      "firstIndex": 6176922,
+      "firstIndex": 6267162,
       "indexCount": 468,
       "material": 32
     },
     {
-      "firstIndex": 6177390,
+      "firstIndex": 6267630,
       "indexCount": 7164,
       "material": 33
     },
     {
-      "firstIndex": 6184554,
+      "firstIndex": 6274794,
       "indexCount": 72,
       "material": 34
     },
     {
-      "firstIndex": 6184626,
+      "firstIndex": 6274866,
       "indexCount": 13596,
       "material": 35
     },
     {
-      "firstIndex": 6198222,
+      "firstIndex": 6288462,
       "indexCount": 61260,
       "material": 36
     },
     {
-      "firstIndex": 6259482,
+      "firstIndex": 6349722,
       "indexCount": 16320,
       "material": 37
     },
     {
-      "firstIndex": 6275802,
+      "firstIndex": 6366042,
       "indexCount": 3540,
       "material": 38
     },
     {
-      "firstIndex": 6279342,
+      "firstIndex": 6369582,
       "indexCount": 2136,
       "material": 39
     },
     {
-      "firstIndex": 6281478,
+      "firstIndex": 6371718,
       "indexCount": 9660,
       "material": 40
     },
     {
-      "firstIndex": 6291138,
+      "firstIndex": 6381378,
       "indexCount": 1056,
       "material": 41
     },
     {
-      "firstIndex": 6292194,
+      "firstIndex": 6382434,
       "indexCount": 2880,
       "material": 42
     },
     {
-      "firstIndex": 6295074,
+      "firstIndex": 6385314,
       "indexCount": 408,
       "material": 43
     },
     {
-      "firstIndex": 6295482,
+      "firstIndex": 6385722,
       "indexCount": 660,
       "material": 44
     },
     {
-      "firstIndex": 6296142,
+      "firstIndex": 6386382,
       "indexCount": 1272,
       "material": 45
     },
     {
-      "firstIndex": 6297414,
+      "firstIndex": 6387654,
       "indexCount": 756,
       "material": 46
     },
     {
-      "firstIndex": 6298170,
+      "firstIndex": 6388410,
       "indexCount": 402,
       "material": 47
     },
     {
-      "firstIndex": 6298572,
-      "indexCount": 38856,
+      "firstIndex": 6388812,
+      "indexCount": 17052,
       "material": 48
     },
     {
-      "firstIndex": 6337428,
-      "indexCount": 17052,
+      "firstIndex": 6405864,
+      "indexCount": 7728,
       "material": 49
     },
     {
-      "firstIndex": 6354480,
-      "indexCount": 7728,
+      "firstIndex": 6413592,
+      "indexCount": 1320,
       "material": 50
     },
     {
-      "firstIndex": 6362208,
-      "indexCount": 1320,
+      "firstIndex": 6414912,
+      "indexCount": 2736,
       "material": 51
     },
     {
-      "firstIndex": 6363528,
-      "indexCount": 2736,
+      "firstIndex": 6417648,
+      "indexCount": 27300,
       "material": 52
     },
     {
-      "firstIndex": 6366264,
-      "indexCount": 27300,
+      "firstIndex": 6444948,
+      "indexCount": 29832,
       "material": 53
     },
     {
-      "firstIndex": 6393564,
-      "indexCount": 29832,
+      "firstIndex": 6474780,
+      "indexCount": 9030,
       "material": 54
     },
     {
-      "firstIndex": 6423396,
-      "indexCount": 9030,
+      "firstIndex": 6483810,
+      "indexCount": 6450,
       "material": 55
     },
     {
-      "firstIndex": 6432426,
-      "indexCount": 6450,
+      "firstIndex": 6490260,
+      "indexCount": 2160,
       "material": 56
     },
     {
-      "firstIndex": 6438876,
-      "indexCount": 2160,
+      "firstIndex": 6492420,
+      "indexCount": 42324,
       "material": 57
     },
     {
-      "firstIndex": 6441036,
-      "indexCount": 42324,
+      "firstIndex": 6534744,
+      "indexCount": 24738,
       "material": 58
     },
     {
-      "firstIndex": 6483360,
-      "indexCount": 24738,
-      "material": 59
-    },
-    {
-      "firstIndex": 6508098,
+      "firstIndex": 6559482,
       "indexCount": 46704,
-      "material": 60
-    },
-    {
-      "firstIndex": 6554802,
-      "indexCount": 51384,
-      "material": 61
+      "material": 59
     }
   ],
   "instances": [
@@ -2696,48 +2650,6 @@
         0.0,
         1.0
       ]
-    },
-    {
-      "part": 60,
-      "matrix": [
-        1.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        1.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        1.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        1.0
-      ]
-    },
-    {
-      "part": 61,
-      "matrix": [
-        1.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        1.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        1.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        1.0
-      ]
     }
   ],
   "shaded": true,
@@ -2747,6 +2659,6 @@
   "vertexContentSHA256": "57ef3232f0e9389678947e46cef75f7be4fdc924bd4635c46d73751d1434673b",
   "indexCount": 6606186,
   "indexFile": "wanqing.indices",
-  "indexSHA256": "876bead4ce6945869d085ab46ec473ef0b7fca45858c85e9cfedb15ed83b0d7b",
-  "indexContentSHA256": "c03d2d291e9ac48b5062dfce713fda5f0e70399300e6a2d2df53eac9648d29e7"
+  "indexSHA256": "c40292dada0a45be6601e3f12f5d9e4c38cd790fa6ee06dbc85878ddd6ef4f8e",
+  "indexContentSHA256": "011c8cb3d8e2fb604b2238df03bf9dbbfc29b79786b2372dd85b39de19c1816e"
 }

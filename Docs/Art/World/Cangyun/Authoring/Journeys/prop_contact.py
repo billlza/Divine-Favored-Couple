@@ -268,3 +268,54 @@ def wrist_pigments(scene, label):
             pigments.append({mesh.materials[p.material_index].name for p in mesh.polygons} & {"tanned", "skin"})
         if pigments[0] != pigments[1] or len(pigments[0]) != 1:
             raise ValueError(f"{label} {k:+}: pigment break at wrist {pigments}")
+
+
+def offered_packet(scene, label, supporting, others):
+    """Inspect the rigid contact once, then test every other moving
+    surface at keys and half keys. A common transform preserves the gap.
+    """
+    names={label,supporting,*others}
+    meshes,ticks=moving_meshes(scene,names.__contains__)
+    if meshes.keys()!=names:
+        raise ValueError(f"{label}: missing meshes {names-meshes.keys()}")
+    packet, hand=meshes[label],meshes[supporting]
+    if hand.motion is None or hand.motion is not packet.motion:
+        raise ValueError(f"{label}: independent grip")
+    if hand.crosses(packet):
+        raise ValueError(f"{label}: support penetrates wrapper")
+    distances=np.asarray([packet.geometry.find_nearest(p)[-1] for p in hand.points])
+    pads=hand.points[distances<.0013]
+    if not .0001<distances.min()<.00095 or len(pads)<3:
+        raise ValueError(f"{label}: missing support, {len(pads)} points, clearance {distances.min()*1000:.3f} mm")
+    span=np.linalg.norm(pads[:,None,:]-pads[None,:,:],axis=-1).max()
+    if span<.069:
+        raise ValueError(f"{label}: balanced on one tip ({span*1000:.2f} mm)")
+    heights=[]
+    for i in range(ticks):
+        packet.step(i)
+        heights.append(packet.points[:,2].mean())
+        for other in others:
+            surface=meshes[other]
+            surface.step(i)
+            if packet.crosses(surface):
+                raise ValueError(f"{label}: intersects {other} at {i}/48")
+    if np.ptp(heights)<.117:
+        raise ValueError(f"{label}: missing presentation")
+    print(f"{label} | {ticks} poses, span {span*1000:.2f} mm, clearance {distances.min()*1000:.3f} mm; lift {np.ptp(heights):.3f} m")
+
+
+def aftertaste(scene):
+    """The packet follows the raised right wrist. The other hand may
+    approach the moustache but neither may pass through the beard."""
+    packet="Su | keepsake"
+    jaw=("Su | visage","Su | moustache","Su | beard")
+    offered_packet(scene,packet,"Su | arm +1 | palm",("Su | arm -1 | palm",*jaw))
+    names=(*jaw,"Su | arm -1 | palm","Su | arm +1 | palm")
+    meshes,count=moving_meshes(scene,names.__contains__)
+    for tick in range(count):
+        for m in meshes.values():
+            m.step(tick)
+        for a in names[-2:]:
+            for b in jaw:
+                if meshes[a].crosses(meshes[b]):
+                    raise ValueError(f"{a} enters {b} at {tick}/48")

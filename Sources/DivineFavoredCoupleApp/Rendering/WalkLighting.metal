@@ -29,7 +29,7 @@ struct WalkFrame {
     float4 springImpact;
     JourneyLight region;
     float4 escort, escortGround;
-    float4 morph; // first vertex, count, two shape weights
+    float4 cloth, expression; // first vertex, count, two shape weights
     float4 backGround;
     float4 water; // level, border scale, unused, -1 capture / 1 sample
     uint soleCount;
@@ -125,10 +125,18 @@ struct WalkMorphPoint {
 
 // In both passes apply the folds before the joint. The range is global
 // across the indexed draws so a UV seam can keep distinct target normals.
-inline void applyMorph(thread float3& p, thread float3& n, float4 morph,
+inline void applyMorph(thread float3& p, thread float3& n, constant WalkFrame& frame,
                         device const WalkMorphPoint* points, uint vertexID) {
+    // Global vertex ranges are disjoint. Targets are packed contiguously,
+    // cloth first, regardless of the order of the two meshes in the scene.
+    float4 morph = frame.cloth;
     uint index = vertexID - uint(morph.x);
-    if (index >= uint(morph.y)) return;
+    if (index >= uint(morph.y)) {
+        morph = frame.expression;
+        index = vertexID - uint(morph.x);
+        if (index >= uint(morph.y)) return;
+        index += uint(frame.cloth.y);
+    }
     device const WalkMorphPoint& key = points[index];
     p += key.firstOffset.xyz * morph.z + key.secondOffset.xyz * morph.w;
     n += (key.firstNormal.xyz - n) * morph.z + (key.secondNormal.xyz - n) * morph.w;
@@ -139,7 +147,7 @@ vertex ActorDepth walkActorDepth(WalkPoint v [[stage_in]], constant WalkFrame& f
                              device const float4x4* models [[buffer(2)]], uint id [[instance_id]],
                              device const WalkMorphPoint* points [[buffer(4)]], uint index [[vertex_id]]) {
     float3 p = v.position, n = float3(0,1,0);
-    applyMorph(p, n, f.morph, points, index);
+    applyMorph(p, n, f, points, index);
     p = (models[id]*float4(p,1)).xyz;
     journeyActorPose(p,n,f);
     return {f.projection*float4(p,1),walkContour(p,f)};
@@ -182,7 +190,7 @@ vertex WalkVertex walkSurfaceVertex(WalkPoint v [[stage_in]], constant WalkFrame
                                     device const WalkMorphPoint* points [[buffer(4)]], uint index [[vertex_id]]) {
     float4x4 m = models[id];
     float3 p = v.position, n = walkNormal(v.normalOct);
-    applyMorph(p, n, f.morph, points, index);
+    applyMorph(p, n, f, points, index);
     p = (m * float4(p, 1)).xyz;
     float3 a = m[0].xyz, b = m[1].xyz, c = m[2].xyz;
     float3x3 normals(cross(b,c), cross(c,a), cross(a,b));
@@ -217,7 +225,13 @@ vertex WalkVertex walkSurfaceVertex(WalkPoint v [[stage_in]], constant WalkFrame
             wind *= (1 - tint.a) * smoothstep(0., .45, f.eyeTime.w);
             tint.a = 0;
         }
-        p.xz += float2(.028, -.044) * wind * mat.response.z;
+        // Rotate the breeze without exceeding the swept radius used
+        // for path clearance. The root weight still pins each stem.
+        float2 drift = float2(.028, -.044);
+        if (f.region.windFront.w > 0.) {
+            drift = mix(drift, f.region.windFront.xy * length(drift), traceShade(p, f.region));
+        }
+        p.xz += drift * wind * mat.response.z;
     }
     if (mat.emission.w > 0.) {
         JourneySurface kind = JourneySurface(uint(mat.emission.w));
@@ -248,6 +262,20 @@ static float daylightVisible(float3 p, constant WalkShadow& s, depth2d<float> ma
         for (int x = -1; x <= 1; x++)
             sum += map.sample_compare(pc, uv + float2(x,y) * s.texel, reference);
     return mix(1.0, sum / 9, s.strength);
+}
+
+// Share a receiver between the two projections. Outside the transition
+// band only one 3x3 PCF kernel is sampled. Keep away from the map edge so
+// the clamp sampler cannot drag a cut-off silhouette along the border.
+static float actorVisibility(float3 world, constant WalkShadow& wide, depth2d<float> base,
+                             constant WalkShadow& detail, depth2d<float> nearMap) {
+    if (detail.strength <= 0) return daylightVisible(world, wide, base);
+    float2 uv = abs((detail.projection * float4(world, 1)).xy);
+    float edge = max(uv.x, uv.y);
+    if (edge >= .97) return daylightVisible(world, wide, base);
+    float close = daylightVisible(world, detail, nearMap);
+    if (edge <= .74) return close;
+    return mix(close, daylightVisible(world, wide, base), smoothstep(.74, .97, edge));
 }
 
 // A broad bounce from the sunlit lane below the eaves. The lowered eyes see
@@ -569,6 +597,7 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
     constant WalkShadow& hills [[buffer(5)]], depth2d<float> hillDepth [[texture(6)]],
     constant FootShadows& feet [[buffer(6)]],
     constant ChapterSole* soles [[buffer(8)]],
+    constant WalkShadow& actorDetail [[buffer(9)]], depth2d<float> detailDepth [[texture(7)]],
     constant WalkShadow& traveller [[buffer(3)]], constant WalkShadow& dummy [[buffer(4)]], texture2d<float> albedo [[texture(0)]],
     texture2d<float> surface [[texture(1)]], depth2d<float> staticDepth [[texture(2)]],
     depth2d<float> movingDepth [[texture(3)]], texture2d<float> sky [[texture(4)]], depth2d<float> dummyDepth [[texture(5)]], sampler tiles [[sampler(0)]], constant SwordLamps& lamps [[buffer(7)]]) {
@@ -652,7 +681,7 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         }
     }
     float localCasters = daylightVisible(v.world + n*.0015, traveller, movingDepth, true)
-        * daylightVisible(v.world + n*.004, dummy, dummyDepth);
+        * actorVisibility(v.world + n*.004, dummy, dummyDepth, actorDetail, detailDepth);
     visible *= localCasters;
     float nl = saturate(dot(n,L));
     float3 direct = float3(2.1,1.70,1.28);
@@ -667,8 +696,9 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         direct = float3(4.56,2.87,1.46);
     }
     if (regional) {
-        direct = f.region.key.rgb;
-        hemi *= f.region.fill.rgb;
+        float cover = traceShade(v.world, f.region);
+        direct = f.region.key.rgb * (1.-.714*cover);
+        hemi *= f.region.fill.rgb * (1.-float3(.33,.19,.04)*cover);
         // The local lamps are unshadowed. Let the baked sky access reduce
         // their diffuse bounce in cavities too, especially under furniture.
         float access = 1. - .89 * saturate(v.ambientOcclusion);

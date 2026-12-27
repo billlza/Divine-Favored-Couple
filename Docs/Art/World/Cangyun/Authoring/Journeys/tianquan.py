@@ -24,6 +24,22 @@ LOW = 1.326
 TOP = 2.731
 
 
+def stair_post(m, x, y, z):
+    """A short stone baluster with two collars and a cap around the sloping rail."""
+    m.lathe(
+        "limestone", (x, y, z),
+        [(0.247, -0.31), (0.247, 0.074), (0.213, 0.121),
+         (0.153, 0.156), (0.137, 0.836), (0.181, 0.912), (0.181, 1.051),
+         (0.154, 1.108), (0.092, 1.137), (0.028, 1.154)], sides=16,
+    )
+    for base, radius in ((0.15, 0.153), (0.878, 0.184), (1.044, 0.182)):
+        m.lathe(
+            "bronze", (x, y, z + base),
+            [(radius, 0), (radius + 0.012, 0.012), (radius + 0.012, 0.032), (radius, 0.041)],
+            sides=16,
+        )
+
+
 def approach(m, p, rng):
     # Sloping centre under the traveller. Shorter courses at the foot
     # of the steps leave the narrow slate joints visible in perspective.
@@ -64,7 +80,7 @@ def approach(m, p, rng):
             m.box("bronze", (sign * 9.21, y - 0.233, high - 0.039), (14.31, 0.041, 0.016))
         for y in (-11.41, -8.963, -6.37):
             x = sign * 2.313
-            column(m, x, y, p.elevation(y) - 0.31, 1.371, 0.18, "limestone", "bronze")
+            stair_post(m, x, y, p.elevation(y))
         a = (sign * 2.313, -11.41, p.elevation(-11.41) + 1.03)
         b = (sign * 2.313, -6.37, p.elevation(-6.37) + 1.03)
         m.pole("bronze", a, b, 0.069, sides=12)

@@ -39,7 +39,7 @@ def gust(t):
     return surge * (0.794 + 0.147 * sin(t * 4.147) + 0.051 * sin(t * 7.93))
 
 
-def crown(head, neck, samples):
+def crown(head, neck, samples, *, wind=gust):
     role = head.name
     tied_knot(head, neck)
     comb = Model(role + " | silver laurel")
@@ -92,7 +92,7 @@ def crown(head, neck, samples):
             strand(m, points, rng.uniform(0.00057, 0.00157), 0.00011)
         keys = []
         for t in samples:
-            lift = gust(t - 0.137 * side)
+            lift = wind(t - 0.137 * side)
             keys.append(
                 (
                     t,

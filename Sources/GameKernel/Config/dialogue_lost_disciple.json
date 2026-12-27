@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "lost_disciple.valley",
+      "lines": [
+        {
+          "id": "lost_disciple.valley.note",
+          "speaker": "风过之后",
+          "text": "琼华真人还有话要问。道人并不答她，脸上的笑意渐渐冷了。"
+        }
+      ]
+    },
+    {
+      "id": "lost_disciple.choice",
+      "lines": [
+        {
+          "id": "lost_disciple.choice.note",
+          "speaker": "两座圣地",
+          "text": "三年前，瑶池和真武在中州秘境同时看中一个晚辈。为了用混元补天丹提升丹田资质，她选了瑶池。"
+        }
+      ]
+    },
+    {
+      "id": "lost_disciple.silence",
+      "lines": [
+        {
+          "id": "lost_disciple.silence.note",
+          "speaker": "三年",
+          "text": "从那以后，整整三年，竟连一点消息也没有。听见这句追问，琼华挑了挑眉，想起当年的事来。"
+        }
+      ]
+    }
+  ]
+}

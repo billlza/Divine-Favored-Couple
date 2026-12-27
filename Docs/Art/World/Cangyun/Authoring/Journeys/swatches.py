@@ -52,3 +52,34 @@ def palette(materials):
     if not slots or len(slots) > PLACEMENTS:
         raise ValueError("Invalid number of material assignments")
     return table, slots
+
+
+def draw_ranges(sections, slots, buffers):
+    """Batch fixed surfaces shared by the atlas and the near landscape.
+
+    Only rearrange slices of the index stream. Shape keys and joint-local
+    normals continue to address the original contiguous vertex ranges.
+    Preserve first use of each swatch and the order of its triangles.
+    """
+    groups = {}
+    for section, slot, indices in zip(sections, slots, buffers, strict=True):
+        if indices.ndim != 1 or not indices.size or indices.size % 3:
+            raise ValueError("Expected complete indexed triangles")
+        key = section.anchor, section.track, slot
+        if key in groups and (section.anchor is not None or section.track is not None):
+            raise ValueError(f"Duplicate actor draw {key}")
+        groups.setdefault(key, []).append(indices)
+
+    parts, ordered = [], []
+    first = 0
+    for (anchor, track, slot), slices in groups.items():
+        count = sum(map(len, slices))
+        part = {"firstIndex": first, "indexCount": count, "material": slot}
+        if anchor is not None:
+            part["anchor"] = anchor
+        if track is not None:
+            part["track"] = track
+        parts.append(part)
+        ordered.extend(slices)
+        first += count
+    return parts, ordered

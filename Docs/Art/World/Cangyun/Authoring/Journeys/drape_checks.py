@@ -5,13 +5,15 @@ from dataclasses import dataclass
 
 import numpy as np
 
-# One dense pair per scene. Validate the intended actor as well as
+# One dense pair per body or facial track. Validate the intended actor as well as
 # the displacement limits. Names remain stable across the different visits.
 # A gait tilts each side of the hem in turn. Only the primary
 # walker has a pair of scanned, articulated skirt targets.
-STEPS = {"yaochi_garden": 18, "yaochi_elixir": 32}
+STEPS = {"roving_healers": 12, "yaochi_garden": 18, "yaochi_elixir": 32}
 
 DRAPES = {
+    "phoenix_litter": ("Yuyao | stride", .043, .79),
+    "roving_healers": ("Messenger | stride", .06, .231),
     "yaochi_garden": ("Zhang | stride", .06, .231),
     "yaochi_elixir": ("Danyun | stride", .06, .231),
     "arena_final": ("Tang | stride", 0.01, 0.5),
@@ -21,6 +23,13 @@ DRAPES = {
 }
 
 SPEAKERS = {
+    "hidden_errand": ("Dan pupil | expression", "Resolve"),
+    "strange_ingredient": ("Danyun | expression", "Resolve"),
+    "jiange_assembly": ("Su | expression", "Resolve"),
+    "pepper_memory": ("Su | expression", "Resolve"),
+    "lost_disciple": ("Taoist | expression", "Resolve"),
+    "phoenix_litter": ("Yuyao | expression", "Resolve"),
+    "roving_healers": ("Healer | expression", "Resolve"),
     "council": ("Zhang | expression", "Resolve"),
     "blood_kiln": ("Broadcast | expression", "Smile"),
     "sect_sendoff": ("Su | expression", "Resolve"),
@@ -57,6 +66,26 @@ def check_steps(weights, fps, steps):
             raise ValueError("Left and right steps must alternate")
 
 
+def check_rise(weights, fps):
+    """A sustained seat, one smooth release, four planted steps up
+    to the curtain and six through the opening, with a complete pause."""
+    if fps != 24 or weights.shape != (409, 2):
+        raise ValueError("Unexpected departure duration")
+    seat, billow = weights.T
+    if not (np.all(seat[:166] == 1) and np.all(seat[207:] == 0)
+            and np.all(np.diff(seat) <= 0)
+            and np.max(np.abs(np.diff(seat))) < .083
+            and np.max(np.abs(np.diff(billow))) < .33):
+        raise ValueError("Discontinuous seat transfer")
+    for start, end, count in ((207, 257, 4), (284, 354, 6)):
+        curve = billow[start:end+1]
+        hits = np.count_nonzero((curve[:-1] <= .97) & (curve[1:] > .97))
+        if hits != count or curve[0] or curve[-1]:
+            raise ValueError("Skirt lost the footfall rhythm")
+    if np.any(billow[:207]) or np.any(billow[257:285]) or np.any(billow[354:]):
+        raise ValueError("Walking folds outside the exit")
+
+
 def check_bows(weights, fps):
     """Count distinct supported bows. Each must reach the stone, hold
     briefly and return to a fully upright kneel before the next begins."""
@@ -75,13 +104,11 @@ def check_bows(weights, fps):
         raise ValueError("A discontinuous transfer of weight")
 
 
-def read_pair(doc, indices):
+def read_pair(doc, indices, field):
     """All vertices on the dedicated track, and only those vertices, must
     access this dense table. Validate before the walk can be sampled."""
-    expression = "expression" in doc
-    if expression == ("cloth" in doc):
-        raise ValueError("Expected exactly one pair of shape keys")
-    value = doc["expression" if expression else "cloth"]
+    expression = field == "expression"
+    value = doc[field]
     motion = doc["motion"]
     track, first, count = (value[k] for k in ("track", "firstVertex", "vertexCount"))
     if not (
@@ -126,9 +153,11 @@ def read_pair(doc, indices):
         and np.all(w.max(0) > 0.97)
     ):
         raise ValueError("Invalid morph curve")
-    if doc["route"] == "dan_ruins":
+    if not expression and doc["route"] == "dan_ruins":
         check_bows(w, motion["fps"])
-    elif doc["route"] in STEPS:
+    elif not expression and doc["route"] == "phoenix_litter":
+        check_rise(w, motion["fps"])
+    elif not expression and doc["route"] in STEPS:
         check_steps(w,motion["fps"],STEPS[doc["route"]])
     raw = b64decode(value["targets"], validate=True)
     if len(raw) != 64 * count:
@@ -152,10 +181,27 @@ def read_pair(doc, indices):
 
 
 def check_poses(doc, indices, vertices):
+    """Validate every required shape and give the sweep an independent
+    displacement envelope per joint. A partial pair is not a valid walk.
+    """
+    name = doc.get("route")
+    if ("cloth" in doc) != (name in DRAPES) or ("expression" in doc) != (name in SPEAKERS):
+        raise ValueError("Missing or unexpected shape bindings")
+    channels = {}
+    for key in ("cloth", "expression"):
+        if key in doc:
+            pair = check_shape(doc, indices, vertices, key)
+            if pair.track in channels:
+                raise ValueError("Repeated shape track")
+            channels[pair.track] = pair
+    return channels
+
+
+def check_shape(doc, indices, vertices, key):
     """Read back the actual octahedral rest normals. The shape deltas must
     preserve real triangles and the normals must stay in the same hemisphere."""
-    pair = read_pair(doc, indices)
-    v = doc["expression" if "expression" in doc else "cloth"]
+    pair = read_pair(doc, indices, key)
+    v = doc[key]
     first = v["firstVertex"]
     rows = vertices[first : first + v["vertexCount"]]
     uv = rows[:, 6:8]

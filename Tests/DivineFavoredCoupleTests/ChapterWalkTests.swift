@@ -8,7 +8,7 @@ import XCTest
 /// Positions are metres on the playable ground, with yaw and pitch in radians.
 @MainActor
 final class ChapterWalkTests: XCTestCase {
-    private typealias View = (x: Float, distance: Float, yaw: Float, pitch: Float)
+    typealias View = (x: Float, distance: Float, yaw: Float, pitch: Float)
     private let roaming = PlayModeMachine(scene: .world, activity: .roaming, overlay: .none, host: .active).directive
 
     func testQingyun() throws {
@@ -1238,7 +1238,30 @@ final class ChapterWalkTests: XCTestCase {
                                               (-1.119, 35.446, 0.173, 0.037)])
     }
 
-    private func visit(_ id: CangyunWalkRoute.ID, through frames: [View]) throws {
+    /// Keep the position, clock, inspection and replay boundaries together
+    /// in each new walk. A bad script cannot hide a missing inspection.
+    struct WalkStudy {
+        struct Replay {
+            let note: String
+            let entrance: (Float, Float, Float)
+            let wait: Int
+            let ticks: ClosedRange<Int>
+            let samples: [Int: String]
+        }
+
+        let route: CangyunWalkRoute.ID
+        let shots: [(view: View, hold: Double)]
+        let change: (View, Float)
+        let morphs: [JourneyMorph.Purpose]
+        let replays: [Replay]
+        let recording: Sequence
+    }
+
+    func visit(_ study: WalkStudy) throws {
+        try visit(study.route, through: study.shots.map(\.view), study: study)
+    }
+
+    private func visit(_ id: CangyunWalkRoute.ID, through frames: [View], study: WalkStudy? = nil) throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let format = MetalRenderer.chooseInternalColorPixelFormat(device: device, fallback: .bgra8Unorm)
         let scene = try CangyunRuntimeScene.load(id, device: device, colorFormat: format)
@@ -1758,7 +1781,9 @@ final class ChapterWalkTests: XCTestCase {
                     case .daluo: 2.9
                     case .seaPalace: min(5.2, Double(place.distance - 1.7) * 0.31)
                     default:
-                        if let cue = ChapterPerformance.cue(for: id), cue.action == .sequence {
+                        if let study, index > 0 {
+                            study.shots[index - 1].hold
+                        } else if let cue = ChapterPerformance.cue(for: id), cue.action == .sequence {
                             min(Double(cue.duration), 0.27 + Double(place.distance - cue.range.lowerBound) * 0.51)
                         } else {
                             0.74
@@ -1841,31 +1866,47 @@ final class ChapterWalkTests: XCTestCase {
         } else {
             XCTAssertNil(scene.river)
         }
-        if id == .arenaFinal {
-            XCTAssertEqual(scene.morph?.purpose, .collapse)
+        if let study {
+            let loaded = [scene.morph?.cloth?.purpose, scene.morph?.expression?.purpose].compactMap { $0 }
+            XCTAssertEqual(loaded, study.morphs)
+            if id == .rovingHealers {
+                try verifyConsultation(scene: scene, state: state, route: route, present: present)
+            } else if id == .soulVisit {
+                try verifyKitchen(scene: scene, state: state, route: route, present: present)
+            }
+        } else if id == .arenaFinal {
+            XCTAssertEqual(scene.morph?.cloth?.purpose, .collapse)
             try verifyFall(scene: scene, state: state, route: route, present: present)
         } else if id == .yaochiGarden {
-            XCTAssertEqual(scene.morph?.purpose, .ascent)
+            XCTAssertEqual(scene.morph?.cloth?.purpose, .ascent)
         } else if id == .yaochiElixir {
-            XCTAssertEqual(scene.morph?.purpose, .procession)
+            XCTAssertEqual(scene.morph?.cloth?.purpose, .procession)
             try verifyProcessionRest(scene, route: route)
         } else if id == .council {
-            XCTAssertEqual(scene.morph?.purpose, .astonishment)
+            XCTAssertEqual(scene.morph?.expression?.purpose, .astonishment)
         } else if id == .danRuins {
-            XCTAssertEqual(scene.morph?.purpose, .prostration)
+            XCTAssertEqual(scene.morph?.cloth?.purpose, .prostration)
         } else if id == .bloodKiln {
-            XCTAssertEqual(scene.morph?.purpose, .speech)
+            XCTAssertEqual(scene.morph?.expression?.purpose, .speech)
         } else if [.sectSendoff, .sectStandoff, .rosyCliff, .swordTomb].contains(id) {
-            XCTAssertEqual(scene.morph?.purpose, .counsel)
+            XCTAssertEqual(scene.morph?.expression?.purpose, .counsel)
         } else if id == .yaochiCell {
-            XCTAssertEqual(scene.morph?.purpose, .protest)
+            XCTAssertEqual(scene.morph?.expression?.purpose, .protest)
         } else {
             XCTAssertNil(scene.morph)
         }
         if let cue = ChapterPerformance.cue(for: id) {
-            try verifyChange(cue, scene: scene, state: state, route: route, present: present)
+            try verifyChange(cue, scene: scene, state: state, route: route, study: study, present: present)
         }
-        if id == .bloodKiln {
+        if let study {
+            XCTAssertEqual(scene.replays.map(\.noteID), study.replays.map(\.note))
+            for plan in study.replays {
+                try verifyReplay(spectator: XCTUnwrap(player), sounds: effects, scene: scene, route: route,
+                                 start: plan.entrance, seconds: plan.wait, frames: plan.ticks,
+                                 expectedNote: plan.note, samples: plan.samples.mapValues { id.rawValue + "_" + $0 },
+                                 present: present)
+            }
+        } else if id == .bloodKiln {
             try verifyReplay(spectator: XCTUnwrap(player), sounds: effects, scene: scene, route: route,
                              start: (0.13, -3.31, 0.19), seconds: 3,
                              samples: [0: "selfie", 114: "presenter"], present: present)
@@ -1944,13 +1985,13 @@ final class ChapterWalkTests: XCTestCase {
                              samples: [18: "assembly", 169: "counsel"], present: present)
         }
         if let output = ProcessInfo.processInfo.environment["DFC_RECORD_WALKS"],
-           let plan = Self.sequences[id] {
+           let plan = study?.recording ?? Self.sequences[id] {
             try record(plan, scene: scene, route: route, state: state, directory: URL(fileURLWithPath: output),
                        present: present)
         }
     }
 
-    private typealias Present = (WorldFrame, String?, ChapterRecording?) throws -> [UInt8]
+    typealias Present = (WorldFrame, String?, ChapterRecording?) throws -> [UInt8]
 
     /// Freeze the sun, camera, wind, foliage, player and post-processing clock.
     /// An identical frame must repeat, while changing the event alone must
@@ -2097,7 +2138,7 @@ final class ChapterWalkTests: XCTestCase {
         XCTAssertEqual(monitor.image.height, 432)
         XCTAssertNil(monitor.room)
         let motion = try XCTUnwrap(scene.daylight.motion)
-        let face = try XCTUnwrap(scene.morph)
+        let face = try XCTUnwrap(scene.morph?.expression)
         let control = CangyunRuntimeScene(
             walkway: route, vertices: scene.vertices, indices: scene.indices,
             materials: scene.materials, parts: scene.parts, batches: scene.batches,
@@ -2208,7 +2249,16 @@ final class ChapterWalkTests: XCTestCase {
                 lastAge = elapsed
                 XCTAssertEqual(spectator.walkCheckpoint, entry)
                 XCTAssertEqual(spectator.visit?.stage.performance.age, age)
-                XCTAssertEqual(frame.figure.position, still.figure.position)
+                if route.id == .soulVisit {
+                    let pose = ChapterCharacter.Visit(at: elapsed)
+                    let actress = try XCTUnwrap(spectator.renderState.character3DRenderer)
+                    XCTAssertTrue(frame.showsHeroine)
+                    XCTAssertEqual(frame.figure.position, pose.position)
+                    XCTAssertEqual(try XCTUnwrap(actress.eyelids),
+                                   try XCTUnwrap(pose.drape(reduced: false).eyelids), accuracy: 0.0001)
+                } else {
+                    XCTAssertEqual(frame.figure.position, still.figure.position)
+                }
                 if route.id == .council {
                     let actress = try XCTUnwrap(spectator.renderState.character3DRenderer)
                     let pose = ChapterCharacter.Awakening(at: elapsed)
@@ -2518,7 +2568,7 @@ final class ChapterWalkTests: XCTestCase {
     /// shape keys. Read back the moving depth map independently of colour.
     private func verifyFall(scene: CangyunRuntimeScene, state: RenderState,
                             route: CangyunWalkRoute, present: Present) throws {
-        let cloth = try XCTUnwrap(scene.morph)
+        let cloth = try XCTUnwrap(scene.morph?.cloth)
         let motion = try XCTUnwrap(scene.daylight.motion)
         let shadow = try XCTUnwrap(scene.daylight.actorMap)
         XCTAssertEqual(cloth.uniform(at: Float(motion.still)).w, 0)
@@ -2537,27 +2587,13 @@ final class ChapterWalkTests: XCTestCase {
         var light = state.godRayState
         light.enabled = false
         let camera = CameraPose(eye: [3.421, 2.671, -22.71], target: [3.45, 1.39, -25.2], fieldOfView: 31)
-        let queue = try XCTUnwrap(shadow.device.makeCommandQueue())
-        let row = shadow.width * MemoryLayout<Float>.stride
-        let pixels = try XCTUnwrap(shadow.device.makeBuffer(length: row * shadow.height, options: .storageModeShared))
+        let reader = try ChapterDepthReadback(shadow)
         func snapshot(_ view: CangyunRuntimeScene, _ label: String) throws -> ([UInt8], [Float]) {
             let frame = WorldFrame(ordinal: 83, interval: 1.0 / 60, ambienceSeconds: 0, ambienceTime: 4,
                                    figure: figure, camera: camera, projection: .outdoor, scene: view,
                                    godRays: light, reduceMotion: false, performance: event)
             let surface = try present(frame, "Fall_" + label, nil)
-            let command = try XCTUnwrap(queue.makeCommandBuffer())
-            let blit = try XCTUnwrap(command.makeBlitCommandEncoder())
-            blit.copy(from: shadow, sourceSlice: 0, sourceLevel: 0, sourceOrigin: .init(x: 0, y: 0, z: 0),
-                      sourceSize: .init(width: shadow.width, height: shadow.height, depth: 1),
-                      to: pixels, destinationOffset: 0, destinationBytesPerRow: row,
-                      destinationBytesPerImage: row * shadow.height)
-            blit.endEncoding()
-            command.commit()
-            command.waitUntilCompleted()
-            if let error = command.error { throw error }
-            XCTAssertEqual(command.status, .completed)
-            let depth = UnsafeRawBufferPointer(start: pixels.contents(), count: pixels.length)
-            return (surface, Array(depth.bindMemory(to: Float.self)))
+            return (surface, try reader.read())
         }
         let original = try snapshot(control, "rigid")
         let draped = try snapshot(scene, "settled")
@@ -2578,14 +2614,14 @@ final class ChapterWalkTests: XCTestCase {
     }
 
     private func verifyChange(_ cue: ChapterPerformance.Cue, scene: CangyunRuntimeScene, state: RenderState,
-                              route: CangyunWalkRoute, present: Present) throws {
+                              route: CangyunWalkRoute, study: WalkStudy?, present: Present) throws {
         let plan: (View, Float) = switch cue.action {
         case .impact: ((0, 12.3, 0, 0.12), 0.58)
         case .restoration: ((0, 9, 0, 0.32), 6.93)
         case .convergence: ((0, -16, 0.04, 0.24), 6.36)
         case .shatter: ((0.39, 3.41, 0, 0.52), 2.93)
         case .assay: ((0.03, 35.23, 0.31, -0.32), 3.25)
-        case .sequence: try XCTUnwrap(Self.closeUps[route.id])
+        case .sequence: try XCTUnwrap(study?.change ?? Self.closeUps[route.id])
         }
         var stage = try placed(plan.0, on: route)
         let settled = stage.shown
@@ -2658,7 +2694,7 @@ final class ChapterWalkTests: XCTestCase {
         XCTAssertGreaterThan(action, max(18, 10*noise), "Invisible \(cue.action)")
     }
 
-    private func placed(_ pose: View, on route: CangyunWalkRoute) throws -> WorldStage {
+    func placed(_ pose: View, on route: CangyunWalkRoute) throws -> WorldStage {
         let point = CangyunWalkPoint(x: pose.x, distance: pose.distance)
         let checkpoint = CangyunWalkCheckpoint(route: route.id, point: point, facing: pose.yaw)
         var stage = try WorldStage(route: route, checkpoint: checkpoint, clips: LegacyLocomotion.walkOnly(),
@@ -2669,7 +2705,7 @@ final class ChapterWalkTests: XCTestCase {
         return stage
     }
 
-    private struct Pan {
+    struct Pan {
         let interval: ClosedRange<Double>
         let turn: SIMD2<Float>
 
@@ -2685,7 +2721,7 @@ final class ChapterWalkTests: XCTestCase {
         }
     }
 
-    private struct Sequence {
+    struct Sequence {
         let start: View
         let seconds: Int
         let walk: ClosedRange<Double>

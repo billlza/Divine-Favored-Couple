@@ -145,6 +145,7 @@ struct CangyunRuntimeScene {
             nearFrame.region.impactLight = event.impactLight
             nearFrame.region.lightUnderClouds()
             switch route {
+            case .skyTrace: nearFrame.region.traceWind()
             case .executionDais: nearFrame.region.plumeRadii.x = 30.17
             case .lotusSea: nearFrame.region.plumeRadii.y = 86
             case .centuryAvenue: nearFrame.region.plumeRadii.z = 53.7
@@ -380,11 +381,7 @@ struct CangyunRuntimeScene {
                                  device: MTLDevice, colorFormat: MTLPixelFormat) throws -> Self {
         let manifest = try JSONDecoder().decode(Manifest.self, from: Data(contentsOf: url))
         let regional = manifest.lighting != nil
-        let speaker = JourneyMorph.Purpose.expression(for: route)
-        let garment = JourneyMorph.Purpose.garment(for: route)
-        guard (route == .arenaFinal) == (manifest.faceGuard != nil),
-              (garment != nil) == (manifest.cloth != nil),
-              (speaker != nil) == (manifest.expression != nil) else { throw LoadError.invalidAsset }
+        guard (route == .arenaFinal) == (manifest.faceGuard != nil) else { throw LoadError.invalidAsset }
         let faceGuard = try manifest.faceGuard.map { try ArenaFaceGuard($0, device: device) }
         let walkway = try route.map(CangyunWalkRoute.load)
         let inspections = try JourneyInspection.checked(manifest.inspections, route: walkway)
@@ -510,6 +507,7 @@ struct CangyunRuntimeScene {
             try motion.heroine?.validate()
             guard let cue, cue.action == .sequence, manifest.version == 3 else { throw LoadError.invalidAsset }
             try motion.validate(duration: cue.duration, used: tracks, route: walkway)
+            try motion.validatePlayback()
             if let breach = manifest.lighting?.breach {
                 guard breach.w < cue.duration, simd_distance(motion.focus, cue.origin) < 0.001 else {
                     throw LoadError.invalidAsset
@@ -562,11 +560,9 @@ struct CangyunRuntimeScene {
             return Part(anchor: part.anchor, track: part.track, glance: glance, blink: blink, start: part.firstIndex,
                         count: part.indexCount, material: part.material)
         }
-        let morph = try (manifest.cloth ?? manifest.expression).map { binding in
-            guard let motion = manifest.motion, let purpose = speaker ?? garment else { throw LoadError.invalidAsset }
-            return try JourneyMorph(binding, for: purpose, motion: motion, parts: parts, vertices: data,
-                                    indices: indexData, device: device)
-        }
+        let morph = try JourneyMorph(cloth: manifest.cloth, expression: manifest.expression, route: route,
+                                     motion: manifest.motion, parts: parts, vertices: data, indices: indexData,
+                                     device: device)
         guard parts.contains(where: { $0.anchor == .flyingSword }) == (walkway?.flight != nil) else {
             throw LoadError.invalidAsset
         }

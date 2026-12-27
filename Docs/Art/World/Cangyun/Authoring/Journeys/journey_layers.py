@@ -1,4 +1,4 @@
-"""Keep large groups of skyline geometry in a separate OpenUSD sublayer.
+"""Keep large groups of static geometry in a separate OpenUSD sublayer.
 
 A prim is defined once on the stage, with material bindings relative to the
 root. Move only dense array properties. Leave all instances and face order
@@ -8,6 +8,11 @@ as authored; the walking scene and the orbital view share triangle counts.
 from pxr import Sdf
 
 FACADES = {
+    "tianquan": (
+        "skin", "tanned", "hair", "deepBand", "linen", "moonFlax", "sandFlax", "teal", "peacockCloth", "indigo",
+    ),
+    "jiange_assembly": ("tile", "ebony", "lacquer", "bronze", "elm", "celadon", "cedar", "gold"),
+    "hidden_errand": ("tile", "pine", "bark", "willow", "spruce", "ridge"),
     "yaochi_elixir":("ridge","bark","pine","spruce","reed","shale","tile","willow"),
     "yaochi_garden": ("ridge", "bark", "pine", "spruce", "reed", "willow", "milkBell", "celadonLeaf", "jadeTip"),
     "council": ("ridge", "tile", "cedar", "spruce", "reed", "bark", "pine", "willow"),

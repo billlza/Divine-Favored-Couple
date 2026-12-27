@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "jiange_assembly.guests.inspect",
+      "position": {
+        "x": -0.753,
+        "y": 8.469,
+        "z": 9.081
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回看场中的女修",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jiange_assembly.guests"
+    },
+    {
+      "id": "jiange_assembly.welcome.inspect",
+      "position": {
+        "x": 0.317,
+        "y": 8.469,
+        "z": -12.886
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听苏阁主致辞",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jiange_assembly.welcome"
+    },
+    {
+      "id": "jiange_assembly.lesson.inspect",
+      "position": {
+        "x": 0.51,
+        "y": 8.469,
+        "z": -21.419
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听听陈怀安怎么说",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jiange_assembly.lesson"
+    }
+  ]
+}

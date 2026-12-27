@@ -1,0 +1,24 @@
+{
+  "version": 3,
+  "id": "sky_trace",
+  "spawn": {
+    "x": 0.731,
+    "distance": -33.482
+  },
+  "pavingStartsAt": -11,
+  "stations": [
+    {"distance": -38, "left": -3.038, "right": 0.798, "height": 6.641, "district": "玄水 · 山脚"},
+    {"distance": -31, "left": -0.818, "right": 3.242, "height": 7.718},
+    {"distance": -25, "left": 0.238, "right": 3.326, "height": 8.122},
+    {"distance": -19, "left": -1.132, "right": 1.886, "height": 9.143, "district": "玄水 · 听风"},
+    {"distance": -13, "left": -3.055, "right": -0.227, "height": 10.316},
+    {"distance": -7, "left": -3.251, "right": 0.015, "height": 10.316},
+    {"distance": -2, "left": -2.59, "right": 0.37, "height": 10.922, "district": "玄水 · 天机"},
+    {"distance": 5, "left": -1.718, "right": 1.718, "height": 11.357},
+    {"distance": 11, "left": -1.545, "right": 1.891, "height": 11.357, "district": "玄水 · 凝神"},
+    {"distance": 16, "left": -1.737, "right": 1.737, "height": 11.357},
+    {"distance": 22, "left": -1.679, "right": 1.679, "height": 11.357},
+    {"distance": 28, "left": -0.626, "right": 3.108, "height": 11.357, "district": "玄水 · 异向"},
+    {"distance": 35, "left": -2.077, "right": 1.157, "height": 11.357}
+  ]
+}

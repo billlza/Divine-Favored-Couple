@@ -15,6 +15,7 @@ final class WalkDaylight {
     let sunShadow: ShadowUniforms
     private let dummyMap: MTLTexture?
     let actorMap: MTLTexture?
+    let actorDetailMap: MTLTexture?
     let actorPipeline: MTLRenderPipelineState?
     private let valleyMap: MTLTexture?
     let valleyShadow: ShadowUniforms
@@ -37,7 +38,7 @@ final class WalkDaylight {
         var region = JourneyLighting.Uniforms()
         var escort: SIMD4<Float> = .zero
         var escortGround: SIMD4<Float> = .zero
-        var morph: SIMD4<Float> = .zero
+        var morph = JourneyMorph.Uniforms()
         var backGround: SIMD4<Float> = .zero
         var water: SIMD4<Float> = .zero
         var soleCount: UInt32 = 0
@@ -94,16 +95,24 @@ final class WalkDaylight {
         cranes = isTrainingCourt || region != nil ? nil : try RidgeCranes(
             device: device, pipeline: pipeline("ridgeCraneVertex", "ridgeCraneFragment", mesh: false))
         if parts.contains(where: { $0.anchor?.isActor == true }) {
-            let size = JourneyActor.resolution
-            let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float,
-                width: size, height: size, mipmapped: false)
-            descriptor.usage = [.renderTarget, .shaderRead]
-            descriptor.storageMode = .private
-            guard let map = device.makeTexture(descriptor: descriptor) else { throw Failure.allocationFailed }
-            actorMap = map
+            func depthMap(_ size: Int) throws -> MTLTexture {
+                let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float,
+                    width: size, height: size, mipmapped: false)
+                descriptor.usage = [.renderTarget, .shaderRead]
+                descriptor.storageMode = .private
+                guard let map = device.makeTexture(descriptor: descriptor) else { throw Failure.allocationFailed }
+                return map
+            }
+            actorMap = try depthMap(JourneyActor.resolution)
+            if let motion, JourneyShadowDetail.needed(radius: motion.radius) {
+                actorDetailMap = try depthMap(JourneyShadowDetail.resolution)
+            } else {
+                actorDetailMap = nil
+            }
             actorPipeline = try pipeline("walkActorDepth", nil, mesh: true, depthOnly: true)
         } else {
             actorMap = nil
+            actorDetailMap = nil
             actorPipeline = nil
         }
         let shadowPipeline = try pipeline("walkSunDepth", nil, mesh: true)
@@ -275,6 +284,11 @@ final class WalkDaylight {
         }
         encoder.setFragmentBytes(&post, length: MemoryLayout<ShadowUniforms>.stride, index: 4)
         encoder.setFragmentTexture(actor == nil ? (dummyMap ?? shadow) : actorMap, index: 5)
+        // A missing close cascade has zero strength. Metal still requires
+        // a compatible depth binding even when the branch is inactive.
+        var detail = actor?.detailShadow ?? ShadowUniforms()
+        encoder.setFragmentBytes(&detail, length: MemoryLayout<ShadowUniforms>.stride, index: 9)
+        encoder.setFragmentTexture(actorDetailMap ?? shadow, index: 7)
         encoder.setFragmentTexture(sky, index: 4)
         encoder.setFragmentSamplerState(tiles, index: 0)
     }

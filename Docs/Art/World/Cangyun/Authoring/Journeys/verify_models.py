@@ -61,6 +61,8 @@ def verify(name):
                 or not compare(a["forward"], b["forward"])
             ):
                 raise ValueError(f"{name}: detached foot shadow")
+        if baked.get("ambientTracks") != clip.get("ambientTracks"):
+            raise ValueError(f"{name}: changed ambient animation set")
         for a, b in zip(baked["tracks"], clip["tracks"], strict=True):
             if (
                 a["name"] != b["name"]
@@ -105,19 +107,17 @@ def verify(name):
 
         tracks = {v["name"]: i for i, v in enumerate(clip["tracks"])}
         # These districts are generated entirely from the chapter mesh.
-        expected = packet(scene, list(attachments(scene, tracks)), tracks)
-        actual = manifest["expression" if name in SPEAKERS else "cloth"]
-        if expected is None or any(
-            expected[k] != actual[k] for k in ("track", "firstVertex", "vertexCount", "weights")
-        ):
-            raise ValueError("Stale shape binding or curve")
         import base64
 
         def vectors(fabric):
             return np.frombuffer(base64.b64decode(fabric["targets"], validate=True), dtype="<f4")
 
-        if not compare(vectors(actual), vectors(expected)):
-            raise ValueError("The exported shapes differ from Blender")
+        for field, expected in packet(scene, list(attachments(scene, tracks)), tracks).items():
+            actual = manifest[field]
+            if any(expected[k] != actual[k] for k in ("track", "firstVertex", "vertexCount", "weights")):
+                raise ValueError(f"{name}: stale {field} binding or curve")
+            if not compare(vectors(actual), vectors(expected)):
+                raise ValueError(f"{name}: exported {field} shapes differ from Blender")
     if name == "arena_final":
         from silver_mask import check
 

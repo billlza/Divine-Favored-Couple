@@ -120,49 +120,49 @@
         4.624619960784912
       ],
       [
-        -3.7100000381469727,
+        -4.191999912261963,
         3.0850000381469727,
         30.472999572753906,
         2.5799999237060547
       ],
       [
-        -3.7100000381469727,
+        -4.191999912261963,
         3.0547823905944824,
         23.76300048828125,
         2.5799999237060547
       ],
       [
-        -3.7100000381469727,
+        -4.191999912261963,
         2.1992576122283936,
         17.05299949645996,
         2.5799999237060547
       ],
       [
-        -3.7100000381469727,
+        -4.191999912261963,
         2.065000057220459,
         10.343000411987305,
         2.5799999237060547
       ],
       [
-        -3.7100000381469727,
+        -4.191999912261963,
         2.065000057220459,
         3.632999897003174,
         2.5799999237060547
       ],
       [
-        -3.7100000381469727,
+        -4.191999912261963,
         2.065000057220459,
         -3.0769999027252197,
         2.5799999237060547
       ],
       [
-        -3.7100000381469727,
+        -4.191999912261963,
         2.065000057220459,
         -9.786999702453613,
         2.5799999237060547
       ],
       [
-        -3.7100000381469727,
+        -4.191999912261963,
         2.065000057220459,
         -16.496999740600586,
         2.5799999237060547
@@ -240,49 +240,49 @@
         4.624619960784912
       ],
       [
-        3.7100000381469727,
+        4.191999912261963,
         3.0850000381469727,
         30.472999572753906,
         2.5799999237060547
       ],
       [
-        3.7100000381469727,
+        4.191999912261963,
         3.0547823905944824,
         23.76300048828125,
         2.5799999237060547
       ],
       [
-        3.7100000381469727,
+        4.191999912261963,
         2.1992576122283936,
         17.05299949645996,
         2.5799999237060547
       ],
       [
-        3.7100000381469727,
+        4.191999912261963,
         2.065000057220459,
         10.343000411987305,
         2.5799999237060547
       ],
       [
-        3.7100000381469727,
+        4.191999912261963,
         2.065000057220459,
         3.632999897003174,
         2.5799999237060547
       ],
       [
-        3.7100000381469727,
+        4.191999912261963,
         2.065000057220459,
         -3.0769999027252197,
         2.5799999237060547
       ],
       [
-        3.7100000381469727,
+        4.191999912261963,
         2.065000057220459,
         -9.786999702453613,
         2.5799999237060547
       ],
       [
-        3.7100000381469727,
+        4.191999912261963,
         2.065000057220459,
         -16.496999740600586,
         2.5799999237060547
@@ -635,8 +635,8 @@
     ]
   },
   "sourceRouteSHA256": "8c3ec0f347a4b6eb9277869e2058e8a2b0317c16dc8199eb08bb615c65dc20f1",
-  "sourceBlendSHA256": "8de21f1895ae48e1b12d3a2cb8e3cc7ce1189681b0d44304c935616301d770e5",
-  "sourceAtlasSHA256": "48f4df39594eff56d41bb1c6fab80baf65b28bd2c0fa994b2cd5b7f1f32e2c7f",
+  "sourceBlendSHA256": "bbceff400475fb1db5a90a3580e9f352a399f25d1efa90fa63accb636cd8223c",
+  "sourceAtlasSHA256": "5cab70c1b8df00ed36b191568804a4ba8743f21a36521b119ee25c6181c2f8f7",
   "materials": [
     {
       "name": "Detail_brick",
@@ -1105,256 +1105,6 @@
         0,
         0
       ]
-    },
-    {
-      "name": "Detail_bronze",
-      "color": [
-        0.36,
-        0.186,
-        0.044,
-        1.0
-      ],
-      "roughness": 0.31,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_elm",
-      "color": [
-        0.53,
-        0.42,
-        0.356,
-        1.0
-      ],
-      "roughness": 0.76,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "rough_wood_diff_2k.jpg",
-      "surfaceMap": "rough_wood_35mm_surface.png"
-    },
-    {
-      "name": "Detail_gold",
-      "color": [
-        0.72,
-        0.452,
-        0.114,
-        1.0
-      ],
-      "roughness": 0.19,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_bronze",
-      "color": [
-        0.36,
-        0.186,
-        0.044,
-        1.0
-      ],
-      "roughness": 0.31,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_elm",
-      "color": [
-        0.53,
-        0.42,
-        0.356,
-        1.0
-      ],
-      "roughness": 0.76,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "rough_wood_diff_2k.jpg",
-      "surfaceMap": "rough_wood_35mm_surface.png"
-    },
-    {
-      "name": "Detail_gold",
-      "color": [
-        0.72,
-        0.452,
-        0.114,
-        1.0
-      ],
-      "roughness": 0.19,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_bronze",
-      "color": [
-        0.36,
-        0.186,
-        0.044,
-        1.0
-      ],
-      "roughness": 0.31,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_elm",
-      "color": [
-        0.53,
-        0.42,
-        0.356,
-        1.0
-      ],
-      "roughness": 0.76,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "rough_wood_diff_2k.jpg",
-      "surfaceMap": "rough_wood_35mm_surface.png"
-    },
-    {
-      "name": "Detail_gold",
-      "color": [
-        0.72,
-        0.452,
-        0.114,
-        1.0
-      ],
-      "roughness": 0.19,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_bronze",
-      "color": [
-        0.36,
-        0.186,
-        0.044,
-        1.0
-      ],
-      "roughness": 0.31,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_elm",
-      "color": [
-        0.53,
-        0.42,
-        0.356,
-        1.0
-      ],
-      "roughness": 0.76,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "rough_wood_diff_2k.jpg",
-      "surfaceMap": "rough_wood_35mm_surface.png"
-    },
-    {
-      "name": "Detail_gold",
-      "color": [
-        0.72,
-        0.452,
-        0.114,
-        1.0
-      ],
-      "roughness": 0.19,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_bronze",
-      "color": [
-        0.36,
-        0.186,
-        0.044,
-        1.0
-      ],
-      "roughness": 0.31,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_elm",
-      "color": [
-        0.53,
-        0.42,
-        0.356,
-        1.0
-      ],
-      "roughness": 0.76,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "rough_wood_diff_2k.jpg",
-      "surfaceMap": "rough_wood_35mm_surface.png"
-    },
-    {
-      "name": "Detail_gold",
-      "color": [
-        0.72,
-        0.452,
-        0.114,
-        1.0
-      ],
-      "roughness": 0.19,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
     }
   ],
   "parts": [
@@ -1501,105 +1251,105 @@
     {
       "firstIndex": 1256256,
       "indexCount": 6516,
-      "material": 28,
+      "material": 1,
       "anchor": "sequence",
       "track": 0
     },
     {
       "firstIndex": 1262772,
       "indexCount": 36,
-      "material": 29,
+      "material": 5,
       "anchor": "sequence",
       "track": 0
     },
     {
       "firstIndex": 1262808,
       "indexCount": 72,
-      "material": 30,
+      "material": 8,
       "anchor": "sequence",
       "track": 0
     },
     {
       "firstIndex": 1262880,
       "indexCount": 6516,
-      "material": 31,
+      "material": 1,
       "anchor": "sequence",
       "track": 1
     },
     {
       "firstIndex": 1269396,
       "indexCount": 36,
-      "material": 32,
+      "material": 5,
       "anchor": "sequence",
       "track": 1
     },
     {
       "firstIndex": 1269432,
       "indexCount": 72,
-      "material": 33,
+      "material": 8,
       "anchor": "sequence",
       "track": 1
     },
     {
       "firstIndex": 1269504,
       "indexCount": 6516,
-      "material": 34,
+      "material": 1,
       "anchor": "sequence",
       "track": 2
     },
     {
       "firstIndex": 1276020,
       "indexCount": 36,
-      "material": 35,
+      "material": 5,
       "anchor": "sequence",
       "track": 2
     },
     {
       "firstIndex": 1276056,
       "indexCount": 72,
-      "material": 36,
+      "material": 8,
       "anchor": "sequence",
       "track": 2
     },
     {
       "firstIndex": 1276128,
       "indexCount": 6516,
-      "material": 37,
+      "material": 1,
       "anchor": "sequence",
       "track": 3
     },
     {
       "firstIndex": 1282644,
       "indexCount": 36,
-      "material": 38,
+      "material": 5,
       "anchor": "sequence",
       "track": 3
     },
     {
       "firstIndex": 1282680,
       "indexCount": 72,
-      "material": 39,
+      "material": 8,
       "anchor": "sequence",
       "track": 3
     },
     {
       "firstIndex": 1282752,
       "indexCount": 6516,
-      "material": 40,
+      "material": 1,
       "anchor": "sequence",
       "track": 4
     },
     {
       "firstIndex": 1289268,
       "indexCount": 36,
-      "material": 41,
+      "material": 5,
       "anchor": "sequence",
       "track": 4
     },
     {
       "firstIndex": 1289304,
       "indexCount": 72,
-      "material": 42,
+      "material": 8,
       "anchor": "sequence",
       "track": 4
     }
@@ -2510,6 +2260,7 @@
     }
   ],
   "shaded": true,
+  "materialBinding": "indexed",
   "motion": {
     "fps": 24,
     "focus": [
@@ -6669,10 +6420,10 @@
   },
   "vertexCount": 471464,
   "vertexFile": "vault.vertices",
-  "sha256": "d48dfe25b0d2e258c657fcc6bfd783a9d3a30e8acba11f2cee689eb3fcd71f01",
-  "vertexContentSHA256": "5c83a7711d2ee8e4bba44ec75f548dc28019cb13955900ab67de04a43459d400",
+  "sha256": "350544c6472d3f7c7affa6a70e0a4f16e26a57333cecf309d4648dd28d9c7936",
+  "vertexContentSHA256": "4b5a7db670109b9006e6a2ff5f2509e358edd7c7d1db2990572503578069646f",
   "indexCount": 1289376,
   "indexFile": "vault.indices",
-  "indexSHA256": "f183b78b0a2ab35158f2d656dd77b429a26a6ac64eaa2a623a375f5de8e596e3",
-  "indexContentSHA256": "b5edcb5640fa54aff66472b505c607938271d3d3ea3021d4441d07f96a1a783e"
+  "indexSHA256": "0a418895375760e942880a871eedb00610f61787f04873521f221656e46d2c07",
+  "indexContentSHA256": "9df493190b9644cff57b784cb7a2f581bc0913a61536cea60df60667691c4176"
 }

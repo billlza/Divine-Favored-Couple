@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "soul_visit.kitchen.inspect",
+      "position": {
+        "x": -0.773,
+        "y": 1.89,
+        "z": 13.217
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向灶台",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_visit.kitchen"
+    },
+    {
+      "id": "soul_visit.walk.inspect",
+      "position": {
+        "x": 0.943,
+        "y": 1.89,
+        "z": -5.813
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看师徒并肩走过",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_visit.walk"
+    },
+    {
+      "id": "soul_visit.parting.inspect",
+      "position": {
+        "x": 0.879,
+        "y": 1.89,
+        "z": -20.316
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看看要捎回去的东西",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_visit.parting"
+    }
+  ]
+}

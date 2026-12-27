@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "strange_ingredient.stores",
+      "lines": [
+        {
+          "id": "strange_ingredient.stores.note",
+          "speaker": "药架",
+          "text": "丹方多用灵草。偶尔，也有用得上灵液或矿石的时候。丹云本以为，这一回也差不多。"
+        }
+      ]
+    },
+    {
+      "id": "strange_ingredient.parcel",
+      "lines": [
+        {
+          "id": "strange_ingredient.parcel.note",
+          "speaker": "异香",
+          "text": "玉瑶真人拿来一袋材料，要交给丹云。气味很特别，跟架上那些原料全不相同。"
+        }
+      ]
+    },
+    {
+      "id": "strange_ingredient.doubt",
+      "lines": [
+        {
+          "id": "strange_ingredient.doubt.note",
+          "speaker": "食物",
+          "text": "怎么会是吃的？丹云想不明白，特意送到自己面前的这一袋食物，究竟该怎么拿来炼丹。"
+        }
+      ]
+    }
+  ]
+}

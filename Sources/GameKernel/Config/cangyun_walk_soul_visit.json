@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "id": "soul_visit",
+  "spawn": {
+    "x": 0,
+    "distance": -25.327
+  },
+  "pavingStartsAt": -24,
+  "roofs": [
+    {
+      "near": -29,
+      "far": 28,
+      "height": 4.46
+    }
+  ],
+  "stations": [
+    {"distance": -29, "left": -1.79, "right": 1.79, "height": 0.54, "district": "收容所 · 会客"},
+    {"distance": -23, "left": -1.56, "right": 1.56, "height": 0.54},
+    {"distance": -20, "left": -1.315, "right": 1.315, "height": 0.54},
+    {"distance": -16, "left": -2.557, "right": 0.737, "height": 0.54, "district": "收容所 · 饭香"},
+    {"distance": -11, "left": -2.82, "right": 0.4, "height": 0.54},
+    {"distance": -7, "left": -1.28, "right": 1.28, "height": 0.54},
+    {"distance": -2, "left": -2.093, "right": 1.753, "height": 0.54, "district": "神游 · 并肩"},
+    {"distance": 4, "left": -2.08, "right": 1.44, "height": 0.54},
+    {"distance": 10, "left": -1.87, "right": 1.51, "height": 0.54},
+    {"distance": 14, "left": -1.92, "right": 1.92, "height": 0.54, "district": "神游 · 临别"},
+    {"distance": 19, "left": -1.8, "right": 1.8, "height": 0.54},
+    {"distance": 23, "left": -1.32, "right": 1.32, "height": 0.54, "district": "神游 · 归途"},
+    {"distance": 28, "left": -2.3, "right": 1.56, "height": 0.54}
+  ]
+}

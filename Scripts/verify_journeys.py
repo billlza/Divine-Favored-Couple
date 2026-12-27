@@ -14,7 +14,7 @@ sys.path[:0] = [str(ART / "Journeys"), str(ART / "Atlas")]
 from arena_clearance import check_fitting
 from arena_reflection import validate_reflection
 from book import ATLAS, MODELS, SITES, route_file, PathProfile
-from clearance import check_blade_support, check_terrain, frames, sweep
+from clearance import check_blade_support, check_static, check_terrain, frames, sweep
 from drape_checks import DRAPES, SPEAKERS
 from filaments import verify_strips
 from swatches import DRIFTING, PLACEMENTS, SLOTS, signature, verify_drift, verify_fitted_cloth
@@ -27,6 +27,15 @@ APP = ROOT / "Sources/DivineFavoredCoupleApp"
 KERNEL = ROOT / "Sources/GameKernel"
 LAYOUT = np.dtype([("shape", "<f4", 8), ("tint", "<f2", 4)])
 INSPECTIONS = {
+    "soul_visit": {"soul_visit.kitchen", "soul_visit.walk", "soul_visit.parting"},
+    "pepper_memory": {"pepper_memory.taste", "pepper_memory.hearth", "pepper_memory.table"},
+    "roving_healers": {"roving_healers.journey", "roving_healers.venom", "roving_healers.fee"},
+    "hidden_errand": {"hidden_errand.order", "hidden_errand.question", "hidden_errand.flavours"},
+    "strange_ingredient": {"strange_ingredient.stores", "strange_ingredient.parcel", "strange_ingredient.doubt"},
+    "jiange_assembly": {"jiange_assembly.guests", "jiange_assembly.welcome", "jiange_assembly.lesson"},
+    "lost_disciple": {"lost_disciple.valley", "lost_disciple.choice", "lost_disciple.silence"},
+    "sky_trace": {"sky_trace.wind", "sky_trace.restraint", "sky_trace.echo"},
+    "phoenix_litter": {"phoenix_litter.mirror", "phoenix_litter.report", "phoenix_litter.curtain"},
     "yaochi_elixir": {"yaochi_elixir.silk", "yaochi_elixir.procession", "yaochi_elixir.scent"},
     "yaochi_garden": {"yaochi_garden.visit", "yaochi_garden.garden", "yaochi_garden.room"},
     "council": {"council.elders", "council.bottle", "council.awakening"},
@@ -62,6 +71,15 @@ INSPECTIONS = {
 }
 
 ANCHORS = {
+    "soul_visit": {"sequence"},
+    "pepper_memory": {"sequence"},
+    "roving_healers": {"sequence"},
+    "hidden_errand": {"sequence"},
+    "strange_ingredient": {"sequence"},
+    "jiange_assembly": {"sequence"},
+    "lost_disciple": {"sequence"},
+    "sky_trace": {"sequence"},
+    "phoenix_litter": {"sequence"},
     "yaochi_elixir": {"sequence"},
     "yaochi_garden": {"sequence"},
     "council": {"sequence"},
@@ -118,6 +136,15 @@ ANCHORS = {
     "canglan": {"speaker"},
 }
 REQUIRED = {
+    "soul_visit": {"alloy", "fineHair", "lantern"},
+    "pepper_memory": {"alloy", "fineHair", "lantern", "mountain", "foliage"},
+    "roving_healers": {"fineHair", "lantern", "mountain", "water", "foliage"},
+    "hidden_errand": {"alloy", "fineHair", "irisGlaze", "lantern", "foliage", "mountain"},
+    "strange_ingredient": {"alloy", "fineHair", "lantern", "polished"},
+    "jiange_assembly": {"alloy", "fineHair", "mountain", "foliage"},
+    "lost_disciple": {"alloy", "fineHair", "mountain", "foliage", "water"},
+    "sky_trace": {"alloy", "fineHair", "mountain", "water"},
+    "phoenix_litter": {"alloy", "fineHair", "mountain", "lantern", "oracleGlass"},
     "yaochi_elixir": {"fittedSilk", "irisGlaze", "fineHair", "mountain", "water", "lantern", "cascade", "alloy", "foliage", "polished", "silk"},
     "yaochi_garden": {"rune", "fineHair", "bronzeGlass", "mountain", "water", "lantern", "cascade", "petals", "foliage", "alloy"},
     "council": {"alloy", "fineHair", "mountain", "foliage", "water", "petals", "rune", "lantern"},
@@ -234,6 +261,20 @@ def check_chapter_sources(references, guide, directory):
     return covered
 
 
+def check_source_run(covered, directory, first, last):
+    """Require a cited scene or note for each publication in a reviewed sequence."""
+    require(first in directory and last in directory, "Missing reading range endpoint")
+    begin, end = directory[first][0], directory[last][0]
+    require(begin <= end, "Reversed reading range")
+    missing = [
+        (number, page)
+        for page, (index, number) in directory.items()
+        if begin <= index <= end and page not in covered
+    ]
+    require(not missing, f"Missing chapter sources in sequence: {missing}")
+    return end - begin + 1
+
+
 def catalog():
     """Every footprint has a model, a ground profile, a published source and a view."""
     expected = set(SITES) | {"pingxi"}
@@ -262,6 +303,10 @@ def catalog():
             "Incomplete published chapter index")
     covered = check_chapter_sources(references, (narrative / "CANGYUN_JOURNEY.md").read_text(), directory)
     print(f"{len(ids)} routes cite {len(covered)} of {len(directory)} published reading addresses")
+    # Read in publication order. The other 305 and 306 follow chapter
+    # 404. They cannot substitute for the first 305 before the trial.
+    count = check_source_run(covered, directory, "7480848980792836633", "7484169329102029336")
+    print(f"From the shelter visit through the three orders: {count} consecutive chapter sources")
 
     # Swift and Metal must agree on the integer sent to the shader for every finish.
     shader = (APP / "Rendering/JourneyLighting.metalh").read_text().split("enum class JourneySurface", 1)[1]
@@ -579,6 +624,7 @@ def buffers(name, manifest):
     profile = PathProfile(name)
     check_blade_support(profile, manifest, values, indices)
     check_terrain(profile, manifest, values, indices)
+    check_static(profile, manifest, values, indices)
     if name == "yaochi_elixir":
         check_procession_views(manifest, values, indices)
     if "motion" in manifest:
@@ -645,7 +691,7 @@ def check_grade(profile, joint, centre, axis):
             "yaochi_garden: tilted or displaced shoe")
 
 
-PAUSE_FRAMES = {"sword_tomb": 177, "council": 198, "yaochi_elixir": 180}
+PAUSE_FRAMES = {"soul_visit": 192, "roving_healers": 174, "sword_tomb": 177, "council": 198, "yaochi_elixir": 180}
 
 
 def check_landing(profile, joint, centre, tick):
@@ -734,6 +780,20 @@ def check_motion(name, doc, expected):
         and np.isfinite(data).all(),
         f"{name}: bad motion channels",
     )
+    ambient = [i for i, track in enumerate(tracks) if track["name"].startswith("Kitchen | ")]
+    require((name == "soul_visit") == bool(ambient), f"{name}: wrong ambient cast")
+    if ambient:
+        indices = clip.get("ambientTracks")
+        require(isinstance(indices, list) and all(type(i) is int for i in indices)
+                and indices == ambient and len(indices) < len(tracks), f"{name}: invalid ambient set")
+        for i in indices:
+            require(not {"appearance", "hemScale"}.intersection(tracks[i]), f"{name}: nonrigid cycle")
+            first, last = data[i, 0], data[i, -1]
+            require(np.linalg.norm(first[:3] - last[:3]) < .0001
+                    and min(np.linalg.norm(first[3:] - last[3:]), np.linalg.norm(first[3:] + last[3:])) < .0001,
+                    f"{name}: cycle does not close on {tracks[i]['name']}")
+    else:
+        require("ambientTracks" not in clip, f"{name}: unexpected background animation")
     for track in tracks:
         require(1 <= len(track["name"].encode("utf-8")) <= 128, f"{name}: invalid track label")
         if "hemScale" in track:
@@ -774,6 +834,15 @@ def check_motion(name, doc, expected):
 
 
 REPLAY_NOTES = {
+    "soul_visit": ("soul_visit.walk", "soul_visit.parting",),
+    "pepper_memory": ("pepper_memory.taste",),
+    "roving_healers": ("roving_healers.journey", "roving_healers.fee",),
+    "hidden_errand": ("hidden_errand.question",),
+    "strange_ingredient": ("strange_ingredient.parcel",),
+    "jiange_assembly": ("jiange_assembly.welcome",),
+    "lost_disciple": ("lost_disciple.choice",),
+    "sky_trace": ("sky_trace.restraint",),
+    "phoenix_litter": ("phoenix_litter.curtain",),
     "yaochi_elixir": ("yaochi_elixir.procession", "yaochi_elixir.scent"),
     "council": ("council.bottle", "council.awakening"),
     "sword_tomb": ("sword_tomb.request", "sword_tomb.startle"),

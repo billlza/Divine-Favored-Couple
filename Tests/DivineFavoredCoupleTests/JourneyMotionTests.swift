@@ -17,6 +17,44 @@ final class JourneyMotionTests: XCTestCase {
     private let origin: [Float] = [0, 0, 0, 0, 0, 0, 1]
     private let turn: [Float] = [0, 2, 0, 0, 0, 1, 0]
 
+    func testKitchenStepsLoopOnlyOnTheAmbientClock() throws {
+        func decodeKitchen(indices: [Int]?, end: [Float], fades: Bool = false) throws -> JourneyMotion {
+            let direct: [String: Any] = ["name": "Walker", "pivot": [0, 2, 8], "samples": [origin, turn, turn]]
+            let activity: [Float] = [0.06, 0, 0, 0, 0, 0, 1]
+            var tool: [String: Any] = ["name": "Kitchen | ladle", "pivot": [0, 2, 8],
+                                       "samples": [origin, activity, end]]
+            if fades { tool["appearance"] = [0.0, 0.01, 0.03, 0.05] }
+            var payload: [String: Any] = ["tracks": [direct, tool], "radius": 8, "focus": [0, 2, 8],
+                                          "still": 0, "fps": 24]
+            if let indices { payload["ambientTracks"] = indices }
+            let data = try JSONSerialization.data(withJSONObject: payload)
+            return try JSONDecoder().decode(JourneyMotion.self, from: data)
+        }
+        let motion = try decodeKitchen(indices: [1], end: origin)
+        try motion.validate(duration: 2/24, used: [0, 1])
+        // A parked visitor can still see the ladle. Closing the loop or
+        // changing the chapter pose cannot pull the other actor along.
+        let anchor = SIMD4<Float>(0, 2, 8, 1)
+        for lap: Double in [0, 1, 10_000_000] {
+            let t = lap / 12
+            let start = motion.pose(seconds: 2/24, ambience: t)
+            let middle = motion.pose(seconds: -1, ambience: t + 1/24)
+            XCTAssertEqual((start[1] * anchor).x, 0, accuracy: 0.00001)
+            XCTAssertEqual((middle[1] * anchor).x, 0.06, accuracy: 0.00001)
+            XCTAssertEqual((start[0] * anchor).y, 4, accuracy: 0.00001)
+            XCTAssertEqual((middle[0] * anchor).y, 2, accuracy: 0.00001)
+        }
+        let malformed: [[Int]?] = [nil, [], [1, 1], [2], [0], [0, 1], [-1]]
+        for ids in malformed {
+            let bad = try decodeKitchen(indices: ids, end: origin)
+            XCTAssertThrowsError(try bad.validate(duration: 2/24, used: [0, 1]))
+        }
+        let jump = try decodeKitchen(indices: [1], end: turn)
+        let fades = try decodeKitchen(indices: [1], end: origin, fades: true)
+        XCTAssertThrowsError(try jump.validate(duration: 2/24, used: [0, 1]))
+        XCTAssertThrowsError(try fades.validate(duration: 2/24, used: [0, 1]))
+    }
+
     func testGatheredHemStaysOnTheFloorWithoutMovingSideways() throws {
         let clip = try decode(samples: [origin, origin], hemScale: [1, 0.36])
         try clip.validate(duration: 1/24, used: [0])
@@ -34,6 +72,17 @@ final class JourneyMotionTests: XCTestCase {
         }
         let loose = try decode(samples: [origin, turn], hemScale: [1,0.62])
         XCTAssertThrowsError(try loose.validate(duration: 1/24, used: [0]))
+    }
+
+    func testWalkPlaybackRejectsOneFrameFlipsButAcceptsQuaternionSigns() throws {
+        let negative: [Float] = [0, 0, 0, 0, 0, 0, -1]
+        let slight: [Float] = [0, 0, 0, 0, 0, 0.5, sqrt(0.75)]
+        let valid = try decode(samples: [origin, negative, slight])
+        try valid.validatePlayback()
+        let flip = try decode(samples: [origin, turn])
+        XCTAssertThrowsError(try flip.validatePlayback())
+        let leap: [Float] = [0, 0, 0, 0, 0, sin(.pi * 0.251), cos(.pi * 0.251)]
+        XCTAssertThrowsError(try decode(samples: [origin, leap]).validatePlayback())
     }
 
     func testInterpolationKeepsTheGripAtItsPivotAndRetainsLength() throws {

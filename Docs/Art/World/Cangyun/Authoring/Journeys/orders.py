@@ -460,7 +460,7 @@ def vault(p, rng):
                     )
         for j in range(8):
             y = -30.473 + j * 6.71
-            stone_lamp(m, s * 3.71, y, p.elevation(y) - 0.134, lit=True)
+            stone_lamp(m, s * 4.192, y, p.elevation(y) - 0.134, lit=True)
         m.box("ink", (s * 5.567, -20.41, 4.881), (6.06, 0.681, 9.801))
         m.box("emberwood", (s * 2.73, -20.91, 5.641), (0.473, 1.331, 8.491))
         for i in range(17):

@@ -252,6 +252,7 @@ def hand(m, role, wrist, axis, across, side, *, gesture=None):
     if gesture is not None:
         curls, gather = {
             "clap": ((-0.11, -0.134, -0.131, -0.143, -0.189), 0.761),
+            "indicate": ((0.644, -0.311, 1.047, 1.169, 1.237), 0.317),
             "play": ((0.233, 0.083, 0.029, -0.374, -0.22), 0.27),
             "tap": ((0.287, 0.011, -0.39, -0.371, -0.311), 0.39),
             "mirror": ((0.53, 1.205, 1.17, 1.105, 0.855), 0.631),
@@ -389,6 +390,11 @@ def robe(
             leg.pole("ink", (x, 0.019, 0.048), (x * 0.87, 0.003, 0.393), 0.044, 0.062)
         if separate_arms:
             continue
+        if gesture == "thanks":
+            from clasp import clasp
+
+            clasp(m, forearms[side], fittings(role), coat, trim, side, phase)
+            continue
         joint = Vector((side * 0.179, 0, 1.325))
         elbow = Vector((side * 0.265, -0.077, 1.101))
         wrist = (
@@ -506,7 +512,9 @@ def attendant(
     sleeves = {side: Model(f"{name} | cuff {side}") for side in wrists}
     if gesture == "raise" and (together or role != "porter" or 1 not in wrists):
         raise ValueError(f"{name}: sword requires an articulated grip")
-    if gesture == "salute" and (not together or writing or anchor):
+    if gesture == "thanks" and (role != "porter" or set(wrists) != {-1, 1} or separate_arms):
+        raise ValueError(f"{name}: return thanks requires the fitted pair of wrists")
+    if gesture in ("salute", "thanks") and (not together or writing or anchor):
         raise ValueError(f"{name}: the clasp needs both wrists free")
     if gesture == "mirror" and (not seated or together or set(wrists) != {-1, 1} or not waist or not neck):
         raise ValueError(f"{name}: taking the glass needs a seated body with two articulated forearms")

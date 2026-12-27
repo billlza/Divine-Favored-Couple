@@ -64,7 +64,7 @@ def shoes(leg, x, side):
     leg.face("ink", *prior)
 
 
-def sockets(loc, angles, feet):
+def sockets(loc, angles, feet, *, tuck=0.0):
     """Solve the highest common pelvic level with a small reserve of
     flexion in the standing knee. On the grade a long stride lowers the
     pelvis inside the sash. Neither shank is lengthened to reach a shoe."""
@@ -81,16 +81,21 @@ def sockets(loc, angles, feet):
             raise ValueError("Step exceeds leg length")
         limits.append(heel.z - pivot.z + reach**0.5)
         positions[s] = (pivot, heel)
-    level = min(0.918, *limits)
+    level = min(0.918 - tuck, *limits)
     if level < 0.811:
         raise ValueError("The stance would pull the waist out of the sash")
     return {s: (pivot + Vector((0, 0, level)), heel, rotation) for s, (pivot, heel) in positions.items()}
 
 
-def leg_pair(label, base, hips, feet, end):
+def leg_pair(label, base, hips, feet, end, *, prelude=None):
     """Two fixed-length links keep the shins clear of the cloth even
     where the ankle inclines over the last stone of the ascent."""
-    poses = [sockets(loc, angles, {s: feet[s][i][1:] for s in SIDES}) for i, (_, loc, angles) in enumerate(hips)]
+    poses = []
+    for i, (t, loc, angles) in enumerate(hips):
+        # The femur seats lower inside the sash as the pelvis rolls back.
+        # Keep the lengths of both articulated leg links unchanged.
+        tuck = prelude(t)[1] if prelude else 0.0
+        poses.append(sockets(loc, angles, {s: feet[s][i][1:] for s in SIDES}, tuck=tuck))
     for s in SIDES:
         joints = []
         knees = []
@@ -175,7 +180,7 @@ class ProcessionPath:
             return 0.0
         return self.effort(t) * sin(pi * ((t * FPS - run.start) / run.frames - 0.49))
 
-    def gait(self, label, elevation, end):
+    def gait(self, label, elevation, end, *, prelude=None):
         if self.first == self.last or self.start < 0 or self.finish >= round(end * FPS):
             raise ValueError(f"{label}: motion out of range")
         a = Vector((self.x, self.first, elevation(self.first) - SOLED + 0.00042))
@@ -242,9 +247,17 @@ class ProcessionPath:
             differential = (feet[1][i][1][1] - feet[-1][i][1][1]) / step
             value = min(1.0, abs(differential))
             weights[self.start + i] = (value, 0.0) if differential > 0 else (0.0, value)
+        if prelude:
+            # A seated departure has planted feet from frame zero. Solve
+            # both knee chains through the transfer to the first stride.
+            before = [i / FPS for i in range(self.start)]
+            keys = [(t, prelude(t)[0], ZERO) for t in before] + keys
+            for s in SIDES:
+                locked = feet[s][0][1:]
+                feet[s] = [(t, *locked) for t in before] + feet[s]
         root = joint(label + " | stride", a, keys)
         boots = {s: joint(f"{label} | sole {s:+}", a, feet[s]) for s in SIDES}
-        leg_pair(label, a, keys, feet, end)
+        leg_pair(label, a, keys, feet, end, prelude=prelude)
         return a, root, boots, weights
 
 
@@ -304,8 +317,10 @@ def procession(
     shaped=True,
     lift=0.046,
     adornments=None,
+    prelude=None,
+    drape=None,
 ):
-    a, root, feet, weights = path.gait(label, elevation, end)
+    a, root, feet, weights = path.gait(label, elevation, end, prelude=prelude)
     times = tuple(i / FPS for i in range(1 + round(end * FPS)))
     chest = []
     look = []
@@ -341,7 +356,12 @@ def procession(
         boot = next(o for o in objects if o.name == f"{label} | boot {side}")
         boot["sole_marks"] = (0.107 * side, -0.037, SOLED, 0.0)
     hem = next(o for o in objects if o.name == label + " | hem and shoes")
-    pleats(hem, weights if shaped else None, lift=lift, stride=abs(path.last - path.first) / path.steps)
+    if drape is not None:
+        if not shaped:
+            raise ValueError("A tailored motion needs a shaped hem")
+        drape(hem, weights)
+    else:
+        pleats(hem, weights if shaped else None, lift=lift, stride=abs(path.last - path.first) / path.steps)
     if hands:
         hands(label, a, upper, times)
     return a, root

@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "roving_healers.journey.inspect",
+      "position": {
+        "x": -0.317,
+        "y": 8.759,
+        "z": 21.465
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看弟子携带的行装",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "roving_healers.journey"
+    },
+    {
+      "id": "roving_healers.venom.inspect",
+      "position": {
+        "x": 0.846,
+        "y": 8.589,
+        "z": -14.711
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听医修说起蛇毒",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "roving_healers.venom"
+    },
+    {
+      "id": "roving_healers.fee.inspect",
+      "position": {
+        "x": 1.671,
+        "y": 8.589,
+        "z": -27.123
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听医修报出诊金",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "roving_healers.fee"
+    }
+  ]
+}

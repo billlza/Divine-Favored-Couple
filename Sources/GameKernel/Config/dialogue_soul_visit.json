@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "soul_visit.kitchen",
+      "lines": [
+        {
+          "id": "soul_visit.kitchen.note",
+          "speaker": "饭香",
+          "text": "赵英和向小园去做菜了。清然阳魂出窍，能留在这里的时间只剩两个小时。"
+        }
+      ]
+    },
+    {
+      "id": "soul_visit.walk",
+      "lines": [
+        {
+          "id": "soul_visit.walk.note",
+          "speaker": "收容所",
+          "text": "清然回头看师尊。地星这么平静，大妖想必已经被他击退了吧。陈怀安搓了搓手，顺着她的话应了一声。"
+        }
+      ]
+    },
+    {
+      "id": "soul_visit.parting",
+      "lines": [
+        {
+          "id": "soul_visit.parting.note",
+          "speaker": "临别",
+          "text": "这一趟，清然见到了能触碰的师尊。神游就要结束，陈怀安还在一样样交代。这包火鸡面，记得带给苏祈年。"
+        }
+      ]
+    }
+  ]
+}

@@ -85,7 +85,9 @@ def downstairs(m, rng):
     for row in range(5):
         y = -23.143 + row * 2.634
         for j in range(6):
-            x = (j - 2.5) * 2.186 + (1.53 if j >= 3 else -1.53)
+            # Leave the stair approach open. Keep desks, chairs and their
+            # monitor lights in the same local frame on each side.
+            x = (j - 2.5) * 2.186 + (1.53 if j >= 3 else -1.94)
             on = ((row * 6 + j) * 11) % 30 < 15
             if on:
                 active += 1
@@ -137,10 +139,10 @@ def passage(m, p):
     for a, b in p.bands(-9, 2, 0.318):
         y = (a + b) / 2
         z = p.elevation(y)
-        m.box("wornFloor", (-0.437, y, z - 0.171), (3.82, b - a + 0.005, 0.342))
-        m.box("iron", (-0.437, a + 0.016, z - 0.015), (3.72, 0.033, 0.032))
+        m.box("wornFloor", (-0.437, y, z - 0.171), (4.052, b - a + 0.005, 0.342))
+        m.box("iron", (-0.437, a + 0.016, z - 0.015), (3.958, 0.033, 0.032))
     for s in (-1, 1):
-        x = -0.437 + s * 1.791
+        x = -0.437 + s * 1.914
         for j in range(15):
             d = -9 + j * 11 / 14
             h = p.elevation(d)

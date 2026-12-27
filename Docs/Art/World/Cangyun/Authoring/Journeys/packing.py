@@ -17,9 +17,8 @@ from walk_surfaces import oct_encode
 from book import ATLAS, BASIS, WALK, route_file
 from surfaces import PALETTE, SCANS
 from movement import rig, controller
-from swatches import DRIFTING, palette, verify_drift, verify_fitted_cloth
+from swatches import DRIFTING, draw_ranges, palette, verify_drift, verify_fitted_cloth
 from drape_checks import DRAPES
-from drape_checks import SPEAKERS
 from filaments import pack_strips, share_normals
 from garment import fold_corners, is_drape, packet
 from woodland import branches, split_crown
@@ -361,7 +360,6 @@ def pack(profile, source, output, *, quick=False):
         clean(section)
     illumination = lighting(profile, scene)
     materials, slots = palette(s.material for s in sections)
-    print(f"{name}: {len(materials)} materials in {len(sections)} draws, {len(illumination['lamps'])} local lights", flush=True)
     if not quick:
         bake(sections, profile)
     regions = output / "CangyunAtlas"
@@ -370,10 +368,8 @@ def pack(profile, source, output, *, quick=False):
     atlas = regions if profile.site.sky_from else ATLAS
     chunks = []
     indices = []
-    parts = []
-    placements = []
-    count = first = 0
-    for slot, section in enumerate(sections):
+    count = 0
+    for section in sections:
         values = section.points
         if section.material["journeySurface"] == "fineHair":
             if section.anchor != "sequence" or section.track is None:
@@ -384,16 +380,12 @@ def pack(profile, source, output, *, quick=False):
         chunks.append(vertices)
         indices.append(section.indices.ravel() + count)
         count += len(vertices)
-        part = dict(firstIndex=first, indexCount=section.indices.size, material=slots[slot])
-        if section.anchor:
-            part["anchor"] = section.anchor
-        if section.track is not None:
-            part["track"] = section.track
-        parts.append(part)
-        placements.append(dict(part=slot, matrix=np.eye(4).ravel().tolist()))
-        first += section.indices.size
-    if count > 4_000_000 or first > 12_000_000 or len(materials) > 256:
-        raise ValueError(f"Out of bounds {name} {count} {first} {len(sections)}")
+    parts, indices = draw_ranges(sections, slots, indices)
+    placements = [{"part": i, "matrix": np.eye(4).ravel().tolist()} for i in range(len(parts))]
+    index_count = sum(map(len, indices))
+    if count > 4_000_000 or index_count > 12_000_000 or len(materials) > 256:
+        raise ValueError(f"Out of bounds {name} {count} {index_count} {len(parts)}")
+    print(f"{name}: {len(materials)} materials in {len(parts)} draws, {len(illumination['lamps'])} local lights")
     doc = dict(
         version=3,
         route=name,
@@ -409,10 +401,9 @@ def pack(profile, source, output, *, quick=False):
         instances=placements,
         shaded=not quick,
     )
-    if len(materials) < len(sections):
+    if len(materials) < len(parts):
         doc["materialBinding"] = "indexed"
-    if targets := packet(scene, sections, tracks):
-        doc["expression" if name in SPEAKERS else "cloth"] = targets
+    doc.update(packet(scene, sections, tracks))
     if name=="arena_final":
         from silver_mask import fitting
 
@@ -449,4 +440,4 @@ def pack(profile, source, output, *, quick=False):
             }
         )
     (directory / f"{name}.runtime.json").write_text(json.dumps(doc, indent=2, allow_nan=False) + "\n")
-    print(f"Packed {name}: {count:,} vertices, {first // 3:,} faces", flush=True)
+    print(f"Packed {name}: {count:,} vertices, {index_count // 3:,} faces", flush=True)

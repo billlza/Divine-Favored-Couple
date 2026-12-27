@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "roving_healers.journey",
+      "lines": [
+        {
+          "id": "roving_healers.journey.note",
+          "speaker": "启程",
+          "text": "瑶池还在暗中寻找，灵犀谷却已经有人动身。弟子们带走的正是辣条。"
+        }
+      ]
+    },
+    {
+      "id": "roving_healers.venom",
+      "lines": [
+        {
+          "id": "roving_healers.venom.note",
+          "speaker": "炎罗蛇毒",
+          "text": "散修中了炎罗蛇的毒，幸而遇到灵犀谷的女修。如今毒已经解了。"
+        }
+      ]
+    },
+    {
+      "id": "roving_healers.fee",
+      "lines": [
+        {
+          "id": "roving_healers.fee.note",
+          "speaker": "下品灵石",
+          "text": "一百块下品灵石就够了。丹王阁的解毒丹要上千，他实在买不起。散修向救命的医修拱手行礼。"
+        }
+      ]
+    }
+  ]
+}

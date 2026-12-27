@@ -3,7 +3,9 @@ import simd
 
 extension CangyunWalkRoute.ID {
     /// A first-person witness can still see Qingran in the scene.
-    var hasIndependentHeroine: Bool { self == .gale || self == .arenaFinal || self == .tianquan || self == .council }
+    var hasIndependentHeroine: Bool { self == .gale || self == .arenaFinal || self == .tianquan || usesChapterPose }
+    /// The same unbroken clock drives the native body and the moving lens.
+    var usesChapterPose: Bool { self == .council || self == .soulVisit }
     var needsHeroine: Bool { !isObserver || hasIndependentHeroine || self == .gateMirror || self == .ascensionDesk }
 }
 
@@ -59,6 +61,61 @@ struct ChapterCharacter {
                 distance = speed * (elapsed - 0.5*ramp)
             }
             step = min(1, min(remaining, elapsed) / ramp)
+        }
+    }
+
+    /// Walk beside Chen in the east aisle of the shelter. Both halves
+    /// come to rest on a whole stride. The second step sequence bends
+    /// towards him before she stops to look down at the food.
+    struct Visit {
+        private let time: Float
+        private let distance: Float
+        private let pace: Float
+        private let blend: Float
+        let position: SIMD3<Float>
+        let facing: Float
+        let focus: SIMD3<Float>
+
+        init(at age: Float) {
+            let t = max(0, age)
+            let tour = Crossing(t, start: 0.46, duration: 6.54, ramp: 0.415, cycles: 7)
+            let leave = Crossing(t, start: 8.59, duration: 3.04, ramp: 0.415, cycles: 3)
+            distance = tour.distance + leave.distance
+            time = t
+            pace = tour.speed
+            blend = max(tour.step, leave.step)
+            let radius: Float = 0.93
+            let arc = max(0, leave.distance - (leave.length - 0.89 * radius))
+            let yaw = arc / radius
+            let x: Float = 3.177 + radius * (1 - cos(yaw))
+            let y: Float = 3.594 + distance - arc + radius * sin(yaw)
+            position = [x, 0.54, -y]
+            let curious = simd_smoothstep(1.64, 2.93, t) * (1 - simd_smoothstep(5.26, 6.84, t))
+            let farewell = simd_smoothstep(9.91, 11.87, t)
+            let parcel = simd_smoothstep(12.21, 13.82, t) * (1 - simd_smoothstep(14.62, 16.54, t))
+            facing = yaw + 0.024 * curious
+            let aisle = position + SIMD3<Float>(-0.43, 1.53, -3.032)
+            let neighbour = position + SIMD3<Float>(1.628, 1.555, -1.023)
+            let glance = simd_mix(aisle, neighbour, SIMD3(repeating: curious))
+            let look = simd_mix(glance, [4.94, 2.107, -15.167], SIMD3(repeating: farewell))
+            focus = simd_mix(look, [4.56, 1.674, -14.911], SIMD3(repeating: parcel))
+        }
+
+        func character(standing: LocomotionAnimator) -> ChapterCharacter {
+            let traveller = standing.stagedPose(at: position, facing: facing, distance: distance,
+                                                pace: pace, travelWeight: blend)
+            let gaze = GazeSolver.solve(eye: position + [0, 1.55, 0], facing: facing, target: focus)
+            return ChapterCharacter(traveller: traveller, ground: position.y, gaze: gaze ?? .ahead, motion: nil)
+        }
+
+        func drape(reduced: Bool) -> ChapterDrape {
+            func blink(_ at: Float) -> Float {
+                simd_smoothstep(at, at + 0.086, time) * (1 - simd_smoothstep(at + 0.115, at + 0.257, time))
+            }
+            let eyes = max(blink(1.71), blink(6.31), blink(10.23), blink(15.19))
+            let reach = simd_smoothstep(13.34, 14.81, time) * (1 - simd_smoothstep(15.28, 17.21, time))
+            return ChapterDrape(shelter: 1 - 0.32 * blend, reach: 0.71 * reach, still: reduced,
+                                eyelids: reduced ? 0 : eyes)
         }
     }
 
@@ -183,6 +240,8 @@ extension WorldStage {
 
     private func character(at performanceTime: Float) -> ChapterCharacter? {
         switch route.id {
+        case .soulVisit:
+            return ChapterCharacter.Visit(at: performanceTime).character(standing: standing)
         case .council:
             return ChapterCharacter.Awakening(at: performanceTime).character(standing: standing)
         case .arenaFinal:
@@ -213,6 +272,8 @@ extension WorldStage {
             return u*u*(3-2*u)
         }
         switch route.id {
+        case .soulVisit:
+            return ChapterCharacter.Visit(at: performanceTime).drape(reduced: settings.reduceMotion)
         case .council:
             return ChapterCharacter.Awakening(at: performanceTime).drape(reduced: settings.reduceMotion)
         case .soulRoom, .ascensionDesk: return ChapterDrape(shelter: 1, reach: 0, still: settings.reduceMotion)
@@ -251,7 +312,7 @@ extension WorldStage {
         } else {
             return WorldFrame.Figure(traveller: shown.traveller)
         }
-        let poseTime = route.id == .council ? Double(performanceTime) : time
+        let poseTime = route.id.usesChapterPose ? Double(performanceTime) : time
         state.update3DCharacter(time: poseTime, seconds: seconds, traveller: character.traveller,
                                 gaze: character.gaze, swords: character.motion.map { [$0] } ?? [], drape: costume)
         return character.figure

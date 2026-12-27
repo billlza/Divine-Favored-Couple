@@ -1,0 +1,25 @@
+{
+  "version": 3,
+  "id": "lost_disciple",
+  "spawn": {
+    "x": -0.91,
+    "distance": -32.273
+  },
+  "pavingStartsAt": -15,
+  "stations": [
+    {"distance": -37, "left": -4.549, "right": -0.235, "height": 7.361, "district": "灵犀 · 云隙"},
+    {"distance": -30, "left": -1.911, "right": 2.131, "height": 7.514},
+    {"distance": -24, "left": 0.36, "right": 3.666, "height": 8.291},
+    {"distance": -19, "left": -0.011, "right": 2.623, "height": 8.291, "district": "灵犀 · 风歇"},
+    {"distance": -11, "left": -0.795, "right": 2.279, "height": 8.291},
+    {"distance": -6, "left": -3.327, "right": 0.499, "height": 9.376},
+    {"distance": 0, "left": -2.743, "right": 1.969, "height": 9.376, "district": "灵犀 · 旧事"},
+    {"distance": 7, "left": -1.882, "right": 2.156, "height": 9.376},
+    {"distance": 11, "left": -1.717, "right": 1.717, "height": 9.376},
+    {"distance": 15, "left": -1.73, "right": 1.73, "height": 9.376, "district": "灵犀 · 追问"},
+    {"distance": 19, "left": -2.187, "right": 1.567, "height": 9.376},
+    {"distance": 23, "left": -2.696, "right": 0.662, "height": 9.376},
+    {"distance": 28, "left": -3.664, "right": 0.216, "height": 9.91, "district": "灵犀 · 回想"},
+    {"distance": 34, "left": -2.37, "right": 2.37, "height": 10.453}
+  ]
+}

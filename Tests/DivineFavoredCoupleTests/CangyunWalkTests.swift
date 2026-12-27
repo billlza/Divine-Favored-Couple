@@ -26,6 +26,35 @@ final class CangyunWalkTests: XCTestCase {
         }
     }
 
+    func testWanqingPorchKeepsTheTimberBelowBothApproaches() throws {
+        let route = try CangyunWalkRoute.load(.wanqing)
+        // Front edge and top of the original timber in the packed landscape.
+        let threshold: Float = -0.9287
+        let top: Float = 0.2712
+        for direction: Float in [-1, 1] {
+            let start = CangyunWalkPoint(x: 0, distance: threshold - direction * 0.51)
+            XCTAssertTrue(route.contains(start))
+            var point = start
+            var floor = try XCTUnwrap(route.height(at: point))
+            for step in 1...102 {
+                point = route.move(from: point, by: SIMD2(0, direction * 0.01))
+                let next = try XCTUnwrap(route.height(at: point))
+                XCTAssertGreaterThanOrEqual((next - floor) * direction, -1e-6)
+                XCTAssertLessThanOrEqual(abs(next - floor), 0.0042)
+                floor = next
+                if step == 51 {
+                    XCTAssertEqual(point.distance, threshold, accuracy: 0.00001)
+                    XCTAssertLessThanOrEqual(top - floor, 0.175)
+                    let checkpoint = CangyunWalkCheckpoint(route: .wanqing, point: point, facing: 0)
+                    let stored = try JSONEncoder().encode(checkpoint)
+                    let restored = try route.restore(JSONDecoder().decode(CangyunWalkCheckpoint.self, from: stored))
+                    XCTAssertEqual(restored.y, floor, accuracy: 0.00001)
+                }
+            }
+            XCTAssertEqual(point.distance, threshold + direction * 0.51, accuracy: 0.00001)
+        }
+    }
+
     func testLargeStepsStopAtWallsAndRouteEnds() throws {
         let route = try CangyunWalkRoute.load(.pingxi)
         for delta in [SIMD2<Float>(100, 0), SIMD2(-100, 0), SIMD2(0, -100)] {
@@ -92,7 +121,9 @@ final class CangyunWalkTests: XCTestCase {
             "wanqing", "mountain_patrol", "qingyun", "qingyun_duel", "tianquan", "ascendant_lodge",
             "jiange", "wetland", "lingxi", "longteng", "dead_site", "linchuan", "blood_kiln",
             "sect_sendoff", "zhongzhou", "ruins", "wilds", "sect_standoff", "rosy_cliff", "yaochi_cell",
-            "sword_tomb", "yaochi_furnace", "lingxi_storm", "dan_ruins", "council", "yaochi_garden",
+            "sword_tomb", "soul_visit", "pepper_memory", "roving_healers", "hidden_errand",
+            "strange_ingredient", "jiange_assembly", "yaochi_furnace", "lingxi_storm", "lost_disciple",
+            "dan_ruins", "sky_trace", "phoenix_litter", "council", "yaochi_garden",
             "yaochi_elixir", "shelter", "clear_pool", "zhenwu", "sky_barge", "tiger_spire",
             "thunder_basin", "peach_isle", "vault", "yueying", "spirit_mine", "cangbo", "nightclub",
             "pingxi_flight", "pingxi", "hunter_house", "youdu", "tiger_sword", "demon_tower",

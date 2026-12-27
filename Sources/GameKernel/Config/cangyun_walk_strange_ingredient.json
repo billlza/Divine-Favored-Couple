@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "id": "strange_ingredient",
+  "spawn": {
+    "x": -0.338,
+    "distance": -22.71
+  },
+  "pavingStartsAt": -19,
+  "roofs": [
+    {
+      "near": -28,
+      "far": 19.3,
+      "height": 6.201
+    }
+  ],
+  "stations": [
+    {"distance": -28, "left": -2.03, "right": 1.288, "height": 1.281, "district": "地牢 · 外廊"},
+    {"distance": -21, "left": -1.893, "right": 1.031, "height": 1.281},
+    {"distance": -16, "left": -1.322, "right": 1.322, "height": 1.281, "district": "地牢 · 铁门"},
+    {"distance": -12, "left": -1.423, "right": 1.423, "height": 1.281},
+    {"distance": -8, "left": -1.049, "right": 1.591, "height": 1.281},
+    {"distance": -5, "left": -1.316, "right": 1.758, "height": 1.281, "district": "丹室 · 药架"},
+    {"distance": 0, "left": -1.338, "right": 1.338, "height": 1.281},
+    {"distance": 3, "left": -1.413, "right": 1.413, "height": 1.281},
+    {"distance": 7, "left": -1.001, "right": 1.645, "height": 1.281, "district": "丹室 · 异香"},
+    {"distance": 11, "left": -1.348, "right": 1.61, "height": 1.281},
+    {"distance": 14, "left": -1.697, "right": 1.365, "height": 1.281, "district": "丹室 · 疑问"},
+    {"distance": 17, "left": -1.595, "right": 1.211, "height": 1.281},
+    {"distance": 19.3, "left": -1.358, "right": 1.358, "height": 1.281}
+  ]
+}

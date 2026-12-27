@@ -1,0 +1,26 @@
+{
+  "version": 3,
+  "id": "roving_healers",
+  "spawn": {
+    "x": -0.516,
+    "distance": -40.193
+  },
+  "pavingStartsAt": -12,
+  "stations": [
+    {"distance": -45, "left": -1.318, "right": 4.16, "height": 9.347, "district": "灵犀 · 整装"},
+    {"distance": -37, "left": -3.203, "right": 0.371, "height": 9.271},
+    {"distance": -31, "left": -1.604, "right": 1.304, "height": 8.13},
+    {"distance": -26, "left": -1.517, "right": 2.117, "height": 7.409, "district": "灵犀 · 远行"},
+    {"distance": -19, "left": -1.324, "right": 2.544, "height": 7.409},
+    {"distance": -14, "left": -0.51, "right": 2.836, "height": 7.409},
+    {"distance": -8, "left": 1.048, "right": 3.984, "height": 6.455, "district": "行医 · 药溪"},
+    {"distance": 1, "left": -1.32, "right": 1.32, "height": 6.455},
+    {"distance": 5, "left": -2.35, "right": 0.93, "height": 6.816},
+    {"distance": 10, "left": -2.443, "right": 1.703, "height": 7.239, "district": "行医 · 解毒"},
+    {"distance": 17, "left": -1.861, "right": 1.861, "height": 7.239},
+    {"distance": 23, "left": -1.695, "right": 2.129, "height": 7.239},
+    {"distance": 29, "left": -0.168, "right": 2.982, "height": 7.239, "district": "行医 · 回礼"},
+    {"distance": 35, "left": -0.814, "right": 3.16, "height": 7.239},
+    {"distance": 41, "left": -3.367, "right": 0.741, "height": 6.917}
+  ]
+}

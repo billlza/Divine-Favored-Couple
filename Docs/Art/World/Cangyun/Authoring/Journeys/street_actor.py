@@ -87,11 +87,18 @@ def link(name, base, parent, start, end, key, sections, *, ribbed=False, transpo
     rigid(m, base, 0, 1, bone)
 
 
-def trousers(name, base, side, poses, strides, *, laced=False, station=None):
+def trousers(name, base, side, poses, strides, *, laced=False, station=None, turns=None):
     shoe_centre = Vector((side * 0.131, 0.031, 0.102))
-    heels = [loc + shoe_centre for loc in strides]
+    # A curved walk rotates a foot only during its own swing. Rotate its
+    # offset about the same origin as the sole before solving the knee.
+    angles = [0.0] * len(strides) if turns is None else turns
+    landings = list(zip(strides, angles, strict=True))
+    heels = [loc + Quaternion(UP, yaw) @ shoe_centre for loc, yaw in landings]
     hips = [p + HIP + q @ Vector((side * 0.096, 0, 0)) for p, q in poses]
-    knees = [elbow(h, a, Vector((side * 0.139, -1, 0)), 0.422, 0.408) for h, a in zip(hips, heels, strict=True)]
+    knees = [
+        elbow(h, a, Quaternion(UP, yaw) @ Vector((side * 0.139, -1, 0)), 0.422, 0.408)
+        for h, a, yaw in zip(hips, heels, angles, strict=True)
+    ]
     link(
         name + " | thigh",
         base,
@@ -128,7 +135,7 @@ def trousers(name, base, side, poses, strides, *, laced=False, station=None):
     )
     toe = Model(name + " | shoe")
     marker = (laced_shoe if laced else shoe)(toe, shoe_centre, side)
-    rig = joint(name + " | sole", base, [(i / FPS, p, ZERO) for i, p in enumerate(strides)], parent=station)
+    rig = joint(name + " | sole", base, [(i / FPS, p, (0, 0, yaw)) for i, (p, yaw) in enumerate(landings)], parent=station)
     rigid(toe, base, 0, 1, rig)["sole_marks"] = marker
 
 

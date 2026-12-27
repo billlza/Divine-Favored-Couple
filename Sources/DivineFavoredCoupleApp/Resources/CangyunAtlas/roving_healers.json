@@ -1,0 +1,148 @@
+{
+  "eye": [
+    0.81,
+    9.317,
+    -12.653
+  ],
+  "aim": [
+    3.046,
+    8.49,
+    -21.647
+  ],
+  "lens": 68,
+  "far": 1900,
+  "fog": 104.44444444444444,
+  "sun": [
+    -0.741111507384237,
+    0.5985900086368278,
+    0.3040456136549683
+  ],
+  "sunColor": [
+    0.8842975206611571,
+    1.0,
+    0.8925619834710745
+  ],
+  "sunPower": 3.4606,
+  "lamps": [
+    {
+      "position": [
+        2.8437142372131348,
+        8.145709037780762,
+        -13.0
+      ],
+      "color": [
+        1.0,
+        0.43700000643730164,
+        0.12099999934434891
+      ],
+      "power": 76.03775787353516
+    },
+    {
+      "position": [
+        -3.4230000972747803,
+        7.7227091789245605,
+        -5.0
+      ],
+      "color": [
+        1.0,
+        0.43700000643730164,
+        0.12099999934434891
+      ],
+      "power": 76.03775787353516
+    },
+    {
+      "position": [
+        -2.5134999752044678,
+        8.145709037780762,
+        -24.0
+      ],
+      "color": [
+        1.0,
+        0.43700000643730164,
+        0.12099999934434891
+      ],
+      "power": 76.03775787353516
+    },
+    {
+      "position": [
+        2.693000078201294,
+        9.312999725341797,
+        -20.56999969482422
+      ],
+      "color": [
+        1.0,
+        0.8920000195503235,
+        0.7110000252723694
+      ],
+      "power": 49.279998779296875
+    },
+    {
+      "position": [
+        4.084666728973389,
+        8.145709037780762,
+        -30.0
+      ],
+      "color": [
+        1.0,
+        0.43700000643730164,
+        0.12099999934434891
+      ],
+      "power": 76.03775787353516
+    },
+    {
+      "position": [
+        4.674333095550537,
+        7.679708957672119,
+        10.0
+      ],
+      "color": [
+        1.0,
+        0.43700000643730164,
+        0.12099999934434891
+      ],
+      "power": 76.03775787353516
+    }
+  ],
+  "horizon": [
+    0.245,
+    0.403,
+    0.356
+  ],
+  "sky": "roving_healers.sky.png",
+  "tiles": [
+    "Chapter_lamp.png",
+    "brown_mud_leaves_01_diff_2k_1b62e25bcb40.png",
+    "brown_mud_leaves_01_diff_2k_28775851a8e9.png",
+    "brown_mud_leaves_01_disp_1k_0c0da2f4614f.png",
+    "brown_mud_leaves_01_disp_1k_281ab4c83dbd.png",
+    "chinese_cedar_bark_diff_2k_c1ed657a51d6.png",
+    "chinese_cedar_bark_disp_1k_68e7abfdb0bd.png",
+    "granite_wall_diff_2k_6e7702c20496.png",
+    "granite_wall_diff_2k_7543a00ca131.png",
+    "granite_wall_disp_1k_4f7715b23026.png",
+    "granite_wall_disp_1k_dd9cc1e44ef1.png",
+    "hessian_380_diff_1k_4b7d3648d1bb.png",
+    "hessian_380_disp_1k_b499de728dce.png",
+    "marble_cliff_04_diff_4k_522c893daf37.png",
+    "marble_cliff_04_disp_2k_ed83d08ede99.png",
+    "pingxi_paving_diff_2k_95884ff1a9b3.png",
+    "pingxi_paving_disp_1k_6babc31359d7.png",
+    "rock_01_diff_2k_431369d46637.png",
+    "rock_01_diff_2k_87f3f21ed5bd.png",
+    "rock_01_diff_2k_911618d8c329.png",
+    "rock_01_disp_1k_082b773cd3b6.png",
+    "rock_01_disp_1k_3cb0a9ff2a25.png",
+    "rock_01_disp_1k_a62307812c6e.png",
+    "rock_wall_02_diff_2k_071921885276.png",
+    "rock_wall_02_disp_1k_6e8ac9707016.png",
+    "rough_wood_diff_2k_1113ad3beb97.png",
+    "rough_wood_diff_2k_5addc827a106.png",
+    "rough_wood_diff_2k_727821e93f84.png",
+    "rough_wood_diff_2k_e318c65c99dd.png",
+    "rough_wood_disp_1k_23c2bd362d3a.png",
+    "rough_wood_disp_1k_3d9e2428073f.png",
+    "rough_wood_disp_1k_f26ce5cb8e3e.png",
+    "worn_plaster_wall_diff_2k_0d7cf08250bb.png",
+    "worn_plaster_wall_disp_1k_9edc7e7b13c9.png"
+  ]
+}

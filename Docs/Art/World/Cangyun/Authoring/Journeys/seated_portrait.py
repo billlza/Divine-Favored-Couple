@@ -53,7 +53,18 @@ class Portrait(forms.Figure):
             for i, rgb in enumerate(np.broadcast_to(tint, points.shape)):
                 model.paint[i] = rgb
         for ids in faces:
-            model.face(key, *ids)
+            if dye == "eye" and len(ids) > 4:
+                # An ear cut along the rim of a 75 µm pupil cap can
+                # collapse after the world transform is packed to Float.
+                # A centre fan preserves winding, tint and the whole rim.
+                ring = list(ids)
+                pole = model.point(points[ring].mean(axis=0))
+                if tint is not None:
+                    model.paint[pole] = np.mean([model.paint[k] for k in ring], axis=0)
+                for i, v in enumerate(ring):
+                    model.face(key, pole, ring[i - 1], v)
+            else:
+                model.face(key, *ids)
         if name == "Combed hair":
             # The sleeper presents the circular opening at the ends of the
             # guides to the lens. Roll the last whorl into the knot.

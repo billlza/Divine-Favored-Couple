@@ -4,7 +4,7 @@ from math import cos, sin, tau, pi, exp
 from mathutils import Vector
 
 
-def sleeve(body, forearm, coat, trim, joint, elbow, wrist, side, phase, across, *, tied=False, layered=False):
+def sleeve(body, forearm, coat, trim, joint, elbow, wrist, side, phase, across, *, tied=False, layered=False, cuff_setback=0):
     proximal = (elbow - joint).normalized()
     distal = (wrist - elbow).normalized()
     outward = Vector((1, 0, 0))
@@ -141,7 +141,7 @@ def sleeve(body, forearm, coat, trim, joint, elbow, wrist, side, phase, across, 
             # The narrow inner edge returns around the wrist, not a rigid
             # plug spanning the wide mouth of the outer sleeve.
             wing = [
-                ring(wrist + distal * d, distal, r, 0.003, 1.0, inner=True)
+                ring(wrist + distal * (d - cuff_setback), distal, r, 0.003, 1.0, inner=True)
                 for d, r in (
                     (-0.038, 0.036),
                     (-0.009, 0.043),

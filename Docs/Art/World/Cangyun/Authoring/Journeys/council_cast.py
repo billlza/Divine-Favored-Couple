@@ -9,15 +9,15 @@ from math import sin
 from random import Random
 
 from mathutils import Euler, Vector, Quaternion
-from arm_ik import free_hand, UP
-from company import attendant
+from arm_ik import UP
+from standing_cast import standing
 from disciple_groom import tied_knot
 from garment import smooth
 from jade_bottle import flask
 from jasmine import jasmine
 from jiange_house import Bearing, eyes, master, hand_pose, arm_path, lowered
 from movement import bind, clip, FPS, joint
-from palm_fit import frame, glove, sample
+from palm_fit import frame, sample
 from seated_portrait import Portrait, heads
 from speaking import act
 from street_actor import gesture, head_and_torso, trousers
@@ -34,8 +34,6 @@ CHEN = Vector((3.731, 10.791, HEIGHT))
 QINGRAN = Vector((4.216, 15.719, HEIGHT))
 FOCUS = QINGRAN + Vector((0, 0, 1))
 ZERO = (0, 0, 0)
-HIPS = Vector((0, 0, 0.983))
-NECK = Vector((0, -0.011, 1.447))
 TIMES = tuple(i / FPS for i in range(1 + round(END * FPS)))
 WORDS = (
     (0.396, 0.361, 0.47),
@@ -184,11 +182,6 @@ def dan_hands(s, t):
 
 
 def witness(name, origin, yaw, pose, blinks, arms, coat, edge, role):
-    station = joint(name + " | feet", origin, [(t, ZERO, (0, 0, yaw)) for t in (0, END)])
-    rotations = [(t, *pose(t)) for t in TIMES]
-    torso = joint(name + " | chest", origin + HIPS, [(t, ZERO, r) for t, r, _ in rotations], parent=station)
-    neck = joint(name + " | neck", origin + NECK, [(t, ZERO, r) for t, _, r in rotations], parent=torso)
-
     def likeness(label, kind, base, hinge, height):
         head = Portrait(label, kind, base, height)
         timing = eyes(blinks, END)
@@ -202,48 +195,10 @@ def witness(name, origin, yaw, pose, blinks, arms, coat, edge, role):
             jasmine(head, hinge)
             head.attach(hinge, timing)
 
-    pieces = attendant(
-        name,
-        origin,
-        0,
-        Random(name),
-        height=1.69,
-        role=role,
-        coat=coat,
-        trim=edge,
-        belt="deepBand",
-        ranked=True,
-        brocade=True,
-        portrait=likeness,
-        neck=neck,
-        waist=torso,
-        hem=station,
-        feet={s: station for s in (-1, 1)},
-        separate_arms=True,
-        together=False,
-    )
-    for s in (-1, 1):
-        boot = next(o for o in pieces if o.name == f"{name} | boot {s}")
-        boot["sole_marks"] = (0.107 * s, -0.052 + 0.046 * s, 0.006, 0.133 * s)
-        label = f"{name} | arm {s:+}"
-        palm = glove(label, s, role=role)
-        free_hand(
-            label,
-            origin,
-            s,
-            [arms(s, t) for t in TIMES],
-            coat,
-            edge,
-            torso,
-            role=role,
-            palm=palm,
-            held=flask(palm) if s == 1 and name == "Dan Bai" else None,
-            tied=True,
-            layered=True,
-            outward=1.281,
-            setback=0.078,
-            phase=0.933 + s,
-        )
+    def bottle(side, palm):
+        return flask(palm) if side == 1 and name == "Dan Bai" else None
+
+    standing(name, origin, yaw, END, pose, arms, coat, edge, role, likeness, prop=bottle)
 
 
 def elder(t):

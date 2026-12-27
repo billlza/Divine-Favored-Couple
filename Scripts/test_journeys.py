@@ -13,6 +13,7 @@ import numpy as np
 from verify_journeys import (
     check_sublayer,
     check_chapter_sources,
+    check_source_run,
     published_readers,
     check_motion,
     check_grade,
@@ -28,10 +29,10 @@ from verify_journeys import (
 )
 from arena_reflection import pyramid, validate_reflection
 from arena_clearance import lock_tips, require_clear, wind_envelope
-from clearance import check_blade_support, check_terrain, frames, sweep
+from clearance import check_blade_support, check_static, check_terrain, frames, sweep
 from filaments import pack_strips, share_normals, verify_strips
-from drape_checks import check_bows, check_poses, check_steps
-from swatches import palette, verify_drift
+from drape_checks import check_bows, check_poses, check_rise, check_steps
+from swatches import draw_ranges, palette, verify_drift
 from sightlines import moving_foreground, visible_sample_count
 
 
@@ -255,6 +256,29 @@ class MaterialTableTests(unittest.TestCase):
         self.first = dict(name="jade", roughness=0.22, texture="jade.jpg")
         self.second = dict(self.first, roughness=0.47)
 
+    def test_static_sprigs_share_a_draw_without_moving_animated_vertices(self):
+        # Atlas and near foliage may be separated by a different material
+        # or a moving joint. Their original indices must stay intact.
+        fixed = SimpleNamespace(anchor=None, track=None)
+        actor = SimpleNamespace(anchor="sequence", track=0)
+        buffers = [np.arange(i, i + 3, dtype="<u4") for i in range(0, 12, 3)]
+        sections = [fixed, actor, fixed, fixed]
+        table, slots = palette([self.first, self.first, self.second, self.first])
+        parts, slices = draw_ranges(sections, slots, buffers)
+        np.testing.assert_array_equal(np.concatenate(slices), [0, 1, 2, 9, 10, 11, 3, 4, 5, 6, 7, 8])
+        self.assertEqual([(p["firstIndex"], p["indexCount"]) for p in parts], [(0, 6), (6, 3), (9, 3)])
+        self.assertEqual(parts[1]["track"], 0)
+        self.assertNotIn("track", parts[0])
+        instances = [{"part": i, "matrix": np.eye(4).ravel().tolist()} for i in range(len(parts))]
+        doc = {"version": 3, "materialBinding": "indexed", "materials": table, "parts": parts, "instances": instances}
+        self.assertEqual(material_assignments("grove", doc), [self.first, self.first, self.second])
+        with self.assertRaisesRegex(ValueError, "Duplicate actor"):
+            draw_ranges([actor, actor], slots[:2], buffers[:2])
+        with self.assertRaisesRegex(ValueError, "complete indexed triangles"):
+            draw_ranges([fixed], [0], [buffers[0][:-1]])
+        with self.assertRaises(ValueError):
+            draw_ranges([fixed], [0], buffers)
+
     def record(self, entries):
         table, indices = palette(material for _,material in entries)
         return dict(version=3, materialBinding="indexed", materials=table,
@@ -383,6 +407,49 @@ class ClearanceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify_aperture("blood_kiln",broken,points,ix)
 
+    def test_departure_and_fee_use_disjoint_tracks_and_independent_weights(self):
+        record, targets = self.folded()
+        record.update(route="roving_healers", vertexCount=6)
+        record["parts"].append({"firstIndex": 3, "indexCount": 3, "anchor": "sequence", "track": 1})
+        one = np.array([0, .25, .5, .84, 1, 1, .75, .43, .16, 0])
+        left = np.stack((one, np.zeros_like(one)), axis=1)
+        walk = np.tile(np.concatenate((left, left[:, ::-1])), (6, 1))
+        record["cloth"]["weights"] = walk.tolist()
+
+        def assign(field, scale):
+            vectors = targets.copy()
+            vectors[:, ::2, 0] *= scale
+            record[field]["targets"] = b64encode(vectors.tobytes()).decode("ascii")
+
+        assign("cloth", .5)
+        record["expression"] = dict(record["cloth"], track=1, firstVertex=3, weights=np.flipud(walk).tolist())
+        assign("expression", .033)
+        track = record["motion"]["tracks"][0]
+        track.update(name="Messenger | stride", samples=[track["samples"][0]] * len(walk))
+        record["motion"]["tracks"].append(dict(track, name="Healer | expression"))
+        ids = np.arange(6)
+        positions = np.column_stack((np.tile(self.triangle, (2, 1)), np.zeros((6, 5))))
+        pairs = check_poses(record, ids, positions)
+        self.assertEqual(set(pairs), {0, 1})
+        np.testing.assert_allclose(pairs[0].weights[9], (1., 0.))
+        np.testing.assert_allclose(pairs[1].weights[9], (0., 1.))
+        np.testing.assert_allclose(pairs[0].apply(positions[:3, :3], 9)[:, 0], self.triangle[:, 0] + .2)
+        np.testing.assert_allclose(pairs[1].apply(positions[3:, :3], 9)[:, 0], self.triangle[:, 0] + .00825)
+        for missing in ("cloth", "expression"):
+            incomplete = record.copy()
+            del incomplete[missing]
+            with self.assertRaisesRegex(ValueError, "Missing or unexpected"):
+                check_poses(incomplete, ids, positions)
+        for overrides in (
+            {"firstVertex": 2}, {"track": 0},
+            {"targets": record["cloth"]["targets"]}, {"weights": walk[1:].tolist()},
+        ):
+            with self.assertRaises(ValueError):
+                check_poses(dict(record, expression={**record["expression"], **overrides}), ids, positions)
+        for foreign in ("yaochi_elixir", "council"):
+            with self.assertRaisesRegex(ValueError, "Missing or unexpected"):
+                check_poses(dict(record, route=foreign), ids, positions)
+
     def test_speech_uses_face_scale_without_a_second_hem_transform(self):
         record, targets=self.folded()
         record["route"]="blood_kiln"
@@ -392,8 +459,9 @@ class ClearanceTests(unittest.TestCase):
             check_poses(record, self.faces, np.zeros((3,8)))
         targets[:,::2,0]*=.033
         record["expression"]["targets"]=b64encode(targets.tobytes()).decode("ascii")
-        pair=check_poses(record, self.faces, np.column_stack((self.triangle,np.zeros((3,5)))))
-        self.assertLess(np.linalg.norm(pair.gather[0]),.021)
+        pairs=check_poses(record, self.faces, np.column_stack((self.triangle,np.zeros((3,5)))))
+        self.assertEqual(set(pairs), {0})
+        self.assertLess(np.linalg.norm(pairs[0].gather[0]),.021)
         for foreign in ("sword_tomb", "sect_sendoff", "yaochi_cell", "ascendant_lodge"):
             with self.assertRaises(ValueError):
                 check_poses(dict(record, route=foreign), self.faces, np.column_stack((self.triangle, np.zeros((3,8)))))
@@ -429,12 +497,30 @@ class ClearanceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "shares vertices"):
             check_poses(record, self.faces, vertices)
 
+    def test_walking_through_the_screen_requires_a_stop_after_weight_transfer(self):
+        curve = np.zeros((409, 2))
+        curve[:200, 0] = np.minimum(1, (200-np.arange(200))/32)
+        for tick in (217, 227, 237, 247, 294, 304, 314, 324, 334, 344):
+            curve[tick-4:tick+5, 1] = 1 - abs(np.arange(-4, 5))/4
+        check_rise(curve, 24)
+        for i in (178, 232, 264, 348, 379):
+            bad = curve.copy()
+            bad[i] = (0, 1)
+            with self.assertRaises(ValueError):
+                check_rise(bad, 24)
+        bad = curve.copy()
+        bad[213:222] = 0
+        with self.assertRaisesRegex(ValueError, "rhythm"):
+            check_rise(bad, 24)
+        with self.assertRaises(ValueError):
+            check_rise(curve[:-1], 24)
+
     def test_yard_and_stair_require_complete_alternating_fold_cycles(self):
         one = np.array([0, .25, .5, .84, 1, 1, .75, .43, .16, 0])
         left = np.stack((one, np.zeros_like(one)), axis=1)
         right = left[:, ::-1]
         pair = np.concatenate((left, right))
-        for steps in (18, 32):
+        for steps in (12, 18, 32):
             walk = np.tile(pair, (steps//2, 1))
             check_steps(walk, 24, steps)
             with self.assertRaises(ValueError):
@@ -514,6 +600,46 @@ class ClearanceTests(unittest.TestCase):
         doc["parts"] = doc["parts"][2:]
         with self.assertRaisesRegex(ValueError, "missing blade"):
             check_blade_support(profile, doc, points, indices)
+
+    def test_static_street_scene_sweeps_between_foot_samples(self):
+        record = {
+            "parts": [{"material": 0, "firstIndex": 0, "indexCount": 3}],
+            "materials": [{"name": "Resident", "journeySurface": "matter"}],
+        }
+        # Millimetre-wide obstructions miss a grid of vertical body rays.
+        # All three vertices sit outside the foot locus, x = [-.66, .66].
+        sleeve = np.array([[.899, .78, -2.037], [.899, .84, -2.039], [.899, .82, -2.041]])
+        with self.assertRaisesRegex(ValueError, "Resident blocks torso on span 0"):
+            check_static(self.profile, record, sleeve, self.faces)
+        sleeve[:, 0] = .901
+        check_static(self.profile, record, sleeve, self.faces)
+        # A low threshold is below the wider torso. Only the centre
+        # reaches it. The support itself remains untouched.
+        wall = np.array([[-4., .191, -2.], [4., .191, -2.], [0., .191, -5.]])
+        with self.assertRaisesRegex(ValueError, "Resident blocks centre"):
+            check_static(self.profile, record, wall, self.faces)
+        wall[:, 1] = .189
+        check_static(self.profile, record, wall, self.faces)
+
+    def test_static_approach_checks_grade_and_keeps_local_tracks_separate(self):
+        record = {
+            "parts": [{"material": 0, "firstIndex": 3, "indexCount": 3}],
+            "materials": [{"name": "Brass", "journeySurface": "metal"}],
+        }
+        self.profile.z = [0.0, 1.20]
+        rail = np.array([[-.83, 2.25, -2.], [-.86, 2.33, -2.], [-.87, 2.24, -1.99]])
+        indices = np.r_[self.faces, self.faces + 3]
+        pieces = np.vstack((self.triangle, rail))
+        with self.assertRaisesRegex(ValueError, "Brass blocks torso"):
+            check_static(self.profile, record, pieces, indices)
+        self.profile.z = [0., 0.]
+        check_static(self.profile, record, pieces, indices)
+        self.profile.z = [0., 1.20]
+        record["parts"][0]["anchor"] = "sequence"
+        check_static(self.profile, record, pieces, indices)
+        del record["parts"][0]["anchor"]
+        record["materials"][0]["journeySurface"] = "sparks"
+        check_static(self.profile, record, pieces, indices)
 
     def test_plateau_over_a_climb_with_flagstones_still_present(self):
         self.profile.z = [0.0, 0.8]
@@ -742,6 +868,17 @@ class PresentationTests(unittest.TestCase):
             with self.subTest(mistake=mistake), self.assertRaises(ValueError):
                 check_chapter_sources(["5", "6"], mistake, directory)
 
+    def test_reviewed_sequence_uses_the_reader_even_across_duplicate_or_skipped_numbers(self):
+        directory = {"a": (1, "304"), "b": (2, "305"), "c": (3, "307"), "d": (4, "305")}
+        self.assertEqual(check_source_run({"a", "b", "c"}, directory, "a", "c"), 3)
+        # A later reader with the same number cannot plug a missing
+        # source in the middle, nor can the two valid endpoints.
+        with self.assertRaisesRegex(ValueError, "Missing chapter sources.*'b'"):
+            check_source_run({"a", "c", "d"}, directory, "a", "c")
+        for first, last in (("c", "a"), ("x", "b"), ("a", "x")):
+            with self.subTest(first=first, last=last), self.assertRaises(ValueError):
+                check_source_run(set(directory), directory, first, last)
+
     def test_index_keeps_reused_numbers_but_rejects_duplicate_pages(self):
         a, b = "7543642306637726233", "7543998023802552856"
         text = f"reader\tchapter\n{a}\t768\n{b}\t768\n"
@@ -750,6 +887,28 @@ class PresentationTests(unittest.TestCase):
                     text.replace("768", "768."), text.replace(a, a[:-1])):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 published_readers(bad)
+
+    def test_kitchen_and_walk_do_not_share_the_same_clock(self):
+        doc = scene()
+        doc["parts"].append({"track": 1, "anchor": "sequence", "firstIndex": 3, "indexCount": 3})
+        clip = doc["motion"]
+        clip["tracks"][0]["samples"].append(clip["tracks"][0]["samples"][1])
+        utensil = copy.deepcopy(clip["tracks"][0])
+        utensil["name"] = "Kitchen | ladle"
+        utensil["samples"][2] = list(utensil["samples"][0])
+        clip["tracks"].append(utensil)
+        clip["ambientTracks"] = [1]
+        check_motion("soul_visit", doc, True)
+        for indices in (None, [], [0], [True], [1, 1], [0, 1], [2], [-1]):
+            clip["ambientTracks"] = indices
+            with self.subTest(indices=indices), self.assertRaises(ValueError):
+                check_motion("soul_visit", doc, True)
+        clip["ambientTracks"] = [1]
+        with self.assertRaisesRegex(ValueError, "ambient cast"):
+            check_motion("shelter", doc, True)
+        utensil["samples"][2][1] = 0.001
+        with self.assertRaisesRegex(ValueError, "does not close"):
+            check_motion("soul_visit", doc, True)
 
     def test_keyframes_require_a_complete_real_animation(self):
         valid = scene()

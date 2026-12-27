@@ -150,8 +150,8 @@ def eyes(blinks, end):
     return curve
 
 
-def portrait(neck, base, end, blinks, words, brows, upset, label):
-    head = Portrait(label, "porter", base, 1.568)
+def portrait(neck, base, end, blinks, words, brows, upset, label, *, close=False):
+    head = Portrait(label, "porter", base, 1.568, iris="irisGlaze" if close else "eyeStone")
     head.pattern = replace(head.pattern, skin=(0.483, 0.273, 0.172), hair=(0.027, 0.022, 0.021))
     heads.build(head, beard=False, headwear=False)
     face = next(m for m in head.pieces if m.name == f"{label} | visage")
@@ -176,6 +176,10 @@ def portrait(neck, base, end, blinks, words, brows, upset, label):
     if words:
         act(head, neck, end, label, words, brows)
     head.attach(neck, eyes(blinks, end))
+    if close:
+        from court_dress import lashes
+
+        lashes(head)
     hairpiece(base, neck, label)
     whiskers(base, neck, face, words, end, label)
 
@@ -194,6 +198,8 @@ def master(
     label="Su",
     elbow_bias=1.093,
     twist=None,
+    prop=None,
+    close=False,
 ):
     """Each pose is in the actor's own -Y forward frame. A parent moves
     both feet, both robe sections and the arms during a landing or flight.
@@ -215,7 +221,7 @@ def master(
     )
 
     def likeness(name, role, origin, neck, height):
-        portrait(neck, base, end, blinks, words, brows, upset, label)
+        portrait(neck, base, end, blinks, words, brows, upset, label, close=close)
 
     pieces = attendant(
         label,
@@ -255,6 +261,7 @@ def master(
             shoulders,
             role="porter",
             palm=palm,
+            held=prop(s, palm) if prop else None,
             setback=0.084,
             layered=True,
             outward=elbow_bias,

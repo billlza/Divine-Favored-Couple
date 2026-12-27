@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "phoenix_litter.mirror",
+      "lines": [
+        {
+          "id": "phoenix_litter.mirror.note",
+          "speaker": "失去踪迹",
+          "text": "方才尚能察觉那名玄水灵根修士的气息，怎么忽然什么都看不见了？"
+        }
+      ]
+    },
+    {
+      "id": "phoenix_litter.report",
+      "lines": [
+        {
+          "id": "phoenix_litter.report.note",
+          "speaker": "再推演一次",
+          "text": "玉瑶真人坐在凤轩里，正想着自己的成仙大计。听见禀报，她变了脸色，立刻命人重用天机镜。"
+        }
+      ]
+    },
+    {
+      "id": "phoenix_litter.curtain",
+      "lines": [
+        {
+          "id": "phoenix_litter.curtain.note",
+          "speaker": "掀帘",
+          "text": "弟子们已经推演了许多遍。玉瑶再也坐不住，扯开帘子就走了出来，指着外头的弟子与长老一通训斥。"
+        }
+      ]
+    }
+  ]
+}

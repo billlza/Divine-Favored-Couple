@@ -405,8 +405,8 @@
     "landmarkCount": 4
   },
   "sourceRouteSHA256": "3c344915a4485dc6769aaa5d840b4118f16b1a899dfbd810aa1530d6808161e1",
-  "sourceBlendSHA256": "c2fc7bd5709424a9cc8e4cdfb406c4cdc07352de3d07e1e9f378389d41f6ce18",
-  "sourceAtlasSHA256": "14d46812a8ba626b33ce6e514ef71ff797d427323b19db37b4c39f2029f994d7",
+  "sourceBlendSHA256": "4fc0980a247c4d64f6e26c6d17b72499cdbe30c3a159be3c212138336d2a3692",
+  "sourceAtlasSHA256": "7182d19d279d4cd76a84a75645356c46c5e6cebae2b85873ec7894778ec607bf",
   "materials": [
     {
       "name": "Detail_amberglass",
@@ -1210,6 +1210,22 @@
       "surfaceMap": "rock_01_27mm_surface.png"
     },
     {
+      "name": "Detail_warmred",
+      "color": [
+        0.572,
+        0.049,
+        0.036,
+        1.0
+      ],
+      "roughness": 0.63,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
       "name": "Detail_willow",
       "color": [
         0.089,
@@ -1219,166 +1235,6 @@
       ],
       "roughness": 0.76,
       "journeySurface": "foliage",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_bronze",
-      "color": [
-        0.36,
-        0.186,
-        0.044,
-        1.0
-      ],
-      "roughness": 0.31,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_gold",
-      "color": [
-        0.72,
-        0.452,
-        0.114,
-        1.0
-      ],
-      "roughness": 0.19,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_hair",
-      "color": [
-        0.023,
-        0.017,
-        0.014,
-        1.0
-      ],
-      "roughness": 0.41,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_hazel",
-      "color": [
-        0.048,
-        0.022,
-        0.014,
-        1.0
-      ],
-      "roughness": 0.2,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_jade",
-      "color": [
-        0.022,
-        0.236,
-        0.191,
-        1.0
-      ],
-      "roughness": 0.22,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_linen",
-      "color": [
-        0.63,
-        0.614,
-        0.517,
-        1.0
-      ],
-      "roughness": 0.54,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_pearl",
-      "color": [
-        0.85,
-        0.8,
-        0.71,
-        1.0
-      ],
-      "roughness": 0.26,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_skin",
-      "color": [
-        0.647,
-        0.38,
-        0.236,
-        1.0
-      ],
-      "roughness": 0.57,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
       "emission": [
         0,
         0,
@@ -1402,134 +1258,6 @@
       ],
       "texture": "pingxi_iron_glaze_diff_1k.jpg",
       "surfaceMap": "pingxi_iron_glaze_1mm_surface.png"
-    },
-    {
-      "name": "Detail_linen",
-      "color": [
-        0.63,
-        0.614,
-        0.517,
-        1.0
-      ],
-      "roughness": 0.54,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_skin",
-      "color": [
-        0.647,
-        0.38,
-        0.236,
-        1.0
-      ],
-      "roughness": 0.57,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_linen",
-      "color": [
-        0.63,
-        0.614,
-        0.517,
-        1.0
-      ],
-      "roughness": 0.54,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_silver",
-      "color": [
-        0.48,
-        0.565,
-        0.6,
-        1.0
-      ],
-      "roughness": 0.18,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_skin",
-      "color": [
-        0.647,
-        0.38,
-        0.236,
-        1.0
-      ],
-      "roughness": 0.57,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
     },
     {
       "name": "Detail_blade",
@@ -1548,422 +1276,6 @@
       ]
     },
     {
-      "name": "Detail_bronze",
-      "color": [
-        0.36,
-        0.186,
-        0.044,
-        1.0
-      ],
-      "roughness": 0.31,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_gold",
-      "color": [
-        0.72,
-        0.452,
-        0.114,
-        1.0
-      ],
-      "roughness": 0.19,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_iron",
-      "color": [
-        0.65,
-        0.68,
-        0.72,
-        1.0
-      ],
-      "roughness": 0.36,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "pingxi_iron_glaze_diff_1k.jpg",
-      "surfaceMap": "pingxi_iron_glaze_1mm_surface.png"
-    },
-    {
-      "name": "Detail_jade",
-      "color": [
-        0.022,
-        0.236,
-        0.191,
-        1.0
-      ],
-      "roughness": 0.22,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_silver",
-      "color": [
-        0.48,
-        0.565,
-        0.6,
-        1.0
-      ],
-      "roughness": 0.18,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_gold",
-      "color": [
-        0.72,
-        0.452,
-        0.114,
-        1.0
-      ],
-      "roughness": 0.19,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_iron",
-      "color": [
-        0.65,
-        0.68,
-        0.72,
-        1.0
-      ],
-      "roughness": 0.36,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "pingxi_iron_glaze_diff_1k.jpg",
-      "surfaceMap": "pingxi_iron_glaze_1mm_surface.png"
-    },
-    {
-      "name": "Detail_jade",
-      "color": [
-        0.022,
-        0.236,
-        0.191,
-        1.0
-      ],
-      "roughness": 0.22,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_bronze",
-      "color": [
-        0.36,
-        0.186,
-        0.044,
-        1.0
-      ],
-      "roughness": 0.31,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_iron",
-      "color": [
-        0.65,
-        0.68,
-        0.72,
-        1.0
-      ],
-      "roughness": 0.36,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "pingxi_iron_glaze_diff_1k.jpg",
-      "surfaceMap": "pingxi_iron_glaze_1mm_surface.png"
-    },
-    {
-      "name": "Detail_jade",
-      "color": [
-        0.022,
-        0.236,
-        0.191,
-        1.0
-      ],
-      "roughness": 0.22,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_linen",
-      "color": [
-        0.63,
-        0.614,
-        0.517,
-        1.0
-      ],
-      "roughness": 0.54,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_peacockCloth",
-      "color": [
-        0.039,
-        0.421,
-        0.853,
-        1.0
-      ],
-      "roughness": 0.573,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_silkHem",
-      "color": [
-        1.539,
-        1.353,
-        1.126,
-        1.0
-      ],
-      "roughness": 0.511,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_peacockCloth",
-      "color": [
-        0.039,
-        0.421,
-        0.853,
-        1.0
-      ],
-      "roughness": 0.573,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_skin",
-      "color": [
-        0.647,
-        0.38,
-        0.236,
-        1.0
-      ],
-      "roughness": 0.57,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_gold",
-      "color": [
-        0.72,
-        0.452,
-        0.114,
-        1.0
-      ],
-      "roughness": 0.19,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_moonFlax",
-      "color": [
-        0.471,
-        0.619,
-        0.783,
-        1.0
-      ],
-      "roughness": 0.81,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_peacockCloth",
-      "color": [
-        0.039,
-        0.421,
-        0.853,
-        1.0
-      ],
-      "roughness": 0.573,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
       "name": "Detail_silkHem",
       "color": [
         1.539,
@@ -1991,22 +1303,6 @@
       ],
       "roughness": 0.172,
       "journeySurface": "polished",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_hair",
-      "color": [
-        0.023,
-        0.017,
-        0.014,
-        1.0
-      ],
-      "roughness": 0.41,
-      "journeySurface": "matter",
       "emission": [
         0,
         0,
@@ -2050,812 +1346,6 @@
       "surfaceMap": "hessian_380_1mm_surface.png"
     },
     {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_linen",
-      "color": [
-        0.63,
-        0.614,
-        0.517,
-        1.0
-      ],
-      "roughness": 0.54,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_peacockCloth",
-      "color": [
-        0.039,
-        0.421,
-        0.853,
-        1.0
-      ],
-      "roughness": 0.573,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_silkHem",
-      "color": [
-        1.539,
-        1.353,
-        1.126,
-        1.0
-      ],
-      "roughness": 0.511,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_peacockCloth",
-      "color": [
-        0.039,
-        0.421,
-        0.853,
-        1.0
-      ],
-      "roughness": 0.573,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_skin",
-      "color": [
-        0.647,
-        0.38,
-        0.236,
-        1.0
-      ],
-      "roughness": 0.57,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_bronze",
-      "color": [
-        0.36,
-        0.186,
-        0.044,
-        1.0
-      ],
-      "roughness": 0.31,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_deepBand",
-      "color": [
-        0.016,
-        0.109,
-        0.209,
-        1.0
-      ],
-      "roughness": 0.617,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_gold",
-      "color": [
-        0.72,
-        0.452,
-        0.114,
-        1.0
-      ],
-      "roughness": 0.19,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_jade",
-      "color": [
-        0.022,
-        0.236,
-        0.191,
-        1.0
-      ],
-      "roughness": 0.22,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_peacockCloth",
-      "color": [
-        0.039,
-        0.421,
-        0.853,
-        1.0
-      ],
-      "roughness": 0.573,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_silkHem",
-      "color": [
-        1.539,
-        1.353,
-        1.126,
-        1.0
-      ],
-      "roughness": 0.511,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_skin",
-      "color": [
-        0.647,
-        0.38,
-        0.236,
-        1.0
-      ],
-      "roughness": 0.57,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_skin",
-      "color": [
-        0.647,
-        0.38,
-        0.236,
-        1.0
-      ],
-      "roughness": 0.57,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_linen",
-      "color": [
-        0.63,
-        0.614,
-        0.517,
-        1.0
-      ],
-      "roughness": 0.54,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_moonFlax",
-      "color": [
-        0.471,
-        0.619,
-        0.783,
-        1.0
-      ],
-      "roughness": 0.81,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_silkHem",
-      "color": [
-        1.539,
-        1.353,
-        1.126,
-        1.0
-      ],
-      "roughness": 0.511,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_moonFlax",
-      "color": [
-        0.471,
-        0.619,
-        0.783,
-        1.0
-      ],
-      "roughness": 0.81,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_skin",
-      "color": [
-        0.647,
-        0.38,
-        0.236,
-        1.0
-      ],
-      "roughness": 0.57,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_gold",
-      "color": [
-        0.72,
-        0.452,
-        0.114,
-        1.0
-      ],
-      "roughness": 0.19,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_moonFlax",
-      "color": [
-        0.471,
-        0.619,
-        0.783,
-        1.0
-      ],
-      "roughness": 0.81,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_silkHem",
-      "color": [
-        1.539,
-        1.353,
-        1.126,
-        1.0
-      ],
-      "roughness": 0.511,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_eyeStone",
-      "color": [
-        0.441,
-        0.336,
-        0.271,
-        1.0
-      ],
-      "roughness": 0.172,
-      "journeySurface": "polished",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_hair",
-      "color": [
-        0.023,
-        0.017,
-        0.014,
-        1.0
-      ],
-      "roughness": 0.41,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_reader",
-      "color": [
-        1.127,
-        1.119,
-        1.14,
-        1.0
-      ],
-      "roughness": 0.617,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "pingxi_portraits_diff_1k.jpg",
-      "surfaceMap": "pingxi_portraits_1mm_surface.png"
-    },
-    {
-      "name": "Detail_turquoise",
-      "color": [
-        0.163,
-        0.614,
-        0.591,
-        1.0
-      ],
-      "roughness": 0.439,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_linen",
-      "color": [
-        0.63,
-        0.614,
-        0.517,
-        1.0
-      ],
-      "roughness": 0.54,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_moonFlax",
-      "color": [
-        0.471,
-        0.619,
-        0.783,
-        1.0
-      ],
-      "roughness": 0.81,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_silkHem",
-      "color": [
-        1.539,
-        1.353,
-        1.126,
-        1.0
-      ],
-      "roughness": 0.511,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_moonFlax",
-      "color": [
-        0.471,
-        0.619,
-        0.783,
-        1.0
-      ],
-      "roughness": 0.81,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_skin",
-      "color": [
-        0.647,
-        0.38,
-        0.236,
-        1.0
-      ],
-      "roughness": 0.57,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_bronze",
-      "color": [
-        0.36,
-        0.186,
-        0.044,
-        1.0
-      ],
-      "roughness": 0.31,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_deepBand",
-      "color": [
-        0.016,
-        0.109,
-        0.209,
-        1.0
-      ],
-      "roughness": 0.617,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_gold",
-      "color": [
-        0.72,
-        0.452,
-        0.114,
-        1.0
-      ],
-      "roughness": 0.19,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_jade",
-      "color": [
-        0.022,
-        0.236,
-        0.191,
-        1.0
-      ],
-      "roughness": 0.22,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_moonFlax",
-      "color": [
-        0.471,
-        0.619,
-        0.783,
-        1.0
-      ],
-      "roughness": 0.81,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_silkHem",
-      "color": [
-        1.539,
-        1.353,
-        1.126,
-        1.0
-      ],
-      "roughness": 0.511,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_skin",
-      "color": [
-        0.647,
-        0.38,
-        0.236,
-        1.0
-      ],
-      "roughness": 0.57,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_skin",
-      "color": [
-        0.647,
-        0.38,
-        0.236,
-        1.0
-      ],
-      "roughness": 0.57,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_linen",
-      "color": [
-        0.63,
-        0.614,
-        0.517,
-        1.0
-      ],
-      "roughness": 0.54,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_tanned",
-      "color": [
-        0.442,
-        0.222,
-        0.138,
-        1.0
-      ],
-      "roughness": 0.63,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
       "name": "Detail_whiteCloth",
       "color": [
         0.854,
@@ -2864,1394 +1354,6 @@
         1.0
       ],
       "roughness": 0.667,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_linen",
-      "color": [
-        0.63,
-        0.614,
-        0.517,
-        1.0
-      ],
-      "roughness": 0.54,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_tanned",
-      "color": [
-        0.442,
-        0.222,
-        0.138,
-        1.0
-      ],
-      "roughness": 0.63,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_whiteCloth",
-      "color": [
-        0.854,
-        0.838,
-        0.793,
-        1.0
-      ],
-      "roughness": 0.667,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_bronze",
-      "color": [
-        0.36,
-        0.186,
-        0.044,
-        1.0
-      ],
-      "roughness": 0.31,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_hair",
-      "color": [
-        0.023,
-        0.017,
-        0.014,
-        1.0
-      ],
-      "roughness": 0.41,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_hazel",
-      "color": [
-        0.048,
-        0.022,
-        0.014,
-        1.0
-      ],
-      "roughness": 0.2,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_linen",
-      "color": [
-        0.63,
-        0.614,
-        0.517,
-        1.0
-      ],
-      "roughness": 0.54,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_pearl",
-      "color": [
-        0.85,
-        0.8,
-        0.71,
-        1.0
-      ],
-      "roughness": 0.26,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_skin",
-      "color": [
-        0.647,
-        0.38,
-        0.236,
-        1.0
-      ],
-      "roughness": 0.57,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_bronze",
-      "color": [
-        0.36,
-        0.186,
-        0.044,
-        1.0
-      ],
-      "roughness": 0.31,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_gold",
-      "color": [
-        0.72,
-        0.452,
-        0.114,
-        1.0
-      ],
-      "roughness": 0.19,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_jade",
-      "color": [
-        0.022,
-        0.236,
-        0.191,
-        1.0
-      ],
-      "roughness": 0.22,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_whiteCloth",
-      "color": [
-        0.854,
-        0.838,
-        0.793,
-        1.0
-      ],
-      "roughness": 0.667,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_deepBand",
-      "color": [
-        0.016,
-        0.109,
-        0.209,
-        1.0
-      ],
-      "roughness": 0.617,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_linen",
-      "color": [
-        0.63,
-        0.614,
-        0.517,
-        1.0
-      ],
-      "roughness": 0.54,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_tanned",
-      "color": [
-        0.442,
-        0.222,
-        0.138,
-        1.0
-      ],
-      "roughness": 0.63,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_deepBand",
-      "color": [
-        0.016,
-        0.109,
-        0.209,
-        1.0
-      ],
-      "roughness": 0.617,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_linen",
-      "color": [
-        0.63,
-        0.614,
-        0.517,
-        1.0
-      ],
-      "roughness": 0.54,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_tanned",
-      "color": [
-        0.442,
-        0.222,
-        0.138,
-        1.0
-      ],
-      "roughness": 0.63,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_bronze",
-      "color": [
-        0.36,
-        0.186,
-        0.044,
-        1.0
-      ],
-      "roughness": 0.31,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_hair",
-      "color": [
-        0.023,
-        0.017,
-        0.014,
-        1.0
-      ],
-      "roughness": 0.41,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_hazel",
-      "color": [
-        0.048,
-        0.022,
-        0.014,
-        1.0
-      ],
-      "roughness": 0.2,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_linen",
-      "color": [
-        0.63,
-        0.614,
-        0.517,
-        1.0
-      ],
-      "roughness": 0.54,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_pearl",
-      "color": [
-        0.85,
-        0.8,
-        0.71,
-        1.0
-      ],
-      "roughness": 0.26,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_skin",
-      "color": [
-        0.647,
-        0.38,
-        0.236,
-        1.0
-      ],
-      "roughness": 0.57,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_bronze",
-      "color": [
-        0.36,
-        0.186,
-        0.044,
-        1.0
-      ],
-      "roughness": 0.31,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_deepBand",
-      "color": [
-        0.016,
-        0.109,
-        0.209,
-        1.0
-      ],
-      "roughness": 0.617,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_gold",
-      "color": [
-        0.72,
-        0.452,
-        0.114,
-        1.0
-      ],
-      "roughness": 0.19,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_jade",
-      "color": [
-        0.022,
-        0.236,
-        0.191,
-        1.0
-      ],
-      "roughness": 0.22,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_linen",
-      "color": [
-        0.63,
-        0.614,
-        0.517,
-        1.0
-      ],
-      "roughness": 0.54,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_moonFlax",
-      "color": [
-        0.471,
-        0.619,
-        0.783,
-        1.0
-      ],
-      "roughness": 0.81,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_skin",
-      "color": [
-        0.647,
-        0.38,
-        0.236,
-        1.0
-      ],
-      "roughness": 0.57,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_linen",
-      "color": [
-        0.63,
-        0.614,
-        0.517,
-        1.0
-      ],
-      "roughness": 0.54,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_moonFlax",
-      "color": [
-        0.471,
-        0.619,
-        0.783,
-        1.0
-      ],
-      "roughness": 0.81,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_skin",
-      "color": [
-        0.647,
-        0.38,
-        0.236,
-        1.0
-      ],
-      "roughness": 0.57,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_bronze",
-      "color": [
-        0.36,
-        0.186,
-        0.044,
-        1.0
-      ],
-      "roughness": 0.31,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_gold",
-      "color": [
-        0.72,
-        0.452,
-        0.114,
-        1.0
-      ],
-      "roughness": 0.19,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_hair",
-      "color": [
-        0.023,
-        0.017,
-        0.014,
-        1.0
-      ],
-      "roughness": 0.41,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_hazel",
-      "color": [
-        0.048,
-        0.022,
-        0.014,
-        1.0
-      ],
-      "roughness": 0.2,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_jade",
-      "color": [
-        0.022,
-        0.236,
-        0.191,
-        1.0
-      ],
-      "roughness": 0.22,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_linen",
-      "color": [
-        0.63,
-        0.614,
-        0.517,
-        1.0
-      ],
-      "roughness": 0.54,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_pearl",
-      "color": [
-        0.85,
-        0.8,
-        0.71,
-        1.0
-      ],
-      "roughness": 0.26,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_skin",
-      "color": [
-        0.647,
-        0.38,
-        0.236,
-        1.0
-      ],
-      "roughness": 0.57,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_bronze",
-      "color": [
-        0.36,
-        0.186,
-        0.044,
-        1.0
-      ],
-      "roughness": 0.31,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_gold",
-      "color": [
-        0.72,
-        0.452,
-        0.114,
-        1.0
-      ],
-      "roughness": 0.19,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_jade",
-      "color": [
-        0.022,
-        0.236,
-        0.191,
-        1.0
-      ],
-      "roughness": 0.22,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_moonFlax",
-      "color": [
-        0.471,
-        0.619,
-        0.783,
-        1.0
-      ],
-      "roughness": 0.81,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_indigo",
-      "color": [
-        0.05,
-        0.068,
-        0.141,
-        1.0
-      ],
-      "roughness": 0.59,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_linen",
-      "color": [
-        0.63,
-        0.614,
-        0.517,
-        1.0
-      ],
-      "roughness": 0.54,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_tanned",
-      "color": [
-        0.442,
-        0.222,
-        0.138,
-        1.0
-      ],
-      "roughness": 0.63,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_indigo",
-      "color": [
-        0.05,
-        0.068,
-        0.141,
-        1.0
-      ],
-      "roughness": 0.59,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_linen",
-      "color": [
-        0.63,
-        0.614,
-        0.517,
-        1.0
-      ],
-      "roughness": 0.54,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_tanned",
-      "color": [
-        0.442,
-        0.222,
-        0.138,
-        1.0
-      ],
-      "roughness": 0.63,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_bronze",
-      "color": [
-        0.36,
-        0.186,
-        0.044,
-        1.0
-      ],
-      "roughness": 0.31,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_hair",
-      "color": [
-        0.023,
-        0.017,
-        0.014,
-        1.0
-      ],
-      "roughness": 0.41,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_hazel",
-      "color": [
-        0.048,
-        0.022,
-        0.014,
-        1.0
-      ],
-      "roughness": 0.2,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_linen",
-      "color": [
-        0.63,
-        0.614,
-        0.517,
-        1.0
-      ],
-      "roughness": 0.54,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_pearl",
-      "color": [
-        0.85,
-        0.8,
-        0.71,
-        1.0
-      ],
-      "roughness": 0.26,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_skin",
-      "color": [
-        0.647,
-        0.38,
-        0.236,
-        1.0
-      ],
-      "roughness": 0.57,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_bronze",
-      "color": [
-        0.36,
-        0.186,
-        0.044,
-        1.0
-      ],
-      "roughness": 0.31,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_gold",
-      "color": [
-        0.72,
-        0.452,
-        0.114,
-        1.0
-      ],
-      "roughness": 0.19,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_indigo",
-      "color": [
-        0.05,
-        0.068,
-        0.141,
-        1.0
-      ],
-      "roughness": 0.59,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_jade",
-      "color": [
-        0.022,
-        0.236,
-        0.191,
-        1.0
-      ],
-      "roughness": 0.22,
       "journeySurface": "matter",
       "emission": [
         0,
@@ -4288,1511 +1390,1516 @@
     },
     {
       "firstIndex": 63516,
-      "indexCount": 395544,
+      "indexCount": 419736,
       "material": 5
     },
     {
-      "firstIndex": 459060,
+      "firstIndex": 483252,
       "indexCount": 41568,
       "material": 6
     },
     {
-      "firstIndex": 500628,
+      "firstIndex": 524820,
       "indexCount": 3024,
       "material": 7
     },
     {
-      "firstIndex": 503652,
-      "indexCount": 67953,
+      "firstIndex": 527844,
+      "indexCount": 198609,
       "material": 8
     },
     {
-      "firstIndex": 571605,
+      "firstIndex": 726453,
       "indexCount": 95316,
       "material": 9
     },
     {
-      "firstIndex": 666921,
-      "indexCount": 40788,
+      "firstIndex": 821769,
+      "indexCount": 64980,
       "material": 10
     },
     {
-      "firstIndex": 707709,
+      "firstIndex": 886749,
       "indexCount": 26652,
       "material": 11
     },
     {
-      "firstIndex": 734361,
+      "firstIndex": 913401,
       "indexCount": 25476,
       "material": 12
     },
     {
-      "firstIndex": 759837,
+      "firstIndex": 938877,
       "indexCount": 25182,
       "material": 13
     },
     {
-      "firstIndex": 785019,
+      "firstIndex": 964059,
       "indexCount": 27318,
       "material": 14
     },
     {
-      "firstIndex": 812337,
+      "firstIndex": 991377,
       "indexCount": 83592,
       "material": 15
     },
     {
-      "firstIndex": 895929,
-      "indexCount": 42396,
+      "firstIndex": 1074969,
+      "indexCount": 39876,
       "material": 16
     },
     {
-      "firstIndex": 938325,
-      "indexCount": 192000,
+      "firstIndex": 1114845,
+      "indexCount": 691278,
       "material": 17
     },
     {
-      "firstIndex": 1130325,
+      "firstIndex": 1806123,
       "indexCount": 6600,
       "material": 18
     },
     {
-      "firstIndex": 1136925,
-      "indexCount": 66417,
+      "firstIndex": 1812723,
+      "indexCount": 96657,
       "material": 19
     },
     {
-      "firstIndex": 1203342,
-      "indexCount": 25953,
+      "firstIndex": 1909380,
+      "indexCount": 53505,
       "material": 20
     },
     {
-      "firstIndex": 1229295,
-      "indexCount": 196512,
+      "firstIndex": 1962885,
+      "indexCount": 247008,
       "material": 21
     },
     {
-      "firstIndex": 1425807,
+      "firstIndex": 2209893,
       "indexCount": 6834,
       "material": 22
     },
     {
-      "firstIndex": 1432641,
+      "firstIndex": 2216727,
       "indexCount": 9576,
       "material": 23
     },
     {
-      "firstIndex": 1442217,
+      "firstIndex": 2226303,
       "indexCount": 31752,
       "material": 24
     },
     {
-      "firstIndex": 1473969,
-      "indexCount": 3912,
+      "firstIndex": 2258055,
+      "indexCount": 7224,
       "material": 25
     },
     {
-      "firstIndex": 1477881,
-      "indexCount": 61530,
+      "firstIndex": 2265279,
+      "indexCount": 182106,
       "material": 26
     },
     {
-      "firstIndex": 1539411,
+      "firstIndex": 2447385,
       "indexCount": 10935,
       "material": 27
     },
     {
-      "firstIndex": 1550346,
-      "indexCount": 55992,
+      "firstIndex": 2458320,
+      "indexCount": 93624,
       "material": 28
     },
     {
-      "firstIndex": 1606338,
-      "indexCount": 20256,
+      "firstIndex": 2551944,
+      "indexCount": 41760,
       "material": 29
     },
     {
-      "firstIndex": 1626594,
+      "firstIndex": 2593704,
       "indexCount": 7044,
       "material": 30
     },
     {
-      "firstIndex": 1633638,
-      "indexCount": 25953,
+      "firstIndex": 2600748,
+      "indexCount": 53505,
       "material": 31
     },
     {
-      "firstIndex": 1659591,
+      "firstIndex": 2654253,
       "indexCount": 2160,
       "material": 32
     },
     {
-      "firstIndex": 1661751,
+      "firstIndex": 2656413,
       "indexCount": 3480,
       "material": 33
     },
     {
-      "firstIndex": 1665231,
+      "firstIndex": 2659893,
       "indexCount": 21915,
       "material": 34
     },
     {
-      "firstIndex": 1687146,
+      "firstIndex": 2681808,
       "indexCount": 10890,
       "material": 35
     },
     {
-      "firstIndex": 1698036,
+      "firstIndex": 2692698,
       "indexCount": 1704,
       "material": 36
     },
     {
-      "firstIndex": 1699740,
+      "firstIndex": 2694402,
       "indexCount": 43848,
       "material": 37
     },
     {
-      "firstIndex": 1743588,
+      "firstIndex": 2738250,
       "indexCount": 51840,
       "material": 38
     },
     {
-      "firstIndex": 1795428,
+      "firstIndex": 2790090,
       "indexCount": 94680,
       "material": 39
     },
     {
-      "firstIndex": 1890108,
-      "indexCount": 127140,
+      "firstIndex": 2884770,
+      "indexCount": 182676,
       "material": 40
     },
     {
-      "firstIndex": 2017248,
+      "firstIndex": 3067446,
       "indexCount": 6780,
       "material": 41
     },
     {
-      "firstIndex": 2024028,
-      "indexCount": 40620,
+      "firstIndex": 3074226,
+      "indexCount": 63900,
       "material": 42
     },
     {
-      "firstIndex": 2064648,
-      "indexCount": 503118,
+      "firstIndex": 3138126,
+      "indexCount": 968238,
       "material": 43
     },
     {
-      "firstIndex": 2567766,
-      "indexCount": 109788,
+      "firstIndex": 4106364,
+      "indexCount": 522012,
       "material": 44
     },
     {
-      "firstIndex": 2677554,
-      "indexCount": 118863,
+      "firstIndex": 4628376,
+      "indexCount": 167103,
       "material": 45
     },
     {
-      "firstIndex": 2796417,
+      "firstIndex": 4795479,
       "indexCount": 636150,
       "material": 46
     },
     {
-      "firstIndex": 3432567,
-      "indexCount": 3264,
+      "firstIndex": 5431629,
+      "indexCount": 51948,
       "material": 47
     },
     {
-      "firstIndex": 3435831,
+      "firstIndex": 5483577,
+      "indexCount": 3264,
+      "material": 48
+    },
+    {
+      "firstIndex": 5486841,
       "indexCount": 384,
-      "material": 48,
+      "material": 5,
       "anchor": "sequence",
       "track": 0
     },
     {
-      "firstIndex": 3436215,
+      "firstIndex": 5487225,
       "indexCount": 156,
+      "material": 15,
+      "anchor": "sequence",
+      "track": 0
+    },
+    {
+      "firstIndex": 5487381,
+      "indexCount": 6384,
+      "material": 17,
+      "anchor": "sequence",
+      "track": 0
+    },
+    {
+      "firstIndex": 5493765,
+      "indexCount": 660,
+      "material": 18,
+      "anchor": "sequence",
+      "track": 0
+    },
+    {
+      "firstIndex": 5494425,
+      "indexCount": 600,
+      "material": 21,
+      "anchor": "sequence",
+      "track": 0
+    },
+    {
+      "firstIndex": 5495025,
+      "indexCount": 444,
+      "material": 22,
+      "anchor": "sequence",
+      "track": 0
+    },
+    {
+      "firstIndex": 5495469,
+      "indexCount": 1152,
+      "material": 26,
+      "anchor": "sequence",
+      "track": 0
+    },
+    {
+      "firstIndex": 5496621,
+      "indexCount": 216,
+      "material": 32,
+      "anchor": "sequence",
+      "track": 0
+    },
+    {
+      "firstIndex": 5496837,
+      "indexCount": 26316,
+      "material": 43,
+      "anchor": "sequence",
+      "track": 0
+    },
+    {
+      "firstIndex": 5523153,
+      "indexCount": 2064,
+      "material": 21,
+      "anchor": "sequence",
+      "track": 1
+    },
+    {
+      "firstIndex": 5525217,
+      "indexCount": 2112,
       "material": 49,
       "anchor": "sequence",
-      "track": 0
-    },
-    {
-      "firstIndex": 3436371,
-      "indexCount": 6384,
-      "material": 50,
-      "anchor": "sequence",
-      "track": 0
-    },
-    {
-      "firstIndex": 3442755,
-      "indexCount": 660,
-      "material": 51,
-      "anchor": "sequence",
-      "track": 0
-    },
-    {
-      "firstIndex": 3443415,
-      "indexCount": 600,
-      "material": 52,
-      "anchor": "sequence",
-      "track": 0
-    },
-    {
-      "firstIndex": 3444015,
-      "indexCount": 444,
-      "material": 53,
-      "anchor": "sequence",
-      "track": 0
-    },
-    {
-      "firstIndex": 3444459,
-      "indexCount": 1152,
-      "material": 54,
-      "anchor": "sequence",
-      "track": 0
-    },
-    {
-      "firstIndex": 3445611,
-      "indexCount": 216,
-      "material": 55,
-      "anchor": "sequence",
-      "track": 0
-    },
-    {
-      "firstIndex": 3445827,
-      "indexCount": 26316,
-      "material": 56,
-      "anchor": "sequence",
-      "track": 0
-    },
-    {
-      "firstIndex": 3472143,
-      "indexCount": 2064,
-      "material": 57,
-      "anchor": "sequence",
       "track": 1
     },
     {
-      "firstIndex": 3474207,
-      "indexCount": 2112,
-      "material": 58,
-      "anchor": "sequence",
-      "track": 1
-    },
-    {
-      "firstIndex": 3476319,
+      "firstIndex": 5527329,
       "indexCount": 144,
-      "material": 59,
+      "material": 26,
       "anchor": "sequence",
       "track": 1
     },
     {
-      "firstIndex": 3476463,
+      "firstIndex": 5527473,
       "indexCount": 1536,
-      "material": 60,
+      "material": 21,
       "anchor": "sequence",
       "track": 2
     },
     {
-      "firstIndex": 3477999,
+      "firstIndex": 5529009,
       "indexCount": 10158,
-      "material": 61,
+      "material": 43,
       "anchor": "sequence",
       "track": 3
     },
     {
-      "firstIndex": 3488157,
+      "firstIndex": 5539167,
       "indexCount": 2064,
-      "material": 62,
+      "material": 21,
       "anchor": "sequence",
       "track": 4
     },
     {
-      "firstIndex": 3490221,
+      "firstIndex": 5541231,
       "indexCount": 144,
-      "material": 63,
+      "material": 26,
       "anchor": "sequence",
       "track": 4
     },
     {
-      "firstIndex": 3490365,
+      "firstIndex": 5541375,
       "indexCount": 2112,
-      "material": 64,
+      "material": 42,
       "anchor": "sequence",
       "track": 4
     },
     {
-      "firstIndex": 3492477,
+      "firstIndex": 5543487,
       "indexCount": 1536,
-      "material": 65,
+      "material": 21,
       "anchor": "sequence",
       "track": 5
     },
     {
-      "firstIndex": 3494013,
+      "firstIndex": 5545023,
       "indexCount": 10158,
-      "material": 66,
+      "material": 43,
       "anchor": "sequence",
       "track": 6
     },
     {
-      "firstIndex": 3504171,
+      "firstIndex": 5555181,
       "indexCount": 216,
-      "material": 67,
+      "material": 50,
       "anchor": "sequence",
       "track": 7
     },
     {
-      "firstIndex": 3504387,
+      "firstIndex": 5555397,
       "indexCount": 360,
-      "material": 68,
+      "material": 5,
       "anchor": "sequence",
       "track": 7
     },
     {
-      "firstIndex": 3504747,
+      "firstIndex": 5555757,
       "indexCount": 72,
-      "material": 69,
+      "material": 15,
       "anchor": "sequence",
       "track": 7
     },
     {
-      "firstIndex": 3504819,
+      "firstIndex": 5555829,
       "indexCount": 204,
-      "material": 70,
+      "material": 21,
       "anchor": "sequence",
       "track": 7
     },
     {
-      "firstIndex": 3505023,
+      "firstIndex": 5556033,
       "indexCount": 2892,
-      "material": 71,
+      "material": 49,
       "anchor": "sequence",
       "track": 7
     },
     {
-      "firstIndex": 3507915,
+      "firstIndex": 5558925,
       "indexCount": 1296,
-      "material": 72,
+      "material": 22,
       "anchor": "sequence",
       "track": 7
     },
     {
-      "firstIndex": 3509211,
+      "firstIndex": 5560221,
       "indexCount": 156,
-      "material": 73,
+      "material": 42,
       "anchor": "sequence",
       "track": 7
     },
     {
-      "firstIndex": 3509367,
+      "firstIndex": 5560377,
       "indexCount": 402,
-      "material": 74,
+      "material": 21,
       "anchor": "sequence",
       "track": 8
     },
     {
-      "firstIndex": 3509769,
+      "firstIndex": 5560779,
       "indexCount": 402,
-      "material": 75,
+      "material": 21,
       "anchor": "sequence",
       "track": 9
     },
     {
-      "firstIndex": 3510171,
+      "firstIndex": 5561181,
       "indexCount": 360,
-      "material": 76,
+      "material": 15,
       "anchor": "sequence",
       "track": 10
     },
     {
-      "firstIndex": 3510531,
+      "firstIndex": 5561541,
       "indexCount": 3072,
-      "material": 77,
+      "material": 21,
       "anchor": "sequence",
       "track": 10
     },
     {
-      "firstIndex": 3513603,
+      "firstIndex": 5564613,
       "indexCount": 480,
-      "material": 78,
+      "material": 49,
       "anchor": "sequence",
       "track": 10
     },
     {
-      "firstIndex": 3514083,
+      "firstIndex": 5565093,
       "indexCount": 504,
-      "material": 79,
+      "material": 22,
       "anchor": "sequence",
       "track": 10
     },
     {
-      "firstIndex": 3514587,
+      "firstIndex": 5565597,
       "indexCount": 264,
-      "material": 80,
+      "material": 5,
       "anchor": "sequence",
       "track": 11
     },
     {
-      "firstIndex": 3514851,
+      "firstIndex": 5565861,
       "indexCount": 2628,
-      "material": 81,
+      "material": 21,
       "anchor": "sequence",
       "track": 11
     },
     {
-      "firstIndex": 3517479,
+      "firstIndex": 5568489,
       "indexCount": 1032,
-      "material": 82,
+      "material": 49,
       "anchor": "sequence",
       "track": 11
     },
     {
-      "firstIndex": 3518511,
+      "firstIndex": 5569521,
       "indexCount": 192,
-      "material": 83,
+      "material": 22,
       "anchor": "sequence",
       "track": 11
     },
     {
-      "firstIndex": 3518703,
+      "firstIndex": 5569713,
       "indexCount": 384,
-      "material": 84,
+      "material": 21,
       "anchor": "sequence",
       "track": 12
     },
     {
-      "firstIndex": 3519087,
+      "firstIndex": 5570097,
       "indexCount": 144,
-      "material": 85,
+      "material": 26,
       "anchor": "sequence",
       "track": 12
     },
     {
-      "firstIndex": 3519231,
+      "firstIndex": 5570241,
       "indexCount": 1680,
-      "material": 86,
+      "material": 31,
       "anchor": "sequence",
       "track": 12
     },
     {
-      "firstIndex": 3520911,
+      "firstIndex": 5571921,
       "indexCount": 2112,
-      "material": 87,
+      "material": 51,
       "anchor": "sequence",
       "track": 12
     },
     {
-      "firstIndex": 3523023,
+      "firstIndex": 5574033,
       "indexCount": 1536,
-      "material": 88,
+      "material": 31,
       "anchor": "sequence",
       "track": 13
     },
     {
-      "firstIndex": 3524559,
+      "firstIndex": 5575569,
       "indexCount": 10158,
-      "material": 89,
+      "material": 43,
       "anchor": "sequence",
       "track": 14
     },
     {
-      "firstIndex": 3534717,
+      "firstIndex": 5585727,
       "indexCount": 8592,
-      "material": 90,
+      "material": 15,
       "anchor": "sequence",
       "track": 15
     },
     {
-      "firstIndex": 3543309,
+      "firstIndex": 5594319,
       "indexCount": 8520,
-      "material": 91,
+      "material": 28,
       "anchor": "sequence",
       "track": 15
     },
     {
-      "firstIndex": 3551829,
+      "firstIndex": 5602839,
       "indexCount": 3072,
-      "material": 92,
+      "material": 31,
       "anchor": "sequence",
       "track": 15
     },
     {
-      "firstIndex": 3554901,
+      "firstIndex": 5605911,
       "indexCount": 5112,
-      "material": 93,
+      "material": 51,
       "anchor": "sequence",
       "track": 15
     },
     {
-      "firstIndex": 3560013,
-      "indexCount": 6888,
-      "material": 94,
+      "firstIndex": 5611023,
+      "indexCount": 6912,
+      "material": 52,
       "anchor": "sequence",
       "track": 16
     },
     {
-      "firstIndex": 3566901,
+      "firstIndex": 5617935,
       "indexCount": 156738,
-      "material": 95,
+      "material": 17,
       "anchor": "sequence",
       "track": 16
     },
     {
-      "firstIndex": 3723639,
+      "firstIndex": 5774673,
       "indexCount": 26316,
-      "material": 96,
+      "material": 53,
       "anchor": "sequence",
       "track": 16
     },
     {
-      "firstIndex": 3749955,
+      "firstIndex": 5800989,
       "indexCount": 19680,
-      "material": 97,
+      "material": 54,
       "anchor": "sequence",
       "track": 16
     },
     {
-      "firstIndex": 3769635,
+      "firstIndex": 5820669,
       "indexCount": 384,
-      "material": 98,
+      "material": 21,
       "anchor": "sequence",
       "track": 17
     },
     {
-      "firstIndex": 3770019,
+      "firstIndex": 5821053,
       "indexCount": 144,
-      "material": 99,
+      "material": 26,
       "anchor": "sequence",
       "track": 17
     },
     {
-      "firstIndex": 3770163,
+      "firstIndex": 5821197,
       "indexCount": 1680,
-      "material": 100,
+      "material": 31,
       "anchor": "sequence",
       "track": 17
     },
     {
-      "firstIndex": 3771843,
+      "firstIndex": 5822877,
       "indexCount": 2112,
-      "material": 101,
+      "material": 51,
       "anchor": "sequence",
       "track": 17
     },
     {
-      "firstIndex": 3773955,
+      "firstIndex": 5824989,
       "indexCount": 1536,
-      "material": 102,
+      "material": 31,
       "anchor": "sequence",
       "track": 18
     },
     {
-      "firstIndex": 3775491,
+      "firstIndex": 5826525,
       "indexCount": 10158,
-      "material": 103,
+      "material": 43,
       "anchor": "sequence",
       "track": 19
     },
     {
-      "firstIndex": 3785649,
+      "firstIndex": 5836683,
       "indexCount": 264,
-      "material": 104,
+      "material": 5,
       "anchor": "sequence",
       "track": 20
     },
     {
-      "firstIndex": 3785913,
+      "firstIndex": 5836947,
       "indexCount": 1920,
-      "material": 105,
+      "material": 8,
       "anchor": "sequence",
       "track": 20
     },
     {
-      "firstIndex": 3787833,
+      "firstIndex": 5838867,
       "indexCount": 960,
-      "material": 106,
+      "material": 15,
       "anchor": "sequence",
       "track": 20
     },
     {
-      "firstIndex": 3788793,
+      "firstIndex": 5839827,
       "indexCount": 324,
-      "material": 107,
+      "material": 21,
       "anchor": "sequence",
       "track": 20
     },
     {
-      "firstIndex": 3789117,
+      "firstIndex": 5840151,
       "indexCount": 192,
-      "material": 108,
+      "material": 22,
       "anchor": "sequence",
       "track": 20
     },
     {
-      "firstIndex": 3789309,
+      "firstIndex": 5840343,
       "indexCount": 24000,
-      "material": 109,
+      "material": 31,
       "anchor": "sequence",
       "track": 20
     },
     {
-      "firstIndex": 3813309,
+      "firstIndex": 5864343,
       "indexCount": 2568,
-      "material": 110,
+      "material": 51,
       "anchor": "sequence",
       "track": 20
     },
     {
-      "firstIndex": 3815877,
+      "firstIndex": 5866911,
       "indexCount": 804,
-      "material": 111,
+      "material": 21,
       "anchor": "sequence",
       "track": 21
     },
     {
-      "firstIndex": 3816681,
+      "firstIndex": 5867715,
       "indexCount": 5280,
-      "material": 112,
+      "material": 43,
       "anchor": "sequence",
       "track": 22
     },
     {
-      "firstIndex": 3821961,
+      "firstIndex": 5872995,
       "indexCount": 5280,
-      "material": 113,
+      "material": 43,
       "anchor": "sequence",
       "track": 23
     },
     {
-      "firstIndex": 3827241,
+      "firstIndex": 5878275,
       "indexCount": 384,
-      "material": 114,
+      "material": 21,
       "anchor": "sequence",
       "track": 24
     },
     {
-      "firstIndex": 3827625,
+      "firstIndex": 5878659,
       "indexCount": 144,
-      "material": 115,
+      "material": 26,
       "anchor": "sequence",
       "track": 24
     },
     {
-      "firstIndex": 3827769,
+      "firstIndex": 5878803,
       "indexCount": 1680,
-      "material": 116,
+      "material": 28,
       "anchor": "sequence",
       "track": 24
     },
     {
-      "firstIndex": 3829449,
+      "firstIndex": 5880483,
       "indexCount": 2112,
-      "material": 117,
+      "material": 51,
       "anchor": "sequence",
       "track": 24
     },
     {
-      "firstIndex": 3831561,
+      "firstIndex": 5882595,
       "indexCount": 1536,
-      "material": 118,
+      "material": 28,
       "anchor": "sequence",
       "track": 25
     },
     {
-      "firstIndex": 3833097,
+      "firstIndex": 5884131,
       "indexCount": 10158,
-      "material": 119,
+      "material": 43,
       "anchor": "sequence",
       "track": 26
     },
     {
-      "firstIndex": 3843255,
+      "firstIndex": 5894289,
       "indexCount": 8592,
-      "material": 120,
+      "material": 15,
       "anchor": "sequence",
       "track": 27
     },
     {
-      "firstIndex": 3851847,
+      "firstIndex": 5902881,
       "indexCount": 11592,
-      "material": 121,
+      "material": 28,
       "anchor": "sequence",
       "track": 27
     },
     {
-      "firstIndex": 3863439,
+      "firstIndex": 5914473,
       "indexCount": 5112,
-      "material": 122,
+      "material": 51,
       "anchor": "sequence",
       "track": 27
     },
     {
-      "firstIndex": 3868551,
-      "indexCount": 6888,
-      "material": 123,
+      "firstIndex": 5919585,
+      "indexCount": 6912,
+      "material": 52,
       "anchor": "sequence",
       "track": 28
     },
     {
-      "firstIndex": 3875439,
+      "firstIndex": 5926497,
       "indexCount": 156738,
-      "material": 124,
+      "material": 17,
       "anchor": "sequence",
       "track": 28
     },
     {
-      "firstIndex": 4032177,
+      "firstIndex": 6083235,
       "indexCount": 26316,
-      "material": 125,
+      "material": 53,
       "anchor": "sequence",
       "track": 28
     },
     {
-      "firstIndex": 4058493,
+      "firstIndex": 6109551,
       "indexCount": 19680,
-      "material": 126,
+      "material": 54,
       "anchor": "sequence",
       "track": 28
     },
     {
-      "firstIndex": 4078173,
+      "firstIndex": 6129231,
       "indexCount": 384,
-      "material": 127,
+      "material": 21,
       "anchor": "sequence",
       "track": 29
     },
     {
-      "firstIndex": 4078557,
+      "firstIndex": 6129615,
       "indexCount": 144,
-      "material": 128,
+      "material": 26,
       "anchor": "sequence",
       "track": 29
     },
     {
-      "firstIndex": 4078701,
+      "firstIndex": 6129759,
       "indexCount": 1680,
-      "material": 129,
+      "material": 28,
       "anchor": "sequence",
       "track": 29
     },
     {
-      "firstIndex": 4080381,
+      "firstIndex": 6131439,
       "indexCount": 2112,
-      "material": 130,
+      "material": 51,
       "anchor": "sequence",
       "track": 29
     },
     {
-      "firstIndex": 4082493,
+      "firstIndex": 6133551,
       "indexCount": 1536,
-      "material": 131,
+      "material": 28,
       "anchor": "sequence",
       "track": 30
     },
     {
-      "firstIndex": 4084029,
+      "firstIndex": 6135087,
       "indexCount": 10158,
-      "material": 132,
+      "material": 43,
       "anchor": "sequence",
       "track": 31
     },
     {
-      "firstIndex": 4094187,
+      "firstIndex": 6145245,
       "indexCount": 264,
-      "material": 133,
+      "material": 5,
       "anchor": "sequence",
       "track": 32
     },
     {
-      "firstIndex": 4094451,
+      "firstIndex": 6145509,
       "indexCount": 1920,
-      "material": 134,
+      "material": 8,
       "anchor": "sequence",
       "track": 32
     },
     {
-      "firstIndex": 4096371,
+      "firstIndex": 6147429,
       "indexCount": 960,
-      "material": 135,
+      "material": 15,
       "anchor": "sequence",
       "track": 32
     },
     {
-      "firstIndex": 4097331,
+      "firstIndex": 6148389,
       "indexCount": 324,
-      "material": 136,
+      "material": 21,
       "anchor": "sequence",
       "track": 32
     },
     {
-      "firstIndex": 4097655,
+      "firstIndex": 6148713,
       "indexCount": 192,
-      "material": 137,
+      "material": 22,
       "anchor": "sequence",
       "track": 32
     },
     {
-      "firstIndex": 4097847,
+      "firstIndex": 6148905,
       "indexCount": 24000,
-      "material": 138,
+      "material": 28,
       "anchor": "sequence",
       "track": 32
     },
     {
-      "firstIndex": 4121847,
+      "firstIndex": 6172905,
       "indexCount": 2568,
-      "material": 139,
+      "material": 51,
       "anchor": "sequence",
       "track": 32
     },
     {
-      "firstIndex": 4124415,
+      "firstIndex": 6175473,
       "indexCount": 804,
-      "material": 140,
+      "material": 21,
       "anchor": "sequence",
       "track": 33
     },
     {
-      "firstIndex": 4125219,
+      "firstIndex": 6176277,
       "indexCount": 5280,
-      "material": 141,
+      "material": 43,
       "anchor": "sequence",
       "track": 34
     },
     {
-      "firstIndex": 4130499,
+      "firstIndex": 6181557,
       "indexCount": 5280,
-      "material": 142,
+      "material": 43,
       "anchor": "sequence",
       "track": 35
     },
     {
-      "firstIndex": 4135779,
+      "firstIndex": 6186837,
       "indexCount": 2496,
-      "material": 143,
+      "material": 21,
       "anchor": "sequence",
       "track": 36
     },
     {
-      "firstIndex": 4138275,
+      "firstIndex": 6189333,
       "indexCount": 144,
-      "material": 144,
+      "material": 26,
       "anchor": "sequence",
       "track": 36
     },
     {
-      "firstIndex": 4138419,
+      "firstIndex": 6189477,
       "indexCount": 10158,
-      "material": 145,
+      "material": 44,
       "anchor": "sequence",
       "track": 36
     },
     {
-      "firstIndex": 4148577,
+      "firstIndex": 6199635,
       "indexCount": 1680,
-      "material": 146,
+      "material": 55,
       "anchor": "sequence",
       "track": 36
     },
     {
-      "firstIndex": 4150257,
+      "firstIndex": 6201315,
       "indexCount": 2496,
-      "material": 147,
+      "material": 21,
       "anchor": "sequence",
       "track": 37
     },
     {
-      "firstIndex": 4152753,
+      "firstIndex": 6203811,
       "indexCount": 144,
-      "material": 148,
+      "material": 26,
       "anchor": "sequence",
       "track": 37
     },
     {
-      "firstIndex": 4152897,
+      "firstIndex": 6203955,
       "indexCount": 10158,
-      "material": 149,
+      "material": 44,
       "anchor": "sequence",
       "track": 37
     },
     {
-      "firstIndex": 4163055,
+      "firstIndex": 6214113,
       "indexCount": 1680,
-      "material": 150,
+      "material": 55,
       "anchor": "sequence",
       "track": 37
     },
     {
-      "firstIndex": 4164735,
+      "firstIndex": 6215793,
       "indexCount": 384,
-      "material": 151,
+      "material": 5,
       "anchor": "sequence",
       "track": 38
     },
     {
-      "firstIndex": 4165119,
+      "firstIndex": 6216177,
       "indexCount": 6360,
-      "material": 152,
+      "material": 17,
       "anchor": "sequence",
       "track": 38
     },
     {
-      "firstIndex": 4171479,
+      "firstIndex": 6222537,
       "indexCount": 660,
-      "material": 153,
+      "material": 18,
       "anchor": "sequence",
       "track": 38
     },
     {
-      "firstIndex": 4172139,
+      "firstIndex": 6223197,
       "indexCount": 600,
-      "material": 154,
+      "material": 21,
       "anchor": "sequence",
       "track": 38
     },
     {
-      "firstIndex": 4172739,
+      "firstIndex": 6223797,
       "indexCount": 1152,
-      "material": 155,
+      "material": 26,
       "anchor": "sequence",
       "track": 38
     },
     {
-      "firstIndex": 4173891,
+      "firstIndex": 6224949,
       "indexCount": 216,
-      "material": 156,
+      "material": 32,
       "anchor": "sequence",
       "track": 38
     },
     {
-      "firstIndex": 4174107,
+      "firstIndex": 6225165,
       "indexCount": 25872,
-      "material": 157,
+      "material": 43,
       "anchor": "sequence",
       "track": 38
     },
     {
-      "firstIndex": 4199979,
+      "firstIndex": 6251037,
       "indexCount": 402,
-      "material": 158,
+      "material": 21,
       "anchor": "sequence",
       "track": 39
     },
     {
-      "firstIndex": 4200381,
+      "firstIndex": 6251439,
       "indexCount": 402,
-      "material": 159,
+      "material": 21,
       "anchor": "sequence",
       "track": 40
     },
     {
-      "firstIndex": 4200783,
+      "firstIndex": 6251841,
       "indexCount": 264,
-      "material": 160,
+      "material": 5,
       "anchor": "sequence",
       "track": 41
     },
     {
-      "firstIndex": 4201047,
+      "firstIndex": 6252105,
       "indexCount": 360,
-      "material": 161,
+      "material": 15,
       "anchor": "sequence",
       "track": 41
     },
     {
-      "firstIndex": 4201407,
+      "firstIndex": 6252465,
       "indexCount": 1836,
-      "material": 162,
+      "material": 21,
       "anchor": "sequence",
       "track": 41
     },
     {
-      "firstIndex": 4203243,
+      "firstIndex": 6254301,
       "indexCount": 696,
-      "material": 163,
+      "material": 22,
       "anchor": "sequence",
       "track": 41
     },
     {
-      "firstIndex": 4203939,
+      "firstIndex": 6254997,
       "indexCount": 8064,
-      "material": 164,
+      "material": 55,
       "anchor": "sequence",
       "track": 41
     },
     {
-      "firstIndex": 4212003,
+      "firstIndex": 6263061,
       "indexCount": 1680,
-      "material": 165,
+      "material": 8,
       "anchor": "sequence",
       "track": 42
     },
     {
-      "firstIndex": 4213683,
+      "firstIndex": 6264741,
       "indexCount": 2496,
-      "material": 166,
+      "material": 21,
       "anchor": "sequence",
       "track": 42
     },
     {
-      "firstIndex": 4216179,
+      "firstIndex": 6267237,
       "indexCount": 144,
-      "material": 167,
+      "material": 26,
       "anchor": "sequence",
       "track": 42
     },
     {
-      "firstIndex": 4216323,
+      "firstIndex": 6267381,
       "indexCount": 10158,
-      "material": 168,
+      "material": 44,
       "anchor": "sequence",
       "track": 42
     },
     {
-      "firstIndex": 4226481,
+      "firstIndex": 6277539,
       "indexCount": 1680,
-      "material": 169,
+      "material": 8,
       "anchor": "sequence",
       "track": 43
     },
     {
-      "firstIndex": 4228161,
+      "firstIndex": 6279219,
       "indexCount": 2496,
-      "material": 170,
+      "material": 21,
       "anchor": "sequence",
       "track": 43
     },
     {
-      "firstIndex": 4230657,
+      "firstIndex": 6281715,
       "indexCount": 144,
-      "material": 171,
+      "material": 26,
       "anchor": "sequence",
       "track": 43
     },
     {
-      "firstIndex": 4230801,
+      "firstIndex": 6281859,
       "indexCount": 10158,
-      "material": 172,
+      "material": 44,
       "anchor": "sequence",
       "track": 43
     },
     {
-      "firstIndex": 4240959,
+      "firstIndex": 6292017,
       "indexCount": 384,
-      "material": 173,
+      "material": 5,
       "anchor": "sequence",
       "track": 44
     },
     {
-      "firstIndex": 4241343,
+      "firstIndex": 6292401,
       "indexCount": 6072,
-      "material": 174,
+      "material": 17,
       "anchor": "sequence",
       "track": 44
     },
     {
-      "firstIndex": 4247415,
+      "firstIndex": 6298473,
       "indexCount": 660,
-      "material": 175,
+      "material": 18,
       "anchor": "sequence",
       "track": 44
     },
     {
-      "firstIndex": 4248075,
+      "firstIndex": 6299133,
       "indexCount": 600,
-      "material": 176,
+      "material": 21,
       "anchor": "sequence",
       "track": 44
     },
     {
-      "firstIndex": 4248675,
+      "firstIndex": 6299733,
       "indexCount": 1152,
-      "material": 177,
+      "material": 26,
       "anchor": "sequence",
       "track": 44
     },
     {
-      "firstIndex": 4249827,
+      "firstIndex": 6300885,
       "indexCount": 216,
-      "material": 178,
+      "material": 32,
       "anchor": "sequence",
       "track": 44
     },
     {
-      "firstIndex": 4250043,
+      "firstIndex": 6301101,
       "indexCount": 25872,
-      "material": 179,
+      "material": 43,
       "anchor": "sequence",
       "track": 44
     },
     {
-      "firstIndex": 4275915,
+      "firstIndex": 6326973,
       "indexCount": 402,
-      "material": 180,
+      "material": 21,
       "anchor": "sequence",
       "track": 45
     },
     {
-      "firstIndex": 4276317,
+      "firstIndex": 6327375,
       "indexCount": 402,
-      "material": 181,
+      "material": 21,
       "anchor": "sequence",
       "track": 46
     },
     {
-      "firstIndex": 4276719,
+      "firstIndex": 6327777,
       "indexCount": 264,
-      "material": 182,
+      "material": 5,
       "anchor": "sequence",
       "track": 47
     },
     {
-      "firstIndex": 4276983,
+      "firstIndex": 6328041,
       "indexCount": 8064,
-      "material": 183,
+      "material": 8,
       "anchor": "sequence",
       "track": 47
     },
     {
-      "firstIndex": 4285047,
+      "firstIndex": 6336105,
       "indexCount": 360,
-      "material": 184,
+      "material": 15,
       "anchor": "sequence",
       "track": 47
     },
     {
-      "firstIndex": 4285407,
+      "firstIndex": 6336465,
       "indexCount": 1836,
-      "material": 185,
+      "material": 21,
       "anchor": "sequence",
       "track": 47
     },
     {
-      "firstIndex": 4287243,
+      "firstIndex": 6338301,
       "indexCount": 696,
-      "material": 186,
+      "material": 22,
       "anchor": "sequence",
       "track": 47
     },
     {
-      "firstIndex": 4287939,
+      "firstIndex": 6338997,
       "indexCount": 2496,
-      "material": 187,
+      "material": 21,
       "anchor": "sequence",
       "track": 48
     },
     {
-      "firstIndex": 4290435,
+      "firstIndex": 6341493,
       "indexCount": 144,
-      "material": 188,
+      "material": 26,
       "anchor": "sequence",
       "track": 48
     },
     {
-      "firstIndex": 4290579,
+      "firstIndex": 6341637,
       "indexCount": 1680,
-      "material": 189,
+      "material": 28,
       "anchor": "sequence",
       "track": 48
     },
     {
-      "firstIndex": 4292259,
+      "firstIndex": 6343317,
       "indexCount": 10158,
-      "material": 190,
+      "material": 43,
       "anchor": "sequence",
       "track": 48
     },
     {
-      "firstIndex": 4302417,
+      "firstIndex": 6353475,
       "indexCount": 2496,
-      "material": 191,
+      "material": 21,
       "anchor": "sequence",
       "track": 49
     },
     {
-      "firstIndex": 4304913,
+      "firstIndex": 6355971,
       "indexCount": 144,
-      "material": 192,
+      "material": 26,
       "anchor": "sequence",
       "track": 49
     },
     {
-      "firstIndex": 4305057,
+      "firstIndex": 6356115,
       "indexCount": 1680,
-      "material": 193,
+      "material": 28,
       "anchor": "sequence",
       "track": 49
     },
     {
-      "firstIndex": 4306737,
+      "firstIndex": 6357795,
       "indexCount": 10158,
-      "material": 194,
+      "material": 43,
       "anchor": "sequence",
       "track": 49
     },
     {
-      "firstIndex": 4316895,
+      "firstIndex": 6367953,
       "indexCount": 384,
-      "material": 195,
+      "material": 5,
       "anchor": "sequence",
       "track": 50
     },
     {
-      "firstIndex": 4317279,
+      "firstIndex": 6368337,
       "indexCount": 156,
-      "material": 196,
+      "material": 15,
       "anchor": "sequence",
       "track": 50
     },
     {
-      "firstIndex": 4317435,
+      "firstIndex": 6368493,
       "indexCount": 6384,
-      "material": 197,
+      "material": 17,
       "anchor": "sequence",
       "track": 50
     },
     {
-      "firstIndex": 4323819,
+      "firstIndex": 6374877,
       "indexCount": 660,
-      "material": 198,
+      "material": 18,
       "anchor": "sequence",
       "track": 50
     },
     {
-      "firstIndex": 4324479,
+      "firstIndex": 6375537,
       "indexCount": 600,
-      "material": 199,
+      "material": 21,
       "anchor": "sequence",
       "track": 50
     },
     {
-      "firstIndex": 4325079,
+      "firstIndex": 6376137,
       "indexCount": 444,
-      "material": 200,
+      "material": 22,
       "anchor": "sequence",
       "track": 50
     },
     {
-      "firstIndex": 4325523,
+      "firstIndex": 6376581,
       "indexCount": 1152,
-      "material": 201,
+      "material": 26,
       "anchor": "sequence",
       "track": 50
     },
     {
-      "firstIndex": 4326675,
+      "firstIndex": 6377733,
       "indexCount": 216,
-      "material": 202,
+      "material": 32,
       "anchor": "sequence",
       "track": 50
     },
     {
-      "firstIndex": 4326891,
+      "firstIndex": 6377949,
       "indexCount": 26316,
-      "material": 203,
+      "material": 43,
       "anchor": "sequence",
       "track": 50
     },
     {
-      "firstIndex": 4353207,
+      "firstIndex": 6404265,
       "indexCount": 402,
-      "material": 204,
+      "material": 21,
       "anchor": "sequence",
       "track": 51
     },
     {
-      "firstIndex": 4353609,
+      "firstIndex": 6404667,
       "indexCount": 402,
-      "material": 205,
+      "material": 21,
       "anchor": "sequence",
       "track": 52
     },
     {
-      "firstIndex": 4354011,
+      "firstIndex": 6405069,
       "indexCount": 264,
-      "material": 206,
+      "material": 5,
       "anchor": "sequence",
       "track": 53
     },
     {
-      "firstIndex": 4354275,
+      "firstIndex": 6405333,
       "indexCount": 360,
-      "material": 207,
+      "material": 15,
       "anchor": "sequence",
       "track": 53
     },
     {
-      "firstIndex": 4354635,
+      "firstIndex": 6405693,
       "indexCount": 1836,
-      "material": 208,
+      "material": 21,
       "anchor": "sequence",
       "track": 53
     },
     {
-      "firstIndex": 4356471,
+      "firstIndex": 6407529,
       "indexCount": 696,
-      "material": 209,
+      "material": 22,
       "anchor": "sequence",
       "track": 53
     },
     {
-      "firstIndex": 4357167,
+      "firstIndex": 6408225,
       "indexCount": 8064,
-      "material": 210,
+      "material": 28,
       "anchor": "sequence",
       "track": 53
     },
     {
-      "firstIndex": 4365231,
+      "firstIndex": 6416289,
       "indexCount": 1680,
-      "material": 211,
+      "material": 20,
       "anchor": "sequence",
       "track": 54
     },
     {
-      "firstIndex": 4366911,
+      "firstIndex": 6417969,
       "indexCount": 2496,
-      "material": 212,
+      "material": 21,
       "anchor": "sequence",
       "track": 54
     },
     {
-      "firstIndex": 4369407,
+      "firstIndex": 6420465,
       "indexCount": 144,
-      "material": 213,
+      "material": 26,
       "anchor": "sequence",
       "track": 54
     },
     {
-      "firstIndex": 4369551,
+      "firstIndex": 6420609,
       "indexCount": 10158,
-      "material": 214,
+      "material": 44,
       "anchor": "sequence",
       "track": 54
     },
     {
-      "firstIndex": 4379709,
+      "firstIndex": 6430767,
       "indexCount": 1680,
-      "material": 215,
+      "material": 20,
       "anchor": "sequence",
       "track": 55
     },
     {
-      "firstIndex": 4381389,
+      "firstIndex": 6432447,
       "indexCount": 2496,
-      "material": 216,
+      "material": 21,
       "anchor": "sequence",
       "track": 55
     },
     {
-      "firstIndex": 4383885,
+      "firstIndex": 6434943,
       "indexCount": 144,
-      "material": 217,
+      "material": 26,
       "anchor": "sequence",
       "track": 55
     },
     {
-      "firstIndex": 4384029,
+      "firstIndex": 6435087,
       "indexCount": 10158,
-      "material": 218,
+      "material": 44,
       "anchor": "sequence",
       "track": 55
     },
     {
-      "firstIndex": 4394187,
+      "firstIndex": 6445245,
       "indexCount": 384,
-      "material": 219,
+      "material": 5,
       "anchor": "sequence",
       "track": 56
     },
     {
-      "firstIndex": 4394571,
+      "firstIndex": 6445629,
       "indexCount": 6072,
-      "material": 220,
+      "material": 17,
       "anchor": "sequence",
       "track": 56
     },
     {
-      "firstIndex": 4400643,
+      "firstIndex": 6451701,
       "indexCount": 660,
-      "material": 221,
+      "material": 18,
       "anchor": "sequence",
       "track": 56
     },
     {
-      "firstIndex": 4401303,
+      "firstIndex": 6452361,
       "indexCount": 600,
-      "material": 222,
+      "material": 21,
       "anchor": "sequence",
       "track": 56
     },
     {
-      "firstIndex": 4401903,
+      "firstIndex": 6452961,
       "indexCount": 1152,
-      "material": 223,
+      "material": 26,
       "anchor": "sequence",
       "track": 56
     },
     {
-      "firstIndex": 4403055,
+      "firstIndex": 6454113,
       "indexCount": 216,
-      "material": 224,
+      "material": 32,
       "anchor": "sequence",
       "track": 56
     },
     {
-      "firstIndex": 4403271,
+      "firstIndex": 6454329,
       "indexCount": 25872,
-      "material": 225,
+      "material": 43,
       "anchor": "sequence",
       "track": 56
     },
     {
-      "firstIndex": 4429143,
+      "firstIndex": 6480201,
       "indexCount": 402,
-      "material": 226,
+      "material": 21,
       "anchor": "sequence",
       "track": 57
     },
     {
-      "firstIndex": 4429545,
+      "firstIndex": 6480603,
       "indexCount": 402,
-      "material": 227,
+      "material": 21,
       "anchor": "sequence",
       "track": 58
     },
     {
-      "firstIndex": 4429947,
+      "firstIndex": 6481005,
       "indexCount": 264,
-      "material": 228,
+      "material": 5,
       "anchor": "sequence",
       "track": 59
     },
     {
-      "firstIndex": 4430211,
+      "firstIndex": 6481269,
       "indexCount": 360,
-      "material": 229,
+      "material": 15,
       "anchor": "sequence",
       "track": 59
     },
     {
-      "firstIndex": 4430571,
+      "firstIndex": 6481629,
       "indexCount": 8064,
-      "material": 230,
+      "material": 20,
       "anchor": "sequence",
       "track": 59
     },
     {
-      "firstIndex": 4438635,
+      "firstIndex": 6489693,
       "indexCount": 1836,
-      "material": 231,
+      "material": 21,
       "anchor": "sequence",
       "track": 59
     },
     {
-      "firstIndex": 4440471,
+      "firstIndex": 6491529,
       "indexCount": 696,
-      "material": 232,
+      "material": 22,
       "anchor": "sequence",
       "track": 59
     }
@@ -10690,9 +7797,31 @@
         0.0,
         1.0
       ]
+    },
+    {
+      "part": 233,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
     }
   ],
   "shaded": true,
+  "materialBinding": "indexed",
   "motion": {
     "fps": 24,
     "focus": [
@@ -396270,12 +393399,12 @@
       "fieldOfView": 37.470998352769406
     }
   ],
-  "vertexCount": 1586039,
+  "vertexCount": 2214087,
   "vertexFile": "tianquan.vertices",
-  "sha256": "e49ca0a3bb3d0a93b7e75073056490820e6f5cf06c960b9f307496f182c5addf",
-  "vertexContentSHA256": "ef5c85fe08710618e1b289b532fa2759b25b3f69afeb084757d085fddaf6fec0",
-  "indexCount": 4441167,
+  "sha256": "9229a41037540caaa5ee2d6344606f7e2a5f58bda2550f557eda5a00d2ea342f",
+  "vertexContentSHA256": "3cfb315907e7b67cb5bbbce2210f2154b837c1badaf668db4bb6f8f03d209507",
+  "indexCount": 6492225,
   "indexFile": "tianquan.indices",
-  "indexSHA256": "b78729af64c094c6a424b2019d8f5c63b33db8f48a0cbb7e67c220566f900c8e",
-  "indexContentSHA256": "040661cae0371f103e7816be1b33801ece667c71466c0b770df2d8a1f177c4e4"
+  "indexSHA256": "c6ef001fab6a0f1cb5283386d32548c8392a7f6cf4dab0aa78dcb38e16b18062",
+  "indexContentSHA256": "ebf68868b522c9a358cef3449e710706def11cd351267197e7e77fc14097626f"
 }

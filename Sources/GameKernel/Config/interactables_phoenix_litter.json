@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "phoenix_litter.mirror.inspect",
+      "position": {
+        "x": 0.417,
+        "y": 17.823,
+        "z": 3.147
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "细看天机镜",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "phoenix_litter.mirror"
+    },
+    {
+      "id": "phoenix_litter.report.inspect",
+      "position": {
+        "x": 1.173,
+        "y": 17.823,
+        "z": -9.814
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听弟子回禀",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "phoenix_litter.report"
+    },
+    {
+      "id": "phoenix_litter.curtain.inspect",
+      "position": {
+        "x": 0.739,
+        "y": 17.823,
+        "z": -19.634
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走到帘前",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "phoenix_litter.curtain"
+    }
+  ]
+}

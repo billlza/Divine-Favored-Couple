@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "hidden_errand.order",
+      "lines": [
+        {
+          "id": "hidden_errand.order.note",
+          "speaker": "暗访",
+          "text": "玉瑶真人以为辣条是种稀罕灵草，命人悄悄去找。来问话的女修神情格外严肃。"
+        }
+      ]
+    },
+    {
+      "id": "hidden_errand.question",
+      "lines": [
+        {
+          "id": "hidden_errand.question.note",
+          "speaker": "如释重负",
+          "text": "到底是为了什么事？女修一说出辣条二字，丹宗弟子绷紧的背立刻松了下来。"
+        }
+      ]
+    },
+    {
+      "id": "hidden_errand.flavours",
+      "lines": [
+        {
+          "id": "hidden_errand.flavours.note",
+          "speaker": "几种口味",
+          "text": "牛马配、大剑肉……他自己就买了几种，还乐意送给她。眼下只等女修说要哪一种。"
+        }
+      ]
+    }
+  ]
+}

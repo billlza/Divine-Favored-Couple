@@ -11,8 +11,9 @@ struct JourneyActor {
     let contact: SIMD4<Float>
     let back: SIMD4<Float>
     let shadow: ShadowUniforms
+    let detailShadow: ShadowUniforms?
     let pose: [simd_float4x4]
-    let weights: SIMD4<Float>
+    let weights: JourneyMorph.Uniforms
     private let coverage: [Float]
 
     /// Only a shared flight has two independently transformed anchors. The
@@ -77,9 +78,10 @@ struct JourneyActor {
         back = .zero
         let focus = (moving || company != nil ? ground : origin) + SIMD3(0, 0.89, 0)
         pose = []
-        weights = .zero
+        weights = .init()
         coverage = []
         shadow = Self.light(focus: focus, span: span, sun: sun)
+        detailShadow = nil
     }
 
     init(motion: JourneyMotion, morph: JourneyMorph?, frame: WorldFrame, sun: SIMD3<Float>) {
@@ -93,13 +95,14 @@ struct JourneyActor {
         step = forming ? phase?.originAndAge ?? SIMD4(motion.focus, -1) : .zero
         let seconds = phase?.originAndAge.w ?? 0
         let sample = motion.sampleFrame(seconds: seconds)
-        pose = motion.tracks.map { $0.matrix(at: sample) }
-        weights = morph?.uniform(at: sample) ?? .zero
+        pose = motion.pose(seconds: seconds, ambience: frame.reduceMotion ? 0 : frame.ambienceTime)
+        weights = morph?.uniform(at: sample) ?? .init()
         let shadowAxis = morph?.contact(in: pose)
         contact = shadowAxis?.foot ?? .zero
         back = shadowAxis?.back ?? .zero
         coverage = motion.tracks.map { $0.coverage(at: max(0, seconds)) }
         shadow = Self.light(focus: motion.focus, span: motion.radius, sun: sun)
+        detailShadow = JourneyShadowDetail.local(wide: shadow, radius: motion.radius, camera: frame.camera)
     }
 
     private static func light(focus: SIMD3<Float>, span: Float, sun: SIMD3<Float>) -> ShadowUniforms {
@@ -166,6 +169,16 @@ extension CangyunRuntimeScene {
             return nil
         }
         guard let depth = daylight.actorMap, let pipeline = daylight.actorPipeline else { throw LoadError.invalidAsset }
+        try cast(actor, light: actor.shadow, on: buffer, depth: depth, pipeline: pipeline)
+        if let detail = actor.detailShadow {
+            guard let near = daylight.actorDetailMap else { throw LoadError.invalidAsset }
+            try cast(actor, light: detail, on: buffer, depth: near, pipeline: pipeline)
+        }
+        return actor
+    }
+
+    private func cast(_ actor: JourneyActor, light projection: ShadowUniforms, on buffer: MTLCommandBuffer,
+                      depth: MTLTexture, pipeline: MTLRenderPipelineState) throws {
         let pass = MTLRenderPassDescriptor()
         pass.depthAttachment.texture = depth
         pass.depthAttachment.loadAction = .clear
@@ -176,7 +189,7 @@ extension CangyunRuntimeScene {
         encoder.setDepthStencilState(daylight.depth)
         encoder.setRenderPipelineState(pipeline)
         bindGeometry(encoder)
-        let light = WalkDaylight.Frame(projection: actor.shadow.lightViewProjectionMatrix, eyeTime: .zero)
+        let light = WalkDaylight.Frame(projection: projection.lightViewProjectionMatrix, eyeTime: .zero)
         var boundOpacity: Float?
         var boundAnchor: Anchor?
         for batch in batches where actor.drives(parts[batch.part].anchor) {
@@ -191,6 +204,5 @@ extension CangyunRuntimeScene {
             }
             batch.encode(encoder, parts: parts, indices: indices, pose: actor.pose)
         }
-        return actor
     }
 }

@@ -88,6 +88,8 @@ struct ChapterReplay: Sendable {
         let shot: (note: String, title: String, moving: Bool)
         let opening: (note: String, title: String)?
         switch route {
+        case .soulVisit: opening = ("soul_visit.walk", "回看廊下同行")
+        case .rovingHealers: opening = ("roving_healers.journey", "回看弟子出谷")
         case .swordTomb: opening = ("sword_tomb.request", "回看堂前请命")
         case .yaochiElixir: opening = ("yaochi_elixir.procession", "回看白衣托炉")
         case .council: opening = ("council.bottle", "回看堂前议事")
@@ -103,6 +105,15 @@ struct ChapterReplay: Sendable {
         case .yaochiCell: shot = ("yaochi_cell.look", "回看隔栏对质", true)
         case .yaochiFurnace: shot = ("yaochi_furnace.dust", "回看试丹", true)
         case .danRuins: shot = ("dan_ruins.thanks", "回看三叩首", true)
+        case .soulVisit: shot = ("soul_visit.parting", "回看神游将尽", true)
+        case .pepperMemory: shot = ("pepper_memory.taste", "回看一口故味", true)
+        case .rovingHealers: shot = ("roving_healers.fee", "回看诊后拱手", true)
+        case .hiddenErrand: shot = ("hidden_errand.question", "回看问过来意", true)
+        case .strangeIngredient: shot = ("strange_ingredient.parcel", "回看丹室辨物", true)
+        case .jiangeAssembly: shot = ("jiange_assembly.welcome", "回看大会开场", true)
+        case .lostDisciple: shot = ("lost_disciple.choice", "回看谷中追问", true)
+        case .skyTrace: shot = ("sky_trace.restraint", "回看两道天机", true)
+        case .phoenixLitter: shot = ("phoenix_litter.curtain", "回看玉瑶掀帘", true)
         case .lingxiStorm: shot = ("lingxi_storm.flute", "回看一剑破境", true)
         case .yaochiGarden: shot = ("yaochi_garden.visit", "回看雾中相逢", true)
         case .rosyCliff: shot = ("rosy_cliff.wounded", "回看崖边探望", true)
@@ -116,7 +127,7 @@ struct ChapterReplay: Sendable {
         let expected: Int? = opening != nil ? 2 : (shot.moving ? 1 : nil)
         guard let cue = ChapterPerformance.cue(for: route), cue.action == .sequence, !cue.cycles,
               let motion = scene.daylight.motion, let track = motion.tracks.first,
-              route.hasIndependentHeroine == (route == .council), motion.heroine == nil,
+              route.hasIndependentHeroine == route.usesChapterPose, motion.heroine == nil,
               (cue.intermission != nil) == (opening != nil), takes?.count == expected,
               let walkway = scene.walkway
         else { throw CangyunRuntimeScene.LoadError.invalidAsset }

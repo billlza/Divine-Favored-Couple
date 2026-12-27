@@ -13,27 +13,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from book import SITES, WALK, PathProfile
-from clearance import check_blade_support
-
-# These materials have no rigid volume at shoe or shoulder height.
-SOFT = {
-    "squall",
-    "bulwark",
-    "sprayFoam",
-    "foliage",
-    "flakes",
-    "petals",
-    "sparks",
-    "mist",
-    "stars",
-    "burst",
-    "ribbons",
-    "ring",
-    "lightning",
-    "rune",
-    "flags",
-    "shard",
-}
+from clearance import SOFT, WALL_HEIGHTS, WALL_REACH, check_blade_support
 
 
 def solids(directory, p):
@@ -125,9 +105,9 @@ def audit(p, directory, spacing):
             if hit:
                 add("body", x, y, hit[2] - z, names[face])
                 continue
-            for dz in (0.535, 1.185, 1.604):
+            for dz in WALL_HEIGHTS:
                 for axis in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0)):
-                    hit, _, face, _ = tree.ray_cast((x, y, z + dz), axis, 0.24)
+                    hit, _, face, _ = tree.ray_cast((x, y, z + dz), axis, WALL_REACH)
                     if hit:
                         add("wall", x, y, dz, names[face])
                         break

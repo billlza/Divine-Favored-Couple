@@ -24,6 +24,15 @@ from packing import pack
 
 
 ART = {
+    "visitation": ("soul_visit",),
+    "hearth_memory": ("pepper_memory",),
+    "mountain_medicine": ("roving_healers",),
+    "private_inquiry": ("hidden_errand",),
+    "unusual_gift": ("strange_ingredient",),
+    "assembly": ("jiange_assembly",),
+    "recollection": ("lost_disciple",),
+    "divination": ("sky_trace",),
+    "phoenix": ("phoenix_litter",),
     "patrol": ("mountain_patrol",),
     "challenge": ("qingyun_duel",),
     "tianquan": ("tianquan",),

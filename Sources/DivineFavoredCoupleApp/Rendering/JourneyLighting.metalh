@@ -6,7 +6,7 @@ using namespace metal;
 // Layout and ordering are shared with JourneyLighting.swift.
 struct JourneyLight {
     float4 key, fill, air, sky, glow, event, mistBank, plumeRadii;
-    float4 beamSource, beamAxis, impactLight, breach;
+    float4 beamSource, beamAxis, impactLight, breach, windFront;
     float4x4 nearLamps, farLamps, nearColors, farColors;
 };
 enum class JourneySurface : uint {
@@ -27,7 +27,7 @@ enum class JourneySurface : uint {
     watchWard,
     carminePetal, karmaSea, karmaFlame,
     portraitGlass,
-    riverMist, movingGlass, cloudSteel, handsetGlass, fineHair, ghostHem, swordTrace, bronzeGlass, irisGlaze, fittedSilk
+    riverMist, movingGlass, cloudSteel, handsetGlass, fineHair, ghostHem, swordTrace, bronzeGlass, irisGlaze, fittedSilk, oracleGlass
 };
 
 inline float journeyHash(float2 p) {
@@ -52,6 +52,34 @@ inline float journeyFractal(float2 p) {
         weight*=.509;
     }
     return value;
+}
+
+// A world-locked front. Move each crest with the event clock and wind
+// direction, using the same projection for the lit rock and the water.
+inline float traceDistance(float3 p, constant JourneyLight& lights) {
+    return dot(p.xz - lights.event.xz, lights.windFront.xy) - lights.windFront.z;
+}
+
+inline float traceShade(float3 p, constant JourneyLight& lights) {
+    if (lights.windFront.w <= 0.) return 0.;
+    float d = traceDistance(p, lights);
+    float wisps = journeyNoise(p.xz*.317 - lights.windFront.xy*lights.windFront.z*.131);
+    return lights.windFront.w * (1.-smoothstep(.73,9.28,abs(d+2.17*(wisps-.5))));
+}
+
+inline float3 traceSky(float3 rgb, float3 ray, constant JourneyLight& lights) {
+    if (lights.windFront.w <= 0.) return rgb;
+    float2 axis = lights.windFront.xy;
+    float2 uv = 1.41 * ray.xz/(.165+max(0.,ray.y));
+    float edge = dot(uv,axis)-lights.windFront.z*.517;
+    float transverse = dot(uv, float2(-axis.y,axis.x));
+    float haze = journeyFractal(float2(edge*.784,transverse*.416));
+    float rim = edge + 1.86*(haze-.5);
+    float shadow = 1.-smoothstep(.4,4.7,abs(rim));
+    float silver = exp(-abs(rim-1.31)*2.871) * (.41+.83*haze);
+    float3 gathered = rgb * (1.-shadow*float3(.68,.55,.423))
+                    + silver*float3(.37,.53,.67);
+    return mix(rgb, gathered, lights.windFront.w*smoothstep(-.014,.136,ray.y));
 }
 
 inline float3 journeySky(float3 view, float3 sun, float3 plate, float time, constant JourneyLight& layer) {
@@ -83,7 +111,7 @@ inline float3 journeySky(float3 view, float3 sun, float3 plate, float time, cons
         float star=smoothstep(.982,1.,journeyHash(floor(sky)))*exp(-127.*dot(cell,cell));
         colour+=float3(.727,.859,1.)*star*(1.-volume);
     }
-    return mix(layer.air.xyz,colour,smoothstep(-.021,.164,view.y));
+    return traceSky(mix(layer.air.xyz,colour,smoothstep(-.021,.164,view.y)),view,layer);
 }
 
 inline float3 journeyAlloy(float3 base, float3 p, float3 n, float3 v, float3 light,
@@ -324,6 +352,15 @@ inline float3 journeyWater(float3 p, float3 v, float3 n, float3 pigment, float3 
         float glint=exp(-across*across/(scale*scale)-.088*reach*reach);
         spark+=journeyLampColor(lights,i)*glint*sqrt(src.w)*(.13+1.28*ripple*ripple);
     }
+    if (lights.windFront.w > 0.) {
+        float d = traceDistance(p, lights);
+        float pressure = traceShade(p, lights);
+        float phase = 8.9*d+1.24*haze+.82*ripple;
+        float run = pow(saturate(.5+.5*cos(phase)), 7.);
+        float glint = pow(saturate(.5+.5*cos(phase*.596+1.7*ripple)), 5.);
+        water *= 1.-.41*pressure;
+        water += pressure*(.61*run+.37*glint)*float3(.49,.773,.861)*(.27+.73*ripple);
+    }
     return water+spark+(.015+.045*facing)*ripple*lights.fill.rgb;
 }
 
@@ -394,9 +431,40 @@ inline float3 journeyRidge(JourneySurface kind, float3 p, float3 n, float3 photo
     return mix(rock,wood*(.519+.939*leaf),smoothstep(.41,.819,slope));
 }
 
+// The celestial mirror loses its single clear trace. Each subsequent
+// search begins at the bronze rim and dies before reaching the centre.
+// No display clock is involved, including the final reduced-motion pose.
+inline float3 oracleReflection(float3 metal, float2 uv, float age) {
+    float2 p = 2.*uv-1.;
+    float radius = length(p);
+    float edge = 1.-smoothstep(.87,1.,radius);
+    float3 base = .63*metal + float3(.014,.027,.039)*edge;
+    if (age >= 7.25) return base;
+
+    float a = max(0.,age);
+    float angle = atan2(p.y,p.x+1.e-6);
+    float blue = journeyFractal(p*3.7+float2(.114,-.183)*a);
+    float signal = 1.-smoothstep(.347,1.627,a+.33*blue);
+    float filament = exp(-46.*abs(p.x-.096*sin(7.91*p.y+2.31*a)+.17*(blue-.5)));
+    float core = (.11+.79*blue)*exp(-3.871*radius*radius)+filament*1.86;
+    float attempt = max(0.,a-2.39);
+    float count = floor(attempt/1.62);
+    float f = fract(attempt/1.62);
+    float seeker = smoothstep(.02,.19,f)*(1.-smoothstep(.59,.997,f));
+    float front = .943-.78*f;
+    float drift = sin(7.*angle-3.4*f+count*.883);
+    float wave = exp(-71.*abs(radius-front-.019*drift));
+    float rune = pow(saturate(.5+.5*cos(29.*angle+4.*f)),3.);
+    float dim = smoothstep(.17,.34,radius)*seeker*(1.-.203*count);
+    float3 light = float3(.341,1.11,1.71)*core*signal
+                 + float3(1.48,.748,.274)*dim*(wave*(.43+1.7*rune)+.16*blue);
+    return base+edge*light;
+}
+
 inline float3 journeyRadiance(JourneySurface kind, float3 surface, float3 emit, float3 p,
                               float2 uv, float3 n, float3 v, float t, float4 event) {
     float age=event.w;
+    if (kind == JourneySurface::oracleGlass) return oracleReflection(surface, uv, age);
     if (kind == JourneySurface::cloudSteel) {
         float flash = .23+.811*pow(saturate(dot(v,normalize(float3(-.71,-.63,.31)))),9.);
         return surface + emit*(flash+.37*sin(4.3*t+p.z)*sin(4.3*t+p.z));

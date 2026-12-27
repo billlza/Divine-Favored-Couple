@@ -1,0 +1,25 @@
+{
+  "version": 3,
+  "id": "hidden_errand",
+  "spawn": {
+    "x": 0.49,
+    "distance": -32.114
+  },
+  "pavingStartsAt": -23,
+  "stations": [
+    {"distance": -36, "left": -0.475, "right": 3.757, "height": 4.311, "district": "丹宗 · 巷口"},
+    {"distance": -30, "left": -1.964, "right": 1.664, "height": 4.76},
+    {"distance": -23, "left": -3.877, "right": -1.191, "height": 5.438},
+    {"distance": -17, "left": -4.199, "right": -0.763, "height": 5.438, "district": "丹宗 · 寻物"},
+    {"distance": -12, "left": -3.152, "right": -0.314, "height": 5.438},
+    {"distance": -8, "left": -1.791, "right": 0.771, "height": 5.722},
+    {"distance": -3, "left": -1.211, "right": 1.843, "height": 5.941, "district": "丹宗 · 来客"},
+    {"distance": 3, "left": -1.041, "right": 2.385, "height": 5.941},
+    {"distance": 8, "left": -1.299, "right": 1.919, "height": 5.941},
+    {"distance": 12, "left": -1.78, "right": 1.78, "height": 5.941, "district": "丹宗 · 松口气"},
+    {"distance": 17, "left": -1.929, "right": 1.929, "height": 5.941},
+    {"distance": 21, "left": -2.794, "right": 0.56, "height": 5.941, "district": "丹宗 · 口味"},
+    {"distance": 28, "left": -3.617, "right": 0.569, "height": 5.941},
+    {"distance": 34, "left": -1.002, "right": 2.662, "height": 5.162}
+  ]
+}

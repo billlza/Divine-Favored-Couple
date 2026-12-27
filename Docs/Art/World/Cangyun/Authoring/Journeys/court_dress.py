@@ -165,7 +165,7 @@ def pendants(head, neck, seconds, gaze, trim):
         rigid(m, head.origin, 0, 1, motion)
 
 
-def mistress(timing, seconds, gaze):
+def mistress(timing, seconds, gaze, *, words=(), brows=()):
     def fit(name, role, base, neck, h):
         head = Portrait(name, role, base, h, iris="irisGlaze")
         head.pattern = replace(head.pattern, skin=(0.696, 0.419, 0.331), hair=(0.019, 0.016, 0.017))
@@ -180,6 +180,10 @@ def mistress(timing, seconds, gaze):
         pendants(head, neck, seconds, gaze, trim)
         rigid(locks, base, 0, 1, neck)
         rigid(trim, base, 0, 1, neck)
+        if words:
+            from speaking import act
+
+            act(head, neck, seconds, name, words, brows, astonished=True)
         head.attach(neck, timing)
         lashes(head)
 

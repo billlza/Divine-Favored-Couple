@@ -348,7 +348,7 @@ def lingxi(p, rng):
     examine("falls", (-1.861, 25.4, 6.731), (0.01, 30.3, 7.916), 64.1)
 
 
-def salute(name, xyz, yaw, rng, when, coat, trim):
+def salute(name, xyz, yaw, rng, when, coat, trim, *, weapon=True, portrait=None, fitted=False):
     """Clasp, incline at the waist, look up and only then lower the hands."""
     from math import cos
     from mathutils import Quaternion
@@ -396,6 +396,13 @@ def salute(name, xyz, yaw, rng, when, coat, trim):
         ),
         parent=torso,
     )
+    if portrait:
+        # Simple heads inherit the attendant's baked yaw. A workshop head
+        # follows a neck in world space, so give it that same facing once.
+        neck = joint(
+            name + " | portrait yaw", (x, y, z + 1.423),
+            [(t, REST, (0, 0, yaw)) for t in (0, when + 3.1)], parent=neck,
+        )
     # One rigid frame for both cuffs keeps the palms together during the bow.
     pivot = (x + 0.077 * sin(yaw), y - 0.077 * cos(yaw), z + 1.101)
     forearm = joint(
@@ -424,10 +431,12 @@ def salute(name, xyz, yaw, rng, when, coat, trim):
         coat=coat,
         trim=trim,
         height=1.69,
-        weapon=True,
+        weapon=weapon,
+        portrait=portrait,
         together=True,
         waist=torso,
-        gesture="salute",
+        gesture="thanks" if fitted else "salute",
+        brocade=fitted,
         neck=neck,
         wrists={-1: forearm, 1: forearm},
     )

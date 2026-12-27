@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "sky_trace.wind",
+      "lines": [
+        {
+          "id": "sky_trace.wind.note",
+          "speaker": "玄水灵根",
+          "text": "张梦初刚刚变异出玄水灵根，头顶的天色就变了。"
+        }
+      ]
+    },
+    {
+      "id": "sky_trace.restraint",
+      "lines": [
+        {
+          "id": "sky_trace.restraint.note",
+          "speaker": "忍住",
+          "text": "若在平时，张梦初早就循着这道天机反击了。可他眼下只是一名元婴修士，不能暴露身份。"
+        }
+      ]
+    },
+    {
+      "id": "sky_trace.echo",
+      "lines": [
+        {
+          "id": "sky_trace.echo.note",
+          "speaker": "又一道",
+          "text": "又有人在窥探。这一次气息弱得多，来向也变了。"
+        }
+      ]
+    }
+  ]
+}

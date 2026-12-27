@@ -28,7 +28,7 @@
     {"distance": -3.5, "left": -1.88, "right": 1.94, "height": 0.023},
     {"distance": -2.3, "left": -1.43, "right": 1.21, "height": 0.023},
     {"distance": -1.16, "left": -0.54, "right": 0.54, "height": 0.023},
-    {"distance": -0.96, "left": -0.54, "right": 0.54, "height": 0.071, "district": "万青山 · 门廊"},
+    {"distance": -0.96, "left": -0.54, "right": 0.54, "height": 0.094, "district": "万青山 · 门廊"},
     {"distance": -0.25, "left": -0.54, "right": 0.54, "height": 0.273},
     {"distance": 0.37, "left": -0.54, "right": 0.54, "height": 0.28, "district": "万青山 · 屋内"},
     {"distance": 1.85, "left": -0.89, "right": 0.89, "height": 0.28},

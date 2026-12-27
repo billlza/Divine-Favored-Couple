@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "pepper_memory.taste.inspect",
+      "position": {
+        "x": 0.96,
+        "y": 7.566,
+        "z": 8.614
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看看苏阁主的神情",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "pepper_memory.taste"
+    },
+    {
+      "id": "pepper_memory.hearth.inspect",
+      "position": {
+        "x": 0.31,
+        "y": 7.566,
+        "z": -13.121
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走近柴灶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "pepper_memory.hearth"
+    },
+    {
+      "id": "pepper_memory.table.inspect",
+      "position": {
+        "x": 0.381,
+        "y": 7.566,
+        "z": -28.735
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看饭桌上的碗筷",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "pepper_memory.table"
+    }
+  ]
+}

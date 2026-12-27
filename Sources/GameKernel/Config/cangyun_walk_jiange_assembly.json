@@ -1,0 +1,25 @@
+{
+  "version": 3,
+  "id": "jiange_assembly",
+  "spawn": {
+    "x": 0.33,
+    "distance": -38.314
+  },
+  "pavingStartsAt": -22,
+  "stations": [
+    {"distance": -43, "left": 0.917, "right": 4.555, "height": 4.037, "district": "剑阁 · 入山"},
+    {"distance": -35, "left": -2.302, "right": 1.322, "height": 5.713},
+    {"distance": -29, "left": -3.265, "right": -0.283, "height": 6.372},
+    {"distance": -23, "left": -2.147, "right": 1.355, "height": 7.119, "district": "剑阁 · 会场"},
+    {"distance": -19, "left": -1.624, "right": 1.624, "height": 7.119},
+    {"distance": -14, "left": -1.637, "right": 1.637, "height": 7.119},
+    {"distance": -8, "left": -1.571, "right": 1.571, "height": 7.119, "district": "剑阁 · 列中"},
+    {"distance": -1, "left": -1.52, "right": 1.52, "height": 7.119},
+    {"distance": 6, "left": -1.72, "right": 1.72, "height": 7.119},
+    {"distance": 11, "left": -1.735, "right": 1.735, "height": 7.119, "district": "剑阁 · 开席"},
+    {"distance": 18, "left": -1.74, "right": 1.74, "height": 7.119},
+    {"distance": 19.5, "left": -1.957, "right": 1.957, "height": 7.119, "district": "剑阁 · 侧听"},
+    {"distance": 21.6, "left": -2.181, "right": 1.89, "height": 7.119},
+    {"distance": 23.49, "left": -2.609, "right": 1.667, "height": 7.119}
+  ]
+}
