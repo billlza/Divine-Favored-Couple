@@ -7,6 +7,7 @@ import numpy as np
 from pxr import Sdf, Usd, UsdGeom, UsdSkel
 
 from . import ravel, sable, silver
+from .actor_layers import ACTORS, validate_layers
 from .uv_check import runtime_charts
 from .validation import (
     check,
@@ -153,13 +154,18 @@ def check_wash_arms(stage):
     check_weighted_joints(stage, "Flight_overskirt", {"root", *(f"root/skirt_{i}" for i in range(4))})
 
 
-def check_package(path, domain):
+def check_package(path, domain, *, actor_maps=None):
     """Resolve each actual USD texture and cross-check mesh point IDs with the binary normal streams."""
     entries, normals = domain
-    with zipfile.ZipFile(path) as archive:
-        paths = set(archive.namelist())
-        check(len(paths) == len(archive.infolist()) and archive.testzip() is None, f"Broken USDZ {path.name}")
-        check(all(not Path(name).is_absolute() and ".." not in Path(name).parts for name in paths), f"External path in {path.name}")
+    if actor_maps is not None:
+        check(path.stem in ACTORS and path.suffix == ".usdc", f"Unexpected actor stage {path.name}")
+        paths = actor_maps
+    else:
+        check(path.stem not in ACTORS and path.suffix == ".usdz", f"Expected an archive for {path.name}")
+        with zipfile.ZipFile(path) as archive:
+            paths = set(archive.namelist())
+            check(len(paths) == len(archive.infolist()) and archive.testzip() is None, f"Broken USDZ {path.name}")
+            check(all(not Path(name).is_absolute() and ".." not in Path(name).parts for name in paths), f"External path in {path.name}")
     stage = Usd.Stage.Open(str(path))
     check(stage and stage.GetDefaultPrim(), f"Missing scene root in {path.name}")
     runtime_charts(stage)
@@ -172,6 +178,9 @@ def check_package(path, domain):
                 asset = attribute.Get()
                 name = str(Path(asset.path))
                 check(asset.resolvedPath and name in paths, f"Unresolved texture {name} in {path.name}")
+                if actor_maps is not None:
+                    check(Path(asset.resolvedPath).resolve() == (path.parent / name).resolve(),
+                          f"Unexpected resolution of {name} in {path.name}")
                 textures.add(name)
         if not prim.IsA(UsdGeom.Mesh):
             continue
@@ -200,7 +209,9 @@ def check_package(path, domain):
             expected = (section(normals, entry, target.name) - base)[indices]
             check(np.array_equal(expected, np.asarray(shape.GetNormalOffsetsAttr().Get())), f"{name}/{target.name} normal offsets differ")
     check(seen == set(entries) and textures, f"Incomplete mesh or texture domains in {path.name}")
-    portrait = path.stem in ("Qingran", "QingranFlute")
+    portrait = path.stem in ACTORS
+    if portrait:
+        check(textures == actor_maps, f"Unused or missing texture in {path.name}: {textures ^ actor_maps}")
     if path.stem in ("Rental", "Landing") or portrait:
         prefix = "QingranHand" if portrait else "ChenHand"
         fields = ("Nail", "NailNormal", "NailRoughness", "Creases", "Palm", "PalmRoughness")
@@ -273,8 +284,9 @@ def verify_runtime(native, master, rain):
     """Return the verified rig for the additional pose checks in Blender."""
     data = verify_native(native, master)
     face = normal_domain(rain, "expression")
-    check_package(rain / "Qingran.usdz", face)
-    check_package(rain / "QingranFlute.usdz", face)
+    for actor, maps in validate_layers(rain).items():
+        check(not (rain / (actor + ".usdz")).exists(), f"Stale actor package {actor}")
+        check_package(rain / (actor + ".usdc"), face, actor_maps=maps)
     check_package(rain / "Hut.usdz", normal_domain(rain, "forest"))
     for filename in ("FluteBank.usdz", "Rental.usdz", "Landing.usdz", "WoodStore.usdz"):
         check_package(rain / filename, ({}, np.empty((0, 3))))

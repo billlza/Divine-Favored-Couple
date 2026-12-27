@@ -13,7 +13,11 @@ def dress(collection, binding, palette, surface, strands, radius):
     """Carry the two projected brows and their raised strands together through the frown."""
     require(strands.ndim == 3 and strands.shape[-1] == 3 and radius.shape == strands.shape[:2], "Invalid eyebrow guides")
     roots = strands[:, 0]
-    height = roots[:, 2] + .00034 + .00163 * smooth(.055, .018, np.abs(roots[:, 0]))
+    # Relax the lifted inner ends. Both the painted strokes and raised
+    # roots follow this same surface query in the frown and idle poses.
+    span = np.abs(roots[:, 0])
+    arch = np.exp(-((span - .038) / .009) ** 2)
+    height = roots[:, 2] - .00124 - .00069 * smooth(.043, .023, span) + .00091 * arch
     fitted = surface.from_front(roots[:, 0], height)
     guides = strands + (fitted - roots)[:, None]
     ridges, (hairs, widths), fields = sable.bake(guides, radius)

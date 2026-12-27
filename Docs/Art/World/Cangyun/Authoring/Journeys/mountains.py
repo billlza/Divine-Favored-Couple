@@ -164,7 +164,17 @@ def ridge_pines(m, xyz, height, rng, count):
         )
 
 
-def distant_grove(m, xyz, height, rng, count):
+def wooded_peak(m, summit, axes, height, rng, count, *, resolution=24):
+    """A mesa is measured down from its crown. Root each tree on the
+    actual upper face of the new rock, including the eroded channels."""
+    from mathutils.bvhtree import BVHTree
+    start, faces = len(m.points), len(m.faces)
+    mesa(m,summit,axes,rng,resolution=resolution)
+    hull=BVHTree.FromPolygons(m.points[start:], [[i-start for i in f] for f in m.faces[faces:]])
+    distant_grove(m, summit, height, rng, count, ground=hull)
+
+
+def distant_grove(m, xyz, height, rng, count, *, ground=None):
     """Distant pine silhouettes with overlapping, wind-swept whorls.
 
     At 100 metres the individual needles and bark splinters of a foreground
@@ -178,6 +188,11 @@ def distant_grove(m, xyz, height, rng, count):
         size = height * rng.uniform(0.619, 1.271)
         angle = tree_id * 2.399
         base = Vector((x + 0.349 * height * sin(angle), y + 0.349 * height * cos(angle), z - height * 0.21))
+        if ground is not None:
+            point=ground.ray_cast((base.x, base.y, z+height),(0,0,-1))[0]
+            if point is None:
+                raise ValueError(f"Missing ledge under grove at {xyz}")
+            base.z=point.z-.089*size
         tilt = rng.uniform(-0.157, 0.191)
 
         def trunk(v):

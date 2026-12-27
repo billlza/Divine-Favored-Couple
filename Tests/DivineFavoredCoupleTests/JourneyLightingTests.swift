@@ -1,4 +1,6 @@
 import Foundation
+import GameKernel
+import Metal
 import simd
 import XCTest
 @testable import DivineFavoredCoupleApp
@@ -7,19 +9,19 @@ final class JourneyLightingTests: XCTestCase {
     private let warm: SIMD3<Float> = [1.2, 0.61, 0.29]
 
     private func rig(count: Int, colors: [SIMD3<Float>]?, mist: SIMD4<Float>? = nil,
-                     landmarks: Int? = nil) -> JourneyLighting {
+                     landmarks: Int? = nil, breach: SIMD4<Float>? = nil) -> JourneyLighting {
         JourneyLighting(sun: [0, 1, 0], light: [1, 1, 1], fill: [1, 1, 1],
                         air: [0, 0, 0], sky: [1, 1, 1], extinction: 0.01,
                         centre: .zero, span: [60, 40, 180], glow: warm,
                         lamps: (0..<count).map { SIMD4(Float($0), 0, 0, 2) },
-                        lampColors: colors, mistBank: mist, swell: nil, landmarkCount: landmarks)
+                        lampColors: colors, mistBank: mist, swell: nil, breach: breach, landmarkCount: landmarks)
     }
 
     func testPointLightPaletteFollowsTheLampThroughBothGPUArrays() throws {
         let palette = (0..<12).map { SIMD3(Float($0) * 0.08, 0.41, 0.32) }
         let lights = rig(count: 12, colors: palette)
         try lights.validate()
-        XCTAssertEqual(MemoryLayout<JourneyLighting.Uniforms>.stride, 27 * MemoryLayout<SIMD4<Float>>.stride)
+        XCTAssertEqual(MemoryLayout<JourneyLighting.Uniforms>.stride, 28 * MemoryLayout<SIMD4<Float>>.stride)
         for eye in [SIMD3<Float>.zero, [11, 0, 0], [5.1, 0.7, 0.3]] {
             let frame = lights.uniforms(eye: eye)
             XCTAssertEqual(frame.glow.w, 8)
@@ -27,6 +29,7 @@ final class JourneyLightingTests: XCTestCase {
             XCTAssertEqual(frame.beamSource, .zero)
             XCTAssertEqual(frame.beamAxis, .zero)
             XCTAssertEqual(frame.impactLight, .zero)
+            XCTAssertEqual(frame.breach, .zero)
             var sources = Set<Int>()
             for slot in 0..<8 {
                 let lamp = slot < 4 ? frame.near[slot] : frame.far[slot - 4]
@@ -40,6 +43,137 @@ final class JourneyLightingTests: XCTestCase {
         }
     }
 
+    func testCloudSeparationAndIncidentLightUseThePerformanceClock() throws {
+        for vector: SIMD4<Float> in [[0, 0, 0, 8], [.infinity, 0, 0, 2], [0, 1, 0, 0], [0, 1, 0, .nan]] {
+            XCTAssertThrowsError(try rig(count: 0, colors: nil, breach: vector).validate())
+        }
+        let lighting = rig(count: 0, colors: nil, breach: [0, 1, 0, 8.625])
+        try lighting.validate()
+        func exposed(_ seconds: Float) -> JourneyLighting.Uniforms {
+            var frame = lighting.uniforms(eye: .zero)
+            frame.event.w = seconds
+            frame.lightUnderClouds()
+            return frame
+        }
+        let clear = exposed(-1), cloud = exposed(6), flash = exposed(8.625), after = exposed(15.5)
+        XCTAssertEqual(clear.fill, after.fill)
+        XCTAssertEqual(clear.air, after.air)
+        XCTAssertEqual(clear.key, after.key)
+        XCTAssertLessThan(cloud.key.y, clear.key.y)
+        XCTAssertGreaterThan(cloud.fill.x, clear.fill.x)
+        XCTAssertGreaterThan(flash.fill.z, cloud.fill.z)
+        XCTAssertEqual(flash.air.w, clear.air.w)
+        XCTAssertEqual(flash.key.w, clear.key.w)
+    }
+
+    private func lightingProbe(_ entry: String, kernel: String) throws
+        -> (JourneyLighting.Uniforms) throws -> [SIMD4<Float>] {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("Sources/DivineFavoredCoupleApp/Rendering/WalkLighting.metal")
+        let source = try MetalLibraryLoader.shaderSource([url]) + "\n" + kernel
+        let library = try device.makeLibrary(source: source, options: nil)
+        let function = try XCTUnwrap(library.makeFunction(name: entry))
+        let pipeline = try device.makeComputePipelineState(function: function)
+        let queue = try XCTUnwrap(device.makeCommandQueue())
+        return { uniforms in
+            var values = [SIMD4<Float>](repeating: .zero, count: 4)
+            let result = try XCTUnwrap(device.makeBuffer(length: values.count * MemoryLayout<SIMD4<Float>>.stride,
+                                                        options: .storageModeShared))
+            let work = try XCTUnwrap(queue.makeCommandBuffer())
+            let encoder = try XCTUnwrap(work.makeComputeCommandEncoder())
+            var frame = uniforms
+            encoder.setComputePipelineState(pipeline)
+            encoder.setBytes(&frame, length: MemoryLayout<JourneyLighting.Uniforms>.stride, index: 0)
+            encoder.setBuffer(result, offset: 0, index: 1)
+            let group = MTLSize(width: 4, height: 1, depth: 1)
+            encoder.dispatchThreads(group, threadsPerThreadgroup: group)
+            encoder.endEncoding()
+            work.commit()
+            work.waitUntilCompleted()
+            if let error = work.error { throw error }
+            XCTAssertEqual(work.status, .completed)
+            values.withUnsafeMutableBytes { bytes in
+                bytes.copyMemory(from: UnsafeRawBufferPointer(start: result.contents(), count: result.length))
+            }
+            return values
+        }
+    }
+
+    func testBrocadeKeepsBothSidesOfTheUVSeamTogetherInWind() throws {
+        let probe = try lightingProbe("sampleSeam", kernel: """
+        kernel void sampleSeam(constant JourneyLight& lights [[buffer(0)]],
+                               device float4* result [[buffer(1)]], uint i [[thread_position_in_grid]]) {
+            float3 p = float3(2.47, 14.0, 0.28);
+            float2 uv = float2(i % 2 == 0 ? 0. : 6., .31);
+            JourneySurface kind = i < 2 ? JourneySurface::fittedSilk : JourneySurface::silk;
+            result[i] = float4(journeyMotion(kind, p, uv, lights.event.w, lights.event), 1.);
+        }
+        """)
+        var frame = rig(count: 0, colors: nil).uniforms(eye: .zero)
+        var swing: Float = 0
+        for tick in 0...12 {
+            frame.event.w = Float(tick) / 6
+            let vertices = try probe(frame)
+            XCTAssertEqual(vertices[0], vertices[1])
+            XCTAssertEqual(vertices[0], vertices[2])
+            swing = max(swing, simd_distance(vertices[2], vertices[3]))
+        }
+        XCTAssertGreaterThan(swing, 0.1)
+        XCTAssertTrue(JourneySurface.fittedSilk.castsShadow)
+        XCTAssertFalse(JourneySurface.fittedSilk.hasWindWeights)
+        XCTAssertTrue(JourneySurface.silk.hasWindWeights)
+        XCTAssertTrue(JourneySurface.flags.hasWindWeights)
+    }
+
+    func testIrisReflectionFollowsTheLampAndFiltersTheDistantGlint() throws {
+        let probe = try lightingProbe("sampleGlaze", kernel: """
+        kernel void sampleGlaze(constant JourneyLight& lights [[buffer(0)]],
+                                device float4* result [[buffer(1)]],
+                                uint i [[thread_position_in_grid]]) {
+            float3 n = float3(0., 0., 1.);
+            float3 view = i == 1 ? normalize(float3(1., 0., 1.)) : n;
+            float3 p = float3(0., 0., i == 3 ? 2. : -1.);
+            result[i] = float4(irisReflection(p, n, view, i == 2 ? .11 : .0, lights), 1.);
+        }
+        """)
+        let dark = try probe(rig(count: 0, colors: nil).uniforms(eye: .zero))
+        XCTAssertEqual(dark, Array(repeating: [0, 0, 0, 1], count: 4))
+        let samples = try probe(rig(count: 1, colors: [[1, 0.5, 0.25]]).uniforms(eye: .zero))
+        XCTAssertGreaterThan(samples[0].x, 0.14)
+        XCTAssertEqual(samples[0].x, 2 * samples[0].y, accuracy: 0.001)
+        XCTAssertLessThan(samples[1].x, 0.001)
+        XCTAssertLessThan(samples[2].x, 0.25 * samples[0].x)
+        XCTAssertGreaterThan(samples[2].x, samples[1].x)
+        XCTAssertEqual(samples[3], [0, 0, 0, 1])
+    }
+
+    func testCloudIsCutInWorldSpaceAndStopsAtTheFirstSurface() throws {
+        let probe = try lightingProbe("sampleValley", kernel: """
+        kernel void sampleValley(constant JourneyLight& lights [[buffer(0)]],
+                                 device float4* result [[buffer(1)]],
+                                 uint i [[thread_position_in_grid]]) {
+            float3 eye = float3(i == 3 ? 68. : 0., 0., 0.);
+            float3 ray = float3(0., i == 0 ? 4. : (i == 1 ? 32. : 130.), 0.);
+            result[i] = journeyPlume(float4(0.,0.,0.,1.), eye, ray, 0., lights);
+        }
+        """)
+        func sample(_ age: Float) throws -> [SIMD4<Float>] {
+            var frame = rig(count: 0, colors: nil, breach: [0.8, 0.6, 0, 8.625]).uniforms(eye: .zero)
+            frame.event = [0, 10, 0, age]
+            return try probe(frame)
+        }
+        let clear = SIMD4<Float>(0, 0, 0, 1)
+        XCTAssertEqual(try sample(0), Array(repeating: clear, count: 4))
+        let storm = try sample(6)
+        XCTAssertEqual(storm[0], clear)
+        XCTAssertEqual(storm[3], clear)
+        XCTAssertGreaterThan(storm[1].x, 2 * storm[1].y)
+        XCTAssertLessThan(storm[1].w, 0.2)
+        XCTAssertLessThan(simd_distance(storm[1], storm[2]), 0.001)
+        XCTAssertGreaterThan(try sample(11)[1].w, 0.99)
+    }
+
     func testSharedPaletteWorksInAOneLampRoomAndFadesToZeroBeyondRange() throws {
         let lights = rig(count: 1, colors: nil)
         try lights.validate()
@@ -47,6 +181,45 @@ final class JourneyLightingTests: XCTestCase {
         XCTAssertEqual(frame.glow.w, 1)
         XCTAssertEqual(frame.nearColors[0], SIMD4(warm, 0))
         XCTAssertEqual(lights.uniforms(eye: [48, 0, 0]).glow.w, 0)
+    }
+
+    func testGardenContactRequiresMatchedSolesTangentToTheTrail() throws {
+        let route = try CangyunWalkRoute.load(.yaochiGarden)
+        let distance: Float = -25
+        let height = try XCTUnwrap(route.profileHeight(at: distance))
+        let grade: Float = (9.318 - 7.729) / 8
+        let angle = atan(grade)
+        let pivot = SIMD3<Float>(4.3, height - 0.0055, -distance)
+
+        func ankle(_ name: String, pitch: Float, lift: Float = 0) throws -> JourneyMotion.Track {
+            let q = simd_quatf(angle: pitch, axis: [1, 0, 0]).vector
+            let values: [Float] = [0, lift, 0, q.x, q.y, q.z, q.w]
+            let sample = try JSONDecoder().decode(JourneyMotion.Sample.self, from: JSONEncoder().encode(values))
+            return .init(name: name, pivot: pivot, samples: [sample], appearance: nil, hemScale: nil)
+        }
+        var soles: [ChapterFooting] = []
+        var tracks: [JourneyMotion.Track] = []
+        for direction: Float in [-1, 1] {
+            for side: Float in [-1, 1] {
+                let name = (direction < 0 ? "Zhang" : "Yuyao") + " | sole " + (side < 0 ? "-1" : "+1")
+                let offset = SIMD3<Float>(0.107 * side * direction, 0.006, 0.037 * direction)
+                soles.append(.init(centre: pivot + offset, forward: [0, direction], track: tracks.count))
+                tracks.append(try ankle(name, pitch: angle))
+            }
+        }
+        try ChapterFooting.validate(soles, tracks: tracks, route: route)
+        let pose = tracks.map { $0.matrix(at: 0) }
+        XCTAssertEqual(soles[0].contact(pose: pose).axis.w, grade, accuracy: 0.00001)
+        XCTAssertEqual(soles[3].contact(pose: pose).axis.w, -grade, accuracy: 0.00001)
+        XCTAssertThrowsError(try ChapterFooting.validate(Array(soles.dropFirst()), tracks: tracks, route: route))
+        XCTAssertThrowsError(try ChapterFooting.validate(soles, tracks: tracks))
+        var wrong = soles
+        wrong[0] = .init(centre: soles[0].centre, forward: [0, 1], track: 0)
+        XCTAssertThrowsError(try ChapterFooting.validate(wrong, tracks: tracks, route: route))
+        for (pitch, lift): (Float, Float) in [(0, 0), (-angle, 0), (angle, 0.1), (angle, -0.03)] {
+            tracks[0] = try ankle(tracks[0].name, pitch: pitch, lift: lift)
+            XCTAssertThrowsError(try ChapterFooting.validate(soles, tracks: tracks, route: route))
+        }
     }
 
     func testFootContactFollowsItsShoeInWorldMetres() throws {

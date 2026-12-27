@@ -4,7 +4,17 @@ import numpy as np
 from lib import facehair, head, ict, measure, scene, skinatlas, subject
 from lib.paths import PARAMS, require
 
-from . import auricle, brows, geometry, hair_frames, hands, lid_arc, lips, planes
+from . import (
+    auricle,
+    brows,
+    geometry,
+    hair_frames,
+    hands,
+    lid_arc,
+    likeness,
+    lips,
+    planes,
+)
 from .binding import converted, positions
 from .iris import EYE_SPAN
 from .loom import smooth
@@ -64,9 +74,17 @@ def face(source, collection, binding, materials, neutral, poses):
     relief += planes.jaw_to_neck(seated + relief)
     relief += planes.alar_curve(seated + relief)
     relief += auricle.relief(mesh.points)
+    # Transfer one fitted contour to the rest shape and every morph.
+    # Recompute the normals below after all offsets have been applied.
+    relief += likeness.contour(seated + relief)
     # Measure the common sculpt before opening the smile. Otherwise a change in
     # the bow of the upper lip would alter the fit against the flute as well.
     smiled = lips.smile(seated, targets["Speak"], mouth) + lips.corner_lift(seated, mouth)
+    # Speech is additive over the composed and flute poses as well.
+    # Keep the new smile's translation out of that jaw-motion delta.
+    repose = lips.repose(seated, mouth)
+    smiled += repose
+    targets["Speak"] += repose
     # These additive channels must still have exactly zero offset at the lips.
     for key in ("Blink", "Pain"):
         targets[key] += smiled - rest
@@ -74,8 +92,22 @@ def face(source, collection, binding, materials, neutral, poses):
     rest += relief + planes.eyelid(rest)
     for shape in targets.values():
         shape += relief + planes.eyelid(shape)
-    targets["Blink"] = lid_arc.hold_corner(rest, targets["Blink"])
+    for points in (rest, *targets.values()):
+        points[:] = planes.fit_orbit(points)
+    targets["Blink"] = lid_arc.fit_closure(rest, targets["Blink"])
+    for points in (rest, *targets.values()):
+        points[:] = planes.medial_turn(points)
+    # Keep the rest of every expression relative to the same lid pose.
+    # Only Blink retains its absolute, fully closed target.
+    gaze = lid_arc.relaxed(rest, targets["Blink"]) - rest
+    rest += gaze
+    for name, points in targets.items():
+        if name != "Blink":
+            points += gaze
     change = averaged_normals(mesh, rest) - averaged_normals(mesh, mesh.points)
+    for points in (rest, *targets.values()):
+        points[:] = planes.lacrimal_fold(points)
+
     # The closed travelling sleeves cover the underarm fold and upper arm.
     # End the skin inside the tube, 66 mm above the elbows in the source pose.
     elbows = [source.rig.heads[source.rig.index(f"forearm_{side}"), 2] for side in ("L", "R")]
@@ -119,6 +151,12 @@ def face(source, collection, binding, materials, neutral, poses):
         normal = mesh.normal[subset.ravel()] + change[used][loop_vertices]
         obj.data.normals_split_custom_set(geometry.unit(normal).tolist())
 
+    # Return the final bind surface in ICT point order. The follicle
+    # projection must include the orbital sculpt and relaxed upper lid.
+    fitted = poses["Soften"].copy()
+    fitted[head_vertex[mask]] = rest[mask]
+    return fitted
+
 
 def eye(obj, collection, binding, material):
     """The outer optical surface is opaque in game. The recessed disc remains in the sculpt only."""
@@ -136,7 +174,12 @@ def eye(obj, collection, binding, material):
     world = local @ basis.T + np.array(obj.location)
     world[:, 1] += lid_arc.SETBACK
     world = lid_arc.sclera(world)
+    world = planes.nasal_sclera(planes.medial_turn(planes.fit_orbit(world)))
     uv = .5 + local[corners][:, (0, 2)] / EYE_SPAN
+    # The optical axis sits just above the anatomical centre. Offset the
+    # iris without displacing the sclera at the canthus or the tear film.
+    radius = np.linalg.norm(local[corners][:, (0, 2)], axis=1)
+    uv[:, 1] -= (.00012 / EYE_SPAN) * smooth(.013, .008, radius)
     starts = np.cumsum(count[indices == 0])
     globe = scene.mesh_object("Living " + obj.name, world, corners, np.r_[0, starts[:-1]], collection, uv=uv)
     scene.assign(globe, material)
@@ -151,7 +194,7 @@ def features(source, objects, collection, binding, palette):
     poses = {target: expression(sitter, key) for target, key in
              (("Blink", "blink"), ("Speak", "speak"), ("Soften", "soft_smile"), ("Pain", "frown"))}
     poses["Embouchure"] = sitter.posed({"mouthPucker": .29, "mouthFunnel": .05, "jawOpen": .008})[0]
-    face(source, collection, binding, materials, neutral, poses)
+    fitted = face(source, collection, binding, materials, neutral, poses)
     for side in ("L", "R"):
         eye(objects["Eye_" + side], collection, binding, materials["Fitted eyes and tear film"])
     for name, material in (("GumsTongue", "Oral mucosa"), ("Teeth", "Enamel")):
@@ -178,14 +221,17 @@ def features(source, objects, collection, binding, palette):
         rest, closed, widths = hair_frames.lashes(guide, blink[row][0][strands], radii, upper=row == "upper")
         rest += planes.eyelid(rest)
         closed += planes.eyelid(closed)
-        closed = lid_arc.hold_corner(rest, closed)
+        rest = planes.fit_orbit(rest)
+        closed = planes.fit_orbit(closed)
+        closed = planes.medial_turn(lid_arc.fit_closure(rest, closed))
+        rest = planes.medial_turn(rest)
+        rest = planes.lacrimal_fold(lid_arc.relaxed(rest, closed))
+        closed = planes.lacrimal_fold(closed)
         lashes = geometry.fibres("Live lashes " + row, collection, rest, widths, materials["Lashes and roots"], across)
         shut = geometry.ribbons(closed, geometry.padded_width(widths), across)
         geometry.shape(lashes, "Blink", shut)
         geometry.shape(lashes, "LidArc", lid_arc.sculpt(positions(lashes), shut))
         binding.attach(lashes, "hair", "head")
     strands, radius = geometry.strand_data(objects["Brows"])
-    fitted = poses["Soften"].copy()
-    fitted[source.blend_vertices] += source.blend_offsets
     surface = facehair.SkinSurface(sitter.base.model, fitted)
     brows.dress(collection, binding, palette, surface, strands, radius)

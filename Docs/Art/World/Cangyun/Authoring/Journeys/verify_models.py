@@ -18,7 +18,7 @@ from book import MODELS, SITES, WALK, route_file
 from hashlib import sha256
 from movement import rig
 from action_contact import verify_action
-from drape_checks import SPEAKERS
+from drape_checks import DRAPES, SPEAKERS
 from board_contact import verify_hand
 from inspections import inspections
 from replay_camera import takes
@@ -95,11 +95,11 @@ def verify(name):
         actor = NativeSkin(saved)
         recovery(actor)
         supports(scene, actor)
-    if ("cloth" in manifest) != (name == "arena_final"):
+    if ("cloth" in manifest) != (name in DRAPES):
         raise ValueError(f"{name}: unexpected or missing cloth data")
     if ("expression" in manifest) != (name in SPEAKERS):
         raise ValueError(f"{name}: unexpected or missing expression data")
-    if name == "arena_final" or name in SPEAKERS:
+    if name in DRAPES or name in SPEAKERS:
         from packing import attachments
         from garment import packet
 

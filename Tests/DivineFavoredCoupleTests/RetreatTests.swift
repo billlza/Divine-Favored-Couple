@@ -83,6 +83,25 @@ final class RetreatTests: XCTestCase {
         }
     }
 
+    func testTheBreathAndHairFollowTheLastSealBeforeSheKneels() throws {
+        let t: Float = 17.46
+        let rest = RetreatPath.Pose(position: .zero, rotation: RetreatPath.yaw(0))
+        func pose(_ time: Float) throws -> RefugePath {
+            try XCTUnwrap(RefugePath(time, refuge: rest))
+        }
+        let start = try pose(WindowSalute.watch)
+        let held = try pose(t)
+        let turning = try pose(RefugePath.turn)
+        XCTAssertEqual(start.support, held.support)
+        XCTAssertEqual(start.stride.left.position, held.stride.left.position)
+        XCTAssertGreaterThan((start.body.rotation.inverse * held.body.rotation).angle, 0.012)
+        XCTAssertLessThan((start.body.rotation.inverse * turning.body.rotation).angle, 0.001)
+        let lock = WindowSalute.hair(at: t, segment: 1)
+        XCTAssertGreaterThan(abs(lock.imag.x), 0.006)
+        XCTAssertEqual(try pose(t).body.rotation.vector, held.body.rotation.vector)
+        XCTAssertLessThan(WindowSalute.hair(at: RefugePath.lower, segment: 2).angle, 0.001)
+    }
+
     func testKneelingKeepsTheHemFixedAndTransfersWeightToBothHands() throws {
         XCTAssertNil(WindowSalute(WindowSalute.kneel - 0.001))
         XCTAssertNil(WindowSalute(RefugePath.lift))
@@ -268,6 +287,8 @@ final class RetreatTests: XCTestCase {
                       319: "WindowFire", 346: "LastWolf", 370: "SkyFire", 408: "AfterStorm",
                       459: "Lower", 506: "Salute", 549: "Kowtow", 584: "RiseAgain", 624: "Plant",
                       674: "Aisle", 742: "AtBar", 766: "SitDown", 800: "DoorRest"]
+        let reactions = [417: "Glare", 425: "Reflect"]
+        var lastReaction: [UInt8]?
         let wolves = try (0..<5).map { try set.required("Wolf" + String($0)) }
         let charms = try (0..<5).map { try set.required("Thunder" + String($0)) }
         let positions = wolves.map(\.simdPosition)
@@ -287,7 +308,7 @@ final class RetreatTests: XCTestCase {
         // Skip release and other key frames. The same physical pose must be
         // reached even when a redraw was missed during the change of camera.
         for frame in [0, 31, 47, 60, 73, 82, 86, 95, 102, 110, 120, 126, 130, 132, 143, 155, 169, 178,
-                      204, 228, 261, 268, 276, 292, 319, 337, 346, 356, 370, 391, 408, 435,
+                      204, 228, 261, 268, 276, 292, 319, 337, 346, 356, 370, 391, 408, 417, 425, 435,
                       449, 450, 459, 470, 485, 486, 506, 525, 539, 549, 556, 570, 584, 598, 603, 604, 615, 624,
                       644, 661, 674, 686, 700, 715, 722, 723, 724, 725, 726, 727, 728, 742, 753, 754, 755,
                       756, 757, 758, 759, 760, 761, 762, 763, 764, 765, 766, 767, 768, 772, 775, 776, 779, 788, 800, 804] {
@@ -298,7 +319,8 @@ final class RetreatTests: XCTestCase {
                 story.playWarning(at: t, aspect: RainShot.compositionAspect)
                 SCNTransaction.commit()
                 renderer.sceneTime = t
-                let size = labels[frame] == nil ? CGSize(width: 320, height: 192) : CGSize(width: 1600, height: 960)
+                let capture = labels[frame] != nil || reactions[frame] != nil
+                let size = capture ? CGSize(width: 1600, height: 960) : CGSize(width: 320, height: 192)
                 let image = renderer.snapshot(atTime: t, with: size, antialiasingMode: .multisampling2X)
                 if let name = labels[frame] {
                     let pixels = try inspectStageFrame(image, named: name)
@@ -306,6 +328,16 @@ final class RetreatTests: XCTestCase {
                         XCTAssertGreaterThan(zip(last, pixels).count { abs(Int($0) - Int($1)) > 12 }, pixels.count / 6, name)
                     }
                     last = pixels
+                }
+                // Compare the two facial beats to one another. Keep the
+                // original wide shot comparisons, including AfterStorm to Lower.
+                if let name = reactions[frame] {
+                    let pixels = try inspectStageFrame(image, named: name)
+                    if let lastReaction {
+                        let changed = zip(lastReaction, pixels).count { abs(Int($0) - Int($1)) > 12 }
+                        XCTAssertGreaterThan(changed, pixels.count / 6, name)
+                    }
+                    lastReaction = pixels
                 }
                 // The orientation of the gripping palm must not switch
                 // to the complementary arc as she withdraws the elbow.
@@ -438,6 +470,14 @@ final class RetreatTests: XCTestCase {
                     XCTAssertGreaterThan(simd_distance(wolves[1].simdPosition, positions[1]), 2)
                 case 391, 408:
                     XCTAssertTrue(wolves.allSatisfy(\.isHidden) && flying.isHidden)
+                case 417:
+                    // A quick involuntary blink after the last flash.
+                    XCTAssertGreaterThan(face.weight(forTargetAt: blink), 0.96)
+                case 425:
+                    // She watches the fire through lowered lids before the shake.
+                    let closure = face.weight(forTargetAt: blink)
+                    XCTAssertGreaterThan(closure, 0.08)
+                    XCTAssertLessThan(closure, 0.26)
                 case 435:
                     XCTAssertGreaterThan(try weather().z, 0.5)
                     XCTAssertLessThan(simd_distance(actor.presentation.simdWorldPosition, actorByWindow * scale), 0.0001)

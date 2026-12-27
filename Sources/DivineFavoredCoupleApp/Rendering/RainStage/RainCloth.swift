@@ -89,6 +89,14 @@ enum RainCloth {
             float3 warp = cross(weft, n);
             float3 relief = warp * local.x + weft * (winding * local.y) + n * local.z;
             _surface.normal = sign(determinant) * normalize(relief);
+            // The raised weft catches a broader ivory sheen at a grazing
+            // angle. Follow the UV chart as the elbow turns in the wind.
+            float3 eye = normalize(_surface.view);
+            float rim = 1. - saturate(abs(dot(eye, _surface.normal)));
+            float warpView = dot(warp, eye);
+            float sheen = rim * rim * (1. - .78 * warpView * warpView);
+            _surface.diffuse.rgb *= 1. + float3(.145,.129,.109) * sheen;
+            _surface.roughness = max(.26, _surface.roughness - .076 * sheen);
         }
         """
 }

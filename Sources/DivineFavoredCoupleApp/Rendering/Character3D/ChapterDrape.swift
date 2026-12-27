@@ -10,6 +10,11 @@ struct ChapterDrape {
     let still: Bool
     var strike: Float = 0
     var recovery: ChapterTake.Sample?
+    /// Absolute closure for an authored hold. Other chapters retain the
+    /// natural blink driven by the ambient clock.
+    var eyelids: Float?
+    /// Transient light at the moment of the Golden Core breakthrough.
+    var awakening: Float = 0
 
     static let openAir = ChapterDrape(shelter: 0, reach: 0, still: false)
 

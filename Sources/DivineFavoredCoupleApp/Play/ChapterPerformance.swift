@@ -111,6 +111,16 @@ struct ChapterPerformance: Sendable {
         case .swordTomb:
             Cue(action: .sequence, range: -32.271...25, duration: 20, origin: [-0.33, 4.091, -1.33],
                 intermission: Intermission(seconds: 7.375, resumeAt: 7.61, firstStill: 5.625))
+        case .council:
+            Cue(action: .sequence, range: -9.71...25.4, duration: 18.75,
+                origin: ChapterCharacter.councilMark + [0, 1, 0],
+                intermission: Intermission(seconds: 8.25, resumeAt: 10.81, firstStill: 7.625))
+        case .danRuins: Cue(action: .sequence, range: 15.481...29, duration: 14.75, origin: [-3.33, 10.149, -23.51])
+        case .lingxiStorm: Cue(action: .sequence, range: -8.91...23.99, duration: 15.5, origin: [1.873, 12.291, -11.157])
+        case .yaochiGarden: Cue(action: .sequence, range: -30.94 ... -8.71, duration: 15.75, origin: [4.077, 10.392, 17.233])
+        case .yaochiElixir:
+            Cue(action: .sequence, range: -13.17...26.94, duration: 19.75, origin: [4.26, 14.43, -6.319],
+                intermission: Intermission(seconds: 7.5, resumeAt: 7.43, firstStill: 4.0))
         case .daluo: Cue(action: .assay, range: 34.3...36, duration: 3.8, origin: [0, 8.02, -37.061])
         default: nil
         }
@@ -175,6 +185,13 @@ struct ChapterPerformance: Sendable {
         case "yaochi_furnace.dust": (age ?? -1) >= 3.63
         case "sword_tomb.promise": (age ?? -1) >= 4.37
         case "sword_tomb.startle": (age ?? -1) >= 14.23
+        case "lingxi_storm.flute": (age ?? -1) >= 2.125
+        case "lingxi_storm.breach": (age ?? -1) >= 8.625
+        case "council.bottle": (age ?? -1) >= 6.125
+        case "council.awakening": (age ?? -1) >= 12.25
+        case "yaochi_garden.visit": (age ?? -1) >= 6.5
+        case "yaochi_elixir.procession": (age ?? -1) >= 3.75
+        case "yaochi_elixir.scent": (age ?? -1) >= 16.213
         case "tianquan.gate": (age ?? -1) >= 1.31
         case "tianquan.iron": (age ?? -1) >= 15.75
         case "qingyun_duel.blade": (age ?? -1) >= 2.125
@@ -242,6 +259,10 @@ struct ChapterPerformance: Sendable {
             elapsed = age ?? -1
         }
         var phase = Phase(action: cue.action, originAndAge: SIMD4(cue.origin, elapsed))
+        if route == .council && !reduceMotion {
+            let pulse = ChapterCharacter.Awakening(at: elapsed).pressure
+            if pulse > 0 { phase.impactLight = SIMD4(cue.origin - [0, 0.55, 0], 2.7 * pulse) }
+        }
         if route == .linchuan && !reduceMotion {
             let t = elapsed - Self.claw.time
             if (0..<0.27).contains(t) {

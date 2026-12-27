@@ -1,6 +1,6 @@
 """Negative controls for chapter presentation and swept walking volumes."""
 
-from base64 import b64encode
+from base64 import b64decode, b64encode
 import copy
 import hashlib
 from pathlib import Path
@@ -13,7 +13,10 @@ import numpy as np
 from verify_journeys import (
     check_sublayer,
     check_chapter_sources,
+    published_readers,
     check_motion,
+    check_grade,
+    check_landing,
     check_soles,
     validate_lighting,
     validate_inspections,
@@ -23,11 +26,13 @@ from verify_journeys import (
     verify_aperture,
     verify_lamp,
 )
+from arena_reflection import pyramid, validate_reflection
+from arena_clearance import lock_tips, require_clear, wind_envelope
 from clearance import check_blade_support, check_terrain, frames, sweep
 from filaments import pack_strips, share_normals, verify_strips
-from drape_checks import check_poses
-from swatches import palette
-from sightlines import visible_sample_count
+from drape_checks import check_bows, check_poses, check_steps
+from swatches import palette, verify_drift
+from sightlines import moving_foreground, visible_sample_count
 
 
 def scene():
@@ -40,6 +45,116 @@ def scene():
         parts=[dict(track=0, anchor="sequence", firstIndex=0, indexCount=3)],
         motion=dict(fps=24, radius=4.0, focus=[0.0, 1.0, -2.0], still=0, tracks=[track]),
     )
+
+
+class ArenaReflectionTests(unittest.TestCase):
+    def setUp(self):
+        self.surface = np.zeros((128, 256, 4))
+        self.surface[53:] = [.31, .15, .08, 1.]
+        self.surface[64:68, :12, 0] = 1.8
+
+    def packet(self):
+        levels = list(pyramid(self.surface))
+        data = b"".join(v.tobytes() for v in levels)
+        return {"center":[0., 2.725, -25.13], "radius":31., "radiance":b64encode(data).decode("ascii")}
+
+    def test_filters_the_longitude_seam_without_tiling_the_sky_below_the_sand(self):
+        validate_reflection(self.packet())
+        mip = list(pyramid(self.surface))[1]
+        self.assertGreater(mip[33, -1, 0], .31)
+        np.testing.assert_array_equal(mip[0, :, 3], 0)
+        np.testing.assert_array_equal(mip[-1, :, 3], 1)
+
+    def test_rejects_reversed_poles_broken_levels_and_invalid_radiance(self):
+        packet = self.packet()
+        with self.assertRaisesRegex(ValueError, "size"):
+            validate_reflection(dict(packet, radiance=packet["radiance"][:-12]))
+        data = bytearray(b64decode(packet["radiance"]))
+        data[-8:-6] = b"\0\0"
+        with self.assertRaisesRegex(ValueError, "mip chain"):
+            validate_reflection(dict(packet, radiance=b64encode(data)))
+        self.surface = self.surface[::-1]
+        with self.assertRaisesRegex(ValueError, "Inverted"):
+            validate_reflection(self.packet())
+        self.surface[0, 1, 2] = np.nan
+        with self.assertRaisesRegex(ValueError, "pixel"):
+            validate_reflection(self.packet())
+
+
+class HeadFittingTests(unittest.TestCase):
+    def setUp(self):
+        self.rim = np.array([[[0., 0., 0.], [.006, 0., 0.], [0., .006, 0.]]])
+
+    def test_coplanar_corners_do_not_contact_across_the_diagonal(self):
+        other = .0061 - self.rim
+        other[:, :, 2] = 0
+        require_clear(self.rim, other, "gap")
+        with self.assertRaisesRegex(ValueError, "Silver fitting: seam"):
+            require_clear(self.rim, other - [.0001, .0001, 0.], "seam")
+
+    def test_edge_piercing_the_rim_with_all_vertices_outside_is_blocked(self):
+        hair = np.array([[[.002, .001, -.001], [.002, .001, .001], [.012, .001, 0.]]])
+        with self.assertRaisesRegex(ValueError, "mask triangle 0"):
+            require_clear(self.rim, hair, "strand")
+
+    def test_a_clear_rest_pose_can_fail_inside_the_wind_range(self):
+        hair = self.rim + [0., 0., .0006]
+        require_clear(self.rim, hair, "still")
+        travel = np.zeros_like(hair)
+        travel[0, 0, 2] = .0007
+        with self.assertRaisesRegex(ValueError, "Silver fitting: gust"):
+            require_clear(self.rim, hair, "gust", travel)
+
+    def test_mask_pressure_keeps_the_root_pinned_and_leaves_the_free_tip_outside(self):
+        points = np.array([[0., 1.628, -.05], [.026, 1.558, -.10], [0., 1.47, -.1]])
+        center, bounds = wind_envelope(points, np.array([1.54, 1.558, 1.47]), np.zeros(3))
+        np.testing.assert_array_equal(center[0], points[0])
+        np.testing.assert_array_equal(bounds[0], 0)
+        self.assertGreater(bounds[1, 0], 0)
+        self.assertLess(bounds[1, 0], .001)
+        self.assertAlmostEqual(bounds[2, 0], .008)
+
+    def test_each_lock_keeps_its_own_tip_and_the_inner_lining_has_no_guide(self):
+        points = np.zeros((7, 24))
+        points[:, 1] = [1.56, 1.58, 1.57, 1.56, 1.48, 1.53, 1.52]
+        points[1, 13] = .99
+        cells = np.array([[2, 1, 0], [4, 6, 5], [2, 0, 3]])
+        tips = lock_tips(points, cells, False)
+        np.testing.assert_array_equal(tips[:4], 1.56)
+        self.assertTrue(np.isnan(tips[4:]).all())
+        np.testing.assert_array_equal(lock_tips(points, cells, True)[4:], 1.48)
+
+
+class WeatherTests(unittest.TestCase):
+    def test_fitted_costumes_cannot_take_uv_wind_from_a_curtain(self):
+        fabric = dict(journeySurface="fittedSilk")
+        doc = dict(parts=[dict(material=0, anchor="sequence", track=4)], materials=[fabric],
+                   instances=[dict(part=0, matrix=np.eye(4).ravel().tolist())])
+        material_assignments("yaochi_elixir", doc)
+        for finish in ("silk", "flags"):
+            fabric["journeySurface"] = finish
+            with self.subTest(finish=finish), self.assertRaisesRegex(ValueError, "ambient wind"):
+                material_assignments("yaochi_elixir", doc)
+            material_assignments("yaochi_elixir", dict(doc, parts=[dict(material=0)]))
+        material_assignments("thunder_prison", doc)
+
+
+    def test_independent_triangles_allow_different_seeds(self):
+        uv = np.repeat([[[0.0, 1.0]], [[0.35, 0.51]]], 3, axis=1)
+        verify_drift("ash", uv)
+        for component in (0, 1):
+            with self.subTest(component=component), self.assertRaisesRegex(ValueError, "triangle 1"):
+                split = uv.copy()
+                split[1, 2, component] += 0.001
+                verify_drift("ash", split)
+
+    def test_rejects_projected_or_missing_weather_coordinates(self):
+        for value in (-0.1, 1.01, np.inf, np.nan):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "seeds"):
+                verify_drift("ash", np.full((1, 3, 2), value))
+        for shape in ((0, 3, 2), (1, 2, 2), (3, 2), (1, 3, 3)):
+            with self.subTest(shape=shape), self.assertRaisesRegex(ValueError, "triangles"):
+                verify_drift("ash", np.zeros(shape))
 
 
 class FilamentTests(unittest.TestCase):
@@ -191,6 +306,35 @@ class ClearanceTests(unittest.TestCase):
         self.triangle = np.array([[-2.1, 0.43, -2.0], [-1.9, 0.47, -2.0], [-2.0, 1.43, -2.0]])
         self.faces = np.arange(3)
 
+    def test_a_guide_crossing_the_lens_between_ticks_is_detected(self):
+        # The camera looks along -Z. The two end poses leave a clear view.
+        # At the halfway point only the central ray intersects the sleeve.
+        shirt = np.array([[1.87, -.13, -1], [2.13, -.13, -1], [2, .13, -1]])
+        doc = scene()
+        arm = doc["motion"]["tracks"][0]
+        arm["name"] = "Guide | shoulder"
+        arm["samples"][1][0] = -4
+        angle = [0, 0, 0, 0, 0, -4, 60]
+        doc["replays"] = [dict(note="one", samples=[angle, angle])]
+        views = list(moving_foreground(doc, shirt, self.faces, ["Guide"]))
+        self.assertEqual([int(mask.sum()) for _, _, mask in views], [0, 1, 0])
+        self.assertTrue(views[1][2][7])
+        with self.assertRaisesRegex(ValueError, "Missing members"):
+            list(moving_foreground(doc, shirt, self.faces, ["Guide", "Missing"]))
+
+    def test_the_two_takes_share_the_cast_tick_but_not_the_lens(self):
+        shirt = np.array([[-.21, -.21, -1], [.21, -.21, -1], [0, .21, -1]])
+        doc = scene()
+        track = doc["motion"]["tracks"][0]
+        track["name"] = "Guide | chest"
+        track["samples"].append([4, 0, 0, 0, 0, 0, 1])
+        a = [0, 0, 0, 0, 0, -4, 60]
+        b = [4, 0, 0, 4, 0, -4, 60]
+        doc["replays"] = [dict(note="one", samples=[a, a]), dict(note="two", samples=[b, b])]
+        views = list(moving_foreground(doc, shirt, self.faces, ["Guide"]))
+        self.assertEqual([name for name, _, _ in views], ["one"] * 3 + ["two"] * 3)
+        self.assertEqual([bool(mask[7]) for _, _, mask in views], [True, False, False, True, True, True])
+
     def test_study_can_start_inside_a_rock_with_every_corner_outside_the_frustum(self):
         wall = np.array([[-30, -30, -1], [30, -30, -1], [0, 30, -1]])
         aim = ([0,0,0], [0,0,-5], 50)
@@ -201,6 +345,7 @@ class ClearanceTests(unittest.TestCase):
 
     def folded(self):
         record = scene()
+        record["route"] = "arena_final"
         track = record["motion"]["tracks"][0]
         track["samples"] = [track["samples"][0]] * 3
         track["name"] = "Tang | stride"
@@ -283,6 +428,41 @@ class ClearanceTests(unittest.TestCase):
         record["parts"].append(dict(firstIndex=0,indexCount=3))
         with self.assertRaisesRegex(ValueError, "shares vertices"):
             check_poses(record, self.faces, vertices)
+
+    def test_yard_and_stair_require_complete_alternating_fold_cycles(self):
+        one = np.array([0, .25, .5, .84, 1, 1, .75, .43, .16, 0])
+        left = np.stack((one, np.zeros_like(one)), axis=1)
+        right = left[:, ::-1]
+        pair = np.concatenate((left, right))
+        for steps in (18, 32):
+            walk = np.tile(pair, (steps//2, 1))
+            check_steps(walk, 24, steps)
+            with self.assertRaises(ValueError):
+                check_steps(walk, 24, steps-1)
+        simultaneous = pair.copy()
+        simultaneous[2, 1] = .13
+        for bad in (np.vstack((left,left)),np.vstack((right,left)),np.delete(pair,2,axis=0),simultaneous):
+            with self.assertRaises(ValueError):
+                check_steps(bad,24,2)
+
+    def test_bows_have_weight_on_the_knees_before_and_after_each_contact(self):
+        def curve(count=3, hold=8, recover=True):
+            low, high, start = (0., 1.), (1., 0.), (0., 0.)
+            pose = [*np.linspace(start, high, 14)]
+            for index in range(count):
+                up = high if recover or index!=0 else (0.25, 0.75)
+                pose.extend(np.linspace(pose[-1], low, 18))
+                pose.extend([low] * hold)
+                pose.extend(np.linspace(low, up, 16))
+            return np.array([*pose,*np.linspace(high, start, 15)])
+        check_bows(curve(), 24)
+        for bad in (curve(2), curve(4), curve(hold=1), curve(recover=False), curve()[:-4], curve()[::4]):
+            with self.assertRaises(ValueError):
+                check_bows(bad, 24)
+        record,_=self.folded()
+        record["route"]="dan_ruins"
+        with self.assertRaisesRegex(ValueError, "Incompatible morph bone"):
+            check_poses(record,self.faces,np.zeros((3,8)))
 
     def test_cloth_keeps_the_pin_and_rejects_mixed_transforms(self):
         record=scene()
@@ -404,6 +584,38 @@ class PresentationTests(unittest.TestCase):
             check_soles("sole", clip)
 
 
+    def test_every_sole_is_down_across_the_intermission(self):
+        profile = SimpleNamespace(d=np.array([-1, 2]), z=np.array([0, 0]))
+        rest = [0., 0., 0., 0., 0., 0., 1.]
+        centre = np.array([.107, .00042, -.037])
+        shoe = dict(name="Guide | sole +1", pivot=[0., -.00558, 0.], samples=[list(rest) for _ in range(5)])
+        check_landing(profile, shoe, centre, 2)
+        for index, axis, movement in ((1, 0, .01), (2, 1, .069), (3, 2, .004)):
+            lifted = copy.deepcopy(shoe)
+            lifted["samples"][index][axis] = movement
+            with self.subTest(index=index), self.assertRaisesRegex(ValueError, "at player hold"):
+                check_landing(profile, lifted, centre, 2)
+        with self.assertRaisesRegex(ValueError, "landing frames"):
+            check_landing(profile, shoe, centre, 4)
+
+    def test_slope_requires_the_measured_grade_and_fitted_sole(self):
+        profile = SimpleNamespace(d=np.array([-8, 0, 8]), z=np.array([0, 1.6, 1.6]))
+        angle = np.arctan(.2) / 2
+        shoe = dict(name="Zhang | sole +1", pivot=[0,1.5945,-1],
+                    samples=[[0,-.52,3.6,np.sin(angle),0,0,np.cos(angle)],[0,0,0,0,0,0,1]])
+        centre = np.array([-.107,1.6005,-1.037])
+        forward = np.array([0.,-1.])
+        check_grade(profile, shoe, centre, forward)
+        for bad in ([0,0,0,1], [-np.sin(angle),0,0,np.cos(angle)]):
+            wrong = copy.deepcopy(shoe)
+            wrong["samples"][0][3:] = bad
+            with self.assertRaisesRegex(ValueError, "tilted"):
+                check_grade(profile, wrong, centre, forward)
+        with self.assertRaisesRegex(ValueError,"fitting"):
+            check_grade(profile, shoe, centre + [.051,0,0], forward)
+        with self.assertRaisesRegex(ValueError,"two pairs"):
+            check_soles("yaochi_garden",dict(tracks=[shoe],soles=[dict(track=0,centre=centre,forward=forward)]))
+
     def test_torch_rejects_an_unlit_cap_false_wrist_and_displaced_lens(self):
         doc = scene()
         doc["parts"][0]["material"] = 0
@@ -470,6 +682,27 @@ class PresentationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "coordinates"):
             verify_aperture("gate_mirror", manifest, vertices, indices)
 
+    def test_dressing_mirror_rejects_moving_oversize_and_substitute_disks(self):
+        disk = {"journeySurface": "bronzeGlass"}
+        part = dict(material=0, firstIndex=0, indexCount=12)
+        scene = dict(materials=[disk], parts=[part])
+        points = np.array([[0, 3, 0, 0, .5, .5], [.41, 3, 0, 0, 1, .5], [0, 3.41, 0, 0, .5, 0],
+                           [-.41, 3, 0, 0, 0, .5], [0, 2.59, 0, 0, .5, 1]])
+        indices = np.array([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 1])
+        verify_aperture("yaochi_garden", scene, points, indices)
+        for patch in ({"anchor": "sequence"}, {"track": 0}):
+            with self.subTest(patch=patch), self.assertRaisesRegex(ValueError, "stand on the table"):
+                verify_aperture("yaochi_garden", dict(scene, parts=[{**part, **patch}]), points, indices)
+        with self.assertRaisesRegex(ValueError, "untextured"):
+            painted = dict(scene, materials=[dict(disk, texture="still.png")])
+            verify_aperture("yaochi_garden", painted, points, indices)
+        with self.assertRaisesRegex(ValueError, "stand on the table"):
+            portal = dict(scene, materials=[dict(disk, journeySurface="livingGlass")])
+            verify_aperture("yaochi_garden", portal, points, indices)
+        for ratio in (.63, 1.37):
+            with self.subTest(ratio=ratio), self.assertRaisesRegex(ValueError, "invalid aperture plane"):
+                verify_aperture("yaochi_garden", scene, points * [ratio, ratio, 1, 1, 1, 1], indices)
+
     def test_only_the_desk_allows_a_live_portrait_bound_to_one_rigid_wrist(self):
         disk = {"journeySurface": "portraitGlass"}
         part = dict(material=0, firstIndex=0, indexCount=12, anchor="sequence", track=0)
@@ -494,10 +727,29 @@ class PresentationTests(unittest.TestCase):
         rows = "## 可行走段落\n" + "".join(
             f"| [768](https://fanqienovel.com/reader/{n}) | room |\n" for n in ("5", "6")
         )
-        check_chapter_sources(["5", "6"], rows)
+        directory = {"5": (1,"768"), "6": (2,"768"), "7": (3,"769")}
+        self.assertEqual(check_chapter_sources(["5", "6"], rows, directory), {"5", "6"})
         for invalid in (["6", "5"], ["5"], ["5", "3"]):
             with self.assertRaises(ValueError):
-                check_chapter_sources(invalid, rows)
+                check_chapter_sources(invalid, rows, directory)
+        backwards = rows.replace("/5)", "/z)").replace("/6)", "/5)").replace("/z)", "/6)")
+        with self.assertRaisesRegex(ValueError, "publication order"):
+            check_chapter_sources(["6", "5"], backwards, directory)
+        more = rows.replace("/6)", "/6) · [769](https://fanqienovel.com/reader/7)")
+        self.assertEqual(check_chapter_sources(["5", "6"], more, directory), set(directory))
+        for mistake in (more.replace("[769]", "[768]"), more.replace("/7)", "/8)"),
+                        more.replace("reader/7", "read/7"), more.replace("[769]", "[768]").replace("/7)", "/5)")):
+            with self.subTest(mistake=mistake), self.assertRaises(ValueError):
+                check_chapter_sources(["5", "6"], mistake, directory)
+
+    def test_index_keeps_reused_numbers_but_rejects_duplicate_pages(self):
+        a, b = "7543642306637726233", "7543998023802552856"
+        text = f"reader\tchapter\n{a}\t768\n{b}\t768\n"
+        self.assertEqual(published_readers(text), {a: (1, "768"), b: (2, "768")})
+        for bad in ("", "reader\tchapter", text.replace(a, b), text.replace("768", "0"),
+                    text.replace("768", "768."), text.replace(a, a[:-1])):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                published_readers(bad)
 
     def test_keyframes_require_a_complete_real_animation(self):
         valid = scene()
@@ -572,6 +824,17 @@ class PresentationTests(unittest.TestCase):
                 validate_inspections("hunter_house", [views[0] | part, views[1]], items)
         with self.assertRaises(ValueError):
             validate_inspections("hunter_house", views, items[:1])
+
+    def test_the_cut_through_the_clouds_requires_a_unit_plane_and_valid_age(self):
+        valley = dict(lamps=[], mistBank=[-10, 3, 2, 0.09])
+        validate_lighting("lingxi_storm", dict(valley, breach=[0.8, 0.6, 0, 8.625]))
+        with self.assertRaises(ValueError):
+            validate_lighting("lingxi_storm", valley)
+        with self.assertRaises(ValueError):
+            validate_lighting("lingxi", dict(valley, breach=[0, 1, 0, 8.625]))
+        for v in ([0, 0, 0, 1], [1, 0, 1, 1], [1, 0, 0, np.inf], [1, 0, 0], [0, 1, 0, 0]):
+            with self.assertRaises(ValueError):
+                validate_lighting("lingxi_storm", dict(valley, breach=v))
 
     def test_missing_extra_or_nonfinite_lighting_state_fails(self):
         validate_lighting("gale", dict(lamps=[], swell=0.933))

@@ -72,10 +72,16 @@ struct WindowSalute {
         return fixed(lap + hands * (ground - lap) + sweep)
     }
 
+    // Draw back from the last flash. Hold the breath for a beat;
+    // the lids reopen first, the neck follows, then the shoulders.
+    static func recoil(_ t: Float) -> Float {
+        Path.ease(t, 16.87, 17.28) - Path.ease(t, 17.52, 18.06)
+    }
+
     // A small, diminishing shake precedes the bow. Return to neutral
     // before the first knee takes weight and she looks up.
     static func hesitation(_ t: Float) -> Float {
-        let phase = Path.ease(t, 17.22, 18.67)
+        let phase = Path.ease(t, 17.26, 18.43)
         return sin(3 * .pi * phase) * sin(.pi * phase) * (1 - 0.46 * phase)
     }
 
@@ -86,7 +92,8 @@ struct WindowSalute {
         let time = t - 0.085 * rank
         let bow = Path.ease(time, descend, low) - Path.ease(time, rise, upright)
         let swing = sin(.pi * Path.ease(time, descend, low)) - sin(.pi * Path.ease(time, rise, upright))
-        let bend = (0.035 + 0.028 * rank) * swing + (0.030 - 0.087 * rank) * bow
+        let lag = recoil(time - 0.045) - 0.72 * recoil(time - 0.24)
+        let bend = 0.057 * lag + (0.035 + 0.028 * rank) * swing + (0.030 - 0.087 * rank) * bow
         let sway = 0.067 * hesitation(time) + (0.063 + 0.062 * rank) * bow
         return Path.pitch(bend) * Path.roll(sway)
     }

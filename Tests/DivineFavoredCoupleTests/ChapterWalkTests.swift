@@ -1021,6 +1021,223 @@ final class ChapterWalkTests: XCTestCase {
                                            (0.739, 24.331, 3.073, 0.134)])
     }
 
+    func testDanRuins() throws {
+        try visit(.danRuins, through: [(1.638, -39.862, -0.111, 0.138),
+                                          (1.184, -35.17, 0.173, 0.205),
+                                          (-0.31, -31.41, 0.497, 0.277),
+                                          (0.74, -27.717, 0.891, 0.323),
+                                          (-0.711, -23.644, -0.177, 0.171),
+                                          (-1.423, -17.614, 0.316, 0.181),
+                                          (0.019, -12.131, -0.443, 0.14),
+                                          (-0.933, -10.631, -0.47, 0.129),
+                                          (0.631, -6.937, -0.949, 0.063),
+                                          (0.182, -3.417, -1.31, -0.079),
+                                          (-0.611, 0.617, 0.84, -0.106),
+                                          (1.33, 2.461, 1.02, -0.156),
+                                          (1.49, 6.371, 0.929, 0.148),
+                                          (0.429, 11.68, 0.236, 0.11),
+                                          (1.099, 14.194, -0.437, 0.011),
+                                          (0.077, 16.721, -0.547, -0.044),
+                                          (0.441, 18.113, -0.603, -0.073),
+                                          (-0.633, 19.331, -0.719, -0.176),
+                                          (-0.878, 20.117, -0.866, -0.208),
+                                          (0.316, 21.171, -0.921, -0.18),
+                                          (-0.421, 21.991, -1.014, -0.141),
+                                          (-1.341, 22.313, -1.17, -0.28),
+                                          (-1.51, 23.011, -1.296, -0.224),
+                                          (-0.693, 23.43, -1.412, -0.273),
+                                          (0.413, 24.331, -1.471, -0.193),
+                                          (-1.239, 24.884, -1.607, -0.211),
+                                          (-0.71, 25.24, -1.747, -0.172),
+                                          (0.427, 26.576, -1.975, -0.019),
+                                          (-1.48, 27.883, -2.046, -0.169),
+                                          (0.17, 30.217, -1.847, -0.141),
+                                          (0.121, 31.172, 0.177, 0.217),
+                                          (-0.146, 35.721, -0.434, 0.242)])
+    }
+
+    func testLingxiStorm() throws {
+        try visit(.lingxiStorm, through: [(-0.144, -39.76, 0.096, -0.114),
+                                             (0.261, -35.177, 0.191, -0.027),
+                                             (1.391, -31.89, 0.679, 0.101),
+                                             (1.92, -29.87, 1.376, 0.161),
+                                             (0.243, -24.348, -0.196, -0.071),
+                                             (-1.13, -21.72, -0.107, 0.537),
+                                             (-1.94, -17.15, 0.179, -0.067),
+                                             (-0.63, -12.39, 0.089, 0.067),
+                                             (-0.713, -8.736, 0.19, 0.192),
+                                             (-0.246, -6.788, 0.241, 0.224),
+                                             (0.671, -5.691, 0.298, 0.017),
+                                             (1.421, -3.719, 0.281, -0.041),
+                                             (-1.535, -4.174, -1.316, -0.114),
+                                             (-1.362, -2.895, -1.721, -0.126),
+                                             (1.254, -0.697, 0.509, 0.031),
+                                             (1.716, 2.238, 0.861, 0.017),
+                                             (1.956, 3.689, 1.267, -0.062),
+                                             (0.931, 4.372, 0.141, 0.631),
+                                             (0.119, 5.371, 0.199, 0.739),
+                                             (-0.661, 7.473, 0.11, 0.653),
+                                             (-1.479, -5.079, -1.03, 0.058),
+                                             (-1.467, -4.211, -1.34, 0.02),
+                                             (-1.074, -4.167, -1.311, -0.01),
+                                             (-1.343, -6.374, -0.733, 0.094),
+                                             (-0.673, -8.463, -0.287, 0.267),
+                                             (-0.27, -7.213, 0.069, 0.499),
+                                             (-0.177, -7.071, 0.074, 0.464),
+                                             (0.719, -4.787, 0.116, 0.513),
+                                             (0.271, 2.937, 0.073, 0.624),
+                                             (-0.318, 5.98, 0.134, 0.597),
+                                             (-0.179, 11.619, 0.128, 0.563),
+                                             (-0.942, 15.961, 2.725, 0.623),
+                                             (0.227, 19.737, 2.673, 0.702),
+                                             (-0.78, 21.491, 2.937, 0.497),
+                                             (0.376, 24.316, 0.443, 0.237),
+                                             (-0.378, 28.617, 0.386, 0.144),
+                                             (0.591, 33.121, 0.314, 0.412)])
+    }
+
+    func testCouncil() throws {
+        try visit(.council, through: [(1.223, -39.413, -0.137, 0.201),
+                                         (-0.692, -34.117, 0.112, 0.077),
+                                         (-0.537, -31.118, -0.364, 0.062),
+                                         (-1.257, -29.131, 0.009, 0.017),
+                                         (-1.911, -26.734, 0.623, -0.119),
+                                         (-1.221, -24.631, -1.514, -0.37),
+                                         (-1.27, -22.731, 0.291, -0.107),
+                                         (-1.73, -21.417, 1.614, -0.12),
+                                         (-0.878, -18.742, -0.063, 0.221),
+                                         (-0.648, -16.117, 0.916, -0.073),
+                                         (-1.483, -13.71, 0.017, 0.163),
+                                         (-0.957, -10.71, 0.343, 0.158),
+                                         (0.341, -8.421, 0.136, 0.037),
+                                         (0.411, -5.131, 0.314, 0.009),
+                                         (1.152, -3.461, -0.717, 0.117),
+                                         (0.117, -1.937, 0.588, -0.031),
+                                         (0.487, 1.476, 0.86, -0.122),
+                                         (1.212, 2.917, 0.911, -0.12),
+                                         (0.071, 4.63, 0.758, -0.024),
+                                         (0.287, 5.613, 1.074, -0.11),
+                                         (1.218, 6.811, 1.433, -0.107),
+                                         (-0.493, 7.211, -1.471, -0.357),
+                                         (1.371, 8.171, 1.104, 0.021),
+                                         (0.214, 9.423, 0.788, 0.04),
+                                         (1.341, 10.396, 1.377, -0.18),
+                                         (0.173, 11.361, 0.706, 0.026),
+                                         (1.249, 12.387, 0.694, -0.014),
+                                         (1.781, 13.814, 0.876, -0.171),
+                                         (1.692, 14.714, 1.173, -0.187),
+                                         (1.514, 15.246, 1.391, -0.267),
+                                         (1.107, 16.262, 1.836, -0.167),
+                                         (0.151, 17.117, 2.007, -0.051),
+                                         (-0.511, 18.12, -1.419, -0.237),
+                                         (1.617, 18.941, 2.579, -0.092),
+                                         (0.711, 20.417, 0.438, 0.413),
+                                         (0.14, 22.414, -0.021, 0.37),
+                                         (-0.216, 25.661, -0.437, 0.433),
+                                         (0.221, 30.316, 0.329, 0.209),
+                                         (-0.973, 35.137, -3.091, -0.102)])
+    }
+
+    func testYaochiGarden() throws {
+        try visit(.yaochiGarden, through: [(-3.111, -54.173, 0.311, 0.267),
+                                              (-0.763, -48.421, -0.164, 0.067),
+                                              (-0.27, -44.331, 0.479, 0.319),
+                                              (0.652, -40.161, 0.257, 0.206),
+                                              (1.671, -36.312, 0.268, 0.203),
+                                              (0.367, -33.113, 0.521, 0.264),
+                                              (0.371, -30.473, 0.632, 0.177),
+                                              (0.372, -28.37, 0.624, 0.099),
+                                              (1.673, -26.73, 0.801, 0.11),
+                                              (1.274, -25.491, 0.942, 0.109),
+                                              (0.432, -23.774, 0.984, 0.033),
+                                              (-0.479, -22.491, 1.293, 0.03),
+                                              (0.327, -21.43, 1.467, 0.018),
+                                              (-1.038, -20.16, -1.203, 0.217),
+                                              (0.713, -19.63, 1.07, -0.056),
+                                              (-0.131, -18.767, 1.181, -0.076),
+                                              (0.431, -18.163, 1.173, -0.033),
+                                              (0.73, -17.717, 1.17, -0.041),
+                                              (-0.27, -17.29, 1.12, 0.011),
+                                              (0.437, -16.281, 1.386, -0.136),
+                                              (-0.774, -15.973, 1.579, -0.103),
+                                              (0.301, -15.328, 1.871, -0.227),
+                                              (0.693, -14.243, 2.156, -0.163),
+                                              (-0.104, -12.771, 2.311, -0.033),
+                                              (0.797, -9.341, 0.203, 0.312),
+                                              (0.741, -5.369, -0.417, 0.174),
+                                              (1.487, 0.179, -0.131, 0.323),
+                                              (0.539, 4.321, 0.211, 0.176),
+                                              (-0.471, 6.382, -0.614, -0.287),
+                                              (-0.779, 8.864, -1.17, -0.242),
+                                              (0.311, 10.28, 0.739, -0.171),
+                                              (0.891, 11.847, 0.861, -0.223),
+                                              (-0.941, 14.378, -0.261, 0.114),
+                                              (0.633, 17.691, -0.199, 0.367),
+                                              (-0.444, 19.114, 0.161, 0.047),
+                                              (0.61, 21.216, 0.981, -0.261),
+                                              (0.414, 23.927, -0.614, -0.096),
+                                              (-1.07, 26.324, -1.141, -0.107),
+                                              (0.722, 27.641, 0.846, -0.156),
+                                              (0.61, 28.761, 1.036, -0.141),
+                                              (1.149, 29.051, 1.021, -0.03),
+                                              (1.276, 29.511, 1.03, -0.21),
+                                              (-1.281, 31.318, -2.137, -0.19),
+                                              (0.391, 32.271, 0.126, 0.011),
+                                              (-0.441, 34.27, -0.37, 0.217)])
+    }
+
+    func testYaochiElixir() throws {
+        try visit(.yaochiElixir, through: [(-2.843, -51.271, 0.127, 0.243),
+                                              (-2.111, -48.717, 0.312, 0.177),
+                                              (-1.01, -46.124, -0.551, 0.287),
+                                              (-0.319, -41.99, 0.923, -0.147),
+                                              (-0.119, -39.371, -0.447, 0.143),
+                                              (-0.167, -36.321, 0.017, 0.154),
+                                              (0.161, -34.443, -1.241, -0.143),
+                                              (0.173, -33.367, -1.311, -0.164),
+                                              (0.318, -32.029, -1.656, -0.321),
+                                              (-0.441, -30.311, -1.941, -0.127),
+                                              (0.011, -28.161, 0.161, 0.396),
+                                              (-0.446, -25.691, 0.183, 0.364),
+                                              (-0.397, -22.251, -0.36, 0.116),
+                                              (0.663, -19.391, 0.417, 0.184),
+                                              (0.337, -16.713, -0.963, 0.246),
+                                              (0.161, -13.617, 0.327, 0.217),
+                                              (0.217, -11.744, 0.781, -0.031),
+                                              (0.663, -10.438, 0.846, -0.039),
+                                              (0.867, -9.277, 0.637, 0.146),
+                                              (0.061, -8.843, 0.581, -0.013),
+                                              (0.837, -7.331, 0.637, -0.033),
+                                              (0.643, -6.49, 0.608, 0.016),
+                                              (0.771, -5.143, 0.616, 0.059),
+                                              (0.179, -4.171, 1.011, -0.081),
+                                              (0.19, -2.317, 0.677, 0.161),
+                                              (0.391, -0.314, 0.873, 0.016),
+                                              (0.437, 1.693, 1.317, -0.143),
+                                              (0.398, 3.431, 1.717, -0.081),
+                                              (0.619, 5.178, 2.049, -0.129),
+                                              (0.731, 6.71, 2.467, 0.064),
+                                              (0.39, 7.813, 2.233, -0.1),
+                                              (0.811, 8.391, 2.017, -0.14),
+                                              (0.741, 8.821, 1.861, -0.163),
+                                              (1.074, 9.381, 1.423, -0.039),
+                                              (0.433, 9.837, 1.233, -0.097),
+                                              (0.613, 10.311, 1.47, -0.121),
+                                              (1.066, 10.784, 1.621, -0.127),
+                                              (0.913, 11.273, 1.773, -0.063),
+                                              (0.344, 11.891, 1.831, 0.041),
+                                              (0.776, 12.467, 2.093, -0.117),
+                                              (-0.617, 14.531, 1.197, 0.167),
+                                              (0.21, 16.794, 2.461, 0.013),
+                                              (0.271, 19.311, 0.017, 0.134),
+                                              (-0.81, 20.631, -1.43, -0.117),
+                                              (0.513, 23.361, 1.89, -0.17),
+                                              (0.163, 27.144, -0.451, 0.19),
+                                              (-0.641, 30.613, 0.174, 0.271),
+                                              (-1.731, 33.491, 0.137, 0.241),
+                                              (-1.119, 35.446, 0.173, 0.037)])
+    }
+
     private func visit(_ id: CangyunWalkRoute.ID, through frames: [View]) throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let format = MetalRenderer.chooseInternalColorPixelFormat(device: device, fallback: .bgra8Unorm)
@@ -1046,9 +1263,9 @@ final class ChapterWalkTests: XCTestCase {
         layer.drawableSize = CGSize(width: 1600, height: 1000)
         let context = CIContext(mtlDevice: device)
         let srgb = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
-        func present(_ frame: WorldFrame, _ label: String, _ recording: URL?) throws -> [UInt8] {
+        func present(_ frame: WorldFrame, _ label: String?, _ recording: ChapterRecording?) throws -> [UInt8] {
             let drawable = try XCTUnwrap(layer.nextDrawable())
-            let done = expectation(description: "Presented \(label)")
+            let done = expectation(description: "Presented \(label ?? "movie frame")")
             let submitted = try renderer.render(frame, renderState: state, outputSize: layer.drawableSize, scale: 1,
                 takeDrawable: { drawable }, completed: { seconds in
                     XCTAssertNotNil(seconds)
@@ -1059,9 +1276,9 @@ final class ChapterWalkTests: XCTestCase {
             let raw = try XCTUnwrap(CIImage(mtlTexture: drawable.texture, options: [.colorSpace: srgb]))
             let transform = CGAffineTransform(translationX: 0, y: layer.drawableSize.height).scaledBy(x: 1, y: -1)
             let image = raw.transformed(by: transform)
-            if let recording {
-                try context.writeJPEGRepresentation(of: image, to: recording, colorSpace: srgb,
-                    options: [CIImageRepresentationOption(rawValue: kCGImageDestinationLossyCompressionQuality as String): 0.96])
+            try recording?.append(image, context: context, color: srgb)
+            guard let label else {
+                XCTAssertNotNil(recording)
                 return []
             }
             var pixels = [UInt8](repeating: 0, count: 160 * 100 * 4)
@@ -1400,6 +1617,135 @@ final class ChapterWalkTests: XCTestCase {
                         case 34: 11.07
                         default: 12.21
                         }
+                    case .danRuins:
+                        switch index {
+                        case 15: 0.31
+                        case 16: 1.23
+                        case 17: 2.14
+                        case 18: 3.06
+                        case 19: 3.51
+                        case 20: 4.42
+                        case 21: 5.61
+                        case 22: 6.56
+                        case 23: 7.629
+                        case 24: 8.2
+                        case 25: 9.43
+                        case 26: 10.729
+                        case 27: 11.861
+                        case 28: 13.19
+                        default: 14.59
+                        }
+                    case .lingxiStorm:
+                        switch index {
+                        case 9: 0.46
+                        case 10: 0.98
+                        case 11: 2.37
+                        case 12: 2.68
+                        case 13: 3.179
+                        case 14: 4.239
+                        case 15: 4.419
+                        case 16: 5.03
+                        case 17: 5.89
+                        case 18: 6.014
+                        case 19: 6.15
+                        case 20: 6.277
+                        case 21: 6.437
+                        case 22: 7.073
+                        case 23: 8.126
+                        case 24: 8.376
+                        case 25: 8.459
+                        case 26: 8.627
+                        case 27: 8.8
+                        case 28: 9.13
+                        case 29: 9.31
+                        case 30: 9.87
+                        case 31: 10.34
+                        case 32: 10.007
+                        case 33: 9.24
+                        case 34: 12.34
+                        case 35: 13.814
+                        default: 15.457
+                        }
+                    case .council:
+                        switch index {
+                        case 13: 0.14
+                        case 14: 0.81
+                        case 15: 1.517
+                        case 16: 2.41
+                        case 17: 3.81
+                        case 18: 4.47
+                        case 19: 5.78
+                        case 20: 6.44
+                        case 21: 6.79
+                        case 22: 7.319
+                        case 23: 7.98
+                        case 24: 8.47
+                        case 25: 8.151
+                        case 26: 0.34
+                        case 27: 1.3
+                        case 28: 2.816
+                        case 29: 3.836
+                        case 30: 4.181
+                        case 31: 4.91
+                        case 32: 5.667
+                        case 33: 6.333
+                        case 34: 7.557
+                        case 35: 9.983
+                        default: 10.51
+                        }
+                    case .yaochiGarden:
+                        switch index {
+                        case 7: 0.13
+                        case 8: 1.14
+                        case 9: 2.116
+                        case 10: 2.776
+                        case 11: 3.121
+                        case 12: 3.391
+                        case 13: 3.681
+                        case 14: 4.12
+                        case 15: 5.417
+                        case 16: 6.233
+                        case 17: 7.276
+                        case 18: 8.641
+                        case 19: 9.331
+                        case 20: 10.841
+                        case 21: 11.171
+                        case 22: 12.587
+                        case 23: 13.69
+                        case 24: 14.237
+                        default: 15.9
+                        }
+                    case .yaochiElixir:
+                        switch index {
+                        case 16: 0.013
+                        case 17: 0.961
+                        case 18: 2.417
+                        case 19: 3.991
+                        case 20: 4.171
+                        case 21: 4.816
+                        case 22: 5.346
+                        case 23: 5.611
+                        case 24: 6.173
+                        case 25: 6.95
+                        case 26: 7.261
+                        case 27: 7.417
+                        case 28: 7.613
+                        case 29: 7.761
+                        case 30: 0.781
+                        case 31: 1.742
+                        case 32: 2.447
+                        case 33: 3.616
+                        case 34: 4.317
+                        case 35: 5.18
+                        case 36: 6.41
+                        case 37: 7.1
+                        case 38: 7.91
+                        case 39: 8.81
+                        case 40: 9.02
+                        case 41: 9.436
+                        case 42: 10.116
+                        default: 11.913
+                        }
                     case .soulRoom: 4.267
                     case .clearPool:
                         switch index {
@@ -1480,6 +1826,8 @@ final class ChapterWalkTests: XCTestCase {
             try verifyLivingMirror(scene: scene, state: state, route: route, present: present)
         } else if id == .ascensionDesk {
             try verifyDeskMirror(scene: scene, state: state, route: route, present: present)
+        } else if id == .yaochiGarden {
+            try verifyDressingMirror(scene: scene, state: state, route: route, present: present)
         } else if id == .bloodKiln {
             try verifyBroadcast(scene: scene, state: state, route: route, present: present)
         } else {
@@ -1496,6 +1844,15 @@ final class ChapterWalkTests: XCTestCase {
         if id == .arenaFinal {
             XCTAssertEqual(scene.morph?.purpose, .collapse)
             try verifyFall(scene: scene, state: state, route: route, present: present)
+        } else if id == .yaochiGarden {
+            XCTAssertEqual(scene.morph?.purpose, .ascent)
+        } else if id == .yaochiElixir {
+            XCTAssertEqual(scene.morph?.purpose, .procession)
+            try verifyProcessionRest(scene, route: route)
+        } else if id == .council {
+            XCTAssertEqual(scene.morph?.purpose, .astonishment)
+        } else if id == .danRuins {
+            XCTAssertEqual(scene.morph?.purpose, .prostration)
         } else if id == .bloodKiln {
             XCTAssertEqual(scene.morph?.purpose, .speech)
         } else if [.sectSendoff, .sectStandoff, .rosyCliff, .swordTomb].contains(id) {
@@ -1524,6 +1881,31 @@ final class ChapterWalkTests: XCTestCase {
             try verifyReplay(spectator: XCTUnwrap(player), sounds: effects, scene: scene, route: route,
                              start: (-0.081, 13.371, 0.014), seconds: 5,
                              samples: [11: "brazier", 87: "glaze", 140: "trial", 188: "saucer", 218: "realization"], present: present)
+        } else if id == .yaochiElixir {
+            XCTAssertEqual(Set(scene.replays.map(\.noteID)), ["yaochi_elixir.procession", "yaochi_elixir.scent"])
+            try verifyReplay(spectator: XCTUnwrap(player), sounds: effects, scene: scene, route: route,
+                             start: (0.04, -9.217, 0.231), seconds: 6,
+                             frames: 0...180, expectedNote: "yaochi_elixir.procession",
+                             samples: [1: "entrance", 34: "whiteRobe", 71: "boundHair", 96: "doubleGrip",
+                                       118: "follow", 143: "precede", 175: "gather"], present: present)
+            try verifyReplay(spectator: XCTUnwrap(player), sounds: effects, scene: scene, route: route,
+                             start: (0.04, 17.47, 0.03), seconds: 10,
+                             frames: 180...474, expectedNote: "yaochi_elixir.scent",
+                             samples: [17: "hallway", 106: "offering", 133: "resting", 164: "handle",
+                                       191: "uncover", 219: "hunyuan", 251: "recognise", 291: "confirm"], present: present)
+        } else if id == .council {
+            XCTAssertEqual(Set(scene.replays.map(\.noteID)), ["council.bottle", "council.awakening"])
+            try verifyReplay(spectator: XCTUnwrap(player), sounds: effects, scene: scene, route: route,
+                             start: (0.07, 4.671, 0.03), seconds: 8,
+                             frames: 0...198, expectedNote: "council.bottle",
+                             samples: [5: "resolve", 40: "debate", 75: "skyward", 122: "danBai",
+                                       151: "presenting", 186: "pellet"], present: present)
+            try verifyReplay(spectator: XCTUnwrap(player), sounds: effects, scene: scene, route: route,
+                             start: (0.131, 17.327, 0), seconds: 9,
+                             frames: 198...450, expectedNote: "council.awakening",
+                             samples: [3: "breathing", 59: "meditation", 82: "threshold", 93: "pressure",
+                                       106: "goldenCore", 148: "astonished", 179: "gesture",
+                                       198: "assurance", 250: "glance"], present: present)
         } else if id == .swordTomb {
             XCTAssertEqual(Set(scene.replays.map(\.noteID)), ["sword_tomb.request", "sword_tomb.startle"])
             try verifyReplay(spectator: XCTUnwrap(player), sounds: effects, scene: scene, route: route,
@@ -1535,6 +1917,18 @@ final class ChapterWalkTests: XCTestCase {
                              frames: 177...480, expectedNote: "sword_tomb.startle",
                              samples: [41: "approach", 125: "blinkstep", 159: "kick", 168: "balance", 241: "temple"],
                              present: present)
+        } else if id == .danRuins {
+            try verifyReplay(spectator: XCTUnwrap(player), sounds: effects, scene: scene, route: route,
+                             start: (-0.384, 20.761, 0), seconds: 12,
+                             samples: [5: "homage", 40: "lowering", 86: "bowFirst", 133: "bowSecond", 198: "bowThird", 261: "rise", 340: "remains"], present: present)
+        } else if id == .lingxiStorm {
+            try verifyReplay(spectator: XCTUnwrap(player), sounds: effects, scene: scene, route: route,
+                             start: (0.387, -4.197, 0), seconds: 10,
+                             samples: [4: "challenge", 53: "embouchure", 69: "reedNotes", 103: "gust", 146: "embrace", 160: "guard", 188: "gathering", 199: "crescent", 201: "edge", 205: "sweep", 209: "breach", 217: "tumult", 230: "rift", 279: "sundering", 318: "aftermath", 363: "quiet"], present: present)
+        } else if id == .yaochiGarden {
+            try verifyReplay(spectator: XCTUnwrap(player), sounds: effects, scene: scene, route: route,
+                             start: (-0.571, -22.541, 0.137), seconds: 10,
+                             samples: [6: "ascent", 52: "footOfHill", 78: "sensing", 101: "unmoved", 143: "climbing", 199: "mistEdge", 240: "encounter", 281: "courtesy", 318: "invitation", 368: "concealment"], present: present)
         } else if id == .rosyCliff {
             try verifyReplay(spectator: XCTUnwrap(player), sounds: effects, scene: scene, route: route,
                              start: (0.16, 16.411, 0), seconds: 3,
@@ -1556,7 +1950,7 @@ final class ChapterWalkTests: XCTestCase {
         }
     }
 
-    private typealias Present = (WorldFrame, String, URL?) throws -> [UInt8]
+    private typealias Present = (WorldFrame, String?, ChapterRecording?) throws -> [UInt8]
 
     /// Freeze the sun, camera, wind, foliage, player and post-processing clock.
     /// An identical frame must repeat, while changing the event alone must
@@ -1605,10 +1999,93 @@ final class ChapterWalkTests: XCTestCase {
         .yaochiCell: ((-0.211, 19.053, 0.37, -0.094), 9.70833),
         .yaochiFurnace: ((-1.031, 18.539, -0.074, -0.177), 3.623),
         .swordTomb: ((1.613, 21.811, 1.413, -0.03), 6.625),
+        .danRuins: ((-0.94, 22.1, -1.141, -0.206), 8.2167),
+        .lingxiStorm: ((0.051, -7.487, 0.064, 0.487), 9.376),
+        .council: ((1.71, 14.641, 1.14, -0.09), 4.01),
+        .yaochiGarden: ((0.719, -18.483, 1.27, -0.087), 9.971),
+        .yaochiElixir: ((0.881, 9.913, 1.297, -0.144), 5.613),
         .zhenwu: ((-0.161, 15.611, 0.011, -0.084), 2.91),
     ]
 
-    /// Keep Yu Ci's wrist, the lighting and the reveal time fixed.
+    /// The visitor can wait indefinitely before entering the hall. Require
+    /// both boots of each actor to hold at surface height across that join.
+    private func verifyProcessionRest(_ scene: CangyunRuntimeScene, route: CangyunWalkRoute) throws {
+        let motion = try XCTUnwrap(scene.daylight.motion)
+        let pause = try XCTUnwrap(ChapterPerformance.cue(for: route.id)?.intermission)
+        let contacts = try XCTUnwrap(motion.soles)
+        let time = pause.seconds
+        let pose = motion.pose(seconds: time)
+        let rest = contacts.map { $0.contact(pose: pose).sole }
+        XCTAssertEqual(rest.count, 10)
+        XCTAssertEqual(Set(rest).count, rest.count)
+        for halfStep in -2...2 {
+            let sample = motion.pose(seconds: time + Float(halfStep) / (2 * Float(motion.fps)))
+            for (mark, centre) in zip(contacts, rest) {
+                let shoe = mark.contact(pose: sample).sole
+                let floor = try XCTUnwrap(route.profileHeight(at: -shoe.z))
+                XCTAssertEqual(shoe.y, floor, accuracy: 0.0013)
+                XCTAssertLessThan(simd_distance(shoe, centre), 0.0001)
+            }
+        }
+    }
+
+    /// Keep time, geometry and exposure fixed. With the live disk removed
+    /// the lamp, comb, pierced frame and timber backing still draw normally.
+    private func verifyDressingMirror(scene: CangyunRuntimeScene, state: RenderState,
+                                      route: CangyunWalkRoute, present: Present) throws {
+        let mirror = try XCTUnwrap(scene.mirror)
+        guard case .bronze(let lens) = mirror.source else { return XCTFail("Missing room reflection") }
+        XCTAssertNil(mirror.room)
+        let inactive = CangyunRuntimeScene(
+            walkway: route, vertices: scene.vertices, indices: scene.indices,
+            materials: scene.materials, parts: scene.parts, batches: scene.batches,
+            hasTrainingDummy: scene.hasTrainingDummy, daylight: scene.daylight,
+            inspections: scene.inspections, mirror: nil, faceGuard: scene.faceGuard,
+            morph: scene.morph, river: scene.river, lamp: scene.lamp)
+        let visitor = try placed((0.17, 29.04, 0.19, 0), on: route)
+        let figure = visitor.prepareCharacter(in: state, scene: scene, time: 3, seconds: 0)
+        var light = state.godRayState
+        light.enabled = false
+        func render(_ sign: Float, _ world: CangyunRuntimeScene, _ label: String) throws -> [UInt8] {
+            let eye = lens.centre + SIMD3(0.39 * sign, 0.091, 1.293)
+            let view = CameraPose(eye: eye, target: lens.centre, fieldOfView: 45)
+            let frame = WorldFrame(ordinal: 628, interval: 1.0 / 60, ambienceSeconds: 0, ambienceTime: 3,
+                                   figure: figure, camera: view, projection: .outdoor, scene: world,
+                                   godRays: light, reduceMotion: false, performance: visitor.performance)
+            XCTAssertNil(mirror.interiorFrame(for: frame))
+            let frustum = WalkFrustum(try frame.viewProjection(aspect: 1.6))
+            XCTAssertTrue(mirror.visible(in: frustum, actor: nil, eye: eye))
+            let reflected = try XCTUnwrap(lens.view(from: eye))
+            XCTAssertFalse(mirror.visible(in: frustum, actor: nil, eye: reflected.eye))
+            return try present(frame, "Dresser_" + label, nil)
+        }
+        let left = try render(-1, scene, "left")
+        let blank = try render(-1, inactive, "blank")
+        let right = try render(1, scene, "right")
+        let repeatLeft = try render(-1, scene, "hold")
+        var changed = 0, spill = 0, parallax = 0, drift = 0
+        for y in 0..<100 {
+            for x in 0..<160 {
+                let offset = (160 * y + x) * 4
+                let dx = x - 80, dy = y - 50
+                let square = dx * dx + dy * dy
+                func differs(_ a: [UInt8], _ b: [UInt8]) -> Bool {
+                    (offset..<(offset + 3)).contains { abs(Int(a[$0]) - Int(b[$0])) > 6 }
+                }
+                if square < 24 * 24 {
+                    if differs(left, blank) { changed += 1 }
+                    if differs(left, right) { parallax += 1 }
+                } else if square > 48 * 48 && differs(left, blank) { spill += 1 }
+                if differs(left, repeatLeft) { drift += 1 }
+            }
+        }
+        print("Dressing mirror · image", changed, "· parallax", parallax, "· spill", spill, "· drift", drift)
+        XCTAssertGreaterThan(changed, 700)
+        XCTAssertGreaterThan(parallax, 500)
+        XCTAssertLessThan(spill, 8)
+        XCTAssertLessThan(drift, 8)
+    }
+
     /// Hold the pose, lighting, gimbal and clock fixed. Only the host's
     /// face changes. Its silhouette must be visible in the monitor even
     /// though the host himself is behind the inspection camera.
@@ -1712,8 +2189,7 @@ final class ChapterWalkTests: XCTestCase {
         XCTAssertGreaterThan(age, 1)
         let output = try ProcessInfo.processInfo.environment["DFC_RECORD_REPLAYS"].map { path in
             let url = URL(fileURLWithPath: path).appendingPathComponent(expectedNote ?? route.id.rawValue)
-            try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
-            return url
+            return try ChapterRecording(output: url, count: count)
         }
         XCTAssertTrue(spectator.startReplay())
         spectator.hub.keyDown(Key.w)
@@ -1733,6 +2209,14 @@ final class ChapterWalkTests: XCTestCase {
                 XCTAssertEqual(spectator.walkCheckpoint, entry)
                 XCTAssertEqual(spectator.visit?.stage.performance.age, age)
                 XCTAssertEqual(frame.figure.position, still.figure.position)
+                if route.id == .council {
+                    let actress = try XCTUnwrap(spectator.renderState.character3DRenderer)
+                    let pose = ChapterCharacter.Awakening(at: elapsed)
+                    XCTAssertTrue(frame.showsHeroine)
+                    XCTAssertEqual(frame.figure.position, ChapterCharacter.councilMark)
+                    XCTAssertEqual(try XCTUnwrap(actress.eyelids), pose.eyes, accuracy: 0.0001)
+                    XCTAssertEqual(actress.awakening, pose.pressure, accuracy: 0.0001)
+                }
                 if route.id == .yaochiCell {
                     let expected = [233, 249].filter { $0 <= index }
                     XCTAssertEqual(sounds.effects, expected.map { _ in .summons })
@@ -1746,15 +2230,14 @@ final class ChapterWalkTests: XCTestCase {
                 } else { first = camera }
                 last = camera
                 if let label = samples[index] {
-                    _ = try present(frame, "Replay_" + label, nil)
+                    _ = try present(frame, "Replay_" + label, output)
                     captured.insert(label)
-                }
-                if let output {
-                    let file = output.appendingPathComponent(String(format: "%04d.jpg", index))
-                    _ = try present(frame, file.lastPathComponent, file)
+                } else if let output {
+                    _ = try present(frame, nil, output)
                 }
             }
         }
+        try output?.finish()
         spectator.hub.keyUp(Key.w)
         XCTAssertEqual(captured, Set(samples.values))
         let finalAge = try XCTUnwrap(tick().performance?.age)
@@ -1780,6 +2263,7 @@ final class ChapterWalkTests: XCTestCase {
     }
 
     /// Changing only the live figure must leave the room untouched.
+    /// Keep Yu Ci's wrist, the lighting and the reveal time fixed.
     private func verifyDeskMirror(scene: CangyunRuntimeScene, state: RenderState,
                                   route: CangyunWalkRoute, present: Present) throws {
         let mirror = try XCTUnwrap(scene.mirror)
@@ -2110,7 +2594,7 @@ final class ChapterWalkTests: XCTestCase {
         light.enabled = false
         func snapshot(_ n: Int, _ label: String) throws -> [UInt8] {
             try autoreleasepool {
-                let participant = route.id == .arenaFinal || route.id == .tianquan
+                let participant = route.id.hasIndependentHeroine
                     ? stage.prepareCharacter(in: state, scene: scene, time: 4, seconds: 0) : rider
                 let frame = WorldFrame(ordinal: 100+n, interval: 1.0 / 60, ambienceSeconds: 0, ambienceTime: 4,
                                        figure: participant, camera: settled.camera,
@@ -2234,6 +2718,16 @@ final class ChapterWalkTests: XCTestCase {
 
     func testSiteCrossingLooksBackWithoutLosingEitherInvestigator() throws {
         try crossing(.deadSite, waiting: 7.625, passing: 10.1, complete: 17.25, arrival: 24...24.66)
+    }
+
+    func testYaochiElixirCrossingKeepsTheCarrierAndTheExaminerOnOneClock() throws {
+        try crossing(.yaochiElixir, waiting: 7.5, passing: 12, complete: 19.75,
+                     arrival: 9.11...11.64, progressAt: 21)
+    }
+
+    func testCouncilCrossingPreservesThePauseAndTheBreakthrough() throws {
+        try crossing(.council, waiting: 8.25, passing: 12, complete: 18.75,
+                     arrival: 14...15.9, progressAt: 21)
     }
 
     func testSwordTombCrossingWaitsForTheClimb() throws {
@@ -2380,13 +2874,57 @@ final class ChapterWalkTests: XCTestCase {
                    Pan(37.57...39.13, 0.167, -0.041),
                    Pan(38.98...42.781, 0.521, 0.091)],
             bearing: 0.006),
+        .danRuins: Sequence(start: (0.441, 11.617, -0.143, -0.038), seconds: 22, walk: 0.21...7.173,
+            pans: [Pan(0.31...3.136, -0.291, 0),
+                   Pan(3.14...7.317, -0.753, -0.157),
+                   Pan(8.146...13.613, -0.221, -0.026),
+                   Pan(16.775...19.926, 0.064, 0.189)],
+            bearing: 0),
+        .lingxiStorm: Sequence(start: (-0.97, -13.7, 0.091, 0.051), seconds: 21, walk: 0.167...3.281,
+            pans: [Pan(0.29...2.917, 0.324, -0.091),
+                   Pan(3.13...6.741, -1.648, -0.008),
+                   Pan(8.467...10.43, 1.321, 0.563),
+                   Pan(11.137...15.911, 0.324, 0.087),
+                   Pan(16.527...20.442, -0.071, -0.633)],
+            bearing: 0),
+        .council: Sequence(start: (0.813, 2.813, 0.691, -0.037), seconds: 29, walk: 10.471...19.131,
+            pans: [Pan(0.23...2.436, -0.137, 0.012),
+                   Pan(3.071...6.231, 0.257, -0.039),
+                   Pan(9.513...13.241, 0.469, -0.077),
+                   Pan(13.747...16.364, -0.579, 0.116),
+                   Pan(16.183...19.287, 0.497, -0.163),
+                   Pan(20.316...22.178, 0.741, 0.127),
+                   Pan(22.48...23.787, 0.617, 0.031),
+                   Pan(25.017...28.773, -1.134, -0.141)],
+            bearing: 0),
+        .yaochiGarden: Sequence(start: (1.017, -35.841, 0.11, 0.174), seconds: 53, walk: 0.417...50.11,
+            pans: [Pan(0.817...5.463, 0.543, -0.013),
+                   Pan(5.741...11.641, 0.647, -0.237),
+                   Pan(11.79...17.041, 0.776, -0.067),
+                   Pan(17.18...20.267, -2.074, 0.376),
+                   Pan(20.341...24.91, -0.19, -0.06),
+                   Pan(25.471...31.17, -0.694, -0.437),
+                   Pan(31.32...35.91, 1.728, 0.08),
+                   Pan(35.923...39.214, -0.984, 0.217),
+                   Pan(39.711...43.781, -0.927, -0.148),
+                   Pan(44.126...47.763, 2.016, 0.026),
+                   Pan(47.933...50.351, -0.931, 0.159)],
+            bearing: 0),
+        .yaochiElixir: Sequence(start: (0.634, -11.442, 0.645, -0.086), seconds: 29, walk: 1.331...17.141,
+            pans: [Pan(0.54...4.117, -0.163, 0.112),
+                   Pan(4.22...8.61, 0.173, -0.037),
+                   Pan(9.27...14.71, 1.247, -0.064),
+                   Pan(14.91...21.693, -0.451, 0.006),
+                   Pan(22.716...25.831, 0.147, -0.049),
+                   Pan(26.17...28.731, -0.193, 0.037)],
+            bearing: 0),
         .daluo: Sequence(start: (0, 29.41, 0, -0.108), seconds: 7, walk: 0.16...4.03)
     ]
 
     private func record(_ plan: Sequence, scene: CangyunRuntimeScene, route: CangyunWalkRoute,
                         state: RenderState, directory: URL, present: Present) throws {
         let output = directory.appendingPathComponent(route.id.rawValue)
-        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+        let recording = try ChapterRecording(output: output, count: plan.seconds * 24)
         var stage = try placed(plan.start, on: route)
         let seconds = 1.0/24
         for index in 0..<(plan.seconds * 24) {
@@ -2402,9 +2940,9 @@ final class ChapterWalkTests: XCTestCase {
                                        ambienceTime: t, figure: figure,
                                        camera: shown.camera, projection: .outdoor, scene: scene, godRays: light,
                                        reduceMotion: false, performance: stage.performance)
-                let file = output.appendingPathComponent(String(format: "%04d.jpg", index))
-                _ = try present(frame, file.lastPathComponent, file)
+                _ = try present(frame, nil, recording)
             }
         }
+        try recording.finish()
     }
 }

@@ -87,7 +87,7 @@ def link(name, base, parent, start, end, key, sections, *, ribbed=False, transpo
     rigid(m, base, 0, 1, bone)
 
 
-def trousers(name, base, side, poses, strides, *, laced=False):
+def trousers(name, base, side, poses, strides, *, laced=False, station=None):
     shoe_centre = Vector((side * 0.131, 0.031, 0.102))
     heels = [loc + shoe_centre for loc in strides]
     hips = [p + HIP + q @ Vector((side * 0.096, 0, 0)) for p, q in poses]
@@ -95,7 +95,7 @@ def trousers(name, base, side, poses, strides, *, laced=False):
     link(
         name + " | thigh",
         base,
-        None,
+        station,
         hips,
         knees,
         "vinyl",
@@ -112,7 +112,7 @@ def trousers(name, base, side, poses, strides, *, laced=False):
     link(
         name + " | shin",
         base,
-        None,
+        station,
         knees,
         heels,
         "vinyl",
@@ -128,7 +128,7 @@ def trousers(name, base, side, poses, strides, *, laced=False):
     )
     toe = Model(name + " | shoe")
     marker = (laced_shoe if laced else shoe)(toe, shoe_centre, side)
-    rig = joint(name + " | sole", base, [(i / FPS, p, ZERO) for i, p in enumerate(strides)])
+    rig = joint(name + " | sole", base, [(i / FPS, p, ZERO) for i, p in enumerate(strides)], parent=station)
     rigid(toe, base, 0, 1, rig)["sole_marks"] = marker
 
 
@@ -232,7 +232,7 @@ def gesture(name, base, side, wrist, role, parent, coat, *, ribbed=False):
 def head_and_torso(name, base, posture, looks, rng, role, coat, trim, *, portrait_fit=None):
     waist = joint(name + " | waist", base + HIP, [(i / FPS, p, angle) for i, (p, angle) in enumerate(posture)])
     m = Model(name + " | chest")
-    cut(m, role, coat, trim, 0, eased=True, hood=True)
+    cut(m, role, coat, trim, 0, eased=True, hood=True, neck_tube=portrait_fit is None)
     rigid(m, base, 0, 1, waist)
     gaze = joint(
         name + " | looking",

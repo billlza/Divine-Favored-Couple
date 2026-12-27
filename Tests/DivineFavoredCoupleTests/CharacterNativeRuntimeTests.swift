@@ -485,6 +485,34 @@ final class CharacterNativeRuntimeTests: XCTestCase {
                                name: "LiQingran_blink")
         XCTAssertGreaterThan(zip(open, shut).filter { abs(Int($0) - Int($1)) > 8 }.count, 500)
 
+        // Use exactly the same ambient instant for the held lids, then
+        // leave the council. The normal blink must resume immediately.
+        let pose = try traveller(phase: 0, travelWeight: 0)
+        var hold = ChapterDrape.openAir
+        hold.eyelids = 1
+        paused.update(time: 6.625, seconds: 0, traveller: pose, gaze: .ahead, drape: hold)
+        let closedLids = try capture(paused, device: device, eye: SIMD3(0.12,1.64,-0.72), target: SIMD3(0,1.55,0),
+                               name: "LiQingran_held")
+        let closedChange = zip(open, closedLids).filter { abs(Int($0) - Int($1)) > 8 }.count
+        XCTAssertGreaterThan(closedChange, 500)
+        hold.eyelids = 0
+        paused.update(time: 6.625, seconds: 0, traveller: pose, gaze: .ahead, drape: hold)
+        let again = try capture(paused, device: device, eye: SIMD3(0.12,1.64,-0.72), target: SIMD3(0,1.55,0),
+                                name: "LiQingran_reopened")
+        XCTAssertLessThan(zip(open, again).filter { abs(Int($0) - Int($1)) > 8 }.count, closedChange / 10)
+        paused.update(time: 2.625, seconds: 0, traveller: pose, gaze: .ahead)
+        XCTAssertNil(paused.eyelids)
+        hold.awakening = 1
+        paused.update(time: 6.625, seconds: 0, traveller: pose, gaze: .ahead, drape: hold)
+        let radiant = try capture(paused, device: device, eye: SIMD3(0.12,1.64,-0.72), target: SIMD3(0,1.55,0),
+                                  name: "LiQingran_awakening")
+        XCTAssertGreaterThan(zip(again, radiant).filter { abs(Int($0) - Int($1)) > 5 }.count, 500)
+        paused.update(time: 6.625, seconds: 0, traveller: pose, gaze: .ahead)
+        XCTAssertEqual(paused.awakening, 0)
+        let settled = try capture(paused, device: device, eye: SIMD3(0.12,1.64,-0.72), target: SIMD3(0,1.55,0),
+                                  name: "LiQingran_settled")
+        XCTAssertLessThan(zip(open, settled).filter { abs(Int($0) - Int($1)) > 8 }.count, closedChange / 10)
+
         let scene = try CangyunRuntimeScene.load(.pingxi, device: device)
         let state = RenderState()
         state.initialize3DCharacter(with: device)

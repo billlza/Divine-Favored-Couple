@@ -448,7 +448,7 @@ struct CharacterSurfaceUniforms {
     // Matches CharacterFinish in Shaders.metal. Pass the UInt32 value explicitly,
     // since the Swift enum itself need not occupy four bytes.
     private enum Finish: UInt32 {
-        case skin = 1, hair, cloth, hard, eye, mouth
+        case skin = 1, hair, cloth, hard, eye, mouth, chasedSilver
 
         init(_ surface: Character3DMaterialSurface) {
             switch surface {
@@ -478,8 +478,16 @@ struct CharacterSurfaceUniforms {
     var fibreVariance: Float = 0
     var cloudLens: SIMD3<Float> = .zero
     var cloudCentre: SIMD3<Float> = .zero
+    var isForelock: UInt32 = 0
     /// Linear pigment and thread visibility. Zero for the ordinary outfit.
     var ceremonialDye: SIMD4<Float> = .zero
+    var reflectionProbe = SIMD4<Float>.zero
+
+    init(silverMask: ArenaFaceGuard) {
+        self.init(silverMask.silver)
+        finish = Finish.chasedSilver.rawValue
+        reflectionProbe = silverMask.probe
+    }
 
     mutating func dressForArena(_ material: CharacterSurfaceMaterial) {
         if material.surface == .cloth {

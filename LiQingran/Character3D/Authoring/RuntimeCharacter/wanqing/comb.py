@@ -231,7 +231,12 @@ def lining_uv(stations, strips):
     # heights, with the last section just reaching the split ends.
     t = (row + [0, 1, 1, 0]) / (stations - 1)
     fall = .726 + .011 * np.cos(angle + .5)
-    v = .74 - fall * t ** 1.481
+    # The supporting hair divides before the outer locks do. Retain
+    # the dense, continuous root behind the centre and both temples.
+    span = (column + .5) / strips
+    openings = np.interp(span, (.19, .32, .405, .50, .56, .656, .711, .82),
+                        (0., .41, .89, .13, .19, 1., .91, 0.))
+    v = .74 - fall * t ** (1.72 - .37 * openings)
     return np.stack((u, v), axis=-1)
 
 
@@ -302,11 +307,13 @@ def _lock(rng, colour):
     # Let a few filaments of each bundle finish short of their neighbours.
     # This shifts the pigment and normal paths together with the silhouette.
     short = smooth(.18, .49, np.abs(strand - middle) / (parts[cluster + 1] - parts[cluster]))
-    end = np.clip(end + rng.normal(0, .027, fibres) - .049 * short, .74, 1.)
+    # A few longer strands escape at the centre of each small bundle.
+    # Reduce length at its outer edge without thinning the backing.
+    end = np.clip(end + rng.normal(0, .036, fibres) + .013 - .088 * short, .74, 1.)
     spread = .015 + .026 * np.abs(2 * strand - 1)
     root = .5 + (strand - .5) * .98
     bend = rng.uniform(-.022, .022, groups)[cluster]
-    tip = root + .808 * (middle - strand) + rng.normal(0, .510, fibres) * spread + bend
+    tip = root + .744 * (middle - strand) + rng.normal(0, .583, fibres) * spread + bend
     curl = rng.uniform(-.021, .021, groups)[cluster] + rng.normal(0, .007, fibres)
     phase = rng.uniform(-np.pi, np.pi, groups)[cluster]
     u = root + (tip - root) * t**2 + curl * np.sin(t * 5.37 + phase) * np.sin(t * np.pi)
@@ -319,12 +326,12 @@ def _lock(rng, colour):
     # The longer filaments have enough length to drift away from the
     # lock and curl back. Keep different lengths within each wisp so a
     # row of neighbouring ends cannot form a comb of rigid parallel teeth.
-    turn = smooth(.656, 1., t)
+    turn = smooth(.576, .967, t)
     flick = np.sin(19.6 * t + 1.7 * phase)
-    u += turn * (.064 * flick + .041 * np.sin(31.4 * strand + 4. * phase))
+    u += turn * (.095 * flick + .057 * np.sin(31.4 * strand + 4. * phase))
     u += turn * (.052 * np.cos(9.8 * t + 45. * strand) + .012 * np.sin(957. * strand))
     # Only the exposed ends can separate. Preserve the denser upper curtain.
-    u += smooth(.755, .964, t) * (.071 * np.sin(phase + 13. * t) + .058 * short * np.cos(phase))
+    u += smooth(.755, .964, t) * (.082 * np.sin(phase + 13. * t) + .071 * short * np.cos(phase))
     # Linear splatting followed by a small transverse kernel approximates the projected fibre diameter.
     local = u * width - .5
     left = np.floor(local).astype(np.int32)
@@ -353,21 +360,26 @@ def _lock(rng, colour):
     core = 3.66 * smooth(.035, .148, t) * smooth(.783, .623, t)
     # Part the outer third of each lock into uneven runs of fine hair.
     # The low-frequency gaps continue down the same bent filament paths.
-    tapered = smooth(.628, .831, t) * smooth(.987, .932, t)
-    sparse = .428 + .524 * smooth(1.33, 3.7, depth)
+    tapered = smooth(.609, .788, t) * smooth(.987, .932, t)
+    sparse = .413 + .556 * smooth(1.09, 3.21, depth)
     # The finest tips cover less of a pixel and spread farther from the
     # centre of the lock. Filter optical depth before converting to alpha.
     envelope = 1. - .323 * smooth(.672, .906, t) + .096 * smooth(.896, .987, t)
     fine = _spread(_spread(_spread(depth)))
     # Conserve optical depth across the fine hairs at the final turn.
     # Filter within this strip only, before converting density to opacity.
-    feather = smooth(.74, .936, t)
-    thickness = depth + (fine - depth) * (.26 * smooth(.66, .974, t) + .47 * feather)
+    feather = smooth(.768, .929, t)
+    thickness = depth + (fine - depth) * (.21 * smooth(.66, .974, t) + .33 * feather)
     # A cluster retains its dark core until the last turn. The shallower
     # outside layers reveal the skin between neighbouring clumps.
-    transmission = 1. - feather * (.122 + .552 * smooth(.14, .822, edge))
+    transmission = 1. - feather * (.085 + .596 * smooth(.14, .822, edge))
+    # Part sparse, outer filaments before the final taper. Weight by the
+    # underlying fibre density so the breaks follow each combed curve;
+    # a purely transverse falloff cuts a straight notch into every lock.
+    opening = smooth(.736, .82, t) * smooth(.918, .834, t)
+    transmission *= 1. - .57 * opening * smooth(4.2, 1.25, depth)
     optical_depth = thickness * (1. - (1. - sparse) * tapered) * envelope * transmission + core
-    opacity = -np.expm1(-optical_depth) * smooth(1., .707 + .082 * np.cos(6.1 * t), edge)
+    opacity = -np.expm1(-optical_depth) * smooth(1., .633 + .125 * np.cos(6.1 * t), edge)
 
     # Overlapping fibres scatter the reflection at the roots. A polished
     # filament catches a narrower glint halfway down the lock.
@@ -380,7 +392,7 @@ def _lock(rng, colour):
     # specular band even where individual shafts are smaller than a pixel.
     across = (np.arange(width, dtype=np.float32) + .5) / width
     group = np.sin(28. * across + 1.76 * t + .36 * signal) * np.cos(11. * across - 2.2 * t)
-    lightness = (1. + .81 * signal + .346 * grain + .182 * body + .236 * group) * (1 - .28 * edge ** 2 - .24 * root)
+    lightness = (1. + .89 * signal + .44 * grain + .182 * body + .236 * group) * (1 - .28 * edge ** 2 - .24 * root)
     lightness = np.clip(lightness, .164, 2.82)
     relief = (.183 * grain + .156 * signal + .103 * body + .153 * group) * smooth(.992, .89, edge)
     relief *= smooth(.002, .052, t) * smooth(.998, .937, t) * (1. - .42 * feather)

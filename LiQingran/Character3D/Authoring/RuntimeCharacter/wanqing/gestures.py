@@ -53,7 +53,7 @@ def rest(rig, side, label, fingers):
     if label == "Bed" and side == "R":
         # Keep the palm flush with the rounded cheek. The forearm, cuff and
         # fingertips follow this common wrist before the head turn is applied.
-        wrist = np.array([-.117936, -.12927, 1.427994])
+        wrist = np.array([-.116706, -.13227, 1.428994])
         shoulder = np.array([-.153, .022, 1.318])
         pole = np.array([-.252, -.238, 1.175])
         axes = palm(side, (.167, .362, .94), (1, -.05, -.29))

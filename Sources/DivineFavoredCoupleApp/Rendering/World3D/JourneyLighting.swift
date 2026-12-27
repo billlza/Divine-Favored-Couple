@@ -16,6 +16,9 @@ struct JourneyLighting: Decodable, Sendable {
     let mistBank: SIMD4<Float>?
     /// Sea state controls both the visible horizon and the wave geometry.
     let swell: Float?
+    /// xyz is the unit normal between the two airborne ranks. w marks
+    /// the sword wave reaching the centre of the cloud bank, in seconds.
+    let breach: SIMD4<Float>?
     /// Fixed leading slots for light on distant landmarks. The remaining
     /// slots follow the camera and fade at their normal distance boundary.
     let landmarkCount: Int?
@@ -28,6 +31,12 @@ struct JourneyLighting: Decodable, Sendable {
             throw CangyunRuntimeScene.LoadError.invalidAsset
         }
         if let swell, !(0.01...1.0).contains(swell) { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        if let breach {
+            let axis = SIMD3(breach.x, breach.y, breach.z)
+            guard abs(simd_length(axis) - 1) < 0.0001, (0.1...20).contains(breach.w) else {
+                throw CangyunRuntimeScene.LoadError.invalidAsset
+            }
+        }
         if let mistBank {
             guard (-1000...1000).contains(mistBank.x), (-1000...1000).contains(mistBank.y),
                   (0.1...100).contains(mistBank.z), mistBank.y - mistBank.x >= 2 * mistBank.z,
@@ -67,15 +76,30 @@ struct JourneyLighting: Decodable, Sendable {
         var beamSource: SIMD4<Float> = .zero
         var beamAxis: SIMD4<Float> = .zero
         var impactLight: SIMD4<Float> = .zero
+        var breach: SIMD4<Float> = .zero
         var near = matrix_identity_float4x4
         var far = matrix_identity_float4x4
         var nearColors = matrix_identity_float4x4
         var farColors = matrix_identity_float4x4
+
+        /// Keep the red bounce and the brief cold reflection on the same
+        /// clock as the moving cloud ranks, including during a replay.
+        mutating func lightUnderClouds() {
+            guard breach.w > 0, event.w >= 0 else { return }
+            let since = event.w - breach.w
+            let storm = simd_smoothstep(2.0, 5.0, event.w) * (1 - simd_smoothstep(0.3, 4.7, since))
+            let flash = simd_smoothstep(-0.23, 0.04, since) * (1 - simd_smoothstep(0.04, 0.59, since))
+            key *= SIMD4<Float>(1, 1, 1, 1) - storm * [0.21, 0.46, 0.49, 0]
+            fill *= SIMD4<Float>(1, 1, 1, 1) + storm * [0.52, -0.117, -0.14, 0]
+            fill += flash * [0.371, 0.649, 0.911, 0]
+            air *= SIMD4<Float>(1, 1, 1, 1) + storm * [0.51, -0.27, -0.25, 0]
+        }
     }
 
     func uniforms(eye: SIMD3<Float>) -> Uniforms {
         var frame = Uniforms(key: SIMD4(light, 0), fill: SIMD4(fill, 1),
-                             air: SIMD4(air, extinction), sky: SIMD4(sky, swell ?? 0), mistBank: mistBank ?? .zero)
+                             air: SIMD4(air, extinction), sky: SIMD4(sky, swell ?? 0), mistBank: mistBank ?? .zero,
+                             breach: breach ?? .zero)
         // Select by proximity to the lens so rotating in place never changes
         // illumination. Taper the outer pair across the ninth-light boundary.
         let fixed = landmarkCount ?? 0
@@ -148,9 +172,9 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
 
     case portraitGlass, handsetGlass
 
-    var isMirror: Bool { self == .livingGlass || self == .portraitGlass || self == .handsetGlass }
+    var isMirror: Bool { self == .livingGlass || self == .portraitGlass || self == .handsetGlass || self == .bronzeGlass }
 
-    case riverMist, movingGlass, cloudSteel, fineHair
+    case riverMist, movingGlass, cloudSteel, fineHair, ghostHem, swordTrace, bronzeGlass, irisGlaze, fittedSilk
 
     var index: Float {
         switch self {
@@ -223,6 +247,11 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
         case .cloudSteel: 66
         case .handsetGlass: 67
         case .fineHair: 68
+        case .ghostHem: 69
+        case .swordTrace: 70
+        case .bronzeGlass: 71
+        case .irisGlaze: 72
+        case .fittedSilk: 73
         }
     }
 
@@ -238,15 +267,19 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
         case .spindrift: true
         case .cheer, .fingerLight: true
         case .karmaSea, .karmaFlame: true
-        case .riverMist: true
+        case .riverMist, .ghostHem: true
         default: false
         }
     }
 
+    /// Curtain charts encode the free end in U. A costume can instead
+    /// repeat U many times around a closed, skinned garment.
+    var hasWindWeights: Bool { self == .silk || self == .flags }
+
     var castsShadow: Bool {
         switch self {
         case .matter, .foliage, .snow, .lantern, .silk, .flags, .mountain, .alpine, .basalt, .alloy, .assay: true
-        case .polished: true
+        case .polished, .fittedSilk: true
         case .pelt: true
         case .drift: true
         case .cinnabar: true

@@ -29,7 +29,7 @@ def locks(obj, rest, moved):
         # Near the far shoulder the forward wisps must clear the raised
         # collar before leaving the main fall.
         free = stray and start[-1, 1, 0] < .05
-        hair_frames.loose_lock(start, lock, turn, tip_width=.459 if broad else .146,
+        hair_frames.loose_lock(start, lock, turn, tip_width=.313 if broad else .098,
                                gust=rng.uniform(-1., 1.), stray=free)
 
 

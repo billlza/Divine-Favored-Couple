@@ -292,6 +292,7 @@ def robe(
     seated,
     kneeling,
     footwear,
+    boot_cut,
     base,
     separate_arms,
     brocade,
@@ -381,6 +382,8 @@ def robe(
             from tailoring import kneeling_boot
 
             kneeling_boot(leg, x, side)
+        elif boot_cut:
+            boot_cut(leg, x, side)
         else:
             leg.cushion("ink", (x, -0.052 + 0.046 * side, 0.057), (0.054, 0.134, 0.051), yaw=side * 0.133)
             leg.pole("ink", (x, 0.019, 0.048), (x * 0.87, 0.003, 0.393), 0.044, 0.062)
@@ -456,6 +459,7 @@ def attendant(
     wrists=None,
     neck=None,
     feet=None,
+    boot_cut=None,
     waist=None,
     hem=None,
     portrait=None,
@@ -464,6 +468,7 @@ def attendant(
     topknot=True,
     asleep=False,
     plain=False,
+    adornments=None,
 ):
     role = role or rng.choice(("dyer", "porter", "porter", "mender"))
     if height is None:
@@ -493,6 +498,8 @@ def attendant(
     feet = feet or {}
     if not set(feet).issubset({-1, 1}) or (feet and seated):
         raise ValueError(f"{name}: invalid walking pose")
+    if boot_cut and (not callable(boot_cut) or set(feet) != {-1, 1} or kneeling):
+        raise ValueError(f"{name}: fitted boots need two independent feet")
     boots = {s: Model(f"{name} | boot {s}") for s in feet}
     if not set(wrists).issubset({-1, 1}):
         raise ValueError(f"{name}: unknown wrist")
@@ -522,6 +529,7 @@ def attendant(
         writing=writing,
         forearms=sleeves,
         footwear=boots,
+        boot_cut=boot_cut,
         separate_arms=separate_arms,
         brocade=brocade,
         plain=plain,
@@ -530,6 +538,10 @@ def attendant(
         seated=seated,
         kneeling=kneeling,
     )
+    if adornments is not None:
+        # Attach the clasp to the belt before either half becomes a
+        # Blender mesh. The belt shares the skirt's two shape targets.
+        adornments(body, base, coat, trim)
     objects = []
     rigged = {sleeves[side]: joint for side, joint in wrists.items()}
     rigged.update({boots[s]: leg for s, leg in feet.items()})

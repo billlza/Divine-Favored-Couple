@@ -111,7 +111,7 @@ def _finish(depth):
     for _ in range(4):
         grain = _blur(grain)
     body = 1. - np.exp(-1.18 * grain)
-    down = .776 * smooth(.981, .219, abs(x - .008))
+    down = .615 * smooth(.981, .239, abs(x - .008))
     alpha = (.076 + .92 * end) * (.783 * down + (.179 * body + .206 * fine) * edge)
     pigment = 1.38 - .469 * fine - .216 * body + .319 * smooth(.301, 0., t)
     roughness = .813 - .073 * fine

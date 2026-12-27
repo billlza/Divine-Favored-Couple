@@ -26,7 +26,41 @@ def front(u, h):
     slope = 4.1 * max(0.0, min(1.0, (1547 - h) / 38))
     curve = (u / 75) ** 2
     socket = 7.7 * exp(-(((u - 31.4) / 17.97) ** 2) - ((h - 1552) / 14.32) ** 2)
-    return 127.39 - 9.11 * curve - 11.77 * curve**3 + tip - slope - socket
+    # Leave the lower seam against the chin and lift the brow over
+    # the swept fibres. Roll out the temple before the paired clips.
+    brow = 2.22 * exp(-(((h - 1579) / 22) ** 2) - ((u - 34) / 22) ** 2)
+    turn = 4.0 * exp(-(((u - 75) / 14) ** 2) - ((h - 1554) / 36) ** 2)
+    return 127.39 - 9.11 * curve - 11.77 * curve**3 + tip - slope - socket + brow + turn
+
+
+def temple_bridge(shell, side):
+    """A folded strap with bound edges, captured under a rolled end ferrule."""
+    # x, depth and height on the curve to the ear, plus half the strap width.
+    path = (
+        np.array(
+            [
+                (74.1, 109.3, 1563, 9.1),
+                (78, 107.3, 1563, 7.1),
+                (85.1, 101.3, 1563, 5.1),
+                (92.1, 90.3, 1565, 3.5),
+                (93.3, 64.2, 1567, 3.3),
+            ]
+        )
+        * 0.001
+    )
+    path[:, 0] *= side
+    rails = []
+    for sign in (-1, 1):
+        rail = path[:, :3].copy()
+        rail[:, 2] += sign * path[:, 3]
+        shell.cable("silver", rail.tolist(), 0.00184, end_radius=0.00133, sides=7)
+        rails.append([shell.point(p) for p in rail])
+    shell.band("silver", *rails, smooth=True)
+    x, y, z, half = path[-1]
+    shell.cable("silver", [(x, y, z - half), (x, y, z + half)], 0.00141, sides=10)
+    for row in (1, 3):
+        x, y, z, half = path[row]
+        shell.cushion("silver", (x, y, z), (0.0021, 0.00232, 0.00239), loops=5, sides=9)
 
 
 def make():
@@ -38,6 +72,9 @@ def make():
         [(0, 1557), (0, 1476), (0, 1463), (9, 1461), (31, 1475), (47, 1491), (63, 1518), (74, 1542), (77, 1566)],
         n + 1,
     )
+    # Retain the bottom of the centre line rather than rounding the
+    # innermost sample back up one entire step at the join.
+    jaw[np.where(jaw[:, 0] < 0.0001)[0][-1], 1] = 1459.9
     # The closed centre seam joins the two independent eye openings.
     brow = arch([(77, 1566), (74, 1587), (56, 1582), (33, 1584), (18, 1581), (0, 1597), (0, 1557)], n + 1)
     # Trace from the nose to the temple below each eye and back over the brow.
@@ -104,6 +141,19 @@ def make():
                 continue
             quad = previous[j - 1], previous[j], turn[j], turn[j - 1]
             shell.face("silver", *(quad if side > 0 else reversed(quad)))
+    from mathutils.bvhtree import BVHTree
+
+    # Transfer the chase to the actual fluted relief. A constant offset
+    # from the underlying cheek plane would dive through the high ridges.
+    cheeks = BVHTree.FromPolygons(shell.points, shell.faces)
+
+    def chase(side, lateral, height, rise):
+        origin = (side * lateral * 0.001, 0.167, height * 0.001)
+        p, _, _, _ = cheeks.ray_cast(origin, (0, -1, 0), 0.076)
+        if p is None:
+            raise ValueError(f"Chase misses the shell at {(lateral, height)}")
+        return (p.x, p.y + 0.001 * rise, p.z)
+
     # Chasing follows the slope of each cheek. These raised ribbons are
     # picked up by raking light in both the colour and the shadow pass.
     for s in (-1, 1):
@@ -113,8 +163,8 @@ def make():
                 t = j / 26
                 u = 12 + 41 * t + sign * 2.83 * sin(9 * t)
                 v = 1490 + 39 * t + 7.41 * sin(pi * t) + sign * 5 * sin(2 * pi * t)
-                path.append((0.001 * s * u, 0.001 * (front(u, v) + 1.531), 0.001 * v))
-            shell.cable("silver", path, 0.00091, end_radius=0.00028, sides=5)
+                path.append(chase(s, u, v, 0.12))
+            shell.cable("silver", path, 0.00081, end_radius=0.00029, sides=8)
         # A narrow undercut follows the arch and ends in two folded
         # temple clips. Keep the return behind the rim outside the aperture.
         path = []
@@ -124,26 +174,13 @@ def make():
             h = 1561.41 + 13.82 * sin(pi * t) ** 0.67 + 1.71 * t
             path.append((s * u * 0.001, (front(u, h) + 1.147) * 0.001, h * 0.001))
         shell.cable("silver", path, 0.00083, end_radius=0.00116, sides=7)
-        for k in (-1, 1):
-            shell.cable(
-                "silver",
-                [
-                    (s * 0.0741, 0.1054, 1.563 + k * 0.0091),
-                    (s * 0.078, 0.1027, 1.563 + k * 0.0071),
-                    (s * 0.0851, 0.096, 1.563 + k * 0.0051),
-                    (s * 0.0918, 0.0814, 1.565 + k * 0.0035),
-                    (s * 0.093, 0.0642, 1.567 + k * 0.0033),
-                ],
-                0.00184,
-                end_radius=0.00133,
-                sides=7,
-            )
+        temple_bridge(shell, s)
         for j in range(8):
             h = 1487 + 3.871 * j
             u = 19.73 + j * 3.1
             shell.cushion(
                 "silver",
-                (s * 0.001 * u, (front(u, h) + 1.413) * 0.001, h * 0.001),
+                chase(s, u, h, -0.12),
                 (0.0011, 0.00137, 0.0017),
                 loops=4,
                 sides=7,
@@ -170,37 +207,26 @@ def mesh(scene):
     return dict(points=pos.round(7).tolist(), normals=normals.round(6).tolist(), indices=tri.ravel().tolist())
 
 
+def fitting(scene, lighting):
+    from arena_reflection import bake
+
+    return dict(mesh(scene), reflection=bake(scene, lighting))
+
+
 def check(scene, doc):
     from mathutils.bvhtree import BVHTree
-    import json
+    from arena_clearance import Head, check_wind
 
-    metal = mesh(scene)
+    metal = fitting(scene, doc["lighting"])
     if metal != doc.get("faceGuard"):
         raise ValueError("The arena is using an out-of-date head fitting")
     points = np.asarray(metal["points"])
     triangles = np.asarray(metal["indices"]).reshape(-1, 3)
     shield = BVHTree.FromPolygons(points, triangles, all_triangles=True)
-    root = ASSETS / "LiQingran3D"
-    manifest = json.loads((root / "liqingran.native.json").read_bytes())
-    vertices = np.fromfile(root / manifest["vertices"]["path"], "<f4").reshape(-1, manifest["vertexStride"] // 4)
-    indices = np.fromfile(root / manifest["indices"]["path"], "<u4")
-    parts = [p for p in manifest["parts"] if p["group"] in ("face", "body", "hair")]
-    faces = np.concatenate([indices[p["indexStart"] : p["indexStart"] + p["indexCount"]] for p in parts]).reshape(
-        -1, 3
-    )
-    # Match lidDisplacement in the shipping authored vertex shader.
-    if manifest["schemaVersion"] != 4 or manifest["vertexStride"] != 96:
-        raise ValueError("Recheck the lid and head fitting against this native format")
-    lids = vertices[:, 14:16].copy().view("<i2").astype(float) * 1.0e-6
-    active = np.any(lids != 0, axis=1)
-    if not np.any(active):
-        raise ValueError("Missing blink sculpt")
-    moving = faces[active[faces].any(axis=1)]
-    for closure in np.linspace(0, 1, 9):
-        xyz = vertices[:, :3].copy()
-        xyz += lids[:, :3] * closure
-        xyz[:, 2] += lids[:, 3] * (4 * closure * (1 - closure))
-        face = BVHTree.FromPolygons(xyz, faces if not closure else moving, all_triangles=True)
+    head = Head.read(ASSETS / "LiQingran3D")
+    check_wind(points[triangles], head)
+    for closure, xyz, faces in head.blinks():
+        face = BVHTree.FromPolygons(xyz, faces, all_triangles=True)
         hits = shield.overlap(face)
         if hits:
             raise ValueError(f"Silver intersects face at closure {closure}: {points[triangles[hits[0][0]]]}")

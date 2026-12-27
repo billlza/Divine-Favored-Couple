@@ -26,12 +26,74 @@ final class JourneyClothTests: XCTestCase {
         try binding.validate(for: purpose, motion: motion, parts: parts, vertices: vertices, indices: indices)
     }
 
+    func testWalkingFoldsAlternateAcrossTheWholeAscentAndProcession() throws {
+        typealias Pose = SIMD2<Float>
+        func verify(_ steps: Int, _ weights: [Pose]) throws {
+            let binding = JourneyMorph.Binding(track: 0, firstVertex: 0, vertexCount: 3,
+                                              targets: Data(), weights: weights)
+            try binding.validateWalk(steps: steps, fps: 24)
+        }
+        let rise: [Float] = [0, 0.25, 0.5, 0.84, 1, 1, 0.75, 0.43, 0.16, 0]
+        let left = rise.map { Pose($0, 0) }
+        let right = rise.map { Pose(0, $0) }
+        let pair = left + right
+        let ascent = Array(repeating: pair, count: 9).flatMap { $0 }
+        let procession = Array(repeating: pair, count: 16).flatMap { $0 }
+        XCTAssertEqual(JourneyMorph.Purpose.garment(for: .yaochiGarden), .ascent)
+        XCTAssertEqual(JourneyMorph.Purpose.garment(for: .yaochiElixir), .procession)
+        try verify(18, ascent)
+        try verify(32, procession)
+        XCTAssertThrowsError(try verify(32, ascent))
+        XCTAssertThrowsError(try verify(18, procession))
+        XCTAssertThrowsError(try verify(2, left + left))
+        XCTAssertThrowsError(try verify(2, right + left))
+        var crossed = pair
+        crossed[2].y = 0.13
+        XCTAssertThrowsError(try verify(2, crossed))
+        var cut = pair
+        cut.remove(at: 2)
+        XCTAssertThrowsError(try verify(2, cut))
+    }
+
+    func testGivingThanksRequiresThreeSupportedBowsAndAFullRecovery() throws {
+        let standing = SIMD2<Float>.zero
+        let knees = SIMD2<Float>(1, 0)
+        let contact = SIMD2<Float>(0, 1)
+        func clip(bows: Int = 3, hold: Int = 9, rise: Bool = true) -> JourneyMorph.Binding {
+            var poses: [SIMD2<Float>] = [standing]
+            func move(_ a: SIMD2<Float>, _ b: SIMD2<Float>) {
+                for step in 1...16 { poses.append(a + (b-a) * Float(step) / 16) }
+            }
+            move(standing, knees)
+            for _ in 0..<bows {
+                move(knees, contact)
+                poses.append(contentsOf: repeatElement(contact, count: hold))
+                move(contact, knees)
+            }
+            if rise { move(knees, standing) }
+            return JourneyMorph.Binding(track: 0, firstVertex: 0, vertexCount: 3,
+                                        targets: Data(), weights: poses)
+        }
+        XCTAssertEqual(JourneyMorph.Purpose.garment(for: .danRuins), .prostration)
+        XCTAssertEqual(JourneyMorph.Purpose.garment(for: .arenaFinal), .collapse)
+        XCTAssertNil(JourneyMorph.Purpose.garment(for: .swordTomb))
+        try clip().validateBows(fps: 24)
+        for invalid in [clip(bows: 2), clip(bows: 4), clip(hold: 1), clip(rise: false)] {
+            XCTAssertThrowsError(try invalid.validateBows(fps: 24))
+        }
+        XCTAssertThrowsError(try check(purpose: .prostration))
+        XCTAssertThrowsError(try check(purpose: .prostration, joint: "Zhou | silk"))
+    }
+
     func testSpeechCannotBorrowTheStrideOrTheClothRange() throws {
         let joint = "Broadcast | expression"
         let pose: [Float] = [0.011, 0, 0, 0, 0, 0, 1, 0, 0, 0.004, 0, 0, 0, 0, 1, 0]
         let bytes = (pose + pose + pose).withUnsafeBytes { Data($0) }
         try check(purpose: .speech, joint: joint, targets: bytes)
         try check(purpose: .counsel, joint: "Su | expression", targets: bytes)
+        try check(purpose: .astonishment, joint: "Zhang | expression", targets: bytes)
+        XCTAssertThrowsError(try check(purpose: .astonishment, joint: "Su | expression", targets: bytes))
+        XCTAssertThrowsError(try check(purpose: .counsel, joint: "Zhang | expression", targets: bytes))
         try check(purpose: .protest, joint: "Danyun | expression", targets: bytes)
         XCTAssertThrowsError(try check(purpose: .counsel, joint: joint, targets: bytes))
         XCTAssertThrowsError(try check(purpose: .protest, joint: "Su | expression", targets: bytes))

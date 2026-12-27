@@ -46,19 +46,36 @@ def smile(rest, speaking, marks):
     opening = np.clip((motion - mid) / span, -.6, .6)
     support = smooth(.0128, .0032, np.abs(x)) * smooth(.010, .004, depth) * smooth(.013, .003, np.abs(z))
     result = rest.copy()
-    result[:, 2] += (.000682 + .001553 * opening) * support
+    result[:, 2] += (.000071 + .000236 * opening) * support
     # Let the very front of the upper lip turn up at the paired
     # peaks of the bow, preserving depth against the seated teeth.
     body = smooth(.0145, .008, np.abs(x)) * smooth(.003, -.0014, depth)
     upper = smooth(.013, .008, z) * smooth(-.0001, .0034, z)
     bow = np.exp(-((np.abs(x) - .0046) / .0031) ** 2)
-    result[:, 2] += .00074 * body * upper * (bow - .51)
+    result[:, 2] += .00043 * body * upper * (bow - .51)
     # The lower roll broadens below the opening. Fade out before the
     # inner margin and before the crease where the chin begins.
     lower = smooth(-.0009, -.005, z) * smooth(-.017, -.008, z)
     cushion = smooth(.019, .006, abs(x)) * smooth(.005, -.0006, depth)
     result[:, 2] -= .00091 * cushion * lower
     return result
+
+
+def repose(rest, marks):
+    """Offset the whole relaxed mouth, with no displacement of the upper nose or chin.
+
+    Carry the folded lining through the same translation as both margins.
+    This is a resting expression. The speaking and flute poses retain their
+    own openings, lengths and contact points.
+    """
+    high, low = rest[marks[[2, 6]]]
+    x, depth, z = (rest - .5 * (high + low)).T
+    span = smooth(.036, .021, abs(x)) * smooth(.021, .011, depth)
+    span *= smooth(.023, .009, abs(z))
+    stretch = .112 * x * span
+    # Let the corners turn upward gently relative to the central seam.
+    drop = (.00326 + .00082 * np.exp(-(x / .012)**2)) * span
+    return np.column_stack((stretch, np.zeros_like(x), -drop))
 
 
 def corner_lift(rest, marks):
@@ -71,7 +88,7 @@ def corner_lift(rest, marks):
     corners = np.exp(-((abs(x) - .020) / .0076)**2 - ((z - .003) / .0088)**2)
     corners *= smooth(.013, .004, depth) * smooth(.005, .014, abs(x))
     corners *= smooth(.035, .026, abs(x)) * smooth(.020, .013, abs(z - .003))
-    lift = (.00086 + .000643 * np.tanh(x / .011)) * corners
+    lift = (.00023 + .00022 * np.tanh(x / .011)) * corners
     return np.column_stack((np.zeros_like(x), .00062 * corners, lift))
 
 

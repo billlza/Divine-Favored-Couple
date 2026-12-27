@@ -71,9 +71,19 @@ VIEWS = {
     "yaochi_cell": 29,
     "yaochi_furnace": 27,
     "sword_tomb": 38,
+    "dan_ruins": 33,
+    "lingxi_storm": 38,
+    "council": 40,
+    "yaochi_garden": 46,
+    "yaochi_elixir": 50,
     "daluo": 10,
 }
 CUES = [
+    "yaochi_elixir",
+    "yaochi_garden",
+    "council",
+    "lingxi_storm",
+    "dan_ruins",
     "sword_tomb",
     "yaochi_furnace",
     "yaochi_cell",
@@ -156,6 +166,11 @@ def verify(walk, atlas):
         if len(frames) != count:
             raise ValueError(f"Repeated camera on {name}")
     details = (
+        "yaochi_elixir.silk", "yaochi_elixir.procession", "yaochi_elixir.scent",
+        "yaochi_garden.visit", "yaochi_garden.garden", "yaochi_garden.room",
+        "council.elders", "council.bottle", "council.awakening",
+        "lingxi_storm.buds", "lingxi_storm.flute", "lingxi_storm.breach",
+        "dan_ruins.trail", "dan_ruins.ashes", "dan_ruins.thanks",
         "sword_tomb.request", "sword_tomb.promise", "sword_tomb.startle",
         "yaochi_furnace.again", "yaochi_furnace.kiln", "yaochi_furnace.dust",
         "yaochi_cell.voice", "yaochi_cell.bars", "yaochi_cell.look",
@@ -193,6 +208,7 @@ def verify(walk, atlas):
     # The renderer compares centre and surround pixels. Ensure CI retains
     # the controls as well as every presentation that those checks used.
     mirrors = (
+        ("Dresser", ("left", "blank", "right", "hold")),
         ("Mirror", ("wait", "hold", "turn")),
         ("Glass", ("sleep", "awake", "lowered", "lit", "hold", "turn")),
     )
@@ -202,10 +218,16 @@ def verify(walk, atlas):
         if len(set(unique)) != len(unique):
             raise ValueError(f"Missing mirror transition in {name}")
     replays = (
+        ("resolve", "debate", "skyward", "danBai", "presenting", "pellet"),
+        ("breathing", "meditation", "threshold", "pressure", "goldenCore", "astonished", "gesture", "assurance", "glance"),
         ("knees", "refusal", "clench"),
         ("approach", "blinkstep", "kick", "balance", "temple"),
         ("dungeon", "shiver", "protest", "clap", "summons"),
         ("brazier", "glaze", "trial", "saucer", "realization"),
+        ("homage", "lowering", "bowFirst", "bowSecond", "bowThird", "rise", "remains"),
+        ("challenge", "embouchure", "reedNotes", "gust", "embrace", "guard", "gathering", "crescent", "edge", "sweep", "breach", "tumult", "rift", "sundering", "aftermath", "quiet"),
+        ("entrance", "whiteRobe", "boundHair", "doubleGrip", "follow", "precede", "gather", "hallway", "offering", "resting", "handle", "uncover", "hunyuan", "recognise", "confirm"),
+        ("ascent", "footOfHill", "sensing", "unmoved", "climbing", "mistEdge", "encounter", "courtesy", "invitation", "concealment"),
         ("ledge", "companions", "vigil"),
         ("grate", "crossing", "cell"),
         ("selfie", "presenter"),

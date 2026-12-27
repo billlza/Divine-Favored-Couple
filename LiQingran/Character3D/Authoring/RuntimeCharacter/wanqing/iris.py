@@ -12,9 +12,9 @@ EYE_SPAN = .032
 SIZE = 1024
 
 # The realtime chart sits on the outer cornea. Allow for the apparent
-# enlargement of the recessed iris, with a slightly wider pupil in shade.
-MAGNIFICATION = 1.046
-PUPIL_IN_SHADE = 1.434
+# projection of the recessed iris and its wider pupil in shade.
+MAGNIFICATION = .935
+PUPIL_IN_SHADE = 1.24
 
 
 def stroma(turns, radius, pupil):
@@ -42,11 +42,11 @@ def stroma(turns, radius, pupil):
     ray = periodic(rng, turns - .017 * across, 35)
     grain = (.18 * bundle + .26 * ray + .48 * fibres + .49 * ridges
              - .46 * crypts + .09 * rings + .28 * weave)
-    falloff = 1. - .934 * smooth(.673, .954, radius + .047 * fibres + .037 * bundle)
+    falloff = 1. - .849 * smooth(.689, .967, radius + .061 * fibres + .048 * bundle)
     # A warm band of fibres radiates out from the pupil. Its irregular
     # edge follows the collarette and recedes into the cooler limbus.
     copper = 1. - smooth(.46, .79, radius + .068 * fibres)
-    pigment = np.array([.0586, .0368, .0247]) + grain[..., None] * [.097, .061, .036]
+    pigment = np.array([.0561, .0357, .0223]) + grain[..., None] * [.097, .061, .036]
     pigment += copper[..., None] * [.0023, .00098, -.0029]
     edge = pupil + .003 * bundle + .0036 * roots
     margin = smooth(edge - .018, edge + .045, radius)
@@ -89,8 +89,23 @@ def globe(iris_diameter, pupil_diameter):
     # As the cornea turns away from the light, the sclera recedes into the
     # two corners. Keep the fine fibres visible through the limbal transition.
     corner = smooth(.0107, .0146, np.abs(x))
-    tide = np.exp(-((r - 1.021) / .18) ** 2)
+    tide = np.exp(-((r - 1.018) / .217) ** 2)
     cover = smooth(-.0015, .0044, y)
-    shade = (.94 - .214 * tide) * (1. - .644 * cover) * (1. - .424 * corner)
+    # Broad falloff towards the folded corners. Preserve the lighter
+    # shoulder of the sclera between those folds and the iris.
+    shade = (.852 - .265 * tide) * (1. - .702 * cover) * (1. - .482 * corner)
+    # Peripheral conjunctiva at the canthi. The fitted lids occlude
+    # the flanks of the globe long before they shade the limbus.
+    fold = smooth(.0082, .0129, np.abs(x))
+    white *= 1. - fold[..., None] * [.21, .35, .36]
     white *= 1. - corner[..., None] * [.044, .316, .341]
-    return iris + (white * shade[..., None] - iris) * smooth(.947, 1.153, r)[..., None]
+    # Scatter through the peripheral cornea before entering the white.
+    # The iris stays circular, with an irregular soft edge to its pigment.
+    rim = np.random.default_rng(419)
+    limbus = r + .017 * periodic(rim, turns, 43) + .013 * periodic(rim, turns, 11)
+    # Diffusion broadens the transition under the lid. The lower arc
+    # retains a narrow brown edge above the tear film.
+    transition = smooth(.935 - .035 * cover, 1.185 + .09 * cover, limbus)
+    if transition.shape != iris.shape[:2]:
+        raise ValueError("Limbal opacity must be scalar per texel")
+    return iris + (white * shade[..., None] - iris) * transition[..., None]

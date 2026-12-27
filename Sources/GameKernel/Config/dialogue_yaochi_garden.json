@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "yaochi_garden.visit",
+      "lines": [
+        {
+          "id": "yaochi_garden.visit.note",
+          "speaker": "不动声色",
+          "text": "玉瑶真人的神识扫了过来。张梦初心里发慌，脚下依旧不紧不慢。"
+        }
+      ]
+    },
+    {
+      "id": "yaochi_garden.garden",
+      "lines": [
+        {
+          "id": "yaochi_garden.garden.note",
+          "speaker": "山中灵气",
+          "text": "浓郁的灵气凝成了雾。别处难得一见的灵草，在这里竟长到了路边。"
+        }
+      ]
+    },
+    {
+      "id": "yaochi_garden.room",
+      "lines": [
+        {
+          "id": "yaochi_garden.room.note",
+          "speaker": "一间闺房",
+          "text": "玉瑶给他安排的这间房清雅整洁，处处留着女子用过的痕迹。张梦初望向房外，想起进入瑶池时的那一丝不安。"
+        }
+      ]
+    }
+  ]
+}

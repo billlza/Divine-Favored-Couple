@@ -1,6 +1,5 @@
 """Reopen compiled stage files with scripts disabled. Run through verify_wanqing.py."""
 
-import zipfile
 from pathlib import Path
 
 import bpy
@@ -11,6 +10,8 @@ from mathutils import Vector
 from pxr import Usd, UsdGeom
 
 from . import expression, rain_locks, ravel, sable
+from .actor_layers import material_folder
+from .portrait_library import dependencies as surface_links, inspect_links
 from .packages import TABLE_MAPS, WEATHER_MAPS, verify_runtime
 from .stature import METRES_PER_UNIT
 from .uv_check import source_charts
@@ -44,7 +45,7 @@ def reopen(path, *, camera, fps, end, dependencies=()):
         check(units.system == "METRIC" and abs(units.scale_length - METRES_PER_UNIT) < 1.e-6,
               f"Incorrect standing height scale in {path.name}")
     libraries = {item.filepath for item in bpy.data.libraries}
-    check(libraries == set(dependencies), f"Incorrect links in {path.name}: {libraries}")
+    check(libraries == set(dependencies) | surface_links(path.stem), f"Incorrect links in {path.name}: {libraries}")
     for library in bpy.data.libraries:
         check(Path(bpy.path.abspath(library.filepath)).is_file() and not library.is_missing, f"Missing {library.filepath}")
     images = [item for item in bpy.data.images if item.source == "FILE" and item.users]
@@ -52,6 +53,7 @@ def reopen(path, *, camera, fps, end, dependencies=()):
     for image in images:
         check(image.packed_file and not image.is_missing and min(image.size) > 0, f"Unreadable {image.name} in {path.name}")
     verify_textures(path.stem)
+    inspect_links(path.stem)
     source_charts(stage)
     check(stage.camera and stage.camera.name == camera and stage.cycles.transparent_max_bounces >= 64, f"Bad review setup in {path.name}")
     check(stage.frame_current == stage.frame_start == 1 and stage.frame_end == end and stage.render.fps == fps,
@@ -63,15 +65,15 @@ def reopen(path, *, camera, fps, end, dependencies=()):
 def packed_image(archive, name, dimensions):
     image = bpy.data.images[name]
     check(tuple(image.size) == dimensions, f"Unexpected size of {name} in Blender: {tuple(image.size)}")
-    member = zipfile.Path(archive, "textures/" + name)
+    member = archive / name
     size = image_size(member)
-    check(size == dimensions, f"{name} in {Path(archive.filename).name} is {size}, expected {dimensions}")
-    check(image.packed_file.data == member.read_bytes(), f"Packed {name} differs from {Path(archive.filename).name}")
+    check(size == dimensions, f"{name} in {member.name} is {size}, expected {dimensions}")
+    check(image.packed_file.data == member.read_bytes(), f"Packed {name} differs from {member.name}")
 
 
 def portrait_maps(package, albedo):
     """Preserve native colour resolution independently of the two-channel relief and fibre maps."""
-    with zipfile.ZipFile(package) as archive:
+    with material_folder(package) as archive:
         packed_image(archive, albedo, (4096, 4096))
         packed_image(archive, "TeaIris.png", (1024, 1024))
         if package.stem == "Qingran":
@@ -87,7 +89,7 @@ def portrait_maps(package, albedo):
 
 def packed_surfaces(package, sizes, *, colour="Albedo"):
     """Compare the actual packed images, including the data maps that have no colour transform."""
-    with zipfile.ZipFile(package) as archive:
+    with material_folder(package) as archive:
         for stem, size in sizes.items():
             for suffix in (colour, "Normal", "Roughness"):
                 packed_image(archive, stem + suffix + ".png", (size, size))
@@ -286,12 +288,12 @@ def verify(folder):
         check(group.hide_render == group.hide_viewport == hidden, f"Wrong meal visibility for {name}")
         group.hide_viewport = False
     bpy.context.view_layer.update()
-    supper = skin_check.Performance(rain / "Qingran.usdz", stage)
-    portrait_maps(rain / "Qingran.usdz", CHILLED)
-    packed_surfaces(rain / "Qingran.usdz", {ravel.KNEE.replace(" ", ""): ravel.KNEE_SIZE})
-    packed_surfaces(rain / "Qingran.usdz", {k: cut.size for k, cut in CUTS.items()}, colour="")
+    supper = skin_check.Performance(rain / "Qingran.usdc", stage)
+    portrait_maps(rain / "Qingran.usdc", CHILLED)
+    packed_surfaces(rain / "Qingran.usdc", {ravel.KNEE.replace(" ", ""): ravel.KNEE_SIZE})
+    packed_surfaces(rain / "Qingran.usdc", {k: cut.size for k, cut in CUTS.items()}, colour="")
     supper.worn_clothes(stage)
-    supper.oral_surfaces(stage, rain / "Qingran.usdz")
+    supper.oral_surfaces(stage, rain / "Qingran.usdc")
     face_check.motion(stage, supper.stage)
     meals = (1, 25, 49, 73, 97)
     supper.hands(stage, ("Storm", "Bed", "Await", "Taking", "Rinse"), meals)
@@ -320,9 +322,9 @@ def verify(folder):
     finally:
         stage.frame_set(original)
     skin_check.closeup(stage, "Playing portrait", ("Hairpin", "Hollow bamboo tube"), .63)
-    stream = skin_check.Performance(rain / "QingranFlute.usdz", stage)
-    portrait_maps(rain / "QingranFlute.usdz", "Porcelain.png")
-    stream.oral_surfaces(stage, rain / "QingranFlute.usdz")
+    stream = skin_check.Performance(rain / "QingranFlute.usdc", stage)
+    portrait_maps(rain / "QingranFlute.usdc", "Porcelain.png")
+    stream.oral_surfaces(stage, rain / "QingranFlute.usdc")
     stream.instrument(stage)
     pin_error = stream.motion(stage, knot.PIN, passage.inspection_frames())
     print(f"Matched pin, bead and silk in USD, max error {pin_error * 1.e6:.2f} µm")
@@ -340,7 +342,7 @@ def verify(folder):
     pack(stage)
     serving(stage)
     packed_surfaces(rain / "Hut.usdz", TABLE_MAPS)
-    with zipfile.ZipFile(rain / "Hut.usdz") as archive:
+    with material_folder(rain / "Hut.usdz") as archive:
         for stem, size in (("Exposeddaub", (512, 256)), ("Roofseep", (768, 384)), ("Wetalder", (1024, 512))):
             for layer in ("Albedo", "Normal", "Roughness"):
                 packed_image(archive, stem + layer + ".png", size)
@@ -358,7 +360,7 @@ def verify(folder):
     check({"Silver grass", "Rounded ledge stones", "Pine on ridge", "WaterReflectionDatum"} <= set(stage.objects.keys()),
           "Lost the reed bed, stones or reflection plane")
     banks(stage)
-    with zipfile.ZipFile(rain / "FluteBank.usdz") as archive:
+    with material_folder(rain / "FluteBank.usdz") as archive:
         packed_image(archive, "PinesprayAlbedo.png", (1024, 512))
     stage = reopen(art / "Handheld.blend", camera="Held", fps=24, end=250)
     packed_surfaces(rain / "Rental.usdz", {"Chencuff": 1024})

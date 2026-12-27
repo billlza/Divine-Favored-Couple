@@ -68,6 +68,7 @@ def chapter(path, maps, rain, *, riverside):
     from actor import export_usdz
     from lib import halt
     from shape_normals import write_normals
+    from wanqing.texture_storage import pack_portrait
     from wanqing import (
         clearance,
         cloth_light,
@@ -106,6 +107,11 @@ def chapter(path, maps, rain, *, riverside):
     halt.if_warned()
     # Keep the 4K face in both performances. The smaller normal and roughness
     # maps are already band-limited, and scenery retains its own export budget.
+    # Pack once, before either writer sees the image. Both the reopened
+    # chapter and the USD must retain identical encoded bytes.
+    if bpy.ops.file.pack_all() != {"FINISHED"}:
+        raise RuntimeError(f"Could not pack the textures for {name}")
+    pack_portrait(bpy.data.images["Porcelain.png" if riverside else weather.CHILLED])
     export_usdz(name, True, output=rain, texture_limit=4096)
     shading = skin_shading.prepare(bpy.context.scene, passage.inspection_frames()) if riverside else None
     write_normals(rain / (name + ".usdz"), verify_shared=riverside, smooth_skin=shading, prepare_animation=eyelids.resample)
@@ -137,6 +143,8 @@ def build(output):
 
     halt.on_warnings()
     from hut import hut
+    from wanqing.actor_layers import install_layers
+    from wanqing.portrait_library import share_surfaces
     from wanqing_bank import river
     from wanqing_handset import handheld
     from wanqing_store import build as wood_store
@@ -155,6 +163,9 @@ def build(output):
         handheld(rain)
         threshold(rain)
         wood_store(folder, rain)
+    halt.if_warned()
+    share_surfaces(folder, native)
+    install_layers(rain)
     halt.if_warned()
     print(f"Wanqing build complete in {output}")
 

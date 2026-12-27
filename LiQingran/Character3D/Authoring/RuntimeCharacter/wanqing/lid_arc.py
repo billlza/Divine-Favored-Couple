@@ -24,8 +24,8 @@ def sclera(points):
     side = smooth(.041, .046, np.abs(x)) * smooth(.010, .005, np.abs(z - .0282))
     turn = smooth(-.094, -.0867, y)
     result = points.copy()
-    result[:, 0] += .001218 * np.sign(x) * side * (.19 + .81 * turn)
-    result[:, 1] += .000746 * side
+    result[:, 0] += .00133 * np.sign(x) * side * (.19 + .81 * turn)
+    result[:, 1] += .00059 * side
     return result
 
 
@@ -45,6 +45,27 @@ def hold_corner(rest, closed):
     return result
 
 
+def fit_closure(rest, closed):
+    """Carry the inner fold around the duct as the upper lid settles.
+
+    In the uncorrected blink the upper edge passes the lower one even
+    at the medial attachment. Its first two rings turn inside out there.
+    Share the turn between the upper and lower margins, stopping before
+    the free edge crosses the globe. Use the open pose to identify the
+    two banks since they are nearly coincident in the closing pose.
+    """
+    x, depth, z = np.moveaxis(rest, -1, 0)
+    hinge = smooth(.012, .016, abs(x)) * smooth(.0227, .0204, abs(x))
+    hinge *= smooth(-.088, -.094, depth) * smooth(.015, .022, z) * smooth(.032, .027, z)
+    # Three quarters of the travel belongs to the mobile upper rim.
+    # Its small forward roll keeps the wall of the duct from flattening.
+    turn = hinge * (smooth(.024, .0275, z) - .25)
+    result = hold_corner(rest, closed)
+    result[..., 1] -= .0008 * turn
+    result[..., 2] += .002 * turn
+    return result
+
+
 def weight(closure):
     return 4. * closure * (1. - closure)
 
@@ -60,6 +81,25 @@ def sculpt(rest, closed):
     result = rest.copy()
     result[:, 1] -= depth
     return result
+
+
+def relaxed(rest, closed):
+    """Rest the lids and their lashes slightly farther along the same corneal arc.
+
+    The sagitta is quadratic in travel. Recomputing it with the remaining
+    travel exactly reproduces the original arc up to the closed endpoint.
+    """
+    initial = rest.reshape(-1, 3)
+    end = closed.reshape(-1, 3)
+    # Fade before the corner. The socket turns behind the globe
+    # here and must retain its exact overlap with the scleral return.
+    # Drape the central arch over the iris. Ease the extra travel out
+    # before the temporal shoulder, leaving the canthi open.
+    span = np.abs(initial[:, :1])
+    arch = smooth(.019, .029, span) * smooth(.041, .032, span)
+    start = (.063 + .069 * arch) * smooth(.044, .035, span)
+    bend = sculpt(initial, end) - initial
+    return (initial + start * (end - initial) + weight(start) * bend).reshape(rest.shape)
 
 
 def segments(first, last):

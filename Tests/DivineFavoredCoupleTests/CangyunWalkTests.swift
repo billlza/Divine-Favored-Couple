@@ -91,8 +91,9 @@ final class CangyunWalkTests: XCTestCase {
         XCTAssertEqual(CangyunJourney.stops.map(\.id), [
             "wanqing", "mountain_patrol", "qingyun", "qingyun_duel", "tianquan", "ascendant_lodge",
             "jiange", "wetland", "lingxi", "longteng", "dead_site", "linchuan", "blood_kiln",
-            "sect_sendoff", "zhongzhou", "ruins", "wilds", "sect_standoff", "rosy_cliff", "yaochi_cell", "sword_tomb",
-            "yaochi_furnace", "shelter", "clear_pool", "zhenwu", "sky_barge", "tiger_spire",
+            "sect_sendoff", "zhongzhou", "ruins", "wilds", "sect_standoff", "rosy_cliff", "yaochi_cell",
+            "sword_tomb", "yaochi_furnace", "lingxi_storm", "dan_ruins", "council", "yaochi_garden",
+            "yaochi_elixir", "shelter", "clear_pool", "zhenwu", "sky_barge", "tiger_spire",
             "thunder_basin", "peach_isle", "vault", "yueying", "spirit_mine", "cangbo", "nightclub",
             "pingxi_flight", "pingxi", "hunter_house", "youdu", "tiger_sword", "demon_tower",
             "undercourt", "north_gate", "wedding", "farewell", "canglan", "soul_room", "gate_mirror",

@@ -20,7 +20,7 @@ def lashes(rest, shut, radii, *, upper):
     t = np.linspace(0., 1., rest.shape[1])
     thickness = rng.uniform(.81, 1.13, (len(rest), 1))
     # The lower row is a faint fringe. The denser upper fan also defines the lash line.
-    density = 2.26 if upper else .596
+    density = 2.56 if upper else 1.26
     # Taper the tips sooner and vary the fan across the lid. Keep the
     # inner corner light, with a slightly fuller arch outside the iris.
     arc = smooth(.019, .033, np.abs(rest[:, :1, 0]))
@@ -30,8 +30,19 @@ def lashes(rest, shut, radii, *, upper):
     reach = rng.uniform(-.84, .75, (len(rest), 1, 1))
     tilt = rng.uniform(-1., 1., len(rest))
     drift = np.zeros((len(rest), 1, 3))
-    drift[:, 0, 0] = (.000749 if upper else .000297) * tilt
-    drift[:, 0, 2] = (.00117 if upper else -.000385) * np.abs(tilt)
+    drift[:, 0, 0] = (.000882 if upper else .00057) * tilt
+    drift[:, 0, 2] = (.00097 if upper else -.00062) * np.abs(tilt)
+
+    # Sweep the outer lashes laterally. The quadratic falloff below
+    # leaves every follicle attached for the full blink.
+    outer = arc[:, 0] * np.sign(rest[:, 0, 0])
+    drift[:, 0, 0] += (.00222 if upper else .00126) * outer
+    drift[:, 0, 2] += (.00157 if upper else -.00151) * arc[:, 0] * (.71 + .29 * tilt)
+
+    # At the temple the longest lashes sweep down into the fringe at
+    # quarter closure. Curl them closer to the lid, keeping the roots fixed.
+    if upper:
+        drift[:, 0, 1] += .00132 * smooth(.035, .043, np.abs(rest[:, 0, 0]))
 
     def extended(locks):
         return locks + (reach * (locks[:, -1:] - locks[:, -2:-1]) + drift) * (t**2)[None, :, None]
@@ -140,11 +151,19 @@ def loose_sides(curves, radii, *, samples=14):
     result[:, :, 1] -= .0138 * jaw * smooth(-.104, -.044, result[:, :, 2])
     result[:, :, 1] += .71 * jaw * np.maximum(-.083 - result[:, :, 1], 0.)
     result[:, :, 2] += .248 * np.maximum(-result[:, :, 2], 0.)
+    # A few loose locks on the windward outline stream away from the
+    # ear. Adjacent strands share a bow but split again at the tip.
+    outside = smooth(-.055, -.068, curves[:, :1, 0])
+    escape = outside * smooth(.27, .89, np.cos(phase))
+    drift = smooth(.16, .95, t) * (.061 + .022 * np.cos(phase + 5.3 * t))
+    result[:, :, 0] -= escape * (drift + .021 * np.sin(np.pi * t))
+    result[:, :, 1] += escape * .017 * smooth(.1, .85, t)
     # The original radii describe a clump in the full groom. At the cheek
     # these are individual hairs, tapering from the ear towards the collar.
     # Several nearly parallel guards overlap at the jaw. Decrease their
     # optical width together as they leave the much denser hair at the ear.
-    fibre = radii * (1.21 - 1.127 * smooth(.225, .76, t))
+    taper = smooth(.225, .76, t)
+    fibre = radii * (1.21 - (1.127 - .55 * escape) * taper)
     combined = np.concatenate((result, fibre[:, :, None]), axis=2)
     strands = np.stack([by_length(path, samples) for path in combined])
     # With even spacing a short relaxation rounds the cheek without
@@ -211,13 +230,32 @@ def crown_wisps(curves, centre):
     curve = loose_crown(curves)
     phase = np.arange(len(curves))[:, None] * 2.397
     high = .5 + .5 * np.sin(phase)
-    crest = .0038 + .0094 * high
+    crest = .0045 + .0126 * high
     # The shorter strokes are already close to the silverwork.
     arch = np.sin(np.pi * along) * smooth(.038, .110, length)
     lift = crest * (1 + .18 * np.cos(5.3 * along + phase)) * arch
     curve[:, 1:-1] += lift[:, 1:-1, None] * outward[:, 1:-1]
-    for _ in range(2):
-        curve[:, 1:-1] += .182 * (curve[:, :-2] - 2 * curve[:, 1:-1] + curve[:, 2:])
+    # Off the left temple the long guards lift out of the plume,
+    # then turn back into the tied hair below the silver pin. The
+    # return is shorter than the rise. Keep both attachments fixed.
+    temple = smooth(-.045, -.072, curve[:, :1, 0]) * smooth(.082, .13, length)
+    air = temple * (.26 + .74 * high)
+    bow = smooth(.0, .31, along) * smooth(.83, .31, along)
+    lift = air * bow
+    # Wind lifts individual arches before they re-enter the knot. Use a
+    # different lateral phase on each guide rather than a parallel fan.
+    gust = lift * np.sin(10.4 * along + 1.41 * phase)
+    curve[:, :, 0] -= lift * (.014 + .034 * high) + .008 * gust
+    curve[:, :, 1] -= lift * (.008 + .01 * np.cos(phase))
+    curve[:, :, 2] += lift * (.014 * np.sin(8. * along + phase) - .007) + .006 * gust
+    # Re-space the windward guards over their longer arch. Spending
+    # several stations inside the bun left a single sharp elbow in
+    # the free, backlit span. Hold both ends of every strand fixed.
+    for idx in np.flatnonzero(temple[:, 0] > 0.):
+        uniform = by_length(curve[idx], len(along[idx]))
+        curve[idx, 1:-1] += temple[idx, 0] * (uniform[1:-1] - curve[idx, 1:-1])
+    for _ in range(4):
+        curve[:, 1:-1] += .206 * (curve[:, :-2] - 2 * curve[:, 1:-1] + curve[:, 2:])
     return curve
 
 
@@ -379,7 +417,7 @@ def gather_lining(rest, columns, *, wind=None):
     centre = grid.mean(axis=1, keepdims=True)
     reach = smooth(1.385, 1.085, centre[:, :, 2:])
     # As the locks fan out the lining carries only the broad, soft bend.
-    section = grid + reach * (centre - grid) * (.556, .74, .86)
+    section = grid + reach * (centre - grid) * (.713, .74, .86)
     if wind is None:
         moved = shoulder_sweep(section.reshape(-1, 3)).reshape(grid.shape)
     else:
@@ -429,15 +467,21 @@ def hanging_guide(rest, bent, gust, *, stray=False):
     # use the same side of the part to choose their shared curl.
     x = np.interp(stations[-1] * .43, stations, rest[:, 0])
     # Gather into 30 mm sections without snapping the paths at their boundaries.
-    offset = x / .030 + .069 * gust
+    offset = x / .030 + .047 * gust
     band = offset - .143 * np.sin(2 * np.pi * offset)
-    phase = 1.76 * band - 2.71 + .46 * gust
+    phase = 1.76 * band - 2.71 + .28 * gust
     drop = np.maximum(0., 1.445 - rest[:-1, 2])
     free = smooth(.008, .212, drop)
-    turn = .755 - .039 * band + .018 * np.sin(phase) + .051 * gust
-    arc = .38 * np.sin(20.4 * drop + phase) * smooth(.079, .388, drop)
-    tip = smooth(.748 + .023 * np.sin(phase), 1., t)
-    pitch = turn + arc - tip * (.786 + .316 * np.cos(band * 1.74 + .91) + .228 * gust)
+    # Fan the longer tresses out by angle, not by moving their tips.
+    # The leeward side trails the windward section by part of a wave.
+    # Lift some grouped lengths over the adjacent fall, exposing gaps
+    # through the lower half of the curtain. Let the shorter turn begin
+    # sooner, then vary the return by strand within the same lock.
+    fan = np.sin(band * 2.43 - .4)
+    turn = .875 - .072 * band + .159 * fan + .112 * gust
+    arc = .445 * np.sin(17.4 * drop + phase) * smooth(.037, .31, drop)
+    tip = smooth(.727 + .046 * fan + .032 * gust, 1., t)
+    pitch = turn + arc - tip * (.91 + .44 * np.cos(band * 1.74 + .91) + .291 * gust)
     rear = .136 + .102 * np.sin(15.7 * drop + phase) + .064 * gust
     if stray:
         # A few peripheral hairs leave the dense part at the nape and
@@ -445,11 +489,18 @@ def hanging_guide(rest, bent, gust, *, stray=False):
         air = np.maximum(0., 1.513 - rest[:-1, 2])
         free = smooth(.008, .17, air)
         lift = smooth(.1, .24, t) * smooth(.897, .58, t)
-        pitch += lift * (.386 + .307 * np.cos(phase)) + .338 * np.cos(12.4 * t + phase)
+        pitch += lift * (.42 + .24 * np.cos(phase)) + .263 * np.cos(10.8 * t + phase)
         rear += .122 * smooth(.339, .047, air) + .056 + .083 * np.sin(5.7 * t + phase)
     target = np.column_stack((-np.sin(pitch) * np.cos(rear), np.sin(rear), -np.cos(pitch) * np.cos(rear)))
     fall = direction(np.diff(bent, axis=0))
     tangent = direction(fall + free[:, None] * (target - fall))
+    # The fourteen-station outer wisps have much longer segments than
+    # the main fall. Round their directions before tracing at rest length,
+    # otherwise abrupt changes of angle form jagged lines against the sky.
+    if stray:
+        for _ in range(2):
+            bend = tangent[:-2] + tangent[2:] - 2. * tangent[1:-1]
+            tangent[1:-1] = direction(tangent[1:-1] + .23 * free[1:-1, None] * bend)
     return _trace(rest[0], length, tangent)
 
 
@@ -461,7 +512,7 @@ def loose_lock(rest, moved, turn, *, tip_width, gust, stray=False):
     middle = hanging_guide(rest[:, 1], moved[:, 1], gust, stray=stray)
     lengths = np.linalg.norm(np.diff(rest[:, 1], axis=0), axis=1)
     travel = np.r_[0., np.cumsum(lengths)] / lengths.sum()
-    _taper(rest, moved, turn, middle, travel, .634, tip_width)
+    _taper(rest, moved, turn, middle, travel, .492 + .111 * gust, tip_width)
 
 
 def comb_lengths(rest, moved, turn, *, tip_width, gust, riverside=False):

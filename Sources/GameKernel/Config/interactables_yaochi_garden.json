@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "yaochi_garden.visit.inspect",
+      "position": {
+        "x": -0.433,
+        "y": 10.427,
+        "z": 22.214
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "留意山道上的来客",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "yaochi_garden.visit"
+    },
+    {
+      "id": "yaochi_garden.garden.inspect",
+      "position": {
+        "x": 0.317,
+        "y": 13.661,
+        "z": -10.641
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "近看雾里的灵草",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "yaochi_garden.garden"
+    },
+    {
+      "id": "yaochi_garden.room.inspect",
+      "position": {
+        "x": 0.381,
+        "y": 13.661,
+        "z": -29.311
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "从客舍回望",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "yaochi_garden.room"
+    }
+  ]
+}

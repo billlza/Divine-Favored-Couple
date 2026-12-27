@@ -13,10 +13,10 @@ from .loom import smooth
 BROW_COMB = (
     (-67, -68, -2, .80), (-64, -65, -6, .64), (-60, -61, 14, .74), (-56, -59, 21, .66),
     (-51, -51, 28, .79), (-46, -49, 33, .77), (-41, -46, 36, .56), (-37, -45, 30, .46),
-    (-31, -39.7, 36.4, .65), (-25, -37.3, 33.6, .89), (-19, -34.2, 36.7, .85), (-15, -30.5, 38.1, .52),
-    (-10, -27.2, 34.7, .89), (-5, -20.7, 37.5, .58), (0, -16.9, 36.3, .95), (6, -12.6, 34.0, .98),
-    (11, -8.9, 36.8, .76), (16, -4.1, 39.9, .43), (22, 2.1, 35.6, .92), (27, 7.6, 37.2, .71),
-    (34, 40, 30, .52), (41, 43, 29, .79), (46, 47, 28, .72), (51, 55, 19, .86),
+    (-31, -42.6, 30.2, .63), (-25, -37.8, 31.8, .76), (-19, -34.7, 36.2, .49), (-15, -29.4, 33.3, .54),
+    (-10, -26.7, 28.4, .76), (-5, -20.9, 34.1, .55), (0, -8.3, 32.4, .66), (6, -5.1, 28.4, .86),
+    (11, -3.8, 31.1, .52), (16, .9, 36.9, .46), (22, 6.4, 29.6, .74), (27, 10.7, 34.8, .57),
+    (34, 38.6, 33.2, .51), (41, 41.4, 26.8, .76), (46, 48, 24, .62), (51, 55, 19, .86),
     (55, 64, 8, .73), (60, 64, -6, .49), (64, 68, -3, .58), (67, 69, 6, .85),
 )
 
@@ -41,6 +41,50 @@ def tier_offset(index, t):
     spacing = .0068 + .010 * arch
     stagger = .25 if (index // TIERS) % 2 == 0 else -.25
     return spacing * (depth_tier(index) + stagger * arch)
+
+
+# Lateral controls at the last overlap and on the free arc, in head-local
+# millimetres. The two sides of a part turn as a group, while the inner
+# and outer wisps of that group leave it at different angles.
+_BROW_ARCS = {
+    # guide: (shoulder, bend, approach)
+    -37: (-34., -41., -47.),
+    -31: (-30., -39., -45.),
+    -25: (-24., -34., -41.),
+    -19: (-21., -33., -34.),
+    -15: (-22., -29., -33.),
+    -10: (-21., -28., -26.),
+    -5: (-11., -17.8, -23.),
+    0: (-3.8, -6., -6.),
+    6: (1., -1., -3.),
+    11: (2., 3., 2.),
+    16: (6., 8., 8.),
+    22: (12., 16., 12.),
+    27: (15., 16.5, 17.),
+    34: (30., 32., 39.),
+    41: (37., 43., 41.),
+}
+
+
+def _brow_fall(t, arc, end, comb_x):
+    """Join the fitted crown to a cubic curve with an independent tip tangent."""
+    if end not in _BROW_ARCS:
+        return arc
+    shoulder, bend, approach = _BROW_ARCS[end]
+    u = np.clip((t - .70) / .30, 0., 1.)
+    v = 1. - u
+    stroke = v**3 * shoulder + 3. * v * u * (v * bend + u * approach) + u**3 * comb_x
+    x = arc + smooth(.702, .83, t) * (stroke - arc)
+    # Pull the supporting strokes towards the dense group on either
+    # side of each part. Keep the joint with the crown overlapped.
+    lean = np.interp(end, (-37., -25., -15., -5., 0., 6., 16., 27., 34., 41.),
+                     (0., -1.8, -1.1, -1.85, 1.24, .5, -.13, .28, 1.46, .57))
+    # Offset the opening height and use a broad arch on the longer
+    # return. The smaller break on the far side fans out sooner.
+    outward = smooth(-8., 18., end)
+    start = .737 + .036 * outward
+    arch = np.sin(np.pi * smooth(start, 1., t))
+    return x + lean * arch
 
 
 def _frontal_arc(t, index, end, comb_x, curve, inner_left, jitter):
@@ -88,17 +132,31 @@ def _frontal_arc(t, index, end, comb_x, curve, inner_left, jitter):
     # The brow separates into a broad sweep, a short break and a smaller
     # return. The last arch bends as one before the tips diverge.
     group = np.interp(end, (-31., -19., -10., -5., 6., 16., 22., 27., 34.),
-                      (0., -1.45, -1.28, 1.67, 1.87, .47, 1.68, 1.22, 0.))
+                      (0., -1.72, -1.38, 1.94, 1.52, .76, 2.04, 1.41, 0.))
     x += group * np.sin(np.pi * smooth(.67, 1., t))
     # Keep the bases together over the brow. The shorter strands leave
     # the mass at different heights and turn in again just at the tip.
-    split = .77 + .048 * np.cos(1.57 * index)
+    split = .766 + .061 * np.cos(1.57 * index)
     turn = smooth(split, .978, t)
-    curl = 1.04 * np.sin(1.81 * index) + .85 * np.sin(.54 * index)
+    curl = 1.29 * np.sin(1.81 * index) + .96 * np.sin(.54 * index)
     x += curl * fringe * np.sin(np.pi * turn)
+    # Offset the bend of neighbouring wisps without shifting their roots
+    # or last tangent. The brow shows through at different heights.
+    sweep = smooth(.656, .784, t) * smooth(.907, .788, t)
+    x += 1.12 * fringe * sweep * np.sin(index * 1.33 + .47)
+    # The short tips turn back towards their own group. Keep the root
+    # and the endpoint fixed while breaking up the straight final chord.
+    end_bend = smooth(.72, .91, t) * smooth(1., .91, t)
+    x += 2.47 * fringe * end_bend * np.cos(1.19 * index + .55)
+    # A shallow reverse curve in the lower sweep gives the central
+    # wisps different exit tangents while keeping the root fixed.
+    # The narrow strokes at the nose cannot carry the same bend as
+    # the wider locks. Keep their offset below the section width.
+    shoulder = smooth(9., 27., abs(comb_x))
+    x += 1.92 * fringe * shoulder * np.sin(2.29 * index) * np.sin(np.pi * smooth(.806, 1., t))
     for _ in range(3):
         x[1:-1] += .25 * (x[:-2] + x[2:] - 2. * x[1:-1])
-    return x
+    return _brow_fall(t, x, end, comb_x)
 
 
 def _section(t, index, x, height, tier):
@@ -127,23 +185,40 @@ def _half_width(t, end, width, taper, inner_left):
     part = abs(end) / 67.
     half = width * (.61 + .87 * np.sin(t * np.pi * .72)) * (1 - (1 - taper) * smooth(.73, .973, t))
     half *= 1 + (.053 + .165 * part) * smooth(.048, .37, t) * smooth(.936, .69, t)
-    # Hold the lower part together until the fringe divides at the brows.
+    # The broad side sweep separates above the fine locks on the bridge.
     separate = smooth(.785, .929, t) * smooth(42., 19., abs(end))
-    half *= 1. + .405 * separate
+    half *= 1. - .312 * separate
     body = smooth(.564, .724, t) * smooth(.93, .807, t)
     # Fill the wedge where the long sweep leaves the short return.
     # Keep this backing well above the ends so the eyebrows still show.
     backing = smooth(8., 22., end) * smooth(44., 33., end)
-    half *= 1. + body * (.178 * smooth(46., 23., abs(end)) + .34 * backing)
+    half *= 1. + body * (.064 * smooth(46., 23., abs(end)) + .15 * backing)
     # Widen the body of each lock before it tapers. Isolated wisps
     # follow a smaller radius and peel away from the fuller locks.
     half *= 1. + separate * (.58 * (taper - .82) - .12 * smooth(.87, 1., t))
     half *= 1 + .156 * smooth(.07, .26, t) * smooth(.7, .43, t)
-    # The diagonal part opens just above the brow. Let the short
-    # strokes break cleanly while retaining the dense layer above.
-    cut = smooth(.682, .931, t) * smooth(.999, .824, t)
-    half *= 1. - .206 * cut * smooth(42., 23., abs(end))
-    half *= 1. - (.146 * smooth(50., 28., abs(end)) + .054 * inner_left) * smooth(.635, .85, t)
+    # The main tresses carry their mass almost to the lashes. Thin locks
+    # leave the shared arc higher up. Spread at the final section belongs
+    # to the individual silk tips in the atlas, not a flared ribbon.
+    primary = smooth(.43, .75, taper)
+    forehead = smooth(47., 28., abs(end))
+    release = .702 + .085 * primary - .022 * inner_left
+    bridge = smooth(21., 7., abs(end - 9.))
+    tip = width * (.23 + .79 * primary) * (1. - .23 * smooth(.92, 1., t))
+    tip *= 1. + .49 * bridge * smooth(.85, 1., t)
+    half += forehead * smooth(release, .878, t) * (tip - half)
+    # Let the two sides of the part narrow before the twist. Keep the
+    # dense middle through the brow and gather its tips less abruptly.
+    shoulder = smooth(.748, .842, t) * smooth(.97, .81, t)
+    half *= 1. - forehead * (.29 - .16 * primary) * shoulder
+    half *= 1. + .22 * forehead * primary * smooth(.86, .99, t)
+    # Keep the long bundles full to the cut but let the shorter
+    # flanking locks diverge into the thinner supporting layer.
+    gather = np.interp(end, (-47., -37., -26., -12., -5., 0., 7., 18., 27., 34., 41., 50.),
+                     (0., .26, .47, .1, .52, .39, .08, .17, .39, .32, .23, 0.))
+    start = .741 + .031 * smooth(-4., 23., end)
+    half *= 1. - gather * smooth(start, .866, t) * smooth(1., .89, t)
+    half *= 1. - .11 * (1. - forehead) * smooth(.86, 1., t)
     return half
 
 
@@ -182,12 +257,61 @@ def progress(t, edge):
     # The stations are in the same head frame as BROW_COMB.
     power = np.interp(edge * 1000.,
                       [-45., -38., -25., -18., -12., -6., 2., 9., 14., 40., 48.],
-                      [1.12, 1.45, 1.58, .93, 1.57, .81, .64, 1.67, 1.83, 1.23, 1.12])
+                      [1.12, 1.13, .84, .94, 1.22, .79, .61, 1.01, 1.31, .90, 1.12])
     along = t**power
-    brow = smooth(.022, .008, abs(edge + .0031))
-    # Keep the airy gaps, finish in shorter strokes at the cut edge.
-    cut = .013 * brow * smooth(.774, 1., t)
-    return along - cut * np.sin(np.pi * smooth(.719, 1., t))
+    # Stretch the body of each bundle, then catch up over the cut.
+    # The rising ramp has maximum slope 1.5 / .23. Its largest delay
+    # (.082) keeps the derivative below .54, less than the minimum
+    # speed of t**power on this interval (.61). No UV row can turn
+    # back on its neighbour, even between sampled mesh sections.
+    reach = np.interp(edge * 1000., (-49., -39., -27., -17., -5., 1., 7., 14., 39., 48.),
+                      (0., .06, .076, .01, .082, .01, .073, 0., .04, 0.))
+    hold = smooth(.653, .883, t) * smooth(1., .883, t)
+    return along - reach * hold
+
+
+def trailing_hairs(line, width, index, count, rng):
+    """Fine guard hairs follow the dressed lock, then part with their own weight.
+
+    The card centre already includes the crown lift. Keep the inner fibres
+    buried until the bend, and let the longer flyaways rise gradually out
+    of the surface. A smooth secondary bow keeps the exposed part of each
+    guide continuous when reduced to the mobile mesh's eleven stations.
+    """
+    t = np.linspace(0., 1., len(line))
+    brow = smooth(.049, .025, abs(line[-1, 0]))
+    for j in range(count):
+        phase = rng.uniform(-np.pi, np.pi)
+        lean = 2. * (j + rng.uniform(.09, .91)) / count - 1.
+        release = rng.uniform(.38, .71)
+        loose = smooth(release, .98, t)
+        bow = np.sin(np.pi * smooth(release - .12, 1., t))
+        outside = j in (0, count - 1)
+        spread = .0043 + .013 * outside
+        drift = spread * (.43 * lean + .66 * np.sin(phase))
+        # A few long strands escape the outline. Inner fibres stay
+        # closer to the visible cut where the lock has more weight.
+        along = rng.uniform(-.010, .0090) * (1. - .38 * brow * (not outside))
+        strand = line.copy()
+        strand[:, 0] += lean * width * (.57 + .37 * loose)
+        strand[:, 0] += drift * loose + spread * .59 * np.cos(phase) * bow
+        # A single finer wisp can slip across its neighbour. Keep the
+        # rest with the parent bundle, especially over the upper lids.
+        if j == 0:
+            strand[:, 0] += .0083 * brow * np.sin(index * 2.13) * smooth(.69, 1., t)
+            strand[:, 2] -= .0031 * brow * loose
+        strand[:, 1] += .0016 * (1. - loose) - (.0017 + .0038 * outside) * bow - .00073 * loose
+        # Off the centreline the brow curves away. At the temples an
+        # inward wisp needs to stand farther in front of the lashes.
+        inward = np.maximum(0., abs(line[:, 0]) - abs(strand[:, 0]))
+        strand[:, 1] -= 1.46 * inward * smooth(.033, .057, abs(line[:, 0])) * smooth(.10, .06, line[:, 2])
+        strand[:, 2] += along * loose
+        for _ in range(3):
+            strand[1:-1] += .23 * (strand[2:] + strand[:-2] - 2. * strand[1:-1])
+        # The projected area varies continuously through the bend. A long
+        # guard tapers later than the soft, shorter hairs over the part.
+        radius = rng.uniform(.000055, .000119) * (1. - .992 * t ** (4.2 + .94 * np.sin(phase + index)))
+        yield strand, radius
 
 
 class CheekArc(NamedTuple):

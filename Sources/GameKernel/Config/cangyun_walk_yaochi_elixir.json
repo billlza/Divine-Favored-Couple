@@ -1,0 +1,36 @@
+{
+  "version": 3,
+  "id": "yaochi_elixir",
+  "spawn": {
+    "x": -1.971,
+    "distance": -46
+  },
+  "pavingStartsAt": -51.5,
+  "roofs": [
+    {
+      "near": -20.36,
+      "far": 7.74,
+      "height": 18.881
+    },
+    {
+      "near": 8.07,
+      "far": 31.86,
+      "height": 20.666
+    }
+  ],
+  "stations": [
+    {"distance": -52, "left": -5.66, "right": -0.686, "height": 12.311, "district": "瑶池 · 白衣"},
+    {"distance": -41, "left": -3.338, "right": 0.746, "height": 12.311},
+    {"distance": -35, "left": -1.088, "right": 1.744, "height": 12.716, "district": "瑶池 · 水榭"},
+    {"distance": -29, "left": -1.098, "right": 1.754, "height": 12.716},
+    {"distance": -22, "left": -2.058, "right": 1.636, "height": 13.51, "district": "瑶池 · 廊前"},
+    {"distance": -14, "left": -1.937, "right": 1.937, "height": 13.51},
+    {"distance": -7, "left": -1.887, "right": 1.887, "height": 13.51, "district": "瑶池 · 引路"},
+    {"distance": 1, "left": -1.75, "right": 1.75, "height": 13.51},
+    {"distance": 8, "left": -1.467, "right": 1.467, "height": 13.51, "district": "瑶池 · 香案"},
+    {"distance": 15, "left": -1.793, "right": 1.793, "height": 13.51},
+    {"distance": 23, "left": -1.649, "right": 1.649, "height": 13.51, "district": "瑶池 · 丹香"},
+    {"distance": 31, "left": -2.6, "right": 1.222, "height": 13.51},
+    {"distance": 36, "left": -3.758, "right": 0.524, "height": 13.51}
+  ]
+}

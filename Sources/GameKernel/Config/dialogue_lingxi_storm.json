@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "lingxi_storm.buds",
+      "lines": [
+        {
+          "id": "lingxi_storm.buds.note",
+          "speaker": "风起",
+          "text": "原先还明亮的天色沉了下来。风贴着桃林灌进谷里，藏在叶间的新蕊也跟着颤动。"
+        }
+      ]
+    },
+    {
+      "id": "lingxi_storm.flute",
+      "lines": [
+        {
+          "id": "lingxi_storm.flute.note",
+          "speaker": "对峙",
+          "text": "琼华真人把长笛横到唇边。风里站着的陈怀安怀抱长剑，没有回答她。"
+        }
+      ]
+    },
+    {
+      "id": "lingxi_storm.breach",
+      "lines": [
+        {
+          "id": "lingxi_storm.breach.note",
+          "speaker": "一剑",
+          "text": "那些修士都看见了。琼华的小世界里血云蔽日，阴兵成阵，陈剑尊却只出了一剑。"
+        }
+      ]
+    }
+  ]
+}

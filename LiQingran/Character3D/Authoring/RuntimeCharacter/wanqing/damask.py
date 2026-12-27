@@ -39,6 +39,13 @@ CREASES = (
     (.223, .297, .068, .269, -.018, .017),
     (.275, .332, .170, .245, .022, .013),
     (.351, .348, .312, .232, -.015, .008),
+    # Short bias folds dividing at the elbow. End each pair early
+    # enough to leave a broad area of undisturbed silk between fans.
+    (.331, .168, .386, .220, .008, .0048),
+    (.202, .149, .135, .189, -.006, .005),
+    (.167, .280, .071, .248, .009, .006),
+    (.394, .287, .273, .329, .012, .009),
+    (.455, .323, .509, .279, -.005, .006),
     (.084, .459, .192, .307, .015, .011),
     (.161, .448, .219, .346, -.007, .006),
     (.228, .460, .341, .363, .021, .019),
@@ -86,12 +93,14 @@ def creases(size):
             v = ((dx * y - dy * x) / length - arc * bow) / (radius * (.42 + .58 * bow))
             # A broad return below a crisper lip. The inner crease narrows as it
             # opens out on the bias, so the two ends fade at different rates.
-            ridge = np.exp(-np.square(v / .65))
+            # A sharper pressure ridge gives way to a broad return. Let
+            # the face flatten towards the free end of the pleat.
+            ridge = np.exp(-np.square(v / (.39 + .35 * t)))
             trough = np.exp(-np.square((v + .96) / .563))
             return_line = np.exp(-np.square((v + .715 + .163 * t) / (.137 + .152 * t)))
             shoulder = np.exp(-np.square((v - 1.07) / 1.21))
             weight = bow**1.15 * (.66 if half else 1.)
-            shape = .74 * ridge + .24 * shoulder - .37 * trough - .16 * return_line
+            shape = .63 * ridge + .32 * shoulder - .31 * trough - .23 * return_line
             relief[top:bottom, left:right] += size * radius * .574 * weight * shape
             shade[top:bottom, left:right] += weight * (.53 * trough + .728 * return_line)
     seam = np.minimum(np.minimum(axis, 1. - axis)[None, :], (.25 - abs(axis[:, None] % .5 - .25)))
@@ -192,14 +201,14 @@ def pattern(shadow):
     depth = np.minimum(.83, shadow**.85)
     tint = smooth(.24, .018, edge) + .33 * smooth(.89, 1., np.mod(y * 2, 1))
     raised, pressed = creases(SIZE)
-    base = (.758, .766, .787) - tint[..., None] * (.139, .093, .078)
+    base = (.819, .807, .789) - tint[..., None] * (.139, .093, .078)
     base *= (1 + .051 * fibre)[..., None]
-    base += ((.199, .436, .463) - base) * (.343 * thread)[..., None]
+    base += ((.199, .436, .463) - base) * (.276 * thread)[..., None]
     panel, piping, threadwork = cuff(u, y)
     base *= 1. - panel[..., None] * (.58, .29, .193)
     base *= 1. - piping[..., None] * (.732, .494, .417)
     base += ((.783, .891, .882) - base) * (.72 * threadwork)[..., None]
-    base *= 1. - pressed[..., None] * (.351, .298, .255)
+    base *= 1. - pressed[..., None] * (.282, .302, .275)
     shadow, lip, stitch = cuff_return(u, y)
     base *= 1. - shadow[..., None] * (.47, .37, .298)
     base += ((.89, .92, .88) - base) * (.61 * lip + .80 * stitch)[..., None]
@@ -207,15 +216,17 @@ def pattern(shadow):
     # contact bake within a few threads of that seam.
     at_seam = np.minimum(edge, np.minimum(y % .5, .5 - y % .5) - MARGIN)
     depth *= smooth(0., .019, at_seam)
-    base *= 1. - depth[..., None] * (.819, .783, .707)
+    base *= 1. - depth[..., None] * (.741, .744, .686)
     base += ((.744, .782, .742) - base) * smooth(.011, 0., at_seam)[..., None]
-    relief = 1.19 * raised + .068 * fibre + (.86 + .151 * twist) * thread
+    relief = 1.067 * raised + .115 * fibre + (1.19 + .174 * twist) * thread
     relief += 2.61 * lip + .94 * stitch - 1.68 * shadow
     relief += .94 * piping + .76 * threadwork - .42 * panel
     # The float changes direction on the double weave. Break the long
     # highlight across the warp without baking lighting into the dye.
     float_yarn = np.sin(26 * u + 4 * v + .9 * np.sin(8 * u - 12 * v))
-    rough = .49 + .037 * fibre + .018 * float_yarn - .128 * thread + .083 * pressed - .076 * threadwork
+    crest = np.tanh(np.maximum(raised, 0.) * .15)
+    rough = .472 + .032 * fibre + .023 * float_yarn - .111 * thread + .107 * pressed - .076 * threadwork
+    rough -= .072 * crest
     rough += .113 * shadow - .061 * lip - .097 * stitch
     return base, relief, rough
 

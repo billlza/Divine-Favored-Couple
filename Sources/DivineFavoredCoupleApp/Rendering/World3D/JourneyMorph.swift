@@ -8,13 +8,24 @@ import simd
 /// that appear only when the cloth folds survive indexing.
 struct JourneyMorph {
     enum Purpose: Equatable {
-        case collapse, speech, counsel, protest
+        case collapse, prostration, ascent, procession, speech, counsel, protest, astonishment
+
+        static func garment(for route: CangyunWalkRoute.ID?) -> Self? {
+            switch route {
+            case .arenaFinal: .collapse
+            case .danRuins: .prostration
+            case .yaochiGarden: .ascent
+            case .yaochiElixir: .procession
+            default: nil
+            }
+        }
 
         static func expression(for route: CangyunWalkRoute.ID?) -> Self? {
             switch route {
             case .bloodKiln: .speech
             case .sectSendoff, .sectStandoff, .rosyCliff, .swordTomb: .counsel
             case .yaochiCell: .protest
+            case .council: .astonishment
             default: nil
             }
         }
@@ -22,14 +33,24 @@ struct JourneyMorph {
         var joint: String {
             switch self {
             case .collapse: "Tang | stride"
+            case .prostration: "Zhou | silk"
+            case .ascent: "Zhang | stride"
+            case .procession: "Danyun | stride"
             case .speech: "Broadcast | expression"
             case .counsel: "Su | expression"
             case .protest: "Danyun | expression"
+            case .astonishment: "Zhang | expression"
             }
         }
 
-        var minimumExcursion: Float { self == .collapse ? 0.01 : 0.003 }
-        var maximumExcursion: Float { self == .collapse ? 0.5 : 0.021 }
+        var excursion: ClosedRange<Float> {
+            switch self {
+            case .collapse: 0.01...0.5
+            case .prostration: 0.45...0.61
+            case .ascent, .procession: 0.06...0.231
+            case .speech, .counsel, .protest, .astonishment: 0.003...0.021
+            }
+        }
     }
     let purpose: Purpose
 
@@ -39,6 +60,57 @@ struct JourneyMorph {
         let vertexCount: Int
         let targets: Data
         let weights: [SIMD2<Float>]
+
+        /// The pleats open over the leading foot. Count the holds at
+        /// full extension once, including a hold across two film ticks.
+        func validateWalk(steps: Int, fps: Int) throws {
+            guard steps >= 2, fps == 24, weights.first == .zero, weights.last == .zero else {
+                throw Failure.invalidAsset
+            }
+            var prior = SIMD2<Float>.zero
+            var holds = 0
+            for pose in weights {
+                let change = simd_abs(prior - pose)
+                guard min(pose.x, pose.y) == 0, max(change.x, change.y) <= 0.351 else {
+                    throw Failure.invalidAsset
+                }
+                if max(pose.x, pose.y) > 0.97 && max(prior.x, prior.y) <= 0.97 {
+                    guard pose[holds % 2] > 0.97 else { throw Failure.invalidAsset }
+                    holds += 1
+                }
+                prior = pose
+            }
+            guard holds == steps else { throw Failure.invalidAsset }
+        }
+
+        /// X is the tall kneel and Y the full weight on hands and knees.
+        /// Count a bow only after the held low pose and require a recovery
+        /// on the knees before rising or starting the next bow.
+        func validateBows(fps: Int) throws {
+            guard fps == 24, weights.first == .zero, weights.last == .zero else {
+                throw Failure.invalidAsset
+            }
+            var upright = false, held = 0, count = 0
+            var previous = SIMD2<Float>.zero
+            for pose in weights {
+                let step = simd_abs(pose - previous)
+                guard max(step.x, step.y) <= 0.105 else { throw Failure.invalidAsset }
+                previous = pose
+                if pose.y >= 0.997 {
+                    guard upright else { throw Failure.invalidAsset }
+                    held += 1
+                } else {
+                    if held > 0 {
+                        guard held * 5 >= fps else { throw Failure.invalidAsset }
+                        count += 1
+                        upright = false
+                        held = 0
+                    }
+                    if pose.x > 0.97 { upright = true }
+                }
+            }
+            guard count == 3, upright else { throw Failure.invalidAsset }
+        }
 
         func validate(for purpose: Purpose, motion: JourneyMotion, parts: [CangyunRuntimeScene.Part],
                       vertices: Data, indices: Data) throws {
@@ -54,6 +126,12 @@ struct JourneyMorph {
                   weights.contains(where: { $0.y > 0.97 }),
                   weights.allSatisfy({ $0.x >= 0 && $0.y >= 0 && $0.x <= 1 && $0.y <= 1 && $0.x + $0.y <= 1.000001 })
             else { throw Failure.invalidAsset }
+            switch purpose {
+            case .prostration: try validateBows(fps: motion.fps)
+            case .ascent: try validateWalk(steps: 18, fps: motion.fps)
+            case .procession: try validateWalk(steps: 32, fps: motion.fps)
+            default: break
+            }
             try validateSpan(parts, indices)
             try targets.withUnsafeBytes { raw in
                 var largest = SIMD2<Float>.zero
@@ -61,12 +139,12 @@ struct JourneyMorph {
                     for i in 0..<vertexCount {
                         let point = raw.loadUnaligned(fromByteOffset: i * Point.byteCount, as: Point.self)
                         let normal = try WalkVertexLayout.painted.normal(at: firstVertex + i, in: rest)
-                        let a = try point.first.distance(normal, maximum: purpose.maximumExcursion)
-                        let b = try point.second.distance(normal, maximum: purpose.maximumExcursion)
+                        let a = try point.first.distance(normal, maximum: purpose.excursion.upperBound)
+                        let b = try point.second.distance(normal, maximum: purpose.excursion.upperBound)
                         largest = simd_max(largest, SIMD2(a, b))
                     }
                 }
-                guard min(largest.x, largest.y) > purpose.minimumExcursion else { throw Failure.invalidAsset }
+                guard min(largest.x, largest.y) > purpose.excursion.lowerBound else { throw Failure.invalidAsset }
             }
         }
 

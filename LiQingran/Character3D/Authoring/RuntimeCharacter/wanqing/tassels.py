@@ -175,7 +175,10 @@ def stream(threads, pivot, lean):
         raise ValueError("A hairpin thread turns back into the cap")
     t = np.linspace(0., 1., SECTIONS)
     x, y = (centres[:, 0, :2] - pivot[:2]).T
-    gust = .55 + .048 * np.sin(3. * np.arctan2(y, x))
+    # The longer windward wisps crest beside the low scroll. Let the
+    # silk turn clear of that arc below the jade, leaving the hook and
+    # the seated roots unchanged. Angles here are in radians.
+    gust = .73 + .048 * np.sin(3. * np.arctan2(y, x))
     turn = lean + gust[:, None] * smooth(0., .702, t)
     bent = _pitch(steps, .5 * (turn[:, 1:] + turn[:, :-1]))
     root = _pitch(centres[:, :1] - pivot, lean)

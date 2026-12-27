@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "council.elders.inspect",
+      "position": {
+        "x": 0.527,
+        "y": 9.812,
+        "z": 4.641
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听几人议事",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "council.elders"
+    },
+    {
+      "id": "council.bottle.inspect",
+      "position": {
+        "x": 0.11,
+        "y": 9.812,
+        "z": -5.131
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看丹白手里的瓷瓶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "council.bottle"
+    },
+    {
+      "id": "council.awakening.inspect",
+      "position": {
+        "x": 0.16,
+        "y": 9.812,
+        "z": -17.611
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向清然",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "council.awakening"
+    }
+  ]
+}

@@ -132,6 +132,17 @@ done
 for layer in "$assets"/CangyunAtlas/Layers/*.usdc; do
   cmp "$layer" "$resources/CangyunAtlas/Layers/${layer##*/}"
 done
+# Keep the same portrait, actor layers and linked texture set as the verified sources.
+for item in "$assets"/LiQingran3D/*; do
+  cmp "$item" "$resources/${item##*/}"
+done
+diff -qr "$assets/RainStage" "$resources/RainStage"
+for actor in Qingran QingranFlute; do
+  if [ -e "$resources/RainStage/$actor.usdz" ]; then
+    echo "Stale RainStage archive in the game bundle: $actor.usdz" >&2
+    exit 1
+  fi
+done
 for strike in ascension_bell talon_strike yaochi_clap; do
   cmp "$assets/Folio/$strike.wav" "$resources/$strike.wav"
 done

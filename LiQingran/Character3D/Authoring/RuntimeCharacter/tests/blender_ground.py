@@ -94,7 +94,7 @@ class GroundTests(unittest.TestCase):
     def test_bound_shoe_cannot_follow_the_wrong_leg(self):
         from pxr import UsdSkel
 
-        body = Usd.Stage.Open(str(self.archive.with_name("Qingran.usdz").resolve()))
+        body = Usd.Stage.Open(str(self.archive.with_name("Qingran.usdc").resolve()))
         body.SetEditTarget(body.GetSessionLayer())
         self.packages.check_wash_arms(body)
         shoe = body.GetDefaultPrim().GetChild("LiQingran_Rig").GetChild("Flight_shoe_L").GetChild("Flight_shoe_L")
@@ -109,7 +109,7 @@ class GroundTests(unittest.TestCase):
     def test_unbound_rinsing_hand_cannot_ship(self):
         from pxr import UsdSkel
 
-        body = Usd.Stage.Open(str(self.archive.with_name("Qingran.usdz").resolve()))
+        body = Usd.Stage.Open(str(self.archive.with_name("Qingran.usdc").resolve()))
         body.SetEditTarget(body.GetSessionLayer())
         self.packages.check_wash_arms(body)
         hand = body.GetDefaultPrim().GetChild("LiQingran_Rig").GetChild("Rinse_hand_L").GetChild("Rinse_hand_L")

@@ -39,7 +39,122 @@ def expression(x, y, z, *, eyes=1.568, smile=False):
     return speak, second
 
 
-def act(head, neck, end, label, phrases, arches, *, smile=False):
+def lip_rims(mesh, height):
+    """Follow each vermilion loop from the central lower lip to its
+    upper counterpart. A height threshold alone crosses the seam several
+    times on either side, leaving notches when the jaw opens."""
+    angles = {}
+    for face in mesh.polygons:
+        ring = tuple(face.vertices)
+        for i, j in enumerate(ring):
+            before = ring[i - 1]
+            after = ring[(i + 1) % len(ring)]
+            for a, b in ((before, after), (after, before)):
+                angles.setdefault(j, {}).setdefault(a, set()).add(b)
+    centre = height - 0.073418
+
+    def point(i):
+        return mesh.vertices[i].co
+
+    seeds = [
+        v.index
+        for v in mesh.vertices
+        if abs(v.co.x) < 0.00005 and -0.1323 < v.co.y < -0.1277 and centre - 0.00177 < v.co.z < centre
+    ]
+    if len(seeds) != 4:
+        raise ValueError(f"Ambiguous inner lip rolls: {len(seeds)}")
+    rims = {}
+    for layer, first in enumerate(sorted(seeds, key=lambda k: point(k).z, reverse=True)):
+        for side in (-1, 1):
+            chain = [first]
+            choices = [n for n in angles[first] if side * point(n).x > 0.00001]
+            if len(choices) != 1:
+                raise ValueError("Missing horizontal seam")
+            chain.append(choices[0])
+            while side * point(chain[-1]).x > 0.00001:
+                old, last = chain[-2:]
+                onward = angles[last].keys() - angles[last][old] - {old}
+                if len(onward) != 1 or len(chain) > 42:
+                    raise ValueError("Interrupted lip topology")
+                chain.append(next(iter(onward)))
+            if abs(point(chain[-1]).x) > 0.00001 or point(chain[-1]).z <= centre:
+                raise ValueError("Unclosed roll")
+            corner = max(range(len(chain)), key=lambda i: abs(point(chain[i]).x))
+            for k, j in enumerate(chain):
+                # Both sides of the roll merge at the lateral commissure.
+                pos = point(j)
+                weight = 0.5 + (0.5 if k < corner else -0.5) * (1 - smooth(0.008, 0.019, abs(pos.x)))
+                rims[tuple(pos)] = (layer, weight)
+    return rims
+
+
+def voiced(x, y, z, level, rims):
+    # The lip rolls turn inward at the seam. Their corners move less
+    # than the chin and the lower lip drops before rolling back.
+    a = abs(x)
+    h = z - level
+    mid = -0.073423 + 0.00053 * smooth(0.003, 0.011, a) - 0.00031 * smooth(0.013, 0.02, a)
+    radius = 0.000107 + 0.0037 * smooth(0.005, 0.024, a)
+    lower = 1 - smooth(mid - radius, mid + radius, h)
+    if (x, y, z) in rims:
+        lower = rims[(x, y, z)][1]
+    open_hinge = (1 - smooth(-0.052, -0.013, y)) * smooth(-0.153, -0.105, h)
+    lip = exp(-(((h - mid) / 0.018) ** 2))
+    free = (1 - smooth(0.003, 0.027, a)) * open_hinge
+    chin = (1 - smooth(0.011, 0.061, a)) * open_hinge
+    swing = lower * (0.0091 * chin + 0.0054 * free)
+    raised = 0.00113 * lip * free * (1 - lower)
+    slip = 0.127 * swing + 0.00126 * lip * free
+    return (x * (1 - 0.118 * free * lip), y + slip, z - swing + raised)
+
+
+def oral_cavity(head, neck, end, phrases):
+    """The portrait has an opening behind the inner lips. Support the
+    opening with a recessed palate, upper dental arcade and moving tongue.
+    """
+    from math import sin, cos
+    from mathutils import Vector
+    from geometry import Model
+    from felines import rigid
+
+    z = head.h - 0.07345
+    palate = Model(head.name + " | palate")
+    palate.cushion("throat", (0, -0.097, z - 0.0014), (0.033, 0.012, 0.022), loops=13, sides=30)
+    for side in (-1, 1):
+        for k in range(4):
+            a = side * (0.1193 + 0.221 * k)
+            centre = (0.031 * sin(a), -0.085 - 0.03141 * cos(a), z - 0.00015 + 0.0016 * k / 3)
+            palate.cushion("incisor", centre, (0.00383, 0.00261, 0.00281), loops=10, sides=15, yaw=a)
+    rigid(palate, head.origin, 0, 1, neck)
+    tip = Model(head.name + " | tongue")
+    tip.cushion("tongue", (0, -0.101, z - 0.0052), (0.0177, 0.0123, 0.00473), loops=11, sides=27)
+    keys = []
+    for frame in range(1 + round(end * FPS)):
+        wide, _ = beats(phrases, frame)
+        keys.append((frame / FPS, (0, 0.00133 * wide, -0.00796 * wide), (0.163 * wide, 0, 0)))
+    base = joint(head.name + " | tongue base", head.origin + Vector((0, -0.093, z - 0.003)), keys, parent=neck)
+    rigid(tip, head.origin, 0, 1, base)
+
+
+def stain_lips(face, level):
+    """The paired inner rolls lie behind the vermilion. Darken only
+    that recessed strip, which opens with the two actual lip surfaces."""
+    channel = face.data.color_attributes.active_color
+    if not channel or channel.domain != "POINT":
+        raise ValueError(f"{face.name} needs its lip pigmentation")
+    for vertex, sample in zip(face.data.vertices, channel.data, strict=True):
+        x, y, z = vertex.co
+        h = z - level
+        start = -0.12868 + 0.00421 * (abs(x) / 0.016) ** 1.8
+        rim = smooth(start - 0.00046, start + 0.00141, y) * smooth(-0.111, -0.117, y)
+        close = 1 - smooth(0.00043, 0.00397, abs(h + 0.0734))
+        amount = rim * close * (1 - smooth(0.011, 0.018, abs(x)))
+        if amount:
+            r, g, b, a = sample.color
+            sample.color = (r * (1 - 0.917 * amount), g * (1 - 0.983 * amount), b * (1 - 0.934 * amount), a)
+
+
+def act(head, neck, end, label, phrases, arches, *, smile=False, astonished=False):
     face = next(m for m in head.pieces if m.name.endswith(" | visage"))
     eyebrows = next(m for m in head.pieces if m.name.endswith(" | Eyebrows"))
     brow = joint(
@@ -52,9 +167,18 @@ def act(head, neck, end, label, phrases, arches, *, smile=False):
     for mesh, binding in ((face, jaw), (eyebrows, brow)):
         head.pieces.remove(mesh)
         bind(mesh, binding)
+    if astonished:
+        stain_lips(face, head.h)
+        rims = lip_rims(face.data, head.h)
+        oral_cavity(head, neck, end, phrases)
+
+    def deform(x, y, z):
+        first, second = expression(x, y, z, eyes=head.h, smile=smile)
+        return (voiced(x, y, z, head.h, rims) if astonished else first), second
+
     sculpt(
         face,
-        lambda x, y, z: expression(x, y, z, eyes=head.h, smile=smile),
+        deform,
         lambda tick: beats(phrases, tick),
         1 + round(end * FPS),
         names=("Speak", "Smile" if smile else "Resolve"),

@@ -1,0 +1,24 @@
+{
+  "version": 3,
+  "id": "council",
+  "spawn": {
+    "x": 0.41,
+    "distance": -34
+  },
+  "pavingStartsAt": -24,
+  "stations": [
+    {"distance": -40, "left": -1.189, "right": 3.845, "height": 6.249, "district": "议事 · 山涧"},
+    {"distance": -31, "left": -2.019, "right": 1.521, "height": 6.783},
+    {"distance": -25, "left": -2.633, "right": 0.353, "height": 6.961, "district": "议事 · 小桥"},
+    {"distance": -18, "left": -2.633, "right": 0.353, "height": 6.961},
+    {"distance": -13, "left": -2.872, "right": 0.854, "height": 7.614, "district": "议事 · 见面"},
+    {"distance": -6, "left": -1.748, "right": 2.43, "height": 8.462},
+    {"distance": -2, "left": -1.94, "right": 1.94, "height": 8.462, "district": "议事 · 丹白"},
+    {"distance": 4, "left": -1.88, "right": 1.88, "height": 8.462},
+    {"distance": 9, "left": -1.743, "right": 1.981, "height": 8.462, "district": "议事 · 瓷瓶"},
+    {"distance": 14, "left": -1.44, "right": 2.406, "height": 8.462},
+    {"distance": 20, "left": -2.246, "right": 2.246, "height": 8.462, "district": "议事 · 顿悟"},
+    {"distance": 29, "left": -1.82, "right": 1.82, "height": 8.462},
+    {"distance": 36, "left": -3.218, "right": 0.956, "height": 8.462}
+  ]
+}

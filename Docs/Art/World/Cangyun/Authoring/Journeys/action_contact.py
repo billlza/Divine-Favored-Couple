@@ -515,6 +515,25 @@ def verify_action(scene, name):
         from sect_checks import counsel
 
         counsel(scene)
+    elif name == "lingxi_storm":
+        from storm_checks import verify_storm
+
+        verify_storm(scene)
+    elif name == "yaochi_elixir":
+        from procession_checks import offering
+
+        offering(scene)
+    elif name == "yaochi_garden":
+        from procession_checks import visit
+
+        visit(scene)
+    elif name == "council":
+        from council_checks import verify_council
+
+        verify_council(scene)
+    elif name == "dan_ruins":
+        from bow_study import verify_thanks
+        verify_thanks(scene)
     elif name == "sword_tomb":
         from tomb_checks import encounter
 

@@ -90,7 +90,7 @@ jobs:
           for shot in Summit Lookout Gorge Tea Descent SpringStill SpringFlow SpringRestored; do
             test -s "$DFC_WORLD_EVIDENCE/$shot.png" || { echo "::error::Missing Pingxi capture $shot"; exit 1; }
           done
-          for shot in ReferenceFace Eye Blink3 Knot Tie Sash Standing PingxiDay StageRainClose StageFluteClose Woods Warning Dodge Platter Run Sill Lock WideDoor WideWindow WidePursuit PushTable ToWindow AtLattice DoorRush DoorFire WindowFire LastWolf SkyFire AfterStorm Lower Salute Kowtow RiseAgain Plant Aisle AtBar SitDown DoorRest WideWatch WideLower WideSalute WideStand WideAisle WideSit Afterward PhoneWarning PhoneRefuge; do
+          for shot in ReferenceFace LakeHead LakeSun LakeReverse LakeFigure SilverLeft SilverRight SilverLeftOpenings SilverRightOpenings Eye Blink3 Knot KnotScreen Tie Sash Standing PingxiDay StageRainClose StageFluteClose Woods Warning Dodge Platter Run Sill Lock WideDoor WideWindow WidePursuit PushTable ToWindow AtLattice DoorRush DoorFire WindowFire LastWolf SkyFire AfterStorm Lower Salute Kowtow RiseAgain Plant Aisle AtBar SitDown DoorRest WideWatch WideLower WideSalute WideStand WideAisle WideSit Afterward PhoneWarning PhoneRefuge; do
             test -s "$DFC_CHARACTER_EVIDENCE/$shot.png" || { echo "::error::Missing character capture $shot"; exit 1; }
           done
       - name: Upload the macOS build

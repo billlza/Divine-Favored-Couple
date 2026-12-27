@@ -350,7 +350,8 @@ final class PlaySession: ObservableObject {
                 for effect in replay.performance.sounds(since: previous) { sounds.sound(effect) }
             }
         }
-        let figure = visit.stage.prepareCharacter(in: renderState, scene: visit.scene, time: ambience.time, seconds: ambienceSeconds)
+        let figure = visit.stage.prepareCharacter(in: renderState, scene: visit.scene, time: ambience.time,
+                                                  seconds: ambienceSeconds, playback: replay?.performance)
         var light = renderState.godRayState
         // The imported meshes carry their own lighting. Screen-space light sources
         // from the legacy parallax pack are expressed in that pack's camera.

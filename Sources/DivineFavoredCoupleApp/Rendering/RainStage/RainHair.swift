@@ -172,7 +172,14 @@ enum RainHair {
     private static let bangs = """
         #pragma transparent
         #pragma body
-        _output.color.a = smoothstep(0.01, 0.91, _output.color.a);
+        // At a grazing angle the ray crosses a thicker bundle. Preserve
+        // fractional coverage on the separated ends and at the brows.
+        float browAlpha = saturate(_output.color.a);
+        float browFace = abs(dot(normalize(_surface.normal), normalize(_surface.view)));
+        float grazing = 1. - smoothstep(.1, .56, browFace);
+        float browRoot = 1. - smoothstep(.68, .91, _surface.diffuseTexcoord.y);
+        float leaf = smoothstep(.01, .91, browAlpha);
+        _output.color.a = mix(leaf, 1. - pow(1. - browAlpha, 3.), grazing * browRoot);
         """
 
     // The top of a sidelock overlaps the transverse sweep at the temple.

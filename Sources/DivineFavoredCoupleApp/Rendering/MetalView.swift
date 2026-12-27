@@ -1038,10 +1038,22 @@ final class MetalRenderer {
             }
 
             if let mirror {
-                if case .handset(let lens) = mirror.source {
+                switch mirror.source {
+                case .handset(let lens):
                     guard let actor, let scenery else { throw .scenery("直播场景缺少人物动作") }
-                    try encodeHandset(mirror, lens: lens, frame: frame, scene: scenery, actor: actor, buffer: commandBuffer)
-                } else if let interior {
+                    let view: SceneCapture
+                    do { view = try lens.view(pose: actor.pose[lens.track]) }
+                    catch { throw .camera(error) }
+                    try encodeLocalView(mirror, view: view, frame: frame, scene: scenery,
+                                        actor: actor, buffer: commandBuffer)
+                case .bronze(let lens):
+                    guard let scenery, let view = lens.view(from: frame.camera.eye) else {
+                        throw .scenery("妆镜缺少房间或有效视点")
+                    }
+                    try encodeLocalView(mirror, view: view, frame: frame, scene: scenery,
+                                        actor: actor, buffer: commandBuffer)
+                case .room, .portrait:
+                    guard let interior else { throw .scenery("镜中场景缺少观察视点") }
                     try encodeMirror(mirror, frame: interior, state: renderState, buffer: commandBuffer)
                 }
             }
@@ -2008,12 +2020,9 @@ final class MetalRenderer {
     /// The preview inherits the exact pose and shadow map from the main
     /// pass. Omit every live surface while rendering into its own texture.
     @MainActor
-    private func encodeHandset(_ screen: ChapterMirror, lens: HandsetLens, frame: WorldFrame,
-                               scene: CangyunRuntimeScene, actor: JourneyActor,
-                               buffer: MTLCommandBuffer) throws(DrawFault) {
-        let view: HandsetLens.View
-        do { view = try lens.view(pose: actor.pose[lens.track]) }
-        catch { throw .camera(error) }
+    private func encodeLocalView(_ screen: ChapterMirror, view: SceneCapture, frame: WorldFrame,
+                                 scene: CangyunRuntimeScene, actor: JourneyActor?,
+                                 buffer: MTLCommandBuffer) throws(DrawFault) {
         guard let encoder = buffer.makeRenderCommandEncoder(descriptor: screen.pass()) else {
             throw .renderTargets(width: screen.image.width, height: screen.image.height)
         }

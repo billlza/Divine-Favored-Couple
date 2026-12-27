@@ -22,12 +22,12 @@ class Silk:
 # Charcoal, celadon and pearl stay close in value on the robe. The strongest contrast is at the
 # wrist, where a narrow blue-green cord turns under the cuff. Scale is the repeat width in metres.
 FABRICS = {
-    "Moon": Silk((.837, .829, .819), (.776, .793, .796), .479, .215),
-    "Mist": Silk((.789, .82, .83), (.688, .736, .744), .487, .175),
-    "Reed": Silk((.812, .82, .814), (.632, .702, .712), .476, .158, True),
-    "Peacock": Silk((.0081, .111, .132), (.076, .244, .274), .394, .097),
+    "Moon": Silk((.826, .815, .791), (.675, .704, .71), .505, .215),
+    "Mist": Silk((.557, .68, .71), (.409, .522, .563), .487, .175),
+    "Reed": Silk((.787, .805, .793), (.316, .497, .527), .476, .158, True),
+    "Peacock": Silk((.0073, .161, .219), (.061, .323, .398), .394, .097),
     "Ink": Silk((.0047, .0041, .0051), (.012, .011, .0128), .423, .148),
-    "River": Silk((.0039, .0033, .0043), (.0082, .0076, .0091), .544, .430, True),
+    "River": Silk((.0049, .0047, .0067), (.0082, .0076, .0091), .544, .430, True),
 }
 
 
@@ -304,7 +304,7 @@ def yardage(name, size=1024, *, dyes=None):
     ground, accent = np.asarray(pair, dtype=np.float32)
     ink = thread[:, :, None]
     base = (ground + ink * (accent - ground)) * shade[:, :, None]
-    lift = {"Moon": .46, "Mist": .46, "River": .41, "Ink": .395}.get(name, .58)
+    lift = {"Moon": .76, "Mist": .61, "River": .41, "Ink": .395}.get(name, .58)
     height = raw * (.19 if name == "River" else .34) + thread * (lift + .10 * twill)
     variation = .043 if name == "River" else .071
     roughness = silk.sheen + variation * raw - .122 * thread
@@ -339,7 +339,7 @@ def yardage(name, size=1024, *, dyes=None):
         base *= (1. - .057 * hollow - .017 * raised)[..., None]
         roughness += .049 * hollow - .035 * raised
         crest, trough = ripples(u, v)
-        reach = {"Moon": .536, "Mist": .811, "Reed": .283}[name]
+        reach = {"Moon": .772, "Mist": .932, "Reed": .283}[name]
         height += (size / 1024.) * reach * (1.8 * crest - 1.79 * trough)
         base *= (1. - reach * (.118 * trough + .005 * crest))[..., None]
         roughness += reach * (.065 * trough - .059 * crest)

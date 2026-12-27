@@ -1,0 +1,32 @@
+{
+  "version": 3,
+  "id": "yaochi_garden",
+  "spawn": {
+    "x": -1.913,
+    "distance": -49
+  },
+  "pavingStartsAt": -41.8,
+  "roofs": [
+    {
+      "near": 19.08,
+      "far": 35,
+      "height": 17.514
+    }
+  ],
+  "stations": [
+    {"distance": -55, "left": -6.332, "right": -1.11, "height": 3.776, "district": "瑶池 · 山脚"},
+    {"distance": -44, "left": -2.409, "right": 1.455, "height": 5.471},
+    {"distance": -36, "left": -0.157, "right": 3.589, "height": 6.847, "district": "瑶池 · 上山"},
+    {"distance": -29, "left": -1.154, "right": 3.428, "height": 7.729},
+    {"distance": -21, "left": -2.735, "right": 1.257, "height": 9.318, "district": "瑶池 · 相逢"},
+    {"distance": -12, "left": -2.351, "right": 1.229, "height": 9.318},
+    {"distance": -5, "left": -1.243, "right": 3.479, "height": 10.814, "district": "瑶池 · 灵雾"},
+    {"distance": 4, "left": -0.464, "right": 2.858, "height": 12.311},
+    {"distance": 11, "left": -1.981, "right": 1.981, "height": 12.311, "district": "瑶池 · 灵草"},
+    {"distance": 17, "left": -1.431, "right": 1.431, "height": 12.311},
+    {"distance": 21, "left": -1.38, "right": 1.38, "height": 12.311, "district": "瑶池 · 入室"},
+    {"distance": 25, "left": -1.68, "right": 1.68, "height": 12.311},
+    {"distance": 31, "left": -1.977, "right": 1.977, "height": 12.311, "district": "瑶池 · 临窗"},
+    {"distance": 35, "left": -1.891, "right": 1.891, "height": 12.311}
+  ]
+}

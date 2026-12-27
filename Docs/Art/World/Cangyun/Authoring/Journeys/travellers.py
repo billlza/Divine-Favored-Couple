@@ -5,11 +5,13 @@ from math import atan2, sin, pi, hypot
 from movement import joint, FPS
 
 
-def footfalls(name, start, end, begin, arrive, steps, *, heave=0.031, lift=0.096, ground=None):
+def footfalls(name, start, end, begin, arrive, steps, *, heave=0.031, lift=0.096, ground=None, plant=None):
     """Alternate fixed stance and swing; the last half-step gathers both feet.
 
     'end' is in the same Z-up coordinate system as the Blender meshes.
     Separate world-space feet do not inherit the vertical bob of the robe.
+    A fitted outsole can return its own translation and rotation, given
+    the support point and lift above that point in metres.
     """
     x, y, z = start
     dx, dy, dz = (b - a for a, b in zip(start, end))
@@ -42,7 +44,11 @@ def footfalls(name, start, end, begin, arrive, steps, *, heave=0.031, lift=0.096
             arc = sin(pi * f) ** 2 * change
             pos = tuple(aa + (bb - aa) * travel for aa, bb in zip(a, b))
             samples[s] = pos
-            feet[s].append((time, (pos[0], pos[1], pos[2] + arc * lift), (0, 0, 0)))
+            if plant is None:
+                foot = (pos[0], pos[1], pos[2] + arc * lift), (0, 0, 0)
+            else:
+                foot = plant(s, pos, arc * lift)
+            feet[s].append((time, *foot))
         cross = sin(pi * beat)
         sway = 0.034 * cross
         base = [(a + b) * 0.5 for a, b in zip(samples[1], samples[-1])]

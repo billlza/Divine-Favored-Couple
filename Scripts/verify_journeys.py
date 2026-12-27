@@ -11,12 +11,14 @@ from pxr import Usd, UsdGeom, UsdShade
 from verify_walk_assets import ART, ROOT, WALK, digest, mesh_buffer
 
 sys.path[:0] = [str(ART / "Journeys"), str(ART / "Atlas")]
+from arena_clearance import check_fitting
+from arena_reflection import validate_reflection
 from book import ATLAS, MODELS, SITES, route_file, PathProfile
-from clearance import check_blade_support, check_terrain, sweep
-from drape_checks import SPEAKERS
+from clearance import check_blade_support, check_terrain, frames, sweep
+from drape_checks import DRAPES, SPEAKERS
 from filaments import verify_strips
-from swatches import PLACEMENTS, SLOTS, signature
-from sightlines import check_studies
+from swatches import DRIFTING, PLACEMENTS, SLOTS, signature, verify_drift, verify_fitted_cloth
+from sightlines import check_procession_views, check_studies
 from orbit import atlas_shot
 from journey_layers import FACADES, layer_file
 from verify_atlas import SHOTS, check_mesh
@@ -25,6 +27,11 @@ APP = ROOT / "Sources/DivineFavoredCoupleApp"
 KERNEL = ROOT / "Sources/GameKernel"
 LAYOUT = np.dtype([("shape", "<f4", 8), ("tint", "<f2", 4)])
 INSPECTIONS = {
+    "yaochi_elixir": {"yaochi_elixir.silk", "yaochi_elixir.procession", "yaochi_elixir.scent"},
+    "yaochi_garden": {"yaochi_garden.visit", "yaochi_garden.garden", "yaochi_garden.room"},
+    "council": {"council.elders", "council.bottle", "council.awakening"},
+    "lingxi_storm": {"lingxi_storm.buds", "lingxi_storm.flute", "lingxi_storm.breach"},
+    "dan_ruins": {"dan_ruins.trail", "dan_ruins.ashes", "dan_ruins.thanks"},
     "sword_tomb": {"sword_tomb.request", "sword_tomb.promise", "sword_tomb.startle"},
     "yaochi_furnace": {"yaochi_furnace.again", "yaochi_furnace.kiln", "yaochi_furnace.dust"},
     "yaochi_cell": {"yaochi_cell.voice", "yaochi_cell.bars", "yaochi_cell.look"},
@@ -55,6 +62,11 @@ INSPECTIONS = {
 }
 
 ANCHORS = {
+    "yaochi_elixir": {"sequence"},
+    "yaochi_garden": {"sequence"},
+    "council": {"sequence"},
+    "lingxi_storm": {"sequence"},
+    "dan_ruins": {"sequence"},
     "sword_tomb": {"sequence"},
     "yaochi_furnace": {"sequence"},
     "yaochi_cell": {"sequence"},
@@ -106,6 +118,11 @@ ANCHORS = {
     "canglan": {"speaker"},
 }
 REQUIRED = {
+    "yaochi_elixir": {"fittedSilk", "irisGlaze", "fineHair", "mountain", "water", "lantern", "cascade", "alloy", "foliage", "polished", "silk"},
+    "yaochi_garden": {"rune", "fineHair", "bronzeGlass", "mountain", "water", "lantern", "cascade", "petals", "foliage", "alloy"},
+    "council": {"alloy", "fineHair", "mountain", "foliage", "water", "petals", "rune", "lantern"},
+    "lingxi_storm": {"ghostHem", "swordTrace", "mountain", "cascade", "petals", "water", "fineHair", "alloy", "lantern", "rune", "spindrift"},
+    "dan_ruins": {"mountain", "sparks", "fineHair", "lantern", "cinnabar", "alloy"},
     "sword_tomb": {"alloy", "fineHair", "cloudSteel", "mountain", "flags", "foliage", "petals"},
     "yaochi_furnace": {"alloy", "fineHair", "lantern", "polished", "foliage", "flame"},
     "yaochi_cell": {"fineHair", "alloy", "lantern", "mountain", "polished", "foliage"},
@@ -177,14 +194,44 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def check_chapter_sources(references, guide):
-    """Chapter numbers can repeat. Check the reader address on that exact row."""
+def published_readers(text):
+    """Keep publication order. Neither display numbers nor numeric URL order is monotonic."""
+    lines = text.splitlines()
+    require(lines and lines[0] == "reader\tchapter", "Missing chapter index header")
+    readers = {}
+    for position, line in enumerate(lines[1:], 1):
+        item = re.fullmatch(r"([1-9][0-9]{18})\t([1-9][0-9]*)", line)
+        require(item is not None, f"Invalid chapter index row {position}")
+        reader, number = item.groups()
+        require(reader not in readers, f"Repeated reading address {reader}")
+        readers[reader] = (position, number)
+    require(readers, "Empty chapter index")
+    return readers
+
+
+def check_chapter_sources(references, guide, directory):
+    """Verify all citations, including secondary chapters and duplicate numbers."""
     table = guide.split("## 可行走段落", 1)[-1].split("\n## ", 1)[0]
     rows = [row for row in table.splitlines() if row.startswith("| [")]
     require(len(rows) == len(references), "Catalogue and journey guide length differ")
+    previous = 0
+    covered = set()
     for row, (guide_row, reader) in enumerate(zip(rows, references, strict=True), 1):
-        links = re.findall(r"\(https://fanqienovel\.com/reader/(\d+)\)", guide_row.split("|")[1])
+        links = []
+        for piece in guide_row.split("|")[1].split("·"):
+            link = re.fullmatch(r"\[(\d+)\]\(https://fanqienovel\.com/reader/(\d+)\)", piece.strip())
+            require(link is not None, f"Malformed source in catalogue row {row}")
+            number, page = link.groups()
+            require(page in directory, f"Unknown reading address {page}")
+            position, expected = directory[page]
+            require(expected == number, f"Wrong chapter number for {page}: {number}, expected {expected}")
+            require(not links or position > directory[links[-1]][0], f"Out-of-order citations at row {row}")
+            links.append(page)
         require(reader in links, f"Missing reader {reader} at catalogue row {row}")
+        require(directory[reader][0] > previous, f"Stop out of publication order at row {row}")
+        previous = directory[reader][0]
+        covered.update(links)
+    return covered
 
 
 def catalog():
@@ -209,7 +256,13 @@ def catalog():
     )
     require(len(references) == len(set(references)) == len(ids), "Missing or repeated novel reader ID")
 
-    check_chapter_sources(references, (ROOT / "Docs/Narrative/CANGYUN_JOURNEY.md").read_text())
+    narrative = ROOT / "Docs/Narrative"
+    directory = published_readers((narrative / "chapter_readers.tsv").read_text(encoding="utf-8"))
+    require(len(directory) == 1156 and directory.get("7673231558626509336") == (1156, "1111"),
+            "Incomplete published chapter index")
+    covered = check_chapter_sources(references, (narrative / "CANGYUN_JOURNEY.md").read_text(), directory)
+    print(f"{len(ids)} routes cite {len(covered)} of {len(directory)} published reading addresses")
+
     # Swift and Metal must agree on the integer sent to the shader for every finish.
     shader = (APP / "Rendering/JourneyLighting.metalh").read_text().split("enum class JourneySurface", 1)[1]
     kinds = [key.strip() for key in shader.split("{", 1)[1].split("}", 1)[0].split(",")]
@@ -310,6 +363,8 @@ def material_assignments(name, doc):
                 used.add(slot)
         else:
             require(slot == i, f"{name}: shifted inline material")
+        if part.get("anchor") == "sequence" and name in DRAPES:
+            verify_fitted_cloth(f"{name} part {i}", materials[slot]["journeySurface"])
         assigned.append(materials[slot])
     if indexed:
         require(len(used) == len(materials), f"{name}: unused swatch")
@@ -429,9 +484,9 @@ def verify_aperture(name, manifest, vertices, indices):
     disks = [
         (p, manifest["materials"][p["material"]])
         for p in manifest["parts"]
-        if manifest["materials"][p["material"]]["journeySurface"] in {"livingGlass","portraitGlass","handsetGlass"}
+        if manifest["materials"][p["material"]]["journeySurface"] in {"livingGlass","portraitGlass","handsetGlass","bronzeGlass"}
     ]
-    require(len(disks) == int(name in {"gate_mirror","ascension_desk","blood_kiln"}), f"{name}: expected exactly one live view at a camera or mirror, and none elsewhere")
+    require(len(disks) == int(name in {"gate_mirror","ascension_desk","blood_kiln","yaochi_garden"}), f"{name}: expected exactly one live view at a camera or mirror, and none elsewhere")
     if not disks:
         return
     part, material = disks[0]
@@ -439,7 +494,11 @@ def verify_aperture(name, manifest, vertices, indices):
     if name == "blood_kiln":
         verify_handset(name, manifest, part, material, vertices, indices)
         return
-    if name == "gate_mirror":
+    if name == "yaochi_garden":
+        require(material["journeySurface"] == "bronzeGlass" and "anchor" not in part and "track" not in part,
+                f"{name}: the dressing mirror must stand on the table")
+        diameter = (.62, 1.)
+    elif name == "gate_mirror":
         require(material["journeySurface"] == "livingGlass" and "anchor" not in part and "track" not in part,
                 f"{name}: live disk must be stationary")
         diameter = (2., 4.)
@@ -493,13 +552,16 @@ def buffers(name, manifest):
     )
     require(np.max(np.abs(values[:, 6:8])) <= 1.00001, f"{name}: invalid octahedral normal")
     for part in manifest["parts"]:
-        hair = manifest["materials"][part["material"]]
-        if hair["journeySurface"] == "fineHair":
+        material = manifest["materials"][part["material"]]
+        start = part["firstIndex"]
+        corners = indices[start:start + part["indexCount"]]
+        if material["journeySurface"] in DRIFTING:
+            verify_drift(f"{name}/{material['name']}", values[corners.reshape(-1, 3), 4:6])
+        elif material["journeySurface"] == "fineHair":
             require(part.get("anchor") == "sequence" and type(part.get("track")) is int
-                    and not {"texture", "surfaceMap", "cutout"} & hair.keys(),
+                    and not {"texture", "surfaceMap", "cutout"} & material.keys(),
                     f"{name}: a hair guide needs an untextured joint")
-            start = part["firstIndex"]
-            verify_strips(values, tint, indices[start:start + part["indexCount"]])
+            verify_strips(values, tint, corners)
     verify_coat(name, manifest, tint, indices)
     verify_aperture(name, manifest, values, indices)
     verify_lamp(name, manifest, values, indices)
@@ -517,6 +579,8 @@ def buffers(name, manifest):
     profile = PathProfile(name)
     check_blade_support(profile, manifest, values, indices)
     check_terrain(profile, manifest, values, indices)
+    if name == "yaochi_elixir":
+        check_procession_views(manifest, values, indices)
     if "motion" in manifest:
         steps = sweep(profile, manifest, values, indices)
         print(f"{name}: {steps:,} joint poses checked at 48 Hz")
@@ -556,9 +620,60 @@ def check_native_take(name, doc):
             f"{name}: changed bone lengths or missing fall")
 
 
+def check_grade(profile, joint, centre, axis):
+    direction = -1 if joint["name"].startswith("Zhang |") else 1
+    side = 1 if joint["name"].endswith("+1") else -1
+    pivot = np.asarray(joint["pivot"])
+    fit = [.107 * side * direction, .006, .037 * direction]
+    require(np.linalg.norm(axis - [0, direction]) < .0001 and np.linalg.norm(centre - pivot - fit) < .0001,
+            "yaochi_garden: invalid shoe fitting")
+    rot, shift = frames(joint)
+    run = -(pivot[2] + np.asarray(joint["samples"])[:, 2])
+    sole = rot[::2] @ centre + shift[::2]
+    distance = -sole[:, 2]
+    def level(y):
+        require(np.min(y) >= profile.d[0] + .34 and np.max(y) <= profile.d[-1] - .34,
+                "yaochi_garden: sole outside the scene")
+        return np.interp(y, profile.d, profile.z)
+    grade = (level(run + .167) - level(run - .091)) / .258
+    normal = np.stack((np.zeros_like(run), np.ones_like(run), grade), axis=1)
+    normal /= np.linalg.norm(normal, axis=1)[:, None]
+    gap = sole[:, 1] - level(distance)
+    require(np.max(np.linalg.norm(rot[::2, :, 1] - normal, axis=1)) < .0001
+            and np.max(np.linalg.norm(rot[::2, :, 0] - [1, 0, 0], axis=1)) < .0001
+            and np.min(gap) >= -.0001 and np.max(gap) <= .078,
+            "yaochi_garden: tilted or displaced shoe")
+
+
+PAUSE_FRAMES = {"sword_tomb": 177, "council": 198, "yaochi_elixir": 180}
+
+
+def check_landing(profile, joint, centre, tick):
+    """Both feet settle before the player-controlled hold. Sample through
+    the adjacent half ticks, independent of the scene author's keyframes."""
+    rotations,shift=frames(joint)
+    require(0<tick<len(joint["samples"])-1,"Missing landing frames")
+    window=slice(2*tick-2,2*tick+3)
+    soles=rotations[window]@centre+shift[window]
+    d=-soles[:,2]
+    floor=np.interp(d,profile.d,profile.z)
+    require(d.min()>=profile.d[0] and d.max()<=profile.d[-1] and
+            np.max(np.abs(soles[:,1]-floor))<.0013 and
+            np.max(np.linalg.norm(soles-soles[2],axis=1))<.0001,
+            f"{joint['name']}: moving or lifted sole at player hold")
+
+
 def check_soles(name, clip):
     marks = clip["soles"]
     require(isinstance(marks, list) and 1 <= len(marks) <= 24, f"{name}: invalid number of sole marks")
+    sloped = PathProfile(name) if name == "yaochi_garden" else None
+    stopped = PathProfile(name) if name == "yaochi_elixir" else None
+    if stopped:
+        require(len(marks) == 10 and all("track" in m for m in marks),
+                "yaochi_elixir: expected five pairs of shoes")
+    required = {f"{a} | sole {s:+}" for a in ("Zhang", "Yuyao") for s in (-1, 1)}
+    if sloped:
+        require(len(marks) == len(required), f"{name}: expected two pairs of shoes")
     for item in marks:
         centre = np.asarray(item["centre"], dtype=float)
         axis = np.asarray(item["forward"], dtype=float)
@@ -569,9 +684,21 @@ def check_soles(name, clip):
             i = item["track"]
             require(type(i) is int and 0 <= i < len(clip["tracks"]), f"{name}: missing shoe track")
             joint = clip["tracks"][i]
-            require(not {"appearance", "hemScale"}.intersection(joint)
-                    and (np.sum(np.square(np.asarray(joint["samples"])[:, [3,5]]), axis=1) < .0005).all(),
-                    f"{name}: ungrounded shoe")
+            require(not {"appearance", "hemScale"}.intersection(joint), f"{name}: invalid shoe track")
+            if stopped:
+                check_landing(stopped, joint, centre, PAUSE_FRAMES[name])
+            if sloped:
+                require(joint["name"] in required, f"{name}: missing or duplicate shoe")
+                required.remove(joint["name"])
+                check_grade(sloped, joint, centre, axis)
+            else:
+                require((np.sum(np.square(np.asarray(joint["samples"])[:, [3,5]]), axis=1) < .0005).all(),
+                        f"{name}: ungrounded shoe")
+    if sloped:
+        require(not required, f"{name}: missing shoe")
+    if stopped:
+        pairs = {(m["track"], tuple(m["centre"])) for m in marks}
+        require(len(pairs) == len(marks), f"{name}: repeated sole at player hold")
 
 
 def check_motion(name, doc, expected):
@@ -628,6 +755,11 @@ def check_motion(name, doc, expected):
         and (np.linalg.norm(data[:, :, :3], axis=2) <= 300).all(),
         f"{name}: nonrigid animation",
     )
+    if name == "lingxi_storm":
+        strike = doc["lighting"]["breach"][3]
+        require(strike < (data.shape[1] - 1) / clip["fps"], "The wave never reaches the cloud bank")
+    if name in {"yaochi_garden","yaochi_elixir"}:
+        require("soles" in clip, f"{name}: missing shoes")
     if "soles" in clip:
         check_soles(name, clip)
     if name == "dead_site":
@@ -642,11 +774,16 @@ def check_motion(name, doc, expected):
 
 
 REPLAY_NOTES = {
+    "yaochi_elixir": ("yaochi_elixir.procession", "yaochi_elixir.scent"),
+    "council": ("council.bottle", "council.awakening"),
     "sword_tomb": ("sword_tomb.request", "sword_tomb.startle"),
     "sect_standoff": ("sect_standoff.return",),
     "ruins": ("ruins.cells",),
     "yaochi_cell": ("yaochi_cell.look",),
     "yaochi_furnace": ("yaochi_furnace.dust",),
+    "dan_ruins": ("dan_ruins.thanks",),
+    "lingxi_storm": ("lingxi_storm.flute",),
+    "yaochi_garden": ("yaochi_garden.visit",),
     "rosy_cliff": ("rosy_cliff.wounded",),
 }
 
@@ -662,7 +799,8 @@ def validate_replay(name, doc, items):
     cameras = doc["replays"]
     require(isinstance(cameras, list) and len(cameras) == len(notes), f"{name}: missing or repeated camera")
     frames = len(doc["motion"]["tracks"][0]["samples"])
-    counts = (178, frames - 177) if name == "sword_tomb" else (frames,)
+    split = PAUSE_FRAMES.get(name)
+    counts = (frames,) if split is None else (split+1, frames-split)
     for data, note, count in zip(cameras, notes, counts, strict=True):
         require(isinstance(data, dict) and data.get("note") == note, f"{name}: wrong replay prompt")
         validate_take(name, data, note, count, items)
@@ -732,11 +870,19 @@ def validate_lighting(name, rig):
             and (values[:, 3] <= 180).all(),
             f"{name}: invalid lamps",
         )
+    require(("breach" in rig) == (name == "lingxi_storm"), f"{name}: misplaced cloud fracture")
+    if "breach" in rig:
+        plane = np.asarray(rig["breach"], dtype=float)
+        require(
+            plane.shape == (4,) and np.isfinite(plane).all()
+            and abs(np.linalg.norm(plane[:3]) - 1) < .0001 and .1 <= plane[3] <= 20,
+            f"{name}: invalid cut plane or time",
+        )
     require(("swell" in rig) == (name == "gale"), f"{name}: inconsistent sea state")
     if "swell" in rig:
         require(0.01 <= rig["swell"] <= 1.0, f"{name}: invalid swell")
     require(
-        ("mistBank" in rig) == (name in {"sword_mist", "pingxi_flight", "lingxi"}),
+        ("mistBank" in rig) == (name in {"sword_mist", "pingxi_flight", "lingxi", "dan_ruins", "yaochi_garden", "lingxi_storm", "yaochi_elixir"}),
         f"{name}: inconsistent mist volume",
     )
     if "mistBank" in rig:
@@ -783,11 +929,13 @@ def check(name, kinds):
         validate_inspections(name, doc.get("inspections"), items)
         validate_replay(name, doc, items)
     check_native_take(name, doc)
-    require(("cloth" in doc) == (name == "arena_final"), f"{name}: missing or unexpected drape")
+    require(("cloth" in doc) == (name in DRAPES), f"{name}: missing or unexpected drape")
     require(("expression" in doc) == (name in SPEAKERS), f"{name}: missing or unexpected expression")
     require(("faceGuard" in doc) == (name == "arena_final"), f"{name}: wrong head attachment")
     if "faceGuard" in doc:
         face_guard(doc["faceGuard"])
+        validate_reflection(doc["faceGuard"]["reflection"])
+        check_fitting(doc["faceGuard"], APP / "Resources/LiQingran3D")
     lengths = len(doc["parts"])
     assigned = material_assignments(name, doc)
     cursor = 0

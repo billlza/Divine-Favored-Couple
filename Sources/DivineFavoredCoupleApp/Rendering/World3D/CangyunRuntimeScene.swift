@@ -143,6 +143,7 @@ struct CangyunRuntimeScene {
             nearFrame.region.key.w = Float(event.action.rawValue)
             nearFrame.region.event = event.originAndAge
             nearFrame.region.impactLight = event.impactLight
+            nearFrame.region.lightUnderClouds()
             switch route {
             case .executionDais: nearFrame.region.plumeRadii.x = 30.17
             case .lotusSea: nearFrame.region.plumeRadii.y = 86
@@ -380,8 +381,9 @@ struct CangyunRuntimeScene {
         let manifest = try JSONDecoder().decode(Manifest.self, from: Data(contentsOf: url))
         let regional = manifest.lighting != nil
         let speaker = JourneyMorph.Purpose.expression(for: route)
+        let garment = JourneyMorph.Purpose.garment(for: route)
         guard (route == .arenaFinal) == (manifest.faceGuard != nil),
-              (route == .arenaFinal) == (manifest.cloth != nil),
+              (garment != nil) == (manifest.cloth != nil),
               (speaker != nil) == (manifest.expression != nil) else { throw LoadError.invalidAsset }
         let faceGuard = try manifest.faceGuard.map { try ArenaFaceGuard($0, device: device) }
         let walkway = try route.map(CangyunWalkRoute.load)
@@ -389,9 +391,13 @@ struct CangyunRuntimeScene {
         guard regional == (route != nil && route != .pingxi) else { throw LoadError.invalidAsset }
         if let lighting = manifest.lighting {
             try lighting.validate()
-            let requiresMist = route == .swordMist || route == .pingxiFlight || route == .lingxi
+            let requiresMist = switch route {
+            case .swordMist, .pingxiFlight, .lingxi, .lingxiStorm, .danRuins, .yaochiGarden, .yaochiElixir: true
+            default: false
+            }
             guard let walkway, manifest.sourceRouteSHA256 == walkway.sourceDigest,
                   (lighting.mistBank != nil) == requiresMist,
+                  (lighting.breach != nil) == (route == .lingxiStorm),
                   (lighting.swell != nil) == (route == .gale),
                   manifest.version == 3, manifest.bufferEncoding == .zlib, manifest.shaded == true,
                   manifest.vertexFile == walkway.id.rawValue + ".vertices",
@@ -503,7 +509,12 @@ struct CangyunRuntimeScene {
         if let motion = manifest.motion {
             try motion.heroine?.validate()
             guard let cue, cue.action == .sequence, manifest.version == 3 else { throw LoadError.invalidAsset }
-            try motion.validate(duration: cue.duration, used: tracks)
+            try motion.validate(duration: cue.duration, used: tracks, route: walkway)
+            if let breach = manifest.lighting?.breach {
+                guard breach.w < cue.duration, simd_distance(motion.focus, cue.origin) < 0.001 else {
+                    throw LoadError.invalidAsset
+                }
+            }
         } else if !tracks.isEmpty || cue?.action == .sequence {
             throw LoadError.invalidAsset
         }
@@ -527,6 +538,9 @@ struct CangyunRuntimeScene {
             }
             let glance = try part.glance.map(Glance.init)
             let material = materials[part.material]
+            if manifest.cloth != nil && part.anchor == .sequence && material.journeySurface.hasWindWeights {
+                throw LoadError.invalidAsset
+            }
             if material.journeySurface == .fineHair {
                 let range = part.firstIndex..<(part.firstIndex + part.indexCount)
                 guard part.anchor == .sequence, material.texture == nil, material.detail == nil,
@@ -549,8 +563,8 @@ struct CangyunRuntimeScene {
                         count: part.indexCount, material: part.material)
         }
         let morph = try (manifest.cloth ?? manifest.expression).map { binding in
-            guard let motion = manifest.motion else { throw LoadError.invalidAsset }
-            return try JourneyMorph(binding, for: speaker ?? .collapse, motion: motion, parts: parts, vertices: data,
+            guard let motion = manifest.motion, let purpose = speaker ?? garment else { throw LoadError.invalidAsset }
+            return try JourneyMorph(binding, for: purpose, motion: motion, parts: parts, vertices: data,
                                     indices: indexData, device: device)
         }
         guard parts.contains(where: { $0.anchor == .flyingSword }) == (walkway?.flight != nil) else {
@@ -621,7 +635,7 @@ struct CangyunRuntimeScene {
         }
         let glass = materials.indices.filter { materials[$0].journeySurface.isMirror }
         var mirror: ChapterMirror?
-        if route == .gateMirror || route == .ascensionDesk || route == .bloodKiln {
+        if route == .gateMirror || route == .ascensionDesk || route == .bloodKiln || route == .yaochiGarden {
             guard glass.count == 1, let material = glass.first,
                   materials[material].texture == nil, materials[material].detail == nil,
                   materials[material].reflection == nil else { throw LoadError.invalidAsset }
@@ -633,7 +647,12 @@ struct CangyunRuntimeScene {
             let range = part.start..<(part.start + part.count)
             let source: ChapterMirror.Source
             let aperture: SIMD4<Float>
-            if route == .gateMirror {
+            if route == .yaochiGarden {
+                guard part.anchor == nil, part.track == nil, materials[material].journeySurface == .bronzeGlass
+                else { throw LoadError.invalidAsset }
+                aperture = try layout.aperture(vertices: data, indices: indexData, range: range, diameter: 0.62...1)
+                source = .bronze(try BronzeMirror(aperture: aperture))
+            } else if route == .gateMirror {
                 guard part.anchor == nil, part.track == nil, materials[material].journeySurface == .livingGlass
                 else { throw LoadError.invalidAsset }
                 aperture = try layout.aperture(vertices: data, indices: indexData, range: range, diameter: 2...4)

@@ -8,11 +8,6 @@ struct HandsetLens {
     let centre, right, up, forward: SIMD3<Float>
     var aperture: SIMD4<Float> { SIMD4(centre, 0.084) }
 
-    struct View {
-        let eye: SIMD3<Float>
-        let projection: simd_float4x4
-    }
-
     init(track: Int, positions: [SIMD3<Float>], uv: [SIMD2<Float>]) throws {
         typealias Failure = CangyunRuntimeScene.LoadError
         guard track >= 0, positions.count == 6, uv.count == 6 else { throw Failure.invalidAsset }
@@ -54,7 +49,7 @@ struct HandsetLens {
 
     /// The camera module is 4.5 mm above the top edge. Its own axes
     /// maintain the physical roll, even when the presenter leans over.
-    func view(pose: simd_float4x4) throws(CameraFault) -> View {
+    func view(pose: simd_float4x4) throws(CameraFault) -> SceneCapture {
         let origin = centre + up * 0.045 + forward * 0.00097
         let moved = pose * SIMD4(origin, 1)
         let eye = SIMD3(moved.x, moved.y, moved.z)
@@ -65,6 +60,6 @@ struct HandsetLens {
         func row(_ axis: SIMD3<Float>) -> SIMD4<Float> { SIMD4(axis, -simd_dot(axis, eye)) }
         let view = simd_float4x4(rows: [row(-movedAxis(right)), row(movedAxis(up)), row(-movedAxis(forward)), [0,0,0,1]])
         let lens = try CameraProjection.outdoor.matrix(fieldOfView: 46.5, aspect: 16.0 / 9.0)
-        return View(eye: eye, projection: lens * view)
+        return SceneCapture(eye: eye, projection: lens * view)
     }
 }

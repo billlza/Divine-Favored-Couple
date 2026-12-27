@@ -88,6 +88,65 @@ final class ChapterTraversalTests: XCTestCase {
         }
     }
 
+    func testWatchingTheCouncilKeepsQingranOnHerMarkAndWaitsForTheVisitor() throws {
+        let route = try CangyunWalkRoute.load(.council)
+        func stage(_ distance: Float, reduced: Bool = false) throws -> WorldStage {
+            let settings = PlaySettings(autoRecentre: false, reduceMotion: reduced)
+            let point = CangyunWalkPoint(x: 0.25, distance: distance)
+            return try WorldStage(route: route, checkpoint: .init(route: route.id, point: point, facing: 0),
+                                  clips: LegacyLocomotion.walkOnly(), settings: settings)
+        }
+        var first = try stage(4.57)
+        let visitor = first.checkpoint
+        let stand = try XCTUnwrap(first.character)
+        XCTAssertEqual(stand.figure.position, ChapterCharacter.councilMark)
+        XCTAssertEqual(first.drape.eyelids, 0)
+        XCTAssertTrue(route.id.isObserver && route.id.hasIndependentHeroine)
+        XCTAssertNotEqual(stand.figure.position, first.shown.traveller.position)
+        let idle = InputFrame(context: .world)
+        for _ in 0..<301 {
+            _ = try first.advance(idle, frameSeconds: 1.0/30, directive: walking)
+        }
+        XCTAssertEqual(first.checkpoint, visitor)
+        XCTAssertEqual(first.performance.age, 8.25)
+        XCTAssertEqual(first.drape.eyelids, 1)
+        XCTAssertNotEqual(first.character?.gaze, stand.gaze)
+        XCTAssertEqual(first.character?.figure.position, stand.figure.position)
+
+        var resumed = try stage(16.4)
+        let place = resumed.checkpoint
+        _ = try resumed.advance(idle, frameSeconds: 1.0/30, directive: walking)
+        XCTAssertEqual(resumed.performance.age, 8.25)
+        var lifted: Float = 0, peak: Float = 0
+        var previous: Float = 1
+        for _ in 0..<360 {
+            _ = try resumed.advance(idle, frameSeconds: 1.0/30, directive: walking)
+            let eyes = try XCTUnwrap(resumed.drape.eyelids)
+            XCTAssertTrue((0...1).contains(eyes))
+            XCTAssertLessThan(abs(eyes - previous), 0.54)
+            previous = eyes
+            lifted = max(lifted, resumed.drape.reach)
+            let light = try XCTUnwrap(resumed.performance.phase(reduceMotion: false)?.impactLight)
+            XCTAssertEqual(light.w, resumed.drape.awakening * 2.7, accuracy: 0.0001)
+            XCTAssertEqual(resumed.performance.phase(reduceMotion: true)?.impactLight, .zero)
+            peak = max(peak, light.w)
+            XCTAssertEqual(resumed.character?.figure.position, stand.figure.position)
+        }
+        XCTAssertEqual(place, resumed.checkpoint)
+        XCTAssertEqual(resumed.performance.age, 18.75)
+        XCTAssertEqual(resumed.drape.eyelids, 0)
+        XCTAssertGreaterThan(lifted, 0.6)
+        XCTAssertGreaterThan(peak, 2.69)
+        XCTAssertEqual(resumed.drape.awakening, 0)
+        XCTAssertEqual(resumed.drape.reach, 0)
+        var quiet = try stage(16.4, reduced: true)
+        _ = try quiet.advance(idle, frameSeconds: 1.0/30, directive: walking)
+        XCTAssertTrue(quiet.drape.still)
+        XCTAssertEqual(quiet.drape.awakening, 0)
+        XCTAssertEqual(quiet.drape.eyelids, 0)
+        XCTAssertEqual(quiet.character?.gaze, resumed.character?.gaze)
+    }
+
     func testMirrorTracksTheRingWithoutChangingTheVisitorsSavedWorld() throws {
         let route = try CangyunWalkRoute.load(.gateMirror)
         let start = CangyunWalkPoint(x: 0.061, distance: 12.947)

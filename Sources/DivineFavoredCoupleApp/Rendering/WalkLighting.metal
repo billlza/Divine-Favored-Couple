@@ -709,7 +709,7 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         radiance = journeyRadiance(kind, radiance, mat.emission.rgb, v.world, v.uv, n, V, f.eyeTime.w, f.region.event);
         radiance = passageLight(kind, radiance, v.world, n, V, L, v.uv, f.eyeTime.w, f.region);
         if (kind == JourneySurface::livingGlass || kind == JourneySurface::portraitGlass ||
-            kind == JourneySurface::handsetGlass) {
+            kind == JourneySurface::handsetGlass || kind == JourneySurface::bronzeGlass) {
             constexpr sampler glass(filter::linear, mip_filter::linear, address::clamp_to_edge);
             bool selfie = kind == JourneySurface::handsetGlass;
             float2 flip = float2(selfie ? -1. : 1., 1.);
@@ -734,6 +734,13 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
                 radiance = mix(live*1.19,glare,.047+.23*pow(angle,3.));
                 radiance = mix(radiance,float3(1.33),.767*guide);
                 radiance = mix(radiance,float3(2.21,.057,.013),rec);
+            } else if (kind == JourneySurface::bronzeGlass) {
+                // The circular chart already has the reflected handedness.
+                // Only the metal's warmth and tarnished rim change the image.
+                float stain = journeyNoise(61. * v.uv);
+                float3 patina = float3(.142, .197, .137) * (.47 + .91 * stain);
+                float3 bronze = live * float3(.92, .78, .61) + .058 * radiance;
+                radiance = mix(bronze, patina, .83 * edge + .041 * stain);
             } else if (kind == JourneySurface::portraitGlass) {
                 float age = f.region.event.w;
                 float wave = length(v.uv-.5);
@@ -752,6 +759,11 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
             float reflectance = .137+.713*pow(1.-saturate(dot(n,V)),4.);
             float vertical = .43+.57*smoothstep(-.12,.27,reflection.y);
             radiance = radiance*.49 + reflectance*vertical*environment*f.region.sky.xyz;
+        }
+        if (kind == JourneySurface::irisGlaze) {
+            float3 rx = dfdx(reflection), ry = dfdy(reflection);
+            float cone = (dot(rx, rx) + dot(ry, ry)) / 24.;
+            radiance += irisReflection(v.world, n, V, cone, f.region) * (1. - v.ambientOcclusion);
         }
         if (kind == JourneySurface::polished) {
             radiance += journeyPolish(v.world, n, V, rough, f.region) * (1. - v.ambientOcclusion);
@@ -777,8 +789,12 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         for (uint i = 0; i < f.soleCount; ++i) {
             float4 mark = soles[i].sole;
             float3 delta = v.world - mark.xyz;
-            if (abs(delta.y) > .067 || dot(delta.xz,delta.xz) > .221) continue;
+            if (dot(delta.xz,delta.xz) > .221) continue;
             float4 shape = soles[i].axis;
+            // Measure separation from the sole plane at this surface
+            // point, so heel and toe still touch on an inclined path.
+            delta.y -= dot(delta.xz, shape.xy) * shape.w;
+            if (abs(delta.y) > .067) continue;
             float3 receiver = mark.xyz + delta * shape.z;
             float ambient = .27 * exp(-dot(delta.xz,delta.xz)*shape.z*shape.z*15.9)
                 * (1.-smoothstep(.014,.067,abs(delta.y)));

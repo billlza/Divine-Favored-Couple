@@ -82,6 +82,6 @@ def dye(u, v):
     polish = weight * np.tanh(.84 * bright + .86 * grain)
     intensity = (1. + .536 * polish + .407 * weight * np.tanh(.83 * grain)) * (.387 + .613 * weight)
     colour = intensity[..., None] * np.array([.00558, .00524, .00612])
-    roughness = .389 - .155 * polish + .041 * loose * weight
+    roughness = .424 - .145 * polish + .041 * loose * weight
     height = weight * (.121 * grain + .512 * bright + .026 * loose)
     return colour, height, roughness

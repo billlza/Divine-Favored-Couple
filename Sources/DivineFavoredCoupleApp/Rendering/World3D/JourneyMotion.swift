@@ -1,4 +1,5 @@
 import Foundation
+import GameKernel
 import simd
 
 /// A Blender reference pose is already baked into the mesh in game metres.
@@ -75,7 +76,7 @@ struct JourneyMotion: Decodable, Sendable {
     let heroine: ChapterTake?
     let soles: [ChapterFooting]?
 
-    func validate(duration: Float, used: Set<Int>) throws {
+    func validate(duration: Float, used: Set<Int>, route: CangyunWalkRoute? = nil) throws {
         guard fps == 24, simd_length(focus) < 1_000, (0.1...150).contains(radius),
               (1...64).contains(tracks.count), Set(tracks.map(\.name)).count == tracks.count,
               Set(tracks.indices) == used, let count = tracks.first?.samples.count,
@@ -83,7 +84,8 @@ struct JourneyMotion: Decodable, Sendable {
               abs(duration * Float(fps) - Float(count-1)) <= 0.5 else {
             throw CangyunRuntimeScene.LoadError.invalidAsset
         }
-        if let soles { try ChapterFooting.validate(soles, tracks: tracks) }
+        if route?.id == .yaochiGarden && soles == nil { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        if let soles { try ChapterFooting.validate(soles, tracks: tracks, route: route) }
         for track in tracks {
             guard (1...128).contains(track.name.utf8.count), simd_length(track.pivot) <= 1_000,
                   track.samples.count == count else { throw CangyunRuntimeScene.LoadError.invalidAsset }

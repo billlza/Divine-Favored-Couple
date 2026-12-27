@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "council.elders",
+      "lines": [
+        {
+          "id": "council.elders.note",
+          "speaker": "取舍",
+          "text": "为了拦下玉瑶真人，张梦初愿意冒险。他和苏祈年争执的，是该不该连剑阁的亲传弟子也一起押上。"
+        }
+      ]
+    },
+    {
+      "id": "council.bottle",
+      "lines": [
+        {
+          "id": "council.bottle.note",
+          "speaker": "合欢丹",
+          "text": "众人望着瓷瓶里的粉红药丸。听过丹白的解释，张梦初也对这枚丹药生出几分忌惮。"
+        }
+      ]
+    },
+    {
+      "id": "council.awakening",
+      "lines": [
+        {
+          "id": "council.awakening.note",
+          "speaker": "金丹中期",
+          "text": "片刻前还是金丹初期，清然竟就此晋了一阶。张梦初惊得合不拢嘴，陈怀安摆了摆手，神色依旧从容。"
+        }
+      ]
+    }
+  ]
+}

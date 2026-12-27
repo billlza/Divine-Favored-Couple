@@ -85,7 +85,7 @@ struct RefugePath {
         let transfer = 0.049 * lifting * push + 0.027 * shift
         support = pelvis + heading.act(Point(balance + transfer, 0, 0.042 * effort + 0.027 * press + 0.088 * shift))
         let bend = 0.066 - 0.047 * down + 0.08 * Path.ease(t, WindowSalute.rise, WindowSalute.upright)
-        let lean = bend + 0.29 * folding + 0.285 * lifting + 0.152 * press
+        let lean = bend - 0.029 * WindowSalute.recoil(t) + 0.29 * folding + 0.285 * lifting + 0.152 * press
             + 0.026 * pace + 0.32 * shift + 0.17 * reach
         let facing = heading * Path.pitch(lean) * Path.roll(0.033 * swing - 0.87 * transfer)
         let rotation = simd_slerp(facing, refuge.rotation, settle)

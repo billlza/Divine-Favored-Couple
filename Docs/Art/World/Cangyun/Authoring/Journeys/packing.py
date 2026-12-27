@@ -17,7 +17,8 @@ from walk_surfaces import oct_encode
 from book import ATLAS, BASIS, WALK, route_file
 from surfaces import PALETTE, SCANS
 from movement import rig, controller
-from swatches import palette
+from swatches import DRIFTING, palette, verify_drift, verify_fitted_cloth
+from drape_checks import DRAPES
 from drape_checks import SPEAKERS
 from filaments import pack_strips, share_normals
 from garment import fold_corners, is_drape, packet
@@ -180,6 +181,10 @@ def attachments(scene, tracks):
             raise ValueError(f"Ambiguous motion on {obj.name}")
         anchor = "sequence" if bone else obj.get("anchor", "")
         for key, block in evaluated_parts(obj, lambda mat: mat.name, overlay=OVERLAY):
+            if bone and scene["district"] in DRAPES:
+                verify_fitted_cloth(f"{bone}/{key}", PALETTE[key].finish)
+            if PALETTE[key].finish in DRIFTING:
+                verify_drift(f"{obj.name}/{key}", block[:, 4:6].reshape(-1, 3, 2))
             if is_drape(obj):
                 block = fold_corners(obj, key, block, linear)
             block[:, :3] = block[:, :3] @ linear.T + shift
@@ -327,6 +332,9 @@ def lighting(profile, scene):
         rig["landmarkCount"] = landmarks
     if "swell" in scene:
         rig["swell"] = float(scene["swell"])
+    if "cut_plane" in scene:
+        x,y,z,time = scene["cut_plane"]
+        rig["breach"] = [x,z,-y,time]
     if "mist_bank" in scene:
         rig["mistBank"] = list(scene["mist_bank"])
     return rig
@@ -406,8 +414,9 @@ def pack(profile, source, output, *, quick=False):
     if targets := packet(scene, sections, tracks):
         doc["expression" if name in SPEAKERS else "cloth"] = targets
     if name=="arena_final":
-        from silver_mask import mesh
-        doc["faceGuard"]=mesh(scene)
+        from silver_mask import fitting
+
+        doc["faceGuard"] = fitting(scene, illumination)
     if motion:
         from native_performance import native_take
 

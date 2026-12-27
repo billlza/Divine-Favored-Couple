@@ -7,7 +7,21 @@ import numpy as np
 
 # One dense pair per scene. Validate the intended actor as well as
 # the displacement limits. Names remain stable across the different visits.
+# A gait tilts each side of the hem in turn. Only the primary
+# walker has a pair of scanned, articulated skirt targets.
+STEPS = {"yaochi_garden": 18, "yaochi_elixir": 32}
+
+DRAPES = {
+    "yaochi_garden": ("Zhang | stride", .06, .231),
+    "yaochi_elixir": ("Danyun | stride", .06, .231),
+    "arena_final": ("Tang | stride", 0.01, 0.5),
+    # From an upright mark to a .479 m knee drop and a further .108 m
+    # transfer towards the heels. The two targets are both load-bearing.
+    "dan_ruins": ("Zhou | silk", 0.45, 0.61),
+}
+
 SPEAKERS = {
+    "council": ("Zhang | expression", "Resolve"),
     "blood_kiln": ("Broadcast | expression", "Smile"),
     "sect_sendoff": ("Su | expression", "Resolve"),
     "sect_standoff": ("Su | expression", "Resolve"),
@@ -29,6 +43,38 @@ class ShapePair:
         return mesh + g * self.gather + s * self.settle
 
 
+def check_steps(weights, fps, steps):
+    if fps != 24 or steps < 2 or not np.all(weights[[0,-1]]==0):
+        raise ValueError("Expected a complete walk from and to rest")
+    if np.any(np.min(weights,axis=1)>0) or np.max(np.abs(np.diff(weights,axis=0))) > .351:
+        raise ValueError("Discontinuous or opposing skirt folds")
+    poses=np.flatnonzero(np.max(weights,axis=1)>.97)
+    holds=np.split(poses,np.flatnonzero(np.diff(poses)>1)+1)
+    if len(holds)!=steps:
+        raise ValueError(f"Expected {steps} steps")
+    for i,hold in enumerate(holds):
+        if not np.all(weights[hold,i%2]>.97):
+            raise ValueError("Left and right steps must alternate")
+
+
+def check_bows(weights, fps):
+    """Count distinct supported bows. Each must reach the stone, hold
+    briefly and return to a fully upright kneel before the next begins."""
+    if not np.all(weights[[0, -1]] == 0):
+        raise ValueError("Zhou must enter and leave standing")
+    low = np.flatnonzero(weights[:, 1] >= .997)
+    rests = np.split(low, np.flatnonzero(np.diff(low) > 1) + 1)
+    if len(rests) != 3 or any(len(group) < fps * .20 for group in rests):
+        raise ValueError("Expected three held bows")
+    bounds = [0, *[group[-1] for group in rests]]
+    stops = [*[group[0] for group in rests], len(weights)]
+    for a, b in zip(bounds, stops, strict=True):
+        if not np.any(weights[a:b, 0] > .97):
+            raise ValueError("Missing return to an upright kneel")
+    if np.max(abs(np.diff(weights, axis=0))) > .105:
+        raise ValueError("A discontinuous transfer of weight")
+
+
 def read_pair(doc, indices):
     """All vertices on the dedicated track, and only those vertices, must
     access this dense table. Validate before the walk can be sampled."""
@@ -48,7 +94,12 @@ def read_pair(doc, indices):
     bone = motion["tracks"][track]
     if expression and doc.get("route") not in SPEAKERS:
         raise ValueError("Unexpected speaker in this chapter")
-    joint = SPEAKERS[doc["route"]][0] if expression else "Tang | stride"
+    if expression:
+        joint, lower, upper = SPEAKERS[doc["route"]][0], 0.003, 0.021
+    elif doc.get("route") in DRAPES:
+        joint, lower, upper = DRAPES[doc["route"]]
+    else:
+        raise ValueError("Unexpected drape in this chapter")
     if bone["name"] != joint or {"hemScale", "appearance"} & bone.keys():
         raise ValueError("Incompatible morph bone")
     seen = np.zeros(count, dtype=bool)
@@ -75,6 +126,10 @@ def read_pair(doc, indices):
         and np.all(w.max(0) > 0.97)
     ):
         raise ValueError("Invalid morph curve")
+    if doc["route"] == "dan_ruins":
+        check_bows(w, motion["fps"])
+    elif doc["route"] in STEPS:
+        check_steps(w,motion["fps"],STEPS[doc["route"]])
     raw = b64decode(value["targets"], validate=True)
     if len(raw) != 64 * count:
         raise ValueError("Invalid morph target size")
@@ -85,8 +140,8 @@ def read_pair(doc, indices):
     if not (
         np.isfinite(targets).all()
         and (targets[:, :, 3] == 0).all()
-        and distance.max() <= (0.021 if expression else 0.5)
-        and np.all(distance.max(axis=0) > (0.003 if expression else 0.01))
+        and distance.max() <= upper
+        and np.all(distance.max(axis=0) > lower)
         and np.allclose(np.linalg.norm(normals, axis=2), 1, rtol=0, atol=0.001)
     ):
         raise ValueError("Invalid morph target vectors")

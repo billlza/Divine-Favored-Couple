@@ -119,8 +119,8 @@
     "landmarkCount": 2
   },
   "sourceRouteSHA256": "f6da4f33a53df62e48f40dfedb7317b3e3c10ff0b3b25c38ae63875fab9e8985",
-  "sourceBlendSHA256": "130a2f45c7feb8199f064175b24ade30ecf571e30705028e79901169806178f9",
-  "sourceAtlasSHA256": "80b66ab59b117f8d424b199b44559c458c2c4664a901571c4fa997934261fb03",
+  "sourceBlendSHA256": "9eca0bcfb4a0f46cb1f1bf4d7cc8b5b27feaf967b56d73fe5fc5bf77cae6fe22",
+  "sourceAtlasSHA256": "7801e5bf89ab07f4f454937edb93a2eac0074462c647cdcec8411d5bbd53de1c",
   "materials": [
     {
       "name": "Detail_bark",
@@ -737,24 +737,6 @@
       ]
     },
     {
-      "name": "Detail_iron",
-      "color": [
-        0.65,
-        0.68,
-        0.72,
-        1.0
-      ],
-      "roughness": 0.36,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "pingxi_iron_glaze_diff_1k.jpg",
-      "surfaceMap": "pingxi_iron_glaze_1mm_surface.png"
-    },
-    {
       "name": "Detail_redlamp",
       "color": [
         0.58,
@@ -889,357 +871,6 @@
       ]
     },
     {
-      "name": "Detail_seaThread",
-      "color": [
-        0.091,
-        0.29,
-        0.427,
-        1.0
-      ],
-      "roughness": 0.63,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "saturation": 0.067,
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_tailoredWool",
-      "color": [
-        0.143,
-        0.158,
-        0.239,
-        1.0
-      ],
-      "roughness": 0.827,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "saturation": 0.116,
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_tanned",
-      "color": [
-        0.442,
-        0.222,
-        0.138,
-        1.0
-      ],
-      "roughness": 0.63,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_seaThread",
-      "color": [
-        0.091,
-        0.29,
-        0.427,
-        1.0
-      ],
-      "roughness": 0.63,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "saturation": 0.067,
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_tanned",
-      "color": [
-        0.442,
-        0.222,
-        0.138,
-        1.0
-      ],
-      "roughness": 0.63,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_iron",
-      "color": [
-        0.65,
-        0.68,
-        0.72,
-        1.0
-      ],
-      "roughness": 0.36,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "pingxi_iron_glaze_diff_1k.jpg",
-      "surfaceMap": "pingxi_iron_glaze_1mm_surface.png"
-    },
-    {
-      "name": "Detail_redlamp",
-      "color": [
-        0.58,
-        0.024,
-        0.016,
-        1.0
-      ],
-      "roughness": 0.76,
-      "journeySurface": "lantern",
-      "emission": [
-        1.96,
-        0.086,
-        0.027
-      ]
-    },
-    {
-      "name": "Detail_silver",
-      "color": [
-        0.48,
-        0.565,
-        0.6,
-        1.0
-      ],
-      "roughness": 0.18,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_tanned",
-      "color": [
-        0.442,
-        0.222,
-        0.138,
-        1.0
-      ],
-      "roughness": 0.63,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_vinyl",
-      "color": [
-        0.074,
-        0.081,
-        0.097,
-        1.0
-      ],
-      "roughness": 0.41,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_vinyl",
-      "color": [
-        0.074,
-        0.081,
-        0.097,
-        1.0
-      ],
-      "roughness": 0.41,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_iron",
-      "color": [
-        0.65,
-        0.68,
-        0.72,
-        1.0
-      ],
-      "roughness": 0.36,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "pingxi_iron_glaze_diff_1k.jpg",
-      "surfaceMap": "pingxi_iron_glaze_1mm_surface.png"
-    },
-    {
-      "name": "Detail_vinyl",
-      "color": [
-        0.074,
-        0.081,
-        0.097,
-        1.0
-      ],
-      "roughness": 0.41,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_vinyl",
-      "color": [
-        0.074,
-        0.081,
-        0.097,
-        1.0
-      ],
-      "roughness": 0.41,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_vinyl",
-      "color": [
-        0.074,
-        0.081,
-        0.097,
-        1.0
-      ],
-      "roughness": 0.41,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_iron",
-      "color": [
-        0.65,
-        0.68,
-        0.72,
-        1.0
-      ],
-      "roughness": 0.36,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "texture": "pingxi_iron_glaze_diff_1k.jpg",
-      "surfaceMap": "pingxi_iron_glaze_1mm_surface.png"
-    },
-    {
-      "name": "Detail_vinyl",
-      "color": [
-        0.074,
-        0.081,
-        0.097,
-        1.0
-      ],
-      "roughness": 0.41,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_vinyl",
-      "color": [
-        0.074,
-        0.081,
-        0.097,
-        1.0
-      ],
-      "roughness": 0.41,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
       "name": "Detail_eyeStone",
       "color": [
         0.441,
@@ -1256,22 +887,6 @@
       ]
     },
     {
-      "name": "Detail_hair",
-      "color": [
-        0.023,
-        0.017,
-        0.014,
-        1.0
-      ],
-      "roughness": 0.41,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
       "name": "Detail_skin",
       "color": [
         0.647,
@@ -1286,127 +901,6 @@
         0,
         0
       ]
-    },
-    {
-      "name": "Detail_skin",
-      "color": [
-        0.647,
-        0.38,
-        0.236,
-        1.0
-      ],
-      "roughness": 0.57,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_seaThread",
-      "color": [
-        0.091,
-        0.29,
-        0.427,
-        1.0
-      ],
-      "roughness": 0.63,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "saturation": 0.067,
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_ink",
-      "color": [
-        0.019,
-        0.024,
-        0.027,
-        1.0
-      ],
-      "roughness": 0.47,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_seaThread",
-      "color": [
-        0.091,
-        0.29,
-        0.427,
-        1.0
-      ],
-      "roughness": 0.63,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "saturation": 0.067,
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
-    },
-    {
-      "name": "Detail_silver",
-      "color": [
-        0.48,
-        0.565,
-        0.6,
-        1.0
-      ],
-      "roughness": 0.18,
-      "journeySurface": "alloy",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_skin",
-      "color": [
-        0.647,
-        0.38,
-        0.236,
-        1.0
-      ],
-      "roughness": 0.57,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_tailoredWool",
-      "color": [
-        0.143,
-        0.158,
-        0.239,
-        1.0
-      ],
-      "roughness": 0.827,
-      "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ],
-      "saturation": 0.116,
-      "texture": "hessian_380_diff_1k.jpg",
-      "surfaceMap": "hessian_380_1mm_surface.png"
     }
   ],
   "parts": [
@@ -1598,280 +1092,273 @@
     {
       "firstIndex": 4028145,
       "indexCount": 1572,
-      "material": 35,
+      "material": 12,
       "anchor": "sequence",
       "track": 2
     },
     {
       "firstIndex": 4029717,
       "indexCount": 252,
-      "material": 36,
+      "material": 35,
       "anchor": "sequence",
       "track": 2
     },
     {
       "firstIndex": 4029969,
       "indexCount": 180,
-      "material": 37,
+      "material": 36,
       "anchor": "sequence",
       "track": 2
     },
     {
       "firstIndex": 4030149,
       "indexCount": 1068,
-      "material": 38,
+      "material": 37,
       "anchor": "sequence",
       "track": 2
     },
     {
       "firstIndex": 4031217,
       "indexCount": 828,
-      "material": 39,
+      "material": 38,
       "anchor": "sequence",
       "track": 2
     },
     {
       "firstIndex": 4032045,
       "indexCount": 72,
-      "material": 40,
+      "material": 39,
       "anchor": "sequence",
       "track": 2
     },
     {
       "firstIndex": 4032117,
       "indexCount": 3246,
-      "material": 41,
+      "material": 40,
       "anchor": "sequence",
       "track": 3
     },
     {
       "firstIndex": 4035363,
       "indexCount": 636,
-      "material": 42,
+      "material": 41,
       "anchor": "sequence",
       "track": 3
     },
     {
       "firstIndex": 4035999,
       "indexCount": 1140,
-      "material": 43,
+      "material": 42,
       "anchor": "sequence",
       "track": 3
     },
     {
       "firstIndex": 4037139,
       "indexCount": 3246,
-      "material": 44,
+      "material": 40,
       "anchor": "sequence",
       "track": 4
     },
     {
       "firstIndex": 4040385,
       "indexCount": 636,
-      "material": 45,
+      "material": 41,
       "anchor": "sequence",
       "track": 4
     },
     {
       "firstIndex": 4041021,
       "indexCount": 1140,
-      "material": 46,
+      "material": 42,
       "anchor": "sequence",
       "track": 4
     },
     {
       "firstIndex": 4042161,
       "indexCount": 870,
-      "material": 47,
+      "material": 40,
       "anchor": "sequence",
       "track": 5
     },
     {
       "firstIndex": 4043031,
       "indexCount": 10158,
-      "material": 48,
+      "material": 42,
       "anchor": "sequence",
       "track": 6
     },
     {
       "firstIndex": 4053189,
       "indexCount": 1140,
-      "material": 49,
+      "material": 34,
       "anchor": "sequence",
       "track": 7
     },
     {
       "firstIndex": 4054329,
       "indexCount": 960,
-      "material": 50,
+      "material": 12,
       "anchor": "sequence",
       "track": 7
     },
     {
       "firstIndex": 4055289,
       "indexCount": 180,
-      "material": 51,
+      "material": 35,
       "anchor": "sequence",
       "track": 7
     },
     {
       "firstIndex": 4055469,
       "indexCount": 960,
-      "material": 52,
+      "material": 37,
       "anchor": "sequence",
       "track": 7
     },
     {
       "firstIndex": 4056429,
       "indexCount": 10158,
-      "material": 53,
+      "material": 42,
       "anchor": "sequence",
       "track": 7
     },
     {
       "firstIndex": 4066587,
       "indexCount": 11880,
-      "material": 54,
+      "material": 39,
       "anchor": "sequence",
       "track": 7
     },
     {
       "firstIndex": 4078467,
       "indexCount": 870,
-      "material": 55,
+      "material": 39,
       "anchor": "sequence",
       "track": 8
     },
     {
       "firstIndex": 4079337,
       "indexCount": 1392,
-      "material": 56,
+      "material": 34,
       "anchor": "sequence",
       "track": 9
     },
     {
       "firstIndex": 4080729,
       "indexCount": 3132,
-      "material": 57,
+      "material": 12,
       "anchor": "sequence",
       "track": 9
     },
     {
       "firstIndex": 4083861,
       "indexCount": 1080,
-      "material": 58,
+      "material": 39,
       "anchor": "sequence",
       "track": 9
     },
     {
       "firstIndex": 4084941,
       "indexCount": 870,
-      "material": 59,
+      "material": 39,
       "anchor": "sequence",
       "track": 10
     },
     {
       "firstIndex": 4085811,
       "indexCount": 870,
-      "material": 60,
+      "material": 39,
       "anchor": "sequence",
       "track": 11
     },
     {
       "firstIndex": 4086681,
       "indexCount": 1392,
-      "material": 61,
+      "material": 34,
       "anchor": "sequence",
       "track": 12
     },
     {
       "firstIndex": 4088073,
       "indexCount": 3132,
-      "material": 62,
+      "material": 12,
       "anchor": "sequence",
       "track": 12
     },
     {
       "firstIndex": 4091205,
       "indexCount": 1080,
-      "material": 63,
+      "material": 39,
       "anchor": "sequence",
       "track": 12
     },
     {
       "firstIndex": 4092285,
       "indexCount": 870,
-      "material": 64,
+      "material": 39,
       "anchor": "sequence",
       "track": 13
     },
     {
       "firstIndex": 4093155,
       "indexCount": 6888,
-      "material": 65,
+      "material": 43,
       "anchor": "sequence",
       "track": 14
     },
     {
       "firstIndex": 4100043,
       "indexCount": 139134,
-      "material": 66,
+      "material": 31,
       "anchor": "sequence",
       "track": 14
     },
     {
       "firstIndex": 4239177,
       "indexCount": 5280,
-      "material": 67,
+      "material": 44,
       "anchor": "sequence",
       "track": 15
     },
     {
       "firstIndex": 4244457,
       "indexCount": 5280,
-      "material": 68,
+      "material": 44,
       "anchor": "sequence",
       "track": 16
     },
     {
       "firstIndex": 4249737,
       "indexCount": 870,
-      "material": 69,
+      "material": 40,
       "anchor": "sequence",
       "track": 17
     },
     {
       "firstIndex": 4250607,
       "indexCount": 264,
-      "material": 70,
+      "material": 34,
       "anchor": "sequence",
       "track": 18
     },
     {
       "firstIndex": 4250871,
-      "indexCount": 4524,
-      "material": 71,
+      "indexCount": 6108,
+      "material": 40,
       "anchor": "sequence",
       "track": 18
     },
     {
-      "firstIndex": 4255395,
+      "firstIndex": 4256979,
       "indexCount": 600,
-      "material": 72,
+      "material": 37,
       "anchor": "sequence",
       "track": 18
     },
     {
-      "firstIndex": 4255995,
-      "indexCount": 180,
-      "material": 73,
-      "anchor": "sequence",
-      "track": 18
-    },
-    {
-      "firstIndex": 4256175,
+      "firstIndex": 4257579,
       "indexCount": 6600,
-      "material": 74,
+      "material": 41,
       "anchor": "sequence",
       "track": 18
     }
@@ -3430,30 +2917,10 @@
         0.0,
         1.0
       ]
-    },
-    {
-      "part": 74,
-      "matrix": [
-        1.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        1.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        1.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        1.0
-      ]
     }
   ],
   "shaded": true,
+  "materialBinding": "indexed",
   "expression": {
     "track": 0,
     "firstVertex": 2317901,
@@ -57459,12 +56926,12 @@
       "fieldOfView": 47.200001768805606
     }
   ],
-  "vertexCount": 2404838,
+  "vertexCount": 2405290,
   "vertexFile": "blood_kiln.vertices",
-  "sha256": "9fa9dc8a08bd3cdb0836e1ead8bcda6f721bbcf64b4b2b3eac06ed60e6288754",
-  "vertexContentSHA256": "d7fe7149399bf492f32c7dedef8022508c96a364c92270c56d82268d6e35ba89",
-  "indexCount": 4262775,
+  "sha256": "0d3218b6a1390cb9d7fd11ca42061cb27b0044d500f3e45854c2360ac2bc92be",
+  "vertexContentSHA256": "bf5651ee999957ca60cd1295edaef9075374baf5c8d69d5d2beeaf8326133a0a",
+  "indexCount": 4264179,
   "indexFile": "blood_kiln.indices",
-  "indexSHA256": "4cc0382b489bd3026e58ce3948dd98f583c9054f10ae58b3107c42118f3fd673",
-  "indexContentSHA256": "195b1a6fde2c12f00e59554de37d16b3f94a543bd7346d84461d96ee79ebf4aa"
+  "indexSHA256": "9a40e626f501477d96f12b9afefcb92645db639ef4c8f609d7bea78dd371f60d",
+  "indexContentSHA256": "6fd5929c8d86c42f8346e395e9bd8eb8ff9359415af8075135f35e80b173a662"
 }

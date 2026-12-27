@@ -8,6 +8,11 @@ as authored; the walking scene and the orbital view share triangle counts.
 from pxr import Sdf
 
 FACADES = {
+    "yaochi_elixir":("ridge","bark","pine","spruce","reed","shale","tile","willow"),
+    "yaochi_garden": ("ridge", "bark", "pine", "spruce", "reed", "willow", "milkBell", "celadonLeaf", "jadeTip"),
+    "council": ("ridge", "tile", "cedar", "spruce", "reed", "bark", "pine", "willow"),
+    "lingxi_storm": ("ridge", "shale", "bark", "pine", "spruce", "tile", "reed", "willow"),
+    "dan_ruins": ("ridge", "shale", "bark", "pine", "spruce", "tile", "cedar"),
     "sect_standoff": ("ebony", "bronze", "elm", "celadon", "cedar", "gold"),
     "sect_sendoff": ("tile", "ebony", "lacquer", "bronze", "elm", "celadon", "cedar", "gold"),
     "rosy_cliff": ("bark", "pine", "spruce", "ridge"),

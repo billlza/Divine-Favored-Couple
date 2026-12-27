@@ -5,10 +5,16 @@
   "displayName": "李清然",
   "source": {
     "file": "Qingran_Wanqing.blend",
-    "sha256": "af062a3a9e4cbc6ad9f51ee88e09ca7ccd74e34755f869d0db1b30a501da359f",
+    "sha256": "d04d9e0e59f4ea034383f097200f2516bb8942008bb61bbec7b729a685ee51f9",
     "body": "Continuous anatomical MPFB mesh",
     "head": "ICT FaceKit · fitted H portrait",
-    "license": "LIQINGRAN_BODY_LICENSE.md, ICT-FaceKit-LICENSE.txt"
+    "license": "LIQINGRAN_BODY_LICENSE.md, ICT-FaceKit-LICENSE.txt",
+    "libraries": {
+      "Hands": "ad012e747fe5a0f1a9d422d24bfe47d0c8ceb68a34d6303960fdceff23e4d6c3",
+      "Portrait": "3ebe9af6290e4b6bd4e7c718b911cc3f6b4560e66ca46f2a9c676c12e1337758",
+      "Rainwear": "7665740121f2f4d81f12a26f85950c85e98dd8611c65efcfd3033919d463c1de",
+      "Silk": "a148ef445f38b5ff516d45543356e8e18d4ac06c90fa511a16d189610b7e8ff6"
+    }
   },
   "vertexStride": 96,
   "vertexCount": 204268,
@@ -20,7 +26,7 @@
       -0.2512804865837097
     ],
     [
-      0.5737199783325195,
+      0.6303594708442688,
       1.7382467985153198,
       0.29545262455940247
     ]
@@ -28,12 +34,12 @@
   "vertices": {
     "path": "liqingran.vertices",
     "sizeBytes": 19609728,
-    "sha256": "d2df5a8ddafa23c277b452a168ec6f2de1569dd862adfe5845e4f76da5612942"
+    "sha256": "f85f7dd19e601f1d913a5927361417f07833e377996b0f8877c85fb5afa8edab"
   },
   "indices": {
     "path": "liqingran.indices",
     "sizeBytes": 3839856,
-    "sha256": "01b8ad4953ca09ea964cae9d47bb93591f0c1e73a71a04973e417d75adbfe63d"
+    "sha256": "e15b76096281bff651f7f86a7838405a405363b4cdfb26d3b54f71beae70db3f"
   },
   "rig": {
     "path": "liqingran.rig.json",
@@ -53,13 +59,13 @@
     },
     {
       "path": "BrowArc.png",
-      "sizeBytes": 311472,
-      "sha256": "cb899080a248f492ef6756106e96bcf9cc764093cb4804d1a5c549359ca7f65b"
+      "sizeBytes": 307674,
+      "sha256": "90604627578759883319bb41390a45d670147ed12a0b61cbb2ad93a03c0f110c"
     },
     {
       "path": "BrowArcDetail.png",
-      "sizeBytes": 210310,
-      "sha256": "258d382188928a99f2da6573ed0172ccae7fd2c5162d4707947dd8f9104b4c03"
+      "sizeBytes": 207338,
+      "sha256": "aae3cf6a0029c0291103bb86095caac8e64e2b9acb64c09e3812173eff5bd89d"
     },
     {
       "path": "ChasedSilver.png",
@@ -78,18 +84,18 @@
     },
     {
       "path": "CoilDetail.png",
-      "sizeBytes": 1216595,
-      "sha256": "ae99df44dfe7b507e4e2d4aa23bd89e6bc3838870ebb31c379019e519ee6a443"
+      "sizeBytes": 1207225,
+      "sha256": "1ad98bb98013cdc875ce83f95ce65fd2dee8c5a80d0d7efa081564247454089e"
     },
     {
       "path": "Forelock.png",
-      "sizeBytes": 2533776,
-      "sha256": "82139ea3b5d0da09dd495894a9095c1092a8698d73e0ffc8d559b3c37d3cb41b"
+      "sizeBytes": 2949452,
+      "sha256": "2d57f852477840d71b266efc7425a66f88f932ff1471b04fe228873d98ddff17"
     },
     {
       "path": "ForelockDetail.png",
-      "sizeBytes": 2814637,
-      "sha256": "0cb26de067785c30bf6689b687e9826917da97b1c994182a50ed4d908cded815"
+      "sizeBytes": 3135675,
+      "sha256": "d1b11787ed7ebc44e65ad97226e73feecc76a0323a977e1c61395d93b4a7cfe1"
     },
     {
       "path": "Guard.png",
@@ -123,38 +129,38 @@
     },
     {
       "path": "Mist.png",
-      "sizeBytes": 1029150,
-      "sha256": "62fbaee35f2c52b7c69a10ad8db9d9dd30630031508c9db6343261961fcd18ef"
+      "sizeBytes": 1030765,
+      "sha256": "d3d8b27e61211bb564c1bc148593c5837ed1184115e5d2bcf62b8fc2e402f5ad"
     },
     {
       "path": "MistDetail.png",
-      "sizeBytes": 1394970,
-      "sha256": "4ca52800e19f56af5666966685534b951697f0d44fcfd049fd6048cdb754448b"
+      "sizeBytes": 1409088,
+      "sha256": "34f9f3858c70af53055393392c4c099c9fd29bebb524bf475a51ab6a4cdce550"
     },
     {
       "path": "Moon.png",
-      "sizeBytes": 978125,
-      "sha256": "bf0b8f9537bf69b13fa4ba05b36bba6c7021bd309bc7ebe9084ebf48ca0b4f6d"
+      "sizeBytes": 1035973,
+      "sha256": "0dfe05d6fb41ba2d901455d8c3b8c939a7ae34e9fdbda7120b1d7858e4566e02"
     },
     {
       "path": "MoonDetail.png",
-      "sizeBytes": 1381427,
-      "sha256": "edd72f01bd04b41217d32d10e8ae85bd8abb9b7b1822edde81b56f8e125b9c34"
+      "sizeBytes": 1405271,
+      "sha256": "0d1c6a7690773c9cc52f570c869a5cbc34a84b74287a08158a3de292e7fe1a49"
     },
     {
       "path": "Nape.png",
-      "sizeBytes": 1171792,
-      "sha256": "bfdc24eaed7ecc8d2dbbf5915fce0d5c0d8d413b73c5e55e6fd3f834fb0422a1"
+      "sizeBytes": 1217852,
+      "sha256": "cc76f3a0465ddf01e020bceea57162c494e94932ebb7c3498cecdb7b5b8d2376"
     },
     {
       "path": "NapeDetail.png",
-      "sizeBytes": 3178067,
-      "sha256": "271c7bc195d1b35a7b6544d3763bc9eb29b7a1b6f4b70de5ab4dc31bd95f41c9"
+      "sizeBytes": 3195854,
+      "sha256": "f0ee09ff35891bcb32feef945b9523c8ce92fcadfdf69aa0ababacb427c0c595"
     },
     {
       "path": "Peacock.png",
-      "sizeBytes": 744801,
-      "sha256": "e14fdaf6d242ee91aa8fcc3e6111947b2e7537ea884f98dcdb68b84e040ef425"
+      "sizeBytes": 780044,
+      "sha256": "4be2ffbbed121d15aa28f83ad16e79d37c0d547cf23af1c6a37a2d2567a92b75"
     },
     {
       "path": "PeacockDetail.png",
@@ -163,18 +169,18 @@
     },
     {
       "path": "Porcelain.png",
-      "sizeBytes": 6385038,
-      "sha256": "f87c8fe2a56e99f7743f64822ba790220d6a81003db4b615a7b5e17107ef81f9"
+      "sizeBytes": 8145495,
+      "sha256": "b327eaf541bd8601d94f49f0e22b4d79a231c3718695a44ef62d2786f304a50a"
     },
     {
       "path": "PorcelainDetail.png",
-      "sizeBytes": 5854943,
-      "sha256": "2a81d10277a577812c3a9e51130d9fed7a7bcb92134b9bebdb8e44294c64b152"
+      "sizeBytes": 6436069,
+      "sha256": "3c41f99fc8c93e62d269d0f2ab22d834542cfb2ad824f6562dfdee29c8213fb1"
     },
     {
       "path": "Reed.png",
-      "sizeBytes": 1009191,
-      "sha256": "f40072b311f2e7bab7b194b57ba8313725e5e45c6c63a7aba12c4f6388a20c2c"
+      "sizeBytes": 1134935,
+      "sha256": "3d73f9318ea53a55767eb097f8267185cb5da00a3f17ece663ffafbd0ff88093"
     },
     {
       "path": "ReedDetail.png",
@@ -183,8 +189,8 @@
     },
     {
       "path": "River.png",
-      "sizeBytes": 698451,
-      "sha256": "b52afd543254afdd397eae31c1d3a3822a53effe742c9d53fb32cf8632cfc20a"
+      "sizeBytes": 765847,
+      "sha256": "05ef318e2c8d970e6074967f15366b549ac0453fd523d937867f7ab564ed9cca"
     },
     {
       "path": "RiverDetail.png",
@@ -193,8 +199,8 @@
     },
     {
       "path": "TeaIris.png",
-      "sizeBytes": 491812,
-      "sha256": "b65280480c2625fc9b7bf9ee0b6ef4ae24b42311336cb22daa563c4343f12cde"
+      "sizeBytes": 474866,
+      "sha256": "3321ff8704283d2b9bb1e8998edb9a48be454bb415af54f7c4339c22496888a4"
     },
     {
       "path": "TealThread.png",
@@ -325,7 +331,7 @@
         1.0,
         1.0
       ],
-      "roughness": 0.4790000021457672,
+      "roughness": 0.5049999952316284,
       "metallic": 0.0,
       "surface": "cloth",
       "albedo": "Moon.png",
@@ -975,67 +981,67 @@
       "indexCount": 8976
     },
     {
-      "id": "Temple sweep_0",
-      "group": "hair",
-      "material": "material_19",
-      "indexStart": 672156,
-      "indexCount": 5400
-    },
-    {
       "id": "Inner cascade_0",
       "group": "hair",
       "material": "material_19",
-      "indexStart": 677556,
+      "indexStart": 672156,
       "indexCount": 2040
     },
     {
       "id": "Layered black silk_0",
       "group": "hair",
       "material": "material_19",
-      "indexStart": 679596,
+      "indexStart": 674196,
       "indexCount": 17112
     },
     {
       "id": "HairCards_LOD0_crown_0",
       "group": "hair",
       "material": "material_19",
-      "indexStart": 696708,
+      "indexStart": 691308,
       "indexCount": 18876
     },
     {
       "id": "Falling sidelocks_0",
       "group": "hair",
       "material": "material_19",
-      "indexStart": 715584,
+      "indexStart": 710184,
       "indexCount": 1296
     },
     {
       "id": "Falling sidelocks_1",
       "group": "hair",
       "material": "material_20",
-      "indexStart": 716880,
+      "indexStart": 711480,
       "indexCount": 3024
     },
     {
       "id": "HairCards_LOD0_back_0",
       "group": "hair",
       "material": "material_21",
-      "indexStart": 719904,
+      "indexStart": 714504,
       "indexCount": 144660
     },
     {
       "id": "HairCards_LOD0_flyaways_0",
       "group": "hair",
       "material": "material_21",
-      "indexStart": 864564,
+      "indexStart": 859164,
       "indexCount": 5052
     },
     {
       "id": "Swept forelocks_0",
       "group": "hair",
       "material": "material_19",
-      "indexStart": 869616,
+      "indexStart": 864216,
       "indexCount": 16080
+    },
+    {
+      "id": "Temple sweep_0",
+      "group": "hair",
+      "material": "material_19",
+      "indexStart": 880296,
+      "indexCount": 5400
     },
     {
       "id": "Live lashes upper_0",

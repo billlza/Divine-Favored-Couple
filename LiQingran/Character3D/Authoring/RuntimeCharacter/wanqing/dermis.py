@@ -42,7 +42,7 @@ def _waterline(pigment, x, ring, upper, swirl):
     # the lashes. A subdued fold lies above that strip, following its curvature.
     # LID_RINGS is the neutral value on every vertex outside the eyelids.
     lid = smooth(float(LID_RINGS), LID_RINGS - 2., ring)
-    line = smooth(4.9, 2., ring)
+    line = smooth(3.44 + 1.46 * upper, 2., ring)
     rim = lid * falloff(ring - 1.6, 1.06)
     curl = smooth(14., 25., lateral)
     crease = lid * falloff(ring - 6., .56) * upper * curl
@@ -54,32 +54,58 @@ def _waterline(pigment, x, ring, upper, swirl):
     root *= .913 + .087 * np.sin(x * 4.1 + .8 * swirl)
     pigment -= root[:, None] * (.647, .613, .611)
     lid_edge = upper * smooth(3., .31, ring)
-    pigment -= lid_edge[:, None] * (.125, .278, .28)
+    pigment -= lid_edge[:, None] * (.168, .289, .296)
     pigment -= crease[:, None] * (.403, .469, .431)
     # The plane beneath the waterline turns away from the light. Follow
     # the measured orbital rings, especially under the outer canthus.
     shade = lid * falloff(ring - 5.35, 2.49) * (1. - upper) * smooth(12., 27., lateral)
-    pigment -= lower[:, None] * (.136, .166, .201)
-    pigment -= shade[:, None] * (.164, .149, .188)
+    # Below the wet edge the colour should recover before the cheek.
+    # A broad painted trough here duplicates geometric occlusion.
+    pigment -= lower[:, None] * (.054, .061, .071)
+    pigment -= shade[:, None] * (.018, .016, .019)
     # The first visible band runs along the inner wall of the lower lid.
     # Wet skin darkens underneath the globe. The meniscus turns out into air.
     trough = (1. - upper) * smooth(2.78, .72, ring)
-    wet = lid * (1. - upper) * falloff(ring - 2.27, .95)
-    pigment -= trough[:, None] * (.332, .464, .397)
-    pigment += wet[:, None] * (.132, .175, .159)
+    wet = lid * (1. - upper) * falloff(ring - 2.19, .67)
+    wet *= (.82 + .18 * swirl) * (.5 + .5 * smooth(16., 25., lateral))
+    # The narrow pink conjunctiva gives way to the broken row of lower
+    # lash roots. Do not carry this pigment into the infraorbital fold.
+    roots = (1. - upper) * falloff(ring - 2.91, .83) * smooth(15., 24., lateral)
+    roots *= .86 + .14 * np.sin(3.26 * x + 1.1 * swirl)
+    # The meniscus breaks into small patches close to the lash roots.
+    # Give those patches a smoother surface and retain the darker
+    # contact where the lower lid turns in under the cornea.
+    film = wet * (.5 + .5 * np.sin(1.87 * x + 2.1 * swirl))
+    pigment *= 1. - (trough * smooth(1.97, .59, ring))[:, None] * (.18, .21, .23)
+    pigment -= roots[:, None] * (.192, .232, .312)
+    pigment -= trough[:, None] * (.435, .521, .547)
+    # The inner return receives only reflected light. Darken the
+    # return itself without extending the trough onto the whole lid.
+    return_edge = (1. - upper) * falloff(ring - 1.66, .64)
+    pigment *= 1. - return_edge[:, None] * (.24, .215, .19)
+    pigment += wet[:, None] * (.021, .042, .009)
     # Shade the recess below the wet edge and the upper fold. Both
     # follow their respective lid rings through the closing pose.
-    recess = (1. - upper) * lid * falloff(ring - 2.79, 2.15)
+    # Stop before the cheek. Compounding the crease, shadow and
+    # recess across the full orbit painted a second dark lower lid.
+    recess = (1. - upper) * lid * falloff(ring - 2.48, .99)
     socket = lid * falloff(ring - 5.12, 2.1) * upper * curl
-    pigment *= 1. - recess[:, None] * (.361, .429, .485)
+    pigment *= 1. - recess[:, None] * (.307, .315, .341)
     pigment *= 1. - socket[:, None] * (.311, .36, .383)
-    # The medial canthus opens onto moist mucosa. Narrow the wet
-    # band as it runs beneath the lashes towards the temple.
-    tear_duct = lid * falloff(lateral - 18.2, 2.9) * falloff(ring - 1.85, 1.8)
-    pigment += tear_duct[:, None] * (.189, .117, .094)
-    roughness = .043 * shade + .102 * crease - .28 * rim
-    roughness -= .148 * wet + .105 * lid_edge + .155 * tear_duct
-    relief = .072 * rim - .055 * crease + .292 * wet - .166 * trough + .062 * lid_edge
+    # The inner wall sits in the shadow of both lids. Keep the warm
+    # glint on the narrow wet surface, inside the darker folded rim.
+    fold = lid * falloff(lateral - 19.5, 3.5) * falloff(ring - 2.75, 1.78)
+    pigment *= 1. - fold[:, None] * (.333, .411, .425)
+    tear_duct = lid * falloff(lateral - 19.3, 1.91) * falloff(ring - 1.54, .87)
+    # The pad is warm, with a darker contact line where the inner
+    # lining turns away. Taper along the eyelid, not around the pupil.
+    wall = lid * falloff(lateral - 20.7, 3.05) * falloff(ring - 1.8, 2.05)
+    pigment *= 1. - wall[:, None] * (.41, .56, .55)
+    pigment += tear_duct[:, None] * (.11, .021, .012)
+    roughness = .083 * shade + .102 * crease - (.164 + .116 * upper) * rim
+    roughness -= .048 * wet + .092 * film + .105 * lid_edge + .155 * tear_duct
+    relief = .072 * rim - .055 * crease + .156 * wet + .092 * film - .166 * trough + .062 * lid_edge
+    relief += .14 * tear_duct - .083 * wall
     return roughness, relief
 
 
@@ -138,9 +164,26 @@ def response(samples):
     nose = falloff(lateral, 8.7) * falloff(z + 7., 5.7)
     bridge = falloff(lateral, 12.6) * smooth(-2.8, 5.1, z) * smooth(37., 21., z)
     pigment = np.ones((len(x), 3), dtype=np.float32)
+    # Keep the warm lining of the lids and lip folds. Only exposed
+    # facial skin takes the lower reflectance measured on the cheeks.
     pigment += area[:, None] * (.193, .224, .304)
-    pigment += (apple * area)[:, None] * (.341, .259, .242)
-    pigment -= (temple * area)[:, None] * (.132, .201, .216)
+    # Carry the cheek tone up to the narrow lower rim. Fading this
+    # layer across the entire orbit leaves a second, bright shelf.
+    boundary = smooth(4., 10., ring)
+    boundary += (1. - boundary) * (1. - upper) * smooth(1.8, 3.75, ring)
+    skin = boundary * smooth(6., 15., abs(z + 36.9))
+    pigment -= (skin * area)[:, None] * (.087, .101, .137)
+    pigment += (apple * area)[:, None] * (.257, .169, .118)
+    pigment -= (temple * area)[:, None] * (.096, .142, .157)
+    bounce = area * falloff(z - 12., 8.8) * falloff(lateral - 31., 14.)
+    pigment += bounce[:, None] * (.086, .114, .074)
+    # Roll the diffuse colour under the lash roots into the cheek plane.
+    # Keep the warm medial duct and the narrow reflective film separate.
+    plate = area * falloff(z - 19.4, 4.95) * falloff(lateral - 32., 16.)
+    plate *= smooth(15., 24., lateral) * smooth(1.6, 3.74, ring)
+    # The source complexion already carries a flush below the lashes.
+    # Take down the reflected red on the dry roll, fading before the cheek.
+    pigment *= 1. - plate[:, None] * (.342, .298, .365)
     # The alar crease turns into the plane below the tip. Keep pigment off
     # the bridge and let the specular response describe that change of plane.
     nostril = falloff(lateral - 12.3, 5.12) * falloff(z + 9.6, 6.26)
@@ -149,7 +192,7 @@ def response(samples):
     # recess. The columella and the plane above the tip stay lighter.
     ala = falloff(lateral - 7.84, 4.54) * falloff(z + 13.52, 3.77)
     under = ala * smooth(-98., -107.5, depth)
-    pigment -= under[:, None] * (.126, .272, .314)
+    pigment -= under[:, None] * (.032, .166, .208)
     pigment -= (bridge * area)[:, None] * (.379, .429, .389)
     edge = falloff(lateral - 53., 11.) * falloff(z + 15., 27.) * smooth(-26., -54., depth)
     pigment += edge[:, None] * (.091, .106, .111)
@@ -181,13 +224,35 @@ def response(samples):
     # the vertical folds. The upper bow turns away from that light.
     cushion = lip * falloff(lateral, 10.1) * falloff(z + 41.8, 2.68)
     roughness += .158 * brow - .055 * bow - .113 * cushion + .057 * fold
-    roughness += lid_roughness + .059 * furrow
+    roughness += lid_roughness + .059 * furrow + .098 * plate
     # The rim turns into shadow at the lower edge of the nose.
     roughness += .256 * under + .062 * sidewall - .044 * bulb + .097 * philtrum
-    # A narrow crest above each opening catches the incident light.
-    crest = falloff(lateral - 7.43, 4.95) * falloff(z + 6.6, 4.74) * smooth(-102., -109., depth)
-    roughness -= .081 * crest
-    colour *= 1. - under[:, None] * (.045, .136, .16)
+    # Follow the roll of cartilage down from the tip. A wider lobe
+    # over the dome blends into a narrow reflection on each wing. Keep
+    # the opening matte so a moving light cannot outline the nostril.
+    height = z + 6.15 + .26 * (lateral - 6.4)
+    crest = falloff(lateral - 6.85, 3.78) * falloff(height, 2.66)
+    crest *= smooth(-100., -109., depth) * (1. - under)
+    roughness -= .132 * crest
+    colour *= 1. - under[:, None] * (.062, .137, .16)
+    # The sheltered inner return is warmer and darker than the wing.
+    return_wall = falloff(lateral - 7.3, 3.2) * falloff(z + 13.76, 1.62)
+    colour *= 1. - (return_wall * smooth(-91., -105., depth))[:, None] * (.041, .061, .073)
+    # Keep the few visible pigment flecks separate from pore height.
+    # Their centres are intrinsic to the cheek, away from both lid rims.
+    cheek = smooth(-77., -94., depth) * smooth(14., 3., z)
+    freckles = ((-28., -16., .57, .264), (-39., -7., .34, .203),
+                (-23., -13., .24, .146), (36., -4., .27, .124))
+    for u, v, size, dye in freckles:
+        spot = cheek * falloff(x - u, size) * falloff(z - v, size * .85)
+        colour *= 1. - (dye * spot)[:, None] * (.78, 1.18, 1.23)
+    # Mute the red lacquer at the lower roll while leaving the narrow
+    # wet inner seam and the corners distinct from the surrounding skin.
+    colour *= 1. - lip[:, None] * (.064, .028, .067)
+    # Vascular warmth is concentrated around the cartilage rather than
+    # running in a long grey stripe from the brow to the nasal crest.
+    colour += (sidewall + bulb + .37 * bridge * area)[:, None] * (.108, .079, .086)
+    roughness += .056 * lip
     relief = lid_relief - .229 * furrow
     return np.column_stack((colour, roughness, relief)).astype(np.float32)
 
@@ -260,10 +325,28 @@ def microrelief(samples, detail, variation):
     coarse = variation(p, 4.82)
     cells = variation(p, .73)
     pores = variation(p, .243)
-    tint = (.44 * coarse + .21 * cells) * blend + (.33 * cells + .35 * pores) * face
-    detail[:, :3] += tint[:, None] * (.054, .079, .073)
-    detail[:, 3] += .015 * coarse * blend + (.034 * cells + .039 * pores) * face
-    detail[:, 4] += (.032 * cells + .071 * pores) * face
+    mottling = smooth(6., 19., abs(x))
+    # Only low-frequency vascular changes and a light scatter of
+    # freckles belong in the dye. The pores catch light through their
+    # normal and roughness channels under the moving key.
+    tint = (.47 * coarse + .22 * cells) * blend + .77 * cells * face
+    tint *= .57 + .43 * mottling
+    # Pigment varies much less in a dark lash root or a bright lip
+    # fold. Use the available contrast on both sides of the local mean.
+    contrast = 1. - np.abs(detail[:, :3] - 1.)
+    # A separate capillary field changes hue over small patches. It
+    # shares no frequencies with the normal-map pore highlights.
+    vascular = variation(p, 1.83) * face * mottling
+    pigment = tint[:, None] * (.118, .152, .149) + vascular[:, None] * (.052, -.066, -.079)
+    detail[:, :3] += pigment * smooth(0., .54, contrast)
+    # Vary the pore diameter and slope over the high cheek, nose and
+    # forehead. Avoid the lip and the narrow, moist edge of the eye.
+    dry = smooth(2.5, 6., samples[:, 3]) * smooth(7., 14., abs(z + 37.))
+    relief = face * dry * (.67 + .33 * mottling)
+    detail[:, 3] += .015 * coarse * blend + (.056 * cells + .063 * pores) * face
+    detail[:, 3] += relief * (.033 * coarse + .048 * cells)
+    detail[:, 4] += (.057 * cells + .108 * pores) * face
+    detail[:, 4] += relief * (.122 * cells + .161 * pores)
 
 
 def exposed_roughness(field):

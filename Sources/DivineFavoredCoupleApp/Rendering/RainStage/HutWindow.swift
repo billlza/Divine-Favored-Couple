@@ -62,11 +62,26 @@ final class HutWindow {
         float dropDistance = abs(fract(37.*across) - (.24 + .53*seed));
         float drops = (1. - smoothstep(.015, .17, dropDistance)) * (1. - smoothstep(.01, .35, fall));
         float vein = p.y - 2.02 + .32*(p.x + .88) + .046*sin(8.*p.x + .39*gust) + .018*gust;
-        float shadow = (1. - smoothstep(.013, .060, abs(vein))) * smoothstep(-1.58,-.71,p.x);
+        // Smaller moving twigs and a spray of narrow leaves share the
+        // stem's bend. Fade the leaflets at a distance to avoid shimmer.
+        float reach = smoothstep(-1.58,-.71,p.x);
+        float fork = vein + .13*sin(5.2*p.x + .34*gust) + .12;
+        float branch = 1. - smoothstep(.011,.056,abs(vein));
+        float leaf = 1. - smoothstep(.005,.032,abs(fork));
+        float needles = .5 + .5*sin(93.*p.x - 31.*fork + .41*gust);
+        float resolved = 1. - smoothstep(.012,.042,fwidth(p.x));
+        leaf += (.19 + .54*needles*resolved)*(1.-smoothstep(.024,.14,abs(fork)));
+        float shadow = saturate(branch + .52*leaf)*reach;
         float haze = .5 + .5*sin(4.6*p.x + 3.9*p.y + gust);
         float transmitted = (1. - .38*shadow - .19*drops) * (.71 + .29*haze);
         float3 blue = float3(.014, .041, .078) * wet;
-        float3 amber = float3(.38, .126, .021) * heat * saturate(1.08 - .68*(p.y - 1.16));
+        // The fire moves below the sill. Its amber bounce breaks
+        // across the wet fibres while the upper paper stays cool.
+        float ember = .5 + .5*sin(7.3*p.x - 4.6*t + 1.92*sin(8.1*p.y + 2.17*t));
+        float back = saturate(1.08 - .68*(p.y - 1.16) + .15*(ember-.5));
+        float3 amber = float3(.44,.146,.027)*heat*back*(.78+.42*ember);
+        float bead = smoothstep(.81,.98,fall)*(1.-smoothstep(.012,.105,dropDistance));
+        amber *= 1. + .28*bead;
         _output.color.rgb *= 1. - wet*(.19*shadow + .14*drops + .09*haze);
         _output.color.rgb += (blue + amber) * transmitted;
         """

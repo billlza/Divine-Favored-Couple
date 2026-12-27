@@ -102,7 +102,9 @@ def undercomb(combed):
     """Connect the inner roots from temple to temple. Stop behind the tips at the brow."""
     stations, span = LINING_STATIONS, LINING_SPAN
     arcs = np.array([path for path, _ in combed])
-    cut = np.linspace(.46, .892, stations)
+    # Back the part above the brow. Shortening this support exposes
+    # the scalp between the sparse locks when the key is behind them.
+    cut = np.linspace(.46, .897, stations)
     points = np.empty((stations, span, 3))
     for k, t in enumerate(cut):
         offset = t * (ROWS - 1)
@@ -116,18 +118,14 @@ def undercomb(combed):
         edge = np.maximum(x[0] - columns, columns - x[-1])
         points[k, :, 1] = np.interp(columns, x, y) + .0035 + 1.2 * np.maximum(0., edge)
         points[k, :, 2] = np.interp(columns, x, z)
-    # The underside follows the diagonal break over the arch. Leave a layer
-    # behind it to hide the scalp between the roots, ending above the eyebrow.
-    across = points[:, :, 0]
-    centre = across / .015
-    # Leave a narrow window at each arch of the brow, with a light
-    # underlayer behind the two shorter locks over the bridge of the nose.
-    inset = .0031 * np.exp(-centre**2)
-    # The shorter strokes leave their roots exposed on the negative-X
-    # arch. Carry the inner veil a little farther down on that side.
-    inset += .0087 * np.exp(-((across + .014) / .008)**2)
-    inset += .0064 * np.exp(-((across - .023) / .012)**2)
-    points[:, :, 2] -= (inset - .0053 * smooth(.055, .023, abs(across))) * smooth(.59, .84, cut[:, None])
+    # Part the lining above each eyebrow. It supports the upper roots
+    # only. The individual full-length locks define the visible contour.
+    # Ease the short cuts into the longer lining at the temples.
+    x = points[-1, :, 0] * 1000.
+    edge = np.interp(x, (-68, -51, -39, -29, -17, -6, 2, 10, 22, 33, 45, 56, 68),
+                        (24, 42, 47, 41, 49, 42, 45, 44, 48, 44, 47, 39, 24))
+    offset = (.001 * edge - points[-1, :, 2]) * smooth(67., 49., abs(x))
+    points[:, :, 2] += smooth(.54, .92, cut[:, None]) * offset
     for _ in range(2):
         points[:, 1:-1] = .5 * points[:, 1:-1] + .25 * (points[:, :-2] + points[:, 2:])
     require(np.all(np.diff(points[:, :, 2], axis=0) < 0), "The fringe lining doubles back on itself")
@@ -171,6 +169,26 @@ def temple_curls(combed, scalp):
             yield fitted, radius
 
 
+def _ear_return(grid, tile, station):
+    """Sweep two neighbouring strokes across the helix below the brow.
+
+    The underlayer turns towards the ear. The longer outer lock curls
+    forward over it. Keep their roots and upper silhouette undisturbed.
+    """
+    spread = abs(station)
+    if not 50 <= spread <= 56:
+        return
+    outer = spread > 52
+    weight = smooth(.067, .030, grid[..., 2])
+    grid[..., 0] += np.sign(station) * (.0044 if not outer else -.0028) * weight
+    grid[..., 1] -= (.0024 if outer else 0.) * weight
+    grid[..., 2] -= (.016 if outer else .015) * weight
+    # Carry the shafts into the overlap before splitting. The tip
+    # stays transparent. The release slope is bounded by 1.5*.134/.245.
+    v = tile[..., 1]
+    v += .134 * smooth(.49, .245, v) * smooth(.026, .20, v)
+
+
 def lock_grid(line, width, index, columns, lift, field, *, arch=False):
     lane = index * 3 % LANES
     t = np.linspace(0., 1., len(line))
@@ -210,9 +228,24 @@ def lock_grid(line, width, index, columns, lift, field, *, arch=False):
         # The sheared temple tips run down the cheek. The fuller
         # central bundles break in smaller steps against the forehead.
         edge *= .49 + .51 * smooth(.018, .039, abs(line[-1, 0]))
-        grid[:, :, 2] += smooth(.76, 1., t)[:, None] * edge
+        # A full lock narrows in two directions. Round the corners
+        # upwards and let the longest fibres end off centre. This also
+        # breaks the hard horizontal edge of an oblique ribbon.
+        tip = across - .32 * np.sin(angle)
+        temple_cut = smooth(.033, .059, abs(line[-1, 0]))
+        scallop = (.93 * width[-1] + .0035 * temple_cut) * tip ** 2
+        scallop += .0029 * temple_cut * np.sin(angle) * across
+        grid[:, :, 2] += smooth(.76, 1., t)[:, None] * (edge + scallop)
         along = forelocks.progress(t, line[-1, 0])
     tile = comb.lock_uv(lane, along, across)
+    if arch and index % len(TEMPLE_GRID) < 2:
+        # Stagger the emerging fibres across a curl. Repeating the
+        # same first visible row leaves a square edge in three-quarter views.
+        rooted = smooth(.48, .90, tile[:, :, 1])
+        advance = .42 * rooted * (.997 - tile[:, :, 1])
+        tile[:, :, 1] += advance * (.5 + .5 * across[None, :])
+    elif not arch:
+        _ear_return(grid, tile, forelocks.BROW_COMB[index][0])
     base = np.arange(len(line) * columns).reshape(len(line), columns)[:-1, :-1].ravel()
     faces = base[:, None] + [0, columns, columns + 1, 1]
     return grid.reshape(-1, 3), tile.reshape(-1, 2)[faces], faces
@@ -227,8 +260,10 @@ def locks(collection, binding, material, finer, guides, scalp):
     # skin to lens, finally the small arches over the temple.
     t = np.linspace(0.0, 1.0, ROWS)
     lift = .023 + .061 * smooth(.41, .69, t)
+    centres = {}
     for i in sorted(range(len(combed)), key=forelocks.depth_tier):
         layers.append(lock_grid(*combed[i], i, COLUMNS, lift, field))
+        centres[i] = layers[-1][0].reshape(ROWS, COLUMNS, 3)[:, COLUMNS // 2]
     for i, (line, radius) in enumerate(temple_curls(combed, scalp)):
         # Spend the extra cross sections on the broad, visible curl.
         # The two nearly transparent return arcs need only every other row.
@@ -247,36 +282,12 @@ def locks(collection, binding, material, finer, guides, scalp):
     rng = np.random.default_rng(220)
     loose, radii = [], []
     trace = hair_frames.fringe_samples(ROWS)
-    free = smooth(.59, .946, t)
-    for i, (line, width) in enumerate(combed):
-        for j in range(GUARDS_PER_LOCK):
-            shift, bend, length = rng.uniform(-1.07, 1.07), rng.uniform(-.0062, .0062), rng.uniform(-.0041, .0102)
-            strand = line.copy()
-            strand[:, 0] += width * shift + bend * t ** 1.8
-            strand[:, 0] += 1.17 * bend * np.sin(np.pi * smooth(.38, 1., t))
-            if i in (11, 12, 15, 16):
-                # Fine hairs cross between the divided locks over the brows.
-                drift = (.00187 + .00121 * j) * (1 if i in (12, 16) else -1)
-                strand[:, 0] += drift * smooth(.57, .9, t)
-            if i in (18, 19):
-                # Unbound hairs trail the diagonal stroke over the bare arch.
-                spread = (1 if i == 18 else -1) * (.00161 + .00219 * j)
-                strand[:, 0] += spread * smooth(.45, .87, t)
-            strand[:, 1] -= rng.uniform(.0007, .0021) * (1 - .4 * shift ** 2)
-            # Lateral offsets at the temple must also follow the curve of the
-            # brow ridge. A flat offset here put the inward fibres in the brow.
-            inward = np.maximum(0., np.abs(line[:, 0]) - np.abs(strand[:, 0]))
-            strand[:, 1] -= 1.43 * inward * smooth(.033, .061, np.abs(line[:, 0])) * smooth(.097, .061, line[:, 2])
-            strand[:, 2] += (length + .0022) * t ** 2
-            strand[:, 0] += .00224 * np.cos(.68 * i + 1.72 * j) * smooth(.755, 1., t)
-            strand[:, 0] += free * .0027 * np.sin(.96 * i + 2.69 * j + 15.3 * (t - 1.))
-            # Keep the wisps near the brow in small, uneven pairs. Tilt
-            # across a lock as its outline narrows, clear of the temples.
-            turn = smooth(.038, .015, abs(line[-1, 0])) * smooth(.72, 1., t)
-            strand[:, 0] += turn * (.0018 * np.cos(i + .83 * j) - .0016 * shift)
-            strand[:, 2] += turn * (.0022 + .0023 * shift - .0016 * np.cos(.77 * i + .48 * j))
+    # The mesh is stored in depth order. Restore guide order here so
+    # the two sides receive independent, repeatable groups of filaments.
+    for i, (_, width) in enumerate(combed):
+        for strand, radius in forelocks.trailing_hairs(centres[i], width, i, GUARDS_PER_LOCK, rng):
             loose.append(strand[trace])
-            radii.append(rng.uniform(.000076, .000146) * (1 - .99 * t[trace] ** 2.42))
+            radii.append(radius[trace])
     # The shorter brow hairs skip covered rows up at the root. The arc past
     # the cheek needs every section to turn smoothly in a profile view.
     centre = FibreGroup(np.asarray(loose), np.asarray(radii))

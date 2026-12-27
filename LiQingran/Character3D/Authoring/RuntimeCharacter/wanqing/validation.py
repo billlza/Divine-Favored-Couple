@@ -372,10 +372,13 @@ def verify_materials(folder, manifest):
 
 
 def verify_native(folder, master):
+    from .portrait_library import COLLECTION, files
+
     data = read_json(folder / "liqingran.native.json")
     check(data["schemaVersion"] == 4 and data["characterId"] == "li_qingran", "Unexpected character package")
     source = data["source"]
     check(source["file"] == master.name and source["sha256"] == sha256(master), "The compiled character belongs to a different sculpt")
+    check(source["libraries"] == files(master.parent / COLLECTION), "The packed texture libraries have changed")
     for name in ("LIQINGRAN_BODY_LICENSE.md", "ICT-FaceKit-LICENSE.txt"):
         check(name in source["license"] and (folder / name).read_text(encoding="utf-8").strip(), f"Missing licence {name}")
     for field in ("vertices", "indices", "rig", "swordplay"):

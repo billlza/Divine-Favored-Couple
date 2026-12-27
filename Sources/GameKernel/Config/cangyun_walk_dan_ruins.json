@@ -1,0 +1,23 @@
+{
+  "version": 3,
+  "id": "dan_ruins",
+  "spawn": {
+    "x": 1.618,
+    "distance": -40
+  },
+  "pavingStartsAt": -23.5,
+  "stations": [
+    {"distance": -46, "left": 0.063, "right": 5.557, "height": 2.13, "district": "丹宗 · 山门外"},
+    {"distance": -36, "left": -1.219, "right": 3.167, "height": 4.191},
+    {"distance": -28, "left": -1.785, "right": 1.643, "height": 6.041, "district": "丹宗 · 断阶"},
+    {"distance": -18, "left": -3.378, "right": 0.544, "height": 8.011},
+    {"distance": -11, "left": -1.45, "right": 2.07, "height": 9.231, "district": "丹宗 · 炉台"},
+    {"distance": -3, "left": -2.33, "right": 2.33, "height": 9.231},
+    {"distance": 5, "left": -1.006, "right": 2.568, "height": 9.231, "district": "丹宗 · 余烬"},
+    {"distance": 13, "left": -1.821, "right": 2.501, "height": 9.231},
+    {"distance": 19, "left": -2.127, "right": 2.127, "height": 9.231, "district": "丹宗 · 殿前"},
+    {"distance": 26, "left": -1.863, "right": 1.863, "height": 9.231},
+    {"distance": 32, "left": -3.191, "right": 1.669, "height": 9.231, "district": "丹宗 · 同门"},
+    {"distance": 38, "left": -2.973, "right": 1.553, "height": 9.231}
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "yaochi_elixir.silk.inspect",
+      "position": {
+        "x": -0.167,
+        "y": 13.977,
+        "z": 36.321
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "查看水榭的衣架",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "yaochi_elixir.silk"
+    },
+    {
+      "id": "yaochi_elixir.procession.inspect",
+      "position": {
+        "x": 0,
+        "y": 14.86,
+        "z": 8.843
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "随女修看向丹炉",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "yaochi_elixir.procession"
+    },
+    {
+      "id": "yaochi_elixir.scent.inspect",
+      "position": {
+        "x": 0.273,
+        "y": 14.86,
+        "z": -19.311
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "查看出炉的丹药",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "yaochi_elixir.scent"
+    }
+  ]
+}

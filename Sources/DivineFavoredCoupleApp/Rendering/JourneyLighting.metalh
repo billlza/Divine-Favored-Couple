@@ -6,7 +6,7 @@ using namespace metal;
 // Layout and ordering are shared with JourneyLighting.swift.
 struct JourneyLight {
     float4 key, fill, air, sky, glow, event, mistBank, plumeRadii;
-    float4 beamSource, beamAxis, impactLight;
+    float4 beamSource, beamAxis, impactLight, breach;
     float4x4 nearLamps, farLamps, nearColors, farColors;
 };
 enum class JourneySurface : uint {
@@ -27,7 +27,7 @@ enum class JourneySurface : uint {
     watchWard,
     carminePetal, karmaSea, karmaFlame,
     portraitGlass,
-    riverMist, movingGlass, cloudSteel, handsetGlass, fineHair
+    riverMist, movingGlass, cloudSteel, handsetGlass, fineHair, ghostHem, swordTrace, bronzeGlass, irisGlaze, fittedSilk
 };
 
 inline float journeyHash(float2 p) {
@@ -119,6 +119,13 @@ inline float journeyBloom(float3 p,float4 event) {
 
 inline float3 journeyMotion(JourneySurface kind, float3 p, float2 uv, float t, float4 event) {
     if (kind == JourneySurface::matter || kind == JourneySurface::water) return p;
+    if (kind == JourneySurface::ghostHem) {
+        float free = smoothstep(.24,.94,uv.y);
+        float billow = sin(4.1*p.y + p.x*1.7 + p.z*2.1 + 1.7*event.w);
+        p.xz += free*float2(.151+.117*billow,-.295-.113*billow);
+        p.y += .126*free*sin(.71*event.w + 6.13*p.x - 3.14*p.z);
+        return p;
+    }
     if (kind == JourneySurface::cheer) {
         // The wave in the stands breaks a moment after Tang is struck.
         float end = 15.681+.41*fract(.37*uv.y);
@@ -322,6 +329,30 @@ inline float3 journeyWater(float3 p, float3 v, float3 n, float3 pigment, float3 
 
 // Wet stone and waxed boards reflect the same local sources as the diffuse
 // pass. Use the true reflection vector and a varying lobe to break up glints.
+// A small curved eye reflects the same finite emitters as its surroundings.
+// Integrate the light cone over the pixel footprint. The peak must drop
+// as the reflected source shrinks below one pixel on a distant face.
+inline float3 irisReflection(float3 p, float3 n, float3 view, float footprint2,
+                             constant JourneyLight& lights) {
+    float3 ray = reflect(-view, n);
+    float3 radiance = 0.;
+    for (uint i = 0; i < uint(lights.glow.w); ++i) {
+        float4 source = journeyLamp(lights, i);
+        float3 delta = source.xyz - p;
+        float r2 = max(.0001, dot(delta, delta));
+        float3 incident = delta * rsqrt(r2);
+        float facing = smoothstep(.0, .24, dot(incident, n));
+        float falloff = saturate(1. - r2 / 130.);
+        float spread = .0017 + .021 / (.47 + r2);
+        float filtered = spread + footprint2;
+        float peak = spread / filtered;
+        float alignment = saturate(dot(ray, incident));
+        float lobe = peak * exp((alignment - 1.) / filtered);
+        radiance += journeyLampColor(lights, i) * source.w * lobe * facing * falloff * falloff;
+    }
+    return radiance * (.591 + .27 * pow(1. - saturate(dot(view, n)), 4.));
+}
+
 inline float3 journeyPolish(float3 p, float3 n, float3 v, float rough, constant JourneyLight& lights) {
     float3 ray = reflect(-v, n);
     float3 sum = 0.;
@@ -609,11 +640,31 @@ inline float3 journeyRadiance(JourneySurface kind, float3 surface, float3 emit, 
     if (kind == JourneySurface::stars || kind == JourneySurface::sparks) {
         return surface+emit*(.71+.28*sin(1.6*t+uv.y*81.));
     }
+    if (kind == JourneySurface::swordTrace) {
+        float elapsed = age - uv.x;
+        if (elapsed < -.002 || elapsed > .18) discard_fragment();
+        float twist = journeyNoise(float2(uv.x*98.1,uv.y*21.3));
+        float strength = 1.-smoothstep(.033,.181,elapsed);
+        float edge = 1.-smoothstep(.02,.91,uv.y+.136*twist);
+        float weight = strength * edge;
+        if (weight < .149+.189*twist) discard_fragment();
+        return surface*.14 + emit*(weight*weight)*(.51+.417*twist);
+    }
+    if (kind == JourneySurface::ghostHem) {
+        float2 q = p.xz + .137*p.y;
+        float ribbons = journeyFractal(1.691*q+float2(-.471,.337)*event.w+uv.y);
+        float curls = journeyNoise(4.611*q+.671*ribbons-.117*event.w);
+        float trailing = smoothstep(.09,.91,uv.y);
+        float border = trailing - (.331*ribbons+.211*curls);
+        if (border>.451) discard_fragment();
+        float3 ash = mix(float3(.013,.001,.009),float3(.316,.041,.033),ribbons*ribbons);
+        return mix(surface*.416,ash,.21+.739*trailing) + emit*curls*trailing;
+    }
     if (kind == JourneySurface::mist) {
         float soft = journeyNoise(p.xz*.33 + p.y*.15 + float2(.062,-.08)*t);
         return (emit+surface)*(.36+.68*soft);
     }
-    if (kind == JourneySurface::silk || kind == JourneySurface::ribbons) {
+    if (kind == JourneySurface::silk || kind == JourneySurface::fittedSilk || kind == JourneySurface::ribbons) {
         float yarn=pow(1.-saturate(abs(dot(n,v))),3.);
         surface+=.29*yarn*sqrt(max(surface,float3(0)));
     }
@@ -677,9 +728,76 @@ inline float4 journeyMist(float3 rgb, float3 eye, float3 ray, float time, consta
     return float4(mix(mist, rgb, remaining), remaining);
 }
 
+// An ellipsoid clips the cloud to the same world-space volume as the ranks.
+// Stop at the first opaque surface so neither a nearby face nor a raised
+// blade gets the tint of a cloud that is behind it.
+inline float4 journeyBloodCloud(float4 air, float3 eye, float3 ray, constant JourneyLight& lights) {
+    float age = lights.event.w;
+    float enter = smoothstep(1.31,4.68,age);
+    if (enter <= 0.) return air;
+    float3 centre = lights.event.xyz;
+    float3 local = eye - centre;
+    float3 scale = float3(.0238,.126,.0216);
+    float3 start = (local-float3(0,4.9,0))*scale;
+    float3 delta = ray*scale;
+    float a = dot(delta,delta);
+    if (a < 1.e-8) return air;
+    float mid = -dot(delta,start)/a;
+    float r2 = mid*mid+(1.-dot(start,start))/a;
+    if (r2 <= 0.) return air;
+    float chord = sqrt(r2);
+    float first = max(0.,mid-chord);
+    float last = min(1.,mid+chord);
+    if (last <= first) return air;
+
+    float since = age - lights.breach.w;
+    float open = 10.3*smoothstep(-.037,1.167,since) + 9.21*smoothstep(1.14,5.73,since);
+    float flash = smoothstep(-.117,.013,since) * (1.-smoothstep(.061,.531,since));
+    float fade = 1.-.67*smoothstep(.97,5.17,since);
+    float3 stepRay = ray * ((last-first)/8.);
+    float3 p = local + first*ray + .5*stepRay;
+    float distance = length(stepRay);
+    // Integrate the cut edge once, along its projected lower face. Lighting
+    // every sample independently creates eight bright parallel bands.
+    float3 front = local + mix(first,last,.244)*ray;
+    float2 border = .273*front.xz + .087*front.y;
+    float ridge = journeyFractal(border + float2(-.227,.081)*age) - .51;
+    float lip = abs(dot(front,lights.breach.xyz)) - open + 2.83*ridge;
+    float glint = exp(-abs(lip)*1.393)*smoothstep(.02,.21,since)*(1.-smoothstep(.691,3.23,since));
+    float transmission = 1.;
+    float3 scatter = 0.;
+    float2 drift = float2(-.227,.117)*age;
+    for (uint i = 0; i < 8; ++i, p+=stepRay) {
+        float3 q = (p-float3(0,4.9,0))*scale;
+        float weight = saturate(1.-dot(q,q));
+        float2 layer = .119*p.xz+float2(.061,.074)*p.y+drift;
+        float broad = journeyNoise(layer);
+        float rolled = journeyNoise(2.43*layer+.641*broad-.517*drift);
+        float curl = journeyNoise(6.73*layer+1.21*rolled-.26*p.y);
+        float shape = .61*broad+.251*rolled+.139*curl;
+        float bulge = weight+.711*(shape-.57);
+        float edge = abs(dot(p,lights.breach.xyz)) - open + (rolled-.5)*2.71;
+        float wall = smoothstep(-1.31,.79,edge);
+        float density = enter*fade*wall*smoothstep(.047,.773,bulge);
+        float absorb = 1.-exp(-.386*density*distance);
+        float filament = journeyNoise(4.61*layer+1.41*rolled+.067*p.y);
+        float seam = glint * (.427+.713*filament);
+        float crest = saturate(.27+.71*rolled+.23*curl-.39*bulge+.29*q.y);
+        float3 smoke = mix(float3(.041,.003,.009),float3(.543,.057,.044),crest*crest);
+        smoke += float3(.614,.093,.017)*smoothstep(.491,.91,shape)*(.91-.44*bulge);
+        smoke *= .647+.496*filament+.249*curl;
+        smoke += (seam+flash*.166)*float3(.491,1.073,1.672);
+        scatter += transmission*absorb*smoke;
+        transmission *= 1.-absorb;
+        if (transmission<.008) break;
+    }
+    return float4(scatter + transmission*air.rgb, air.a*transmission);
+}
+
 // Integrate the expelled mist only over the part of a view segment that
 // reaches the platform. No full-screen tint on the actor, gate or clouds.
 inline float4 journeyPlume(float4 air, float3 eye, float3 ray, float time, constant JourneyLight& lights) {
+    if (lights.breach.w > 0.) return journeyBloodCloud(air,eye,ray,lights);
     float radius = max(max(lights.plumeRadii.x,lights.plumeRadii.y),max(lights.plumeRadii.z,lights.plumeRadii.w));
     if (radius <= 0.) return air;
     float lengthToSurface = length(ray);

@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "lingxi_storm.buds.inspect",
+      "position": {
+        "x": 1.083,
+        "y": 5.093,
+        "z": 30.717
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看枝头的新蕊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "lingxi_storm.buds"
+    },
+    {
+      "id": "lingxi_storm.flute.inspect",
+      "position": {
+        "x": 0.16,
+        "y": 3.49,
+        "z": 3.483
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看横笛与抱剑的人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "lingxi_storm.flute"
+    },
+    {
+      "id": "lingxi_storm.breach.inspect",
+      "position": {
+        "x": -0.084,
+        "y": 3.49,
+        "z": -19.711
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "抬头看破开的血云",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "lingxi_storm.breach"
+    }
+  ]
+}

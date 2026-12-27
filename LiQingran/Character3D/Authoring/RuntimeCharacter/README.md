@@ -7,15 +7,21 @@
 | 要处理的内容 | Blender 工程或源代码 | 在游戏里负责什么 |
 | --- | --- | --- |
 | 脸、头发、全身比例、待机和走路 | [Qingran_Wanqing.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Qingran_Wanqing.blend) | Metal 主角。默认相机为 `Full length`，近景选 `Portrait`、`Front study` 或 `Temple detail` |
-| 雨夜蜷缩、床下、桌旁两套手势、盆边洗碗与归屋 | [Qingran_Shelter.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Qingran_Shelter.blend) | `Qingran.usdz`，通过集合切换姿势，`Chopsticks` 相机可检查手指与筷子 |
+| 雨夜蜷缩、床下、桌旁两套手势、盆边洗碗与归屋 | [Qingran_Shelter.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Qingran_Shelter.blend) | `Qingran.usdc`，通过集合切换姿势，`Chopsticks` 相机可检查手指与筷子 |
 | 茅屋、饭桌与林外 | [Wanqing.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Wanqing.blend) | 布景和灯位，链接同目录的 `Qingran_Shelter.blend` |
 | 屋外柴棚与林坡 | [WoodStore.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/WoodStore.blend) | 独立布景包。与茅屋共用原点，木料端面、树皮与山石分开着色 |
-| 笛子、指法与袖口 | [Qingran_Riverside.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Qingran_Riverside.blend) | `QingranFlute.usdz`，`Phrase` 看整体，`Playing portrait` 看上半身，`Fingering` 看整段指法，复核双手在 29 个动作采样中的取景，`Hairpin detail` 看银簪。每秒 24 帧，第 577 帧接回第 1 帧 |
+| 笛子、指法与袖口 | [Qingran_Riverside.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Qingran_Riverside.blend) | `QingranFlute.usdc`，`Phrase` 看整体，`Playing portrait` 看上半身，`Fingering` 看整段指法，复核双手在 29 个动作采样中的取景，`Hairpin detail` 看银簪。每秒 24 帧，第 577 帧接回第 1 帧 |
 | 溪流与岸边 | [Riverside.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Riverside.blend) | `FluteBank.usdz`，链接同目录的 `Qingran_Riverside.blend` |
 | 手机、横竖握姿与出租屋 | [Handheld.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Handheld.blend) | 在场景选择器切换书桌与手持机位。出租屋导出为 `Rental.usdz`，游戏另将茅屋或溪畔实时画面送至屏幕材质 |
 | 清晨门口、拆包和护符 | [Threshold.blend](../../../../Docs/Art/Interface/RentalRoom/Blender/Threshold.blend) | `Door` 和 `Charm` 相机对应两个场景。`Landing.usdz` 含 81 帧右手动作，游戏只在首次拆包时播放一次 |
 
-这些工程可以直接打开。整组移动时保留同目录的两个链接库。实体贴图保存在各自的工程内，解包目标为 `//textures/<工程名>/`。完整重建会从制作脚本、源件和原始参数重新生成网格。手动雕刻的改动需另存并回写对应的制作步骤，才会进入下一次重建。
+这些工程可直接在 Blender 中打开。移动时请保留相同目录下的场景、角色文件和 `QingranSurfaces` 文件夹。主角、雨夜和溪畔使用相对路径连接四个材质库。肖像与发丝、手部、绸衣、雨衣各有一份嵌入式纹理，个别表演特有的色图仍在本场景内。[材质库导出](wanqing/portrait_library.py)逐项核对图片名、色彩空间、透明通道、尺寸和文件摘要，重开工程复核。只在 Blender 里手动雕刻的形变需要另存，回写制作步骤后才能在重建中保留。
+
+## 游戏里如何复核
+
+行走、溪畔和雨夜共用面部修形。[湖畔面部参数](wanqing/likeness.py)控制眉眼、颧部和口鼻。[发束风场](../../../../Sources/DivineFavoredCoupleApp/Rendering/Character3D/HairLayers.swift)按发束分配阻尼响应。检查发丝颜色时先用相同镜头同时看 `KnotScreen` 和 `Knot`。它们分别以单倍和双倍尺寸渲染，两个尺寸都检查发冠内层高光、外层亮丝和暗隙。`LakeHead`、`LakeFigure` 用于近照与全身对照，`LakeSun`、`LakeReverse` 固定相机改变光向。原画不参与渲染。
+
+两套演出以 `Qingran.usdc`、`QingranFlute.usdc` 和同层的 `textures/` 作为整体分发。[导出程序](wanqing/actor_layers.py)保留 Blender 导出的原始 USDC 与 PNG 字节。同名纹理须逐字节一致。每套表演的文件清单和摘要写入 `PortraitLayers.json`，OpenUSD 逐项校验绑定，SceneKit 在应用包内读取对应的绝对文件路径。更新时应一起替换两份角色场景、纹理目录和清单。旧版角色 USDZ 会触发构建失败，五个独立布景仍使用 USDZ。
 
 ## 眉间发束、鼻翼与河畔宽袖
 
@@ -60,16 +66,16 @@
 set -eu
 mkdir -p .build
 frames=$(mktemp -d "$PWD/.build/eaves.XXXXXX")
-DFC_CHARACTER_EVIDENCE="$frames" swift test --build-system native --jobs 3 \
+DFC_CHARACTER_EVIDENCE="$frames" swift test --build-system swiftbuild --jobs 3 \
   --filter 'RetreatTests|WanqingRenderingTests.testChapterShots|WanqingRenderingTests.testHandsetReceivesFreshDrawsAcrossChapterAndFluteSwitches|PortraitExpressionTests.testTheWarningTurnsHerHeadAndResetsWhenSheLeavesTheBasin'
 printf '%s\n' "$frames"
 ```
 
 ## 游戏资源与 CI
 
-开发分支推送用 Apple 芯片的 macOS 15 环境验证最低支持版本，工作流显式选择 Xcode 26.3，以编译受系统版本保护的 Metal 4 分支。主分支推送及合并请求仍在 macOS 26 上验证。两条路径使用同一套渲染测试、签名检查和证据图清单。后续同一开发分支的新推送会取代该分支尚未结束的旧 macOS 作业。检查队列时同时查看 GitHub 作业的 runner_id、runner_name 和 steps，单看 started_at 可能读到创建时间。
+开发分支、主分支与合并请求均在两组 macOS 环境中验证。Xcode 27.3 使用 Swift Build，macOS 15 上的 Xcode 26.3 使用 SwiftPM 原生构建。两组作业各自完成游戏签名、渲染和完整测试后，再分别上传应用与实机画面。同一开发分支的新推送会取代未结束的同类作业。排队时查看 runner_id、runner_name 与正在执行的步骤。
 
-[资源检查](../../../../Scripts/verify_character_assets.py)可直接从仓库根目录运行，依赖项和版本见 [CI 工作流](../../../../.github/workflows/ci.yml)。它读取随游戏分发的网格、纹理和法线，核对主模摘要，逐一打开角色与布景的七个 USDZ。Blender 复核与它共用[同一组文件检查](wanqing/packages.py)，之后再检查源工程、动作和接触关系。
+[资源检查](../../../../Scripts/verify_character_assets.py)可直接从仓库根目录运行，依赖项和版本见 [CI 工作流](../../../../.github/workflows/ci.yml)。它读取随游戏分发的网格、纹理和法线，核对主模摘要，逐一打开两份角色 USDC 和五份布景 USDZ。Blender 复核与它共用[同一组文件检查](wanqing/packages.py)，之后再检查源工程、动作和接触关系。
 
 ```sh
 set -eu
@@ -88,7 +94,7 @@ macOS 任务在 `scene-render-evidence/character` 中保留原始游戏画面。
 set -eu
 mkdir -p .build
 camera=$(mktemp -d "$PWD/.build/qingran.XXXXXX")
-DFC_CHARACTER_EVIDENCE="$camera" DFC_PORTRAIT_DETAILS=1 swift test --build-system native --jobs 3 \
+DFC_CHARACTER_EVIDENCE="$camera" DFC_PORTRAIT_DETAILS=1 swift test --build-system swiftbuild --jobs 3 \
   --filter 'CharacterNativeRuntimeTests.testIllustrationCameras|PortraitStageTests.testStoryAndRiversidePortraits'
 printf '%s\n' "$camera"
 ```

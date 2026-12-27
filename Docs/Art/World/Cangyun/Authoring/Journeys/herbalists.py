@@ -17,7 +17,7 @@ from travellers import approach
 REST = (0, 0, 0)
 
 
-def valley_floor(m, p, start, end, rng, *, apron=1.0):
+def valley_floor(m, p, start, end, rng, *, apron=1.0, marks=()):
     """Follow every station and keep the two edges of the trail continuous."""
     prev = None
     for y in [a for a, b in p.bands(start, end, 0.541)] + [end]:
@@ -28,6 +28,11 @@ def valley_floor(m, p, start, end, rng, *, apron=1.0):
             u = j / 22
             x = a + (b - a) * u
             detail = sin(2.61 * x - 0.583 * y) * 0.007 + rng.uniform(-0.007, 0.007)
+            for mark in marks:
+                # A flat footprint anchored in the gravel, with the same
+                # continuous elevation outside the two standing places.
+                distance = (x - mark.x)**2 + (y - mark.y)**2
+                detail *= max(0, min(1, distance - 1.08))
             row.append(m.point((x, y, p.elevation(y) + detail)))
         if prev:
             m.band("earth", prev, row, smooth=True)
@@ -162,7 +167,7 @@ def illusion(x, y, z, rng):
     bind(hull.build(), pivot)
 
 
-def medicine_beds(m, rng):
+def medicine_beds(m, rng, *, attended=True):
     for s in (-1, 1):
         for j in range(3):
             x = s * (4.271 + j * 2.927)
@@ -189,6 +194,8 @@ def medicine_beds(m, rng):
                             flowers(m, pos, rng, heads=3)
             m.box("stone", (x + s * 1.416, 21.1, 1.803), (0.521, 26.67, 0.417))
             m.box("pond", (x + s * 1.416, 21.1, 2.023), (0.487, 26.54, 0.101))
+        if not attended:
+            continue
         for j in range(4):
             x = s * (5.721 + 2.879 * (j % 2))
             y = 10.16 + j * 5.731
@@ -203,6 +210,8 @@ def medicine_beds(m, rng):
                 height=1.657,
                 together=True,
             )
+    if not attended:
+        return
     for j in range(4):
         x = -5.612 + j * 1.219
         y = 41.047

@@ -80,6 +80,9 @@ public struct CharacterUniforms: Sendable {
     public var groundContact: Float
     var viewportSize = SIMD2<Float>.zero
     var footing = TravelFooting.Fit()
+    var forelockRange = SIMD2<UInt32>.zero
+    var lidOverride: Float = -1
+    var wearingFaceGuard: UInt32 = 0
     
     public init() {
         self.modelMatrix = matrix_identity_float4x4
@@ -98,7 +101,8 @@ public struct LightingUniforms: Sendable {
     public var rimLightDirection: SIMD3<Float>
     public var rimLightIntensity: Float
     public var activeLightCount: Int32
-    public var padding: SIMD2<Float>
+    public var courtLight: Float
+    var awakening: Float = 0
     
     public init() {
         let defaultLight = LightUniforms(Light())
@@ -107,7 +111,7 @@ public struct LightingUniforms: Sendable {
         self.rimLightDirection = normalize(SIMD3<Float>(-1, 0.5, -1))
         self.rimLightIntensity = 0.3
         self.activeLightCount = 1
-        self.padding = .zero
+        self.courtLight = 0
     }
 }
 
@@ -242,6 +246,9 @@ public final class Character3DRenderer {
 
     /// 动画时间: the seconds of ambience her shaders follow, as of the latest update.
     private var time: Float = 0
+    private(set) var eyelids: Float?
+    private(set) var awakening: Float = 0
+    private(set) var forelockWind: ForelockWind?
     
     // MARK: - Initialization
     
@@ -294,7 +301,11 @@ public final class Character3DRenderer {
         }
         
         // 初始化物理系统
-        if authoredRigPlayer == nil { setupPhysics() }
+        if authoredRigPlayer == nil {
+            setupPhysics()
+        } else if let hair = characterMesh?.getMesh(.hair) {
+            forelockWind = try ForelockWind(hair: hair, device: device)
+        }
     }
     
     /// 创建 GPU 缓冲区
@@ -361,6 +372,11 @@ public final class Character3DRenderer {
     func update(time: Double, seconds: Float, traveller: TravellerPose, gaze: GazePose, drape: ChapterDrape) {
         precondition(time.isFinite, "the ambience's time is a number of seconds")
         self.time = Float(time)
+        eyelids = drape.eyelids
+        if awakening != drape.awakening {
+            awakening = drape.awakening
+            updateLightingBuffer()
+        }
         authoredRigPlayer?.show(time: time, traveller: traveller, gaze: gaze, swords: swordMoments,
                                 defeatSeconds: defeatSeconds, drape: drape)
         guard seconds.isFinite, seconds > 0 else { return }
@@ -376,6 +392,8 @@ public final class Character3DRenderer {
                 physics.updateCollisionSpheres(with: matrices)
             }
         }
+
+        forelockWind?.advance(force: physics.windForce, turbulence: physics.windTurbulence, seconds: seconds)
 
         // 更新光照特效
         lightingEffects.update(dt: seconds)
@@ -398,6 +416,7 @@ public final class Character3DRenderer {
         
         var lighting = LightingUniforms()
         lighting.ambientColor = ambientColor
+        lighting.awakening = awakening
         lighting.rimLightIntensity = rimLightIntensity
         lighting.activeLightCount = Int32(min(lights.count, 4))
         
@@ -408,10 +427,12 @@ public final class Character3DRenderer {
         if lights.count > 3 { lighting.lights.3 = LightUniforms(lights[3]) }
         
         if let daylight = walkDaylight {
+            let court = daylight.isTrainingCourt
+            lighting.courtLight = court ? 1 : 0
             lighting.lights.0 = LightUniforms(Light(type: .directional, position: daylight.direction,
-                color: SIMD3<Float>(1, 0.84, 0.69), intensity: 2.6))
+                color: court ? SIMD3(1, 0.74, 0.47) : SIMD3(1, 0.84, 0.69), intensity: court ? 3.8 : 2.6))
             lighting.lights.1 = LightUniforms(Light(type: .directional, position: normalize(SIMD3<Float>(0.35, 0.9, -0.45)),
-                color: SIMD3<Float>(0.71, 0.82, 1), intensity: 0.48))
+                color: court ? SIMD3(0.55, 0.78, 1) : SIMD3(0.71, 0.82, 1), intensity: court ? 0.61 : 0.48))
             if let layer = daylight.region {
                 lighting.lights.0 = LightUniforms(Light(type: .directional, position: layer.sun,
                     color: layer.light, intensity: 1.12))
@@ -459,6 +480,8 @@ public final class Character3DRenderer {
         uniforms.normalMatrix = Self.normalMatrix(from: modelMatrix)
         uniforms.cameraPosition = cameraPosition
         uniforms.time = time
+        uniforms.lidOverride = eyelids ?? -1
+        uniforms.wearingFaceGuard = faceGuard == nil ? 0 : 1
         uniforms.groundContact = defeatSeconds == nil ? 0 : 1
         if case let .color(width, height, depth, _) = pass {
             precondition(width > 0 && height > 0)
@@ -469,6 +492,23 @@ public final class Character3DRenderer {
             uniforms.footing = feet.fit(grade, model: modelMatrix)
         }
         
+        // Bind the same snapshot for the colour and shadow passes. Copy
+        // the tips inline so the next frame can safely advance the springs.
+        if currentLOD == 0, let wind = forelockWind {
+            uniforms.forelockRange = wind.range
+            encoder.setVertexBuffer(wind.slots, offset: 0, index: 4)
+            wind.tips.withUnsafeBytes { data in
+                if let base = data.baseAddress {
+                    encoder.setVertexBytes(base, length: data.count, index: 5)
+                }
+            }
+        } else {
+            // The empty range makes both bindings inert on older outfits.
+            var empty = SIMD4<Float>.zero
+            encoder.setVertexBytes(&empty, length: MemoryLayout<SIMD4<Float>>.stride, index: 4)
+            encoder.setVertexBytes(&empty, length: MemoryLayout<SIMD4<Float>>.stride, index: 5)
+        }
+
         // 绑定通用缓冲区
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<CharacterUniforms>.stride, index: 1)
         if let lightingBuffer {
@@ -497,19 +537,25 @@ public final class Character3DRenderer {
                 if let p = pipelineForGroup?(.ornaments) { encoder.setRenderPipelineState(p) }
                 // A single transform drives the head attachment, so the
                 // exported fitting need not assume a particular bone index.
+                // The guard has a local index range, independent of the hair mesh.
+                var attachment = uniforms
+                attachment.forelockRange = .zero
+                encoder.setVertexBytes(&attachment, length: MemoryLayout<CharacterUniforms>.stride, index: 1)
                 var head = player.headSkin
                 var collar = SIMD4<Float>.zero
-                var finish = CharacterSurfaceUniforms(faceGuard.silver)
+                var finish = CharacterSurfaceUniforms(silverMask: faceGuard)
                 var slot = Int32(materials.getMaterialIndex(for: .ornaments))
                 encoder.setVertexBuffer(faceGuard.vertices, offset: 0, index: 0)
                 encoder.setVertexBytes(&head, length: MemoryLayout<simd_float4x4>.stride, index: 2)
-                encoder.setVertexBytes(&collar, length: MemoryLayout<SIMD4<Float>>.stride, index: 4)
+                encoder.setVertexBytes(&collar, length: MemoryLayout<SIMD4<Float>>.stride, index: 6)
                 encoder.setFragmentBytes(&finish, length: MemoryLayout<CharacterSurfaceUniforms>.stride, index: 4)
                 encoder.setFragmentBytes(&slot, length: MemoryLayout<Int32>.stride, index: 2)
-                for index in 0...2 { encoder.setFragmentTexture(whiteTexture, index: index) }
+                for index in 0...1 { encoder.setFragmentTexture(whiteTexture, index: index) }
+                encoder.setFragmentTexture(faceGuard.gallery, index: 2)
                 encoder.setFragmentSamplerState(surfaceSampler, index: 0)
                 encoder.drawIndexedPrimitives(type: .triangle, indexCount: faceGuard.indexCount, indexType: .uint32,
                                               indexBuffer: faceGuard.triangles, indexBufferOffset: 0)
+                encoder.setVertexBytes(&uniforms, length: MemoryLayout<CharacterUniforms>.stride, index: 1)
             }
             // Sixty matrices fit Metal's 4 KiB inline limit. Copy a frame's
             // pose so CPU animation cannot overwrite an in-flight GPU draw.
@@ -562,7 +608,7 @@ public final class Character3DRenderer {
                 var drape = follows ? player.nape : SIMD4<Float>.zero
                 if player.skirt.w > 0, ChapterDrape.lowerLayers.contains(submesh.id) { drape = player.skirt }
                 if drape != boundDrape {
-                    encoder.setVertexBytes(&drape, length: MemoryLayout<SIMD4<Float>>.stride, index: 4)
+                    encoder.setVertexBytes(&drape, length: MemoryLayout<SIMD4<Float>>.stride, index: 6)
                     boundDrape = drape
                 }
             }
@@ -584,6 +630,7 @@ public final class Character3DRenderer {
                 if faceGuard != nil { surface.dressForArena(material) }
                 if group == .hair {
                     surface.fibreVariance = HairLayers.fibreVariance(part: submesh.id)
+                    surface.isForelock = submesh.id == HairLayers.forelocks ? 1 : 0
                 }
                 surface.cloudDissolve = cloudDissolve
                 surface.cloudLens = lens

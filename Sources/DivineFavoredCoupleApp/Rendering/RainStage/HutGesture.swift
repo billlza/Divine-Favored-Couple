@@ -85,6 +85,8 @@ final class HutGesture {
         let glance = RetreatPath.ease(t, 10.45, 11.07) * (1 - RetreatPath.ease(t, 11.38, 11.86))
             + RetreatPath.ease(t, 16.03, 16.87) * (1 - RetreatPath.ease(t, 16.94, WindowSalute.kneel))
         let shake = WindowSalute.hesitation(t)
+        let blink = WindowSalute.recoil(t + 0.095)
+        let resolve = RetreatPath.ease(t, 18.15, 18.47) - RetreatPath.ease(t, 18.52, 18.97)
         let sky = RetreatPath.ease(t, WindowSalute.kneel, 20.93) - RetreatPath.ease(t, 21.13, 21.84)
         // The gaze leaves the sky before the shoulders fold and returns
         // after the wrists have cleared the boards. At the opposite wall
@@ -100,8 +102,8 @@ final class HutGesture {
             joint.bow.influenceFactor = CGFloat(effort)
             joint.glance.influenceFactor = CGFloat(min(1, glance + 0.38 * max(0, shake) + 0.89 * checkBolt))
             joint.turn.influenceFactor = CGFloat(first + 0.46 * max(0, -shake))
-            joint.sky.influenceFactor = CGFloat(sky + 0.32 * sit)
-            joint.incline.influenceFactor = CGFloat(0.60 * bow + 0.47 * lift)
+            joint.sky.influenceFactor = CGFloat(sky + 0.32 * sit + 0.22 * resolve)
+            joint.incline.influenceFactor = CGFloat(0.60 * bow + 0.47 * lift + 0.41 * blink)
         }
     }
 

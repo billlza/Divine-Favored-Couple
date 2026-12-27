@@ -263,13 +263,67 @@ final class RainSet {
     }
 
     static func load(_ name: String) throws -> SCNScene {
-        guard let url = AppResources.bundle.url(forResource: name, withExtension: "usdz", subdirectory: "RainStage") else {
+        let portrait = name == "Qingran" || name == "QingranFlute"
+        let format = portrait ? "usdc" : "usdz"
+        guard let url = AppResources.bundle.url(forResource: name, withExtension: format, subdirectory: "RainStage") else {
             throw StageAssetError.missing(name)
         }
         let options: [SCNSceneSource.LoadingOption: Any] = [
             .convertToYUp: true, .animationImportPolicy: SCNSceneSource.AnimationImportPolicy.playRepeatedly
         ]
-        return try SCNScene(url: url, options: options)
+        let scene = try SCNScene(url: url, options: options)
+        if portrait { try bindPortraitMaps(scene.rootNode, at: url) }
+        return scene
+    }
+
+    /// A crate contains geometry and bindings. Normalize SceneKit's absolute
+    /// file strings to the same URL type the material pipeline uses for USDZ.
+    /// Only PNGs from this particular actor's export may be bound to it.
+    private static func bindPortraitMaps(_ root: SCNNode, at layer: URL) throws {
+        let folder = layer.deletingLastPathComponent()
+        let catalogue = try Data(contentsOf: folder.appendingPathComponent("PortraitLayers.json"))
+        let receipts = try JSONDecoder().decode([String: [String: String]].self, from: catalogue)
+        guard let records = receipts[layer.deletingPathExtension().lastPathComponent],
+              records[layer.lastPathComponent] != nil else { throw StageAssetError.missing(layer.lastPathComponent) }
+        let textures = folder.appendingPathComponent("textures", isDirectory: true).resolvingSymlinksInPath()
+        var pending = [root]
+        var materials = Set<ObjectIdentifier>()
+        var files = [String: URL]()
+        while let node = pending.popLast() {
+            pending.append(contentsOf: node.childNodes)
+            for material in node.geometry?.materials ?? [] where materials.insert(ObjectIdentifier(material)).inserted {
+                let maps = [material.diffuse, material.normal, material.roughness, material.metalness,
+                            material.transparent, material.emission, material.ambientOcclusion, material.specular]
+                for field in maps {
+                    let source: URL
+                    if let path = field.contents as? String {
+                        guard path.hasPrefix("/") else { throw StageAssetError.missing(path) }
+                        source = URL(fileURLWithPath: path)
+                    } else if let url = field.contents as? URL {
+                        source = url
+                    } else {
+                        // Constant pigments and scalar roughness have no file.
+                        continue
+                    }
+                    guard source.isFileURL, source.query == nil, source.fragment == nil else {
+                        throw StageAssetError.missing(layer.lastPathComponent)
+                    }
+                    if let cached = files[source.path] {
+                        field.contents = cached
+                        continue
+                    }
+                    let file = source.resolvingSymlinksInPath()
+                    guard file.deletingLastPathComponent() == textures, file.pathExtension == "png",
+                          records["textures/" + file.lastPathComponent] != nil,
+                          try file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else {
+                        throw StageAssetError.missing(source.lastPathComponent)
+                    }
+                    files[source.path] = file
+                    field.contents = file
+                }
+            }
+        }
+        guard !files.isEmpty else { throw StageAssetError.missing(layer.lastPathComponent) }
     }
 
     func required(_ name: String) throws -> SCNNode {

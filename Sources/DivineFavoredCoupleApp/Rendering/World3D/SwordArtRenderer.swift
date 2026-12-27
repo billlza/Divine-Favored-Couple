@@ -19,6 +19,7 @@ final class SwordArtRenderer {
     let parts: [Part]
     let bladeModel: simd_float4x4
     let bladeAlpha: Float
+    let mount: SwordMount
     let lights: SwordLamps
     /// A landed blow's bloom: its world point and gain, its colour, and how far it lifts the glow's ceiling.
     let flare: SIMD4<Float>
@@ -33,7 +34,8 @@ final class SwordArtRenderer {
     /// `effects` holds every vertex of them; there is no buffer when there are no vertices.
     init(
       effects: MTLBuffer?, parts: [Part], bladeModel: simd_float4x4, bladeAlpha: Float, lights: SwordLamps,
-      flare: SIMD4<Float>, flareTint: SIMD3<Float>, glowLift: Float, dim: Float, glow: Float
+      flare: SIMD4<Float>, flareTint: SIMD3<Float>, glowLift: Float, dim: Float, glow: Float,
+      mount: SwordMount = .suxian
     ) {
       var next = 0
       for part in parts {
@@ -50,6 +52,7 @@ final class SwordArtRenderer {
       self.parts = parts
       self.bladeModel = bladeModel
       self.bladeAlpha = bladeAlpha
+      self.mount = mount
       self.lights = lights
       self.flare = flare
       self.flareTint = flareTint
@@ -147,7 +150,7 @@ final class SwordArtRenderer {
   private let depthRead: MTLDepthStencilState
   private let depthIgnored: MTLDepthStencilState
   private let blade: MTLBuffer
-  private let bladeCount: Int
+  private let bladeRanges: [Range<Int>]
 
   /// `format` and `depth` are the colour and depth formats of the passes the sword is drawn into.
   init(device: MTLDevice, format: MTLPixelFormat, depth: MTLPixelFormat, bank: SwordArtBank) throws {
@@ -231,13 +234,9 @@ final class SwordArtRenderer {
     depthWrite = write
     depthRead = read
     depthIgnored = ignored
-    let steel = bank.blade.map { v in
-      SwordVertex(
-        position: SIMD4(v[0], v[1], v[2], 1), normal: SIMD4(v[3], v[4], v[5], 1),
-        color: SIMD4(v[6], v[7], v[8], 1))
-    }
+    let steel = try SwordSteel(bank)
     guard
-      let buffer = steel.withUnsafeBufferPointer({ v in
+      let buffer = steel.vertices.withUnsafeBufferPointer({ v in
         v.baseAddress.flatMap {
           device.makeBuffer(
             bytes: $0, length: v.count * MemoryLayout<SwordVertex>.stride,
@@ -246,7 +245,7 @@ final class SwordArtRenderer {
       })
     else { throw CangyunRuntimeScene.LoadError.allocationFailed }
     blade = buffer
-    bladeCount = steel.count
+    bladeRanges = steel.ranges
   }
 
   /// Prepares every cast the picture shows, oldest first and each as shown with the others (see
@@ -328,7 +327,7 @@ final class SwordArtRenderer {
     return Packet(
       effects: buffer, parts: parts, bladeModel: bladeModel, bladeAlpha: together(shown),
       lights: SwordLamps(combining: lamps), flare: SIMD4(point, gain), flareTint: tint, glowLift: lift,
-      dim: together(darkened), glow: glow)
+      dim: together(darkened), glow: glow, mount: moments[moments.count - 1].mount)
   }
 
   /// Places a landed blow's bloom in the picture. A blow behind the lens, or none, washes nothing.
@@ -456,7 +455,8 @@ final class SwordArtRenderer {
     encoder.setFragmentBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 0)
     encoder.setVertexBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 1)
     encoder.setVertexBuffer(blade, offset: 0, index: 0)
-    encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: bladeCount)
+    let range = bladeRanges[packet.mount.rawValue]
+    encoder.drawPrimitives(type: .triangle, vertexStart: range.lowerBound, vertexCount: range.count)
   }
 
   /// Every cast's effects but the stag's own surface, tested against the scene's depth without writing it; with

@@ -1,6 +1,6 @@
 """Local materials. The atlas and the walks reuse scans already in the game."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from os.path import relpath
 
 from book import MODELS, WALK
@@ -76,6 +76,7 @@ PALETTE = {
     "chitin": Surface((0.074, 0.067, 0.083), roughness=0.216, finish="polished"),
     "shellBlack": Surface((0.013, 0.019, 0.042), roughness=0.337),
     "panel": Surface((0.628, 0.611, 0.512), roughness=0.69),
+    "nightWool": Surface((.081, .089, .112), "fabric", .792, saturation=.034),
     "tailoredWool": Surface((0.143,0.158,0.239), "fabric",0.827,saturation=.116),
     "vinyl": Surface((0.074, 0.081, 0.097), roughness=0.41),
     "carton": Surface((0.411, 0.251, 0.124), roughness=0.92),
@@ -110,6 +111,11 @@ PALETTE = {
     "seaThread": Surface((.091,.29,.427), "fabric", .63, saturation=.067),
     "keeperSilk": Surface((.181,.298,.463),"fabric",.502,saturation=.073),
     "hornNail": Surface((.623,.346,.211), roughness=.316),
+    "throat": Surface((.034,.006,.004), roughness=.932),
+    "tongue": Surface((.194,.037,.033), roughness=.681),
+    "incisor": Surface((.442,.389,.361), roughness=.473),
+    "rosePellet": Surface((.973,.179,.307), roughness=.322, emission=(.091,.007,.011)),
+    "pearlGlaze": Surface((.709,.826,.869), roughness=.163, finish="polished"),
     "porcelain": Surface((.021,.072,.091), roughness=.191, finish="polished"),
     "powder": Surface((.54,.617,.641), roughness=.387, finish="polished"),
     "oldLinen": Surface((.794,.738,.671),"fabric",.889,saturation=.17),
@@ -128,6 +134,8 @@ PALETTE = {
     "testStone": Surface((0.071, 0.218, 0.199), roughness=0.136, finish="assay", emission=(0.096, 0.871, 0.947)),
     "ink": Surface((0.019, 0.024, 0.027), roughness=0.47),
     "coal": Surface((0.245, 0.277, 0.316), "rock"),
+    "panacea": Surface((.517,.067,.024),roughness=.211,finish="polished"),
+    "pillVein": Surface((.911,.591,.164),roughness=.334,finish="polished"),
     "jade": Surface((0.022, 0.236, 0.191), roughness=0.22),
     "bronze": Surface((0.36, 0.186, 0.044), roughness=0.31, finish="alloy"),
     "gold": Surface((0.72, 0.452, 0.114), roughness=0.19, finish="alloy"),
@@ -162,6 +170,9 @@ PALETTE = {
     "wingBlue": Surface((.048,.078,.144),roughness=.326),
     "night": Surface((.033,.047,.089), roughness=.469),
     "bloodIris": Surface((.691,.098,.061),roughness=.211,emission=(1.983,.119,.052)),
+    "ghostHem": Surface((.046, .016, .038), roughness=.67, finish="ghostHem", emission=(.097, .013, .051)),
+    "swordTrace": Surface((.569, .833, .994), roughness=.194, finish="swordTrace", emission=(2.041, 5.217, 8.33)),
+    "strikeCold": Surface((.479, .768, .959), roughness=.127, finish="lantern", emission=(4.87, 8.49, 12.38)),
     "strikeGold": Surface((1,.612,.146),roughness=.186,finish="lantern",emission=(12.6,4.65,.51)),
     "sealBlue": Surface((.27,.496,.71),roughness=.41,finish="rune",emission=(.23,.789,1.393)),
     "afterglow": Surface((.247,.373,.49),roughness=.312,emission=(.29,.543,.713)),
@@ -188,6 +199,20 @@ PALETTE = {
     "cornSnow": Surface((0.787, 0.907, 0.977), roughness=0.711, finish="drift"),
     "handsetGlass": Surface((.117,.129,.143),roughness=.178,finish="handsetGlass"),
     "portraitGlass": Surface((0.327, 0.416, 0.571), roughness=0.16, finish="portraitGlass"),
+    "celadonLeaf": Surface((.081,.391,.286),roughness=.473,finish="foliage"),
+    "jadeTip": Surface((.117,.521,.467),roughness=.386,finish="foliage"),
+    "jadeLine": Surface((.391,.831,.496),roughness=.529),
+    "dew": Surface((.187,.584,.694),roughness=.127,finish="polished"),
+    "milkBell": Surface((.814,.961,.951), roughness=.427,emission=(.007,.033,.057)),
+    "paperWall": Surface((.841,.793,.661), "plaster", .75, saturation=.073),
+    "tideWeave": Surface((.361,.687,.643),"fabric",.473,finish="fittedSilk",saturation=.061),
+    "mistSilk": Surface((.361,.687,.643), roughness=.414,finish="silk"),
+    "brassThread": Surface((.637,.479,.258), roughness=.394,finish="alloy"),
+    "inlaidWood": Surface((.193,.431,.391), "wood", .539, saturation=.164),
+    "rug": Surface((.137,.417,.433), "fabric", .79, saturation=.137),
+    "inlaidCloth": Surface((.237,.564,.554), "fabric", .538, saturation=.191),
+    "letterPaper": Surface((.976,.899,.77), roughness=.822),
+    "bronzeGlass": Surface((.487,.332,.136), roughness=.187, finish="bronzeGlass"),
     "livingGlass": Surface((0.117, 0.37, 0.591), roughness=0.16, finish="livingGlass"),
     "ice": Surface((0.256, 0.56, 0.71), roughness=0.176),
     "earth": Surface((1.04, 0.97, 0.889), "soil"),
@@ -247,6 +272,7 @@ PALETTE = {
     "linen": Surface((0.63, 0.614, 0.517), roughness=0.54),
     "pearl": Surface((0.85, 0.8, 0.71), roughness=0.26),
     "reader": Surface((1.127, 1.119, 1.14), "portrait", 0.617),
+    "irisGlaze": Surface((.37,.241,.173),roughness=.097,finish="irisGlaze"),
     "eyeStone": Surface((0.441, 0.336, 0.271), roughness=0.172, finish="polished"),
     "silkHem": Surface((1.539, 1.353, 1.126), "fabric", 0.511),
     "turquoise": Surface((0.163, 0.614, 0.591), "fabric", 0.439),
@@ -299,6 +325,12 @@ PALETTE = {
     "debris": Surface((0.38, 0.297, 0.211), "stone", 0.87, "shard"),
     "rift": Surface((0.041, 0.203, 0.24), finish="ring", emission=(0.076, 1.493, 1.85)),
 }
+
+
+# Hinged close-ups keep the same pigments and roughness as the surrounding
+# foliage. Their branch animation owns the complete displacement.
+for _twig in ("reed", "spruce", "willow", "pollen", "blush", "lotus", "pinkSilk", "pinkSnow"):
+    PALETTE["twig_" + _twig] = replace(PALETTE[_twig], finish="matter")
 
 
 def shader(key):

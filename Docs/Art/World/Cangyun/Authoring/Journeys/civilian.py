@@ -79,7 +79,7 @@ def windbreaker(m, outlines, coat, trim, drop):
         )
 
 
-def cut(m, role, coat, trim, drop, *, eased=False, hood=False):
+def cut(m, role, coat, trim, drop, *, eased=False, hood=False, neck_tube=True):
     """Shoulder yoke, folded lapels, piping, breast welt, collar and fastening."""
     scale = 1.074 if role == "porter" else 0.938
     outlines = []
@@ -106,7 +106,15 @@ def cut(m, role, coat, trim, drop, *, eased=False, hood=False):
 
         outlines.append([contour(j * tau / 36) for j in range(36)])
     sew(m, coat, outlines, ends=True)
-    m.pole("skin", (0, -0.014, 1.39 - drop), (0, -0.028, 1.506 - drop), 0.059, 0.054, 16)
+    if neck_tube:
+        m.pole("skin", (0, -0.014, 1.39 - drop), (0, -0.028, 1.506 - drop), 0.059, 0.054, 16)
+    else:
+        # The fitted portrait includes its own throat and nape. An extra
+        # flat-ended cylinder would show through on a backward nod.
+        m.lathe(coat, (0, -0.007, 1.417 - drop),
+                ((0.086, 0), (0.075, 0.025), (0.073, 0.035),
+                 (0.068, 0.036), (0.063, 0.023), (0.068, 0.0)),
+                sides=44, oval=0.919, closed=True)
     if hood:
         windbreaker(m, outlines, coat, trim, drop)
         return

@@ -86,6 +86,13 @@ struct ChapterReplay: Sendable {
             return []
         }
         let shot: (note: String, title: String, moving: Bool)
+        let opening: (note: String, title: String)?
+        switch route {
+        case .swordTomb: opening = ("sword_tomb.request", "回看堂前请命")
+        case .yaochiElixir: opening = ("yaochi_elixir.procession", "回看白衣托炉")
+        case .council: opening = ("council.bottle", "回看堂前议事")
+        default: opening = nil
+        }
         switch route {
         case .bloodKiln:
             guard case .handset = scene.mirror?.source else { throw CangyunRuntimeScene.LoadError.invalidAsset }
@@ -95,16 +102,22 @@ struct ChapterReplay: Sendable {
         case .sectStandoff: shot = ("sect_standoff.return", "回看宗主归来", true)
         case .yaochiCell: shot = ("yaochi_cell.look", "回看隔栏对质", true)
         case .yaochiFurnace: shot = ("yaochi_furnace.dust", "回看试丹", true)
+        case .danRuins: shot = ("dan_ruins.thanks", "回看三叩首", true)
+        case .lingxiStorm: shot = ("lingxi_storm.flute", "回看一剑破境", true)
+        case .yaochiGarden: shot = ("yaochi_garden.visit", "回看雾中相逢", true)
         case .rosyCliff: shot = ("rosy_cliff.wounded", "回看崖边探望", true)
+        case .yaochiElixir: shot = ("yaochi_elixir.scent", "回看揭盖辨丹", true)
+        case .council: shot = ("council.awakening", "回看清然破境", true)
         case .swordTomb: shot = ("sword_tomb.startle", "回看剑冢相遇", true)
         default:
             guard takes == nil else { throw CangyunRuntimeScene.LoadError.invalidAsset }
             return []
         }
-        let expected: Int? = route == .swordTomb ? 2 : (shot.moving ? 1 : nil)
+        let expected: Int? = opening != nil ? 2 : (shot.moving ? 1 : nil)
         guard let cue = ChapterPerformance.cue(for: route), cue.action == .sequence, !cue.cycles,
               let motion = scene.daylight.motion, let track = motion.tracks.first,
-              !route.hasIndependentHeroine, motion.heroine == nil, takes?.count == expected,
+              route.hasIndependentHeroine == (route == .council), motion.heroine == nil,
+              (cue.intermission != nil) == (opening != nil), takes?.count == expected,
               let walkway = scene.walkway
         else { throw CangyunRuntimeScene.LoadError.invalidAsset }
         let guide = try JourneyGuide(route: walkway)
@@ -118,7 +131,7 @@ struct ChapterReplay: Sendable {
             return Self(route: route, noteID: id, title: title, startDistance: distance,
                         take: lens, fps: Float(motion.fps), firstTick: frames.lowerBound)
         }
-        if route == .swordTomb {
+        if let opening {
             guard let pause = cue.intermission, pause.resumeAt > cue.range.lowerBound,
                   let first = takes?.first, let second = takes?.last
             else { throw CangyunRuntimeScene.LoadError.invalidAsset }
@@ -126,7 +139,7 @@ struct ChapterReplay: Sendable {
             guard let split = Int(exactly: held), split > 0, split < last
             else { throw CangyunRuntimeScene.LoadError.invalidAsset }
             return [
-                try plan("sword_tomb.request", "回看堂前请命", distance: cue.range.lowerBound,
+                try plan(opening.note, opening.title, distance: cue.range.lowerBound,
                          lens: first, frames: 0...split),
                 try plan(shot.note, shot.title, distance: pause.resumeAt, lens: second, frames: split...last)
             ]

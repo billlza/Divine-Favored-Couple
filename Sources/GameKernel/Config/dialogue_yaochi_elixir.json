@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "yaochi_elixir.silk",
+      "lines": [
+        {
+          "id": "yaochi_elixir.silk.note",
+          "speaker": "白衣",
+          "text": "衣架上还搭着地牢里穿过的旧衣。玉瑶要丹云以仙子之姿入殿，丹云沐浴后已经换了一袭白衣。"
+        }
+      ]
+    },
+    {
+      "id": "yaochi_elixir.procession",
+      "lines": [
+        {
+          "id": "yaochi_elixir.procession.note",
+          "speaker": "托炉",
+          "text": "瑶池女修在前面领路。丹云托着丹炉跟了上来。"
+        }
+      ]
+    },
+    {
+      "id": "yaochi_elixir.scent",
+      "lines": [
+        {
+          "id": "yaochi_elixir.scent.note",
+          "speaker": "混元补天丹",
+          "text": "炉盖一揭，只有清冽的药香。眼前这颗绝品混元补天丹少了天地异象，香气却与玉瑶记忆中的仙品一样。"
+        }
+      ]
+    }
+  ]
+}

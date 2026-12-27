@@ -42,7 +42,10 @@ private let song = "STSongti-SC-Bold", sans = "PingFangSC-Regular", medium = "Pi
 private func compose(_ sheet: Sheet, load: (Panel) throws -> CGImage) throws -> Data {
     let n = sheet.panels.count, margin = 40, gap = 20
     // Bound the bitmap before multiplying dimensions supplied by the plate manifest.
-    guard (2...3).contains(n), (1...4096).contains(sheet.width),
+    // A/B reference pairs plus two game frames use four columns.
+    // Keep their maximum canvas width within the three-column allocation.
+    let maxWidth = n == 4 ? (3 * 4096 - gap) / 4 : 4096
+    guard (2...4).contains(n), (1...maxWidth).contains(sheet.width),
           (1...4096).contains(sheet.height) else { throw DrawingError.sheet(sheet.title) }
     let w = 2 * margin + n * sheet.width + (n - 1) * gap
     let h = 161 + sheet.height + 84

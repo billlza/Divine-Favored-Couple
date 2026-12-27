@@ -32,11 +32,138 @@ def eyelid(points):
     # approaches the globe, including the moving roots of the lower lashes.
     inner = smooth(31., 19., lateral)
     bow = lower * (.392 * inner + .616 * smooth(30., 42., lateral) - .166 * centre)
-    lift = area * (rise + arc + tilt + bow)
+    # The lower margin rests below the pupil. Keep the canthi still
+    # and ease off the lift under the iris, where the relaxed upper
+    # margin already covers more of the globe. Closed lids share this
+    # displacement, preserving their seam at the end of the blink.
+    lower_roll = lower * falloff(lateral - 31., 11.7)
+    lift = area * (rise + arc + tilt + bow - .895 * lower_roll)
     # The front of the lower lid rolls towards the corneal apex as it rises.
     depth = area * (.215 + lower * (.192 + outer * .41 + .131 * centre))
     depth += area * (tilt + .68 * np.maximum(0., bow)) * (.95 * centre + .51 * outer + .68 * inner)
+    # Round the transition from the lower tarsal plate into the cheek.
+    # The bulge tapers out below the lash roots. The closing edge is
+    # supported by the existing arc shared with the lash geometry.
+    # Soften the step below the pretarsal roll. The trough is about
+    # 4 mm below its peak on the rest sculpt, clear of the wet margin.
+    support = (.63 * falloff(high - 14., 5.2) - .118 * falloff(high - 17.9, 2.2))
+    depth += support * falloff(lateral - 30., 14.8) * area
+    # Lift the trailing corner and soften the straight
+    # central stretch of the upper lid without moving the inner canthus.
+    tail = area * outer * smooth(30., 41., lateral)
+    # Carry the crease towards the temple, rolling it over the
+    # scleral return. Hold both the lacrimal opening and the lash
+    # attachment in the same field across every expression.
+    lift += 1.22 * tail + .48 * area * centre * (1. - lower)
+    depth += .18 * tail * lower
     return np.stack((np.zeros_like(lift), -depth, lift), axis=-1) * .001
+
+
+def orbital_seat(points):
+    """Place the pair of sockets without scaling the central optical surfaces.
+
+    The lateral eyelid, globe and lashes move together. The medial
+    return follows the bridge, beyond the central optical surface.
+    """
+    x, depth, high = np.moveaxis(points, -1, 0)
+    orbit = smooth(.012, .024, abs(x)) * smooth(.064, .049, abs(x))
+    orbit *= smooth(-.048, -.071, depth) * smooth(.025, .012, abs(high - .027))
+    distance = .00057 * np.sign(x) * orbit
+    return np.stack((distance, np.zeros_like(x), np.zeros_like(x)), axis=-1)
+
+
+def orbital_sweep(points):
+    """Rotate the temporal lid and the cornea together around the optical axis.
+
+    The lid is anchored to the tear duct at the inner corner. Ease the turn
+    out above the fold and below the orbital rim so that it does not drag
+    the brow or raise the cheek. Points and returned offsets are in metres.
+    """
+    x, depth, z = np.moveaxis(points, -1, 0)
+    radius = abs(x) - .0315
+    height = z - .027
+    reach = smooth(.023, .039, abs(x)) * smooth(.062, .049, abs(x))
+    reach *= smooth(-.054, -.076, depth) * smooth(.020, .010, abs(height))
+    angle = .088 * reach
+    sine, change = np.sin(angle), np.cos(angle) - 1.
+    across = np.sign(x) * (change * radius + sine * height)
+    lift = change * height - sine * radius
+    return np.stack((across, np.zeros_like(lift), lift), axis=-1)
+
+
+def fit_orbit(points):
+    """Apply the fitted rotation about the local centre before translating the socket."""
+    tilted = points + orbital_sweep(points)
+    return tilted + orbital_seat(tilted)
+
+
+def medial_turn(points):
+    """Taper the nasal end of the eye down toward the bridge.
+
+    Turn the scleral return, skin and lash roots together. The optical
+    centre, outer corner and nose are outside this shared field.
+    """
+    x, depth, z = np.moveaxis(points, -1, 0)
+    corner = smooth(.010, .018, abs(x)) * smooth(.025, .019, abs(x))
+    corner *= smooth(-.080, -.093, depth) * smooth(.012, .021, z) * smooth(.039, .029, z)
+    result = points.copy()
+    result[..., 0] -= .00108 * np.sign(x) * corner
+    result[..., 2] -= .00128 * corner
+    return result
+
+
+def tear_lake(points):
+    """Slide the medial return obliquely towards the lower wet margin.
+
+    Use one shear for the pad, the lash roots and the nasal sclera. The
+    central cornea and the bridge stay out of the moving wedge.
+    """
+    x, depth, z = np.moveaxis(points * 1000., -1, 0)
+    radius = np.abs(x)
+    corner = smooth(9., 16., radius) * smooth(26., 20.9, radius)
+    corner *= smooth(-81., -91., depth) * smooth(10., 5., abs(z - 24.))
+    slide = .73 * np.clip(z - 24.55, -3., 3.) - .57
+    return .001 * np.sign(x) * corner * slide
+
+
+def lacrimal_fold(points):
+    """Roll the nasal rim around the tear lake in the posed head frame.
+
+    Shape both sides of the inner wall. The central pad projects into
+    the opening and the adjacent wet groove recedes behind it. Keep the
+    same field on the full set of expression targets and lash guides.
+    """
+    x, depth, z = np.moveaxis(points * 1000., -1, 0)
+    radius = np.abs(x)
+    side = smooth(13., 17., radius) * smooth(25., 21., radius)
+    side *= smooth(-87., -94., depth) * smooth(8., 4., abs(z - 24.))
+    height = z - (24.03 + .065 * (radius - 19.))
+    pad = falloff(radius - 19.7, 2.45) * falloff(height, 1.26)
+    groove = falloff(radius - 20.1, 2.45) * falloff(height + 1.62, .96)
+    shelf = falloff(radius - 20.7, 3.3) * falloff(height + 2.94, 1.27)
+    field = np.stack((np.sign(x) * (.78 * pad - .32 * groove),
+                      -.51 * pad + .14 * groove - .30 * shelf,
+                      .19 * pad - .32 * groove), axis=-1)
+    # Apply the same height-dependent slide on both closed margins.
+    # Rest-space weights would pull their shared corner apart at closure.
+    rolled = points + field * (.001 * side[..., None])
+    rolled[..., 0] += tear_lake(rolled)
+    return rolled
+
+
+def nasal_sclera(points):
+    """Bring the receding scleral surface forward under the medial pad.
+
+    This is restricted to the nasal periphery. The iris, optical centre
+    and the far side of the globe retain their fitted positions and UVs.
+    """
+    x, y, z = np.moveaxis(points * 1000., -1, 0)
+    turn = smooth(24.9, 19.8, abs(x)) * smooth(-85., -93., y)
+    turn *= smooth(6., 2., abs(z - 24.4))
+    result = points.copy()
+    result[..., 1] -= .00132 * turn
+    result[..., 0] += tear_lake(points)
+    return result
 
 
 def jaw_to_neck(points):
@@ -84,12 +211,16 @@ def profile(points):
     cheek = falloff(width - 37., 20.) * falloff(high + 13., 21.)
     chin = falloff(high + 65., 13.) * falloff(width, 24.)
     malar = falloff(high + 7., 26.) * smooth(35., 59., width)
-    inward = front * (2.15 * jaw - 1.29 * malar - 2.48 * chin * smooth(0., 13., width))
+    # Widen the cheek below the orbit, leaving the temporal socket
+    # in registration with the eye mesh in every blink pose.
+    cheek_side = smooth(16., 4., high)
+    inward = front * ((2.15 - 1.03 * cheek_side) * jaw - (1.29 + 2.64 * cheek_side) * malar
+                      - 2.65 * chin * smooth(0., 13., width))
     back = front * (.85 * jaw - 1.93 * cheek + 1.17 * chin)
     down = front * (-.96 * chin + .44 * jaw)
     # Fill the change of plane below the cheek. Stop before the corner of the mouth.
     oval = front * smooth(-13., -30., high) * smooth(-72., -51., high) * smooth(20., 44., width)
-    inward -= 3.77 * oval
+    inward -= 4.98 * oval
     back -= 1.27 * oval
 
     # Round the tip without flattening the side walls. Fall off before the eyelids
@@ -98,7 +229,7 @@ def profile(points):
     wing = falloff(width - 13., 7.8) * falloff(high + 8., 9.6)
     bridge = falloff(width, 11.4) * falloff(high - 7., 18.)
     tip = falloff(width, 9.9) * falloff(high + 5., 8.)
-    inward += nose * (1.47 * wing + .35 * bridge) * smooth(0., 7., width)
+    inward += nose * (.70 * wing + .35 * bridge) * smooth(0., 7., width)
     back += nose * (1.31 * bridge + .83 * tip + .76 * wing)
     down += nose * (.24 * wing + .47 * tip - .84 * falloff(width, 5.2) * falloff(high + 14., 5.1))
 
@@ -150,7 +281,9 @@ def alar_curve(points):
     lower += .196 * nose * crown * smooth(-106., -102., depth)
     # Distribute the projection over the cartilage instead of sharpening
     # the midline. Lift the dorsum slightly, clear of the alar rim.
-    push = nose * rim * (.12 * falloff(width, 7.) - .79 * apex) - .582 * wing
+    # Carry the narrower specular ridge over the rounded wing.
+    ridge = falloff(width - 7.2, 4.4) * falloff(z + 6.4, 3.75)
+    push = nose * rim * (.12 * falloff(width, 7.) - .79 * apex - .166 * ridge) - .515 * wing
     lower -= .46 * nose * rim * apex * smooth(-12., -6., z)
     lower += .203 * rim * nose * falloff(width, 8.8) - .228 * arch * nose * ala
     # Ease the septum into the floor. Translate both openings as a

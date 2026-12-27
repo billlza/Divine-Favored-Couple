@@ -5,6 +5,84 @@ import XCTest
 @testable import GameKernel
 
 extension CharacterNativeRuntimeTests {
+    func testArenaReflectionRejectsTruncatedAndInvalidHalfFloats() throws {
+        struct Pack: Decodable { let faceGuard: ArenaFaceGuard.Fitting }
+        let url = try XCTUnwrap(AppResources.bundle.url(forResource: "arena_final.runtime", withExtension: "json"))
+        let probe = try JSONDecoder().decode(Pack.self, from: Data(contentsOf: url)).faceGuard.reflection
+        try probe.validate()
+        func reject(_ radiance: Data) {
+            let broken = ArenaFaceGuard.Reflection(center: probe.center, radius: probe.radius, radiance: radiance)
+            XCTAssertThrowsError(try broken.validate())
+        }
+        reject(Data(probe.radiance.dropLast(8)))
+        var pixels = probe.radiance
+        pixels.replaceSubrange((pixels.count - 8)..<(pixels.count - 6), with: [0x00, 0x7e])
+        reject(pixels)
+        pixels = probe.radiance
+        pixels.replaceSubrange(6..<8, with: [0x00, 0x3c])
+        reject(pixels)
+    }
+
+    /// Keep both eyes visible through the moving silver rim, with the same
+    /// head attachment, shadow, lighting and gusts as the final bout.
+    func testSilverRimsFrameBothEyesInOppositeGusts() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let asset = try CharacterNativePackage.loadBundled(device: device)
+        let renderer = try Character3DRenderer(device: device, asset: asset)
+        let scene = try CangyunRuntimeScene.load(.arenaFinal, device: device)
+        let stage = try WorldStage(route: CangyunWalkRoute.load(.arenaFinal), checkpoint: nil,
+                                   clips: LegacyLocomotion.walkOnly(), settings: PlaySettings())
+        let guardMesh = try XCTUnwrap(scene.faceGuard)
+        let origin = SIMD3<Float>(guardMesh.probe.x, guardMesh.probe.y - 1.555, guardMesh.probe.z)
+        let scale = CharacterPlacement.metresPerUnit
+        let target = origin + SIMD3<Float>(0, 1.555, -0.089) * scale
+        renderer.modelMatrix = CharacterPlacement.model(at: origin, facing: 0, metreCoordinates: true)
+        let w = 1024, h = 992
+        let framing = Framing.portrait(width: w, height: h, metres: 0.231, distance: 1.55)
+        for (label, direction) in [("SilverLeft", Float(-1)), ("SilverRight", Float(1))] {
+            renderer.setWind(direction: [direction, 0, 0], strength: 1)
+            renderer.setWindTurbulence(0.4)
+            renderer.update(time: 0, seconds: 1, traveller: stage.shown.traveller, gaze: .ahead)
+            let eye = target + normalize(SIMD3<Float>(direction * 0.28, 0.024, -1)) * (1.55 * scale)
+            let photo = try capture(renderer, device: device, eye: eye, target: target, name: label,
+                                    scene: scene, framing: framing)
+            // Lower bowl of the mask, clear of skin and the eye openings.
+            // Keep the gallery reflection, without turning the silver brass.
+            var total = SIMD3<Double>.zero
+            var square = 0.0
+            let rows = 609..<792, columns = 385..<639
+            for y in rows {
+                for x in columns {
+                    let index = (y * w + x) * 4
+                    let bgr = SIMD3(Double(photo[index]), Double(photo[index + 1]), Double(photo[index + 2]))
+                    total += bgr
+                    let value = bgr.sum() / 3
+                    square += value * value
+                }
+            }
+            let pixels = Double(rows.count * columns.count)
+            let mean = total / pixels
+            let level = mean.sum() / 3
+            let contrast = sqrt(max(0, square / pixels - level * level))
+            XCTAssertGreaterThan(level, 130, label)
+            XCTAssertGreaterThan(contrast, 10, label)
+            XCTAssertLessThan(mean.max() - mean.min(), 18, label)
+            let mask = try capture(renderer, device: device, eye: eye, target: target, name: label + "Openings",
+                                   scene: scene, eyeMask: true, framing: framing,
+                                   background: MTLClearColorMake(0, 0, 0, 1))
+            var counts = [0, 0]
+            for offset in stride(from: 0, to: mask.count, by: 4) where mask[offset] == 255 {
+                let x = (offset / 4) % w
+                counts[x < w / 2 ? 0 : 1] += 1
+            }
+            print("\(label) · exposed cornea pixels \(counts)")
+            for count in counts {
+                XCTAssertGreaterThan(count, 800)
+                XCTAssertLessThan(count, 6500)
+            }
+        }
+    }
+
     /// The reference is used only to choose the camera. No illustration enters the render pass.
     func testIllustrationCameras() throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
@@ -15,15 +93,18 @@ extension CharacterNativeRuntimeTests {
         let scale = ProcessInfo.processInfo.environment["DFC_CHARACTER_EVIDENCE"] == nil ? 1 : 2
 
         @discardableResult
-        func photograph(_ name: String, height: Float, yaw: Float = 0, roll: Float = 0,
+        func photograph(_ name: String, height: Float, yaw: Float = 0, roll: Float = 0, pitch: Float = 0,
                         target: SIMD3<Float> = [0, 1.542, -0.065], distance: Float = 1.6,
                         width: Int = 960, rows: Int = 1080, gaze: GazePose = .ahead,
-                        scenery: CangyunRuntimeScene? = nil, time: Double = 0) throws -> [UInt8] {
+                        scenery: CangyunRuntimeScene? = nil, time: Double = 0,
+                        resolution: Int? = nil) throws -> [UInt8] {
+            let pixelScale = resolution ?? scale
             let angle = yaw * .pi / 180
-            let back = SIMD3<Float>(sin(angle), 0, -cos(angle))
+            let elevation = pitch * .pi / 180
+            let back = SIMD3<Float>(sin(angle) * cos(elevation), sin(elevation), -cos(angle) * cos(elevation))
             renderer.update(time: time, seconds: 0, traveller: stage.shown.traveller, gaze: gaze)
-            let framing = Framing.portrait(width: width * scale, height: rows * scale, metres: height,
-                                           distance: distance, roll: roll * .pi / 180)
+            let framing = Framing.portrait(width: width * pixelScale, height: rows * pixelScale,
+                                           metres: height, distance: distance, roll: roll * .pi / 180)
             let origin = scenery == nil ? SIMD3<Float>.zero : stage.simulation.motor.position
             let unit = CharacterPlacement.metresPerUnit
             renderer.modelMatrix = CharacterPlacement.model(at: origin, facing: 0, metreCoordinates: true)
@@ -66,14 +147,54 @@ extension CharacterNativeRuntimeTests {
         try photograph("PingxiDay", height: 0.62, yaw: -18, target: [0, 1.42, -0.052],
                        scenery: CangyunRuntimeScene.load(.pingxi, device: device))
 
-        let knotWidth = 758
-        let knot = try photograph("Knot", height: 0.211, yaw: -18, target: [0, 1.669, -0.019],
-                                  width: knotWidth, rows: 580)
-        try checkCrownSheen(knot, width: knotWidth * scale, scale: scale)
+        // The fibre footprint changes with pixel density. Evidence export
+        // must retain the single-density check used by an ordinary run.
+        func checkKnot(_ name: String, density: Int) throws {
+            let width = 758
+            let knot = try photograph(name, height: 0.211, yaw: -18, target: [0, 1.669, -0.019],
+                                      width: width, rows: 580, resolution: density)
+            try checkCrownSheen(knot, width: width * density, scale: density)
+        }
+        try checkKnot("Knot", density: scale)
+        if scale > 1 {
+            try checkKnot("KnotScreen", density: 1)
+        }
 
         // The full costume, both sides of the face and the end of the
         // unbound hair are hard to judge in the dialogue framing.
         if ProcessInfo.processInfo.environment["DFC_PORTRAIT_DETAILS"] == "1" {
+            // Match the lake portrait at the eye plane. Roll is derived from the
+            // 15 px rise over 116 px. A low pitch keeps the lid and chin visible.
+            func lakePortrait(_ name: String) throws {
+                try photograph(name, height: 0.397, yaw: 0.8, roll: 7.37, pitch: 8,
+                               target: [0, 1.569, -0.1016], distance: 1.9, width: 572, rows: 712)
+            }
+            try lakePortrait("LakeHead")
+            // Relight the fixed face from both sides. A highlight painted
+            // into the colour map would not travel as the light moves.
+            do {
+                let original = renderer.lights
+                defer { renderer.lights = original }
+                for side: Float in [-1, 1] {
+                    renderer.lights = [
+                        Light(position: normalize([side, 0.62, -0.37]), color: [1, 0.92, 0.83], intensity: 3.25),
+                        Light(position: normalize([-side, 0.69, -1]), color: [0.72, 0.86, 1], intensity: 0.62),
+                        Light(position: normalize([side, 0.88, 0.69]), color: [1, 0.94, 0.89], intensity: 4.72),
+                        Light(position: normalize([-side, 0.34, 0.76]), color: [0.86, 0.91, 1], intensity: 1.68)
+                    ]
+                    try lakePortrait(side < 0 ? "LakeSun" : "LakeReverse")
+                }
+            }
+            try photograph("LakeFigure", height: 1.846, yaw: 16, target: [0, 0.862, 0], distance: 5.3,
+                           width: 768, rows: 1152, gaze: gaze)
+            // A long lens makes the two views nearly orthographic.
+            // Both share the same physical scale, unlike the close-ups
+            // below. Keep the head upright to compare jaw and nasal contours.
+            let chartHeight: Float = 1024 / 2640
+            try photograph("ContourFront", height: chartHeight, target: [0, 1.5413, -0.075],
+                           distance: 4.5, width: 768, rows: 1024)
+            try photograph("ContourSide", height: chartHeight, yaw: -90, target: [0, 1.53945, -0.03],
+                           distance: 4.5, width: 768, rows: 1024)
             _ = try XCTUnwrap(ProcessInfo.processInfo.environment["DFC_CHARACTER_EVIDENCE"])
             try photograph("Standing", height: 1.885, yaw: 31, roll: 2, target: [0, 0.872, 0],
                            distance: 4.55, width: 960, rows: 1440, gaze: gaze)
@@ -151,8 +272,11 @@ extension CharacterNativeRuntimeTests {
         // The undercoat shares its atlas with the locks. Their travelling
         // highlights must retain both the bright fibres and the dark gaps.
         let locks = green(columns: 544..<609, rows: 400..<519)
-        XCTAssertGreaterThan(locks.filter { $0 > 100 }.count, locks.count / 25)
-        XCTAssertGreaterThan(locks.filter { $0 < 48 }.count, locks.count / 4)
+        let bright = locks.filter { $0 > 100 }.count
+        let dark = locks.filter { $0 < 48 }.count
+        print("Crown at \(scale)x · roots \(sheen) · highlights \(bright), gaps \(dark) of \(locks.count)")
+        XCTAssertGreaterThan(bright, locks.count / 25)
+        XCTAssertGreaterThan(dark, locks.count / 4)
     }
 
     /// The two UV islands meet below the ear, diagonally across this

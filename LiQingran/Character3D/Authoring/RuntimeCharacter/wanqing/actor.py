@@ -74,9 +74,12 @@ def skin_response(manifest, maps, output):
 
 # Depth writes on the cutout cards hide later fragments. An explicit sequence
 # keeps the inner layers first, including after re-linking a mesh in Blender.
+# The translucent temple sweep overlaps the sidelock roots and the fringe.
+# Its edges must land on the already drawn hair, especially from behind.
 CARD_LAYERS = (
-    "Combed crown", "Temple sweep", "Inner cascade", "Layered black silk",
-    "HairCards_LOD0_crown", sidelocks.NAME, "HairCards_LOD0_back", "HairCards_LOD0_flyaways", "Swept forelocks",
+    "Combed crown", "Inner cascade", "Layered black silk",
+    "HairCards_LOD0_crown", sidelocks.NAME, "HairCards_LOD0_back", "HairCards_LOD0_flyaways",
+    "Swept forelocks", "Temple sweep",
 )
 
 

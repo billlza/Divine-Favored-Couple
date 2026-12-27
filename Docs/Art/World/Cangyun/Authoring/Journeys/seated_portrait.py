@@ -26,7 +26,8 @@ finally:
 
 
 class Portrait(forms.Figure):
-    def __init__(self, name, role, origin, eye_height):
+    def __init__(self, name, role, origin, eye_height, *, iris="eyeStone"):
+        self.iris = iris
         pattern = next(record for record in forms.PEOPLE if record.role == role)
         self.pattern = replace(
             pattern, height=eye_height, skin=(0.629, 0.377, 0.28), hair=(0.028, 0.021, 0.019), pitch=0, look=0
@@ -42,7 +43,7 @@ class Portrait(forms.Figure):
         self.pieces = []
 
     def make(self, name, vertices, faces, dye, *, tint=None, smooth_faces=True):
-        key = {"face": "reader", "skin": "skin", "eye": "eyeStone", "hair": "hair", "madder": "turquoise", "reed": "gold"}[dye]
+        key = {"face": "reader", "skin": "skin", "eye": self.iris, "hair": "hair", "madder": "turquoise", "reed": "gold"}[dye]
         title = "visage" if dye == "face" else name
         model = Model(f"{self.name} | {title}")
         points = np.asarray(vertices).reshape(-1, 3)

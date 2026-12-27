@@ -171,6 +171,8 @@ enum WalkVertexLayout {
         return try HandsetLens(track: track, positions: positions, uv: uv)
     }
 
+    static let aperturePadding: Float = 0.001
+
     /// One vertical disk in world space. A reflected or collapsed UV chart
     /// would still pass ordinary vertex/normal checks.
     func aperture(vertices: Data, indices: Data, range: Range<Int>, diameter: ClosedRange<Float>) throws -> SIMD4<Float> {
@@ -182,7 +184,7 @@ enum WalkVertexLayout {
                   let uv = (vertex.xy - SIMD2(centre.x, centre.y)) / SIMD2(span.x, -span.y)
                   return simd_length_squared(uv) <= 0.25001 && simd_distance(vertex.uv, uv + 0.5) < 0.0001
               }) else { throw CangyunRuntimeScene.LoadError.invalidAsset }
-        return SIMD4(centre, span.x * 0.5 + 0.001)
+        return SIMD4(centre, span.x * 0.5 + Self.aperturePadding)
     }
 
     /// Both arcs share a hinge and axis. On this untextured batch only, the

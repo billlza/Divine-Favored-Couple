@@ -406,6 +406,22 @@ public class RenderState: ObservableObject {
     @Published public var playerCombatShield: Int32 = 0 // temporary shield from combat skills
     @Published public var isCombatEngaged: Bool = false
 
+    /// Resolve the committed loadout on contact. Opening a menu or quoting a forge cost
+    /// must never grant the bonus of an item that has not actually been equipped.
+    var combatProfile: (() -> SaveState?)?
+    var onWolfVictory: ((StoryChoice) -> Void)?
+
+    private func hitPower(_ base: Int, technique: String? = nil) -> Int {
+        guard let profile = combatProfile?() else { return base }
+        let equipped = profile.gear.bonuses.outgoing(base, skill: technique != nil)
+        guard let technique else { return equipped }
+        return (equipped * profile.progression.potencyPermille(for: technique) + 500) / 1000
+    }
+
+    private func potency(of skill: String) -> Int {
+        combatProfile?()?.progression.potencyPermille(for: skill) ?? 1000
+    }
+
     private var hitFxTimer: Float = 0
     private var cameraFxDuration: Float = 0.18
     private var cameraFxPeak: CameraState = .default
@@ -591,7 +607,8 @@ public class RenderState: ObservableObject {
         case .recovery: before = cast.timings.windup + cast.timings.active
         }
         return SwordMoment(form: form, seconds: before + cast.elapsedInPhase, origin: swordOrigin, target: swordTarget,
-                           heading: swordHeading, sinceContact: cast.sinceContact)
+                           heading: swordHeading, sinceContact: cast.sinceContact,
+                           mount: SwordMount(loadout: combatProfile?()?.gear))
     }
 
     /// Moves the current cast's contact time on by `dt` and spends its hit-stop. Returns the part of `dt` the fight
@@ -633,7 +650,7 @@ public class RenderState: ObservableObject {
             character3DPosition.z = swordTarget.z
             character3DVelocity.x = 0
             character3DVelocity.z = 0
-            dodgeInvulnTimer = max(dodgeInvulnTimer, 0.52)
+            dodgeInvulnTimer = max(dodgeInvulnTimer, 0.52 * Float(potency(of: form.rawValue)) / 1000)
             setCombatMessage("云霓无相 · 化云脱身")
             return false
         }
@@ -650,7 +667,8 @@ public class RenderState: ObservableObject {
         case .daoOne: damage = 330
         case .cloudWithoutForm: return false
         }
-        _ = damageNearestCombatTarget(damage: damage, range: form.reach, hitVerb: form.title, defeatVerb: form.title)
+        _ = damageNearestCombatTarget(damage: hitPower(damage, technique: form.rawValue), range: form.reach,
+                                      hitVerb: form.title, defeatVerb: form.title)
         return contact != nil
     }
 
@@ -1502,7 +1520,7 @@ public class RenderState: ObservableObject {
     }
 
     private func presentVictoryStoryChoiceIfNeeded() {
-        guard !didPresentVictoryChoice else { return }
+        guard !didPresentVictoryChoice, !combatEnemy.isAlive, combatEnemy.aiState == .dead else { return }
         didPresentVictoryChoice = true
 
         let choice = StoryChoice(
@@ -1543,7 +1561,11 @@ public class RenderState: ObservableObject {
             ],
             dismissLabel: nil
         )
-        NotificationCenter.default.post(name: Notification.Name("DFC.PresentStoryChoice"), object: choice)
+        if let onWolfVictory {
+            onWolfVictory(choice)
+        } else {
+            NotificationCenter.default.post(name: Notification.Name("DFC.PresentStoryChoice"), object: choice)
+        }
     }
 
     // MARK: - Combat API
@@ -1619,7 +1641,8 @@ public class RenderState: ObservableObject {
         cameraState = cameraFxPeak
     }
 
-    private func mitigateIncomingDamage(_ rawDamage: Int32) -> (damage: Int32, absorbed: Int32) {
+    private func mitigateIncomingDamage(_ incoming: Int32) -> (damage: Int32, absorbed: Int32) {
+        let rawDamage = combatProfile?()?.gear.bonuses.incoming(incoming) ?? incoming
         guard playerCombatShield > 0 else { return (rawDamage, 0) }
         let intendedAbsorb = max(1, rawDamage * 65 / 100)
         let absorbed = min(playerCombatShield, intendedAbsorb)
@@ -1710,17 +1733,18 @@ public class RenderState: ObservableObject {
                 duration: 0.22
             )
             return damageNearestCombatTarget(
-                damage: Int.random(in: 160...230),
+                damage: hitPower(Int.random(in: 160...230), technique: skill.id),
                 range: 4.6,
                 hitVerb: "御剑穿刺",
                 defeatVerb: "御剑斩落"
             )
 
         case "golden_bell":
-            playerCombatShield = max(playerCombatShield, 260)
+            let shield = Int32((260 * potency(of: skill.id) + 500) / 1000)
+            playerCombatShield = max(playerCombatShield, shield)
             combatShieldTimer = 6.0
             applyCameraImpulse(vignette: 140, glow: 180, duration: 0.28)
-            combatDummy.lastMessage = "金钟罩展开：护盾 260，持续 6 秒"
+            combatDummy.lastMessage = "金钟罩展开：护盾 \(playerCombatShield)，持续 6 秒"
             return combatDummy.lastMessage
 
         case "spirit_burst":
@@ -1730,23 +1754,25 @@ public class RenderState: ObservableObject {
 
             if combatEnemy.isAlive, distanceXZ(p, combatEnemy.position) <= range {
                 var e = combatEnemy
-                let damage = Int.random(in: 190...280)
+                let damage = hitPower(Int.random(in: 190...280), technique: skill.id)
                 e.hp = max(0, e.hp - damage)
                 if e.hp == 0 {
                     e.isAlive = false
                     e.aiState = .dead
                     messages.append("灵爆击溃 \(e.name)")
-                    trigger3DVictoryAnimation()
-                    presentVictoryStoryChoiceIfNeeded()
                 } else {
                     messages.append("灵爆命中 \(e.name) -\(damage)")
                 }
                 combatEnemy = e
+                if !e.isAlive {
+                    trigger3DVictoryAnimation()
+                    presentVictoryStoryChoiceIfNeeded()
+                }
             }
 
             if combatDummy.isAlive, distanceXZ(p, combatDummy.position) <= range {
                 var d = combatDummy
-                let damage = Int.random(in: 150...220)
+                let damage = hitPower(Int.random(in: 150...220), technique: skill.id)
                 d.hp = max(0, d.hp - damage)
                 if d.hp == 0 {
                     d.isAlive = false
@@ -1783,7 +1809,7 @@ public class RenderState: ObservableObject {
             }
             character3DPosition.x += away.x * 2.4
             character3DPosition.z += away.y * 2.4
-            dodgeInvulnTimer = max(dodgeInvulnTimer, 0.22)
+            dodgeInvulnTimer = max(dodgeInvulnTimer, 0.22 * Float(potency(of: skill.id)) / 1000)
             applyCameraImpulse(shakeX: -1600, shakeY: 900, vignette: 90, glow: 160, duration: 0.18)
             combatDummy.lastMessage = "瞬移拉开身位，短暂无敌"
             return combatDummy.lastMessage
@@ -1868,7 +1894,7 @@ public class RenderState: ObservableObject {
 
         if dEnemy < dDummy {
             if dEnemy <= range {
-                let dmg = Int.random(in: 90...150)
+                let dmg = hitPower(Int.random(in: 90...150))
                 var e = combatEnemy
                 e.hp = max(0, e.hp - dmg)
                 if e.hp == 0 {
@@ -1891,7 +1917,7 @@ public class RenderState: ObservableObject {
                 return true
             }
             if dDummy <= range {
-                let dmg = Int.random(in: 80...140)
+                let dmg = hitPower(Int.random(in: 80...140))
                 var next = combatDummy
                 next.hp = max(0, next.hp - dmg)
                 if next.hp == 0 {
@@ -1956,7 +1982,7 @@ public class RenderState: ObservableObject {
 
         if dEnemy < dDummy {
             if dEnemy <= range {
-                let dmg = Int.random(in: 220...320)
+                let dmg = hitPower(Int.random(in: 220...320))
                 var e = combatEnemy
                 e.hp = max(0, e.hp - dmg)
                 if e.hp == 0 {
@@ -1979,7 +2005,7 @@ public class RenderState: ObservableObject {
                 return true
             }
             if dDummy <= range {
-                let dmg = Int.random(in: 180...260)
+                let dmg = hitPower(Int.random(in: 180...260))
                 var next = combatDummy
                 next.hp = max(0, next.hp - dmg)
                 if next.hp == 0 {

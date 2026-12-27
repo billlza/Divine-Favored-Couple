@@ -1256,6 +1256,58 @@ final class SwordPerformanceTests: XCTestCase {
     }
   }
 
+  func testCangzhouClosesEveryArcOnTheSameBeatInBothMotionModes() throws {
+    let play = try swordplay()
+    let t = Float(SwordForm.overCangzhou.impactFrame) / 30
+    for reduced in [false, true] {
+      let arcs = try effects(.overCangzhou, at: t, contact: 0, reduced: reduced, in: play)
+        .vertices.filter {
+          $0.normal.w == 3 && $0.detail.x == 1 && $0.detail.w == 0
+            && ($0.color.xyzForTest == SIMD3(0.78, 0.96, 1) || $0.color.xyzForTest == SIMD3(0.40, 0.67, 0.83))
+        }
+      XCTAssertEqual(arcs.count, (reduced ? 3 : 5) * 3)
+      let aim = SIMD3<Float>(0, 1.05, -3.45 + SwordArtGeometry.receiverRadius)
+      for end in stride(from: 0, to: arcs.count, by: 3) {
+        let centre = (arcs[end].position.xyzForTest + arcs[end + 2].position.xyzForTest) * 0.5
+        XCTAssertLessThan(simd_distance(centre, aim), 0.003)
+      }
+    }
+  }
+
+  func testLastRainThrustLeavesTheLiveBladeAndLandsOnTheDummy() throws {
+    let play = try swordplay()
+    let t = Float(SwordForm.drivingRain.impactFrame) / 30 - 0.047
+    let steel = SIMD3<Float>(0.16, 1.52, -0.89)
+    let start = try effects(.drivingRain, at: t, in: play, liveTip: steel).vertices.filter {
+      $0.normal.w == 3 && $0.detail.x == 0 && $0.color.xyzForTest == SIMD3(0.79, 0.95, 1)
+    }
+    let a = try XCTUnwrap(start.first { $0.detail.y < 0 })
+    let b = try XCTUnwrap(start.first { $0.detail.y > 0 })
+    XCTAssertLessThan(simd_distance((a.position.xyzForTest + b.position.xyzForTest) / 2, steel), 0.001)
+  }
+
+  func testThunderColumnDescendsFromTheEyeThenCleavesDuringHitStop() throws {
+    let play = try swordplay()
+    let t = Float(SwordForm.daoOne.impactFrame) / 30
+    func column(_ seconds: Float, contact: Float? = nil, quiet: Bool = false) throws -> [SwordVertex] {
+      try effects(.daoOne, at: seconds, contact: contact, reduced: quiet, in: play)
+        .vertices.filter { $0.normal.w == 11 }
+    }
+    XCTAssertTrue(try column(t - 0.71).isEmpty)
+    let forming = try column(t - 0.32)
+    let whole = try column(t, contact: 0)
+    let split = try column(t, contact: SwordForm.daoOne.hitStop)
+    let reduced = try column(t, contact: 0, quiet: true)
+    XCTAssertGreaterThan(try XCTUnwrap(forming.map(\.position.y).min()), 1.2)
+    XCTAssertEqual(try XCTUnwrap(whole.map(\.position.y).max()), 3.02, accuracy: 0.01)
+    XCTAssertGreaterThan(try XCTUnwrap(whole.map(\.position.y).min()), 0)
+    XCTAssertLessThan(try XCTUnwrap(whole.map(\.position.y).min()), 0.26)
+    XCTAssertGreaterThan(try XCTUnwrap(split.map { abs($0.position.x) }.max()),
+                         try XCTUnwrap(whole.map { abs($0.position.x) }.max()) + 0.05)
+    XCTAssertLessThan(try XCTUnwrap(reduced.map(\.color.w).max()), try XCTUnwrap(whole.map(\.color.w).max()))
+    XCTAssertTrue(try column(t + 0.65).isEmpty)
+  }
+
   func testAllFortyNineRainStrokesAccelerateToTheAuthoredBeat() throws {
     let form = SwordForm.drivingRain
     XCTAssertEqual(SwordArtGeometry.rainCount, 49)

@@ -29,6 +29,19 @@ class PortraitLightTests(unittest.TestCase):
         self.assertLess(max(tip, wing), bridge)
         self.assertGreater(rim, bridge)
 
+    def test_reflection_turns_across_the_wing_and_clears_the_nostril(self):
+        # Follow the ridge as it drops away from the rounded tip. The
+        # reflection narrows over the wing, then softens down the wall.
+        x = np.array([0., 6.8, 11., 7.8])
+        z = np.array([-6., -6.3, -7., -13.])
+        points = np.column_stack((x, -111. + x * 0, z, 10. + x * 0, .5 + x * 0))
+        tip, wing, wall, under = dermis.response(points)[:, 3]
+        self.assertLess(wing, tip - .018)
+        self.assertGreater(wall, wing + .08)
+        self.assertGreater(under, wing + .24)
+        points[:, 0] *= -1
+        np.testing.assert_allclose(dermis.response(points)[:, 3], [tip, wing, wall, under], atol=1.e-5)
+
     def test_alar_rim_descends_at_the_corners_without_closing_the_arch(self):
         # A transverse slice through the front of the rolled margin, in millimetres.
         width = np.array([4.8, 7.6, 10.4])
@@ -72,6 +85,35 @@ class PortraitLightTests(unittest.TestCase):
         self.assertLess(np.ptp(height), 9.)
         self.assertLess(radius[height.argmax()], .68 * radius[height.argmin()])
         self.assertGreater(np.abs(np.diff(height)).min(), .6)
+
+    def test_meniscus_highlights_break_up_before_the_dry_lower_lid(self):
+        x = np.linspace(27., 38., 65)
+
+        def section(ring):
+            sample = np.tile([0., -95., 22., ring, 0.], (len(x), 1))
+            sample[:, 0] = x
+            return dermis.response(sample)
+
+        wet, dry = section(2.19), section(4.6)
+        self.assertLess(wet[:, 3].max(), dry[:, 3].min())
+        # The smoother wet patches coincide with a raised film. Random
+        # changes in the dry skin should not generate the same response.
+        self.assertGreater(np.ptp(wet[:, 3]), 3. * np.ptp(dry[:, 3]))
+        self.assertLess(np.corrcoef(wet[:, 3], wet[:, 4])[0, 1], -.7)
+
+    def test_limbal_penumbra_is_wider_along_the_upper_arc(self):
+        diameter = .0138
+        chart = iris.globe(diameter, .00428)
+        middle = iris.SIZE // 2
+        radius = .5 * diameter * iris.SIZE / iris.EYE_SPAN
+        rows = np.arange(int(.94 * radius), int(1.34 * radius))
+
+        def span(sign):
+            green = chart[middle + sign * rows, middle - 10:middle + 10, 1].mean(axis=1)
+            normalized = (green - green[0]) / (green[-1] - green[0])
+            return np.count_nonzero((normalized > .20) & (normalized < .80))
+
+        self.assertGreater(span(-1), span(1))
 
     def test_iris_under_the_lid_keeps_pigment_inside_the_shadow(self):
         chart = iris.globe(.0138, .00428)

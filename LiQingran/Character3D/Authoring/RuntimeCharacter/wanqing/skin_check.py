@@ -230,7 +230,7 @@ class Performance:
 
     def oral_surfaces(self, scene, package):
         """The cheek-side teeth must receive less light than the visible front edges."""
-        from zipfile import ZipFile
+        from .actor_layers import material_folder
 
         lip = scene.objects["Qingran complexion"]
         origin = positions(lip, shape="Basis")[list(lip["lip_contour"])].mean(axis=0)
@@ -250,11 +250,11 @@ class Performance:
             check(np.array_equal(vertices, positions(node, shape="Basis")) and np.array_equal(indices, original),
                   f"Oral bind geometry changed in USD on {name}")
             corners = vertices[indices] - origin
-            with ZipFile(package) as archive:
+            with material_folder(package) as maps:
                 for channel in ("Albedo", "Roughness"):
                     key = surface.replace(" ", "") + channel + ".png"
                     image = bpy.data.images[key]
-                    check(tuple(image.size) == (512, 512) and image.packed_file.data == archive.read("textures/" + key),
+                    check(tuple(image.size) == (512, 512) and image.packed_file.data == (maps / key).read_bytes(),
                           f"Missing or changed {key}")
                     pixels = np.empty((512, 512, 4), np.float32)
                     image.pixels.foreach_get(pixels.ravel())

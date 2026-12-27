@@ -116,7 +116,17 @@ final class WanqingRenderingTests: XCTestCase {
                 XCTAssertNotEqual(field, normal, context)
                 XCTAssertNotEqual(field, albedo, context)
                 XCTAssertNotEqual(normal, albedo, context)
-                XCTAssertEqual(field.lastPathComponent, stage == .hut ? "Qingran.usdz" : "QingranFlute.usdz", context)
+                let names = [
+                    "Complexion": "Porcelain", "Complexion_body": "Nape", "Satin_forelocks": "Forelock",
+                    "Tapered_sidelocks": "Forelock", "Combed_black_hair": "InkStrands", "Brushed_sable": "BrowArc",
+                    "Washed_hemp": "RainHemp", "Pieced_hemp": "RainPatch", "Faded_hemp": "RainLining",
+                    "Shelter_wrist": "QingranHandPalm", "Shelter_knee": "Shelterknee",
+                    "Silk_Moon": "Moon", "Silk_River": "River", "Silk_Mist": "Mist", "Silk_brocade": "Silkbrocade",
+                    "River_gauze": "Rivergauze", "Smoked_bamboo": "Smokedbamboo", "Dark_ferrule": "Darkferrule",
+                    "Thread_winding": "Threadwinding", "Chased_silver": "ChasedSilver"
+                ]
+                try checkMap(roughness, in: stage == .hut ? "Qingran.usdc" : "QingranFlute.usdc",
+                             named: XCTUnwrap(names[name], context) + "Roughness")
             }
         }
     }
@@ -668,32 +678,51 @@ final class WanqingRenderingTests: XCTestCase {
         }
     }
 
-    /// SceneKit identifies a USDZ image by its archive byte range. Check that
-    /// the range starts at the named PNG, not at another channel in the bundle.
+    /// Follow the resolved URL into the actor's declared texture folder,
+    /// or the byte range in the scenery package. Check the complete PNG.
     private func checkMap(_ field: SCNMaterialProperty, in archive: String, named stem: String,
                           squareSize: Int? = nil) throws {
         let url = try XCTUnwrap(field.contents as? URL)
-        XCTAssertEqual(url.lastPathComponent, archive)
-        let items = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
-        func integer(_ key: String) throws -> Int {
-            let text = try XCTUnwrap(items.first { $0.name == key }?.value)
-            return try XCTUnwrap(Int(text))
-        }
-        let offset = try integer("offset")
-        let size = try integer("size")
-        let package = try Data(contentsOf: URL(fileURLWithPath: url.path), options: .mappedIfSafe)
-        let name = Data("textures/\(stem).png".utf8)
-        guard offset >= name.count, size >= 26, offset <= package.count - size else {
-            return XCTFail("Out-of-bounds \(stem) in \(url.lastPathComponent)")
-        }
-        // The local ZIP member name precedes a length-prefixed extra field.
-        let lower = max(0, offset - name.count - Int(UInt16.max))
-        let header = try XCTUnwrap(package.range(of: name, options: .backwards, in: lower..<offset))
         let png = Data([137, 80, 78, 71, 13, 10, 26, 10])
-        let start = try XCTUnwrap(package.range(of: png, in: header.upperBound..<(offset + size)))
-        XCTAssertEqual(start.lowerBound, offset, stem)
+        let package: Data
+        let offset: Int
+        let size: Int
+        if archive == "Qingran.usdc" || archive == "QingranFlute.usdc" {
+            let dir = try XCTUnwrap(AppResources.bundle.resourceURL).appendingPathComponent("RainStage")
+            let path = "textures/\(stem).png"
+            let layer = dir.appendingPathComponent(archive)
+            let records = try JSONDecoder().decode([String: [String: String]].self,
+                from: Data(contentsOf: dir.appendingPathComponent("PortraitLayers.json")))
+            let scene = try XCTUnwrap(records[layer.deletingPathExtension().lastPathComponent])
+            XCTAssertEqual(url, dir.appendingPathComponent(path).resolvingSymlinksInPath())
+            package = try Data(contentsOf: url, options: .mappedIfSafe)
+            XCTAssertEqual(CharacterNativePackage.File.hash(package), try XCTUnwrap(scene[path]))
+            offset = 0
+            size = package.count
+        } else {
+            XCTAssertEqual(url.lastPathComponent, archive)
+            let items = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
+            func integer(_ key: String) throws -> Int {
+                let text = try XCTUnwrap(items.first { $0.name == key }?.value)
+                return try XCTUnwrap(Int(text))
+            }
+            offset = try integer("offset")
+            size = try integer("size")
+            package = try Data(contentsOf: URL(fileURLWithPath: url.path), options: .mappedIfSafe)
+            let name = Data("textures/\(stem).png".utf8)
+            guard offset >= name.count, size >= 26, offset <= package.count - size else {
+                return XCTFail("Invalid image range in \(archive)")
+            }
+            // The local ZIP member name precedes a length-prefixed extra field.
+            let lower = max(0, offset - name.count - Int(UInt16.max))
+            let header = try XCTUnwrap(package.range(of: name, options: .backwards, in: lower..<offset))
+            let start = try XCTUnwrap(package.range(of: png, in: header.upperBound..<(offset + size)))
+            XCTAssertEqual(start.lowerBound, offset, stem)
+        }
+        guard size >= 26 else { return XCTFail("Truncated PNG in \(archive)") }
+        XCTAssertEqual(package[offset..<(offset + 8)], png)
         if let squareSize {
-            // Check the PNG that SceneKit actually resolved inside the archive.
+            // Check the PNG that SceneKit actually resolved.
             // A correct filename is not enough when the exporter resamples it.
             let ihdr = package[(offset + 12)..<(offset + 16)]
             XCTAssertEqual(ihdr, Data("IHDR".utf8))
@@ -707,8 +736,8 @@ final class WanqingRenderingTests: XCTestCase {
             XCTAssertEqual(package[offset + 25], 0, "The roughness field should have one channel in \(stem)")
         }
         let end = Data([73, 69, 78, 68, 174, 66, 96, 130])
-        let trailer = try XCTUnwrap(package.range(of: end, in: start.upperBound..<(offset + size)))
-        XCTAssertEqual(trailer.upperBound - start.lowerBound, size, stem)
+        let trailer = try XCTUnwrap(package.range(of: end, in: (offset + png.count)..<(offset + size)))
+        XCTAssertEqual(trailer.upperBound - offset, size, stem)
     }
 
     func testRidgePinesKeepTheSameNeedlesWhenInspectingClay() throws {
@@ -890,7 +919,7 @@ final class WanqingRenderingTests: XCTestCase {
         for stage: RainStageSet in [.hut, .flute] {
             let set = try RainSet(stage)
             let actor = try XCTUnwrap(set.actor)
-            let archive = stage == .flute ? "QingranFlute.usdz" : "Qingran.usdz"
+            let archive = stage == .flute ? "QingranFlute.usdc" : "Qingran.usdc"
             let face = try set.material("Complexion", below: actor)
             try checkMap(face.diffuse, in: archive, named: stage == .flute ? "Porcelain" : "RainPorcelain", squareSize: 4096)
             try checkMap(face.normal, in: archive, named: "PorcelainNormal", squareSize: 2048)
@@ -955,13 +984,13 @@ final class WanqingRenderingTests: XCTestCase {
             let skin = try XCTUnwrap(node.skinner)
             XCTAssertEqual(skin.bones.filter { $0.name == "Trailing_silk_R" }.count, 1)
         }
-        // Follow each actual connection into the archive. Changing the dye
+        // Follow each actual connection into the texture directory. Changing the dye
         // of the inner robe must preserve the UVs of the underlying silk.
         let shirt = try piece("Tailored_shirt")
         for (cloth, swatch) in [(shirt, "Mist"), (shirt, "Reed"), (ties, "Peacock")] {
             let silk = try river.material("Silk_" + swatch, below: cloth)
-            try checkMap(silk.diffuse, in: "QingranFlute.usdz", named: "Bank" + swatch, squareSize: 1024)
-            try checkMap(silk.normal, in: "QingranFlute.usdz", named: swatch + "Normal", squareSize: 1024)
+            try checkMap(silk.diffuse, in: "QingranFlute.usdc", named: "Bank" + swatch, squareSize: 1024)
+            try checkMap(silk.normal, in: "QingranFlute.usdc", named: swatch + "Normal", squareSize: 1024)
             XCTAssertEqual(silk.diffuse.mappingChannel, silk.normal.mappingChannel)
         }
         let curl = try piece("Sidelocks_at_the_river")
@@ -1001,7 +1030,7 @@ final class WanqingRenderingTests: XCTestCase {
             XCTAssertEqual(try XCTUnwrap(geometry.elements.dropFirst(piping).first).primitiveCount, 3 * 64)
             let fields = [cloth.diffuse, cloth.normal, cloth.roughness]
             for (field, suffix) in zip(fields, ["Albedo", "Normal", "Roughness"]) {
-                try checkMap(field, in: "QingranFlute.usdz", named: "Silkbrocade" + suffix)
+                try checkMap(field, in: "QingranFlute.usdc", named: "Silkbrocade" + suffix)
             }
             XCTAssertTrue(fields.allSatisfy { $0.mappingChannel == 0 && $0.mipFilter == .linear })
             XCTAssertNotNil(cloth.shaderModifiers?[.surface], "Brocade must follow the weave across the fold on \(side)")

@@ -5,7 +5,7 @@ the cast. Reopen the .blend and read evaluated transforms on export. No
 runtime camera depends on object names or the authoring callbacks.
 """
 
-from math import degrees, isfinite, radians, tan
+from math import atan2, cos, degrees, isfinite, radians, remainder, sin, tan, tau
 import bpy
 from mathutils import Vector
 from book import BASIS
@@ -60,7 +60,20 @@ def dolly(note, pose, *, span=None):
         scene.frame_set(scene["chapter_still"])
 
 
-def moves(*keys):
+def pan(eye, a, b, amount):
+    """Choose the short horizontal arc, independent of lens-to-subject
+    distance. A pan between opposite shoulders must not run through
+    the lens or accelerate as its interpolated target passes the eye.
+    """
+    left = Vector(a[2]) - Vector(a[1])
+    right = Vector(b[2]) - Vector(b[1])
+    yaw = atan2(left.y, left.x)
+    yaw += amount * remainder(atan2(right.y, right.x) - yaw, tau)
+    radius = left.xy.length * (1 - amount) + right.xy.length * amount
+    return eye + Vector((radius * cos(yaw), radius * sin(yaw), left.z * (1 - amount) + right.z * amount))
+
+
+def moves(*keys, turn=False):
     """Each key contains seconds, eye, target and vertical lens angle.
     Ease into each hold with zero end speed. Use dolly for subject tracking.
     """
@@ -71,9 +84,10 @@ def moves(*keys):
         for a, b in zip(keys, keys[1:]):
             if t <= b[0]:
                 w = smooth(a[0], b[0], t)
+                eye = Vector(a[1]).lerp(Vector(b[1]), w)
                 return (
-                    Vector(a[1]).lerp(Vector(b[1]), w),
-                    Vector(a[2]).lerp(Vector(b[2]), w),
+                    eye,
+                    pan(eye, a, b, w) if turn else Vector(a[2]).lerp(Vector(b[2]), w),
                     a[3] + (b[3] - a[3]) * w,
                 )
         return keys[-1][1:]

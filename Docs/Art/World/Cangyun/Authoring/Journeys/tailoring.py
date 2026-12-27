@@ -92,6 +92,10 @@ def sleeve(body, forearm, coat, trim, joint, elbow, wrist, side, phase, across, 
         ):
             upper.append(ring(joint.lerp(elbow, t), proximal, r, w, 0.37 * t))
         for t, r, w in (
+            # A bent elbow can expose the back of the inner sleeve.
+            # Turn the cloth over the elbow instead of leaving a cut tube.
+            (-0.541, 0.009, 0.002),
+            (-0.523, 0.023, 0.007),
             (-0.495, 0.034, 0.013),
             (-0.326, 0.057, 0.025),
             (-0.213, 0.073, 0.032),
@@ -156,6 +160,14 @@ def sleeve(body, forearm, coat, trim, joint, elbow, wrist, side, phase, across, 
         else:
             sew(body, upper, coat)
         sew(forearm, lower[:-2], coat)
+        if layered:
+            # Triangulate the rolled edge radially. Nearly tangent points
+            # around this 9 mm curve can be collinear after world packing.
+            ring_end = lower[0]
+            hub = forearm.point(sum(ring_end, Vector()) / len(ring_end) - distal * 0.002)
+            cap = [forearm.point(v) for v in ring_end]
+            for i, nxt in enumerate(cap):
+                forearm.face(coat, hub, nxt, cap[i - 1])
     if layered:
         # Return along the *same* fold corridors so the inner hem never
         # emerges between two ripples. The binding floats inside this bell.

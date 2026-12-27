@@ -135,6 +135,7 @@ struct SwordMoment: Equatable {
   /// How far the other casts the picture shows with this one hold her body in cloud, from 0 to 1: a cast started over
   /// one that took her into cloud begins while she is still gathering back.
   var cloudAround: Float = 0
+  var mount: SwordMount = .suxian
 
   var connected: Bool { sinceContact != nil }
   var progress: Float { min(1, max(0, seconds * 30 / Float(form.beats.end))) }

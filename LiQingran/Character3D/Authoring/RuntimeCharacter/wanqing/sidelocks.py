@@ -134,7 +134,14 @@ def sweep(curve, side, index):
         points[:, :, 0] += side * .0027 * wrap
         tuck = smooth(0., -.92, axis)
         points[:, :, 0] -= side * .0022 * cover[:, None] * tuck
-    return _part_at_ear(points, curve[:, 2], side, index)
+    points = _part_at_ear(points, curve[:, 2], side, index)
+    if inner:
+        # Fair the inner sideburn through the turn over the ear. Preserve
+        # the planted root and the wrap around the pendant.
+        bend = smooth(.115, .077, curve[1:-1, 2]) * smooth(.021, .048, curve[1:-1, 2])
+        for _ in range(2):
+            points[1:-1] += .14 * bend[:, None, None] * (points[:-2] + points[2:] - 2. * points[1:-1])
+    return points
 
 
 def _part_at_ear(points, level, side, index):
@@ -183,9 +190,9 @@ def taper(progress, index):
     # by softer, shorter curls instead of a dark edge shared by all rows.
     cut = 2.671 + .493 * np.cos(2.41 * index) if index else 3.27
     v = .0014 + .996 * (1. - progress ** 1.16) ** cut
-    # Let the rising temple hairs show through the roots. The inner layer
-    # is broad and needs the longer fade.
-    upper = 1. - smooth(.158, .321, progress)
+    # The inner sweep has to become dense underneath the part, before
+    # the outer strands leave the head. Keep the very first root transparent.
+    upper = 1. - (smooth(.03, .16, progress) if index == 0 else smooth(.158, .321, progress))
     return v + upper * (.997 - v) * (.976 if index == 0 else .92)
 
 

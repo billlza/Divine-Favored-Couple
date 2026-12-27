@@ -1,0 +1,24 @@
+{
+  "version": 3,
+  "id": "lingxi_storm",
+  "spawn": {
+    "x": -0.21,
+    "distance": -42
+  },
+  "pavingStartsAt": -13.4,
+  "stations": [
+    {"distance": -48, "left": -3.594, "right": 1.766, "height": 7.141, "district": "灵犀谷 · 危云"},
+    {"distance": -38, "left": -1.704, "right": 2.53, "height": 5.107},
+    {"distance": -31, "left": -0.557, "right": 2.903, "height": 3.791, "district": "灵犀谷 · 桃林"},
+    {"distance": -24, "left": -2.595, "right": 1.693, "height": 2.614},
+    {"distance": -17, "left": -3.177, "right": 0.225, "height": 2.14, "district": "灵犀谷 · 风口"},
+    {"distance": -11, "left": -2.489, "right": 2.109, "height": 2.14},
+    {"distance": -3, "left": -1.81, "right": 1.81, "height": 2.14, "district": "灵犀谷 · 横笛"},
+    {"distance": 3, "left": -1.653, "right": 2.335, "height": 2.14},
+    {"distance": 11, "left": -1.961, "right": 2.121, "height": 2.14, "district": "灵犀谷 · 血云"},
+    {"distance": 18, "left": -2.141, "right": 2.141, "height": 2.14},
+    {"distance": 24, "left": -1.963, "right": 1.963, "height": 2.14, "district": "灵犀谷 · 一剑"},
+    {"distance": 31, "left": -2.133, "right": 2.133, "height": 2.14},
+    {"distance": 37, "left": -2.352, "right": 2.13, "height": 2.14}
+  ]
+}

@@ -3,7 +3,7 @@ import simd
 
 extension CangyunWalkRoute.ID {
     /// A first-person witness can still see Qingran in the scene.
-    var hasIndependentHeroine: Bool { self == .gale || self == .arenaFinal || self == .tianquan }
+    var hasIndependentHeroine: Bool { self == .gale || self == .arenaFinal || self == .tianquan || self == .council }
     var needsHeroine: Bool { !isObserver || hasIndependentHeroine || self == .gateMirror || self == .ascensionDesk }
 }
 
@@ -87,6 +87,45 @@ struct ChapterCharacter {
                     motion: nil)
     }
 
+    /// The observer stays on the west walk. Qingran's weight stays over
+    /// the same two feet while her attention passes from inward breath to Chen.
+    static let councilMark = SIMD3<Float>(4.216, 8.462, -15.719)
+
+    struct Awakening {
+        let eyes: Float
+        let pressure: Float
+        let focus: SIMD3<Float>
+        let time: Float
+
+        init(at age: Float) {
+            time = max(0, age)
+            let settle = simd_smoothstep(6.721, 7.571, time)
+            let release = simd_smoothstep(11.93, 12.41, time)
+            let notice = simd_smoothstep(12.11, 13.74, time)
+            let blink = simd_smoothstep(15.77, 15.87, time) * (1 - simd_smoothstep(15.93, 16.071, time))
+            eyes = max(settle * (1 - release), blink)
+            pressure = simd_smoothstep(10.82, 12.125, time) * (1 - simd_smoothstep(12.14, 14.261, time))
+            let contemplative = SIMD3<Float>(4.011, 9.431, -13.753)
+            let before = simd_mix(SIMD3<Float>(6.34, 9.72, -7.661), contemplative, SIMD3(repeating: settle))
+            focus = simd_mix(before, [3.731, 10.036, -10.791], SIMD3(repeating: notice))
+        }
+
+        func character(standing: LocomotionAnimator) -> ChapterCharacter {
+            let mark = ChapterCharacter.councilMark
+            let facing: Float = -2.847
+            let gaze = GazeSolver.solve(eye: mark + [0, 1.56, 0], facing: facing, target: focus)
+            return ChapterCharacter(traveller: standing.pose(at: mark, facing: facing), ground: mark.y,
+                                    gaze: gaze ?? .ahead, motion: nil)
+        }
+
+        func drape(reduced: Bool) -> ChapterDrape {
+            let lower = simd_smoothstep(8.25, 10.93, time)
+            let collect = lower * (1 - simd_smoothstep(12.13, 14.93, time))
+            return ChapterDrape(shelter: 0.81 - 0.39 * pressure, reach: 0.61 * collect, still: reduced,
+                                eyelids: eyes, awakening: reduced ? 0 : pressure)
+        }
+    }
+
     static let finalMark = SIMD3<Float>(-1.47, 1.17, -24.93)
 
     /// The left grille is 18.917 metres from the middle. Wait behind
@@ -140,8 +179,12 @@ extension WorldStage {
         max(0, performance.phase(reduceMotion: settings.reduceMotion)?.originAndAge.w ?? 0)
     }
 
-    var character: ChapterCharacter? {
+    var character: ChapterCharacter? { character(at: performanceTime) }
+
+    private func character(at performanceTime: Float) -> ChapterCharacter? {
         switch route.id {
+        case .council:
+            return ChapterCharacter.Awakening(at: performanceTime).character(standing: standing)
         case .arenaFinal:
             return .finalBout(at: performanceTime, standing: standing)
         case .ascensionDesk:
@@ -162,12 +205,16 @@ extension WorldStage {
         }
     }
 
-    var drape: ChapterDrape {
+    var drape: ChapterDrape { drape(at: performanceTime) }
+
+    private func drape(at performanceTime: Float) -> ChapterDrape {
         func ease(_ a: Float, _ b: Float, _ value: Float) -> Float {
             let u = max(0, min(1, (value-a)/(b-a)))
             return u*u*(3-2*u)
         }
         switch route.id {
+        case .council:
+            return ChapterCharacter.Awakening(at: performanceTime).drape(reduced: settings.reduceMotion)
         case .soulRoom, .ascensionDesk: return ChapterDrape(shelter: 1, reach: 0, still: settings.reduceMotion)
         case .gateMirror:
             let age = settings.reduceMotion ? 6.25 : (performance.age ?? 0)
@@ -187,18 +234,25 @@ extension WorldStage {
     }
 
     @MainActor
-    func prepareCharacter(in state: RenderState, scene: CangyunRuntimeScene, time: Double, seconds: Float) -> WorldFrame.Figure {
-        var costume = drape
+    func prepareCharacter(in state: RenderState, scene: CangyunRuntimeScene, time: Double, seconds: Float,
+                          playback: ChapterPerformance? = nil) -> WorldFrame.Figure {
+        // A replay has its own performance clock. Sample the body, clothing
+        // and gaze from it without advancing the visitor's checkpoint.
+        let clock = playback ?? performance
+        let phase = clock.phase(reduceMotion: settings.reduceMotion)
+        let performanceTime = max(0, phase?.originAndAge.w ?? 0)
+        var costume = drape(at: performanceTime)
         let character: ChapterCharacter
         if let take = scene.daylight.motion?.heroine {
             costume.recovery = take.sample(at: performanceTime)
             character = .leavingGate(take, at: performanceTime, standing: standing)
-        } else if let active = self.character {
+        } else if let active = self.character(at: performanceTime) {
             character = active
         } else {
             return WorldFrame.Figure(traveller: shown.traveller)
         }
-        state.update3DCharacter(time: time, seconds: seconds, traveller: character.traveller,
+        let poseTime = route.id == .council ? Double(performanceTime) : time
+        state.update3DCharacter(time: poseTime, seconds: seconds, traveller: character.traveller,
                                 gaze: character.gaze, swords: character.motion.map { [$0] } ?? [], drape: costume)
         return character.figure
     }

@@ -21,12 +21,33 @@ class MotionSurface:
         self.faces = [list(f.vertices) for f in mesh.data.polygons]
         parent = controller(mesh)
         self.motion = matrices[parent] if parent else None
+        self.targets = None
+        self.step(0)
+
+    def bind_hem(self, mesh, weights):
+        """Use the same two joint-local shape keys and half-frame weights
+        as the real-time garment. Do not alter the reference mesh."""
+        if mesh.name != self.name or self.motion is None or not mesh.data.shape_keys:
+            raise ValueError(f"Missing shape rig on {self.name}")
+        basis, gathered, settled = mesh.data.shape_keys.key_blocks
+        if (gathered.name, settled.name) != ("Gather", "Settle"):
+            raise ValueError("Expected two cloth targets")
+        if weights.shape != (len(self.motion[0]), 2):
+            raise ValueError("Weight and joint sample counts differ")
+        linear = np.array(mesh.matrix_world)[:3, :3]
+        rest = np.array([v.co for v in basis.data])
+        def delta(target):
+            return (np.array([v.co for v in target.data]) - rest) @ linear.T @ BASIS.T
+        self.targets = (weights, delta(gathered), delta(settled))
         self.step(0)
 
     def step(self, i):
         if self.motion is None and hasattr(self, "bound"):
             return
         p = self.rest
+        if self.targets is not None:
+            weights, a, b = self.targets
+            p = p + a * weights[i, 0] + b * weights[i, 1]
         if self.motion is not None:
             r, t = self.motion
             p = p @ r[i].T + t[i]
@@ -46,6 +67,25 @@ class MotionSurface:
         if np.any(a > d) or np.any(c > b):
             return False
         return bool(self.geometry.overlap(other.geometry))
+
+
+def cloth_poses(scene, mesh, count):
+    """Use the runtime's linear interpolation between authored poses."""
+    cloth = scene.objects[mesh.name]
+    blocks = cloth.data.shape_keys.key_blocks
+    weights = []
+    try:
+        for tick in range(scene.frame_start, scene.frame_end + 1):
+            scene.frame_set(tick)
+            weights.append([blocks[k].value for k in ("Gather", "Settle")])
+    finally:
+        scene.frame_set(scene["chapter_still"])
+    w = np.array(weights)
+    dense = np.empty((count, 2))
+    dense[::2] = w
+    dense[1::2] = 0.5 * (w[:-1] + w[1:])
+    mesh.bind_hem(cloth, dense)
+    return dense
 
 
 def moving_meshes(scene, match):

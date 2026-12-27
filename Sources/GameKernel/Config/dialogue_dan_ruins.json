@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "dan_ruins.trail",
+      "lines": [
+        {
+          "id": "dan_ruins.trail.note",
+          "speaker": "追踪",
+          "text": "一路追到丹宗附近，陈怀安仍然没发现琼华真人残魂的踪迹。"
+        }
+      ]
+    },
+    {
+      "id": "dan_ruins.ashes",
+      "lines": [
+        {
+          "id": "dan_ruins.ashes.note",
+          "speaker": "劫后",
+          "text": "山上的基业毁了大半。周玄子知道，那些还活着的弟子才是丹宗的根本。"
+        }
+      ]
+    },
+    {
+      "id": "dan_ruins.thanks",
+      "lines": [
+        {
+          "id": "dan_ruins.thanks.note",
+          "speaker": "故山",
+          "text": "周玄子向陈怀安连叩三次头，道谢后站起来，望向残破的宗门。"
+        }
+      ]
+    }
+  ]
+}
