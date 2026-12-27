@@ -1,0 +1,143 @@
+{
+  "eye": [
+    -1.838,
+    3.76,
+    -5.839
+  ],
+  "aim": [
+    0.19,
+    3.5,
+    -18.143
+  ],
+  "lens": 70,
+  "far": 1900,
+  "fog": 140.29850746268656,
+  "sun": [
+    -0.741111507384237,
+    0.5985900086368278,
+    0.3040456136549683
+  ],
+  "sunColor": [
+    1.0,
+    0.7655786350148368,
+    0.5133531157270029
+  ],
+  "sunPower": 4.8191,
+  "lamps": [
+    {
+      "position": [
+        1.8109999895095825,
+        4.828999996185303,
+        -16.316999435424805
+      ],
+      "color": [
+        1.1490000486373901,
+        0.6729999780654907,
+        0.460999995470047
+      ],
+      "power": 227.52000427246094
+    },
+    {
+      "position": [
+        5.618000030517578,
+        3.7829999923706055,
+        -4.559999942779541
+      ],
+      "color": [
+        0.6100000143051147,
+        0.7409999966621399,
+        1.100000023841858
+      ],
+      "power": 130.62399291992188
+    },
+    {
+      "position": [
+        3.5139999389648438,
+        3.6610000133514404,
+        -1.8170000314712524
+      ],
+      "color": [
+        1.0329999923706055,
+        0.8709999918937683,
+        0.765999972820282
+      ],
+      "power": 89.9520034790039
+    },
+    {
+      "position": [
+        -0.6809999942779541,
+        2.882999897003174,
+        -18.632999420166016
+      ],
+      "color": [
+        1.1699999570846558,
+        0.5979999899864197,
+        0.30300000309944153
+      ],
+      "power": 117.53600311279297
+    },
+    {
+      "position": [
+        -0.6809999942779541,
+        2.882999897003174,
+        -21.718000411987305
+      ],
+      "color": [
+        0.4830000102519989,
+        0.35199999809265137,
+        0.2919999957084656
+      ],
+      "power": 136.63999938964844
+    },
+    {
+      "position": [
+        -0.6809999942779541,
+        2.882999897003174,
+        -25.17300033569336
+      ],
+      "color": [
+        0.4830000102519989,
+        0.35199999809265137,
+        0.2919999957084656
+      ],
+      "power": 56.992000579833984
+    }
+  ],
+  "horizon": [
+    0.192,
+    0.211,
+    0.254
+  ],
+  "sky": "blood_kiln.sky.png",
+  "tiles": [
+    "Chapter_redlamp.png",
+    "brown_mud_leaves_01_diff_2k_1b62e25bcb40.png",
+    "brown_mud_leaves_01_diff_2k_28775851a8e9.png",
+    "brown_mud_leaves_01_disp_1k_0c0da2f4614f.png",
+    "brown_mud_leaves_01_disp_1k_281ab4c83dbd.png",
+    "chinese_cedar_bark_diff_2k_c1ed657a51d6.png",
+    "chinese_cedar_bark_disp_1k_68e7abfdb0bd.png",
+    "granite_wall_diff_2k_6e7702c20496.png",
+    "granite_wall_disp_1k_4f7715b23026.png",
+    "grey_stone_path_diff_2k_8e6a033814cf.png",
+    "grey_stone_path_disp_2k_f4c4bc46f7bf.png",
+    "hessian_380_diff_1k_4b7d3648d1bb.png",
+    "hessian_380_disp_1k_b499de728dce.png",
+    "marble_cliff_04_diff_4k_522c893daf37.png",
+    "marble_cliff_04_disp_2k_ed83d08ede99.png",
+    "rock_01_diff_2k_431369d46637.png",
+    "rock_01_diff_2k_5cc9c8f21016.png",
+    "rock_01_diff_2k_911618d8c329.png",
+    "rock_01_disp_1k_082b773cd3b6.png",
+    "rock_01_disp_1k_1b0620646cba.png",
+    "rock_01_disp_1k_3cb0a9ff2a25.png",
+    "rock_wall_02_diff_2k_071921885276.png",
+    "rock_wall_02_disp_1k_6e8ac9707016.png",
+    "rough_wood_diff_2k_1113ad3beb97.png",
+    "rough_wood_diff_2k_5addc827a106.png",
+    "rough_wood_diff_2k_727821e93f84.png",
+    "rough_wood_disp_1k_23c2bd362d3a.png",
+    "rough_wood_disp_1k_3d9e2428073f.png"
+  ],
+  "geometryLayer": "Layers/blood_kiln.usdc"
+}

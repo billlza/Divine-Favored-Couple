@@ -4,6 +4,7 @@ parent the head, brows, hair and paired lids to the actor's neck.
 """
 
 from dataclasses import replace
+import sys
 import numpy as np
 from mathutils import Vector
 
@@ -12,10 +13,16 @@ from company import fittings
 from geometry import Model
 from movement import bind, joint
 
-configure_paths()
-from townsfolk import forms, heads
-from townsfolk.eyelids import SWEEP
-import pingxi_skin
+# Import only the portrait workshop with Pingxi's extra search paths.
+# Later districts must still resolve their own materials and architecture.
+_search_paths = sys.path.copy()
+try:
+    configure_paths()
+    from townsfolk import forms, heads
+    from townsfolk.eyelids import SWEEP
+    import pingxi_skin
+finally:
+    sys.path[:] = _search_paths
 
 
 class Portrait(forms.Figure):
@@ -35,7 +42,7 @@ class Portrait(forms.Figure):
         self.pieces = []
 
     def make(self, name, vertices, faces, dye, *, tint=None, smooth_faces=True):
-        key = {"face": "reader", "skin": "skin", "eye": "eyeStone", "hair": "hair", "madder": "turquoise"}[dye]
+        key = {"face": "reader", "skin": "skin", "eye": "eyeStone", "hair": "hair", "madder": "turquoise", "reed": "gold"}[dye]
         title = "visage" if dye == "face" else name
         model = Model(f"{self.name} | {title}")
         points = np.asarray(vertices).reshape(-1, 3)
@@ -77,7 +84,7 @@ class Portrait(forms.Figure):
         self.pieces.append(piece)
         return piece
 
-    def attach(self, neck):
+    def attach(self, neck, timing=None):
         lids = {"Upper eyelid": [], "Lower eyelid": []}
         for part in self.pieces:
             if "blink_pivot" not in part:
@@ -102,25 +109,26 @@ class Portrait(forms.Figure):
                 values.append(a[np.argmax(np.abs(a))])
             amount = float(np.mean(values))
             # Sleep, startled opening, two short blinks and a steady gaze.
-            timing = (
-                (0, 1),
-                (0.411, 1),
-                (0.577, 0.011),
-                (0.83, 0),
-                (1.153, 0.041),
-                (1.217, 1),
-                (1.343, 0),
-                (3.03, 0),
-                (3.117, 0.91),
-                (3.27, 0),
-                (4.91, 0),
-                (5.23, -0.13),
-                (5.96, 0),
-                (7.34, 0),
-                (7.42, 1),
-                (7.541, 0),
-                (8.75, 0),
-            )
+            if timing is None:
+                timing = (
+                    (0, 1),
+                    (0.411, 1),
+                    (0.577, 0.011),
+                    (0.83, 0),
+                    (1.153, 0.041),
+                    (1.217, 1),
+                    (1.343, 0),
+                    (3.03, 0),
+                    (3.117, 0.91),
+                    (3.27, 0),
+                    (4.91, 0),
+                    (5.23, -0.13),
+                    (5.96, 0),
+                    (7.34, 0),
+                    (7.42, 1),
+                    (7.541, 0),
+                    (8.75, 0),
+                )
             hinge = Vector(self.origin) + Vector(pair[0]["blink_pivot"])
             motion = joint(
                 f"{self.name} | swing {label}",
@@ -136,3 +144,19 @@ def seated_portrait(name, role, origin, neck, eye_height):
     portrait = Portrait(name, role, origin, eye_height)
     heads.build(portrait)
     portrait.attach(neck)
+
+
+def portrait_at(yaw, timing):
+    """A portrait may be rotated in world space without moving the eyelid hinges."""
+
+    def fit(name, role, origin, neck, eye_height):
+        head = Portrait(name, role, origin, eye_height)
+        heads.build(head)
+        root = neck
+        if yaw:
+            root = joint(
+                name + " | fitted brow", origin, [(s, (0, 0, 0), (0, 0, yaw)) for s in (0, 1)], parent=neck
+            )
+        head.attach(root, timing=timing)
+
+    return fit

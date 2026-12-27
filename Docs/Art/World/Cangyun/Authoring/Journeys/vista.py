@@ -8,7 +8,7 @@ from pxr import Sdf, Usd, UsdGeom, UsdShade, Vt
 
 from atlas_surfaces import channel
 from book import ATLAS
-from architecture import FACADES, separate
+from journey_layers import FACADES, separate
 from orbit import atlas_shot
 from projection import PLATES, plate
 from export_pingxi import digest

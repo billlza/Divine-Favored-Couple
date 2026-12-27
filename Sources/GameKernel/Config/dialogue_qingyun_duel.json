@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "qingyun_duel.court",
+      "lines": [
+        {
+          "id": "qingyun_duel.court.note",
+          "speaker": "沉默",
+          "text": "广场上的气氛忽然变了。青玄道人没有接陈怀安的话。"
+        }
+      ]
+    },
+    {
+      "id": "qingyun_duel.blade",
+      "lines": [
+        {
+          "id": "qingyun_duel.blade.note",
+          "speaker": "青玄剑",
+          "text": "这位化神后期的长老一拔剑，衣袍和头发便在灵气中飞舞，帽子也落到了脚边。"
+        }
+      ]
+    },
+    {
+      "id": "qingyun_duel.hat",
+      "lines": [
+        {
+          "id": "qingyun_duel.hat.note",
+          "speaker": "吴段天",
+          "text": "吴段天催着青玄长老停手。两个人若在这里动真格，吃亏的终究是青云宗。"
+        }
+      ]
+    }
+  ]
+}

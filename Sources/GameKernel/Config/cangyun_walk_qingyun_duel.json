@@ -1,0 +1,20 @@
+{
+  "version": 3,
+  "id": "qingyun_duel",
+  "spawn": {
+    "x": 1.4,
+    "distance": -32
+  },
+  "pavingStartsAt": -36,
+  "stations": [
+    {"distance": -37, "left": -0.491, "right": 3.751, "height": 5.72, "district": "青云宗 · 回廊"},
+    {"distance": -27, "left": -2.181, "right": 2.181, "height": 7.72},
+    {"distance": -21, "left": -2.267, "right": 2.267, "height": 9.56, "district": "青云宗 · 石阶尽头"},
+    {"distance": -11, "left": -4.19, "right": 1.93, "height": 9.56, "district": "青云宗 · 广场"},
+    {"distance": -5, "left": -4.05, "right": 2.37, "height": 9.56},
+    {"distance": 0.7, "left": -4.053, "right": 3.193, "height": 9.56, "district": "青云宗 · 对峙"},
+    {"distance": 6.1, "left": -3.907, "right": 2.385, "height": 9.56},
+    {"distance": 8.71, "left": -4.36, "right": 2.74, "height": 9.56, "district": "青云宗 · 剑前"},
+    {"distance": 10.4, "left": -3.87, "right": 2.79, "height": 9.56}
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "sect_sendoff.cloud",
+      "lines": [
+        {
+          "id": "sect_sendoff.cloud.note",
+          "speaker": "三日后",
+          "text": "秘境即将开启。每逢这时，各宗的实力都可能发生变化。"
+        }
+      ]
+    },
+    {
+      "id": "sect_sendoff.pupils",
+      "lines": [
+        {
+          "id": "sect_sendoff.pupils.note",
+          "speaker": "十年一遇",
+          "text": "这一回，两个秘境要同时开放。还没等出发，宗主殿前就已经站满了人。"
+        }
+      ]
+    },
+    {
+      "id": "sect_sendoff.words",
+      "lines": [
+        {
+          "id": "sect_sendoff.words.note",
+          "speaker": "临行",
+          "text": "老祖已经说过了鼓励的话。苏祈年只再叮嘱，秘境里的资源再重要，也得先保住自己的性命。"
+        }
+      ]
+    }
+  ]
+}

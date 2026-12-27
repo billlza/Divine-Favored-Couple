@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "linchuan.task",
+      "lines": [
+        {
+          "id": "linchuan.task.note",
+          "speaker": "临川公墓",
+          "text": "两名惦记着提升评级的斩妖师，接下了追杀黑棺使的任务。"
+        }
+      ]
+    },
+    {
+      "id": "linchuan.claw",
+      "lines": [
+        {
+          "id": "linchuan.claw.note",
+          "speaker": "夜鸦",
+          "text": "有人竟敢向他直冲过来。夜鸦从空中俯冲，伸出的爪子碰上了出鞘的兵刃。"
+        }
+      ]
+    },
+    {
+      "id": "linchuan.bronze",
+      "lines": [
+        {
+          "id": "linchuan.bronze.note",
+          "speaker": "魉",
+          "text": "夜鸦之后，陈怀安又盯上了青铜棺上的老人。这一次，他感到了一股前所未有的压力。"
+        }
+      ]
+    }
+  ]
+}

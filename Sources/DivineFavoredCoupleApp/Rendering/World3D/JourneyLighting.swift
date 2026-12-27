@@ -61,8 +61,12 @@ struct JourneyLighting: Decodable, Sendable {
         var mistBank: SIMD4<Float> = .zero
         // Radii in metres around the performance origin. x is spray at
         // the execution dais, y is the fire surrounding the lotus,
-        // z is the distant sea of mist above the hundred-year city.
+        // z is the distant sea of mist above the hundred-year city,
+        // w encloses the vapour immediately around the puppet's eyes.
         var plumeRadii: SIMD4<Float> = .zero
+        var beamSource: SIMD4<Float> = .zero
+        var beamAxis: SIMD4<Float> = .zero
+        var impactLight: SIMD4<Float> = .zero
         var near = matrix_identity_float4x4
         var far = matrix_identity_float4x4
         var nearColors = matrix_identity_float4x4
@@ -142,11 +146,11 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
 
     case carminePetal, karmaSea, karmaFlame
 
-    case portraitGlass
+    case portraitGlass, handsetGlass
 
-    var isMirror: Bool { self == .livingGlass || self == .portraitGlass }
+    var isMirror: Bool { self == .livingGlass || self == .portraitGlass || self == .handsetGlass }
 
-    case riverMist, movingGlass, cloudSteel
+    case riverMist, movingGlass, cloudSteel, fineHair
 
     var index: Float {
         switch self {
@@ -217,6 +221,8 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
         case .riverMist: 64
         case .movingGlass: 65
         case .cloudSteel: 66
+        case .handsetGlass: 67
+        case .fineHair: 68
         }
     }
 
@@ -248,5 +254,33 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
         case .movingGlass, .cloudSteel: true
         default: false
         }
+    }
+}
+
+/// The emitting cap and the gripped shaft belong to the same rigid
+/// Blender joint. Recover the cone from those two measured points.
+struct HandLamp: Sendable {
+    let track: Int
+    let cap: SIMD3<Float>
+    let axis: SIMD3<Float>
+
+    init(track: Int, centre: SIMD3<Float>, lens: WalkBounds) throws {
+        let front = (lens.low + lens.high) * 0.5
+        let offset = front - centre
+        let span = lens.high - lens.low
+        guard track >= 0, (0.159...0.167).contains(simd_length(offset)),
+              simd_reduce_min(span) > 0, (0.085...0.102).contains(simd_length(span)),
+              simd_reduce_max(span) < 0.069
+        else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        self.track = track
+        cap = front
+        axis = simd_normalize(offset)
+    }
+
+    func apply(to frame: inout JourneyLighting.Uniforms, joint: simd_float4x4) {
+        let source = joint * SIMD4(cap, 1)
+        let direction = joint * SIMD4(axis, 0)
+        frame.beamSource = [source.x, source.y, source.z, 24.7]
+        frame.beamAxis = [direction.x, direction.y, direction.z, 6.17]
     }
 }

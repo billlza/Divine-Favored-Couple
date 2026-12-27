@@ -140,6 +140,10 @@ def figure_fall(scene, root, feet, meshes, landing):
     """Solve floor contact for each tick of Tang's fall using his actual
     head, shoulders, hair, feet and robe. Allow a single low rebound."""
     from action_contact import local, at
+    from garment import sculpt, seated_fold, collapse_weight, draped_local
+
+    (hem,) = [m for m in meshes if m.name == "Tang Er | hem and shoes"]
+    sculpt(hem, seated_fold, lambda tick: collapse_weight(tick / FPS), scene.frame_end)
 
     collapse = joint(
         "Tang | lost footing",
@@ -152,19 +156,46 @@ def figure_fall(scene, root, feet, meshes, landing):
             (16.166, (0.711, 0.031, 0), (0.103, 1.441, -0.133)),
             (16.291, (0.731, 0.039, 0), (0.061, 1.512, -0.106)),
             (16.417, (0.753, 0.037, 0), (0.017, 1.429, -0.092)),
-            (16.631, (0.786, 0.037, 0), (0.033, 1.498, -0.103)),
-            (END, (0.786, 0.037, 0), (0.033, 1.498, -0.103)),
+            (16.631, (0.786, 0.037, 0), (0.027, 1.554, -0.103)),
+            (END, (0.786, 0.037, 0), (0.027, 1.554, -0.103)),
         ],
     )
-    for pivot in (root, *feet.values()):
-        bind(pivot, collapse)
-    patches = [(o, local(o)) for o in meshes]
+    # The hips drop between two feet that are still planted. Dynamic
+    # floor correction includes the deformed hem, not its standing cone.
+    hips = joint(
+        "Tang | knees give way",
+        landing,
+        [
+            (i / FPS, (0, 0, -0.126 * (1.784 / 1.69) * collapse_weight(i / FPS)[0]), REST)
+            for i in range(scene.frame_end)
+        ],
+        parent=collapse,
+    )
+    bind(root, hips)
+    for side, pivot in feet.items():
+        ankle = joint(
+            f"Tang | heel {side}",
+            (landing[0], landing[1] - 0.11 * side, landing[2] + 0.094),
+            [
+                (0, REST, REST),
+                (BLOW, REST, REST),
+                (15.756, (0, -0.013 * side, 0), (0.017 * side, -0.161, 0.177 * side)),
+                (16.122, (0.036, -0.033 * side, -0.029), (0.107 * side, -0.347, -0.083 * side)),
+                (16.34, (0.037 - 0.012 * side, -0.042 * side, -0.048), (0.073 * side, 0.014, -0.233 * side)),
+                (16.71, (0.106 - 0.035 * side, -0.046 * side, -0.046), (0.13 * side, -0.037, -0.181 * side)),
+                (END, (0.106 - 0.035 * side, -0.046 * side, -0.046), (0.13 * side, -0.037, -0.181 * side)),
+            ],
+            parent=collapse,
+        )
+        bind(pivot, ankle)
+    patches = [(o, local(o)) for o in meshes if o != hem]
     scene.frame_set(1 + round(BLOW * FPS))
     floor_z = min(at(o, coords)[:, 2].min() for o, coords in patches)
     correction = []
-    for frame in range(1 + round(BLOW * FPS), 1 + round(16.75 * FPS)):
+    for frame in range(1 + round(BLOW * FPS), 1 + round(16.85 * FPS)):
         scene.frame_set(frame)
         h = min(at(o, coords)[:, 2].min() for o, coords in patches)
+        h = min(h, at(hem, draped_local(hem))[:, 2].min())
         correction.append((frame, landing[2] + floor_z - h))
     for frame, height in correction + [(scene.frame_end, correction[-1][1])]:
         collapse.location.z = height
@@ -190,8 +221,8 @@ def tang(rng):
             (16.084, REST, (0.094, -0.281, 0.234)),
             (16.221, REST, (0.151, 0.139, 0.114)),
             (16.389, REST, (0.163, -0.071, 0.196)),
-            (16.624, REST, (0.127, 0.054, 0.181)),
-            (END, REST, (0.127, 0.054, 0.181)),
+            (16.624, REST, (0.087, 0.218, 0.204)),
+            (END, REST, (0.087, 0.218, 0.204)),
         ],
         parent=body,
     )
@@ -207,7 +238,8 @@ def tang(rng):
             (15.38, REST, REST),
             (15.721, REST, (0.079, 0.221, 0.127)),
             (16.25, REST, (0.17, -0.461, 0.341)),
-            (END, REST, (0.171, -0.216, 0.241)),
+            (16.813, (0.004, 0, 0), (0.171, -0.205, 0.241)),
+            (END, (0.004, 0, 0), (0.171, -0.205, 0.241)),
         ],
         parent=bend,
     )
@@ -222,7 +254,8 @@ def tang(rng):
             (15.612, REST, (0.18, 1.739, 0.079)),
             (16.071, REST, (0.197, 0.713, -0.413)),
             (16.332, REST, (-0.031, 0.47, -0.639)),
-            (END, REST, (-0.027, 0.43, -0.641)),
+            (16.76, REST, (-0.251, -0.591, -0.378)),
+            (END, REST, (-0.251, -0.591, -0.378)),
         ],
         parent=bend,
     )
@@ -236,7 +269,8 @@ def tang(rng):
             (15.841, REST, (0.781, 0.471, -0.36)),
             (16.169, REST, (0.344, 0.133, -0.361)),
             (16.423, REST, (0.633, 0.056, -0.197)),
-            (END, REST, (0.616, 0.047, -0.17)),
+            (16.827, REST, (1.19, -0.77, -1.03)),
+            (END, REST, (1.19, -0.77, -1.03)),
         ],
         parent=bend,
     )
@@ -246,8 +280,9 @@ def tang(rng):
         yaw,
         rng,
         role="porter",
-        coat="teal",
-        trim="silver",
+        coat="peacockCloth",
+        trim="silkHem",
+        brocade=True,
         ranked=True,
         height=1.784,
         together=False,

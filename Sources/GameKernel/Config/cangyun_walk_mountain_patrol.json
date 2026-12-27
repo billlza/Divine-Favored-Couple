@@ -1,0 +1,25 @@
+{
+  "version": 3,
+  "id": "mountain_patrol",
+  "spawn": {
+    "x": -2.41,
+    "distance": -45
+  },
+  "pavingStartsAt": 8.1,
+  "stations": [
+    {"distance": -50, "left": -5.74, "right": -1.12, "height": 14.261, "district": "万青山 · 山麓旧径"},
+    {"distance": -40, "left": -4.01, "right": -0.07, "height": 11.81},
+    {"distance": -33, "left": -2.137, "right": 2.209, "height": 9.76, "district": "万青山 · 林间"},
+    {"distance": -26, "left": -1.806, "right": 2.126, "height": 8.63},
+    {"distance": -18, "left": -1.79, "right": 1.79, "height": 7.63, "district": "下山 · 同门"},
+    {"distance": -5, "left": -1.778, "right": 1.778, "height": 6.42},
+    {"distance": 2, "left": -1.71, "right": 2.63, "height": 5.721},
+    {"distance": 8, "left": -0.323, "right": 3.603, "height": 4.162, "district": "溪畔 · 古桥"},
+    {"distance": 12, "left": -0.323, "right": 3.603, "height": 4.67},
+    {"distance": 18, "left": -0.323, "right": 3.603, "height": 4.67},
+    {"distance": 22, "left": -0.323, "right": 3.603, "height": 4.162},
+    {"distance": 29, "left": -2.151, "right": 1.771, "height": 3.21, "district": "万青山 · 山脚"},
+    {"distance": 36, "left": -4.697, "right": 0.877, "height": 1.441},
+    {"distance": 43, "left": -3.66, "right": 1.426, "height": 1.0}
+  ]
+}

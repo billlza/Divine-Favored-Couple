@@ -13,6 +13,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from book import SITES, WALK, PathProfile
+from clearance import check_blade_support
 
 # These materials have no rigid volume at shoe or shoulder height.
 SOFT = {
@@ -38,7 +39,8 @@ SOFT = {
 def solids(directory, p):
     doc = json.loads((directory / f"{p.name}.runtime.json").read_text())
     data = zlib.decompress((directory / doc["vertexFile"]).read_bytes())
-    points = np.frombuffer(data, dtype="<f4").reshape(doc["vertexCount"], 10)[:, [0, 2, 1]] * [1.0, -1.0, 1.0]
+    vertices = np.frombuffer(data, dtype="<f4").reshape(doc["vertexCount"], 10)
+    points = vertices[:, [0, 2, 1]] * [1.0, -1.0, 1.0]
     faces = np.frombuffer(zlib.decompress((directory / doc["indexFile"]).read_bytes()), dtype="<u4")
     low = np.array([min(p.left) - 0.35, p.d[0] - 0.35, min(p.z) - 0.36])
     high = np.array([max(p.right) + 0.35, p.d[-1] + 0.35, max(p.z) + 2.1])
@@ -66,16 +68,9 @@ def solids(directory, p):
     if deck:
         ids, remap = np.unique(np.concatenate(deck), return_inverse=True)
         carrier = BVHTree.FromPolygons(points[ids].tolist(), remap.reshape(-1, 3).tolist(), all_triangles=True)
-        # The second pair of shoes needs solid steel too. At Jiange the guide
-        # stands on an adjacent blade. At Pingxi the two share the centreline.
-        decks = [(0, 0, 0), (0, 1.08, 0)] if p.name == "pingxi_flight" else [(0, 0, 0), (-0.93, 1.524, 0.12)]
-        for x, y, h in decks:
-            for u in (-0.107, 0.0, 0.107):
-                for v in (-0.156, 0.0, 0.156):
-                    start = (x + u, y + v, h + 0.10)
-                    support, _, _, _ = carrier.ray_cast(start, (0, 0, -1), 0.19)
-                    if support is None or abs(support.z - h) > 0.009:
-                        raise ValueError(f"No support on blade {start}")
+        # The guide's boots and robe are part of this moving assembly.
+        # Only steel supports the soles. Keep every mesh for head clearance.
+        check_blade_support(p, doc, vertices, faces)
         if carrier.ray_cast((0, 0, 0.22), (0, 0, 1), 1.7)[0] is not None:
             raise ValueError("Guide and rider overlap")
     return tree, keys

@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "tianquan.crowd",
+      "lines": [
+        {
+          "id": "tianquan.crowd.note",
+          "speaker": "天泉城",
+          "text": "许多人从外地赶了来。这里也有江湖上的高手，到了问道台前，却仍和其他凡人一样，等人查看灵根。"
+        }
+      ]
+    },
+    {
+      "id": "tianquan.gate",
+      "lines": [
+        {
+          "id": "tianquan.gate.note",
+          "speaker": "落选",
+          "text": "被推出门时，李清然还没弄清究竟哪里出了差错。两边的女修扶起她，告诉她未通过少主的考核。"
+        }
+      ]
+    },
+    {
+      "id": "tianquan.iron",
+      "lines": [
+        {
+          "id": "tianquan.iron.note",
+          "speaker": "与阴阳阁争人",
+          "text": "来人一身黑衣。她站都没站稳，却能反手提起那把沉重的巨剑，在空中抡出一圈。"
+        }
+      ]
+    }
+  ]
+}

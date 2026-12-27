@@ -40,7 +40,7 @@ def sew(m, key, rows, *, closed=True, ends=False):
         m.face(key, *prev)
 
 
-def face(m, role, eyes, z, rng, *, masked=False, topknot=True, hair_colour=None):
+def face(m, role, eyes, z, rng, *, masked=False, topknot=True, hair_colour=None, asleep=False, plain=False):
     """Fit a scalp to the brow and the nape. Keep the neck inside the lapels."""
     spec = fittings(role)
     x, y, h = spec["head"].T
@@ -84,18 +84,31 @@ def face(m, role, eyes, z, rng, *, masked=False, topknot=True, hair_colour=None)
         side = 1 if eye[0] > 0 else -1
         u, v = eye[0] * width, -0.101
         radius = 0.0136 if man else 0.01245
-        m.cushion("linen", (u, v, z), (radius,) * 3, sides=12, loops=9)
-        m.cushion("hazel", (u, v - radius + 0.00093, z), (0.0057, 0.00176, 0.0059), sides=11)
-        m.cushion("ink", (u, v - radius - 0.00081, z), (0.00258, 0.00042, 0.00289), sides=10)
-        m.cushion(
-            "pearl", (u - 0.0019, v - radius - 0.0012, z + 0.0021), (0.00091, 0.00032, 0.00086), sides=6, loops=4
-        )
+        if asleep:
+            colour = "tanned" if man else "skin"
+            m.cushion(colour, (u, v, z), (radius * 1.09, radius * 0.831, radius * 0.607), sides=16, loops=8)
+            seam = []
+            for i in range(-6, 7):
+                t = i / 6
+                seam.append((u + radius * t, v - radius * (0.853 - 0.47 * t * t), z - 0.0028 + 0.0031 * t * t))
+            m.cable("hair", seam, 0.00137, sides=5, end_radius=0.0008)
+        else:
+            m.cushion("linen", (u, v, z), (radius,) * 3, sides=12, loops=9)
+            m.cushion("hazel", (u, v - radius + 0.00093, z), (0.0057, 0.00176, 0.0059), sides=11)
+            m.cushion("ink", (u, v - radius - 0.00081, z), (0.00258, 0.00042, 0.00289), sides=10)
+            m.cushion(
+                "pearl",
+                (u - 0.0019, v - radius - 0.0012, z + 0.0021),
+                (0.00091, 0.00032, 0.00086),
+                sides=6,
+                loops=4,
+            )
         brow = [
             (side * a * width, -0.114 + (a - 0.025) * 0.173, z + b)
             for a, b in ((0.012, 0.016), (0.023, 0.019), (0.037, 0.022), (0.048, 0.021), (0.056, 0.015))
         ]
         m.cable("hair", brow, 0.00276, end_radius=0.00089)
-        if not man:
+        if not man and not plain:
             m.pole("gold", (0.073 * side, -0.026, z - 0.04), (0.072 * side, -0.026, z - 0.075), 0.0019, sides=5)
             m.cushion("jade", (0.072 * side, -0.026, z - 0.077), (0.004, 0.004, 0.009), loops=4, sides=7)
     if masked:
@@ -163,6 +176,8 @@ def face(m, role, eyes, z, rng, *, masked=False, topknot=True, hair_colour=None)
             )
         return
     m.cushion("hair", (0, 0.013, z + 0.107), (0.053, 0.055, 0.042), loops=7)
+    if plain:
+        return
     m.hoop("bronze", (0, 0.011, z + 0.094), 0.053, 0.0069, sides=16)
     if not man:
         m.pole("gold", (-0.098, 0.013, z + 0.11), (0.102, 0.013, z + 0.13), 0.0047, 0.0028, sides=6)
@@ -236,6 +251,7 @@ def hand(m, role, wrist, axis, across, side, *, gesture=None):
     hand = spec["hand"]
     if gesture is not None:
         curls, gather = {
+            "clap": ((-0.11, -0.134, -0.131, -0.143, -0.189), 0.761),
             "play": ((0.233, 0.083, 0.029, -0.374, -0.22), 0.27),
             "tap": ((0.287, 0.011, -0.39, -0.371, -0.311), 0.39),
             "mirror": ((0.53, 1.205, 1.17, 1.105, 0.855), 0.631),
@@ -274,8 +290,12 @@ def robe(
     forearms,
     gesture,
     seated,
+    kneeling,
     footwear,
     base,
+    separate_arms,
+    brocade,
+    plain,
 ):
     man = role == "porter"
     scale = 1.055 if man else 0.98
@@ -308,20 +328,30 @@ def robe(
         from tailoring import lap
 
         panels = lap(angles, phase, scale) + panels[5:]
+    if kneeling:
+        from tailoring import kneeling_fold
+
+        panels = kneeling_fold(angles, phase, scale) + panels[5:]
     if base is m:
         sew(m, coat, panels)
     else:
         # The two robe sections overlap only under the broad sash. Let the
         # chest bend at the waist while the hem and both feet stay planted.
         waist = len(panels) - 8
-        sew(base, coat, panels[: waist + 1])
+        if brocade:
+            from tailoring import brocade_skirt
+
+            brocade_skirt(base, coat, widths, point)
+        else:
+            sew(base, coat, panels[: waist + 1])
         hidden = [(x * 0.84, y * 0.84, z - 0.036) for x, y, z in panels[waist]]
         sew(m, coat, [hidden] + panels[waist:])
-    sew(base, trim, [[(x * 1.013, y * 1.013, z - 0.001) for x, y, z in row] for row in panels[:2]])
-    if gesture == "mirror":
+    if not brocade:
+        sew(base, trim, [[(x * 1.013, y * 1.013, z - 0.001) for x, y, z in row] for row in panels[:2]])
+    if gesture == "mirror" or brocade or plain or kneeling:
         from tailoring import crossed_silk
 
-        crossed_silk(m, panels)
+        crossed_silk(m, panels, unadorned=plain)
     else:
         for side in (-1, 1):
             seam = [
@@ -337,8 +367,9 @@ def robe(
                 m.cable("gold", [(x, y - 0.021, z) for x, y, z in seam], 0.003, sides=4)
     for rad, z, h, key in [(0.18, 0.941, 0.063, belt), (0.179, 1.0, 0.033, trim), (0.181, 0.95, 0.009, trim)]:
         base.lathe(key, (0, 0.009, z), [(scale * rad, 0), (scale * (rad - 0.002), h)], sides=28, oval=0.696)
-    base.cushion("bronze", (0, -0.124, 0.985), (0.054, 0.017, 0.037), loops=5)
-    base.cushion("jade", (0, -0.138, 0.986), (0.024, 0.009, 0.022), loops=5, sides=8)
+    if not plain:
+        base.cushion("bronze", (0, -0.124, 0.985), (0.054, 0.017, 0.037), loops=5)
+        base.cushion("jade", (0, -0.138, 0.986), (0.024, 0.009, 0.022), loops=5, sides=8)
     if ranked:
         m.cable("gold", [(0.122, -0.097, 0.962), (0.166, -0.118, 0.873), (0.163, -0.141, 0.76)], 0.004)
         m.rim("jade", (0.163, -0.141, 0.742), 0.033, 0.009, sides=14)
@@ -346,8 +377,15 @@ def robe(
     for side in (-1, 1):
         x = 0.107 * side
         leg = footwear.get(side, base)
-        leg.cushion("ink", (x, -0.052 + 0.046 * side, 0.057), (0.054, 0.134, 0.051), yaw=side * 0.133)
-        leg.pole("ink", (x, 0.019, 0.048), (x * 0.87, 0.003, 0.393), 0.044, 0.062)
+        if kneeling:
+            from tailoring import kneeling_boot
+
+            kneeling_boot(leg, x, side)
+        else:
+            leg.cushion("ink", (x, -0.052 + 0.046 * side, 0.057), (0.054, 0.134, 0.051), yaw=side * 0.133)
+            leg.pole("ink", (x, 0.019, 0.048), (x * 0.87, 0.003, 0.393), 0.044, 0.062)
+        if separate_arms:
+            continue
         joint = Vector((side * 0.179, 0, 1.325))
         elbow = Vector((side * 0.265, -0.077, 1.101))
         wrist = (
@@ -380,12 +418,14 @@ def robe(
         down = axis.cross(across).normalized()
         across = down.cross(axis)
         forearm = forearms.get(side, m)
-        sleeve(m, forearm, coat, trim, joint, elbow, wrist, side, phase, across)
+        sleeve(m, forearm, coat, trim, joint, elbow, wrist, side, phase, across, tied=plain)
         if gesture == "salute":
             shape = "rest" if side > 0 else "grip"
         else:
             shape = "rest" if side < 0 and gesture else gesture
         pose = "brace" if raised and gesture == "raise" else shape
+        if plain and pose is None:
+            pose = "rest"
         hand(forearm, role, wrist, axis, vertical if raised else across, side, gesture=pose)
     if weapon:
         blade(m, (0.177, 0.117, 1.207), (-0.331, 0.026, -0.963), scale=1.12)
@@ -410,6 +450,7 @@ def attendant(
     anchor=None,
     tint=None,
     seated=False,
+    kneeling=False,
     writing=False,
     gesture=None,
     wrists=None,
@@ -418,6 +459,11 @@ def attendant(
     waist=None,
     hem=None,
     portrait=None,
+    separate_arms=False,
+    brocade=False,
+    topknot=True,
+    asleep=False,
+    plain=False,
 ):
     role = role or rng.choice(("dyer", "porter", "porter", "mender"))
     if height is None:
@@ -425,12 +471,24 @@ def attendant(
     z = 1.568
     body, head = Model(name), Model(name + " | visage")
     scalp = Model(name + " | crown") if neck is not None else body
+    if plain and (weapon or ranked):
+        raise ValueError(f"{name}: a plain robe cannot carry equipment")
+    if asleep and portrait is not None:
+        raise ValueError(f"{name}: fitted eyelids require their own closure")
     if portrait is None:
-        face(scalp, role, head, z, rng, masked=masked, hair_colour=tint)
-    elif neck is None or not seated or yaw or lean or height != 1.69 or anchor or masked:
-        raise ValueError(f"{name}: the seated portrait needs an independent neck and unscaled sleeves")
+        face(
+            scalp, role, head, z, rng, masked=masked, hair_colour=tint, topknot=topknot, asleep=asleep, plain=plain
+        )
+    elif neck is None or (seated and yaw) or lean or height != 1.69 or anchor or masked:
+        raise ValueError(f"{name}: the fitted portrait needs an independent neck and unscaled sleeves")
     else:
-        portrait(name, role, xyz, neck, z - 0.416)
+        portrait(name, role, xyz, neck, z - 0.416 if seated else z)
+    if kneeling and (seated or not waist or not hem or brocade or height != 1.69):
+        raise ValueError(f"{name}: kneeling needs separate anchored legs and an unscaled waist")
+    if brocade and (not waist or seated):
+        raise ValueError(f"{name}: a woven skirt needs an upright sash and a separate waist joint")
+    if separate_arms and (wrists or gesture or writing or together):
+        raise ValueError(f"{name}: independently rigged arms cannot use a fixed hand pose")
     wrists = wrists or {}
     feet = feet or {}
     if not set(feet).issubset({-1, 1}) or (feet and seated):
@@ -464,9 +522,13 @@ def attendant(
         writing=writing,
         forearms=sleeves,
         footwear=boots,
+        separate_arms=separate_arms,
+        brocade=brocade,
+        plain=plain,
         base=base,
         gesture=gesture,
         seated=seated,
+        kneeling=kneeling,
     )
     objects = []
     rigged = {sleeves[side]: joint for side, joint in wrists.items()}

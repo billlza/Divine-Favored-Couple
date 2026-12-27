@@ -5,7 +5,7 @@ from math import atan2, sin, pi, hypot
 from movement import joint, FPS
 
 
-def approach(name, start, end, begin, arrive, steps, *, heave=0.031, lift=0.096, ground=None):
+def footfalls(name, start, end, begin, arrive, steps, *, heave=0.031, lift=0.096, ground=None):
     """Alternate fixed stance and swing; the last half-step gathers both feet.
 
     'end' is in the same Z-up coordinate system as the Blender meshes.
@@ -54,6 +54,11 @@ def approach(name, start, end, begin, arrive, steps, *, heave=0.031, lift=0.096,
                 (-0.036 * weight, 0.019 * cross, 0.064 * sin(pi * (beat - 0.5)) * weight),
             )
         )
+    return hip, feet, yaw
+
+
+def approach(name, start, end, begin, arrive, steps, *, heave=0.031, lift=0.096, ground=None):
+    hip, feet, yaw = footfalls(name, start, end, begin, arrive, steps, heave=heave, lift=lift, ground=ground)
     root = joint(name + " | stride", start, hip)
     contacts = {s: joint(f"{name} | sole {s:+}", start, keys) for s, keys in feet.items()}
     return root, contacts, yaw

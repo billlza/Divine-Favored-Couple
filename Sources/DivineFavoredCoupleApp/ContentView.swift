@@ -146,7 +146,15 @@ struct ContentView: View {
         case .keepsake: KeepsakeView(close: back, browse: { open(.journey) })
         case .encounter(let prompt):
             let visit = navigation.visit
-            ChapterEncounterView(prompt: prompt, input: chapterInput, dismiss: {
+            let replay = session.availableReplay.map { plan in
+                ChapterEncounterView.Replay(title: plan.title, playing: session.watchingReplay, start: {
+                    guard navigation.visit == visit, navigation.current == .encounter(prompt) else { return }
+                    session.startReplay()
+                }, close: {
+                    if navigation.visit == visit { session.closeReplay() }
+                })
+            }
+            ChapterEncounterView(prompt: prompt, input: chapterInput, replay: replay, dismiss: {
                 if navigation.visit == visit { back() }
             }, remember: { note in
                 guard navigation.visit == visit, navigation.current == .encounter(.note(note)),
@@ -219,7 +227,9 @@ struct ContentView: View {
 
     private func back() {
         guard !game.isCommittingStoryChoice else { return }
-        if navigation.current == .rentalReplay && inspectingReplay {
+        if session.watchingReplay {
+            session.closeReplay()
+        } else if navigation.current == .rentalReplay && inspectingReplay {
             inspectingReplay = false
         } else if navigation.pages == [.keepsake], !session.onTheRoad {
             navigation.resume()

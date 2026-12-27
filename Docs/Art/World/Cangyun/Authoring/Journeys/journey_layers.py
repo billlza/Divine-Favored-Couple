@@ -1,4 +1,4 @@
-"""Keep the street's skyline geometry in a separate OpenUSD sublayer.
+"""Keep large groups of skyline geometry in a separate OpenUSD sublayer.
 
 A prim is defined once on the stage, with material bindings relative to the
 root. Move only dense array properties. Leave all instances and face order
@@ -8,6 +8,10 @@ as authored; the walking scene and the orbital view share triangle counts.
 from pxr import Sdf
 
 FACADES = {
+    "sect_standoff": ("ebony", "bronze", "elm", "celadon", "cedar", "gold"),
+    "sect_sendoff": ("tile", "ebony", "lacquer", "bronze", "elm", "celadon", "cedar", "gold"),
+    "rosy_cliff": ("bark", "pine", "spruce", "ridge"),
+    "blood_kiln": ("bark", "pine", "spruce", "willow", "reed"),
     "century_avenue": (
         "tile",
         "celadon",

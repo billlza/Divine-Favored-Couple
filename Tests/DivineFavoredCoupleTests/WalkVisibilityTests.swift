@@ -27,6 +27,16 @@ final class WalkVisibilityTests: XCTestCase {
         XCTAssertFalse(lens.intersects([6, 7, 8, 0.2]))
     }
 
+    func testLongRiverBeyondTheFarPlaneDoesNotRequestAReflection() {
+        let frustum = WalkFrustum(matrix_identity_float4x4)
+        var river = WalkBounds()
+        river.include([-70, 0.17, 1.01])
+        river.include([70, 0.32, 16])
+        XCTAssertFalse(frustum.intersects(river))
+        river.include([70, 0.17, 0.97])
+        XCTAssertTrue(frustum.intersects(river))
+    }
+
     func testEveryTransformedCornerAndWindExtremeStaysInItsGroup() throws {
         var box = WalkBounds()
         box.include([-1, 0, -2])

@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "linchuan.task.inspect",
+      "position": {
+        "x": 1.11,
+        "y": 4.044,
+        "z": 33.615
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听两名斩妖师说起任务",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "linchuan.task"
+    },
+    {
+      "id": "linchuan.claw.inspect",
+      "position": {
+        "x": 0.161,
+        "y": 7.508,
+        "z": -1.623
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看黑影从何处来",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "linchuan.claw"
+    },
+    {
+      "id": "linchuan.bronze.inspect",
+      "position": {
+        "x": 0.287,
+        "y": 7.508,
+        "z": -15.04
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看青铜棺上方",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "linchuan.bronze"
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+"""Two editable shape targets in the coordinate system of a moving joint.
+
+The mesh morphs before the character joint is applied. The reference still
+remains the rest shape, so the static USD and the real-time mesh agree there.
+"""
+
+from math import exp, sin, cos
+import numpy as np
+from drape_checks import SPEAKERS
+
+
+def sculpt(mesh, deform, weight, last_frame, *, names=("Gather", "Settle")):
+    """Author a pair of surfaces, sampled at the film rate."""
+    mesh.shape_key_add(name="Basis", from_mix=False)
+    keys = [mesh.shape_key_add(name=n, from_mix=False) for n in names]
+    for src, a, b in zip(mesh.data.vertices, keys[0].data, keys[1].data, strict=True):
+        a.co, b.co = deform(*src.co)
+    for tick in range(last_frame):
+        g, s = weight(tick)
+        if not (0.0 <= g and 0.0 <= s and g + s < 1.000001):
+            raise ValueError(mesh.name)
+        for shape, value in zip(keys, (g, s), strict=True):
+            shape.value = value
+            shape.keyframe_insert("value", frame=tick + 1)
+
+
+def smooth(a, b, t):
+    x = min(1.0, max(0.0, (t - a) / (b - a)))
+    return x * x * (3 - 2 * x)
+
+
+def seated_fold(x, y, h):
+    """Cloth hangs over the raised knees. On impact the pleats spread over
+    the stone, retaining a raised seam and two small ridges over the shins."""
+    locked = 1.0 - smooth(0.386, 0.835, h)
+    crease = exp(-(((h - 0.396) / 0.177) ** 2))
+    ripple = 0.011 * sin(28.0 * x + 1.41) * cos(39.0 * h + 0.761)
+    gather = (
+        x * (1 + 0.067 * locked),
+        y - 0.174 * crease + 0.74 * ripple * locked,
+        h + 0.126 * locked + 0.017 * crease * cos(33.0 * x),
+    )
+    # +Y is the back of the garment, hence the weight-bearing underside.
+    # The waist stays sewn into the sash when the bottom opens sideways.
+    free = 1.0 - smooth(0.393, 0.86, h)
+    contour = exp(-(((abs(x) - 0.114) / 0.067) ** 2))
+    apron = 0.709 + 0.141 * cos(15.0 * x + h * 3.0)
+    flat = y * (0.674 if y > 0 else 0.41 + 0.227 * contour)
+    flat += 0.013 * sin(27 * x - 0.31) * apron + 0.009 * sin(23 * h + 12 * x)
+    skirt = (
+        x + free * (0.192 * x + 0.026 * sin(8 * h + 0.09) + 0.036 * crease),
+        y + free * (flat - y) - 0.064 * crease,
+        h + free * (0.034 * cos(16 * x + 7 * y) + ripple - 0.031) + 0.014 * crease,
+    )
+    return gather, skirt
+
+
+def collapse_weight(t):
+    knees = smooth(15.417, 15.765, t)
+    floor = smooth(15.756, 16.275, t)
+    release = 0.081 * smooth(16.275, 16.396, t) * (1.0 - smooth(16.396, 16.79, t))
+    return knees * (1.0 - floor), floor - release
+
+
+def draped_local(obj):
+    """Read shape weights at the current frame without re-tessellating."""
+    from action_contact import local
+
+    if not obj.data.shape_keys:
+        return local(obj)
+    n = len(obj.data.vertices)
+    coords = np.empty((n, 3), dtype="f")
+    obj.data.vertices.foreach_get("co", coords.ravel())
+    rest = coords.astype(float)
+    posed = np.ones((n, 4))
+    posed[:, :3] = rest
+    for shape in obj.data.shape_keys.key_blocks[1:]:
+        if shape.value:
+            shape.data.foreach_get("co", coords.ravel())
+            posed[:, :3] += shape.value * (coords - rest)
+    return posed
+
+
+def is_drape(obj):
+    """A portrait lid retains its closure reference in Blender. Its actual
+    animation belongs to the authored hinge, never to the hem buffer."""
+    keys = obj.data.shape_keys
+    if not keys:
+        return False
+    if "blink_pivot" in obj:
+        if (
+            list(keys.key_blocks.keys()) != ["Basis", "Closed lids"]
+            or keys.key_blocks[1].value != 0
+            or "Eyelid sweep" not in obj.data.attributes
+        ):
+            raise ValueError(f"Unrecognised eyelid target on {obj.name}")
+        return False
+    return True
+
+
+def fold_corners(obj, material, block, linear):
+    """Keep UV and normal seams, including ones visible only in a target.
+    Blender's loop order is checked against the same rest corners that will
+    become indexed vertices. The two poses use four Metal float4s per point.
+    """
+    from book import BASIS
+    from export_pingxi import read_array
+
+    data = obj.data
+    keys = data.shape_keys.key_blocks
+    if (
+        list(keys.keys())
+        not in (["Basis", "Gather", "Settle"], ["Basis", "Speak", "Smile"], ["Basis", "Speak", "Resolve"])
+        or not data.shape_keys.use_relative
+        or obj.modifiers
+        or any(k.value != 0 or k.mute or k.relative_key != keys[0] or k.vertex_group for k in keys[1:])
+    ):
+        raise ValueError(f"{obj.name} needs two relative poses at rest without modifiers or masks")
+    data.calc_loop_triangles()
+    tris = data.loop_triangles
+    slot = data.materials.find(material)
+    mask = read_array(tris, "material_index", 1, np.int32).ravel() == slot
+    vi = read_array(tris, "vertices", 3, np.int32)[mask].ravel()
+    li = read_array(tris, "loops", 3, np.int32)[mask].ravel()
+    basis = read_array(keys[0].data, "co", 3)
+    if not np.array_equal(basis[vi] @ BASIS.T, block[:, :3]):
+        raise ValueError(f"Changed tessellation for {obj.name}/{material}")
+    dst = np.zeros((len(vi), 16), dtype="<f4")
+    for start, key in zip((0, 8), keys[1:], strict=True):
+        delta = read_array(key.data, "co", 3) - basis
+        normals = np.asarray(key.normals_split_get(), dtype="f").reshape(-1, 3)
+        dst[:, start : start + 3] = (delta[vi] @ BASIS.T) @ linear.T
+        posed = (normals[li] @ BASIS.T) @ np.linalg.inv(linear)
+        lengths = np.linalg.norm(posed, axis=1)
+        if not np.all(lengths > 1e-6):
+            raise ValueError(f"Collapsed fold on {obj.name} in {key.name}")
+        dst[:, start + 4 : start + 7] = posed / lengths[:, None]
+    return np.column_stack((block, dst))
+
+
+def packet(scene, sections, tracks):
+    """At most one separately rigged shape pair per scene. All its material
+    sections must be contiguous. No additional draws or per-frame uploads.
+    """
+    from base64 import b64encode
+    from movement import controller
+
+    objects = [o for o in scene.objects if o.type == "MESH" and not o.hide_render and is_drape(o)]
+    if not objects:
+        return None
+    if len(objects) != 1 or controller(objects[0]) not in tracks:
+        raise ValueError("Expected a single morphing mesh on a dedicated track")
+    cloth = objects[0]
+    speaker = SPEAKERS.get(scene["district"])
+    if speaker and speaker[0] != controller(cloth):
+        raise ValueError("The wrong speaker owns the shape keys")
+    names = ["Basis", "Speak", speaker[1]] if speaker else ["Basis", "Gather", "Settle"]
+    if list(cloth.data.shape_keys.key_blocks.keys()) != names:
+        raise ValueError(f"Unexpected shape pair on {cloth.name}")
+    bone = tracks[controller(cloth)]
+    offset = 0
+    first = None
+    blocks = []
+    for section in sections:
+        if (section.track == bone) != (section.targets is not None):
+            raise ValueError("A separate track is required for shape keys")
+        if section.targets is not None:
+            if first is None:
+                first = offset
+            if offset != first + sum(map(len, blocks)) or len(section.targets) != len(section.points):
+                raise ValueError("Non-contiguous shape span")
+            blocks.append(section.targets)
+        offset += len(section.points)
+    if not blocks:
+        raise ValueError("Missing morph")
+    targets = np.concatenate(blocks).astype("<f4", copy=False)
+    weights = []
+    try:
+        for frame in range(1, scene.frame_end + 1):
+            scene.frame_set(frame)
+            weights.append([round(k.value, 7) for k in cloth.data.shape_keys.key_blocks[1:]])
+    finally:
+        scene.frame_set(scene["chapter_still"])
+    return dict(
+        track=bone,
+        firstVertex=first,
+        vertexCount=len(targets),
+        targets=b64encode(targets.tobytes()).decode("ascii"),
+        weights=weights,
+    )

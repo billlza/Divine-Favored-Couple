@@ -13,7 +13,7 @@ VIEWS = {
     "jiange": 9,
     "wetland": 10,
     "zhongzhou": 7,
-    "ruins": 10,
+    "ruins": 18,
     "wilds": 7,
     "yueying": 8,
     "cangbo": 9,
@@ -58,9 +58,36 @@ VIEWS = {
     "lotus_sea": 14,
     "ascension_desk": 19,
     "century_avenue": 21,
+    "mountain_patrol": 15,
+    "qingyun_duel": 14,
+    "tianquan": 23,
+    "ascendant_lodge": 21,
+    "dead_site": 23,
+    "linchuan": 27,
+    "blood_kiln": 27,
+    "sect_sendoff": 23,
+    "sect_standoff": 27,
+    "rosy_cliff": 27,
+    "yaochi_cell": 29,
+    "yaochi_furnace": 27,
+    "sword_tomb": 38,
     "daluo": 10,
 }
 CUES = [
+    "sword_tomb",
+    "yaochi_furnace",
+    "yaochi_cell",
+    "rosy_cliff",
+    "ruins",
+    "sect_standoff",
+    "sect_sendoff",
+    "blood_kiln",
+    "linchuan",
+    "dead_site",
+    "ascendant_lodge",
+    "tianquan",
+    "qingyun_duel",
+    "mountain_patrol",
     "century_avenue",
     "ascension_desk",
     "lotus_sea",
@@ -129,6 +156,20 @@ def verify(walk, atlas):
         if len(frames) != count:
             raise ValueError(f"Repeated camera on {name}")
     details = (
+        "sword_tomb.request", "sword_tomb.promise", "sword_tomb.startle",
+        "yaochi_furnace.again", "yaochi_furnace.kiln", "yaochi_furnace.dust",
+        "yaochi_cell.voice", "yaochi_cell.bars", "yaochi_cell.look",
+        "rosy_cliff.guard", "rosy_cliff.found", "rosy_cliff.wounded",
+        "ruins.cells",
+        "sect_standoff.exit", "sect_standoff.circle", "sect_standoff.return",
+        "sect_sendoff.cloud", "sect_sendoff.pupils", "sect_sendoff.words",
+        "blood_kiln.approach", "blood_kiln.camera", "blood_kiln.mouth",
+        "linchuan.task", "linchuan.claw", "linchuan.bronze",
+        "dead_site.four", "dead_site.search", "dead_site.mist",
+        "ascendant_lodge.pier", "ascendant_lodge.guard", "ascendant_lodge.pouch",
+        "tianquan.gate", "tianquan.iron",
+        "qingyun_duel.blade", "qingyun_duel.hat",
+        "mountain_patrol.company", "mountain_patrol.stream",
         "century_avenue.traffic", "century_avenue.city", "century_avenue.lions",
         "ascension_desk.wait", "ascension_desk.bell", "ascension_desk.portrait",
         "lotus_sea.blaze", "lotus_sea.blade",
@@ -160,6 +201,33 @@ def verify(walk, atlas):
         unique = [v for k, v in poses.items() if k != "hold"]
         if len(set(unique)) != len(unique):
             raise ValueError(f"Missing mirror transition in {name}")
+    replays = (
+        ("knees", "refusal", "clench"),
+        ("approach", "blinkstep", "kick", "balance", "temple"),
+        ("dungeon", "shiver", "protest", "clap", "summons"),
+        ("brazier", "glaze", "trial", "saucer", "realization"),
+        ("ledge", "companions", "vigil"),
+        ("grate", "crossing", "cell"),
+        ("selfie", "presenter"),
+        ("assembly", "counsel"),
+        ("gate", "flight", "elders", "pupils", "defence"),
+    )
+    for beats in replays:
+        if len({require_frame(walk / f"Replay_{beat}.png") for beat in beats}) != len(beats):
+            raise ValueError(f"Missing moment in playback {beats}")
+    handset = {p: require_frame(walk / f"Broadcast_{p}.png")
+               for p in ("still","talk","repeat","turn","smile","reduced","rest")}
+    if len({handset[state] for state in ("still","talk","turn","smile")}) != 4:
+        raise ValueError("Missing motion in the broadcast display")
+    search = {pose: require_frame(walk / f"Search_{pose}.png") for pose in ("unlit", "beam", "repeat", "clear", "mist")}
+    if search["unlit"] == search["beam"] or search["clear"] == search["mist"]:
+        raise ValueError("No change in the hand lamp or reverse view")
+    river = {pose: require_frame(walk / f"River_{pose}.png") for pose in ("sky", "bridge", "current", "return")}
+    if len({river[k] for k in ("sky", "bridge", "current")}) != 3:
+        raise ValueError("Missing river reflection or surface movement")
+    fall = {pose: require_frame(walk / f"Fall_{pose}.png") for pose in ("rigid", "settled", "repeat")}
+    if fall["rigid"] == fall["settled"]:
+        raise ValueError("No change between the armature and the draped garment")
     require_frame(walk / "Event_century_avenue_cycle.png")
     for name in CUES:
         start, _, played = [
@@ -168,6 +236,7 @@ def verify(walk, atlas):
         if start == played:
             raise ValueError(f"No visible change in the {name} event")
     print(f"Verified {3 * len(locations)} atlas, {sum(VIEWS.values())} walking, {len(details)} study, "
+          f"{sum(map(len, replays))} replay, 7 handset, 5 search, 4 river, 3 drape, "
           f"{sum(len(steps) for _,steps in mirrors)} mirror and {3 * len(CUES)+1} event captures")
 
 

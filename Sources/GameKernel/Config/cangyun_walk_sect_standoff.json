@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "id": "sect_standoff",
+  "spawn": {
+    "x": 0.864,
+    "distance": -41
+  },
+  "pavingStartsAt": -45,
+  "stations": [
+    {"distance": -47, "left": -1.666, "right": 3.62, "height": 5.61, "district": "秘境 · 出口"},
+    {"distance": -37, "left": -1.6, "right": 3.122, "height": 5.61},
+    {"distance": -28, "left": -2.798, "right": 1.896, "height": 5.61, "district": "秘境 · 云岚宗"},
+    {"distance": -19, "left": -2.588, "right": 1.086, "height": 5.61},
+    {"distance": -11, "left": -1.993, "right": 1.993, "height": 5.61, "district": "道场 · 围困"},
+    {"distance": -3, "left": -2.069, "right": 2.069, "height": 5.61},
+    {"distance": 4, "left": -1.948, "right": 2.314, "height": 5.61, "district": "道场 · 宗主归来"},
+    {"distance": 11, "left": -2.291, "right": 1.951, "height": 5.61},
+    {"distance": 18, "left": -2.433, "right": 1.599, "height": 5.61, "district": "道场 · 护住弟子"},
+    {"distance": 24, "left": -2.555, "right": 2.013, "height": 5.61}
+  ]
+}

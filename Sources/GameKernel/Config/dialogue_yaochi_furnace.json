@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "yaochi_furnace.again",
+      "lines": [
+        {
+          "id": "yaochi_furnace.again.note",
+          "speaker": "另一日",
+          "text": "这里仍是瑶池地牢。丹云已经试着炼过一炉凡品混元补天丹。"
+        }
+      ]
+    },
+    {
+      "id": "yaochi_furnace.kiln",
+      "lines": [
+        {
+          "id": "yaochi_furnace.kiln.note",
+          "speaker": "事与愿违",
+          "text": "这炉丹治不了伤。服丹的人若是根基有损，亏损反倒会加重。根基完好的人服下它，却没有任何反应。"
+        }
+      ]
+    },
+    {
+      "id": "yaochi_furnace.dust",
+      "lines": [
+        {
+          "id": "yaochi_furnace.dust.note",
+          "speaker": "被掩盖的味道",
+          "text": "丹云要找的，是一种本身没有气味，却能掩盖其他材料味道的粉末。"
+        }
+      ]
+    }
+  ]
+}

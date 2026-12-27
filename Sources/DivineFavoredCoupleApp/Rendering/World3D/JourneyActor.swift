@@ -9,8 +9,10 @@ struct JourneyActor {
     let placement: SIMD4<Float>
     let step: SIMD4<Float>
     let contact: SIMD4<Float>
+    let back: SIMD4<Float>
     let shadow: ShadowUniforms
     let pose: [simd_float4x4]
+    let weights: SIMD4<Float>
     private let coverage: [Float]
 
     /// Only a shared flight has two independently transformed anchors. The
@@ -72,13 +74,15 @@ struct JourneyActor {
         default: ground = origin
         }
         contact = SIMD4(ground, 0.51)
+        back = .zero
         let focus = (moving || company != nil ? ground : origin) + SIMD3(0, 0.89, 0)
         pose = []
+        weights = .zero
         coverage = []
         shadow = Self.light(focus: focus, span: span, sun: sun)
     }
 
-    init(motion: JourneyMotion, frame: WorldFrame, sun: SIMD3<Float>) {
+    init(motion: JourneyMotion, morph: JourneyMorph?, frame: WorldFrame, sun: SIMD3<Float>) {
         part = .sequence
         landing = nil
         let phase = frame.performance?.phase(reduceMotion: frame.reduceMotion)
@@ -87,9 +91,13 @@ struct JourneyActor {
         // The shadow pass does not carry region lighting. Share this event
         // explicitly with it so that invisible parts never cast a shadow.
         step = forming ? phase?.originAndAge ?? SIMD4(motion.focus, -1) : .zero
-        contact = .zero
         let seconds = phase?.originAndAge.w ?? 0
-        pose = motion.pose(seconds: seconds)
+        let sample = motion.sampleFrame(seconds: seconds)
+        pose = motion.tracks.map { $0.matrix(at: sample) }
+        weights = morph?.uniform(at: sample) ?? .zero
+        let shadowAxis = morph?.contact(in: pose)
+        contact = shadowAxis?.foot ?? .zero
+        back = shadowAxis?.back ?? .zero
         coverage = motion.tracks.map { $0.coverage(at: max(0, seconds)) }
         shadow = Self.light(focus: motion.focus, span: motion.radius, sun: sun)
     }
@@ -133,6 +141,8 @@ struct JourneyActor {
             result.escort = step
         }
         result.escortGround = contact
+        result.backGround = back
+        result.morph = weights
         if opacity < 1 {
             result.anchor.w = -2
             result.escort.w = opacity
@@ -147,7 +157,7 @@ extension CangyunRuntimeScene {
         guard let walkway else { return nil }
         let actor: JourneyActor
         if let motion = daylight.motion {
-            actor = JourneyActor(motion: motion, frame: frame, sun: daylight.direction)
+            actor = JourneyActor(motion: motion, morph: morph, frame: frame, sun: daylight.direction)
         } else if let rider = JourneyActor(route: walkway, rider: frame.figure,
                                            time: frame.reduceMotion ? 0 : Float(frame.ambienceTime),
                                            sun: daylight.direction) {
@@ -165,7 +175,7 @@ extension CangyunRuntimeScene {
         defer { encoder.endEncoding() }
         encoder.setDepthStencilState(daylight.depth)
         encoder.setRenderPipelineState(pipeline)
-        encoder.setVertexBuffer(vertices, offset: 0, index: 0)
+        bindGeometry(encoder)
         let light = WalkDaylight.Frame(projection: actor.shadow.lightViewProjectionMatrix, eyeTime: .zero)
         var boundOpacity: Float?
         var boundAnchor: Anchor?

@@ -23,7 +23,7 @@ from stonework import ring_seal
 REST = (0, 0, 0)
 
 
-def hand_sword(name, centre):
+def hand_sword(name, centre, *, profile=(1.0, 1.0, 1.0)):
     """The blade, cutting edges, guard and grip share the hand's axis.
     The centre of the wrap is the centre measured from the flexed palm."""
     m = Model(name + " | sword")
@@ -79,7 +79,8 @@ def hand_sword(name, centre):
             (0.17, -0.319),
             (0.71, -0.136),
         ):
-            row.append(m.point(at(w * x, w * y, h)))
+            width, depth, length = profile
+            row.append(m.point(at(w * x * width, w * y * depth, .161 + (h - .161) * length)))
         if last:
             for j in range(10):
                 key = "silver" if j in (0, 1, 5, 6) else "edge" if j in (3, 8) else "blade"

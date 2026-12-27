@@ -69,7 +69,7 @@ def facial_hair(person, scalp, place):
     beard.emit(person, "Short sun-browned beard", "hair")
 
 
-def pigment(person, points):
+def pigment(person, points, *, beard=True):
     x, y, z = (points * 1000).T
     dye = np.array(person.pattern.skin)
     grain = .027 * np.sin(x * 5 + .27 * z) + .028 * np.cos(.36 * z - .42 * x)
@@ -84,7 +84,7 @@ def pigment(person, points):
     rgb[person.parts["lips"]] *= (.88, .62, .66)
     upper = np.exp(-((np.abs(x) - 29) / 14)**4 - ((z - 4.4) / 2.6)**2)
     rgb *= 1 - (.43 * upper * front)[:, None]
-    if person.man:
+    if person.man and beard:
         lower = smooth(-49, -81, z) * smooth(29, 2, y)
         rgb *= (1 - .46 * lower)[:, None]
         moustache = np.exp(-((z + 58 + .24 * np.abs(x)) / 6)**2)
@@ -149,7 +149,8 @@ def brows(person, scalp, place):
     strokes.emit(person, "Eyebrows", "hair")
 
 
-def build(person):
+def build(person, *, beard=True, headwear=True):
+    """Fit the bare head as well as the village costume used on the road."""
     pattern, parts = person.pattern, person.parts
     axes = np.array(Euler((pattern.pitch, 0, pattern.look), "XYZ").to_matrix())
     pivot = np.array((0, -.107, person.h))
@@ -168,15 +169,17 @@ def build(person):
                               person.h + z - .007))
     tuck = smooth(-.062, -.143, z) * smooth(.002, .061, y)
     posed += (collar - posed) * tuck[:, None]
-    head = person.make("Face and neck", posed, parts["quads"].tolist(), "face", tint=pigment(person, points))
+    head = person.make("Face and neck", posed, parts["quads"].tolist(), "face", tint=pigment(person, points, beard=beard))
     scalp = BVHTree.FromPolygons(points.tolist(), parts["quads"].tolist())
     eyes(person, scalp, place)
     brows(person, scalp, place)
-    facial_hair(person, scalp, place)
+    if beard:
+        facial_hair(person, scalp, place)
     shell, centre = hair(person, scalp, place)
     pingxi_skin.place(head, person, points, roots(person, centre, points))
-    if person.man:
-        straw_hat(person, place)
-    else:
-        knot(person, shell, centre, place, axes)
+    if headwear:
+        if person.man:
+            straw_hat(person, place)
+        else:
+            knot(person, shell, centre, place, axes)
     return BVHTree.FromPolygons(posed.tolist(), parts["quads"].tolist())

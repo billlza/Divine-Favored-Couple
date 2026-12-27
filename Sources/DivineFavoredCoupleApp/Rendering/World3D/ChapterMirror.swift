@@ -2,12 +2,13 @@ import GameKernel
 import Metal
 import simd
 
-/// A disk has one source. A boundary opens onto the room, a portrait
-/// renders only the live figure. Neither source can recurse into the desk.
+/// A live surface opens onto the room, a portrait or the current location.
+/// Only the main view may sample the resulting texture.
 final class ChapterMirror {
     enum Source {
         case room(CangyunRuntimeScene)
         case portrait(track: Int)
+        case handset(HandsetLens)
     }
     let source: Source
     var room: CangyunRuntimeScene? {
@@ -22,9 +23,16 @@ final class ChapterMirror {
         try Task.checkCancellation()
         self.source = source
         self.aperture = aperture
-        let size = 896
+        let width, height: Int
+        if case .handset = source {
+            width = 768
+            height = 432
+        } else {
+            width = 896
+            height = 896
+        }
         func target(_ format: MTLPixelFormat, sampled: Bool) throws -> MTLTexture {
-            let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: size, height: size,
+            let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: width, height: height,
                                                               mipmapped: sampled)
             d.storageMode = .private
             d.usage = sampled ? [.renderTarget, .shaderRead] : .renderTarget
@@ -38,21 +46,30 @@ final class ChapterMirror {
     }
 
     /// Transform the centre with the same sampled wrist used by both
-    /// geometry passes. The disk has already been checked to be rigid.
-    func visible(in frustum: WalkFrustum, actor: JourneyActor?) -> Bool {
+    /// geometry passes. The surface has already been checked to be rigid.
+    func visible(in frustum: WalkFrustum, actor: JourneyActor?, eye: SIMD3<Float>) -> Bool {
         switch source {
         case .room: return frustum.intersects(aperture)
         case .portrait(let track):
             guard let actor, actor.pose.indices.contains(track) else { return false }
-            var centre = actor.pose[track] * SIMD4(aperture.x, aperture.y, aperture.z, 1)
-            centre.w = aperture.w
-            return frustum.intersects(centre)
+            return frustum.intersects(moved(by: actor.pose[track]))
+        case .handset(let lens):
+            guard let actor, actor.pose.indices.contains(lens.track) else { return false }
+            let joint = actor.pose[lens.track]
+            return lens.facing(eye: eye, pose: joint) && frustum.intersects(moved(by: joint))
         }
+    }
+
+    private func moved(by pose: simd_float4x4) -> SIMD4<Float> {
+        var centre = pose * SIMD4(aperture.x, aperture.y, aperture.z, 1)
+        centre.w = aperture.w
+        return centre
     }
 
     /// Looking from the side reveals a little more of the far wall. Only
     /// the lens moves. The woman in the room cannot see the observer.
-    func interiorFrame(for frame: WorldFrame) -> WorldFrame {
+    func interiorFrame(for frame: WorldFrame) -> WorldFrame? {
+        if case .handset = source { return nil }
         var light = frame.godRays
         light.enabled = false
         if case .portrait = source {

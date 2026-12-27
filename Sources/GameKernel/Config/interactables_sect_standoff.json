@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "sect_standoff.exit.inspect",
+      "position": {
+        "x": 0.871,
+        "y": 6.96,
+        "z": 35.61
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望秘境出口",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sect_standoff.exit"
+    },
+    {
+      "id": "sect_standoff.circle.inspect",
+      "position": {
+        "x": 0.151,
+        "y": 6.96,
+        "z": 8.166
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "从人群间望去",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sect_standoff.circle"
+    },
+    {
+      "id": "sect_standoff.return.inspect",
+      "position": {
+        "x": -0.113,
+        "y": 6.96,
+        "z": -13.291
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看挡在弟子前的人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sect_standoff.return"
+    }
+  ]
+}

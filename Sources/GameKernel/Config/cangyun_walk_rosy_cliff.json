@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "id": "rosy_cliff",
+  "spawn": {
+    "x": -1.311,
+    "distance": -39
+  },
+  "pavingStartsAt": -14,
+  "stations": [
+    {"distance": -45, "left": -3.13, "right": 1.79, "height": 4.76, "district": "落霞峰 · 松径"},
+    {"distance": -35, "left": -4.525, "right": -0.703, "height": 7.931},
+    {"distance": -27, "left": -4.063, "right": -0.031, "height": 8.16, "district": "落霞峰 · 崖道"},
+    {"distance": -17, "left": -1.538, "right": 2.018, "height": 9.33},
+    {"distance": -7, "left": 1.134, "right": 5.012, "height": 9.77, "district": "落霞峰 · 风口"},
+    {"distance": 3, "left": -0.91, "right": 3.05, "height": 10.751},
+    {"distance": 10, "left": -2.11, "right": 2.51, "height": 10.751, "district": "落霞峰 · 寻回"},
+    {"distance": 15, "left": -2.54, "right": 2.72, "height": 10.751},
+    {"distance": 19, "left": -3.37, "right": 2.95, "height": 10.751, "district": "落霞峰 · 三位亲传"},
+    {"distance": 22, "left": -3.371, "right": 3.011, "height": 10.751}
+  ]
+}

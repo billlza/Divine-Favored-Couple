@@ -9,6 +9,7 @@ struct ChapterDrape {
     let reach: Float
     let still: Bool
     var strike: Float = 0
+    var recovery: ChapterTake.Sample?
 
     static let openAir = ChapterDrape(shelter: 0, reach: 0, still: false)
 
@@ -19,6 +20,7 @@ struct ChapterDrape {
         let arm: Int
         let forearm: Int
         let wrist: Int
+        let leftKnee, rightKnee, leftShoe, rightShoe: Int
 
         init(bones: [CharacterRigAnimation.Bone], head: Int) throws {
             func named(_ name: String) -> Int? { bones.firstIndex { $0.name == name } }
@@ -29,6 +31,15 @@ struct ChapterDrape {
                   let hand = named("hand_R"), bones[hand].parent == forearm else {
                 throw CharacterNativePackage.PackageError.invalid("rig hair chain and right wrist")
             }
+            guard let left = named("calf_L"), let right = named("calf_R"),
+                  let footL = named("foot_L"), let footR = named("foot_R"),
+                  bones[footL].parent == left, bones[footR].parent == right else {
+                throw CharacterNativePackage.PackageError.invalid("rig knee and ankle joints")
+            }
+            leftKnee = left
+            rightKnee = right
+            leftShoe = footL
+            rightShoe = footR
             self.root = root
             self.middle = middle
             self.end = end
@@ -37,6 +48,20 @@ struct ChapterDrape {
             wrist = hand
         }
     }
+
+    /// Model metres. The leading knee and the trailing shoe set opposite
+    /// sides of the skirt. The waistband remains at the animated root.
+    func skirt(in world: [simd_float4x4], joints: Joints, height: Float) -> SIMD4<Float> {
+        guard let recovery else { return .zero }
+        let hip = world[0].columns.3
+        let knee = min(world[joints.leftKnee].columns.3.z, world[joints.rightKnee].columns.3.z)
+        let ankle = max(world[joints.leftShoe].columns.3.z, world[joints.rightShoe].columns.3.z)
+        return SIMD4(max(0, height - hip.y), max(0, hip.z - knee - 0.024), max(0, ankle - hip.z - 0.088), 1)
+            * recovery.influence
+    }
+
+    static let lowerLayers: Set<String> = ["Tailored skirt_0", "Tailored sheer_0",
+                                           "Rolled edge sheer_0", "Tailored tails_0"]
 
     /// The rig composes these additional rotations around posed joints in
     /// character space. The small delayed oscillations follow her steps.

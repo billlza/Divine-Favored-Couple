@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "dead_site.four.inspect",
+      "position": {
+        "x": -1.831,
+        "y": 1.6,
+        "z": 32.411
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看看围挡外面",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "dead_site.four"
+    },
+    {
+      "id": "dead_site.search.inspect",
+      "position": {
+        "x": 0.417,
+        "y": 1.887,
+        "z": 8.19
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看两人搜查",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "dead_site.search"
+    },
+    {
+      "id": "dead_site.mist.inspect",
+      "position": {
+        "x": -0.23,
+        "y": 1.887,
+        "z": -17.825
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "观察暗处的黑雾",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "dead_site.mist"
+    }
+  ]
+}

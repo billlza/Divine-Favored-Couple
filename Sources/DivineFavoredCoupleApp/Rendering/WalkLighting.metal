@@ -29,6 +29,10 @@ struct WalkFrame {
     float4 springImpact;
     JourneyLight region;
     float4 escort, escortGround;
+    float4 morph; // first vertex, count, two shape weights
+    float4 backGround;
+    float4 water; // level, border scale, unused, -1 capture / 1 sample
+    uint soleCount;
 };
 enum class WalkAtmosphere : uint { open, valley, court, regional };
 enum class WalkSurface : uint { solid, albedo, water, cornea, silt, hillside, plaster, cliff, pine, fall, pool };
@@ -46,6 +50,7 @@ struct WalkShadow {
     float bias;
     float2 texel;
 };
+struct ChapterSole { float4 sole, axis; };
 struct FootShadows {
     float4 left;
     float4 right;
@@ -113,23 +118,75 @@ inline float walkContour(float3 p, constant WalkFrame& f) {
     }
     return f.anchor.w < -.5 ? journeyBloom(p,f.escort) : 1.;
 }
+struct WalkMorphPoint {
+    float4 firstOffset, firstNormal;
+    float4 secondOffset, secondNormal;
+};
+
+// In both passes apply the folds before the joint. The range is global
+// across the indexed draws so a UV seam can keep distinct target normals.
+inline void applyMorph(thread float3& p, thread float3& n, float4 morph,
+                        device const WalkMorphPoint* points, uint vertexID) {
+    uint index = vertexID - uint(morph.x);
+    if (index >= uint(morph.y)) return;
+    device const WalkMorphPoint& key = points[index];
+    p += key.firstOffset.xyz * morph.z + key.secondOffset.xyz * morph.w;
+    n += (key.firstNormal.xyz - n) * morph.z + (key.secondNormal.xyz - n) * morph.w;
+}
+
 struct ActorDepth { float4 clip [[position]]; float contour [[clip_distance]]; };
 vertex ActorDepth walkActorDepth(WalkPoint v [[stage_in]], constant WalkFrame& f [[buffer(1)]],
-                             device const float4x4* models [[buffer(2)]], uint id [[instance_id]]) {
-    float3 p = (models[id]*float4(v.position,1)).xyz;
-    float3 n = float3(0,1,0);
+                             device const float4x4* models [[buffer(2)]], uint id [[instance_id]],
+                             device const WalkMorphPoint* points [[buffer(4)]], uint index [[vertex_id]]) {
+    float3 p = v.position, n = float3(0,1,0);
+    applyMorph(p, n, f.morph, points, index);
+    p = (models[id]*float4(p,1)).xyz;
     journeyActorPose(p,n,f);
     return {f.projection*float4(p,1),walkContour(p,f)};
 }
 
+// Fine hair keeps its authored three-dimensional spine, with the two
+// vertices of each section sharing a frame. Widen the raster footprint,
+// never the optical radius. The fragment integrates only the real strand.
+vertex WalkVertex walkFilamentVertex(WalkPoint v [[stage_in]], constant WalkFrame& f [[buffer(1)]],
+                                    device const float4x4* models [[buffer(2)]], uint id [[instance_id]]) {
+    float4x4 m = models[id];
+    float3 across = walkNormal(v.normalOct);
+    float3 center = (m * float4(v.position - v.uv.x * across, 1.)).xyz + f.anchor.xyz;
+    float3 tangent = normalize((m * float4(v.tint.rgb * 2. - 1., 0.)).xyz);
+    float3 sight = f.eyeTime.xyz - center;
+    float3 side = cross(tangent, sight);
+    float3 axis = dot(side,side) > 1e-12 ? normalize(side) : normalize((m * float4(across,0.)).xyz);
+    float3 n = normalize(cross(axis,tangent));
+    float3 focal = float3(f.projection[0].y, f.projection[1].y, f.projection[2].y);
+    float depth = (f.projection * float4(center,1.)).w;
+    float radius = abs(v.uv.x);
+    // Guard band for one pixel of filter support down to a 512-line view.
+    float reach = radius + max(depth, 0.) / (512. * max(length(focal), .001));
+    float offset = copysign(reach, v.uv.x);
+    float3 p = center + axis * offset;
+    return {f.projection * float4(p,1.), center, n, float2(offset,radius),
+            float4(0.,0.,0.,v.tint.a), v.ambientOcclusion, walkContour(center,f)};
+}
+
+inline float hairCoverage(float2 metric, float dx, float dy) {
+    float footprint = max(1e-8, length(float2(dx,dy)));
+    float center = .5 - abs(metric.x) / footprint;
+    float halfWidth = metric.y / footprint;
+    return saturate(center + halfWidth) - saturate(center - halfWidth);
+}
+
 vertex WalkVertex walkSurfaceVertex(WalkPoint v [[stage_in]], constant WalkFrame& f [[buffer(1)]],
                                     device const float4x4* models [[buffer(2)]],
-                                    constant WalkMaterial& mat [[buffer(3)]], uint id [[instance_id]]) {
+                                    constant WalkMaterial& mat [[buffer(3)]], uint id [[instance_id]],
+                                    device const WalkMorphPoint* points [[buffer(4)]], uint index [[vertex_id]]) {
     float4x4 m = models[id];
-    float3 p = (m * float4(v.position, 1)).xyz;
+    float3 p = v.position, n = walkNormal(v.normalOct);
+    applyMorph(p, n, f.morph, points, index);
+    p = (m * float4(p, 1)).xyz;
     float3 a = m[0].xyz, b = m[1].xyz, c = m[2].xyz;
     float3x3 normals(cross(b,c), cross(c,a), cross(a,b));
-    float3 n = normalize(normals * walkNormal(v.normalOct));
+    n = normalize(normals * n);
     journeyActorPose(p,n,f);
     float4 tint = v.tint;
     float occlusion = mat.response.w > 1.5 ? v.ambientOcclusion : 0.0;
@@ -167,7 +224,13 @@ vertex WalkVertex walkSurfaceVertex(WalkPoint v [[stage_in]], constant WalkFrame
         p = journeyMotion(kind, p, v.uv, f.eyeTime.w, f.region.event);
         passageMotion(kind, p, n, v.uv, f.eyeTime.w, f.region);
     }
-    return {f.projection * float4(p,1), p, n, v.uv, tint, occlusion, walkContour(p,f)};
+    float contour = walkContour(p,f);
+    if (f.water.w < 0.) {
+        // Preserve signed distances across large bank triangles.
+        float level = p.y - f.water.x;
+        contour = f.anchor.w < -.5 ? min(contour, level) : level;
+    }
+    return {f.projection * float4(p,1), p, n, v.uv, tint, occlusion, contour};
 }
 
 static float daylightVisible(float3 p, constant WalkShadow& s, depth2d<float> map, bool casterOnly = false) {
@@ -217,6 +280,40 @@ static float3 rippleNormal(float2 p, float time) {
     float b = sin(dot(p, float2(-21., 93.)) - 2.31 * time);
     float c = cos(dot(p, float2(137., 23.)) + 3.04 * time);
     return normalize(float3(.014*a - .006*b + .008*c, 1., .01*a + .023*b + .002*c));
+}
+
+// Average short crests where more than one would land on a pixel.
+// Advect the fine capillaries separately from the broader current.
+static float3 riverNormal(float2 p, float footprint, float t) {
+    float2 q = p + float2(.321,-.034)*t;
+    float curl = journeyNoise(q*1.83) - .5;
+    float2 fine = q*float2(8.1,17.3)+float2(-.91,.77)*t;
+    float crosswave = journeyNoise(fine+curl) - .5;
+    float along = journeyNoise(float2(19.3,7.6)*q+float2(.37,.81)*t) - .5;
+    float visible = 1. - smoothstep(.012,.12,footprint);
+    float2 wave = float2(sin(11.27*q.x+4.32*q.y+curl*4.1),cos(5.74*q.x-14.41*q.y+curl*5.3));
+    float2 slope = .014*wave*(1.-smoothstep(.1,.41,footprint)) + .053*float2(along,crosswave)*visible;
+    return normalize(float3(slope.x,1,slope.y));
+}
+
+static float3 reflectedRiver(float3 p, float3 v, float3 n, float3 base, float3 light,
+                             float footprint, float specular, constant WalkFrame& f,
+                             texture2d<float> reflection) {
+    constexpr sampler stream(filter::linear, mip_filter::linear, address::clamp_to_edge);
+    float4 clip = f.projection * float4(p,1);
+    float2 uv = .5 + float2(.5,-.5) * f.water.y * clip.xy / max(clip.w,.001);
+    float2 drift = float2(f.projection[0].x*n.x + f.projection[2].x*n.z,
+                          -f.projection[1].y*(n.z*v.z+n.x*v.x));
+    float distance = length(f.eyeTime.xyz-p);
+    float scale = .126 + .11*saturate(distance*.12);
+    uv += clamp(drift*scale, float2(-.046), float2(.046));
+    float3 sample = reflection.sample(stream, uv, level(.37 + 1.81*smoothstep(.007,.114,footprint))).rgb;
+    float3 linear = pow(max(sample,0.), float3(2.2));
+    linear /= max(.08, 1.-.36*linear);
+    float fresnel = .032 + .89*pow(1.-saturate(dot(v,n)),4.);
+    float current = journeyNoise(p.xz*float2(.69,1.71)+f.eyeTime.w*float2(.17,.032));
+    float3 bed = base*(.44+.67*current)*(.39+.61*light);
+    return mix(bed,linear,fresnel) + float3(.074,.069,.05)*specular;
 }
 
 static float3 walkDisplay(float3 lit) {
@@ -471,6 +568,7 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
     constant WalkMaterial& mat [[buffer(1)]], constant WalkShadow& terrain [[buffer(2)]],
     constant WalkShadow& hills [[buffer(5)]], depth2d<float> hillDepth [[texture(6)]],
     constant FootShadows& feet [[buffer(6)]],
+    constant ChapterSole* soles [[buffer(8)]],
     constant WalkShadow& traveller [[buffer(3)]], constant WalkShadow& dummy [[buffer(4)]], texture2d<float> albedo [[texture(0)]],
     texture2d<float> surface [[texture(1)]], depth2d<float> staticDepth [[texture(2)]],
     depth2d<float> movingDepth [[texture(3)]], texture2d<float> sky [[texture(4)]], depth2d<float> dummyDepth [[texture(5)]], sampler tiles [[sampler(0)]], constant SwordLamps& lamps [[buffer(7)]]) {
@@ -486,7 +584,9 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         base *= mix(float3(dot(photo,float3(.2126,.7152,.0722))),photo,mat.response.y);
     }
     float3 n = normalize(v.normal);
-    if (mat.response.w > .5) { base = mix(base, v.tint.rgb, saturate(v.tint.a)); }
+    if (mat.emission.w == float(JourneySurface::fineHair)) {
+        base *= mix(.81,1.21,v.tint.w);
+    } else if (mat.response.w > .5) { base = mix(base, v.tint.rgb, saturate(v.tint.a)); }
     else { n = normalize(cross(dy,dx)); base *= mix(float3(1),v.tint.rgb,.2); }
     n = faceforward(n, -V, n);
     if (finish == WalkSurface::cliff) base = exposedCliff(v.world, n, dx, dy);
@@ -518,7 +618,11 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
     if (kind == JourneySurface::mountain || kind == JourneySurface::alpine || kind == JourneySurface::basalt) {
         base = journeyRidge(kind, v.world, n, base);
     }
-    if (kind == JourneySurface::water) n = rippleNormal(v.world.xz, f.eyeTime.w);
+    float footprint = max(length(dx.xz), length(dy.xz));
+    bool stream = kind == JourneySurface::water && f.water.w > 0.;
+    if (kind == JourneySurface::water) {
+        n = stream ? riverNormal(v.world.xz, footprint, f.eyeTime.w) : rippleNormal(v.world.xz, f.eyeTime.w);
+    }
     bool water = finish == WalkSurface::water && n.y > .9;
     if (water || finish == WalkSurface::pool) n = rippleNormal(v.world.xz, f.eyeTime.w);
     float rough = mat.response.x;
@@ -604,14 +708,33 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
     if (regional) {
         radiance = journeyRadiance(kind, radiance, mat.emission.rgb, v.world, v.uv, n, V, f.eyeTime.w, f.region.event);
         radiance = passageLight(kind, radiance, v.world, n, V, L, v.uv, f.eyeTime.w, f.region);
-        if (kind == JourneySurface::livingGlass || kind == JourneySurface::portraitGlass) {
+        if (kind == JourneySurface::livingGlass || kind == JourneySurface::portraitGlass ||
+            kind == JourneySurface::handsetGlass) {
             constexpr sampler glass(filter::linear, mip_filter::linear, address::clamp_to_edge);
-            float3 room = albedo.sample(glass, v.uv, gradient2d(uvDx,uvDy)).rgb;
+            bool selfie = kind == JourneySurface::handsetGlass;
+            float2 flip = float2(selfie ? -1. : 1., 1.);
+            float2 feed = .5 + (v.uv - .5) * flip;
+            float3 room = albedo.sample(glass, feed, gradient2d(uvDx*flip, uvDy*flip)).rgb;
             // Undo walkDisplay once before applying the air in front of the disk.
             float3 e = pow(max(room, 0.), float3(2.2));
             float edge = smoothstep(.462,.501,length(v.uv-.5));
             float3 live = e / max(.08, 1. - .36 * e);
-            if (kind == JourneySurface::portraitGlass) {
+            if (selfie) {
+                // Selfie viewfinder. Keep the live image underneath the
+                // recording light and thin corner guides, even when tilted.
+                float2 unit = float2(16.,9.);
+                float2 margin = (.5-abs(v.uv-.5))*unit;
+                float2 stroke = 1.-smoothstep(.014,.051,abs(margin-.381));
+                float guide = max(stroke.x,stroke.y)*smoothstep(.305,.369,min(margin.x,margin.y))*
+                              (1.-smoothstep(1.021,1.089,max(margin.x,margin.y)));
+                float dotDist = length((v.uv-float2(.091,.123))*unit);
+                float rec = 1.-smoothstep(.176,.232,dotDist);
+                float angle = 1.-saturate(dot(n,V));
+                float3 glare = sky.sample(panorama,dawnUV(reflection),level(1.)).rgb*f.region.sky.xyz;
+                radiance = mix(live*1.19,glare,.047+.23*pow(angle,3.));
+                radiance = mix(radiance,float3(1.33),.767*guide);
+                radiance = mix(radiance,float3(2.21,.057,.013),rec);
+            } else if (kind == JourneySurface::portraitGlass) {
                 float age = f.region.event.w;
                 float wave = length(v.uv-.5);
                 float roll = journeyNoise(v.uv*11.+age*.57);
@@ -638,13 +761,42 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
             radiance = journeyAlloy(base,v.world,n,V,light,L,environment*f.region.sky.xyz,visible,rough);
         }
         if (kind == JourneySurface::water) {
-            float3 environment = sky.sample(panorama,dawnUV(reflection),level(3)).rgb;
-            radiance = journeyWater(v.world,V,n,base,environment,f.eyeTime.w,f.region);
+            if (stream) {
+                radiance = reflectedRiver(v.world, V, n, base, light, footprint, visible*gloss, f, albedo);
+            } else {
+                float3 environment = sky.sample(panorama,dawnUV(reflection),level(3)).rgb;
+                radiance = journeyWater(v.world,V,n,base,environment,f.eyeTime.w,f.region);
+            }
         }
+    }
+    // Each footprint is evaluated against the actual receiving surface.
+    // A shoe in the air loses its small contact shadow independently of
+    // the full actor's light-space projection.
+    if (f.soleCount != 0 && n.y > .28) {
+        float through = 1.;
+        for (uint i = 0; i < f.soleCount; ++i) {
+            float4 mark = soles[i].sole;
+            float3 delta = v.world - mark.xyz;
+            if (abs(delta.y) > .067 || dot(delta.xz,delta.xz) > .221) continue;
+            float4 shape = soles[i].axis;
+            float3 receiver = mark.xyz + delta * shape.z;
+            float ambient = .27 * exp(-dot(delta.xz,delta.xz)*shape.z*shape.z*15.9)
+                * (1.-smoothstep(.014,.067,abs(delta.y)));
+            through *= (1.-underShoe(receiver, mark, shape.xy)) * (1.-ambient);
+        }
+        radiance *= through;
     }
     if (f.escortGround.w>0. && n.y>.3) {
         float3 offset=v.world-f.escortGround.xyz;
         float hem=exp(-dot(offset.xz,offset.xz)*17.);
+        if (f.backGround.w > 0.) {
+            float2 span = f.backGround.xz - f.escortGround.xz;
+            float u = saturate(dot(offset.xz, span) / max(dot(span, span), 1.e-6));
+            float2 radial = offset.xz - u * span;
+            float width = mix(.356, .231, smoothstep(.64, 1., u));
+            float shade = exp(-dot(radial, radial)/(width*width));
+            hem = mix(hem, shade, f.backGround.w);
+        }
         radiance*=1.-f.escortGround.w*hem*(1.-smoothstep(.025,.102,abs(offset.y)));
     }
     if (feet.drape.w > 0 && n.y > .3 && abs(v.world.y - feet.drape.y) < .075) {
@@ -684,6 +836,10 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         // depth composite. The final picture is opaque again after SSAO.
         float4 air = journeyAir(radiance,v.world,f.eyeTime,L,f.region);
         float3 scene = shieldedSea(air.rgb, f.eyeTime.xyz, v.world-f.eyeTime.xyz, f.region);
+        if (kind == JourneySurface::fineHair) {
+            float opacity = hairCoverage(v.uv, uvDx.x, uvDy.x) * v.tint.w;
+            return float4(walkDisplay(scene), opacity);
+        }
         return float4(walkDisplay(scene), air.a);
     }
     return float4(walkDisplay(radiance), mat.color.a);

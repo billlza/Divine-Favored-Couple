@@ -554,15 +554,16 @@ public final class Character3DRenderer {
         // 绑定顶点缓冲区
         encoder.setVertexBuffer(meshData.vertices, offset: 0, index: 0)
         
-        var collarBound: Bool?
+        var boundDrape: SIMD4<Float>?
         var readingDepth = false
         for submesh in meshData.submeshes {
             if let player = authoredRigPlayer {
                 let follows = group == .hair && player.nape.z > 0 && HairLayers.followsCollar(submesh.id)
-                if follows != collarBound {
-                    var collar = follows ? player.nape : .zero
-                    encoder.setVertexBytes(&collar, length: MemoryLayout<SIMD4<Float>>.stride, index: 4)
-                    collarBound = follows
+                var drape = follows ? player.nape : SIMD4<Float>.zero
+                if player.skirt.w > 0, ChapterDrape.lowerLayers.contains(submesh.id) { drape = player.skirt }
+                if drape != boundDrape {
+                    encoder.setVertexBytes(&drape, length: MemoryLayout<SIMD4<Float>>.stride, index: 4)
+                    boundDrape = drape
                 }
             }
             let authored = characterAsset.authoredMaterials[submesh.materialId]

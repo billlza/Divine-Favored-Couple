@@ -1,0 +1,20 @@
+{
+  "version": 3,
+  "id": "sect_sendoff",
+  "spawn": {
+    "x": 0,
+    "distance": -35
+  },
+  "pavingStartsAt": -40,
+  "stations": [
+    {"distance": -41, "left": -2.35, "right": 2.35, "height": 0.217, "district": "剑阁 · 云阶"},
+    {"distance": -30, "left": -2.57, "right": 2.57, "height": 2.351},
+    {"distance": -22, "left": -2.871, "right": 2.251, "height": 4.35, "district": "剑阁 · 宗主殿前"},
+    {"distance": -13, "left": -1.878, "right": 2.198, "height": 4.35},
+    {"distance": -6, "left": -2.01, "right": 2.01, "height": 4.35, "district": "剑阁 · 列队"},
+    {"distance": 5, "left": -2.047, "right": 2.047, "height": 4.35},
+    {"distance": 14, "left": -2.171, "right": 2.171, "height": 4.35, "district": "剑阁 · 长老席前"},
+    {"distance": 19, "left": -2.46, "right": 2.46, "height": 4.35},
+    {"distance": 23, "left": -2.437, "right": 2.437, "height": 4.35}
+  ]
+}

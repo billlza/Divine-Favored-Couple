@@ -86,6 +86,17 @@ struct WalkFrustum {
         far = plane(w - z)
     }
 
+    /// Reject a long, thin surface only when an entire box lies behind
+    /// one clip plane. A sphere around a river often contains the whole road.
+    func intersects(_ bounds: WalkBounds) -> Bool {
+        let centre = SIMD4((bounds.high + bounds.low) * 0.5, 1)
+        let extent = SIMD4((bounds.high - bounds.low) * 0.5, 0)
+        func visible(_ plane: SIMD4<Float>) -> Bool {
+            simd_dot(centre, plane) + simd_dot(extent, simd_abs(plane)) >= 0
+        }
+        return visible(left) && visible(right) && visible(top) && visible(bottom) && visible(near) && visible(far)
+    }
+
     func intersects(_ sphere: SIMD4<Float>) -> Bool {
         let p = SIMD4(sphere.x, sphere.y, sphere.z, 1)
         let edge = -sphere.w

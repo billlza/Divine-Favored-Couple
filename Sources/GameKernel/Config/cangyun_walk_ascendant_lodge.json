@@ -1,0 +1,27 @@
+{
+  "version": 3,
+  "id": "ascendant_lodge",
+  "spawn": {
+    "x": 0,
+    "distance": -32
+  },
+  "pavingStartsAt": -36,
+  "roofs": [
+    {
+      "near": -17.53,
+      "far": 18.79,
+      "height": 11.468
+    }
+  ],
+  "stations": [
+    {"distance": -37, "left": -2.03, "right": 2.03, "height": 5.247, "district": "升仙楼 · 飞舟泊台"},
+    {"distance": -23, "left": -2.34, "right": 2.5, "height": 5.247},
+    {"distance": -15, "left": -2.111, "right": 2.111, "height": 6.624, "district": "升仙楼 · 高廊"},
+    {"distance": -6, "left": -2.146, "right": 2.146, "height": 6.624, "district": "升仙楼 · 楼门"},
+    {"distance": 1, "left": -1.67, "right": 1.67, "height": 6.624},
+    {"distance": 7, "left": -2.334, "right": 1.514, "height": 6.624, "district": "升仙楼 · 候舟厅"},
+    {"distance": 14, "left": -2.334, "right": 1.748, "height": 6.624},
+    {"distance": 16.47, "left": -2.446, "right": 1.766, "height": 6.624, "district": "升仙楼 · 失物"},
+    {"distance": 18.79, "left": -2.427, "right": 1.853, "height": 6.624}
+  ]
+}

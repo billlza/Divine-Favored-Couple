@@ -1,0 +1,22 @@
+{
+  "version": 3,
+  "id": "tianquan",
+  "spawn": {
+    "x": -1.71,
+    "distance": -43
+  },
+  "pavingStartsAt": -48,
+  "stations": [
+    {"distance": -49, "left": -5.221, "right": 0.281, "height": 1.061, "district": "天泉城 · 外街"},
+    {"distance": -41, "left": -3.452, "right": 1.03, "height": 1.223},
+    {"distance": -33, "left": -2.473, "right": 2.473, "height": 1.326, "district": "天泉城 · 应试人群"},
+    {"distance": -20, "left": -1.094, "right": 2.634, "height": 1.326},
+    {"distance": -12, "left": -1.671, "right": 1.671, "height": 1.326, "district": "问道台 · 台阶"},
+    {"distance": -6, "left": -1.713, "right": 1.713, "height": 2.731},
+    {"distance": 3.5, "left": -2.47, "right": 2.47, "height": 2.731, "district": "问道台 · 灵犀谷门前"},
+    {"distance": 11.43, "left": -1.484, "right": 3.044, "height": 2.731},
+    {"distance": 16.2, "left": -2.499, "right": 2.941, "height": 2.731, "district": "问道台 · 来人"},
+    {"distance": 21, "left": -2.717, "right": 2.717, "height": 2.731},
+    {"distance": 24, "left": -2.713, "right": 2.713, "height": 2.731}
+  ]
+}

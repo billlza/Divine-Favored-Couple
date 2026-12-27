@@ -20,6 +20,8 @@ final class WalkDaylight {
     let valleyShadow: ShadowUniforms
     private let dummyShadow: ShadowUniforms
     let geometry: MTLRenderPipelineState
+    /// Allocated only when the scene contains thin, alpha-composited locks.
+    let fineHair: (pipeline: MTLRenderPipelineState, depth: MTLDepthStencilState)?
     let depth: MTLDepthStencilState
     let tiles: MTLSamplerState
     private let skyPipeline: MTLRenderPipelineState
@@ -35,6 +37,10 @@ final class WalkDaylight {
         var region = JourneyLighting.Uniforms()
         var escort: SIMD4<Float> = .zero
         var escortGround: SIMD4<Float> = .zero
+        var morph: SIMD4<Float> = .zero
+        var backGround: SIMD4<Float> = .zero
+        var water: SIMD4<Float> = .zero
+        var soleCount: UInt32 = 0
     }
 
     struct Surface {
@@ -60,7 +66,8 @@ final class WalkDaylight {
         self.springImpact = springImpact.map { SIMD4($0, 1) } ?? .zero
         self.isTrainingCourt = isTrainingCourt
         guard let library = MetalLibraryLoader.loadLibrary(device: device) else { throw Failure.invalidAsset }
-        func pipeline(_ vertex: String, _ fragment: String?, mesh: Bool, depthOnly: Bool = false) throws -> MTLRenderPipelineState {
+        func pipeline(_ vertex: String, _ fragment: String?, mesh: Bool,
+                      depthOnly: Bool = false, blend: Bool = false) throws -> MTLRenderPipelineState {
             let pass = MTLRenderPipelineDescriptor()
             guard let function = library.makeFunction(name: vertex) else { throw Failure.invalidAsset }
             pass.vertexFunction = function
@@ -68,6 +75,15 @@ final class WalkDaylight {
                 guard let function = library.makeFunction(name: fragment) else { throw Failure.invalidAsset }
                 pass.fragmentFunction = function
                 if !depthOnly { pass.colorAttachments[0].pixelFormat = colorFormat }
+            }
+            if blend {
+                guard let color = pass.colorAttachments[0] else { throw Failure.invalidAsset }
+                // The opaque pass stores fog transmission in alpha for the
+                // depth composite. Blend the strand colour only.
+                color.writeMask = [.red, .green, .blue]
+                color.isBlendingEnabled = true
+                color.sourceRGBBlendFactor = .sourceAlpha
+                color.destinationRGBBlendFactor = .oneMinusSourceAlpha
             }
             pass.vertexDescriptor = mesh ? layout : nil
             pass.depthAttachmentPixelFormat = .depth32Float
@@ -97,8 +113,15 @@ final class WalkDaylight {
         descriptor.isDepthWriteEnabled = true
         guard let depth = device.makeDepthStencilState(descriptor: descriptor) else { throw Failure.allocationFailed }
         self.depth = depth
-        descriptor.depthCompareFunction = .always
         descriptor.isDepthWriteEnabled = false
+        if materials.contains(where: { $0.journeySurface == .fineHair }) {
+            guard let readOnly = device.makeDepthStencilState(descriptor: descriptor)
+            else { throw Failure.allocationFailed }
+            fineHair = (try pipeline("walkFilamentVertex", "walkSurfaceFragment", mesh: true, blend: true), readOnly)
+        } else {
+            fineHair = nil
+        }
+        descriptor.depthCompareFunction = .always
         guard let skyDepth = device.makeDepthStencilState(descriptor: descriptor) else { throw Failure.allocationFailed }
         self.skyDepth = skyDepth
 

@@ -116,32 +116,60 @@ struct CangyunRuntimeScene {
     let hasTrainingDummy: Bool
     let daylight: WalkDaylight
     let inspections: [String: CameraPose]
+    private(set) var replays: [ChapterReplay] = []
     let mirror: ChapterMirror?
     let faceGuard: ArenaFaceGuard?
+    let morph: JourneyMorph?
+    let river: RiverReflection?
+    let lamp: HandLamp?
+
+    func bindGeometry(_ encoder: MTLRenderCommandEncoder) {
+        encoder.setVertexBuffer(vertices, offset: 0, index: 0)
+        // Metal needs a valid binding even when the range is empty.
+        encoder.setVertexBuffer(morph?.buffer ?? vertices, offset: 0, index: 4)
+    }
 
     /// Must match WalkAtmosphere in WalkLighting.metal.
     private enum Atmosphere: UInt32 { case open, valley, court, regional }
 
     func encode(_ encoder: MTLRenderCommandEncoder, viewProjection: simd_float4x4,
                 eye: SIMD3<Float>, time: Float, event: ChapterPerformance.Phase? = nil,
-                actor: JourneyActor? = nil, character: Character3DRenderer? = nil, horizonOrigin: SIMD3<Float>? = nil,
+                actor: JourneyActor? = nil, water: RiverReflection.Pass = .off, sampleLiveSurfaces: Bool = true,
+                character: Character3DRenderer? = nil, horizonOrigin: SIMD3<Float>? = nil,
                 dummyPosition: SIMD3<Float>? = nil, swordLamps: SwordLamps = .init()) {
         var nearFrame = daylight.frame(projection: viewProjection, eye: eye, time: time)
+        nearFrame.water = water.uniform
         if let event {
             nearFrame.region.key.w = Float(event.action.rawValue)
             nearFrame.region.event = event.originAndAge
+            nearFrame.region.impactLight = event.impactLight
             switch route {
             case .executionDais: nearFrame.region.plumeRadii.x = 30.17
             case .lotusSea: nearFrame.region.plumeRadii.y = 86
             case .centuryAvenue: nearFrame.region.plumeRadii.z = 53.7
+            case .deadSite: nearFrame.region.plumeRadii.w = 0.389
             default: break
             }
         }
-        if let actor { nearFrame.escortGround = actor.contact }
+        if let actor {
+            nearFrame.escortGround = actor.contact
+            nearFrame.backGround = actor.back
+            if let lamp {
+                lamp.apply(to: &nearFrame.region, joint: actor.pose[lamp.track])
+            }
+        }
+        let contacts: [ChapterFooting.Contact]
+        if let marks = daylight.motion?.soles, let actor {
+            contacts = marks.map { $0.contact(pose: actor.pose) }
+        } else {
+            contacts = []
+        }
+        nearFrame.soleCount = UInt32(contacts.count)
         daylight.begin(encoder, frame: nearFrame, character: character, dummyPosition: dummyPosition, actor: actor)
+        ChapterFooting.bind(contacts, encoder: encoder)
         var lamps = swordLamps
         encoder.setFragmentBytes(&lamps,length:MemoryLayout<SwordLamps>.stride,index:7)
-        encoder.setVertexBuffer(vertices, offset: 0, index: 0)
+        bindGeometry(encoder)
         let atmosphere: Atmosphere
         if daylight.isTrainingCourt { atmosphere = .court }
         else if route == .pingxi { atmosphere = .valley }
@@ -160,11 +188,23 @@ struct CangyunRuntimeScene {
             let position = renderer.modelMatrix.columns.3
             return SIMD3(position.x, position.y, position.z)
         }
+        var drawingHair = false
         for batch in batches {
             let part = parts[batch.part], material = materials[part.material]
+            if !drawingHair, material.journeySurface == .fineHair, let pass = daylight.fineHair {
+                encoder.setRenderPipelineState(pass.pipeline)
+                encoder.setDepthStencilState(pass.depth)
+                drawingHair = true
+            }
             let diffuse: MTLTexture
-            if material.journeySurface.isMirror {
-                guard let mirror, mirror.visible(in: frustum, actor: actor) else { continue }
+            if material.journeySurface == .water {
+                switch water {
+                case .reflected: continue
+                case .surface(let channel): diffuse = channel.image
+                case .off: diffuse = material.texture ?? daylight.sky
+                }
+            } else if material.journeySurface.isMirror {
+                guard sampleLiveSurfaces, let mirror, mirror.visible(in: frustum, actor: actor, eye: eye) else { continue }
                 diffuse = mirror.image
             } else {
                 diffuse = material.reflection ?? material.texture ?? daylight.sky
@@ -207,6 +247,10 @@ struct CangyunRuntimeScene {
             batch.encode(encoder, parts: parts, indices: indices,
                          frustum: material.journeySurface.movesBeyondBounds ? nil : frustum, pose: actor?.pose ?? [])
         }
+        if drawingHair {
+            encoder.setRenderPipelineState(daylight.geometry)
+            encoder.setDepthStencilState(daylight.depth)
+        }
     }
 
     enum LoadError: LocalizedError {
@@ -223,7 +267,10 @@ struct CangyunRuntimeScene {
     }
 
     private struct Manifest: Decodable {
-        struct Material: Decodable {
+        enum MaterialBinding: String, Decodable { case indexed }
+        let materialBinding: MaterialBinding?
+
+        struct Material: Decodable, Hashable {
             let name: String
             let journeySurface: JourneySurface?
             let emission: SIMD3<Float>?
@@ -266,7 +313,10 @@ struct CangyunRuntimeScene {
         let lighting: JourneyLighting?
         let motion: JourneyMotion?
         let inspections: [JourneyInspection]?
+        let replays: [ChapterReplay.Take]?
         let faceGuard: ArenaFaceGuard.Fitting?
+        let cloth: JourneyMorph.Binding?
+        let expression: JourneyMorph.Binding?
         let sourceRouteSHA256: String?
         let shaded: Bool?
         let vertexStride: Int
@@ -277,6 +327,32 @@ struct CangyunRuntimeScene {
         let materials: [Material]
         let parts: [Part]
         let instances: [Instance]
+
+        /// A single swatch can serve many independently moving parts.
+        /// Each draw stays on its own joint and keeps its exact position
+        /// in the index buffer. A second slot for the same swatch is stale.
+        func validateIndexedPalette() throws {
+            guard materialBinding == .indexed else { return }
+            guard version == 3, lighting != nil, materials.count < parts.count,
+                  Set(materials).count == materials.count, parts.count == instances.count
+            else { throw LoadError.invalidAsset }
+            struct Assignment: Hashable {
+                let anchor: Anchor?
+                let joint: Int?
+                let slot: Int
+            }
+            var draws = Set<Assignment>()
+            var seen = Set<Int>()
+            for (i, part) in parts.enumerated() {
+                guard instances[i].part == i, materials.indices.contains(part.material),
+                      draws.insert(Assignment(anchor: part.anchor, joint: part.track, slot: part.material)).inserted
+                else { throw LoadError.invalidAsset }
+                if seen.insert(part.material).inserted, part.material != seen.count - 1 {
+                    throw LoadError.invalidAsset
+                }
+            }
+            guard seen.count == materials.count else { throw LoadError.invalidAsset }
+        }
         let sha256: String
     }
 
@@ -303,7 +379,10 @@ struct CangyunRuntimeScene {
                                  device: MTLDevice, colorFormat: MTLPixelFormat) throws -> Self {
         let manifest = try JSONDecoder().decode(Manifest.self, from: Data(contentsOf: url))
         let regional = manifest.lighting != nil
-        guard (route == .arenaFinal) == (manifest.faceGuard != nil) else { throw LoadError.invalidAsset }
+        let speaker = JourneyMorph.Purpose.expression(for: route)
+        guard (route == .arenaFinal) == (manifest.faceGuard != nil),
+              (route == .arenaFinal) == (manifest.cloth != nil),
+              (speaker != nil) == (manifest.expression != nil) else { throw LoadError.invalidAsset }
         let faceGuard = try manifest.faceGuard.map { try ArenaFaceGuard($0, device: device) }
         let walkway = try route.map(CangyunWalkRoute.load)
         let inspections = try JourneyInspection.checked(manifest.inspections, route: walkway)
@@ -419,7 +498,10 @@ struct CangyunRuntimeScene {
         }
         let cue = route.flatMap { ChapterPerformance.cue(for: $0) }
         let tracks = Set(manifest.parts.compactMap(\.track))
+        guard (route == .tianquan) == (manifest.motion?.heroine != nil) else { throw LoadError.invalidAsset }
+        try manifest.validateIndexedPalette()
         if let motion = manifest.motion {
+            try motion.heroine?.validate()
             guard let cue, cue.action == .sequence, manifest.version == 3 else { throw LoadError.invalidAsset }
             try motion.validate(duration: cue.duration, used: tracks)
         } else if !tracks.isEmpty || cue?.action == .sequence {
@@ -445,6 +527,12 @@ struct CangyunRuntimeScene {
             }
             let glance = try part.glance.map(Glance.init)
             let material = materials[part.material]
+            if material.journeySurface == .fineHair {
+                let range = part.firstIndex..<(part.firstIndex + part.indexCount)
+                guard part.anchor == .sequence, material.texture == nil, material.detail == nil,
+                      layout.validHair(vertices: data, indices: indexData, range: range)
+                else { throw LoadError.invalidAsset }
+            }
             guard glance == nil || (manifest.version == 3 && route == .pingxi && part.anchor == nil &&
                                     material.response.z == 0 && !material.horizon && material.reflection == nil) else {
                 throw LoadError.invalidAsset
@@ -459,6 +547,11 @@ struct CangyunRuntimeScene {
             }
             return Part(anchor: part.anchor, track: part.track, glance: glance, blink: blink, start: part.firstIndex,
                         count: part.indexCount, material: part.material)
+        }
+        let morph = try (manifest.cloth ?? manifest.expression).map { binding in
+            guard let motion = manifest.motion else { throw LoadError.invalidAsset }
+            return try JourneyMorph(binding, for: speaker ?? .collapse, motion: motion, parts: parts, vertices: data,
+                                    indices: indexData, device: device)
         }
         guard parts.contains(where: { $0.anchor == .flyingSword }) == (walkway?.flight != nil) else {
             throw LoadError.invalidAsset
@@ -506,9 +599,29 @@ struct CangyunRuntimeScene {
         guard layout != .painted || grouped.count == parts.count else {
             throw LoadError.invalidAsset
         }
+        var lamp: HandLamp?
+        let optics = manifest.materials.indices.filter { manifest.materials[$0].name == "Detail_searchLens" }
+        if route == .deadSite {
+            guard optics.count == 1, let material = optics.first,
+                  materials[material].journeySurface == .lantern, materials[material].texture == nil,
+                  materials[material].detail == nil, materials[material].reflection == nil,
+                  simd_reduce_min(materials[material].emission) > 0 else { throw LoadError.invalidAsset }
+            let caps = parts.indices.filter { parts[$0].material == material }
+            guard caps.count == 1, let id = caps.first,
+                  let placements = grouped[id], placements.count == 1, let placement = placements.first,
+                  simd_equal(placement.matrix, matrix_identity_float4x4), parts[id].anchor == .sequence,
+                  let track = parts[id].track, let joints = manifest.motion?.tracks, joints.indices.contains(track),
+                  joints[track].name == "Chen | hold", joints[track].appearance == nil, joints[track].hemScale == nil
+            else { throw LoadError.invalidAsset }
+            let range = parts[id].start..<(parts[id].start + parts[id].count)
+            let bounds = try layout.bounds(vertices: data, indices: indexData, range: range)
+            lamp = try HandLamp(track: track, centre: joints[track].pivot, lens: bounds)
+        } else if !optics.isEmpty {
+            throw LoadError.invalidAsset
+        }
         let glass = materials.indices.filter { materials[$0].journeySurface.isMirror }
         var mirror: ChapterMirror?
-        if route == .gateMirror || route == .ascensionDesk {
+        if route == .gateMirror || route == .ascensionDesk || route == .bloodKiln {
             guard glass.count == 1, let material = glass.first,
                   materials[material].texture == nil, materials[material].detail == nil,
                   materials[material].reflection == nil else { throw LoadError.invalidAsset }
@@ -517,27 +630,50 @@ struct CangyunRuntimeScene {
                   let placements = grouped[id], placements.count == 1, let placement = placements.first,
                   simd_equal(placement.matrix, matrix_identity_float4x4) else { throw LoadError.invalidAsset }
             let part = parts[id]
+            let range = part.start..<(part.start + part.count)
             let source: ChapterMirror.Source
-            let diameter: ClosedRange<Float>
+            let aperture: SIMD4<Float>
             if route == .gateMirror {
                 guard part.anchor == nil, part.track == nil, materials[material].journeySurface == .livingGlass
                 else { throw LoadError.invalidAsset }
-                diameter = 2...4
+                aperture = try layout.aperture(vertices: data, indices: indexData, range: range, diameter: 2...4)
                 try Task.checkCancellation()
                 source = .room(try .load(.soulRoom, device: device, colorFormat: colorFormat))
             } else {
-                guard part.anchor == .sequence, materials[material].journeySurface == .portraitGlass,
-                      let track = part.track, let tracks = manifest.motion?.tracks, tracks.indices.contains(track),
-                      tracks[track].name == "Yu Ci | wrist", tracks[track].hemScale == nil,
+                guard part.anchor == .sequence, let track = part.track, let tracks = manifest.motion?.tracks,
+                      tracks.indices.contains(track), tracks[track].hemScale == nil,
                       tracks[track].appearance == nil else { throw LoadError.invalidAsset }
-                diameter = 0.21...0.35
-                source = .portrait(track: track)
+                if route == .bloodKiln {
+                    guard materials[material].journeySurface == .handsetGlass,
+                          tracks[track].name == "Broadcast | stabilizer" else { throw LoadError.invalidAsset }
+                    let lens = try layout.handset(vertices: data, indices: indexData, range: range, track: track)
+                    guard simd_distance(lens.centre, tracks[track].pivot + lens.forward * 0.00623) < 0.0001
+                    else { throw LoadError.invalidAsset }
+                    aperture = lens.aperture
+                    source = .handset(lens)
+                } else {
+                    guard materials[material].journeySurface == .portraitGlass,
+                          tracks[track].name == "Yu Ci | wrist" else { throw LoadError.invalidAsset }
+                    aperture = try layout.aperture(vertices: data, indices: indexData, range: range, diameter: 0.21...0.35)
+                    source = .portrait(track: track)
+                }
             }
-            let aperture = try layout.aperture(vertices: data, indices: indexData,
-                                               range: part.start..<(part.start + part.count), diameter: diameter)
             mirror = try ChapterMirror(source: source, aperture: aperture, device: device, colorFormat: colorFormat)
         } else if !glass.isEmpty {
             throw LoadError.invalidAsset
+        }
+        var river: RiverReflection?
+        if route == .mountainPatrol {
+            let water = parts.indices.filter { materials[parts[$0].material].journeySurface == .water }
+            guard water.count == 1, let id = water.first, parts[id].anchor == nil,
+                  let placements = grouped[id], placements.count == 1, let channel = placements.first,
+                  simd_equal(channel.matrix, matrix_identity_float4x4) else { throw LoadError.invalidAsset }
+            let part = parts[id]
+            let surface = materials[part.material]
+            guard surface.texture == nil, surface.reflection == nil, surface.detail == nil
+            else { throw LoadError.invalidAsset }
+            let bounds = try layout.bounds(vertices: data, indices: indexData, range: part.start..<(part.start+part.count))
+            river = try RiverReflection(bounds: bounds, device: device, format: colorFormat)
         }
         var springImpact: SIMD3<Float>?
         for (id, part) in parts.enumerated() where materials[part.material].surface == .pool {
@@ -554,9 +690,16 @@ struct CangyunRuntimeScene {
         // Only static, repeated props can share bindings. Keep the authored
         // order of singletons, moving anchors, portraits and probe surfaces.
         var bins: [[Int]] = []
+        var fineHair: [[Int]] = []
         var binsByMaterial: [Int: Int] = [:]
         for (id, instances) in grouped.sorted(by: { $0.key < $1.key }) {
             let part = parts[id]
+            // Thin locks blend against the completed opaque image. Keep
+            // their authoring order stable and their depth writes off.
+            if materials[part.material].journeySurface == .fineHair {
+                fineHair.append([id])
+                continue
+            }
             let shared = layout == .painted && instances.count > 1 && part.anchor == nil
                 && part.glance == nil && materials[part.material].reflection == nil
             if shared, let bin = binsByMaterial[part.material] {
@@ -566,7 +709,7 @@ struct CangyunRuntimeScene {
                 bins.append([id])
             }
         }
-        let batches = try bins.map { ids in
+        let batches = try (bins + fineHair).map { ids in
             var models: [simd_float4x4] = []
             var draws: [Batch.Draw] = []
             for id in ids {
@@ -599,9 +742,11 @@ struct CangyunRuntimeScene {
                                         vertices: buffer, indices: indexBuffer, materials: materials, parts: parts, batches: batches,
                                         springImpact: springImpact, isTrainingCourt: scene == "training_court",
                                         region: manifest.lighting, motion: manifest.motion)
-        return Self(walkway: walkway, vertices: buffer, indices: indexBuffer,
+        var result = Self(walkway: walkway, vertices: buffer, indices: indexBuffer,
                     materials: materials, parts: parts, batches: batches,
                     hasTrainingDummy: parts.contains { $0.anchor == .trainingDummy }, daylight: daylight,
-                    inspections: inspections, mirror: mirror, faceGuard: faceGuard)
+                    inspections: inspections, mirror: mirror, faceGuard: faceGuard, morph: morph, river: river, lamp: lamp)
+        result.replays = try ChapterReplay.plans(scene: result, takes: manifest.replays)
+        return result
     }
 }

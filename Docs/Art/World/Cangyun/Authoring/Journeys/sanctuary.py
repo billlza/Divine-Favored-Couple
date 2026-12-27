@@ -165,7 +165,7 @@ def gate(m, x, y, z, radius, *, small):
             0.022 * r,
             sides=6,
         )
-    light("Portal irradiance", (x, y - 2.4, z + 1.76), 5.8 if small else 4.3)
+    return light("Portal irradiance", (x, y - 2.4, z + 1.76), 5.8 if small else 4.3)
 
 
 def zhongzhou(p, rng):
@@ -402,6 +402,10 @@ def ruins(p, rng):
             y = 14.56 + 1.56 * j
             z = p.elevation(y)
             x = p.centre(y) + side * 2.183
+            if side < 0 and j >= 18:
+                # The last two rooms share an antechamber. Leave room
+                # beside the route for both leaves to swing fully open.
+                continue
             if y < 34.0 or j % 3 == 0:
                 height = max(1.127, 4.768 - z)
                 lower.box("jet", (x, y, z + height * 0.5 - 0.23), (0.768, 1.651, height))
@@ -418,10 +422,13 @@ def ruins(p, rng):
                 lower.put("iron", (x - 0.422 * side, y, z + 1.52), (0, 0, 1), [(0.067, 0), (0.131, 0.231)], sides=8)
                 lower.cushion("lamp", (x - 0.41 * side, y, z + 1.814), (0.065, 0.069, 0.176), loops=6, sides=8)
                 light("Tallow torch", (x - 0.691 * side, y, z + 1.863), 2.388)
-        lower.box("jet", (side * 6.0, 41.0, -1.6), (0.74, 23.75, 5.63))
+        back = 8.113 if side < 0 else 6.0
+        lower.box("jet", (side * back, 41.0, -1.6), (0.74, 23.75, 5.63))
         for j in range(5):
+            if side < 0 and j == 3:
+                continue
             y = 34.733 + j * 3.664
-            lower.box("brick", (side * 4.05, y, -1.687), (3.856, 0.237, 4.432))
+            lower.box("brick", (side * (back + 2.1) / 2, y, -1.687), (back - 2.044, 0.237, 4.432))
             for i in range(9):
                 lower.rim(
                     "iron",
@@ -432,13 +439,16 @@ def ruins(p, rng):
                     sides=14,
                     width=1.166,
                 )
-    lower.box("jet", (0.0, 39.0, 0.937), (13.735, 24.0, 0.324))
-    lower.box("stone", (0.0, 40.077, -3.694), (14.136, 24.91, 0.286))
+    lower.box("jet", (-1.071, 39.0, 0.937), (15.877, 24.0, 0.324))
+    lower.box("stone", (-1.071, 40.077, -3.694), (16.278, 24.91, 0.286))
     lower.box("brick", (0.0, 51.22, -1.424), (12.276, 0.621, 4.588))
     for i in range(6):
         lower.box("elm", (0.0, 28.213 + 4.102 * i, 0.563), (4.923, 0.386, 0.418))
     for j in range(5):
         lower.pole("iron", (-1.83 + j * 0.89, 50.571, -3.59), (-1.83 + j * 0.89, 50.571, 0.731), 0.044, sides=8)
+    from cells import prisoners
+
+    prisoners(lower)
     lower.build()
 
 

@@ -19,11 +19,14 @@ final class JourneyLightingTests: XCTestCase {
         let palette = (0..<12).map { SIMD3(Float($0) * 0.08, 0.41, 0.32) }
         let lights = rig(count: 12, colors: palette)
         try lights.validate()
-        XCTAssertEqual(MemoryLayout<JourneyLighting.Uniforms>.stride, 24 * MemoryLayout<SIMD4<Float>>.stride)
+        XCTAssertEqual(MemoryLayout<JourneyLighting.Uniforms>.stride, 27 * MemoryLayout<SIMD4<Float>>.stride)
         for eye in [SIMD3<Float>.zero, [11, 0, 0], [5.1, 0.7, 0.3]] {
             let frame = lights.uniforms(eye: eye)
             XCTAssertEqual(frame.glow.w, 8)
             XCTAssertEqual(frame.plumeRadii, .zero)
+            XCTAssertEqual(frame.beamSource, .zero)
+            XCTAssertEqual(frame.beamAxis, .zero)
+            XCTAssertEqual(frame.impactLight, .zero)
             var sources = Set<Int>()
             for slot in 0..<8 {
                 let lamp = slot < 4 ? frame.near[slot] : frame.far[slot - 4]
@@ -44,6 +47,45 @@ final class JourneyLightingTests: XCTestCase {
         XCTAssertEqual(frame.glow.w, 1)
         XCTAssertEqual(frame.nearColors[0], SIMD4(warm, 0))
         XCTAssertEqual(lights.uniforms(eye: [48, 0, 0]).glow.w, 0)
+    }
+
+    func testFootContactFollowsItsShoeInWorldMetres() throws {
+        let rest = ChapterFooting(centre: [1, 0.003, 3], forward: [0, -0.9], track: nil)
+        let shoe = ChapterFooting(centre: [1, 0.003, 3], forward: [0, -0.9], track: 0)
+        XCTAssertEqual(MemoryLayout<ChapterFooting.Contact>.stride, 32)
+        try ChapterFooting.validate([rest], tracks: [])
+        XCTAssertThrowsError(try ChapterFooting.validate([shoe], tracks: []))
+        XCTAssertThrowsError(try ChapterFooting.validate([.init(centre: .zero, forward: .zero, track: nil)], tracks: []))
+        XCTAssertThrowsError(try ChapterFooting.validate(Array(repeating: rest, count: 25), tracks: []))
+        var step = simd_float4x4(simd_quatf(angle: .pi/2, axis: [0,1,0]))
+        step.columns.3 = [0, 0.075, -1, 1]
+        let mark = shoe.contact(pose: [step])
+        XCTAssertEqual(mark.sole.x, 3, accuracy: 0.00001)
+        XCTAssertEqual(mark.sole.y, 0.078, accuracy: 0.00001)
+        XCTAssertEqual(mark.sole.z, -2, accuracy: 0.00001)
+        XCTAssertEqual(mark.axis.x, -1, accuracy: 0.00001)
+        XCTAssertEqual(mark.axis.z, 1/0.9, accuracy: 0.00001)
+        XCTAssertEqual(rest.contact(pose: [step]).sole.y, 0.003)
+    }
+
+    func testBeamFollowsTheCapAndRejectsAFalsePivotOrAnOversizedLens() throws {
+        let centre = SIMD3<Float>(0, 0, -2)
+        var cap = WalkBounds()
+        cap.include([-0.0328,-0.0328,-2.165])
+        cap.include([0.0328,0.0328,-2.161])
+        let source = try HandLamp(track: 3, centre: centre, lens: cap)
+        var lights = JourneyLighting.Uniforms()
+        var joint = simd_float4x4(simd_quatf(angle: .pi/2, axis: [0,1,0]))
+        joint.columns.3 = [2, 3, 4, 1]
+        source.apply(to: &lights, joint: joint)
+        XCTAssertEqual(lights.beamSource.x, -0.163, accuracy: 0.0001)
+        XCTAssertEqual(lights.beamSource.z, 4, accuracy: 0.0001)
+        XCTAssertEqual(lights.beamAxis.x, -1, accuracy: 0.0001)
+        XCTAssertEqual(lights.beamAxis.z, 0, accuracy: 0.0001)
+        XCTAssertGreaterThan(lights.beamSource.w, 0)
+        XCTAssertThrowsError(try HandLamp(track: 3, centre: .zero, lens: cap))
+        cap.include([0.3, 0, -2.164])
+        XCTAssertThrowsError(try HandLamp(track: 3, centre: centre, lens: cap))
     }
 
     func testFogEdgesMaintainAnInteriorAndHaveBoundedOpticalDepth() throws {

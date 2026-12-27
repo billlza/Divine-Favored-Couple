@@ -8,6 +8,7 @@ public struct JourneyGuide: Sendable {
         public let item: Interactable
         public var id: ContentID { item.dialogue.id }
         public var isGoProblem: Bool { id.rawValue == "peach_isle.game" }
+        public var isBroadcast: Bool { id.rawValue == "blood_kiln.camera" }
         public var isRiddle: Bool { id.rawValue == "youdu.riddles" }
 
         fileprivate init(route: CangyunWalkRoute.ID, item: Interactable) {

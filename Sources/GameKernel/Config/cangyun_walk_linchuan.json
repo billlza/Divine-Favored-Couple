@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "id": "linchuan",
+  "spawn": {
+    "x": 2.128,
+    "distance": -39
+  },
+  "pavingStartsAt": -37,
+  "stations": [
+    {"distance": -44, "left": 0.677, "right": 5.897, "height": 0.911, "district": "临川 · 墓园山脚"},
+    {"distance": -36, "left": -0.259, "right": 3.339, "height": 2.117},
+    {"distance": -26, "left": -1.81, "right": 1.872, "height": 4.537, "district": "临川 · 墓列"},
+    {"distance": -19, "left": -1.961, "right": 2.041, "height": 5.656},
+    {"distance": -11, "left": -2.327, "right": 1.299, "height": 6.158, "district": "临川 · 夜空"},
+    {"distance": -5, "left": -2.023, "right": 2.023, "height": 6.158},
+    {"distance": 4, "left": -2.063, "right": 2.063, "height": 6.158, "district": "临川 · 夜鸦"},
+    {"distance": 11, "left": -2.141, "right": 3.161, "height": 6.158},
+    {"distance": 17, "left": -2.443, "right": 2.983, "height": 6.158, "district": "临川 · 靠近山顶"},
+    {"distance": 19, "left": -2.361, "right": 2.793, "height": 6.158}
+  ]
+}

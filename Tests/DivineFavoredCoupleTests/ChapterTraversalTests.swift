@@ -345,6 +345,23 @@ final class ChapterTraversalTests: XCTestCase {
         XCTAssertEqual(show.age, pause.seconds)
     }
 
+    func testReadingCannotFreezeTheHatMidairOrDescribeABladeBeforeItLeavesTheSheath() throws {
+        let route = try CangyunWalkRoute.load(.qingyunDuel)
+        let guide = try JourneyGuide(route: route)
+        let sword = try XCTUnwrap(guide.notes.first { $0.id.rawValue == "qingyun_duel.blade" })
+        let hat = try XCTUnwrap(guide.notes.first { $0.id.rawValue == "qingyun_duel.hat" })
+        var event = ChapterPerformance(route: route.id)
+        event.advance(distance: 8.376, seconds: 1.0 / 30)
+        XCTAssertFalse(event.allows(sword) || event.allows(hat))
+        event.advance(distance: 8.376, seconds: 2.125)
+        XCTAssertTrue(event.allows(sword))
+        XCTAssertFalse(event.allows(hat))
+        event.advance(distance: 8.376, seconds: 1.125)
+        XCTAssertTrue(event.allows(hat))
+        event.advance(distance: -20, seconds: 1.0 / 30)
+        XCTAssertFalse(event.allows(sword) || event.allows(hat))
+    }
+
     func testSlopingWallCannotIncreaseMotorSpeed() throws {
         let route = try CangyunWalkRoute.load(.zhongzhou)
         let start = CangyunWalkPoint(x: 0.9815, distance: 4.337479)

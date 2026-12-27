@@ -1,4 +1,4 @@
-"""Continuous walking corridor tested against rigid Blender movement.
+"""Continuous walking corridor tested against animated Blender meshes.
 
 The released triangles are in Metal metres. Reject each moving group's local
 box against every station span, then clip just the candidates to the six
@@ -7,6 +7,8 @@ quaternion interpolation at t = 1/2 is the normalized sum).
 """
 
 import numpy as np
+
+from drape_checks import check_poses
 
 
 def frames(track):
@@ -43,21 +45,28 @@ def frames(track):
     return rotation, full[:, :3] + pivot - rotation @ pivot
 
 
-def spans(p):
-    # A walker's lateral clearance includes the slope of the side wall.
-    # Use the wall itself as a conservative outer bound on each side.
+def spans(p, *, footing=False):
+    """Moving bodies get a generous clearance including the wall itself.
+    For terrain use the actual locus of foot centres in CangyunWalkRoute.
+    The 1 cm allowance there covers uneven joints between paving stones.
+    """
+    radius, inset = 0.09, 0.0
+    if footing:
+        radius = 0.34
+        steepest = max(abs(np.diff(side) / np.diff(p.d)).max() for side in (p.left, p.right))
+        inset = radius * np.hypot(1.0, steepest)
     for i in range(len(p.d) - 1):
         a, b = p.d[i : i + 2]
         lo, hi = p.left[i : i + 2], p.right[i : i + 2]
         z = p.z[i : i + 2]
-        u = max(a, p.d[0] + 0.09)
-        v = min(b, p.d[-1] - 0.09)
+        u = max(a, p.d[0] + radius)
+        v = min(b, p.d[-1] - radius)
         if u >= v:
             continue
 
         def strip(values, axis, sign, shift):
             slope = (values[1] - values[0]) / (b - a)
-            width = 0.25 * abs(slope)
+            width = 0.0 if footing else 0.25 * abs(slope)
             row = [0.0, 0.0, sign * slope, width - sign * (values[0] - slope * a + shift)]
             row[axis] = sign
             return row
@@ -66,9 +75,9 @@ def spans(p):
             (
                 (0, 0, -1, -u),
                 (0, 0, 1, v),
-                strip(lo, 0, 1, 0),
-                strip(hi, 0, -1, 0),
-                strip(z, 1, 1, 0.19),
+                strip(lo, 0, 1, inset),
+                strip(hi, 0, -1, -inset),
+                strip(z, 1, 1, 0.01 if footing else 0.19),
                 strip(z, 1, -1, 1.87),
             )
         )
@@ -94,11 +103,97 @@ def inside(vertices, planes):
     return len(vertices) >= 3
 
 
+def check_blade_support(profile, manifest, positions, indices):
+    """Intersect the steel plate, not an actor riding the same transform.
+    Positions are packed in Metal coordinates (X, elevation, -distance).
+    The shared flight also has a shallow silver channel down its centre.
+    """
+    if not profile.flight:
+        return
+    along = {
+        "jiange": (-0.93, 1.524, 0.12),
+        "pingxi_flight": (0, 1.08, 0),
+    }
+    if profile.name not in along:
+        raise ValueError(f"Unknown flight deck for {profile.name}")
+    plate = [
+        indices[part["firstIndex"] : part["firstIndex"] + part["indexCount"]]
+        for part in manifest["parts"]
+        if part.get("anchor") == "flyingSword"
+        and manifest["materials"][part["material"]]["name"] in {"Detail_blade", "Detail_silver"}
+    ]
+    if not plate:
+        raise ValueError(f"{profile.name}: missing blade surface")
+    faces = np.concatenate(plate).reshape(-1, 3)
+    a, b, c = positions[faces, :3].astype(float).transpose(1, 0, 2)
+
+    # Compute barycentric coordinates in the horizontal plane. Skip edge-on
+    # faces, for which a downward ray cannot establish support.
+    def area(u, v):
+        return u[:, 0] * v[:, 2] - u[:, 2] * v[:, 0]
+
+    u, v = b - a, c - a
+    determinant = area(u, v)
+    solid = abs(determinant) > 1e-12
+    a, u, v, determinant = [x[solid] for x in (a, u, v, determinant)]
+    for x, d, h in ((0, 0, 0), along[profile.name]):
+        for dx in (-0.107, 0, 0.107):
+            for step in (-0.156, 0, 0.156):
+                origin = (x + dx, h + 0.10, -d - step)
+                w = origin - a
+                s, t = area(w, v) / determinant, area(u, w) / determinant
+                z = a[:, 1] + s * u[:, 1] + t * v[:, 1]
+                inside = (s >= -1e-7) & (t >= -1e-7) & (s + t <= 1.0000001)
+                hits = z[inside & (z <= origin[1]) & (z >= origin[1] - 0.19)]
+                if not len(hits) or abs(hits.max() - h) > 0.009:
+                    raise ValueError(f"{profile.name}: no blade support at {origin}")
+
+
+def check_terrain(p, doc, positions, indices):
+    """A steep embankment can cover the road without removing its support.
+    Check full mountain facets, including the ones spanning the entire ramp.
+    Dynamic scenery uses its own motion-space sweep.
+    """
+    stone = [
+        indices[part["firstIndex"] : part["firstIndex"] + part["indexCount"]]
+        for part in doc["parts"]
+        if not part.get("anchor") and doc["materials"][part["material"]]["journeySurface"] == "mountain"
+    ]
+    if not stone:
+        return
+    triangles = np.concatenate(stone).reshape(-1, 3)
+    bound = positions[triangles, :3]
+    near = (bound.max(axis=1) > [min(p.left), min(p.z), -max(p.d)]).all(axis=1)
+    near &= (bound.min(axis=1) < [max(p.right), max(p.z) + 1.87, -min(p.d)]).all(axis=1)
+    if not near.any():
+        return
+    ids, remap = np.unique(triangles[near], return_inverse=True)
+    triangles = remap.reshape(-1, 3)
+    vertices = positions[ids, :3].astype(float)
+    for i, planes in enumerate(spans(p, footing=True)):
+        for face in intrusions(vertices, triangles, planes):
+            raise ValueError(f"{p.name}: terrain covers walk surface on span {i}: {face.round(3)}")
+
+
+def intrusions(points, triangles, planes):
+    """Reject on separating planes first. Clip only straddling triangles."""
+    cuts = points @ planes[:, :3].T + planes[:, 3]
+    candidates = np.ones(len(triangles), dtype=bool)
+    for line in cuts.T:
+        candidates &= np.any(line[triangles] > 0, axis=1)
+        if not candidates.any():
+            return
+    for triangle in triangles[candidates]:
+        if inside(list(points[triangle]), planes):
+            yield points[triangle]
+
+
 def sweep(p, doc, positions, indices):
     planes = np.stack(list(spans(p)))
     normals = planes[:, :, :3]
     signs = np.abs(normals)
     checked = 0
+    garment = check_poses(doc, indices, positions) if "cloth" in doc or "expression" in doc else None
     for i, track in enumerate(doc["motion"]["tracks"]):
         pieces = [
             indices[part["firstIndex"] : part["firstIndex"] + part["indexCount"]]
@@ -109,7 +204,11 @@ def sweep(p, doc, positions, indices):
         mesh = positions[used, :3].astype(float)
         triangles = remap.reshape(-1, 3)
         r, t = frames(track)
-        low, high = mesh.min(0), mesh.max(0)
+        drape = garment if garment and garment.track == i else None
+        # Every pose is a convex combination. The three endpoint boxes
+        # bound the moving cloth, including half frames, before rotation.
+        bounds = np.vstack((mesh, mesh + drape.gather, mesh + drape.settle)) if drape else mesh
+        low, high = bounds.min(0), bounds.max(0)
         centres = r @ ((low + high) * 0.5) + t
         extents = np.abs(r) @ ((high - low) * 0.5)
         checked += len(r)
@@ -118,17 +217,11 @@ def sweep(p, doc, positions, indices):
             np.einsum("abc,nc->nab", normals, centres) + planes[:, :, 3] + np.einsum("abc,nc->nab", signs, extents)
         )
         for tick, span in np.argwhere(np.all(upper > 0, axis=2)):
-            points = mesh @ r[tick].T + t[tick]
-            cuts = points @ normals[span].T + planes[span, :, 3]
-            candidates = np.ones(len(triangles), dtype=bool)
-            for line in cuts.T:
-                candidates &= np.any(line[triangles] > 0, axis=1)
-                if not candidates.any():
-                    break
-            for triangle in triangles[candidates]:
-                if inside(list(points[triangle]), planes[span]):
-                    raise ValueError(
-                        f"{p.name}: {track['name']} crosses walk volume at {tick / 48:.4f}s "
-                        f"station {span} near {points[triangle].mean(axis=0).round(3)}"
-                    )
+            local = drape.apply(mesh, tick) if drape else mesh
+            points = local @ r[tick].T + t[tick]
+            for face in intrusions(points, triangles, planes[span]):
+                raise ValueError(
+                    f"{p.name}: {track['name']} crosses walk volume at {tick / 48:.4f}s "
+                    f"station {span} near {face.mean(axis=0).round(3)}"
+                )
     return checked

@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "qingyun_duel.court.inspect",
+      "position": {
+        "x": -0.231,
+        "y": 10.91,
+        "z": 19.76
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看看广场",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "qingyun_duel.court"
+    },
+    {
+      "id": "qingyun_duel.blade.inspect",
+      "position": {
+        "x": -0.742,
+        "y": 10.91,
+        "z": -4.37
+      },
+      "radius": 4.41,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看青玄剑出鞘",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "qingyun_duel.blade"
+    },
+    {
+      "id": "qingyun_duel.hat.inspect",
+      "position": {
+        "x": -0.38,
+        "y": 10.91,
+        "z": -8.376
+      },
+      "radius": 3.64,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "低头看那顶帽子",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "qingyun_duel.hat"
+    }
+  ]
+}

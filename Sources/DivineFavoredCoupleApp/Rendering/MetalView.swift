@@ -997,10 +997,19 @@ final class MetalRenderer {
             let actor: JourneyActor?
             do { actor = try scenery?.movingShadow(on: commandBuffer, for: frame) }
             catch { throw .scenery(error.localizedDescription) }
-            let mirror = scenery?.mirror.flatMap {
-                $0.visible(in: WalkFrustum(viewProjection), actor: actor) ? $0 : nil
+            let water: RiverReflection.Pass
+            if let scenery, let river = scenery.river {
+                do {
+                    water = try river.prepare(on: commandBuffer, scene: scenery,
+                                              view: viewProjection, frame: frame, actor: actor)
+                } catch { throw .scenery(error.localizedDescription) }
+            } else {
+                water = .off
             }
-            let interior = mirror?.interiorFrame(for: frame)
+            let mirror = scenery?.mirror.flatMap {
+                $0.visible(in: WalkFrustum(viewProjection), actor: actor, eye: frame.camera.eye) ? $0 : nil
+            }
+            let interior = mirror.flatMap { $0.interiorFrame(for: frame) }
             let subject = interior ?? frame
             renderState.character3DRenderer?.setScenery(interior?.scene ?? scenery)
             if subject.showsHeroine, renderState.use3DCharacter, let character = renderState.character3DRenderer,
@@ -1028,8 +1037,13 @@ final class MetalRenderer {
                 }
             }
 
-            if let mirror, let interior {
-                try encodeMirror(mirror, frame: interior, state: renderState, buffer: commandBuffer)
+            if let mirror {
+                if case .handset(let lens) = mirror.source {
+                    guard let actor, let scenery else { throw .scenery("直播场景缺少人物动作") }
+                    try encodeHandset(mirror, lens: lens, frame: frame, scene: scenery, actor: actor, buffer: commandBuffer)
+                } else if let interior {
+                    try encodeMirror(mirror, frame: interior, state: renderState, buffer: commandBuffer)
+                }
             }
 
             // Pass 1: render the scene into the frame's part of the scene targets
@@ -1069,7 +1083,7 @@ final class MetalRenderer {
                 scenery.encode(sceneEncoder, viewProjection: viewProjection, eye: frame.camera.eye,
                                time: frame.reduceMotion ? 0 : Float(frame.ambienceTime),
                                event: frame.performance?.phase(reduceMotion: frame.reduceMotion), actor: actor,
-                               character: frame.showsHeroine ? renderState.character3DRenderer : nil,
+                               water: water, character: frame.showsHeroine ? renderState.character3DRenderer : nil,
                                horizonOrigin: frame.scene == nil ? frame.figure.position : nil,
                                dummyPosition: renderState.combatDummy.isAlive ? renderState.combatDummy.position : nil, swordLamps: swordLamps)
             } else if renderState.useCangyunScene, let sceneRenderer = renderState.cangyunSceneRenderer {
@@ -1991,6 +2005,26 @@ final class MetalRenderer {
             width: width, height: height, depth: depth, readOnlyDepth: readOnly))
     }
 
+    /// The preview inherits the exact pose and shadow map from the main
+    /// pass. Omit every live surface while rendering into its own texture.
+    @MainActor
+    private func encodeHandset(_ screen: ChapterMirror, lens: HandsetLens, frame: WorldFrame,
+                               scene: CangyunRuntimeScene, actor: JourneyActor,
+                               buffer: MTLCommandBuffer) throws(DrawFault) {
+        let view: HandsetLens.View
+        do { view = try lens.view(pose: actor.pose[lens.track]) }
+        catch { throw .camera(error) }
+        guard let encoder = buffer.makeRenderCommandEncoder(descriptor: screen.pass()) else {
+            throw .renderTargets(width: screen.image.width, height: screen.image.height)
+        }
+        scene.encode(encoder, viewProjection: view.projection, eye: view.eye,
+                     time: frame.reduceMotion ? 0 : Float(frame.ambienceTime),
+                     event: frame.performance?.phase(reduceMotion: frame.reduceMotion),
+                     actor: actor, sampleLiveSurfaces: false)
+        encoder.endEncoding()
+        try generateLiveMips(screen.image, on: buffer)
+    }
+
     /// Finish the room and its mips on the same command buffer, before the
     /// outdoor pass can sample it. The two locations never share depth.
     @MainActor
@@ -2013,7 +2047,11 @@ final class MetalRenderer {
                            actor: actor, character: draw.renderer)
         render3DCharacter(encoder: encoder, character: draw, viewProjection: projection, frame: frame)
         encoder.endEncoding()
-        guard let blit = buffer.makeBlitCommandEncoder() else { throw .scenery("镜面采样准备失败") }
+        try generateLiveMips(image, on: buffer)
+    }
+
+    private func generateLiveMips(_ image: MTLTexture, on buffer: MTLCommandBuffer) throws(DrawFault) {
+        guard let blit = buffer.makeBlitCommandEncoder() else { throw .scenery("实时画面采样准备失败") }
         blit.generateMipmaps(for: image)
         blit.endEncoding()
     }

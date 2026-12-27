@@ -72,6 +72,8 @@ struct JourneyMotion: Decodable, Sendable {
     let radius: Float
     let still: Int
     let tracks: [Track]
+    let heroine: ChapterTake?
+    let soles: [ChapterFooting]?
 
     func validate(duration: Float, used: Set<Int>) throws {
         guard fps == 24, simd_length(focus) < 1_000, (0.1...150).contains(radius),
@@ -81,6 +83,7 @@ struct JourneyMotion: Decodable, Sendable {
               abs(duration * Float(fps) - Float(count-1)) <= 0.5 else {
             throw CangyunRuntimeScene.LoadError.invalidAsset
         }
+        if let soles { try ChapterFooting.validate(soles, tracks: tracks) }
         for track in tracks {
             guard (1...128).contains(track.name.utf8.count), simd_length(track.pivot) <= 1_000,
                   track.samples.count == count else { throw CangyunRuntimeScene.LoadError.invalidAsset }
@@ -105,9 +108,13 @@ struct JourneyMotion: Decodable, Sendable {
     }
 
     /// Validated on load, sampled once per presentation and shared by both passes.
-    func pose(seconds: Float) -> [simd_float4x4] {
+    func sampleFrame(seconds: Float) -> Float {
         let last = Float(tracks[0].samples.count - 1)
-        let t = min(last, max(0, seconds * Float(fps)))
+        return min(last, max(0, seconds * Float(fps)))
+    }
+
+    func pose(seconds: Float) -> [simd_float4x4] {
+        let t = sampleFrame(seconds: seconds)
         return tracks.map { $0.matrix(at: t) }
     }
 }

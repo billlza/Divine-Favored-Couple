@@ -7,13 +7,21 @@ from pathlib import Path
 
 import bpy
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [
+    str(HERE),
+    str(HERE.parent / "Atlas"),
+    str(HERE.parent / "Candidates/pingxi-woodland-road"),
+    str(HERE.parents[5] / "Scripts"),
+]
 from book import MODELS, SITES, WALK, route_file
 from hashlib import sha256
 from movement import rig
 from action_contact import verify_action
+from drape_checks import SPEAKERS
 from board_contact import verify_hand
 from inspections import inspections
+from replay_camera import takes
 
 
 def verify(name):
@@ -30,6 +38,11 @@ def verify(name):
             not np.allclose(a[k], b[k], atol=1.0e-5, rtol=1.0e-6) for k in ("eye", "target", "fieldOfView")
         ):
             raise ValueError(f"{name}: stale close view of {a['note']}")
+    for camera, stored in zip(takes(scene), manifest.get("replays", []), strict=True):
+        if camera["note"] != stored["note"] or not np.allclose(
+            camera["samples"], stored["samples"], rtol=1e-6, atol=1e-5
+        ):
+            raise ValueError(f"{name}: stale replay camera for {camera['note']}")
     baked = manifest.get("motion")
     clip = rig(scene)
     if (baked is None) != (clip is None):
@@ -41,6 +54,13 @@ def verify(name):
 
         if not all(baked[k] == clip[k] for k in ("fps", "still", "radius", "focus")):
             raise ValueError(f"{name}: different action landmark")
+        for a, b in zip(baked.get("soles", []), clip.get("soles", []), strict=True):
+            if (
+                a.get("track") != b.get("track")
+                or not compare(a["centre"], b["centre"])
+                or not compare(a["forward"], b["forward"])
+            ):
+                raise ValueError(f"{name}: detached foot shadow")
         for a, b in zip(baked["tracks"], clip["tracks"], strict=True):
             if (
                 a["name"] != b["name"]
@@ -50,6 +70,54 @@ def verify(name):
                 or not compare(a["samples"], b["samples"])
             ):
                 raise ValueError(f"{name}: stale joint poses in {a['name']}")
+    if name == "tianquan":
+        from native_performance import native_take
+        from native_contact import NativeSkin, recovery, supports
+
+        take = native_take(scene)
+        saved = manifest["motion"]["heroine"]
+        if (
+            take is None
+            or not compare(take["origin"], saved["origin"])
+            or any(take[key] != saved[key] for key in ("facing", "rigSHA256"))
+        ):
+            raise ValueError("Changed native actor mark")
+        a, b = take["clip"], saved["clip"]
+        if (a["name"], a["fps"]) != (b["name"], b["fps"]):
+            raise ValueError("Changed native clip")
+        for sample, encoded in zip(a["frames"], b["frames"], strict=True):
+            for joint, other in zip(sample, encoded, strict=True):
+                if (
+                    not compare(joint["translation"], other["translation"])
+                    or abs(np.dot(joint["rotation"], other["rotation"])) < 0.999999
+                ):
+                    raise ValueError("Changed native bone pose")
+        actor = NativeSkin(saved)
+        recovery(actor)
+        supports(scene, actor)
+    if ("cloth" in manifest) != (name == "arena_final"):
+        raise ValueError(f"{name}: unexpected or missing cloth data")
+    if ("expression" in manifest) != (name in SPEAKERS):
+        raise ValueError(f"{name}: unexpected or missing expression data")
+    if name == "arena_final" or name in SPEAKERS:
+        from packing import attachments
+        from garment import packet
+
+        tracks = {v["name"]: i for i, v in enumerate(clip["tracks"])}
+        # These districts are generated entirely from the chapter mesh.
+        expected = packet(scene, list(attachments(scene, tracks)), tracks)
+        actual = manifest["expression" if name in SPEAKERS else "cloth"]
+        if expected is None or any(
+            expected[k] != actual[k] for k in ("track", "firstVertex", "vertexCount", "weights")
+        ):
+            raise ValueError("Stale shape binding or curve")
+        import base64
+
+        def vectors(fabric):
+            return np.frombuffer(base64.b64decode(fabric["targets"], validate=True), dtype="<f4")
+
+        if not compare(vectors(actual), vectors(expected)):
+            raise ValueError("The exported shapes differ from Blender")
     if name == "arena_final":
         from silver_mask import check
 

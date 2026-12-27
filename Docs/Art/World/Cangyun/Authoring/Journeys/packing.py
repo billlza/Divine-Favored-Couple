@@ -17,6 +17,10 @@ from walk_surfaces import oct_encode
 from book import ATLAS, BASIS, WALK, route_file
 from surfaces import PALETTE, SCANS
 from movement import rig, controller
+from swatches import palette
+from drape_checks import SPEAKERS
+from filaments import pack_strips, share_normals
+from garment import fold_corners, is_drape, packet
 from woodland import branches, split_crown
 
 
@@ -27,6 +31,7 @@ class Section:
     indices: np.ndarray
     anchor: str | None = None
     track: int | None = None
+    targets: np.ndarray | None = None
 
 
 WATER = {
@@ -175,6 +180,8 @@ def attachments(scene, tracks):
             raise ValueError(f"Ambiguous motion on {obj.name}")
         anchor = "sequence" if bone else obj.get("anchor", "")
         for key, block in evaluated_parts(obj, lambda mat: mat.name, overlay=OVERLAY):
+            if is_drape(obj):
+                block = fold_corners(obj, key, block, linear)
             block[:, :3] = block[:, :3] @ linear.T + shift
             block[:, 6:9] = block[:, 6:9] @ np.linalg.inv(linear)
             parts.setdefault((anchor, track, key), []).append(block)
@@ -203,14 +210,21 @@ def attachments(scene, tracks):
                 surfaceMap=Path(surface.GetChild("Relief").GetAttribute("inputs:file").Get().path).name,
             )
         if swatch.scan:
+            if swatch.saturation != 1.0:
+                data["saturation"] = swatch.saturation
             color, relief, _ = SCANS[swatch.scan]
             for image in (color, relief):
                 if not (WALK / image).is_file():
                     raise ValueError(f"Missing scan {image}")
             data.update(texture=color, surfaceMap=relief)
-        vertices, lookup = np.unique(np.concatenate(blocks), axis=0, return_inverse=True)
+        corners=np.concatenate(blocks)
+        if swatch.finish=="fineHair":
+            share_normals(corners)
+        vertices, lookup = np.unique(corners, axis=0, return_inverse=True)
         yield Section(
-            data, vertices, lookup.astype("<u4").reshape(-1, 3), anchor or None, track if track >= 0 else None
+            data, vertices[:, :13], lookup.astype("<u4").reshape(-1, 3), anchor or None,
+            track if track >= 0 else None,
+            vertices[:, 13:] if vertices.shape[1] > 13 else None,
         )
 
 
@@ -322,6 +336,7 @@ def pack(profile, source, output, *, quick=False):
     import hashlib
     from vista import write_atlas
     from inspections import inspections
+    from replay_camera import takes
 
     bpy.ops.wm.open_mainfile(filepath=str(source), load_ui=False, use_scripts=False)
     name = profile.name
@@ -337,7 +352,8 @@ def pack(profile, source, output, *, quick=False):
     for section in sections:
         clean(section)
     illumination = lighting(profile, scene)
-    print(f"{name}: {len(sections)} materials, {len(illumination['lamps'])} local lights", flush=True)
+    materials, slots = palette(s.material for s in sections)
+    print(f"{name}: {len(materials)} materials in {len(sections)} draws, {len(illumination['lamps'])} local lights", flush=True)
     if not quick:
         bake(sections, profile)
     regions = output / "CangyunAtlas"
@@ -351,12 +367,16 @@ def pack(profile, source, output, *, quick=False):
     count = first = 0
     for slot, section in enumerate(sections):
         values = section.points
+        if section.material["journeySurface"] == "fineHair":
+            if section.anchor != "sequence" or section.track is None:
+                raise ValueError("Missing hair joint")
+            values = pack_strips(values, section.indices)
         flat = np.column_stack((values[:, :6], oct_encode(values[:, 6:9]), values[:, 9:]))
         vertices = street_vertices(flat)
         chunks.append(vertices)
         indices.append(section.indices.ravel() + count)
         count += len(vertices)
-        part = dict(firstIndex=first, indexCount=section.indices.size, material=slot)
+        part = dict(firstIndex=first, indexCount=section.indices.size, material=slots[slot])
         if section.anchor:
             part["anchor"] = section.anchor
         if section.track is not None:
@@ -364,7 +384,7 @@ def pack(profile, source, output, *, quick=False):
         parts.append(part)
         placements.append(dict(part=slot, matrix=np.eye(4).ravel().tolist()))
         first += section.indices.size
-    if count > 4_000_000 or first > 12_000_000 or len(sections) > 256:
+    if count > 4_000_000 or first > 12_000_000 or len(materials) > 256:
         raise ValueError(f"Out of bounds {name} {count} {first} {len(sections)}")
     doc = dict(
         version=3,
@@ -376,18 +396,28 @@ def pack(profile, source, output, *, quick=False):
         sourceRouteSHA256=digest(route_file(name)),
         sourceBlendSHA256=digest(source),
         sourceAtlasSHA256=digest(atlas / (name + ".usdc")),
-        materials=[part.material for part in sections],
+        materials=materials,
         parts=parts,
         instances=placements,
         shaded=not quick,
     )
+    if len(materials) < len(sections):
+        doc["materialBinding"] = "indexed"
+    if targets := packet(scene, sections, tracks):
+        doc["expression" if name in SPEAKERS else "cloth"] = targets
     if name=="arena_final":
         from silver_mask import mesh
         doc["faceGuard"]=mesh(scene)
     if motion:
+        from native_performance import native_take
+
+        if take := native_take(scene):
+            motion["heroine"] = take
         doc["motion"] = motion
     if close_views := inspections(scene):
         doc["inspections"] = close_views
+    if lenses := takes(scene):
+        doc["replays"] = lenses
     directory = output / "CangyunWalk"
     directory.mkdir(parents=True, exist_ok=True)
     for key, items, tail, stamp in (

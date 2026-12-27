@@ -237,6 +237,8 @@ def verify_sword(scene, name, *, raised):
 
 def final_bout(scene):
     """Door clearance, a planted opponent and the brief pause in the booth."""
+    from garment import draped_local
+
     bars = [scene.objects[f"Final | grille {s:+}"] for s in (-1, 1)]
     gates = [(obj, local(obj)) for obj in bars]
     tang = [(obj, local(obj)) for obj in scene.objects if obj.type == "MESH" and obj.name.startswith("Tang Er")]
@@ -247,6 +249,8 @@ def final_bout(scene):
     highest = []
     gaps = []
     pause = []
+    supports = {"", " | crown", " | hem and shoes", " | boot -1", " | boot 1", " | cuff 1", " | cuff -1"}
+    contacts = []
     with playback(scene):
         for tick in range(scene.frame_start, scene.frame_end + 1):
             scene.frame_set(tick)
@@ -255,7 +259,15 @@ def final_bout(scene):
             if abs(heights[0] - heights[1]) > 1e-4:
                 raise ValueError("One portcullis lags behind")
             gaps.append(heights[0])
-            pts = np.concatenate([at(o, p) for o, p in tang])
+            bodies = {
+                o.name.removeprefix("Tang Er"): at(o, draped_local(o) if o.data.shape_keys else p)
+                for o, p in tang
+            }
+            pts = np.concatenate(list(bodies.values()))
+            if tick > scene.frame_end - 60:
+                contacts.extend(bodies[part][:, 2].min() for part in supports)
+                if np.ptp(bodies[" | hem and shoes"][:, 1]) < 0.84:
+                    raise ValueError(f"Tang's hem has not spread at tick {tick}")
             lowest.append(pts[:, 2].min())
             highest.append(pts[:, 2].max())
             if abs(pts[:, 0].mean() - 18.917) < 0.64 and heights[0] < highest[-1] + 0.2:
@@ -268,9 +280,14 @@ def final_bout(scene):
         raise ValueError(
             f"Tang left the ground or fell early: {min(lowest)}..{max(lowest)}, {min(highest[:369])}..{max(highest[-63:])}"
         )
+    if len(contacts) != 60 * len(supports) or min(contacts) < 1.17 or max(contacts) > 1.182:
+        raise ValueError(f"Incomplete contact after the fall: {min(contacts)}..{max(contacts)}")
     if len(pause) < 40 or not np.allclose(pause, pause[0], atol=0.0001):
         raise ValueError("The announcer must stop mid-gesture")
-    print(f"Final | {len(gaps)} paired gate and floor samples, host held for {len(pause)} ticks", flush=True)
+    print(
+        f"Final | {len(gaps)} paired gate and floor samples, host held for {len(pause)} ticks, "
+        f"{len(contacts)} contacts, largest gap {(max(contacts) - 1.17) * 1000:.1f} mm", flush=True
+    )
 
 
 def camp(scene):
@@ -494,7 +511,56 @@ def registry(scene):
 
 
 def verify_action(scene, name):
-    if name == "century_avenue":
+    if name == "sect_sendoff":
+        from sect_checks import counsel
+
+        counsel(scene)
+    elif name == "sword_tomb":
+        from tomb_checks import encounter
+
+        encounter(scene)
+    elif name == "yaochi_furnace":
+        from yaochi_checks import trial
+
+        trial(scene)
+    elif name == "yaochi_cell":
+        from yaochi_checks import prison
+
+        prison(scene)
+    elif name == "rosy_cliff":
+        from pupil_checks import cliff
+
+        cliff(scene)
+    elif name == "ruins":
+        from pupil_checks import liberation
+
+        liberation(scene)
+    elif name == "sect_standoff":
+        from sect_checks import defence
+
+        defence(scene)
+    elif name == "blood_kiln":
+        from broadcast_checks import monitor
+
+        monitor(scene)
+    elif name == "linchuan":
+        from strike_checks import deflection
+
+        deflection(scene)
+    elif name == "dead_site":
+        from search_checks import search
+        search(scene)
+    elif name == "ascendant_lodge":
+        from prop_contact import wake_contact
+        wake_contact(scene)
+    elif name == "tianquan":
+        from prop_contact import sword_wheel
+
+        sword_wheel(scene)
+    elif name == "qingyun_duel":
+        from prop_contact import draw_contact
+        draw_contact(scene)
+    elif name == "century_avenue":
         from traffic_checks import traffic
         traffic(scene)
     elif name == "ascension_desk":

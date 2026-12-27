@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "dead_site.four",
+      "lines": [
+        {
+          "id": "dead_site.four.note",
+          "speaker": "四人",
+          "text": "工地外还站着四个人。尸傀分辨出他们与里面那些小心搜查的人并不相同。"
+        }
+      ]
+    },
+    {
+      "id": "dead_site.search",
+      "lines": [
+        {
+          "id": "dead_site.search.note",
+          "speaker": "来人",
+          "text": "陈怀安和林灵零边走边查。黑雾隔开了他们与藏在暗处的视线。"
+        }
+      ]
+    },
+    {
+      "id": "dead_site.mist",
+      "lines": [
+        {
+          "id": "dead_site.mist.note",
+          "speaker": "察觉",
+          "text": "死棺已经布置好，尸傀可以自由行动了。它的眼前浮现出工地里的情形。"
+        }
+      ]
+    }
+  ]
+}

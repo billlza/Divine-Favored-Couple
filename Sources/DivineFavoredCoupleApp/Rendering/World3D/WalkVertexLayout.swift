@@ -63,6 +63,22 @@ enum WalkVertexLayout {
         }
     }
 
+    /// Match walkNormal in Metal when checking a drape target against its rest pose.
+    func normal(at index: Int, in vertices: UnsafeRawBufferPointer) throws -> SIMD3<Float> {
+        guard self == .painted, (0..<(vertices.count / byteCount)).contains(index)
+        else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        let oct = vertices.loadUnaligned(fromByteOffset: index * byteCount, as: Painted.self).normal
+        guard abs(oct.x) <= 1, abs(oct.y) <= 1 else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        return Self.decodedOctahedron(oct)
+    }
+
+    private static func decodedOctahedron(_ oct: SIMD2<Float>) -> SIMD3<Float> {
+        let z = 1 - abs(oct.x) - abs(oct.y)
+        let edge = max(0, -z)
+        return simd_normalize(SIMD3(oct.x + (oct.x >= 0 ? -edge : edge),
+                                    oct.y + (oct.y >= 0 ? -edge : edge), z))
+    }
+
     private func allCorners(vertices: Data, indices: Data, range: Range<Int>,
                             satisfy: (Int, Painted) -> Bool) -> Bool {
         guard self == .painted, range.lowerBound >= 0, range.upperBound <= indices.count / 4,
@@ -78,6 +94,43 @@ enum WalkVertexLayout {
                 }
                 return true
             }
+        }
+    }
+
+    /// Each triangle has one cross edge with a shared normal (ribbon
+    /// width axis) and tangent (packed in the three half colour channels).
+    func validHair(vertices: Data, indices: Data, range: Range<Int>) -> Bool {
+        func component(_ half: UInt16) -> Float {
+            // Painted.valid has already bounded the binary16 value to [0, 1].
+            let exponent = Int(half >> 10)
+            let fraction = Int(half & 1023) + (exponent == 0 ? 0 : 1024)
+            return Float(sign: .plus, exponent: max(exponent, 1) - 25, significand: Float(fraction)) * 2 - 1
+        }
+        // First binary16 number strictly above the 0.02 coverage floor.
+        let minimumCoverage: UInt16 = 0x251f
+        var triangle = [Painted]()
+        return allCorners(vertices: vertices, indices: indices, range: range) { corner, p in
+            guard (0.00001...0.004).contains(abs(p.uv.x)), (0...1).contains(p.uv.y),
+                  p.tint.w >= minimumCoverage, abs(p.normal.x) <= 1, abs(p.normal.y) <= 1 else { return false }
+            let tangent = SIMD3(component(p.tint.x), component(p.tint.y), component(p.tint.z))
+            guard abs(simd_length_squared(tangent) - 1) < 0.004,
+                  abs(simd_dot(tangent, Self.decodedOctahedron(p.normal))) < 0.002 else { return false }
+            triangle.append(p)
+            if corner % 3 != 2 { return true }
+            defer { triangle.removeAll(keepingCapacity: true) }
+            var edges = 0
+            for i in 0..<3 {
+                let a = triangle[i], b = triangle[(i + 1) % 3]
+                if a.uv.y != b.uv.y { continue }
+                guard a.uv.x == -b.uv.x, a.normal == b.normal, a.tint == b.tint else { return false }
+                // The vertex shader subtracts the signed radius along
+                // this axis. Equal widths alone also accept a flipped axis.
+                let delta = SIMD3(a.xy - b.xy, a.zOcclusion.x - b.zOcclusion.x)
+                let expected = (a.uv.x - b.uv.x) * Self.decodedOctahedron(a.normal)
+                guard simd_length(delta - expected) <= 0.000005 + 0.014 * abs(a.uv.x) else { return false }
+                edges += 1
+            }
+            return edges == 1
         }
     }
 
@@ -104,6 +157,18 @@ enum WalkVertexLayout {
         }
         guard valid else { throw CangyunRuntimeScene.LoadError.invalidAsset }
         return result
+    }
+
+    func handset(vertices: Data, indices: Data, range: Range<Int>, track: Int) throws -> HandsetLens {
+        var positions: [SIMD3<Float>] = []
+        var uv: [SIMD2<Float>] = []
+        guard range.count == 6,
+              allCorners(vertices: vertices, indices: indices, range: range, satisfy: { _, v in
+                  positions.append(SIMD3(v.xy.x, v.xy.y, v.zOcclusion.x))
+                  uv.append(v.uv)
+                  return true
+              }) else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        return try HandsetLens(track: track, positions: positions, uv: uv)
     }
 
     /// One vertical disk in world space. A reflected or collapsed UV chart

@@ -11,6 +11,13 @@ struct ChapterInput: Equatable {
 struct ChapterEncounterView: View {
     let prompt: JourneyGuide.Prompt
     let input: ChapterInput?
+    struct Replay {
+        let title: String
+        let playing: Bool
+        let start: () -> Void
+        let close: () -> Void
+    }
+    let replay: Replay?
     let dismiss: () -> Void
     let remember: @MainActor (JourneyGuide.Note) async throws -> Void
     let enter: @MainActor (WalkRequest.Arrival) throws -> Void
@@ -23,21 +30,37 @@ struct ChapterEncounterView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            ZStack(alignment: .bottom) {
-                LinearGradient(colors: [Folio.deep.opacity(0.03), Folio.deep.opacity(0.16), Folio.deep.opacity(0.91)],
-                               startPoint: .top, endPoint: .bottom)
-                ViewThatFits(in: .vertical) {
-                    contents
-                    ScrollView { contents }
+            Group {
+                if let replay, replay.playing {
+                    VStack {
+                        Spacer()
+                        HStack {
+                            FolioCommand(title: "重看", key: "↵", icon: "arrow.counterclockwise", action: replay.start)
+                            Spacer()
+                            FolioCommand(title: "返回手记", key: "Esc", action: replay.close)
+                        }
+                        .padding(16)
+                        .background(LinearGradient(colors: [.clear, Folio.deep.opacity(0.74)],
+                                                   startPoint: .top, endPoint: .bottom))
+                    }
+                } else {
+                    ZStack(alignment: .bottom) {
+                        LinearGradient(colors: [Folio.deep.opacity(0.03), Folio.deep.opacity(0.16), Folio.deep.opacity(0.91)],
+                                       startPoint: .top, endPoint: .bottom)
+                        ViewThatFits(in: .vertical) {
+                            contents
+                            ScrollView { contents }
+                        }
+                        .frame(maxWidth: 660)
+                        .padding(.horizontal, 34)
+                        .padding(.vertical, 28)
+                        .background(Folio.ink.opacity(0.96))
+                        .overlay { Rectangle().stroke(Folio.rule, lineWidth: 1) }
+                        .shadow(color: .black.opacity(0.24), radius: 17, y: 5)
+                        .padding(.horizontal, 32)
+                        .padding(.vertical, max(22, min(geometry.size.height * 0.065, 54)))
+                    }
                 }
-                .frame(maxWidth: 660)
-                .padding(.horizontal, 34)
-                .padding(.vertical, 28)
-                .background(Folio.ink.opacity(0.96))
-                .overlay { Rectangle().stroke(Folio.rule, lineWidth: 1) }
-                .shadow(color: .black.opacity(0.24), radius: 17, y: 5)
-                .padding(.horizontal, 32)
-                .padding(.vertical, max(22, min(geometry.size.height * 0.065, 54)))
             }
             .foregroundStyle(Folio.paper)
             .frame(width: geometry.size.width, height: geometry.size.height)
@@ -72,6 +95,9 @@ struct ChapterEncounterView: View {
                 entry(title: stop.name, body: stop.summary)
                 Text(stop.perspective + "  ·  按原著章次前往，留在此处可继续探索。")
                     .font(.callout).foregroundStyle(Folio.mist)
+            }
+            if let replay, !working {
+                FolioCommand(title: replay.title, key: "→", icon: "play.fill", action: replay.start)
             }
             if let failure {
                 Text(failure).foregroundStyle(Folio.warning).textSelection(.enabled)
@@ -160,6 +186,17 @@ struct ChapterEncounterView: View {
 
     private func perform(_ action: InputAction) {
         guard !working else { return }
+        if let replay {
+            if replay.playing {
+                if action == .menuConfirm { replay.start() }
+                if action == .menuLeft { replay.close() }
+                return
+            }
+            if action == .menuRight {
+                replay.start()
+                return
+            }
+        }
         if case .note(let note) = prompt, note.isGoProblem, !study.solved {
             study.handle(action)
             return

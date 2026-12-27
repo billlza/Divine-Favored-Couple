@@ -38,7 +38,7 @@ RESOURCES_DIR="$CONTENTS_DIR/Resources"
 rm -rf "$APP_DIR"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 
-cp "$BUILD_DIR/$PRODUCT_NAME" "$MACOS_DIR/$PRODUCT_NAME"
+cp -c "$BUILD_DIR/$PRODUCT_NAME" "$MACOS_DIR/$PRODUCT_NAME"
 
 # The games category is how macOS recognises a game for Game Mode, and LSSupportsGameMode opts in from macOS 26.
 # The controller keys declare the extended gamepad, the one profile the game reads, which also lets players
@@ -96,7 +96,10 @@ for target in GameKernel DivineFavoredCoupleApp; do
     echo "Missing game resources at $bundle" >&2
     exit 1
   fi
-  cp -R "$bundle" "$RESOURCES_DIR/"
+  # Clone the multi-gigabyte bundles on APFS. macOS cp falls back to a
+  # regular copy across volumes. In both cases the app is independent
+  # of the build directory, including later code-signing changes.
+  cp -cR "$bundle" "$RESOURCES_DIR/"
 done
 resources="$RESOURCES_DIR/DivineFavoredCouple_DivineFavoredCoupleApp.bundle"
 if [ -d "$resources/Contents/Resources" ]; then
@@ -129,7 +132,9 @@ done
 for layer in "$assets"/CangyunAtlas/Layers/*.usdc; do
   cmp "$layer" "$resources/CangyunAtlas/Layers/${layer##*/}"
 done
-cmp "$assets/Folio/ascension_bell.wav" "$resources/ascension_bell.wav"
+for strike in ascension_bell talon_strike yaochi_clap; do
+  cmp "$assets/Folio/$strike.wav" "$resources/$strike.wav"
+done
 for tile in "$assets"/CangyunAtlas/Surfaces/Chapter_*.png; do
   cmp "$tile" "$resources/CangyunAtlas/Surfaces/${tile##*/}"
 done

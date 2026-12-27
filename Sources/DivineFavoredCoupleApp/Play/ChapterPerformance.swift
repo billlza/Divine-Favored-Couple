@@ -9,6 +9,7 @@ struct ChapterPerformance: Sendable {
     struct Phase: Sendable, Equatable {
         let action: Action
         let originAndAge: SIMD4<Float>
+        var impactLight: SIMD4<Float> = .zero
 
         /// From their separate moorings to the two sides of the bronze gate.
         func mountainOffset(east: Bool) -> SIMD4<Float> {
@@ -34,6 +35,7 @@ struct ChapterPerformance: Sendable {
         let origin: SIMD3<Float>
         var intermission: Intermission? = nil
         var cycles = false
+        var contacts: [Contact] = []
     }
 
     static func cue(for id: CangyunWalkRoute.ID) -> Cue? {
@@ -82,8 +84,33 @@ struct ChapterPerformance: Sendable {
                 intermission: Intermission(seconds: 2.375, resumeAt: -4.73, firstStill: 2.25))
         case .ascensionDesk:
             Cue(action: .sequence, range: -4.468...19.0, duration: 8.75, origin: [0.147, 7.064, -20.657],
-                intermission: Intermission(seconds: 2.0, resumeAt: 6.837, firstStill: 1.69))
+                intermission: Intermission(seconds: 2.0, resumeAt: 6.837, firstStill: 1.69),
+                contacts: [Self.bell])
         case .centuryAvenue: Cue(action: .sequence, range: -49...34, duration: 10, origin: [-6.31, 45.66, -191.11], cycles: true)
+        case .mountainPatrol: Cue(action: .sequence, range: -27.3...0.31, duration: 15.5, origin: [0, 8.371, 9.477])
+        case .qingyunDuel: Cue(action: .sequence, range: -4.17...10.4, duration: 7.25, origin: [-0.411, 10.77, -14.379])
+        case .tianquan:
+            Cue(action: .sequence, range: -4.83...24, duration: 19.75, origin: [0, 4.231, -11.51],
+                intermission: Intermission(seconds: 12.875, resumeAt: 11.741, firstStill: 2.39))
+        case .ascendantLodge: Cue(action: .sequence, range: 6.637...18.79, duration: 9.25, origin: [-0.284, 7.612, -21.61])
+        case .deadSite:
+            Cue(action: .sequence, range: -14.641...25, duration: 17.25, origin: [0.137, 2.106, -27.276],
+                intermission: Intermission(seconds: 7.625, resumeAt: 9.73, firstStill: 4.16))
+        case .linchuan:
+            Cue(action: .sequence, range: -5.991...19, duration: 17.5, origin: [-4.969, 8.241, -5.019],
+                intermission: Intermission(seconds: 9.25, resumeAt: 8.59, firstStill: 4.96),
+                contacts: [Self.claw])
+        case .bloodKiln: Cue(action: .sequence, range: -8.261...15, duration: 12.75, origin: [4.087, 2.61, -3.677])
+        case .sectSendoff: Cue(action: .sequence, range: 9.083...23, duration: 12.25, origin: [0, 6.61, -25.361])
+        case .sectStandoff: Cue(action: .sequence, range: -2.41...24, duration: 17.5, origin: [-3.871, 6.977, -15.356])
+        case .ruins: Cue(action: .sequence, range: 36.17...50, duration: 12.5, origin: [-4.531, -2.251, -45.431])
+        case .rosyCliff: Cue(action: .sequence, range: 8.187...22, duration: 13.25, origin: [0.239, 12.21, -25.947])
+        case .yaochiCell: Cue(action: .sequence, range: 9.741...20, duration: 13.75, origin: [-0.161, 2.556, -22.137],
+            contacts: [Contact(233, .summons), Contact(249, .summons)])
+        case .yaochiFurnace: Cue(action: .sequence, range: 8.616...19, duration: 11.75, origin: [-0.317, 2.371, -22.753])
+        case .swordTomb:
+            Cue(action: .sequence, range: -32.271...25, duration: 20, origin: [-0.33, 4.091, -1.33],
+                intermission: Intermission(seconds: 7.375, resumeAt: 7.61, firstStill: 5.625))
         case .daluo: Cue(action: .assay, range: 34.3...36, duration: 3.8, origin: [0, 8.02, -37.061])
         default: nil
         }
@@ -91,7 +118,10 @@ struct ChapterPerformance: Sendable {
 
     private let cue: Cue?
     private let route: CangyunWalkRoute.ID
-    private(set) var age: Float?
+    // Keep fractions of a frame through the full take. At 120 Hz a
+    // Float sum reaches both contacts one step after the hands meet.
+    private var elapsedSeconds: Double?
+    var age: Float? { elapsedSeconds.map(Float.init) }
     private var resumed = false
 
     init(route: CangyunWalkRoute.ID) {
@@ -104,7 +134,7 @@ struct ChapterPerformance: Sendable {
     var viewedRoom: Self? {
         guard route == .gateMirror else { return nil }
         var inside = Self(route: .soulRoom)
-        if let age, let ring = inside.cue { inside.age = min(ring.duration, age) }
+        if let age, let ring = inside.cue { inside.elapsedSeconds = Double(min(ring.duration, age)) }
         return inside
     }
 
@@ -129,48 +159,70 @@ struct ChapterPerformance: Sendable {
         return gaze.total * ease((7.25-distance)/3) * ease((dot+0.72)/0.81)
     }
 
-    private static let bellContact: Float = 9.0 / 24
+    private static let bell = Contact(9, .deskBell)
+    private static let claw = Contact(117, .talonStrike)
 
     /// Reading freezes a performance. A prompt about a reveal must wait
     /// for it, including on a restore next to the desk.
     func allows(_ note: JourneyGuide.Note) -> Bool {
         switch note.id.rawValue {
-        case "ascension_desk.bell": (age ?? -1) >= Self.bellContact
+        case "ascendant_lodge.pouch": (age ?? -1) >= 5.39
+        case "dead_site.mist": (age ?? -1) >= 9.17
+        case "linchuan.claw": (age ?? -1) >= Self.claw.time
+        case "linchuan.bronze": (age ?? -1) >= 11.871
+        case "sect_standoff.return": (age ?? -1) >= 8.65
+        case "yaochi_cell.look": (age ?? -1) >= 3.47
+        case "yaochi_furnace.dust": (age ?? -1) >= 3.63
+        case "sword_tomb.promise": (age ?? -1) >= 4.37
+        case "sword_tomb.startle": (age ?? -1) >= 14.23
+        case "tianquan.gate": (age ?? -1) >= 1.31
+        case "tianquan.iron": (age ?? -1) >= 15.75
+        case "qingyun_duel.blade": (age ?? -1) >= 2.125
+        case "qingyun_duel.hat": (age ?? -1) >= 3.25
+        case "ascension_desk.bell": (age ?? -1) >= Self.bell.time
         case "ascension_desk.portrait": (age ?? -1) >= 5.4
         default: true
         }
     }
 
-    enum Sound: Equatable { case deskBell }
+    enum Sound: Equatable, Sendable { case deskBell, talonStrike, summons }
 
-    /// Contact occurs nine Blender frames after the bell starts. Crossing
-    /// the instant is sufficient even if the display skips that exact frame.
-    /// Loading at the desk itself starts after the awakening, in silence.
-    func sound(since previous: Self) -> Sound? {
-        guard route == .ascensionDesk, previous.route == route,
-              let before = previous.age, let now = age,
-              before < Self.bellContact, now >= Self.bellContact else { return nil }
-        return .deskBell
+    struct Contact: Sendable, Equatable {
+        let time: Float
+        let effect: Sound
+
+        init(_ frame: Int, _ effect: Sound) {
+            self.time = Float(frame) / 24
+            self.effect = effect
+        }
+    }
+
+    /// Crossings use the simulation clock. Pausing or restoring a visit
+    /// beyond the impact cannot retrigger a transient.
+    func sounds(since previous: Self) -> [Sound] {
+        guard previous.route == route, let cue, !cue.contacts.isEmpty,
+              let before = previous.age, let now = age, before < now else { return [] }
+        return cue.contacts.compactMap { before < $0.time && $0.time <= now ? $0.effect : nil }
     }
 
     mutating func advance(distance: Float, seconds: Float) {
         guard let cue, distance.isFinite, seconds.isFinite, seconds > 0 else { return }
         if distance < cue.range.lowerBound - 7 || distance > cue.range.upperBound + 7 {
-            age = nil
+            elapsedSeconds = nil
             resumed = false
             return
         }
         guard age != nil || cue.range.contains(distance) else { return }
         if let cut = cue.intermission, distance >= cut.resumeAt { resumed = true }
-        if let age {
-            let end = resumed ? cue.duration : cue.intermission?.seconds ?? cue.duration
-            let elapsed = age + seconds
-            self.age = cue.cycles ? elapsed.truncatingRemainder(dividingBy: end) : min(end, elapsed)
+        if let elapsedSeconds {
+            let end = Double(resumed ? cue.duration : cue.intermission?.seconds ?? cue.duration)
+            let elapsed = elapsedSeconds + Double(seconds)
+            self.elapsedSeconds = cue.cycles ? elapsed.truncatingRemainder(dividingBy: end) : min(end, elapsed)
         } else {
             // A save placed in the second part starts there. Walking back a
             // few steps never reverses a fight or awards anything again.
-            if resumed, let cut = cue.intermission { age = cut.seconds }
-            else { age = 0 }
+            if resumed, let cut = cue.intermission { elapsedSeconds = Double(cut.seconds) }
+            else { elapsedSeconds = 0 }
         }
     }
 
@@ -189,6 +241,14 @@ struct ChapterPerformance: Sendable {
         } else {
             elapsed = age ?? -1
         }
-        return Phase(action: cue.action, originAndAge: SIMD4(cue.origin, elapsed))
+        var phase = Phase(action: cue.action, originAndAge: SIMD4(cue.origin, elapsed))
+        if route == .linchuan && !reduceMotion {
+            let t = elapsed - Self.claw.time
+            if (0..<0.27).contains(t) {
+                let pressure = exp(-14.3 * t) * (1 - t / 0.27)
+                phase.impactLight = SIMD4(cue.origin + SIMD3(-0.058, -0.342, -0.157) * t, 6.7 * pressure)
+            }
+        }
+        return phase
     }
 }

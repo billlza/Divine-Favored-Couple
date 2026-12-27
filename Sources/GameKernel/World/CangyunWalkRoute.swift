@@ -27,13 +27,19 @@ public struct CangyunWalkCheckpoint: Codable, Equatable, Sendable {
 
 public struct CangyunWalkRoute: Sendable {
     public enum ID: String, Codable, CaseIterable, Sendable {
-        case wanqing, qingyun, jiange, wetland, lingxi, longteng, zhongzhou, ruins, wilds, shelter
-        case clearPool = "clear_pool", zhenwu, skyBarge = "sky_barge", tigerSpire = "tiger_spire"
-        case thunderBasin = "thunder_basin", peachIsle = "peach_isle", vault, yueying
-        case spiritMine = "spirit_mine", cangbo, nightclub, pingxiFlight = "pingxi_flight", pingxi
-        case hunterHouse = "hunter_house", youdu, tigerSword = "tiger_sword"
-        case demonTower = "demon_tower", undercourt, northGate = "north_gate", wedding, farewell
-        case canglan, soulRoom = "soul_room", gateMirror = "gate_mirror", fireBridge = "fire_bridge"
+        case wanqing, mountainPatrol = "mountain_patrol", qingyun, qingyunDuel = "qingyun_duel"
+        case tianquan, ascendantLodge = "ascendant_lodge", jiange, wetland, lingxi, longteng
+        case deadSite = "dead_site", linchuan, bloodKiln = "blood_kiln"
+        case sectSendoff = "sect_sendoff", zhongzhou, ruins, wilds, sectStandoff = "sect_standoff"
+        case rosyCliff = "rosy_cliff"
+        case yaochiCell = "yaochi_cell", swordTomb = "sword_tomb", yaochiFurnace = "yaochi_furnace"
+        case shelter, clearPool = "clear_pool", zhenwu, skyBarge = "sky_barge"
+        case tigerSpire = "tiger_spire", thunderBasin = "thunder_basin", peachIsle = "peach_isle"
+        case vault, yueying, spiritMine = "spirit_mine", cangbo, nightclub
+        case pingxiFlight = "pingxi_flight", pingxi, hunterHouse = "hunter_house", youdu
+        case tigerSword = "tiger_sword", demonTower = "demon_tower", undercourt
+        case northGate = "north_gate", wedding, farewell, canglan, soulRoom = "soul_room"
+        case gateMirror = "gate_mirror", fireBridge = "fire_bridge"
         case thunderPrison = "thunder_prison", executionDais = "execution_dais"
         case cloudKiosk = "cloud_kiosk", kunlunPeak = "kunlun_peak", towerCity = "tower_city"
         case coliseum, arenaFinal = "arena_final", gale, seaPalace = "sea_palace", abyss
@@ -45,14 +51,16 @@ public struct CangyunWalkRoute: Sendable {
         /// camera. A walking trail does not put Li Qingran into those events.
         public var isObserver: Bool {
             switch self {
-            case .wetland, .longteng, .wilds, .shelter, .clearPool, .zhenwu, .tigerSpire, .thunderBasin,
-                 .peachIsle, .vault, .spiritMine, .cangbo, .nightclub, .tigerSword, .demonTower,
-                 .undercourt, .canglan, .gateMirror, .fireBridge, .thunderPrison, .executionDais,
-                 .cloudKiosk, .kunlunPeak, .towerCity, .coliseum, .arenaFinal, .gale, .seaPalace, .abyss,
-                 .nightCamp, .lotusSea, .ascensionDesk, .heavenGate, .centuryAvenue, .daluo:
+            case .mountainPatrol, .qingyunDuel, .tianquan, .ascendantLodge, .wetland, .longteng, .deadSite,
+                 .linchuan, .bloodKiln, .sectSendoff, .wilds, .sectStandoff, .rosyCliff, .yaochiCell, .swordTomb,
+                 .yaochiFurnace, .shelter, .clearPool, .zhenwu, .tigerSpire, .thunderBasin, .peachIsle,
+                 .vault, .spiritMine, .cangbo, .nightclub, .tigerSword, .demonTower, .undercourt,
+                 .canglan, .gateMirror, .fireBridge, .thunderPrison, .executionDais, .cloudKiosk,
+                 .kunlunPeak, .towerCity, .coliseum, .arenaFinal, .gale, .seaPalace, .abyss, .nightCamp,
+                 .lotusSea, .ascensionDesk, .heavenGate, .centuryAvenue, .daluo:
                 true
-            case .wanqing, .qingyun, .jiange, .lingxi, .zhongzhou, .ruins, .skyBarge, .yueying,
-                 .pingxiFlight, .pingxi, .hunterHouse, .youdu, .northGate, .wedding, .farewell,
+            case .wanqing, .qingyun, .jiange, .lingxi, .zhongzhou, .ruins, .skyBarge,
+                 .yueying, .pingxiFlight, .pingxi, .hunterHouse, .youdu, .northGate, .wedding, .farewell,
                  .soulRoom, .swordMist:
                 false
             }

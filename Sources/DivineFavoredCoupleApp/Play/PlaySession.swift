@@ -38,6 +38,44 @@ final class PlaySession: ObservableObject {
     /// Ground contacts and scene actions use the same presentation clock.
     private let sounds: any WalkSoundSink
     @Published private(set) var hud = PlayHUD()
+
+    /// Publish the transition, not each frame of a replay.
+    private final class Playback {
+        let plan: ChapterReplay
+        var performance: ChapterPerformance
+
+        init(_ plan: ChapterReplay) {
+            self.plan = plan
+            self.performance = ChapterPerformance(route: plan.route)
+        }
+    }
+    @Published private var replay: Playback?
+    var watchingReplay: Bool { replay != nil }
+
+    var availableReplay: ChapterReplay? {
+        guard !settings.reduceMotion, facts.canPlay,
+              case .encounter(.note(let note)) = facts.page,
+              let visit, visit.fault == nil, visit.stage.guide.prompt == .note(note),
+              let plan = visit.scene.replays.first(where: { $0.route == note.route && $0.noteID == note.id.rawValue })
+        else { return nil }
+        return plan
+    }
+
+    @discardableResult
+    func startReplay() -> Bool {
+        guard let plan = availableReplay else { return false }
+        replay = Playback(plan)
+        needsPresentation = true
+        return true
+    }
+
+    func closeReplay() {
+        if replay != nil {
+            replay = nil
+            needsPresentation = true
+        }
+    }
+
     /// The state of play as of the latest facts and the host's standing.
     private(set) var mode = PlayModeMachine()
     private(set) var visit: WorldVisit?
@@ -49,6 +87,7 @@ final class PlaySession: ObservableObject {
     var facts = PlayFacts() {
         didSet {
             guard facts != oldValue else { return }
+            if facts.page != oldValue.page || !facts.canPlay { closeReplay() }
             followPauseForControllerLoss()
             applyMode()
         }
@@ -104,6 +143,7 @@ final class PlaySession: ObservableObject {
     func enterWorld(_ route: CangyunWalkRoute, scene: CangyunRuntimeScene, checkpoint: CangyunWalkCheckpoint?) throws {
         guard scene.route == route.id else { throw CangyunWalkRoute.RouteError.invalidLayout(route.id) }
         let stage = try WorldStage(route: route, checkpoint: checkpoint, clips: LegacyLocomotion.walkOnly(), settings: settings)
+        closeReplay()
         visit = WorldVisit(stage: stage, scene: scene)
         needsPresentation = true
         applyMode()
@@ -112,6 +152,7 @@ final class PlaySession: ObservableObject {
     /// Takes the traveller off the road and returns where she stood; nil when she was not on it.
     func leaveWorld() -> CangyunWalkCheckpoint? {
         guard let visit else { return nil }
+        closeReplay()
         self.visit = nil
         needsPresentation = true
         applyMode()
@@ -184,7 +225,7 @@ final class PlaySession: ObservableObject {
         return WorldFrame(
             ordinal: framesDrawn, interval: interval, ambienceSeconds: ambienceSeconds, ambienceTime: ambience.time,
             figure: shot.figure, camera: shot.camera, projection: shot.projection, scene: shot.scene,
-            godRays: shot.godRays, reduceMotion: settings.reduceMotion, performance: visit?.stage.performance)
+            godRays: shot.godRays, reduceMotion: settings.reduceMotion, performance: replay?.performance ?? visit?.stage.performance)
     }
 
     // MARK: - Preferences and notices
@@ -229,6 +270,7 @@ final class PlaySession: ObservableObject {
     }
 
     private func applySettings() {
+        if settings.reduceMotion { closeReplay() }
         visit?.stage.settings = settings
     }
 
@@ -290,7 +332,7 @@ final class PlaySession: ObservableObject {
             for footstep in shown.footsteps {
                 sounds.sound(footstep, on: visit.stage.ground)
             }
-            if let effect = visit.stage.performance.sound(since: previous) { sounds.sound(effect) }
+            for effect in visit.stage.performance.sounds(since: previous) { sounds.sound(effect) }
         } catch {
             // Nothing has changed: the road shows where it stopped, and holds from here on.
             visit.fault = error
@@ -299,15 +341,32 @@ final class PlaySession: ObservableObject {
         self.visit = visit
         router.route(input)
         renderState.update(dt: ambienceSeconds)
-        let figure = visit.stage.prepareCharacter(in: renderState, time: ambience.time, seconds: ambienceSeconds)
+        if let replay {
+            if availableReplay == nil {
+                closeReplay()
+            } else if directive.ambienceRuns, interval <= FixedStepClock.longestInterval {
+                let previous = replay.performance
+                replay.performance.advance(distance: replay.plan.startDistance, seconds: ambienceSeconds)
+                for effect in replay.performance.sounds(since: previous) { sounds.sound(effect) }
+            }
+        }
+        let figure = visit.stage.prepareCharacter(in: renderState, scene: visit.scene, time: ambience.time, seconds: ambienceSeconds)
         var light = renderState.godRayState
         // The imported meshes carry their own lighting. Screen-space light sources
         // from the legacy parallax pack are expressed in that pack's camera.
         light.enabled = false
-        return Shot(
-            figure: figure,
-            camera: visit.scene.inspection(page: facts.page, guide: visit.stage.guide, figure: figure) ?? shown.camera,
-            projection: .outdoor, scene: visit.scene, godRays: light)
+        let phase = (replay?.performance ?? visit.stage.performance).phase(reduceMotion: settings.reduceMotion)
+        var camera = shown.camera
+        if let inspection = visit.scene.inspection(
+            page: facts.page, guide: visit.stage.guide, figure: figure, phase: phase
+        ) {
+            if let replay, let phase {
+                camera = replay.plan.camera(at: phase.originAndAge.w, inspection: inspection)
+            } else {
+                camera = inspection
+            }
+        }
+        return Shot(figure: figure, camera: camera, projection: .outdoor, scene: visit.scene, godRays: light)
     }
 
     /// One frame of the arena: its camera's look, the arena's own actions, the weather and the encounter, and the

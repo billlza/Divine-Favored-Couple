@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "rosy_cliff.guard",
+      "lines": [
+        {
+          "id": "rosy_cliff.guard.note",
+          "speaker": "回到落霞峰",
+          "text": "剑阁失踪的三名亲传已经找到了。沿着松径上山，远处的崖边站着宗主与四位长老。"
+        }
+      ]
+    },
+    {
+      "id": "rosy_cliff.found",
+      "lines": [
+        {
+          "id": "rosy_cliff.found.note",
+          "speaker": "寻人",
+          "text": "失踪的亲传竟藏在大哈的窝里。没有天机推演，陈怀安也想不到去那里找。"
+        }
+      ]
+    },
+    {
+      "id": "rosy_cliff.wounded",
+      "lines": [
+        {
+          "id": "rosy_cliff.wounded.note",
+          "speaker": "落霞峰",
+          "text": "三人都被带到了崖边。看到他们的伤势，没人还在意他们是从哪里被找回来的。"
+        }
+      ]
+    }
+  ]
+}

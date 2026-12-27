@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "rosy_cliff.guard.inspect",
+      "position": {
+        "x": -2.171,
+        "y": 9.478,
+        "z": 28.12
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿松径望向崖边",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "rosy_cliff.guard"
+    },
+    {
+      "id": "rosy_cliff.found.inspect",
+      "position": {
+        "x": 2.23,
+        "y": 11.431,
+        "z": 3.83
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看崖边的人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "rosy_cliff.found"
+    },
+    {
+      "id": "rosy_cliff.wounded.inspect",
+      "position": {
+        "x": 0.137,
+        "y": 12.101,
+        "z": -17.36
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "俯身查看伤者",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "rosy_cliff.wounded"
+    }
+  ]
+}

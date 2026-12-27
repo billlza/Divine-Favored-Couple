@@ -49,7 +49,7 @@ final class AudioService: ObservableObject {
         case victory
         case storyChoice
         case reset
-        case inspect, soilStep, stoneStep, deskBell
+        case inspect, soilStep, stoneStep, deskBell, talonStrike, summons
     }
 
     enum BGMState: String, CaseIterable, Sendable {
@@ -133,7 +133,7 @@ final class AudioService: ObservableObject {
     /// A notification chime would misrepresent a timed strike in the scene.
     static func systemFallback(for sfx: SFX) -> String? {
         switch sfx {
-        case .deskBell: nil
+        case .deskBell, .talonStrike, .summons: nil
         case .hit: "Funk"
         case .ultimate: "Submarine"
         case .victory: "Glass"
@@ -157,6 +157,8 @@ final class AudioService: ObservableObject {
         case .soilStep: [("walk_earth", "wav")]
         case .stoneStep: [("walk_stone", "wav")]
         case .deskBell: [("ascension_bell", "wav")]
+        case .talonStrike: [("talon_strike", "wav")]
+        case .summons: [("yaochi_clap", "wav")]
         }
     }
 
@@ -348,6 +350,8 @@ extension AudioService: WalkSoundSink {
     func sound(_ effect: ChapterPerformance.Sound) {
         switch effect {
         case .deskBell: playSFX(.deskBell)
+        case .talonStrike: playSFX(.talonStrike)
+        case .summons: playSFX(.summons)
         }
     }
 

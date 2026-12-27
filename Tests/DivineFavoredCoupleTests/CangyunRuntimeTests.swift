@@ -48,6 +48,35 @@ final class CangyunRuntimeTests: XCTestCase {
         }
     }
 
+    func testFineHairNeedsOneCommonCentreAndAnOrthogonalTangent() {
+        let indices: [UInt32] = [0, 1, 3, 3, 2, 0]
+        let faces = indices.withUnsafeBytes { Data($0) }
+        let layout = WalkVertexLayout.painted
+        let half: UInt16 = 0x3800, one: UInt16 = 0x3c00
+
+        func strip(side: Float = 1, along: [UInt16]? = nil, density: UInt16 = 0x3900,
+                   offset: Float = 0, radius: Float = 0.001) -> Data {
+            var result = Data()
+            for y: Float in [0, 1] {
+                for r in [-radius, radius] {
+                    let x = r + (r < 0 ? offset : 0)
+                    let vertex: [Float] = [x, y * 0.04, 0, 1, r, y, side, 0]
+                    let tint = (along ?? [half, one, half]) + [density]
+                    vertex.withUnsafeBytes { result.append(contentsOf: $0) }
+                    tint.withUnsafeBytes { result.append(contentsOf: $0) }
+                }
+            }
+            return result
+        }
+
+        XCTAssertTrue(layout.validHair(vertices: strip(), indices: faces, range: 0..<6))
+        for data in [strip(side: -1), strip(along: [one, half, half]), strip(density: 0x1400),
+                     strip(offset: 0.0001), strip(radius: 0.005)] {
+            XCTAssertFalse(layout.validHair(vertices: data, indices: faces, range: 0..<6))
+        }
+        XCTAssertFalse(layout.validHair(vertices: strip(), indices: faces, range: 0..<5))
+    }
+
     func testGlanceFadesWithDistanceAndStopsBehindTheResident() throws {
         typealias Glance = CangyunRuntimeScene.Glance
         for invalid: [Float] in [[], [1, 2, 3], [0, 0, 0, .infinity], [.nan, 0, 0, 1], [1, 1, 1, 4]] {
@@ -155,7 +184,7 @@ final class CangyunRuntimeTests: XCTestCase {
             let scene = CangyunRuntimeScene(walkway: view.walkway, vertices: view.vertices, indices: view.indices,
                                             materials: view.materials, parts: view.parts, batches: plants,
                                             hasTrainingDummy: view.hasTrainingDummy, daylight: view.daylight, inspections: view.inspections,
-                                            mirror: view.mirror, faceGuard: view.faceGuard)
+                                            mirror: view.mirror, faceGuard: view.faceGuard, morph: view.morph, river: view.river, lamp: view.lamp)
             func draw(_ label: String, _ time: Float) throws -> [UInt8] {
                 try render(scene, device: device, position: shot.eye - SIMD3(0, 1.65, 0),
                            name: "Pingxi_\(shot.name)_\(label)", focus: shot.target, time: time)
@@ -268,7 +297,7 @@ final class CangyunRuntimeTests: XCTestCase {
         let control = CangyunRuntimeScene(walkway: view.walkway, vertices: view.vertices, indices: view.indices,
                                           materials: matte, parts: view.parts, batches: view.batches,
                                           hasTrainingDummy: view.hasTrainingDummy, daylight: view.daylight, inspections: view.inspections,
-                                            mirror: view.mirror, faceGuard: view.faceGuard)
+                                            mirror: view.mirror, faceGuard: view.faceGuard, morph: view.morph, river: view.river, lamp: view.lamp)
         let lids = view.parts.filter { $0.blink != nil }
         XCTAssertEqual(lids.count, 3)
         for (index, part) in lids.enumerated() {
@@ -380,7 +409,7 @@ final class CangyunRuntimeTests: XCTestCase {
         let complete = CangyunRuntimeScene(walkway: view.walkway, vertices: view.vertices, indices: view.indices,
                                           materials: view.materials, parts: view.parts, batches: direct,
                                           hasTrainingDummy: view.hasTrainingDummy, daylight: view.daylight, inspections: view.inspections,
-                                            mirror: view.mirror, faceGuard: view.faceGuard)
+                                            mirror: view.mirror, faceGuard: view.faceGuard, morph: view.morph, river: view.river, lamp: view.lamp)
         let groups = view.batches.flatMap(\.draws).flatMap(\.groves)
         XCTAssertFalse(groups.isEmpty)
         let eye: SIMD3<Float> = [0, 1.42, -6.3]
@@ -587,7 +616,7 @@ final class CangyunRuntimeTests: XCTestCase {
         }
         let isolated = CangyunRuntimeScene(walkway: scene.walkway, vertices: scene.vertices, indices: scene.indices,
             materials: scene.materials, parts: scene.parts, batches: banks, hasTrainingDummy: false, daylight: scene.daylight,
-            inspections: scene.inspections, mirror: scene.mirror, faceGuard: scene.faceGuard)
+            inspections: scene.inspections, mirror: scene.mirror, faceGuard: scene.faceGuard, morph: scene.morph, river: scene.river, lamp: scene.lamp)
         func capture(_ seconds: Float, _ name: String) throws -> [UInt8] {
             try render(isolated, device: device, position: [9.6, 17.85, -183.8], name: name,
                        focus: [9.6, 19.5, -203], time: seconds)

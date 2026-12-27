@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "id": "sword_tomb",
+  "spawn": {
+    "x": 0.084,
+    "distance": -36
+  },
+  "pavingStartsAt": -34,
+  "stations": [
+    {"distance": -42, "left": -3.99, "right": 1.73, "height": 2.171, "district": "剑阁 · 请命"},
+    {"distance": -31, "left": -1.444, "right": 3.19, "height": 2.171},
+    {"distance": -21, "left": -2.38, "right": 2.38, "height": 2.171, "district": "剑阁 · 堂前"},
+    {"distance": -12, "left": -1.992, "right": 1.992, "height": 2.171},
+    {"distance": -3, "left": -1.044, "right": 2.186, "height": 2.43, "district": "剑冢 · 山道"},
+    {"distance": 4, "left": -1.622, "right": 1.66, "height": 3.731},
+    {"distance": 12, "left": -1.991, "right": 1.451, "height": 5.33, "district": "剑冢 · 剑林"},
+    {"distance": 16, "left": -2.14, "right": 2.14, "height": 5.33},
+    {"distance": 21, "left": -1.943, "right": 2.085, "height": 5.33, "district": "剑冢 · 洞前"},
+    {"distance": 25, "left": -2.16, "right": 2.16, "height": 5.33}
+  ]
+}

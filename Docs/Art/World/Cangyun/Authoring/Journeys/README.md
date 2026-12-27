@@ -34,7 +34,7 @@ site=zhongzhou
 
 核对无误后同步同名的 `CangyunWalk` 三件套和生成的 `CangyunAtlas` 三件套。只同步这次产出的 Surfaces 图案。若运行了 all，还要保留这次产出的同名源件。七处原图志的 USD 和天空不由这个步骤覆盖。旧源件、草稿和唯一导出要保留。
 
-百年街市的建筑顶点、法线和面索引单独保存为 `CangyunAtlas/Layers/century_avenue.usdc`。主图层定义模型、顺序、材质和子图层散列。更新该地的图志时一并复制 Layers 下的同名文件，保持目录结构。行走数据仍从原网格一次导出。
+`journey_layers.py` 的 `FACADES` 列出分层的建筑与植被。顶点、法线和面索引保存在 `CangyunAtlas/Layers/<地区>.usdc`。主图层定义模型、顺序、材质和子图层散列。更新该地的图志时一并复制 Layers 下的同名文件，保持目录结构。行走数据仍从原网格一次导出。
 
 ## 复核
 
@@ -45,7 +45,7 @@ python3 -B -W error Scripts/verify_journeys.py
 export DFC_WORLD_EVIDENCE=$(mktemp -d)
 export DFC_ATLAS_EVIDENCE="$DFC_WORLD_EVIDENCE"
 swift test --build-system swiftbuild --jobs 3 \
-  --filter 'ChapterWalkTests|ChapterTraversalTests|ChapterEncounterTests|AtlasLandscapeTests'
+  --filter 'ChapterWalkTests|ChapterTraversalTests|ChapterEncounterTests|ChapterReplayTests|AtlasLandscapeTests'
 python3 -B -W error Scripts/verify_journey_frames.py "$DFC_WORLD_EVIDENCE"
 ```
 
@@ -65,6 +65,13 @@ python3 -B -W error Scripts/verify_journey_frames.py "$DFC_WORLD_EVIDENCE"
 
 `inspections.examine` 为手记指定场景内的观察相机，镜位和视点都必须在互动半径外六米以内。进入手记保留玩家站位，关掉手记回到原镜头。手记会暂停演出，所以飞升长桌在铜铃敲击和手镜显像后才分别提示。铃声从第九个帧间隔开始。恢复在长桌旁的进度不会重新触发铃声。
 
+回看的计时独立于步行。将 `DFC_RECORD_REPLAYS` 设到空目录，再跑 `ChapterWalkTests` 可逐帧记录手记演出，包括开头和停留帧。相机、角色和场景都走实际游戏绘制路径，JPEG 不含界面或音轨。
+
+- 固定镜头沿用 `examine` 的位置。移动镜头用 `replay_camera.dolly` 绑定到具体手记。每条路线最多两段。模型、焦点与镜头共用每秒 24 帧的动作时钟。一个镜头覆盖整段的情况下省略 `span`。
+- 堂前和剑冢各有一个镜头。第一段用第 0 到 177 帧，第二段用第 177 到 480 帧。第 177 帧是动作暂停点，按手记分别取景。步行时越过山道上的触发点才恢复动作。两段之间不存在自动运镜或玩家传送。
+- 导出时从重开的工程读取相机逐帧变换和视场角。`verify_models.py` 核对工程与导出数据，`verify_journeys.py` 和游戏装载器各自核对帧数、手记绑定与镜头连续性。回看期间主场景暂停，返回后继续原来的演出。用减少动态效果时无法启动回看。
+- 发丝使用以米为单位的半径。为 `fine_hair.strand` 提供从根到梢的有序点。打包时检查带状网格的成对截面和切线。实机在不写深度的独立通道中按像素覆盖率绘制发梢，检查远近两种距离下的闪点与断线。
+
 | 位置 | 编辑入口 | 改动后应回看 |
 | --- | --- | --- |
 | 平西林间、猎户家 | `forest_landing.py`、`kitchen.py` | 同剑下降、着地转步、朴素衣饰、锅和勺的相对位置 |
@@ -75,6 +82,13 @@ python3 -B -W error Scripts/verify_journey_frames.py "$DFC_WORLD_EVIDENCE"
 | 百年街市 | `avenue.py`、`motorcars.py`、`gate_lions.py` | 两条车道和三道飞剑、轮轴滚动、循环衔接、招牌可读性 |
 
 相机渲染到私有的带多级纹理的颜色缓冲和独立深度缓冲，再通过镜片的圆形 UV 采样。界门镜面固定，源场景为斗魂城房间。手镜按实际手腕变换计算可见性，只绘制角色，不加载另一座房间。静态图志保留镜框和底色。镜内画面对比以行走模式为准。固定雪地、手腕、场景时间与曝光后，单独改变镜中人物朝向，在 `ChapterWalkTests` 中分别检查镜内和镜外像素。
+| 万青山、青云宗 | `patrol.py`、`duelist.py` | 上下坡落脚、剑鞘分离、帽子落地与回弹 |
+| 问道台和升仙楼 | `tianquan.py`、`lodge.py` | 清然与队列错身、提剑转身、云素心揉眉后摸向腰间 |
+| 工地和临川公墓 | `earthworks.py`、`linchuan.py` | 搜查灯的光束、黑雾、利爪与刀锋的接触时刻 |
+| 旧窑洞 | `kiln.py` | 手机正反面、直播画面的视差、说话时嘴部与持杆手的同步 |
+| 大殿、秘境出口、落霞峰 | `jiange_house.py`、`standoff.py`、`rosy_cliff.py` | 胡须与下颌、护住弟子、伤者呼吸和领口 |
+| 瑶池地牢 | `yaochi.py`、`yaochi_brazier.py` | 受惊抬眼、拍掌两次、试丹、粉末贴合手指 |
+| 剑阁堂前与剑冢 | `petition.py`、`tomb_counter.py`、`sword_rider.py` | 跪求、握拳、闪身、出脚与飞剑回摆，认出对方后挠头 |
 
 ## 复验图志视角
 
@@ -89,8 +103,9 @@ Blender 按每处 15 个水平角、5 个俯仰角和 7 档缩放，在 USD 可�
 ## 复验关键动作
 
 - 运行上面的 Blender 复验命令时会禁用内嵌脚本，`verify_models.py` 重新打开工程，核对参考帧、父子轨道、相对贴图、棋子和棋盘的接触、标枪与船首的命中、三十六雷将、枪落台阶以及林灵零两次伸手。修改人物或物件位置时应一起复验。
+- `tomb_checks.py` 在 48 Hz 下检查跪姿、袖边、握拳、御剑和落脚。出脚前后再以 384 Hz 检查鞋尖、衣摆、袖口与剑。报告中的鞋尖余量是沿出脚方向继续移动至第一次接触的距离。
 - `action_contact.py` 对受控物件和人体做逐面接触检查。`traffic_checks.py` 检查车辆和飞剑运动覆盖的空间，按各自几何测量车轮半径和轴心位移，再比较一圈前后的车辆外壳及材质。
-- `Scripts/verify_journeys.py` 在打包后的三角网上按每秒 48 个时刻检查刚体运动是否进入可走空间。保留采样点间的四元数短弧插值。风吹衣摆、毛发、浪花等顶点着色器位移仍须从游戏录像检查。
+- `Scripts/verify_journeys.py` 在打包后的三角网上按每秒 48 个时刻检查刚体运动是否进入可走空间。静态山体另按玩家中心能到达的范围逐三角面裁剪。石板接缝允许一厘米起伏，山体不得从坡底穿出。保留采样点间的四元数短弧插值。风吹衣摆、毛发、浪花等顶点着色器位移仍须从游戏录像检查。
 - `Scripts/test_journeys.py` 用反例检查两帧之间穿过通道、三角形顶点都在通道外而面穿过、父材质被局部染色覆盖、重号章节错位和出场区间非法等情况。
 
 ```bash

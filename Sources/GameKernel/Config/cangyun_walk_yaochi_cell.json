@@ -1,0 +1,28 @@
+{
+  "version": 3,
+  "id": "yaochi_cell",
+  "spawn": {
+    "x": -0.137,
+    "distance": -34
+  },
+  "pavingStartsAt": -37,
+  "roofs": [
+    {
+      "near": -21.98,
+      "far": 20,
+      "height": 5.767
+    }
+  ],
+  "stations": [
+    {"distance": -38, "left": -1.947, "right": 1.947, "height": 6.731, "district": "瑶池 · 石阶"},
+    {"distance": -30, "left": -1.836, "right": 1.836, "height": 4.221},
+    {"distance": -22, "left": -1.788, "right": 1.788, "height": 1.281, "district": "地牢 · 铁门"},
+    {"distance": -15, "left": -1.644, "right": 1.644, "height": 1.281},
+    {"distance": -8, "left": -1.553, "right": 2.315, "height": 1.281, "district": "地牢 · 灯影"},
+    {"distance": 0, "left": -1.64, "right": 1.64, "height": 1.281},
+    {"distance": 8, "left": -1.621, "right": 1.621, "height": 1.281, "district": "地牢 · 来人"},
+    {"distance": 13, "left": -1.786, "right": 1.98, "height": 1.281},
+    {"distance": 17, "left": -2.161, "right": 2.161, "height": 1.281, "district": "地牢 · 囚笼"},
+    {"distance": 20, "left": -2.237, "right": 2.237, "height": 1.281}
+  ]
+}

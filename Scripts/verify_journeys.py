@@ -12,15 +12,33 @@ from verify_walk_assets import ART, ROOT, WALK, digest, mesh_buffer
 
 sys.path[:0] = [str(ART / "Journeys"), str(ART / "Atlas")]
 from book import ATLAS, MODELS, SITES, route_file, PathProfile
-from clearance import sweep
+from clearance import check_blade_support, check_terrain, sweep
+from drape_checks import SPEAKERS
+from filaments import verify_strips
+from swatches import PLACEMENTS, SLOTS, signature
+from sightlines import check_studies
 from orbit import atlas_shot
-from architecture import FACADES, layer_file
+from journey_layers import FACADES, layer_file
 from verify_atlas import SHOTS, check_mesh
 
 APP = ROOT / "Sources/DivineFavoredCoupleApp"
 KERNEL = ROOT / "Sources/GameKernel"
 LAYOUT = np.dtype([("shape", "<f4", 8), ("tint", "<f2", 4)])
 INSPECTIONS = {
+    "sword_tomb": {"sword_tomb.request", "sword_tomb.promise", "sword_tomb.startle"},
+    "yaochi_furnace": {"yaochi_furnace.again", "yaochi_furnace.kiln", "yaochi_furnace.dust"},
+    "yaochi_cell": {"yaochi_cell.voice", "yaochi_cell.bars", "yaochi_cell.look"},
+    "rosy_cliff": {"rosy_cliff.guard", "rosy_cliff.found", "rosy_cliff.wounded"},
+    "ruins": {"ruins.cells"},
+    "sect_standoff": {"sect_standoff.exit", "sect_standoff.circle", "sect_standoff.return"},
+    "sect_sendoff": {"sect_sendoff.cloud", "sect_sendoff.pupils", "sect_sendoff.words"},
+    "blood_kiln": {"blood_kiln.approach", "blood_kiln.camera", "blood_kiln.mouth"},
+    "linchuan": {"linchuan.task", "linchuan.claw", "linchuan.bronze"},
+    "dead_site": {"dead_site.four", "dead_site.search", "dead_site.mist"},
+    "ascendant_lodge": {"ascendant_lodge.pier", "ascendant_lodge.guard", "ascendant_lodge.pouch"},
+    "tianquan": {"tianquan.gate", "tianquan.iron"},
+    "qingyun_duel": {"qingyun_duel.blade", "qingyun_duel.hat"},
+    "mountain_patrol": {"mountain_patrol.company", "mountain_patrol.stream"},
     "century_avenue": {"century_avenue.traffic", "century_avenue.city", "century_avenue.lions"},
     "ascension_desk": {"ascension_desk.wait", "ascension_desk.bell", "ascension_desk.portrait"},
     "lotus_sea": {"lotus_sea.blaze", "lotus_sea.blade"},
@@ -37,6 +55,20 @@ INSPECTIONS = {
 }
 
 ANCHORS = {
+    "sword_tomb": {"sequence"},
+    "yaochi_furnace": {"sequence"},
+    "yaochi_cell": {"sequence"},
+    "rosy_cliff": {"sequence"},
+    "ruins": {"sequence"},
+    "sect_standoff": {"sequence"},
+    "sect_sendoff": {"sequence"},
+    "blood_kiln": {"sequence"},
+    "linchuan": {"sequence"},
+    "dead_site": {"sequence"},
+    "ascendant_lodge": {"sequence"},
+    "tianquan": {"sequence"},
+    "qingyun_duel": {"sequence"},
+    "mountain_patrol": {"sequence"},
     "century_avenue": {"sequence"},
     "ascension_desk": {"sequence"},
     "lotus_sea": {"sequence"},
@@ -74,6 +106,19 @@ ANCHORS = {
     "canglan": {"speaker"},
 }
 REQUIRED = {
+    "sword_tomb": {"alloy", "fineHair", "cloudSteel", "mountain", "flags", "foliage", "petals"},
+    "yaochi_furnace": {"alloy", "fineHair", "lantern", "polished", "foliage", "flame"},
+    "yaochi_cell": {"fineHair", "alloy", "lantern", "mountain", "polished", "foliage"},
+    "rosy_cliff": {"fineHair", "cloudDeck", "mountain", "foliage", "petals", "alloy"},
+    "sect_standoff": {"fineHair", "flags", "alloy", "foliage", "mountain", "vortex"},
+    "sect_sendoff": {"fineHair", "flags", "lantern", "alloy", "foliage", "mountain", "polished"},
+    "blood_kiln": {"alloy", "handsetGlass", "foliage", "lantern", "polished", "mountain"},
+    "linchuan": {"mountain", "alloy", "lantern", "foliage", "polished", "rune"},
+    "dead_site": {"alloy", "polished", "lantern", "foliage"},
+    "ascendant_lodge": {"alloy", "lantern", "mountain", "flags"},
+    "tianquan": {"alloy", "flags", "lantern", "petals", "mountain"},
+    "qingyun_duel": {"alloy", "rune", "flags", "mountain"},
+    "mountain_patrol": {"mountain", "water", "foliage", "petals"},
     "lotus_sea": {"carminePetal", "karmaSea", "karmaFlame", "alloy", "sparks", "oath", "flame"},
     "night_camp": {"vortex", "watchWard", "alloy", "flame", "lantern", "foliage"},
     "arena_final": {"cheer", "fingerLight", "rune", "alloy", "lantern"},
@@ -234,6 +279,43 @@ def vista(name, source, triangles, lighting):
     return used
 
 
+def material_assignments(name, doc):
+    """A draw has one placement and one swatch. Older v3 walks wrote
+    each swatch inline, in part order. Indexed walks intern identical
+    surface definitions in order of first use, independent of pose.
+    """
+    parts, materials, instances = doc["parts"], doc["materials"], doc["instances"]
+    require(1 <= len(materials) <= SLOTS and len(instances) == len(parts), f"{name}: part mismatch")
+    indexed = "materialBinding" in doc
+    if indexed:
+        require(doc["materialBinding"] == "indexed" and doc["version"] == 3
+                and len(materials) < len(parts) <= PLACEMENTS, f"{name}: invalid indexed palette")
+        require(len(set(map(signature,materials))) == len(materials), f"{name}: duplicate swatch")
+    else:
+        require(len(parts) == len(materials), f"{name}: missing material slots")
+    assigned = []
+    used = set()
+    draws = set()
+    for i, (part, placement) in enumerate(zip(parts, instances, strict=True)):
+        slot = part["material"]
+        require(type(slot) is int and 0 <= slot < len(materials), f"{name}: invalid material at {i}")
+        require(type(placement["part"]) is int and placement["part"] == i
+                and placement["matrix"] == np.eye(4).ravel().tolist(), f"{name}: unbaked placement {i}")
+        if indexed:
+            identity = (part.get("anchor"),part.get("track"),slot)
+            require(identity not in draws, f"{name}: duplicated draw {identity}")
+            draws.add(identity)
+            if slot not in used:
+                require(slot == len(used), f"{name}: reordered swatches")
+                used.add(slot)
+        else:
+            require(slot == i, f"{name}: shifted inline material")
+        assigned.append(materials[slot])
+    if indexed:
+        require(len(used) == len(materials), f"{name}: unused swatch")
+    return assigned
+
+
 def verify_coat(name, manifest, tint, indices):
     """Partial guard-hair colours must not bleach all of the parent's materials."""
     fur = {"tiger_spire": "Detail_ochreFur", "demon_tower": "Detail_sable", "spirit_mine": "Detail_ivoryFur"}
@@ -241,7 +323,8 @@ def verify_coat(name, manifest, tint, indices):
         return
     required = fur[name]
     total = 0
-    for part, material in zip(manifest["parts"], manifest["materials"], strict=True):
+    for part in manifest["parts"]:
+        material = manifest["materials"][part["material"]]
         if material["name"] == "Detail_iron":
             start = part["firstIndex"]
             weight = tint[indices[start : start + part["indexCount"]], 3]
@@ -277,17 +360,85 @@ def face_guard(data):
     require(np.all(np.linalg.norm(np.cross(b-a,c-a),axis=1)>1e-10),"Collapsed mask triangles")
 
 
+def verify_lamp(name, manifest, vertices, indices):
+    """Reconstruct the same point and lever arm as the live spotlight."""
+    optics = [i for i, item in enumerate(manifest["materials"]) if item["name"] == "Detail_searchLens"]
+    require(len(optics) == int(name == "dead_site"), f"{name}: missing or duplicate torch")
+    if not optics:
+        return
+    cap = manifest["materials"][optics[0]]
+    pieces = [p for p in manifest["parts"] if p["material"] == optics[0]]
+    require(
+        len(pieces) == 1 and cap["journeySurface"] == "lantern"
+        and not {"texture", "surfaceMap", "reflection"}.intersection(cap) and min(cap["emission"]) > 0,
+        f"{name}: invalid emitter",
+    )
+    part = pieces[0]
+    slot = part.get("track")
+    tracks = manifest["motion"]["tracks"]
+    require(
+        part.get("anchor") == "sequence" and type(slot) is int and 0 <= slot < len(tracks)
+        and tracks[slot]["name"] == "Chen | hold" and not {"appearance", "hemScale"}.intersection(tracks[slot]),
+        f"{name}: lamp is not held by Chen",
+    )
+    first = part["firstIndex"]
+    points = vertices[indices[first:first + part["indexCount"]], :3]
+    span = np.ptp(points, axis=0)
+    centre = points.min(axis=0) + span * .5
+    require(
+        .159 <= np.linalg.norm(centre - tracks[slot]["pivot"]) <= .167
+        and 0 < span.min() and span.max() < .069 and .085 <= np.linalg.norm(span) <= .102,
+        f"{name}: misplaced torch lens",
+    )
+
+
+def verify_handset(name, manifest, part, material, vertices, indices):
+    track = part.get("track")
+    joints = manifest.get("motion",{}).get("tracks",[])
+    require(material["journeySurface"] == "handsetGlass" and part.get("anchor") == "sequence"
+            and type(track) is int and 0 <= track < len(joints)
+            and joints[track]["name"] == "Broadcast | stabilizer"
+            and not {"hemScale","appearance"} & joints[track].keys(),
+            f"{name}: detached phone mount")
+    start = part["firstIndex"]
+    shape = vertices[indices[start:start+part["indexCount"]]]
+    require(len(shape)==6 and np.all(np.isin(shape[:,4:6], [0,1])), f"{name}: invalid screen chart")
+    points = {}
+    counts = np.zeros(4, dtype=int)
+    for row in shape:
+        k = int(row[4]+2*row[5])
+        counts[k] += 1
+        if k in points:
+            require(np.linalg.norm(points[k]-row[:3]) <= 1e-5, f"{name}: split corner")
+        points[k] = row[:3]
+    require(len(points)==4 and counts[0]==counts[3] and counts[1]==counts[2], f"{name}: broken diagonal")
+    tl, tr, bl, br = (points[i] for i in range(4))
+    x,y = tr-tl, tl-bl
+    require(abs(np.linalg.norm(x)-.144)<.0001 and abs(np.linalg.norm(y)-.081)<.0001
+            and np.linalg.norm(x-(br-bl))<.0001, f"{name}: screen dimensions or warp")
+    x,y = x/np.linalg.norm(x), y/np.linalg.norm(y)
+    require(abs(x@y)<.0001 and y[1]>.94, f"{name}: invalid screen axes")
+    normal = np.cross(x,y)
+    for a,b,c in shape[:,:3].reshape(-1,3,3):
+        require(abs(np.cross(b-a,c-a)@normal - .144*.081)<.00001, f"{name}: monitor wound inside out")
+    offset = (tl+br)*.5 - joints[track]["pivot"]
+    require(np.linalg.norm(offset-.00623*normal)<.0001, f"{name}: screen not on bezel")
+
+
 def verify_aperture(name, manifest, vertices, indices):
     disks = [
         (p, manifest["materials"][p["material"]])
         for p in manifest["parts"]
-        if manifest["materials"][p["material"]]["journeySurface"] in {"livingGlass","portraitGlass"}
+        if manifest["materials"][p["material"]]["journeySurface"] in {"livingGlass","portraitGlass","handsetGlass"}
     ]
-    require(len(disks) == int(name in {"gate_mirror","ascension_desk"}), f"{name}: expected exactly one live view in a mirror scene")
+    require(len(disks) == int(name in {"gate_mirror","ascension_desk","blood_kiln"}), f"{name}: expected exactly one live view at a camera or mirror, and none elsewhere")
     if not disks:
         return
     part, material = disks[0]
     require(not ({"texture", "surfaceMap", "reflection"} & material.keys()), f"{name}: live disk must be untextured")
+    if name == "blood_kiln":
+        verify_handset(name, manifest, part, material, vertices, indices)
+        return
     if name == "gate_mirror":
         require(material["journeySurface"] == "livingGlass" and "anchor" not in part and "track" not in part,
                 f"{name}: live disk must be stationary")
@@ -341,8 +492,18 @@ def buffers(name, manifest):
         f"{name}: invalid vertex or index",
     )
     require(np.max(np.abs(values[:, 6:8])) <= 1.00001, f"{name}: invalid octahedral normal")
+    for part in manifest["parts"]:
+        hair = manifest["materials"][part["material"]]
+        if hair["journeySurface"] == "fineHair":
+            require(part.get("anchor") == "sequence" and type(part.get("track")) is int
+                    and not {"texture", "surfaceMap", "cutout"} & hair.keys(),
+                    f"{name}: a hair guide needs an untextured joint")
+            start = part["firstIndex"]
+            verify_strips(values, tint, indices[start:start + part["indexCount"]])
     verify_coat(name, manifest, tint, indices)
     verify_aperture(name, manifest, values, indices)
+    verify_lamp(name, manifest, values, indices)
+    check_studies(manifest, values, indices)
     ao = values[:, 3]
     require(
         0 <= ao.min() and 0.1 < ao.max() <= 1 and np.count_nonzero(ao > 0.01) > 1000,
@@ -353,10 +514,64 @@ def buffers(name, manifest):
         a, b, c = (values[idx, :3] for idx in faces.T)
         area = np.linalg.norm(np.cross(b - a, c - a), axis=1)
         require(np.all(area > 1e-11), f"{name}: collapsed face near index {start}")
+    profile = PathProfile(name)
+    check_blade_support(profile, manifest, values, indices)
+    check_terrain(profile, manifest, values, indices)
     if "motion" in manifest:
-        steps = sweep(PathProfile(name), manifest, values, indices)
-        print(f"{name}: {steps:,} rigid poses checked at 48 Hz")
+        steps = sweep(profile, manifest, values, indices)
+        print(f"{name}: {steps:,} joint poses checked at 48 Hz")
     return length
+
+
+def check_native_take(name, doc):
+    """The take is a pose on the published body. A shifted bind, an
+    unrelated clip or a truncated row cannot silently become a static actor.
+    """
+    motion = doc.get("motion", {})
+    require(("heroine" in motion) == (name == "tianquan"), f"{name}: misplaced staged character")
+    if "heroine" not in motion:
+        return
+    source = APP / "Resources/LiQingran3D/liqingran.rig.json"
+    entry = motion["heroine"]
+    clip = entry["clip"]
+    require(entry["rigSHA256"] == digest(source), f"{name}: changed skeleton")
+    require(clip["name"] == "gate_recovery" and clip["fps"] == 24 and len(clip["frames"]) == 163,
+            f"{name}: missing or truncated recovery")
+    x,y,z = entry["origin"]
+    require(-7 <= x <= -4 and -5 <= z <= -3 and abs(y - 2.731) < .003 and 2.1 <= entry["facing"] <= 2.5,
+            f"{name}: wrong actor mark")
+    bones = read(source)["bones"]
+    rest = np.asarray([bone["rest"]["translation"] for bone in bones])
+    offset = np.asarray([[q["translation"] for q in frame] for frame in clip["frames"]])
+    rot = np.asarray([[q["rotation"] for q in frame] for frame in clip["frames"]])
+    require(offset.shape == (163,len(bones),3) and rot.shape == (163,len(bones),4)
+            and np.isfinite(offset).all() and np.isfinite(rot).all()
+            and np.max(np.abs(np.linalg.norm(rot,axis=2)-1)) <= .0001
+            and np.min(np.abs((rot[1:]*rot[:-1]).sum(axis=2))) > .92
+            and np.max(np.linalg.norm(np.diff(offset,axis=0),axis=2)) < .12,
+            f"{name}: broken take or discontinuous joint")
+    require(np.linalg.norm(offset[:,1:] - rest[1:],axis=2).max() < .0002
+            and np.linalg.norm(offset[-1,0] - rest[0]) < .0002
+            and .52 <= offset[:,0,1].min() < .55 and offset[:,0,1].max() <= 1.04,
+            f"{name}: changed bone lengths or missing fall")
+
+
+def check_soles(name, clip):
+    marks = clip["soles"]
+    require(isinstance(marks, list) and 1 <= len(marks) <= 24, f"{name}: invalid number of sole marks")
+    for item in marks:
+        centre = np.asarray(item["centre"], dtype=float)
+        axis = np.asarray(item["forward"], dtype=float)
+        require(centre.shape == (3,) and axis.shape == (2,)
+                and np.linalg.norm(centre) < 1000 and .77 < np.linalg.norm(axis) < 1.3,
+                f"{name}: invalid shoe frame")
+        if "track" in item:
+            i = item["track"]
+            require(type(i) is int and 0 <= i < len(clip["tracks"]), f"{name}: missing shoe track")
+            joint = clip["tracks"][i]
+            require(not {"appearance", "hemScale"}.intersection(joint)
+                    and (np.sum(np.square(np.asarray(joint["samples"])[:, [3,5]]), axis=1) < .0005).all(),
+                    f"{name}: ungrounded shoe")
 
 
 def check_motion(name, doc, expected):
@@ -413,6 +628,10 @@ def check_motion(name, doc, expected):
         and (np.linalg.norm(data[:, :, :3], axis=2) <= 300).all(),
         f"{name}: nonrigid animation",
     )
+    if "soles" in clip:
+        check_soles(name, clip)
+    if name == "dead_site":
+        require(len(clip.get("soles", [])) == 14, "The two agents, puppet and four bystanders need shoe contacts")
     reference = data[:, clip["still"], :]
     require(np.allclose(reference[:, :6], 0, atol=0.0001), f"{name}: atlas frame is not the reference pose")
     require(np.any(abs(data[:, :, :6]) > 0.001), f"{name}: no joint moves")
@@ -420,6 +639,61 @@ def check_motion(name, doc, expected):
     # either a flipped interpolation or a prop teleport, both visible in play.
     delta = abs((q[:, 1:] * q[:, :-1]).sum(axis=2))
     require((delta > np.sqrt(0.5)).all(), f"{name}: discontinuous angular motion")
+
+
+REPLAY_NOTES = {
+    "sword_tomb": ("sword_tomb.request", "sword_tomb.startle"),
+    "sect_standoff": ("sect_standoff.return",),
+    "ruins": ("ruins.cells",),
+    "yaochi_cell": ("yaochi_cell.look",),
+    "yaochi_furnace": ("yaochi_furnace.dust",),
+    "rosy_cliff": ("rosy_cliff.wounded",),
+}
+
+
+def validate_replay(name, doc, items):
+    """Each moving inspection covers its own interval of the cast clock.
+    Only the held boundary frame is shared between successive notes.
+    """
+    notes = REPLAY_NOTES.get(name, ())
+    require(("replays" in doc) == bool(notes) and "replay" not in doc, f"{name}: missing or unbound playback camera")
+    if not notes:
+        return
+    cameras = doc["replays"]
+    require(isinstance(cameras, list) and len(cameras) == len(notes), f"{name}: missing or repeated camera")
+    frames = len(doc["motion"]["tracks"][0]["samples"])
+    counts = (178, frames - 177) if name == "sword_tomb" else (frames,)
+    for data, note, count in zip(cameras, notes, counts, strict=True):
+        require(isinstance(data, dict) and data.get("note") == note, f"{name}: wrong replay prompt")
+        validate_take(name, data, note, count, items)
+
+
+def validate_take(name, data, note, frames, items):
+    """Use wire precision and include the closest approach to vertical
+    between consecutive samples.
+    """
+    source = next((item for item in items if item["dialogue"] == note), None)
+    require(source is not None, f"{name}: no station for camera")
+    station = np.array([source["position"][a] for a in "xyz"], dtype="f")
+    values = np.asarray(data["samples"], dtype="f")
+    require(values.shape == (frames, 7) and 2 <= frames <= 481 and np.isfinite(values).all(),
+            f"{name}: invalid camera clock or sample")
+    eye, target, fov = values[:, :3], values[:, 3:6], values[:, 6]
+    require(np.linalg.norm(eye - station, axis=1).max() <= source["radius"] + 6
+            and np.linalg.norm(eye, axis=1).max() < 1000 and np.linalg.norm(target, axis=1).max() < 1000
+            and fov.min() >= 10 and fov.max() <= 120, f"{name}: invalid replay eye or zoom")
+    sight = target - eye
+    flat = sight[:, [0, 2]]
+    delta = np.diff(flat, axis=0)
+    square = np.sum(delta * delta, axis=1)
+    u = np.divide(-np.sum(flat[:-1]*delta, axis=1), square, out=np.zeros_like(square), where=square > 0)
+    nearest = flat[:-1] + np.clip(u, 0, 1)[:, None] * delta
+    lengths = np.linalg.norm(sight, axis=1)
+    require(np.linalg.norm(nearest,axis=1).min() > .42 and lengths.max() < 98 and lengths.min() > .42,
+            f"{name}: invalid replay direction")
+    forward = sight/lengths[:, None]
+    require(np.linalg.norm(np.diff(eye,axis=0),axis=1).max() < .14 and abs(np.diff(fov)).max() < 2
+            and (forward[1:] * forward[:-1]).sum(axis=1).min() > .988, f"{name}: cut in replay camera")
 
 
 def validate_inspections(name, shots, items):
@@ -504,26 +778,22 @@ def check(name, kinds):
     check_motion(name, doc, "sequence" in ANCHORS.get(name, set()))
     rig = doc["lighting"]
     validate_lighting(name, rig)
-    if "inspections" in doc or name in INSPECTIONS:
+    if "inspections" in doc or name in INSPECTIONS or "replays" in doc or "replay" in doc or name in REPLAY_NOTES:
         items = read(route_file(name).parent / f"interactables_{name}.json")["interactables"]
         validate_inspections(name, doc.get("inspections"), items)
+        validate_replay(name, doc, items)
+    check_native_take(name, doc)
+    require(("cloth" in doc) == (name == "arena_final"), f"{name}: missing or unexpected drape")
+    require(("expression" in doc) == (name in SPEAKERS), f"{name}: missing or unexpected expression")
     require(("faceGuard" in doc) == (name == "arena_final"), f"{name}: wrong head attachment")
     if "faceGuard" in doc:
         face_guard(doc["faceGuard"])
     lengths = len(doc["parts"])
-    require(
-        1 <= lengths <= 256 and len(doc["instances"]) == len(doc["materials"]) == lengths, f"{name}: part mismatch"
-    )
+    assigned = material_assignments(name, doc)
     cursor = 0
     used = set()
     anchors = set()
-    for i, (part, instance, material) in enumerate(
-        zip(doc["parts"], doc["instances"], doc["materials"], strict=True)
-    ):
-        require(
-            instance["part"] == part["material"] == i and instance["matrix"] == np.eye(4).ravel().tolist(),
-            f"{name}: unbaked placement {i}",
-        )
+    for i, (part, material) in enumerate(zip(doc["parts"], assigned, strict=True)):
         require(
             part["firstIndex"] == cursor and part["indexCount"] > 0 and part["indexCount"] % 3 == 0,
             f"{name}: gap or overlap in {i}",

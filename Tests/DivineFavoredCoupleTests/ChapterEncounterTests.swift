@@ -125,21 +125,112 @@ final class ChapterEncounterTests: XCTestCase {
         }
     }
 
-    func testBellStrikeAndPortraitFollowTheVisitRatherThanReloadOrPause() async throws {
-        XCTAssertNil(AudioService.systemFallback(for: .deskBell))
-        XCTAssertEqual(AudioService.systemFallback(for: .uiTap), "Tink")
-        let recordings = AudioService.recordings(of: .deskBell)
-        XCTAssertEqual(recordings.map(\.name), ["ascension_bell"])
+    private func assertStrike(_ effect: AudioService.SFX, recording name: String, minimumFrames: AVAudioFramePosition = 96_000) throws {
+        XCTAssertNil(AudioService.systemFallback(for: effect))
+        let recordings = AudioService.recordings(of: effect)
+        XCTAssertEqual(recordings.map(\.name), [name])
         let recording = try XCTUnwrap(recordings.first)
         let url = try XCTUnwrap(AppResources.bundle.url(forResource: recording.name, withExtension: recording.ext))
         let file = try AVAudioFile(forReading: url)
         XCTAssertEqual(file.processingFormat.sampleRate, 48_000)
         XCTAssertEqual(file.processingFormat.channelCount, 2)
-        XCTAssertGreaterThan(file.length, 96_000)
+        XCTAssertGreaterThan(file.length, minimumFrames)
         let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: 2400))
         try file.read(into: buffer)
         let waveform = try XCTUnwrap(buffer.floatChannelData)
         XCTAssertGreaterThan((0..<Int(buffer.frameLength)).map { abs(waveform[0][$0]) }.max() ?? 0, 0.10)
+    }
+
+    func testTalonTracksTheBladeAcrossPausesAndRestoredVisits() async throws {
+        try assertStrike(.talonStrike, recording: "talon_strike")
+        let sound = RecordingFootsteps()
+        let session = makeSession(footsteps: sound)
+        session.renderState.initialize3DCharacter(with: try XCTUnwrap(MTLCreateSystemDefaultDevice()))
+        let visit = try await WalkRequest(route: .linchuan, checkpoint: nil).load(current: nil)
+        func enter(_ metres: Float) throws {
+            try session.enterWorld(visit.route, scene: visit.scene,
+                checkpoint: .init(route: .linchuan, point: .init(x: 0, distance: metres), facing: 0))
+        }
+        func advance(_ ticks: Int) throws {
+            for _ in 0..<ticks { _ = try XCTUnwrap(session.runFrame(interval: 1.0 / 30, focus: .playing)) }
+        }
+        try enter(0.18)
+        try advance(143)
+        XCTAssertTrue(sound.effects.isEmpty)
+        XCTAssertNil(session.hud.prompt)
+        let held = try XCTUnwrap(session.visit?.stage.performance.age)
+        XCTAssertLessThan(held, 4.875)
+        session.facts.page = .menu
+        XCTAssertEqual(session.mode.overlay, .opaque)
+        for _ in 0..<18 {
+            XCTAssertNil(session.runFrame(interval: 1.0 / 30, focus: .playing))
+        }
+        XCTAssertEqual(session.visit?.stage.performance.age, held)
+        XCTAssertTrue(sound.effects.isEmpty)
+        session.facts.page = nil
+        try advance(7)
+        let impact = try XCTUnwrap(session.visit?.stage.performance)
+        XCTAssertEqual(sound.effects, [.talonStrike])
+        guard case .note(let note) = session.hud.prompt else { return XCTFail("Missing clash") }
+        XCTAssertEqual(note.id.rawValue, "linchuan.claw")
+        XCTAssertGreaterThan(try XCTUnwrap(impact.phase(reduceMotion: false)).impactLight.w, 0)
+        XCTAssertEqual(impact.phase(reduceMotion: true)?.impactLight, .zero)
+        try advance(21)
+        XCTAssertEqual(session.visit?.stage.performance.phase(reduceMotion: false)?.impactLight, .zero)
+        try enter(12.4)
+        try advance(159)
+        XCTAssertEqual(sound.effects, [.talonStrike])
+    }
+
+    func testSummonsKeepsBothClapsOnTheContactFrames() throws {
+        try assertStrike(.summons, recording: "yaochi_clap", minimumFrames: 28_799)
+        for hz in [24, 30, 60, 120] {
+            var scene = ChapterPerformance(route: .yaochiCell)
+            scene.advance(distance: 15, seconds: 0.01)
+            var heard = [Int]()
+            for step in 1...(hz * 14) {
+                let before = scene
+                scene.advance(distance: 15, seconds: 1 / Float(hz))
+                for effect in scene.sounds(since: before) {
+                    XCTAssertEqual(effect, .summons)
+                    heard.append(step)
+                }
+            }
+            XCTAssertEqual(heard, [233, 249].map { ($0 * hz + 23) / 24 }, "Contact ticks at \(hz) Hz")
+        }
+        var scene = ChapterPerformance(route: .yaochiCell)
+        scene.advance(distance: 14, seconds: 0.01)
+        scene.advance(distance: 14, seconds: 9.61)
+        let start = scene
+        scene.advance(distance: 14, seconds: 0.81)
+        XCTAssertEqual(scene.sounds(since: start), [.summons, .summons])
+        let end = scene
+        scene.advance(distance: 14, seconds: 0.1)
+        XCTAssertTrue(scene.sounds(since: end).isEmpty)
+        XCTAssertTrue(start.sounds(since: end).isEmpty)
+        scene.advance(distance: -1, seconds: 0.1)
+        XCTAssertTrue(scene.sounds(since: start).isEmpty)
+    }
+
+    func testTalonOnlySoundsOnceWhenADroppedFrameSpansTheWholeFlash() throws {
+        var scene = ChapterPerformance(route: .linchuan)
+        scene.advance(distance: 1, seconds: 0.01)
+        scene.advance(distance: 1, seconds: 4.82)
+        let before = scene
+        scene.advance(distance: 1, seconds: 0.46)
+        XCTAssertEqual(scene.sounds(since: before), [.talonStrike])
+        XCTAssertEqual(scene.phase(reduceMotion: false)?.impactLight, .zero)
+        let after = scene
+        scene.advance(distance: 1, seconds: 0.03)
+        XCTAssertEqual(scene.sounds(since: after), [])
+        var elsewhere = ChapterPerformance(route: .ascensionDesk)
+        elsewhere.advance(distance: -3.31, seconds: 0.1)
+        XCTAssertEqual(scene.sounds(since: elsewhere), [])
+    }
+
+    func testBellStrikeAndPortraitFollowTheVisitRatherThanReloadOrPause() async throws {
+        XCTAssertEqual(AudioService.systemFallback(for: .uiTap), "Tink")
+        try assertStrike(.deskBell, recording: "ascension_bell")
         let sound = RecordingFootsteps()
         let session = makeSession(footsteps: sound)
         session.renderState.initialize3DCharacter(with: try XCTUnwrap(MTLCreateSystemDefaultDevice()))
@@ -224,12 +315,72 @@ final class ChapterEncounterTests: XCTestCase {
         XCTAssertEqual(session.walkCheckpoint, start)
     }
 
-    func testTheTwoInsertedChaptersLoadAndWalkThroughToZhongzhou() async throws {
+    func testBroadcastReplayLeavesTheChapterPausedAtItsOriginalAgeAndPosition() async throws {
+        let sounds = RecordingFootsteps()
+        let session = makeSession(footsteps: sounds)
+        let arrival = try await WalkRequest(route: .bloodKiln, checkpoint: nil).load(current: nil)
+        let marker = CangyunWalkCheckpoint(route: .bloodKiln, point: .init(x: 0.13, distance: -3.31), facing: 0.19)
+        try session.enterWorld(arrival.route, scene: arrival.scene, checkpoint: marker)
+        func tick() throws -> WorldFrame {
+            try XCTUnwrap(session.runFrame(interval: 1.0 / 24, focus: .playing))
+        }
+        for _ in 0..<91 { _ = try tick() }
+        XCTAssertFalse(session.startReplay())
+        guard case .note(let note) = session.hud.prompt else { return XCTFail("Missing phone prompt") }
+        XCTAssertTrue(note.isBroadcast)
+        let unrelated = try XCTUnwrap(read(.bloodKiln).notes.first { !$0.isBroadcast })
+        session.facts.page = .encounter(.note(unrelated))
+        XCTAssertFalse(session.startReplay())
+        session.facts.page = .encounter(.note(note))
+        let original = try tick()
+        let age = try XCTUnwrap(original.performance?.age)
+        XCTAssertGreaterThan(age, 3)
+        XCTAssertEqual(try tick().camera, original.camera)
+        XCTAssertTrue(session.startReplay())
+        session.hub.keyDown(Key.w)
+        let first = try tick()
+        XCTAssertEqual(first.performance?.age, 0)
+        var previous = first
+        for i in 1...308 {
+            let live = try tick()
+            XCTAssertEqual(session.walkCheckpoint, marker)
+            XCTAssertEqual(session.visit?.stage.performance.age, age)
+            XCTAssertEqual(live.figure.position, first.figure.position)
+            XCTAssertLessThan(simd_distance(live.camera.eye, previous.camera.eye), 0.06)
+            if i == 163 { XCTAssertNotEqual(live.camera, first.camera) }
+            previous = live
+        }
+        session.hub.keyUp(Key.w)
+        XCTAssertEqual(try XCTUnwrap(previous.performance?.age), 12.75, accuracy: 0.0001)
+        XCTAssertTrue(sounds.effects.isEmpty)
+        XCTAssertTrue(session.startReplay())
+        XCTAssertEqual(try tick().camera, first.camera)
+        session.closeReplay()
+        XCTAssertEqual(try tick().camera, original.camera)
+        XCTAssertTrue(session.startReplay())
+        session.systemReducesMotion = true
+        XCTAssertFalse(session.watchingReplay)
+        XCTAssertFalse(session.startReplay())
+        let still = try tick()
+        XCTAssertEqual(try tick().camera, still.camera)
+        session.systemReducesMotion = false
+        XCTAssertTrue(session.startReplay())
+        session.facts.page = nil
+        XCTAssertFalse(session.watchingReplay)
+        XCTAssertEqual(session.walkCheckpoint, marker)
+        XCTAssertGreaterThan(try XCTUnwrap(tick().performance?.age), age)
+        XCTAssertNil(session.visit?.fault)
+    }
+
+    func testTheValleyEarthAndSwordPavilionLoadAndWalkThroughToZhongzhou() async throws {
         let session = makeSession()
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         session.renderState.initialize3DCharacter(with: device)
         XCTAssertTrue(session.renderState.character3DRuntimeAssetStatus.isReady)
-        let pairs: [(CangyunWalkRoute.ID, CangyunWalkRoute.ID)] = [(.lingxi, .longteng), (.longteng, .zhongzhou)]
+        let pairs: [(CangyunWalkRoute.ID, CangyunWalkRoute.ID)] = [
+            (.lingxi, .longteng), (.longteng, .deadSite), (.deadSite, .linchuan),
+            (.linchuan, .bloodKiln), (.bloodKiln, .sectSendoff), (.sectSendoff, .zhongzhou)
+        ]
         var step = try await WalkRequest(route: .lingxi, checkpoint: nil).load(current: nil)
         try session.enterWorld(step.route, scene: step.scene, checkpoint: nil)
         for (from, destination) in pairs {

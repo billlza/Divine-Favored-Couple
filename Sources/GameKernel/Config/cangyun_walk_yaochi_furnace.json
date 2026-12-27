@@ -1,0 +1,27 @@
+{
+  "version": 3,
+  "id": "yaochi_furnace",
+  "spawn": {
+    "x": 0.011,
+    "distance": -31
+  },
+  "pavingStartsAt": -35,
+  "roofs": [
+    {
+      "near": -36,
+      "far": 19,
+      "height": 6.201
+    }
+  ],
+  "stations": [
+    {"distance": -36, "left": -1.594, "right": 1.594, "height": 1.281, "district": "瑶池地牢 · 重来"},
+    {"distance": -27, "left": -1.673, "right": 1.673, "height": 1.281},
+    {"distance": -19, "left": -1.607, "right": 1.959, "height": 1.281, "district": "地牢 · 内廊"},
+    {"distance": -9, "left": -1.55, "right": 1.55, "height": 1.281},
+    {"distance": -1, "left": -1.838, "right": 1.838, "height": 1.281, "district": "地牢 · 炉室"},
+    {"distance": 6, "left": -1.422, "right": 2.104, "height": 1.281},
+    {"distance": 12, "left": -1.619, "right": 1.619, "height": 1.281, "district": "地牢 · 试丹"},
+    {"distance": 16, "left": -1.538, "right": 1.538, "height": 1.281},
+    {"distance": 19, "left": -1.437, "right": 1.437, "height": 1.281}
+  ]
+}

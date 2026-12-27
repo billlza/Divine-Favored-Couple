@@ -85,6 +85,30 @@ def controller(obj):
     return ""
 
 
+def sole_marks(scene, names):
+    """Measure in the same reference pose used to pack the triangle data."""
+    result = []
+    for obj in sorted((o for o in scene.objects if "sole_marks" in o), key=lambda o: o.name):
+        if obj.type != "MESH" or obj.hide_render:
+            raise ValueError(f"Invalid shoe source {obj.name}")
+        points = list(obj["sole_marks"])
+        if len(points) not in (4, 8):
+            raise ValueError(f"Expected one or two heels on {obj.name}")
+        for i in range(0, len(points), 4):
+            x, y, z, yaw = points[i : i + 4]
+            centre = HAND @ (obj.matrix_world @ Vector((x, y, z)))
+            axis = HAND @ (obj.matrix_world.to_3x3() @ Vector((math.sin(yaw), -math.cos(yaw), 0)))
+            if abs(axis.y) > 0.001 or not 0.77 < axis.length < 1.3:
+                raise ValueError(f"Expected a level sole at {obj.name}")
+            item = dict(centre=list(centre), forward=[axis.x, axis.z])
+            if parent := controller(obj):
+                item["track"] = names.index(parent)
+            result.append(item)
+    if len(result) > 24:
+        raise ValueError("Too many nearby foot contacts")
+    return result
+
+
 def rig(scene):
     """Sample rigid joints and explicitly marked, vertically gathered skirts."""
     names = sorted({controller(obj) for obj in scene.objects if obj.type == "MESH" and not obj.hide_render} - {""})
@@ -142,10 +166,13 @@ def rig(scene):
                 raise ValueError(f"Non-finite track {name} at {frame}")
             tracks[name]["samples"].append([round(a, 7) for a in data])
     scene.frame_set(scene["chapter_still"])
-    return dict(
+    data = dict(
         fps=FPS,
         focus=list(HAND @ Vector(scene["chapter_focus"])),
         radius=scene["chapter_radius"],
         still=scene["chapter_still"] - 1,
         tracks=list(tracks.values()),
     )
+    if marks := sole_marks(scene, names):
+        data["soles"] = marks
+    return data

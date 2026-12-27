@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "sword_tomb.request",
+      "lines": [
+        {
+          "id": "sword_tomb.request.note",
+          "speaker": "师姐",
+          "text": "段锋、徐岸和甄鹤跪在阁主和老祖面前，郑重请求去救师姐。"
+        }
+      ]
+    },
+    {
+      "id": "sword_tomb.promise",
+      "lines": [
+        {
+          "id": "sword_tomb.promise.note",
+          "speaker": "金丹",
+          "text": "苏祈年不同意。单凭三名金丹要去对付玉瑶真人，哪有半点把握。"
+        }
+      ]
+    },
+    {
+      "id": "sword_tomb.startle",
+      "lines": [
+        {
+          "id": "sword_tomb.startle.note",
+          "speaker": "差点栽下去",
+          "text": "陈怀安闪到来人身后，一脚踹得苏祈年险些栽下飞剑。苏祈年转身认出老祖，抬手挠了挠头。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "mountain_patrol.road",
+      "lines": [
+        {
+          "id": "mountain_patrol.road.note",
+          "speaker": "难得步行",
+          "text": "筑基以后，他们大多御剑赶路。今天放慢了脚步，倒有机会和同门闲聊。"
+        }
+      ]
+    },
+    {
+      "id": "mountain_patrol.company",
+      "lines": [
+        {
+          "id": "mountain_patrol.company.note",
+          "speaker": "魔宗的传闻",
+          "text": "有人问陆师兄，万青山里是否真有魔宗活动。话头一开，其余人也跟着议论起来。"
+        }
+      ]
+    },
+    {
+      "id": "mountain_patrol.stream",
+      "lines": [
+        {
+          "id": "mountain_patrol.stream.note",
+          "speaker": "渐行渐远",
+          "text": "隔了一道水声，后面几个人在说什么，已经听不清了。"
+        }
+      ]
+    }
+  ]
+}

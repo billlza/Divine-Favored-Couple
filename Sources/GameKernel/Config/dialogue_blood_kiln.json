@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "blood_kiln.approach",
+      "lines": [
+        {
+          "id": "blood_kiln.approach.note",
+          "speaker": "半开的入口",
+          "text": "窑洞还没被彻底打开，李青阳的直播已经开始了。"
+        }
+      ]
+    },
+    {
+      "id": "blood_kiln.camera",
+      "lines": [
+        {
+          "id": "blood_kiln.camera.note",
+          "speaker": "开播",
+          "text": "手机架在杆头。李青阳在镜头前讲得眉飞色舞，自称干这行已有二十年。"
+        }
+      ]
+    },
+    {
+      "id": "blood_kiln.mouth",
+      "lines": [
+        {
+          "id": "blood_kiln.mouth.note",
+          "speaker": "门外汉",
+          "text": "他并不是什么行家，只是学了些皮毛，想靠直播博点关注。"
+        }
+      ]
+    }
+  ]
+}

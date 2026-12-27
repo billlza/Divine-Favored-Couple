@@ -1,0 +1,19 @@
+{
+  "version": 3,
+  "id": "blood_kiln",
+  "spawn": {
+    "x": 0.291,
+    "distance": -36
+  },
+  "pavingStartsAt": -7,
+  "stations": [
+    {"distance": -41, "left": -1.43, "right": 3.292, "height": 5.087, "district": "旧窑 · 土坡"},
+    {"distance": -29, "left": -2.656, "right": 1.604, "height": 3.015},
+    {"distance": -17, "left": -2.83, "right": 0.602, "height": 1.671, "district": "旧窑 · 砖道"},
+    {"distance": -9, "left": -1.483, "right": 1.483, "height": 1.412},
+    {"distance": -3, "left": -1.528, "right": 1.528, "height": 1.412, "district": "旧窑 · 开口"},
+    {"distance": 4, "left": -1.974, "right": 1.974, "height": 1.412},
+    {"distance": 12, "left": -1.799, "right": 2.319, "height": 1.412, "district": "旧窑 · 镜头前"},
+    {"distance": 15, "left": -2.241, "right": 2.241, "height": 1.412}
+  ]
+}

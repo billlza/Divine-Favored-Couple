@@ -6,7 +6,7 @@ import simd
 /// Rest transforms and animation samples exported from the same DCC armature
 /// that supplied the mesh's weights. No synthetic bones replace missing data.
 struct CharacterRigAnimation: Decodable {
-    struct Transform: Decodable {
+    struct Transform: Decodable, Sendable {
         let translation: [Float]
         let rotation: [Float]
 
@@ -39,7 +39,7 @@ struct CharacterRigAnimation: Decodable {
         }
     }
 
-    struct Clip: Decodable {
+    struct Clip: Decodable, Sendable {
         let name: String
         let fps: Float
         let frames: [[Transform]]
@@ -103,6 +103,7 @@ final class CharacterRigPlayer {
     /// Head joint, chest joint, shelter weight and reserved lane for the
     /// long-hair batches of the colour and character shadow passes.
     private(set) var nape = SIMD4<Float>.zero
+    private(set) var skirt = SIMD4<Float>.zero
     private(set) var headSkin = matrix_identity_float4x4
     private(set) var handSkin = matrix_identity_float4x4
     private var headPivot = SIMD4<Float>(0, 0, 0, 1)
@@ -161,6 +162,10 @@ final class CharacterRigPlayer {
         var local = travelWeight > 0
             ? zip(stood, Self.sample(walking, at: walkingFrame)).map { Pose.mix($0, $1, travelWeight) }
             : stood
+        if let take = drape.recovery {
+            let staged = Self.sample(take.clip, at: take.frame)
+            local = zip(local, staged).map { Pose.mix($0, $1, take.influence) }
+        }
         if let defeatSeconds, let fall = rig.swordplay?.defeat {
             let frame = min(max(0,defeatSeconds)*fall.fps,Float(fall.frames.count-1))
             local = Self.sample(fall,at:frame)
@@ -180,8 +185,14 @@ final class CharacterRigPlayer {
         var turns = [chest: Self.looking(toChest),
                      neck: Self.looking(toNeck) * Self.looking(toChest).inverse,
                      head: Self.looking(toHead) * Self.looking(toNeck).inverse]
-        let offset = drape.apply(lengths, gaze: toHead, time: time, gait: gaitPhase,
+        var offset = drape.apply(lengths, gaze: toHead, time: time, gait: gaitPhase,
                                  weight: travelWeight, to: &turns)
+        if let take = drape.recovery {
+            // The chapter armature already carries its own gaze and locks.
+            let neutral = simd_quatf(angle: 0, axis: SIMD3(0, 1, 0))
+            turns = turns.mapValues { simd_slerp($0, neutral, take.influence) }
+            offset *= 1 - take.influence
+        }
         nape = SIMD4(Float(head), Float(chest), drape.shelter, 0)
         // She faces -z: a positive roll about her forward tips her head towards +x, her right, about her soles.
         let rolled = simd_float4x4(simd_quatf(angle: lean, axis: SIMD3(0, 0, -1)))
@@ -200,6 +211,7 @@ final class CharacterRigPlayer {
         }
         // The bind mesh faces -Z. The skin transform carries its +Z axis to
         // the nape, independent of the author's local bone axis convention.
+        skirt = drape.skirt(in: world, joints: lengths, height: rig.bones[0].rest.position.y)
         headPivot = rolled * world[head].columns.3
         headSkin = skin[head]
         backOfHead = headSkin.columns.2

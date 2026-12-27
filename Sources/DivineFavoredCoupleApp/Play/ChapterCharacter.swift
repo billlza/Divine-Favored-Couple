@@ -3,7 +3,7 @@ import simd
 
 extension CangyunWalkRoute.ID {
     /// A first-person witness can still see Qingran in the scene.
-    var hasIndependentHeroine: Bool { self == .gale || self == .arenaFinal }
+    var hasIndependentHeroine: Bool { self == .gale || self == .arenaFinal || self == .tianquan }
     var needsHeroine: Bool { !isObserver || hasIndependentHeroine || self == .gateMirror || self == .ascensionDesk }
 }
 
@@ -41,6 +41,52 @@ struct ChapterCharacter {
                     gaze: gaze ?? .ahead, motion: nil)
     }
 
+    /// Accelerate and brake on the first and last partial stride. Distance,
+    /// blend and pace are sampled from the same continuous curve.
+    private struct Crossing {
+        let length, speed, distance, step: Float
+
+        init(_ time: Float, start: Float, duration: Float, ramp: Float, cycles: Float) {
+            length = cycles * LegacyLocomotion.walkStride
+            speed = length / (duration - ramp)
+            let elapsed = min(duration, max(0, time - start))
+            let remaining = duration - elapsed
+            if elapsed < ramp {
+                distance = speed * elapsed * elapsed / (2*ramp)
+            } else if remaining < ramp {
+                distance = length - speed * remaining * remaining / (2*ramp)
+            } else {
+                distance = speed * (elapsed - 0.5*ramp)
+            }
+            step = min(1, min(remaining, elapsed) / ramp)
+        }
+    }
+
+    /// Walk out through the open side of the pair, then curve around
+    /// the attendant. Turning on the spot would run into the gatepost.
+    static func leavingGate(_ take: ChapterTake, at time: Float, standing: LocomotionAnimator) -> Self {
+        func ease(_ a: Float, _ b: Float) -> Float {
+            let x = min(1, max(0, (time-a)/(b-a)))
+            return x*x*(3 - 2*x)
+        }
+        let walk = Crossing(time, start: 6.75, duration: 6.125, ramp: 0.49, cycles: 7)
+        let radius: Float = 1.396
+        let yaw = take.facing
+        let arc = min(walk.distance, radius * yaw)
+        let turn = yaw - arc / radius
+        let forward = walk.distance - arc
+        let position = take.origin + SIMD3(radius * (cos(turn) - cos(yaw)), 0,
+                                            radius * (sin(turn) - sin(yaw)) - forward)
+        let facing = turn + 0.821 * ease(12.47, 13.77)
+        let traveller = standing.stagedPose(at: position, facing: facing, distance: walk.distance, pace: walk.speed,
+                                           travelWeight: walk.step)
+        let arrival = ease(13.24, 14.21) * (1 - ease(14.64, 15.41))
+        let target = SIMD3<Float>(6.13, 4.411 + 2.31*arrival, -19.661)
+        let look = GazeSolver.solve(eye: position + [0, 1.55, 0], facing: facing, target: target)
+        return Self(traveller: traveller, ground: position.y, gaze: time > 12.5 ? look ?? .ahead : .ahead,
+                    motion: nil)
+    }
+
     static let finalMark = SIMD3<Float>(-1.47, 1.17, -24.93)
 
     /// The left grille is 18.917 metres from the middle. Wait behind
@@ -48,26 +94,12 @@ struct ChapterCharacter {
     static func finalBout(at time: Float, standing: LocomotionAnimator) -> Self {
         // Seventeen complete cycles keep both feet behind the grille
         // at rest and stay within the measured playback rate throughout.
-        let length = 17 * LegacyLocomotion.walkStride
-        let duration: Float = 13.25
-        let ramp: Float = 0.507
-        let elapsed = min(duration, max(0, time - 1.125))
-        let speed = length / (duration - ramp)
-        let remaining = duration - elapsed
-        let distance: Float
-        if elapsed < ramp {
-            distance = speed * elapsed * elapsed / (2*ramp)
-        } else if remaining < ramp {
-            distance = length - speed * remaining * remaining / (2*ramp)
-        } else {
-            distance = speed * (elapsed - 0.5*ramp)
-        }
-        let step = min(1, min(remaining, elapsed) / ramp)
-        let position = finalMark + SIMD3<Float>(distance - length, 0, 0)
+        let walk = Crossing(time, start: 1.125, duration: 13.25, ramp: 0.507, cycles: 17)
+        let position = finalMark + SIMD3<Float>(walk.distance - walk.length, 0, 0)
         let glance = min(1, max(0, (time-16.51)/1.26))
         let facing: Float = .pi / 2
-        let traveller = standing.stagedPose(at: position, facing: facing, distance: distance,
-                                           pace: speed, travelWeight: step)
+        let traveller = standing.stagedPose(at: position, facing: facing, distance: walk.distance,
+                                           pace: walk.speed, travelWeight: walk.step)
         let eye = position + SIMD3<Float>(0, 1.58, 0)
         let target = SIMD3<Float>(1.77, 2.847 - 2.19*glance, -25.246)
         let gaze = GazeSolver.solve(eye: eye, facing: facing, target: target)
@@ -141,6 +173,7 @@ extension WorldStage {
             let age = settings.reduceMotion ? 6.25 : (performance.age ?? 0)
             let reach = ease(0.19, 1.67, age) * (1 - 0.83*ease(3.38, 5.96, age))
             return ChapterDrape(shelter: 1, reach: reach, still: settings.reduceMotion)
+        case .tianquan: return ChapterDrape(shelter: 0.87, reach: 0, still: settings.reduceMotion)
         case .arenaFinal:
             let time = performanceTime
             let strike = ease(14.813, 15.337, time) * (1 - ease(15.683, 16.871, time))
@@ -154,10 +187,19 @@ extension WorldStage {
     }
 
     @MainActor
-    func prepareCharacter(in state: RenderState, time: Double, seconds: Float) -> WorldFrame.Figure {
-        guard let character else { return WorldFrame.Figure(traveller: shown.traveller) }
+    func prepareCharacter(in state: RenderState, scene: CangyunRuntimeScene, time: Double, seconds: Float) -> WorldFrame.Figure {
+        var costume = drape
+        let character: ChapterCharacter
+        if let take = scene.daylight.motion?.heroine {
+            costume.recovery = take.sample(at: performanceTime)
+            character = .leavingGate(take, at: performanceTime, standing: standing)
+        } else if let active = self.character {
+            character = active
+        } else {
+            return WorldFrame.Figure(traveller: shown.traveller)
+        }
         state.update3DCharacter(time: time, seconds: seconds, traveller: character.traveller,
-                                gaze: character.gaze, swords: character.motion.map { [$0] } ?? [], drape: drape)
+                                gaze: character.gaze, swords: character.motion.map { [$0] } ?? [], drape: costume)
         return character.figure
     }
 }

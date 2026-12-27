@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "yaochi_cell.voice",
+      "lines": [
+        {
+          "id": "yaochi_cell.voice.note",
+          "speaker": "笼外",
+          "text": "玉瑶真人到了关押丹云的地方。"
+        }
+      ]
+    },
+    {
+      "id": "yaochi_cell.bars",
+      "lines": [
+        {
+          "id": "yaochi_cell.bars.note",
+          "speaker": "笼内",
+          "text": "角落里坐着一个衣衫破损的女人。玉瑶提起了她的女儿。"
+        }
+      ]
+    },
+    {
+      "id": "yaochi_cell.look",
+      "lines": [
+        {
+          "id": "yaochi_cell.look.note",
+          "speaker": "不信",
+          "text": "那句话让丹云浑身一颤。她抬起眼，认定玉瑶没能破阵，根本不可能抓住她的女儿。"
+        }
+      ]
+    }
+  ]
+}

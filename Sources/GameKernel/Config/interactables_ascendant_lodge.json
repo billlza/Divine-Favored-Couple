@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "ascendant_lodge.pier.inspect",
+      "position": {
+        "x": 0.321,
+        "y": 6.597,
+        "z": 26.376
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看停舟的地方",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ascendant_lodge.pier"
+    },
+    {
+      "id": "ascendant_lodge.guard.inspect",
+      "position": {
+        "x": -0.317,
+        "y": 7.974,
+        "z": 2.04
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看廊内的侍卫",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ascendant_lodge.guard"
+    },
+    {
+      "id": "ascendant_lodge.pouch.inspect",
+      "position": {
+        "x": -0.381,
+        "y": 7.974,
+        "z": -16.911
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看云素心醒来",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ascendant_lodge.pouch"
+    }
+  ]
+}

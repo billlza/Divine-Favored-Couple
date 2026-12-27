@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "blood_kiln.approach.inspect",
+      "position": {
+        "x": -0.731,
+        "y": 3.924,
+        "z": 25.061
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看坡下的窑洞",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "blood_kiln.approach"
+    },
+    {
+      "id": "blood_kiln.camera.inspect",
+      "position": {
+        "x": 0.071,
+        "y": 2.762,
+        "z": 2.851
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看看自拍杆",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "blood_kiln.camera"
+    },
+    {
+      "id": "blood_kiln.mouth.inspect",
+      "position": {
+        "x": 0.237,
+        "y": 2.762,
+        "z": -10.647
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "换个角度看窑口",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "blood_kiln.mouth"
+    }
+  ]
+}

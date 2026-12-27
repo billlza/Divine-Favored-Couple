@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "sect_standoff.exit",
+      "lines": [
+        {
+          "id": "sect_standoff.exit.note",
+          "speaker": "问责",
+          "text": "有人指出陈怀安已经不是剑阁中人，云岚宗却仍将这一剑的后果算在了剑阁头上。"
+        }
+      ]
+    },
+    {
+      "id": "sect_standoff.circle",
+      "lines": [
+        {
+          "id": "sect_standoff.circle.note",
+          "speaker": "众人围堵",
+          "text": "道场前聚着各宗修士。有人扬言，圣地真人出来之前，剑阁的人都不能离开。"
+        }
+      ]
+    },
+    {
+      "id": "sect_standoff.return",
+      "lines": [
+        {
+          "id": "sect_standoff.return.note",
+          "speaker": "宗主归来",
+          "text": "苏祈年刚出大秘境便赶回道场，回头看了一眼弟子。四位长老和他一起站到了最前面。"
+        }
+      ]
+    }
+  ]
+}

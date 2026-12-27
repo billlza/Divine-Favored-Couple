@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "sect_sendoff.cloud.inspect",
+      "position": {
+        "x": 0.157,
+        "y": 3.583,
+        "z": 30.61
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "登阶望向大殿",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sect_sendoff.cloud"
+    },
+    {
+      "id": "sect_sendoff.pupils.inspect",
+      "position": {
+        "x": 0.371,
+        "y": 5.7,
+        "z": 5.421
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看殿前剑阁弟子",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sect_sendoff.pupils"
+    },
+    {
+      "id": "sect_sendoff.words.inspect",
+      "position": {
+        "x": -0.517,
+        "y": 5.7,
+        "z": -18.738
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听苏祈年叮嘱",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sect_sendoff.words"
+    }
+  ]
+}

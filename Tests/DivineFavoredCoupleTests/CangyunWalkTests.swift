@@ -89,14 +89,16 @@ final class CangyunWalkTests: XCTestCase {
 
     func testNovelStopsKeepOrderAndSeparateTheTwoChapter583Entries() throws {
         XCTAssertEqual(CangyunJourney.stops.map(\.id), [
-            "wanqing", "qingyun", "jiange", "wetland", "lingxi", "longteng", "zhongzhou", "ruins",
-            "wilds", "shelter", "clear_pool", "zhenwu", "sky_barge", "tiger_spire", "thunder_basin",
-            "peach_isle", "vault", "yueying", "spirit_mine", "cangbo", "nightclub", "pingxi_flight",
-            "pingxi", "hunter_house", "youdu", "tiger_sword", "demon_tower", "undercourt", "north_gate",
-            "wedding", "farewell", "canglan", "soul_room", "gate_mirror", "fire_bridge",
-            "thunder_prison", "execution_dais", "cloud_kiosk", "kunlun_peak", "tower_city", "coliseum",
-            "arena_final", "gale", "sea_palace", "abyss", "night_camp", "lotus_sea", "ascension_desk",
-            "heaven_gate", "century_avenue", "sword_mist", "daluo",
+            "wanqing", "mountain_patrol", "qingyun", "qingyun_duel", "tianquan", "ascendant_lodge",
+            "jiange", "wetland", "lingxi", "longteng", "dead_site", "linchuan", "blood_kiln",
+            "sect_sendoff", "zhongzhou", "ruins", "wilds", "sect_standoff", "rosy_cliff", "yaochi_cell", "sword_tomb",
+            "yaochi_furnace", "shelter", "clear_pool", "zhenwu", "sky_barge", "tiger_spire",
+            "thunder_basin", "peach_isle", "vault", "yueying", "spirit_mine", "cangbo", "nightclub",
+            "pingxi_flight", "pingxi", "hunter_house", "youdu", "tiger_sword", "demon_tower",
+            "undercourt", "north_gate", "wedding", "farewell", "canglan", "soul_room", "gate_mirror",
+            "fire_bridge", "thunder_prison", "execution_dais", "cloud_kiosk", "kunlun_peak",
+            "tower_city", "coliseum", "arena_final", "gale", "sea_palace", "abyss", "night_camp",
+            "lotus_sea", "ascension_desk", "heaven_gate", "century_avenue", "sword_mist", "daluo",
         ])
         let stops = CangyunJourney.stops
         XCTAssertEqual(stops.map(\.walkingRoute), CangyunWalkRoute.ID.allCases)

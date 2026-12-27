@@ -6,6 +6,7 @@ using namespace metal;
 // Layout and ordering are shared with JourneyLighting.swift.
 struct JourneyLight {
     float4 key, fill, air, sky, glow, event, mistBank, plumeRadii;
+    float4 beamSource, beamAxis, impactLight;
     float4x4 nearLamps, farLamps, nearColors, farColors;
 };
 enum class JourneySurface : uint {
@@ -26,7 +27,7 @@ enum class JourneySurface : uint {
     watchWard,
     carminePetal, karmaSea, karmaFlame,
     portraitGlass,
-    riverMist, movingGlass, cloudSteel
+    riverMist, movingGlass, cloudSteel, handsetGlass, fineHair
 };
 
 inline float journeyHash(float2 p) {
@@ -267,6 +268,30 @@ inline float3 journeyBounce(float3 p, float3 n, float3 v, float rough, constant 
         float gloss = pow(saturate(dot(n,h) * rsqrt(max(dot(h,h),.0001))),mix(72.,12.,rough));
         illum += journeyLampColor(lights, i) * (saturate(dot(n,l)) + .1 + .59*(1.-rough)*gloss)
                  * source.w * exposure * exposure / (.74+sq);
+    }
+    if (lights.beamSource.w > 0.) {
+        float3 delta = p - lights.beamSource.xyz;
+        float sq = max(.0001, dot(delta,delta));
+        float3 ray = delta * rsqrt(sq);
+        float alignment = dot(ray,lights.beamAxis.xyz);
+        float cutoff = lights.beamAxis.w;
+        float fall = saturate(1.-sq/(cutoff*cutoff));
+        float beam = smoothstep(.926,.994,alignment);
+        float edge = smoothstep(.957,.967,alignment) - smoothstep(.967,.979,alignment);
+        float cosine = saturate(dot(n,-ray));
+        float specular = pow(saturate(dot(reflect(ray,n),v)),mix(86.,19.,rough));
+        float3 cool = float3(.771,.891,1.137);
+        illum += cool*lights.beamSource.w*(.897*beam+.136*edge)*fall*fall
+            * (cosine + .41*specular*(1.-rough))/(.33+sq);
+    }
+    if (lights.impactLight.w > 0.) {
+        float3 d = lights.impactLight.xyz - p;
+        float r = max(.0001, dot(d,d));
+        float3 l = d * rsqrt(r);
+        float glow = saturate(1. - r/9.);
+        float gleam = pow(saturate(dot(reflect(-l,n),v)),mix(121.,21.,rough));
+        illum += float3(1.113,.623,.187)*lights.impactLight.w * glow*glow *
+            (.141+.857*saturate(dot(n,l)) + gleam*(1.-rough))/(.146+r);
     }
     return illum;
 }
@@ -655,7 +680,7 @@ inline float4 journeyMist(float3 rgb, float3 eye, float3 ray, float time, consta
 // Integrate the expelled mist only over the part of a view segment that
 // reaches the platform. No full-screen tint on the actor, gate or clouds.
 inline float4 journeyPlume(float4 air, float3 eye, float3 ray, float time, constant JourneyLight& lights) {
-    float radius = max(max(lights.plumeRadii.x,lights.plumeRadii.y),lights.plumeRadii.z);
+    float radius = max(max(lights.plumeRadii.x,lights.plumeRadii.y),max(lights.plumeRadii.z,lights.plumeRadii.w));
     if (radius <= 0.) return air;
     float lengthToSurface = length(ray);
     if (lengthToSurface <= .01) return air;
@@ -669,6 +694,28 @@ inline float4 journeyPlume(float4 air, float3 eye, float3 ray, float time, const
     float far = min(lengthToSurface, centre + chord);
     if (near >= far) return air;
     float age = lights.event.w;
+    if (lights.plumeRadii.w > 0.) {
+        // Black vapour occupies a very thin layer in front of the eyes.
+        // The reverse view starts in it. Integrate only as far as the
+        // nearest solid, leaving the path in front of the puppet intact.
+        float weight = smoothstep(7.73,9.76,age);
+        if (weight <= 0.) return air;
+        float step = (far-near)/14.;
+        float density = 0.;
+        for (int i=0; i<14; ++i) {
+            float3 q = (origin + v*(near + (float(i)+.5)*step))/radius;
+            float2 curl = float2(q.x*12.41+1.77*q.z, q.y*16.2+2.11*q.z-.43*age);
+            float a = journeyNoise(curl+float2(.19*age,-.039*age));
+            float b = journeyNoise(2.41*curl+1.34*a+float2(-.23*age,.31*age));
+            float wisp = smoothstep(.21,.816,.627*a+.373*b);
+            float edge = length(q*float3(.96,1.69,1.71)+float3(0.,.224*(a-.5),-.169));
+            float border = 1.-smoothstep(.073,.96,edge);
+            float aperture = smoothstep(.021,.19,length(q.xy*float2(1.,1.47)));
+            density += step*border*(.36+.87*wisp)*(.52+aperture);
+        }
+        float through = exp(-7.71*weight*density);
+        return float4(mix(float3(.0031,.0057,.011),air.rgb,through),air.a*through);
+    }
     if (lights.plumeRadii.z > 0.) {
         // Billows of ink and pearl share a wind field but rise in two
         // opposing helical streams. Integrate to the nearest roof or blade.
@@ -756,6 +803,15 @@ inline float4 journeyAir(float3 rgb, float3 p, float4 eye, float3 sun, constant 
     float3 ray = p - eye.xyz;
     float d = length(ray);
     float beam = pow(saturate(dot(ray, sun) / max(d,.001)), 7.);
+    if (lights.impactLight.w > 0.) {
+        // A short halo centred on the actual contact point. Stop at
+        // the nearest surface so the light cannot shine through a wall.
+        float3 centre = lights.impactLight.xyz - eye.xyz;
+        float u = saturate(dot(centre,ray) / max(.0001,d*d));
+        float3 delta = centre - u*ray;
+        float r = dot(delta,delta);
+        rgb += float3(1.,.57,.17)*lights.impactLight.w*(.78*exp(-671.*r)+.097*exp(-48.*r));
+    }
     float3 air = lights.air.xyz + .076*lights.key.xyz*beam;
     float density = lights.air.w;
     if (d>12.) {

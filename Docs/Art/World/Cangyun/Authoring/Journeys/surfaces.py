@@ -30,6 +30,7 @@ class Surface:
     roughness: float = 0.76
     finish: str = "matter"
     emission: tuple[float, float, float] = (0, 0, 0)
+    saturation: float = 1.0
 
 
 PALETTE = {
@@ -75,6 +76,7 @@ PALETTE = {
     "chitin": Surface((0.074, 0.067, 0.083), roughness=0.216, finish="polished"),
     "shellBlack": Surface((0.013, 0.019, 0.042), roughness=0.337),
     "panel": Surface((0.628, 0.611, 0.512), roughness=0.69),
+    "tailoredWool": Surface((0.143,0.158,0.239), "fabric",0.827,saturation=.116),
     "vinyl": Surface((0.074, 0.081, 0.097), roughness=0.41),
     "carton": Surface((0.411, 0.251, 0.124), roughness=0.92),
     "fibre": Surface((0.269, 0.332, 0.339), "fabric", 0.74),
@@ -100,6 +102,18 @@ PALETTE = {
     "ward": Surface((0.168, 0.339, 0.423), finish="canopy", emission=(0.654, 1.671, 2.78)),
     "masonry": Surface((0.277, 0.379, 0.392), roughness=0.43, finish="collapse"),
     "warningWire": Surface((0.021, 0.207, 0.413), finish="watchWard", emission=(0.31, 1.67, 2.97)),
+    # Bleaching removes the strong amber dye from the hessian scan.
+    # Preserve the local relief and the measured variation in luminance.
+    "riverFlax": Surface((.62,1.467,1.891), "fabric", .71, saturation=.034),
+    "iceSilk": Surface((2.13,2.334,2.393), "fabric", .56, saturation=.041),
+    "sectSilk": Surface((.259,.502,.781),"fabric",.614,saturation=.118),
+    "seaThread": Surface((.091,.29,.427), "fabric", .63, saturation=.067),
+    "keeperSilk": Surface((.181,.298,.463),"fabric",.502,saturation=.073),
+    "hornNail": Surface((.623,.346,.211), roughness=.316),
+    "porcelain": Surface((.021,.072,.091), roughness=.191, finish="polished"),
+    "powder": Surface((.54,.617,.641), roughness=.387, finish="polished"),
+    "oldLinen": Surface((.794,.738,.671),"fabric",.889,saturation=.17),
+    "fadedIndigo": Surface((.17,.259,.306),"fabric",.87,saturation=.058),
     "moonFlax": Surface((0.471, 0.619, 0.783), "fabric", 0.81),
     "sandFlax": Surface((0.793, 0.587, 0.351), "fabric", 0.81),
     "cheer": Surface((0.26, 0.117, 0.071), finish="cheer"),
@@ -124,17 +138,34 @@ PALETTE = {
     "cedar": Surface((0.94, 0.71, 0.52), "wood"),
     "elm": Surface((0.53, 0.42, 0.356), "wood"),
     "ebony": Surface((0.26, 0.209, 0.214), "wood"),
+    "culm": Surface((.157, .291, .059), "wood", .419),
+    "culmNode": Surface((.283, .316, .119), roughness=.573),
     "bark": Surface((0.64, 0.52, 0.453), "bark"),
     "lacquer": Surface((1.1, 0.106, 0.063), "wood", 0.32),
     "tile": Surface((0.17, 0.233, 0.27), "stone", 0.46),
     "celadon": Surface((0.12, 0.38, 0.318), "stone", 0.33),
     "ochre": Surface((0.882, 0.267, 0.074), "stone"),
     "putty": Surface((0.82, 0.77, 0.656), "plaster"),
+    "kilnBrick": Surface((.891,.371,.211), "stone",.87),
+    "kilnLoess": Surface((1.149,.761,.492),"stone",.927),
+    "kilnMarl": Surface((.863,.716,.437),"rock",.869),
+    "kilnClay": Surface((.821,.524,.357),"rock",.819),
+    "kilnSmoke": Surface((.094,.067,.056),"stone",.866),
+    "kilnBank": Surface((1.181,.793,.493),"rock",.874),
+    "kilnDust": Surface((1.873,1.651,1.573),"soil",.91),
     "brick": Surface((0.91, 0.997, 1.11), "mortar"),
     "jet": Surface((0.46, 0.52, 0.61), "mortar"),
     "shale": Surface((0.57, 0.692, 0.751), "rock"),
     "rock": Surface((0.82, 0.856, 0.811), "rock"),
     "moss": Surface((0.46, 0.62, 0.31), "rock"),
+    "featherInk": Surface((.016,.021,.039),roughness=.317),
+    "wingBlue": Surface((.048,.078,.144),roughness=.326),
+    "night": Surface((.033,.047,.089), roughness=.469),
+    "bloodIris": Surface((.691,.098,.061),roughness=.211,emission=(1.983,.119,.052)),
+    "strikeGold": Surface((1,.612,.146),roughness=.186,finish="lantern",emission=(12.6,4.65,.51)),
+    "sealBlue": Surface((.27,.496,.71),roughness=.41,finish="rune",emission=(.23,.789,1.393)),
+    "afterglow": Surface((.247,.373,.49),roughness=.312,emission=(.29,.543,.713)),
+    "blackSteel": Surface((.024,.033,.049),roughness=.123,finish="alloy"),
     "blade": Surface((0.208, 0.289, 0.361), roughness=0.197, finish="alloy"),
     "edge": Surface((0.232, 0.498, 0.654), roughness=0.147, finish="rune", emission=(0.12, 0.42, 0.559)),
     "shingle": Surface((0.817, 0.83, 0.796), "stone", 0.721),
@@ -155,6 +186,7 @@ PALETTE = {
     "aureole": Surface((0.671, 0.313, 0.065), roughness=0.225, finish="trace", emission=(3.27, 1.57, 0.326)),
     "snow": Surface((0.83, 1.064, 1.27), "plaster", 0.93, "snow"),
     "cornSnow": Surface((0.787, 0.907, 0.977), roughness=0.711, finish="drift"),
+    "handsetGlass": Surface((.117,.129,.143),roughness=.178,finish="handsetGlass"),
     "portraitGlass": Surface((0.327, 0.416, 0.571), roughness=0.16, finish="portraitGlass"),
     "livingGlass": Surface((0.117, 0.37, 0.591), roughness=0.16, finish="livingGlass"),
     "ice": Surface((0.256, 0.56, 0.71), roughness=0.176),
@@ -219,11 +251,16 @@ PALETTE = {
     "silkHem": Surface((1.539, 1.353, 1.126), "fabric", 0.511),
     "turquoise": Surface((0.163, 0.614, 0.591), "fabric", 0.439),
     "skin": Surface((0.647, 0.38, 0.236), roughness=0.57),
+    "inkHair": Surface((.021,.016,.015),roughness=.453,finish="fineHair"),
+    "tawnyHair": Surface((.067,.043,.028),roughness=.497,finish="fineHair"),
+    "ashHair": Surface((.059,.039,.031), roughness=.594),
     "hair": Surface((0.023, 0.017, 0.014), roughness=0.41),
     "mulberry": Surface((0.151, 0.042, 0.068), roughness=0.63),
     "tornBlue": Surface((0.039, 0.061, 0.119), roughness=0.78, finish="flags"),
     "indigo": Surface((0.05, 0.068, 0.141), roughness=0.59),
     "cerise": Surface((0.48, 0.014, 0.014), roughness=0.48),
+    "peacockCloth": Surface((0.039, 0.421, 0.853), "fabric", 0.573),
+    "deepBand": Surface((0.016, 0.109, 0.209), "fabric", 0.617),
     "teal": Surface((0.023, 0.123, 0.143), roughness=0.49),
     "sienna": Surface((0.29, 0.095, 0.034)),
     "banner": Surface((0.049, 0.184, 0.198), finish="flags"),
@@ -234,6 +271,7 @@ PALETTE = {
     "saffron": Surface((0.761, 0.412, 0.073), finish="flags"),
     "lamp": Surface((0.89, 0.41, 0.092), finish="lantern", emission=(2.9, 1.026, 0.209)),
     "redlamp": Surface((0.58, 0.024, 0.016), finish="lantern", emission=(1.96, 0.086, 0.027)),
+    "searchLens": Surface((.619,.817,.991),roughness=.12,finish="lantern",emission=(6.441,9.127,11.769)),
     "blueglass": Surface((0.098, 0.267, 0.35), roughness=0.22, emission=(0.07, 0.18, 0.28)),
     "amberglass": Surface((0.54, 0.25, 0.089), roughness=0.25, emission=(0.9, 0.423, 0.114)),
     "soul": Surface((0.055, 0.363, 0.419), finish="rune", emission=(0.097, 1.66, 2.451)),
@@ -290,7 +328,19 @@ def shader(key):
         tint.inputs[0].default_value = 1
         tint.inputs[2].default_value = (*value.pigment, 1.0)
         link = material.node_tree.links.new
-        link(node.outputs["Color"], tint.inputs[1])
+        grain = node.outputs["Color"]
+        if value.saturation != 1.0:
+            node.location = (-1361, 310)
+            luminance = material.node_tree.nodes.new("ShaderNodeRGBToBW")
+            luminance.location = (-1086, 562)
+            bleach = material.node_tree.nodes.new("ShaderNodeMixRGB")
+            bleach.location = (-804, 391)
+            bleach.inputs[0].default_value = value.saturation
+            link(grain, luminance.inputs[0])
+            link(luminance.outputs[0], bleach.inputs[1])
+            link(grain, bleach.inputs[2])
+            grain = bleach.outputs[0]
+        link(grain, tint.inputs[1])
         link(tint.outputs[0], surface.inputs["Base Color"])
     if value.finish == "alloy":
         surface.inputs["Metallic"].default_value = 0.83

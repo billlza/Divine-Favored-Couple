@@ -24,6 +24,18 @@ from packing import pack
 
 
 ART = {
+    "patrol": ("mountain_patrol",),
+    "challenge": ("qingyun_duel",),
+    "tianquan": ("tianquan",),
+    "lodge": ("ascendant_lodge",),
+    "earthworks": ("dead_site",),
+    "kiln": ("blood_kiln",),
+    "linchuan": ("linchuan",),
+    "departure": ("sect_sendoff",),
+    "standoff": ("sect_standoff",),
+    "rosy_cliff": ("rosy_cliff",),
+    "sword_tomb": ("sword_tomb",),
+    "yaochi": ("yaochi_cell", "yaochi_furnace"),
     "herbalists": ("lingxi","clear_pool"),
     "cafe": ("longteng",),
     "quarry": ("spirit_mine",),

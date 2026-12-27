@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "ascendant_lodge.pier",
+      "lines": [
+        {
+          "id": "ascendant_lodge.pier.note",
+          "speaker": "等候",
+          "text": "修士们原本在这里等各自宗门的飞舟。飞舟还没到，楼里的人却先被迷倒了。"
+        }
+      ]
+    },
+    {
+      "id": "ascendant_lodge.guard",
+      "lines": [
+        {
+          "id": "ascendant_lodge.guard.note",
+          "speaker": "横七竖八",
+          "text": "门派不同，遭遇却相同。就连天泉城城主的侍卫也没能幸免。"
+        }
+      ]
+    },
+    {
+      "id": "ascendant_lodge.pouch",
+      "lines": [
+        {
+          "id": "ascendant_lodge.pouch.note",
+          "speaker": "空了的腰间",
+          "text": "云素心醒过来，揉了揉眉心，又去摸储物袋。储物袋、法器和首饰一样也没留下。"
+        }
+      ]
+    }
+  ]
+}

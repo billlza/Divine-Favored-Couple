@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "sword_tomb.request.inspect",
+      "position": {
+        "x": 0.281,
+        "y": 3.521,
+        "z": 26.418
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看三名弟子请命",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sword_tomb.request"
+    },
+    {
+      "id": "sword_tomb.promise.inspect",
+      "position": {
+        "x": 0.07,
+        "y": 3.521,
+        "z": 15.797
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望堂前",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sword_tomb.promise"
+    },
+    {
+      "id": "sword_tomb.startle.inspect",
+      "position": {
+        "x": -0.2,
+        "y": 6.68,
+        "z": -19.41
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "往飞剑上看",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sword_tomb.startle"
+    }
+  ]
+}

@@ -1117,6 +1117,33 @@ inline float3 lidDisplacement(short4 micrometres, float closure) {
     return delta;
 }
 
+// The back of the skirt passes over the lifted heel, the front over
+// the leading knee. Work below the sash, preserving both sewn edges.
+// Apply the differential to the tangent and its cofactor to the normal.
+inline void gatherSkirt(float3 rest, float4 shape, thread float4& p, thread float3& n, thread float3& tangent) {
+    float drop = shape.x, front = shape.y, back = shape.z;
+    float tuck = saturate(front / .11);
+    float u = saturate((.93 - rest.y) / .89);
+    float a = saturate((1.062 - rest.y) / .294);
+    float b = saturate((.081 - rest.z) / .138);
+    float hem = a*a*(3. - 2.*a);
+    float face = b*b*(3. - 2.*b);
+    float dHem = -6.*a*(1.-a)/.294;
+    float dFace = -6.*b*(1.-b)/.138;
+    float phase = 23.*rest.y + 13.*rest.x;
+    float ripple = 21.*rest.x + 3.*rest.y;
+    float dx = tuck*(.054*sin(6.3*rest.x)+.01*cos(phase));
+    float dz = back - (back+front)*face - .009*tuck*sin(ripple);
+    p.xyz += float3(hem*dx, drop*u, hem*dz);
+    float3 i = float3(1.+hem*tuck*(.3402*cos(6.3*rest.x)-.13*sin(phase)), 0.,
+                      -.189*hem*tuck*cos(ripple));
+    float3 j = float3(dHem*dx - .23*hem*tuck*sin(phase), (u>0. && u<1.) ? 1.-drop/.89 : 1.,
+                      dHem*dz - .027*hem*tuck*cos(ripple));
+    float3 k = float3(0.,0.,1.-hem*(back+front)*dFace);
+    tangent = float3x3(i,j,k)*tangent;
+    n = float3x3(cross(j,k), cross(k,i), cross(i,j))*n;
+}
+
 // DCC-authored meshes share CharacterVertex for every surface. Rest/inverse
 // bind transforms and four normalised weights come from the exported armature.
 vertex CharacterVertexOut authoredCharacterVertexShader(
@@ -1131,7 +1158,7 @@ vertex CharacterVertexOut authoredCharacterVertexShader(
                   + bones[in.boneIndices.w] * in.boneWeights.w;
     // At the nape, transfer the head's remaining influence smoothly to
     // the chest. Only the long back layers bind a non-zero collar weight.
-    if (collar.z > 0. && in.position.y < 1.508) {
+    if (collar.w == 0. && collar.z > 0. && in.position.y < 1.508) {
         uint head = uint(collar.x), chest = uint(collar.y);
         float weight = dot(select(float4(0.), in.boneWeights, in.boneIndices == head), float4(1.));
         float transfer = (1. - smoothstep(1.393, 1.508, in.position.y)) * weight * collar.z;
@@ -1143,6 +1170,7 @@ vertex CharacterVertexOut authoredCharacterVertexShader(
     if (uniforms.groundContact > 0.5) posed.y = max(posed.y, .008);
     float3 normal = (skin * float4(in.normal,0)).xyz;
     float3 tangent = (skin * float4(in.tangent.xyz,0)).xyz;
+    if (collar.w > 0.) gatherSkirt(in.position, collar, posed, normal, tangent);
     float4 world = fitToStreet(posed, normal, tangent, uniforms);
     normal = normalize(normal);
     tangent = normalize(tangent);

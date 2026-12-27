@@ -1,0 +1,73 @@
+import Foundation
+import simd
+import XCTest
+@testable import DivineFavoredCoupleApp
+
+final class JourneyClothTests: XCTestCase {
+    private let curve: [SIMD2<Float>] = [.zero, [1, 0], [0, 1]]
+    private let sample: [Float] = [0.12, 0, 0, 0, 0, 0, 1, 0, 0, 0.21, 0, 0, 0, 0, 1, 0]
+
+    private func check(purpose: JourneyMorph.Purpose = .collapse, joint: String = "Tang | stride",
+                       track: Int = 0, first: Int = 1, count: Int = 3, targets: Data? = nil,
+                       weights: [SIMD2<Float>]? = nil, corners: [UInt32] = [1, 2, 3, 0, 0, 0]) throws {
+        let point = [0,0,0,0,0,0,1]
+        let bone: [String: Any] = ["name": joint, "pivot": [0,0,0], "samples": [point, point, point]]
+        let clip: [String: Any] = ["tracks": [bone], "fps": 24, "still": 0, "radius": 2, "focus": [0,0,0]]
+        let motion = try JSONDecoder().decode(JourneyMotion.self, from: JSONSerialization.data(withJSONObject: clip))
+        let data = (sample + sample + sample).withUnsafeBytes { Data($0) }
+        let binding = JourneyMorph.Binding(track: track, firstVertex: first, vertexCount: count,
+                                           targets: targets ?? data, weights: weights ?? curve)
+        let parts = [
+            CangyunRuntimeScene.Part(anchor: .sequence, track: 0, glance: nil, blink: nil, start: 0, count: 3, material: 0),
+            CangyunRuntimeScene.Part(anchor: nil, track: nil, glance: nil, blink: nil, start: 3, count: 3, material: 1)
+        ]
+        let vertices = Data(count: WalkVertexLayout.painted.byteCount * 4)
+        let indices = corners.withUnsafeBytes { Data($0) }
+        try binding.validate(for: purpose, motion: motion, parts: parts, vertices: vertices, indices: indices)
+    }
+
+    func testSpeechCannotBorrowTheStrideOrTheClothRange() throws {
+        let joint = "Broadcast | expression"
+        let pose: [Float] = [0.011, 0, 0, 0, 0, 0, 1, 0, 0, 0.004, 0, 0, 0, 0, 1, 0]
+        let bytes = (pose + pose + pose).withUnsafeBytes { Data($0) }
+        try check(purpose: .speech, joint: joint, targets: bytes)
+        try check(purpose: .counsel, joint: "Su | expression", targets: bytes)
+        try check(purpose: .protest, joint: "Danyun | expression", targets: bytes)
+        XCTAssertThrowsError(try check(purpose: .counsel, joint: joint, targets: bytes))
+        XCTAssertThrowsError(try check(purpose: .protest, joint: "Su | expression", targets: bytes))
+        XCTAssertThrowsError(try check(purpose: .speech, targets: bytes))
+        XCTAssertThrowsError(try check(purpose: .speech, joint: joint))
+        XCTAssertThrowsError(try check(joint: joint, targets: bytes))
+        var flat = pose
+        flat[9] = 0.001
+        let still = (flat + flat + flat).withUnsafeBytes { Data($0) }
+        XCTAssertThrowsError(try check(purpose: .speech, joint: joint, targets: still))
+    }
+
+    func testEveryCornerBelongsToExactlyOneSideOfTheBinding() throws {
+        try check()
+        XCTAssertThrowsError(try check(track: -1))
+        XCTAssertThrowsError(try check(first: Int.max))
+        XCTAssertThrowsError(try check(count: Int.max))
+        XCTAssertThrowsError(try check(corners: [1, 2, 0, 0, 0, 0]))
+        XCTAssertThrowsError(try check(corners: [1, 2, 3, 0, 3, 0]))
+        XCTAssertThrowsError(try check(corners: [1, 2, 2, 0, 0, 0]))
+    }
+
+    func testOnlyFiniteWeightsInTheRestGatherSettleTriangleAreAccepted() throws {
+        XCTAssertThrowsError(try check(weights: [.zero, [1, 0]]))
+        XCTAssertThrowsError(try check(weights: [[0.1, 0], [1, 0], [0, 1]]))
+        for w: SIMD2<Float> in [[-0.1, 1], [0.2, 1], [0, 0], [.nan, 1], [0, .infinity]] {
+            XCTAssertThrowsError(try check(weights: [.zero, [1, 0], w]))
+        }
+    }
+
+    func testRejectsPaddingWrongHemisphereBrokenNormalsAndOversizedDisplacement() throws {
+        XCTAssertThrowsError(try check(targets: Data(count: 191)))
+        for (index, value): (Int, Float) in [(0, .nan), (0, 4), (3, 1), (14, -1), (14, 0.62), (15, 1)] {
+            var values = sample + sample + sample
+            values[16 + index] = value
+            XCTAssertThrowsError(try check(targets: values.withUnsafeBytes { Data($0) }))
+        }
+    }
+}

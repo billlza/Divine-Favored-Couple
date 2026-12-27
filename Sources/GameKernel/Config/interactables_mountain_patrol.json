@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "mountain_patrol.road.inspect",
+      "position": {
+        "x": -0.71,
+        "y": 12.226,
+        "z": 36.81
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "从林间看队伍",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "mountain_patrol.road"
+    },
+    {
+      "id": "mountain_patrol.company.inspect",
+      "position": {
+        "x": 0.31,
+        "y": 8.376,
+        "z": 11.51
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听青云弟子交谈",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "mountain_patrol.company"
+    },
+    {
+      "id": "mountain_patrol.stream.inspect",
+      "position": {
+        "x": 1.437,
+        "y": 6.02,
+        "z": -13.47
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听桥下溪水",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "mountain_patrol.stream"
+    }
+  ]
+}
