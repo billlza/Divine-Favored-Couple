@@ -1,6 +1,7 @@
 #include <metal_stdlib>
 #include "SwordLighting.metalh"
 #include "Daylight.metalh"
+#include "JourneyLighting.metalh"
 using namespace metal;
 
 struct WalkPoint {
@@ -24,8 +25,10 @@ struct WalkFrame {
     float4 sun;
     float4 anchor;
     float4 springImpact;
+    JourneyLight region;
+    float4 escort, escortGround;
 };
-enum class WalkAtmosphere : uint { open, valley, court };
+enum class WalkAtmosphere : uint { open, valley, court, regional };
 enum class WalkSurface : uint { solid, albedo, water, cornea, silt, hillside, plaster, cliff, pine, fall, pool };
 struct WalkMaterial {
     float4 color;
@@ -33,6 +36,7 @@ struct WalkMaterial {
     uint4 maps; // WalkSurface, relief, leaf coverage, WalkAtmosphere
     float4 glance; // world-space neck, yaw in radians
     float4 lids; // world-space eye hinge, closure fraction (-1 on other surfaces)
+    float4 emission; // linear RGB, JourneySurface ID
 };
 struct WalkShadow {
     float4x4 projection;
@@ -81,14 +85,40 @@ static float3 rotateOnHinge(float3 v, float3 axis, float angle) {
     return v * c + cross(axis, v) * sin(angle) + axis * dot(axis, v) * (1 - c);
 }
 
+inline void journeyActorPose(thread float3& p, thread float3& n, constant WalkFrame& f) {
+    if (f.anchor.w > .5) {
+        float stride = sin(f.escort.z*6.2831853)*f.escort.w;
+        float side = smoothstep(-.035,.035,p.x + (f.anchor.w < 1.5 ? .676 : 0.))*2.-1.;
+        float step = side*stride;
+        float foot = 1.-smoothstep(.07,.84,p.y);
+        float sleeve = smoothstep(.72,1.05,p.y)*(1.-smoothstep(1.05,1.44,p.y));
+        p.z += .217*step*foot - .063*stride*sleeve;
+        p.y += .051*foot*max(0.,side*cos(6.2831853*f.escort.z))*f.escort.w;
+        p.y += .018*(1.-foot)*step*step;
+        float2x2 yaw=float2x2(float2(f.escort.x,f.escort.y),float2(-f.escort.y,f.escort.x));
+        p.xz = yaw*p.xz;
+        n.xz = yaw*n.xz;
+    }
+    p += f.anchor.xyz;
+}
+
+vertex float4 walkActorDepth(WalkPoint v [[stage_in]], constant WalkFrame& f [[buffer(1)]],
+                             device const float4x4* models [[buffer(2)]], uint id [[instance_id]]) {
+    float3 p = (models[id]*float4(v.position,1)).xyz;
+    float3 n = float3(0,1,0);
+    journeyActorPose(p,n,f);
+    return f.projection*float4(p,1);
+}
+
 vertex WalkVertex walkSurfaceVertex(WalkPoint v [[stage_in]], constant WalkFrame& f [[buffer(1)]],
                                     device const float4x4* models [[buffer(2)]],
                                     constant WalkMaterial& mat [[buffer(3)]], uint id [[instance_id]]) {
     float4x4 m = models[id];
-    float3 p = (m * float4(v.position, 1)).xyz + f.anchor.xyz;
+    float3 p = (m * float4(v.position, 1)).xyz;
     float3 a = m[0].xyz, b = m[1].xyz, c = m[2].xyz;
     float3x3 normals(cross(b,c), cross(c,a), cross(a,b));
     float3 n = normalize(normals * walkNormal(v.normalOct));
+    journeyActorPose(p,n,f);
     float4 tint = v.tint;
     float occlusion = mat.response.w > 1.5 ? v.ambientOcclusion : 0.0;
     if (mat.lids.w >= 0) {
@@ -119,6 +149,9 @@ vertex WalkVertex walkSurfaceVertex(WalkPoint v [[stage_in]], constant WalkFrame
             tint.a = 0;
         }
         p.xz += float2(.028, -.044) * wind * mat.response.z;
+    }
+    if (mat.emission.w > 0.) {
+        p = journeyMotion(JourneySurface(uint(mat.emission.w)), p, v.uv, f.eyeTime.w, f.region.event);
     }
     return {f.projection * float4(p,1), p, n, v.uv, tint, occlusion};
 }
@@ -467,6 +500,11 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         base = mix(base*.93, mix(slate * (.49+.73*relief), cover, grass), .64);
         base *= clamp(.33 + .68 * flecks + .61 * strata + .43 * vein + .16 * outcrop, .37, 1.30);
     }
+    JourneySurface kind = JourneySurface(uint(mat.emission.w));
+    if (kind == JourneySurface::mountain || kind == JourneySurface::alpine || kind == JourneySurface::basalt) {
+        base = journeyRidge(kind, v.world, n, base);
+    }
+    if (kind == JourneySurface::water) n = rippleNormal(v.world.xz, f.eyeTime.w);
     bool water = finish == WalkSurface::water && n.y > .9;
     if (water || finish == WalkSurface::pool) n = rippleNormal(v.world.xz, f.eyeTime.w);
     float rough = mat.response.x;
@@ -477,10 +515,11 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         float exposure = finish == WalkSurface::silt ? 1 - saturate(v.tint.a) : 1;
         float2 slope = (data.rg * 2 - 1) * (.72 * exposure);
         n = walkReliefNormal(n, dx, dy, uvDx, uvDy, slope);
-        rough = mix(rough, data.b, exposure);
+        if (mat.maps.y == 1) rough = mix(rough, data.b, exposure);
     }
     WalkAtmosphere air = WalkAtmosphere(mat.maps.w);
     bool court = air == WalkAtmosphere::court;
+    bool regional = air == WalkAtmosphere::regional;
     float3 L = f.sun.xyz;
     float skyWeight = saturate(n.y * .48 + .52);
     float3 hemi = mix(float3(.25,.215,.17),float3(.66,.76,.87),skyWeight);
@@ -508,6 +547,11 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         hemi *= float3(.46,.64,.83) * skyAccess;
         visible *= mix(.081,1.,pineGap(v.world,L));
         direct = float3(4.56,2.87,1.46);
+    }
+    if (regional) {
+        direct = f.region.key.rgb;
+        hemi *= f.region.fill.rgb;
+        hemi += journeyBounce(v.world, n, V, rough, f.region);
     }
     float3 light = hemi + visible*nl*direct + swordIncident(v.world,n,lamps);
     if (mat.maps.z != 0) light += visible * saturate(dot(-n,L)) * float3(.42,.55,.28);
@@ -539,6 +583,22 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         radiance = base * light + visible * gloss * float3(.085,.072,.058)
                  + reflected * fresnel * (1 - rough) * (1 - rough);
         if (finish == WalkSurface::cornea) radiance += cornealLight(reflection, reflected);
+    }
+    if (regional) {
+        radiance = journeyRadiance(kind, radiance, mat.emission.rgb, v.world, v.uv, n, V, f.eyeTime.w, f.region.event.w);
+        if (kind == JourneySurface::alloy) {
+            float3 environment = sky.sample(panorama,dawnUV(reflection),level(3)).rgb;
+            radiance = journeyAlloy(base,v.world,n,V,light,L,environment*f.region.sky.xyz,visible,rough);
+        }
+        if (kind == JourneySurface::water) {
+            float3 environment = sky.sample(panorama,dawnUV(reflection),level(3)).rgb;
+            radiance = journeyWater(v.world,V,n,base,environment,f.eyeTime.w,f.region);
+        }
+    }
+    if (f.escortGround.w>0. && n.y>.3) {
+        float3 offset=v.world-f.escortGround.xyz;
+        float hem=exp(-dot(offset.xz,offset.xz)*17.);
+        radiance*=1.-f.escortGround.w*hem*(1.-smoothstep(.025,.102,abs(offset.y)));
     }
     if (feet.drape.w > 0 && n.y > .3 && abs(v.world.y - feet.drape.y) < .075) {
         float left = underShoe(v.world, feet.left, feet.forward.xz);
@@ -572,6 +632,7 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         }
         radiance = courtAir(radiance,f.eyeTime.xyz,v.world,L,terrain,staticDepth);
     }
+    if (regional) radiance = journeyAir(radiance,v.world,f.eyeTime,L,f.region);
     return float4(walkDisplay(radiance), mat.color.a);
 }
 
@@ -582,7 +643,7 @@ vertex DawnRay walkSkyVertex(uint id [[vertex_id]]) {
 }
 fragment float4 walkSkyFragment(DawnRay ray [[stage_in]], constant float4x4& inverseProjection [[buffer(0)]],
                                 constant float4& eye [[buffer(1)]], texture2d<float> sky [[texture(0)]],
-                                constant float4& sun [[buffer(2)]]) {
+                                constant float4& sun [[buffer(2)]], constant JourneyLight& region [[buffer(3)]]) {
     float4 point = inverseProjection * float4(ray.ndc,1,1);
     float3 direction = normalize(point.xyz / point.w - eye.xyz);
     constexpr sampler panorama(s_address::repeat,t_address::clamp_to_edge,filter::linear);
@@ -594,6 +655,12 @@ fragment float4 walkSkyFragment(DawnRay ray [[stage_in]], constant float4x4& inv
     if (sun.w == 0) skyUV.y *= .795;
     float3 rgb = sky.sample(panorama,skyUV).rgb;
     float horizon = 1 - smoothstep(-.04,.13,direction.y);
+    if (sun.w == 2.) {
+        float3 haze = sky.sample(panorama,skyUV,level(3.)).rgb;
+        rgb = journeySky(direction, sun.xyz, haze, eye.w, region);
+        if (region.key.w==2.) rgb=goldenCurtain(rgb, direction, 800., eye.xyz, region.event);
+        return float4(walkDisplay(rgb),1.);
+    }
     rgb = mix(rgb,float3(.54,.605,.64),horizon*.70);
     if (sun.w > 0) {
         float cosSun = saturate(dot(direction,sun.xyz));

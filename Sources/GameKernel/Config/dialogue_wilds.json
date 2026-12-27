@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "wilds.traces",
+      "lines": [
+        {
+          "id": "wilds.traces.note",
+          "speaker": "林中的直线",
+          "text": "灌木随山势长，地上的痕迹却径直劈向林内。顺着它走，可以找到第一重阵。"
+        }
+      ]
+    },
+    {
+      "id": "wilds.wards",
+      "lines": [
+        {
+          "id": "wilds.wards.note",
+          "speaker": "五层藏息",
+          "text": "脚下正是中间一重。来时越过两重，前方还有两重。五层法阵，都被同一道剑意贯穿。"
+        }
+      ]
+    },
+    {
+      "id": "wilds.core",
+      "lines": [
+        {
+          "id": "wilds.core.note",
+          "speaker": "阵眼已碎",
+          "text": "剑痕一直延伸到这里。藏息的阵法已破，林间剩下断开的阵纹。"
+        }
+      ]
+    }
+  ]
+}

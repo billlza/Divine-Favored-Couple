@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "id": "wetland",
+  "spawn": {
+    "x": 1.6,
+    "distance": -39
+  },
+  "pavingStartsAt": -10,
+  "roofs": [
+    {
+      "near": -2.7,
+      "far": 3.1,
+      "height": 4.83
+    },
+    {
+      "near": 3.1,
+      "far": 17,
+      "height": 7.61
+    }
+  ],
+  "stations": [
+    {"distance": -44, "left": 0.1, "right": 3.5, "height": 1.11, "district": "地星 · 芦苇荡"},
+    {"distance": -35, "left": -0.1, "right": 3.3, "height": 1.11},
+    {"distance": -28, "left": -3.1, "right": 0.3, "height": 1.11},
+    {"distance": -21, "left": -3.1, "right": 0.3, "height": 1.11, "district": "地星 · 湖心栈道"},
+    {"distance": -14, "left": -1.7, "right": 1.7, "height": 1.11},
+    {"distance": -9, "left": -3.11, "right": 3.11, "height": 1.12, "district": "地星 · 公寓楼下"},
+    {"distance": -5, "left": -1.73, "right": 1.73, "height": 1.29},
+    {"distance": -2, "left": -1.23, "right": 1.23, "height": 1.76},
+    {"distance": 0, "left": -1.23, "right": 1.23, "height": 1.76, "district": "地星 · 新家玄关"},
+    {"distance": 3, "left": -1.28, "right": 1.28, "height": 1.76},
+    {"distance": 6, "left": -1.41, "right": 2.17, "height": 1.76},
+    {"distance": 9, "left": -0.53, "right": 2.57, "height": 1.76, "district": "地星 · 复式客厅"},
+    {"distance": 12, "left": 0.49, "right": 3.07, "height": 1.76},
+    {"distance": 16, "left": 0.08, "right": 2.76, "height": 1.76, "district": "地星 · 窗边"},
+    {"distance": 17, "left": 0.2, "right": 2.52, "height": 1.76}
+  ]
+}

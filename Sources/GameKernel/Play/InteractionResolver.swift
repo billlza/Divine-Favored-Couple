@@ -132,6 +132,23 @@ public struct InteractionResolver: Sendable {
         }
     }
 
+    /// A revisitable note is confirmed by the UI prompt that was visible at
+    /// the press. Use the same focus and hysteresis as an in-simulation action,
+    /// without queuing a second key event or changing the save at hover time.
+    mutating func highlight(_ frame: PlayFrame) throws(InteractionStepError) {
+        let look = frame.camera.target - frame.camera.eye
+        let viewpoint: InteractionViewpoint
+        if frame.camera.atEyeLevel {
+            viewpoint = .firstPerson(eye: frame.camera.eye, look: look)
+        } else {
+            let yaw = frame.traveller.facing
+            let facing = SIMD3(sin(yaw), 0, -cos(yaw))
+            viewpoint = .thirdPerson(character: frame.traveller.position, facing: facing, look: look)
+        }
+        let elapsed = Double(frame.steps) * FixedStepClock.stepSeconds
+        chooseFocus(dt: elapsed, context: .world, view: try View(viewpoint), record: InteractionRecord())
+    }
+
     private mutating func chooseFocus(dt: Double, context: InputContext, view: View, record: InteractionRecord) {
         var focusScore: Float?
         var best: (index: Int, score: Float)?

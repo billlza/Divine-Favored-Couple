@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "fire_bridge.chains",
+      "lines": [
+        {
+          "id": "fire_bridge.chains.note",
+          "speaker": "殿后",
+          "text": "从殿后出来，铁索越过两峰之间的空隙。往下看，这里和先前那座寂静的桥已是两番景象。"
+        }
+      ]
+    },
+    {
+      "id": "fire_bridge.heat",
+      "lines": [
+        {
+          "id": "fire_bridge.heat.note",
+          "speaker": "桥心",
+          "text": "桥面在此处垂得最低。紫红熔岩从桥下涌起，火光一回回照到两侧铁环上。"
+        }
+      ]
+    },
+    {
+      "id": "fire_bridge.isle",
+      "lines": [
+        {
+          "id": "fire_bridge.isle.note",
+          "speaker": "彼岸",
+          "text": "踏上这一侧的岩面，脚下不再是相连的木板。回看铁索，方才走过的路悬在两峰之间。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "daluo.queue.inspect",
+      "position": {
+        "x": 2.927,
+        "y": 3.254,
+        "z": 23.72
+      },
+      "radius": 6.33,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看看拜山的队伍",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "daluo.queue"
+    },
+    {
+      "id": "daluo.tree.inspect",
+      "position": {
+        "x": 0.29,
+        "y": 7.916,
+        "z": -6.119
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "抬头看世界树",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "daluo.tree"
+    },
+    {
+      "id": "daluo.assay.inspect",
+      "position": {
+        "x": 0.079,
+        "y": 8.48,
+        "z": -35.43
+      },
+      "radius": 4.411,
+      "viewHalfAngleDegrees": 180,
+      "priority": 0.75,
+      "verb": "走近测天石",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "daluo.assay"
+    }
+  ]
+}

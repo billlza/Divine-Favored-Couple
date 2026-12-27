@@ -1,0 +1,66 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "jiange.court.inspect",
+      "position": {
+        "x": -4.61,
+        "y": 2.39,
+        "z": 50.44
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "环顾剑阁旧庭",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jiange.court"
+    },
+    {
+      "id": "jiange.flight.inspect",
+      "position": {
+        "x": -4.891,
+        "y": 6.582,
+        "z": 31.22
+      },
+      "radius": 5.67,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "俯看云路",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jiange.flight"
+    },
+    {
+      "id": "jiange.chrysanthemum.inspect",
+      "position": {
+        "x": 3.19,
+        "y": 2.976,
+        "z": -27.4
+      },
+      "radius": 5.56,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看洞前的菊圃",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jiange.chrysanthemum"
+    },
+    {
+      "id": "jiange.cactus.inspect",
+      "position": {
+        "x": -2.25,
+        "y": 3.943,
+        "z": -44.37
+      },
+      "radius": 5.72,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看仙人掌",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jiange.cactus"
+    }
+  ]
+}

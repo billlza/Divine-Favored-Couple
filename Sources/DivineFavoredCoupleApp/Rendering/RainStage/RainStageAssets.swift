@@ -1,3 +1,4 @@
+import Observation
 import OSLog
 import SceneKit
 
@@ -20,13 +21,30 @@ private actor RainSetImporter {
     }
 }
 
+/// Belongs to one real import, including when a visible shot joins a read
+/// started in advance. It does not own or keep the scene graph alive.
+@MainActor @Observable final class RainStagePreparation {
+    let stage: RainStageSet
+    fileprivate(set) var preparingSurfaces = false
+
+    init(_ stage: RainStageSet) { self.stage = stage }
+
+    var message: String {
+        preparingSurfaces ? "正在准备" + stage.location + "的光影" : "正在读取" + stage.location
+    }
+}
+
 /// Join an existing import of the same asset, including a read started
 /// ahead of time. A failed job retains the original error for the next
 /// request. Never retry the import synchronously on the UI thread.
 @MainActor final class RainStageAssets {
     private let reader = RainSetImporter()
     private weak var renderer: SCNView?
-    private var jobs: [RainStageSet: Task<Void, Error>] = [:]
+    private struct Job {
+        let work: Task<Void, Error>
+        let progress: RainStagePreparation
+    }
+    private var jobs: [RainStageSet: Job] = [:]
     private(set) var sets: [RainStageSet: RainSet] = [:]
 
     init(_ renderer: SCNView) { self.renderer = renderer }
@@ -36,11 +54,15 @@ private actor RainSetImporter {
         return set
     }
 
-    func prepare(_ stages: [RainStageSet]) async throws {
+    func prepare(_ stages: [RainStageSet], pending: (RainStagePreparation) -> Void = { _ in }) async throws {
         for stage in stages {
             try Task.checkCancellation()
             guard renderer != nil else { throw CancellationError() }
-            if sets[stage] == nil { try await begin(stage).value }
+            if sets[stage] == nil {
+                let job = begin(stage)
+                pending(job.progress)
+                try await job.work.value
+            }
         }
         try Task.checkCancellation()
     }
@@ -51,13 +73,15 @@ private actor RainSetImporter {
     }
 
     /// At most one job per authored set, bounded by RainStageSet.allCases.
-    private func begin(_ stage: RainStageSet) -> Task<Void, Error> {
+    private func begin(_ stage: RainStageSet) -> Job {
         if let job = jobs[stage] { return job }
-        let job = Task { @MainActor [weak self, reader] in
+        let progress = RainStagePreparation(stage)
+        let work = Task { @MainActor [weak self, reader] in
             do {
                 let set = try await reader.read(stage)
                 try Task.checkCancellation()
                 guard let renderer = self?.renderer else { throw CancellationError() }
+                progress.preparingSurfaces = true
                 let prepared = await withCheckedContinuation { result in
                     var objects: [Any] = [set.scene]
                     if let screen = set.desk?.screen { objects.append(contentsOf: screen.staticPages) }
@@ -75,13 +99,14 @@ private actor RainSetImporter {
                 throw error
             }
         }
+        let job = Job(work: work, progress: progress)
         jobs[stage] = job
         return job
     }
 
     func close() {
         renderer = nil
-        for job in jobs.values { job.cancel() }
+        for job in jobs.values { job.work.cancel() }
         jobs.removeAll()
         sets.removeAll()
     }

@@ -1,0 +1,374 @@
+"""Combine measured atlas geometry with the editable foreground, in Metal axes."""
+
+import json
+import zlib
+from dataclasses import dataclass
+from pathlib import Path
+
+import bpy
+import numpy as np
+from blender_occlusion import occlusion
+from export_pingxi import digest, evaluated_parts, street_vertices
+from mathutils.bvhtree import BVHTree
+from pxr import Usd, UsdGeom
+from walk_surfaces import oct_encode
+
+from book import ATLAS, BASIS, WALK, route_file
+from surfaces import PALETTE, SCANS
+from woodland import branches, split_crown
+
+
+@dataclass
+class Section:
+    material: dict
+    points: np.ndarray  # xyz, occlusion, uv, unit normals, pigment + weight
+    indices: np.ndarray
+    anchor: str | None = None
+
+
+WATER = {
+    "Creek___reflective_green_water",
+    "StillBasinWater",
+    "Deep_jade_pond_with_soft_ripples",
+    "Blue_hour_water_with_broken_lantern_reflections",
+    "Still_rainwater_in_shallow_dips",
+    "Dark_water_between_the_split_ice",
+}
+
+
+def finish(name):
+    if name in WATER:
+        return "water"
+    if "suspended_waterfall" in name or "caught_in_flight" in name:
+        return "stillFall"
+    if name.endswith("_snow") or name == "Undulating_snow_on_steps_and_rock_cuts":
+        return "snow"
+    if any(k in name for k in ("_leaf", "_needles", "Willow_", "Maple_", "Sedge_", "_scrub", "grasses")):
+        return "foliage"
+    if "lantern" in name or name in {"Amber_window_paper", "Pavilion___amber_paper"}:
+        return "lantern"
+    return "matter"
+
+
+def atlas_material(mesh, group):
+    name = mesh.GetPrim().GetName()
+    surface = group.GetChild("Surface")
+    color = list(surface.GetAttribute("inputs:diffuseColor").Get())
+    emission = list(surface.GetAttribute("inputs:emissiveColor").Get())
+    data = dict(
+        name=name,
+        roughness=float(surface.GetAttribute("inputs:roughness").Get()),
+        journeySurface=finish(name),
+        emission=emission,
+    )
+    for label, key in (("Grain", "texture"), ("Relief", "surfaceMap"), ("TransmittedLight", "texture")):
+        item = group.GetChild(label)
+        if not item:
+            continue
+        image = Path(item.GetAttribute("inputs:file").Get().path)
+        if image.parent != Path("Surfaces") or not (ATLAS / image).is_file():
+            raise ValueError(f"Missing surface for {name}: {image}")
+        data[key] = image.name
+        data["atlasTile"] = True
+        color = [1.0, 1.0, 1.0]
+        if label == "TransmittedLight":
+            data["emission"] = [0.91, 0.086, 0.011]
+    data["color"] = color + [1.0]
+    return data
+
+
+WOODWORK = {
+    "WeatheredTimber": ("wood", (1.32, 1.107, 0.913)),
+    "WeatheredTimberLight": ("wood", (1.491, 1.18, 0.94)),
+    "WetRoofTimber": ("wood", (0.618, 0.539, 0.481)),
+    "DryTimberInterior": ("wood", (1.48, 1.203, 0.859)),
+    "StrawMat": ("fabric", (1.18, 0.867, 0.482)),
+    "WornFlaxCloth": ("fabric", (0.75, 0.74, 0.54)),
+}
+
+
+def grain(name, material, xyz, normal, faces):
+    scan, tint = WOODWORK[name]
+    color, relief, length = SCANS[scan]
+    material.update(texture=color, surfaceMap=relief, color=[*tint, 1.0])
+    triangles = faces.reshape(-1, 3)
+    a, b, c = (xyz[ix] for ix in triangles.T)
+    axes = np.argmax(abs(np.cross(b - a, c - a)), axis=1)
+    unique, index = np.unique(faces.astype("u8") * 3 + np.repeat(axes, 3).astype("u8"), return_inverse=True)
+    ids, axes = unique // 3, unique % 3
+    points = xyz[ids]
+    block = np.zeros((len(points), 13), dtype="f")
+    block[:, :3], block[:, 6:9] = points, normal[ids]
+    block[:, 4] = np.where(axes == 0, points[:, 2], points[:, 0]) / length
+    block[:, 5] = np.where(axes == 1, points[:, 2], -points[:, 1]) / length
+    return Section(material, block, index.astype("<u4").reshape(-1, 3))
+
+
+def original_sections(key):
+    stage = Usd.Stage.Open(str(ATLAS / (key + ".usdc")))
+    if not stage:
+        raise ValueError(key)
+    for prim in stage.Traverse():
+        if not prim.IsA(UsdGeom.Mesh):
+            continue
+        model = UsdGeom.Mesh(prim)
+        material = atlas_material(model, stage.GetPrimAtPath("/Surfaces/" + prim.GetName()))
+        xyz = np.asarray(model.GetPointsAttr().Get())
+        normal = np.asarray(model.GetNormalsAttr().Get())
+        faces = np.asarray(model.GetFaceVertexIndicesAttr().Get())
+        if xyz.shape != normal.shape or not np.all(np.asarray(model.GetFaceVertexCountsAttr().Get()) == 3):
+            raise ValueError(f"Unexpected triangle layout on {prim.GetName()}")
+        if prim.GetName() in WOODWORK:
+            yield grain(prim.GetName(), material, xyz, normal, faces)
+            continue
+        coord = UsdGeom.PrimvarsAPI(model).GetPrimvar("st")
+        if material.get("texture"):
+            # A vertex can cross a UV seam. Split there only, retaining indexed normals.
+            if not coord or coord.GetInterpolation() != "faceVarying" or not coord.IsIndexed():
+                raise ValueError(f"Missing seam chart on {prim.GetName()}")
+            chart = np.asarray(coord.GetIndices())
+            pairs = faces.astype(np.uint64) << 32 | chart.astype(np.uint64)
+            _, first, indices = np.unique(pairs, return_index=True, return_inverse=True)
+            use = faces[first]
+            uv = np.asarray(coord.Get())[chart[first]]
+        else:
+            use = np.arange(len(xyz))
+            indices = faces
+            uv = None
+        block = np.zeros((len(use), 13), dtype="f")
+        block[:, :3] = xyz[use]
+        block[:, 6:9] = normal[use]
+        if uv is not None:
+            block[:, 4] = uv[:, 0]
+            block[:, 5] = 1.0 - uv[:, 1]
+        tints = model.GetDisplayColorPrimvar()
+        if tints.HasValue():
+            block[:, 9:12] = np.clip(np.asarray(tints.Get())[use], 0.0, 1.0)
+            block[:, 12] = 0.27 if material.get("texture") else 1.0
+        triangles = np.asarray(indices, dtype="<u4").reshape(-1, 3)
+        triangles, sprigs = split_crown(key, prim.GetName(), block[:, :3], triangles)
+        if sprigs:
+            yield Section(*sprigs)
+            selected, remap = np.unique(triangles, return_inverse=True)
+            block, triangles = block[selected], remap.astype("<u4").reshape(-1, 3)
+        yield Section(material, block, triangles)
+
+
+def attachments(scene):
+    # Geometry is read back from the saved project so edits to mesh positions,
+    # normals, UVs and object transforms survive without rerunning generation.
+    parts = {}
+    for obj in scene.objects:
+        if obj.type != "MESH" or obj.hide_render:
+            continue
+        matrix = np.asarray(obj.matrix_world)
+        linear = BASIS @ matrix[:3, :3] @ BASIS.T
+        shift = BASIS @ matrix[:3, 3]
+        if np.linalg.det(linear) < 0.000001:
+            raise ValueError(f"Collapsed or mirrored attachment {obj.name}")
+        for key, block in evaluated_parts(obj, lambda mat: mat.name):
+            block[:, :3] = block[:, :3] @ linear.T + shift
+            block[:, 6:9] = block[:, 6:9] @ np.linalg.inv(linear)
+            parts.setdefault((obj.get("anchor", ""), key), []).append(block)
+    if not parts:
+        raise ValueError("Empty model")
+    for (anchor, key), blocks in sorted(parts.items()):
+        swatch = PALETTE[key]
+        data = dict(
+            name="Detail_" + key,
+            color=[*swatch.pigment, 1.0],
+            roughness=swatch.roughness,
+            journeySurface=swatch.finish,
+            emission=list(swatch.emission),
+        )
+        if key in ("mapleSprig", "willowSprig"):
+            data = branches(key)
+        if key in ("limestone", "snowStone", "frostStone") or key.startswith("flagstone"):
+            from vista import SWATCH
+
+            album, donor = SWATCH[key]
+            stage = Usd.Stage.Open(str(ATLAS / (album + ".usdc")))
+            surface = stage.GetPrimAtPath("/Surfaces/" + donor)
+            data.update(
+                atlasTile=True,
+                texture=Path(surface.GetChild("Grain").GetAttribute("inputs:file").Get().path).name,
+                surfaceMap=Path(surface.GetChild("Relief").GetAttribute("inputs:file").Get().path).name,
+            )
+        if swatch.scan:
+            color, relief, _ = SCANS[swatch.scan]
+            for image in (color, relief):
+                if not (WALK / image).is_file():
+                    raise ValueError(f"Missing scan {image}")
+            data.update(texture=color, surfaceMap=relief)
+        vertices, lookup = np.unique(np.concatenate(blocks), axis=0, return_inverse=True)
+        yield Section(data, vertices, lookup.astype("<u4").reshape(-1, 3), anchor or None)
+
+
+def clean(section):
+    xyz = section.points[:, :3]
+    a, b, c = (xyz[k] for k in section.indices.T)
+    bad = np.linalg.norm(np.cross(b - a, c - a), axis=1) <= 1e-11
+    if np.any(bad):
+        raise ValueError(f"Degenerate face on {section.material['name']} ({bad.sum()}) at {a[bad][0]}")
+    norm = np.linalg.norm(section.points[:, 6:9], axis=1)
+    if not len(norm) or not len(section.indices) or not np.isfinite(section.points).all():
+        raise ValueError(f"Invalid points on {section.material['name']}")
+    broken = np.flatnonzero(norm < 0.000001)
+    if len(broken):
+        raise ValueError(f"Missing normal on {section.material['name']} at {xyz[broken[0]]}")
+    section.points[:, 6:9] /= norm[:, None]
+
+
+def bake(sections, profile):
+    """Multi-metre occlusion around the route. Round samples, never positions."""
+    low = np.array([min(profile.left) - 14, min(profile.z) - 3, -max(profile.d) - 12])
+    high = np.array([max(profile.right) + 14, max(profile.z) + 14, -min(profile.d) + 12])
+    batches, probes, entries = [], [], []
+    for section in sections:
+        if section.anchor or section.material["journeySurface"] not in {
+            "matter",
+            "snow",
+            "lantern",
+            "foliage",
+            "silk",
+            "flags",
+        }:
+            continue
+        block = section.points
+        xyz = block[:, :3]
+        near = np.all((xyz >= low) & (xyz <= high), axis=1)
+        if not np.any(near):
+            continue
+        triangles = section.indices[near[section.indices].any(axis=1)]
+        batches.append(xyz[triangles].reshape(-1, 3))
+        ids = np.flatnonzero(near)
+        probes.append(block[ids][:, [0, 1, 2, 6, 7, 8]])
+        entries.append((block, ids))
+    if not batches:
+        raise ValueError("No foreground to shade")
+    surface, ids = np.unique(np.concatenate(batches), axis=0, return_inverse=True)
+    tree = BVHTree.FromPolygons(surface.tolist(), ids.reshape(-1, 3).tolist(), all_triangles=True)
+    probes = np.concatenate(probes)
+    bins = np.rint(probes * [16, 22, 16, 3, 3, 3]).astype("i")
+    _, first, inverse = np.unique(bins, axis=0, return_index=True, return_inverse=True)
+    print(f"Shading {len(first):,} of {len(probes):,} nearby samples", flush=True)
+    ao = occlusion(tree, probes[first, :3], probes[first, 3:], radius=1.17, offset=0.007, count=16)
+    local = ao[inverse.ravel()]
+    i = 0
+    for block, indices in entries:
+        block[indices, 3] = local[i : i + len(indices)]
+        i += len(indices)
+
+
+def lighting(profile, scene):
+    site = profile.site
+    source = json.loads((ATLAS / (site.source(profile.name) + ".json")).read_text())
+    sun = np.array(source["sun"])
+    if abs(sun[1]) <= 0.04 or abs(sun[1]) >= 0.999:
+        raise ValueError("Unsuitable sun inclination")
+    lamps = []
+    if not site.sky_from:
+        lamps.extend([*light["position"], min(9.0, max(0.1, light["power"] * 0.11))] for light in source["lamps"])
+    lamps.extend(
+        [*(BASIS @ np.array(obj.matrix_world.translation)).tolist(), float(obj.data.energy)]
+        for obj in scene.objects
+        if not obj.hide_render and obj.type == "LIGHT" and obj.data.type == "POINT"
+    )
+    if len(lamps) > 192:
+        raise ValueError(f"Too many lamps on {profile.name}")
+    scheme = site.light
+    return dict(
+        sun=(sun / np.linalg.norm(sun)).tolist(),
+        centre=(BASIS @ np.array(site.focus)).tolist(),
+        span=site.span,
+        light=scheme.key,
+        fill=scheme.fill,
+        sky=scheme.sky,
+        air=scheme.air,
+        extinction=scheme.extinction,
+        glow=scheme.lamps,
+        lamps=lamps,
+    )
+
+
+def pack(profile, source, output, *, quick=False):
+    import hashlib
+    from vista import write_atlas
+
+    bpy.ops.wm.open_mainfile(filepath=str(source), load_ui=False, use_scripts=False)
+    name = profile.name
+    scene = bpy.context.scene
+    if scene.get("route") != digest(route_file(name)):
+        raise ValueError(f"Changed ground stations for {name}, refit the model")
+    if scene.get("district") != name:
+        raise ValueError(f"Wrong Blender project for {name}")
+    layers = list(attachments(scene))
+    sections = layers if profile.site.sky_from else [*original_sections(name), *layers]
+    for section in sections:
+        clean(section)
+    illumination = lighting(profile, scene)
+    print(f"{name}: {len(sections)} materials, {len(illumination['lamps'])} local lights", flush=True)
+    if not quick:
+        bake(sections, profile)
+    regions = output / "CangyunAtlas"
+    regions.mkdir(parents=True, exist_ok=True)
+    write_atlas(profile, source, layers, illumination, regions)
+    atlas = regions if profile.site.sky_from else ATLAS
+    chunks = []
+    indices = []
+    parts = []
+    placements = []
+    count = first = 0
+    for slot, section in enumerate(sections):
+        values = section.points
+        flat = np.column_stack((values[:, :6], oct_encode(values[:, 6:9]), values[:, 9:]))
+        vertices = street_vertices(flat)
+        chunks.append(vertices)
+        indices.append(section.indices.ravel() + count)
+        count += len(vertices)
+        part = dict(firstIndex=first, indexCount=section.indices.size, material=slot)
+        if section.anchor:
+            part["anchor"] = section.anchor
+        parts.append(part)
+        placements.append(dict(part=slot, matrix=np.eye(4).ravel().tolist()))
+        first += section.indices.size
+    if count > 4_000_000 or first > 12_000_000 or len(sections) > 256:
+        raise ValueError(f"Out of bounds {name} {count} {first} {len(sections)}")
+    doc = dict(
+        version=3,
+        route=name,
+        vertexStride=40,
+        bufferEncoding="zlib",
+        sky=name + ".sky.png",
+        lighting=illumination,
+        sourceRouteSHA256=digest(route_file(name)),
+        sourceBlendSHA256=digest(source),
+        sourceAtlasSHA256=digest(atlas / (name + ".usdc")),
+        materials=[part.material for part in sections],
+        parts=parts,
+        instances=placements,
+        shaded=not quick,
+    )
+    directory = output / "CangyunWalk"
+    directory.mkdir(parents=True, exist_ok=True)
+    for key, items, tail, stamp in (
+        ("vertex", chunks, "vertices", "sha256"),
+        ("index", indices, "indices", "indexSHA256"),
+    ):
+        array = np.concatenate(items)
+        payload = memoryview(array).cast("B")
+        dest = directory / f"{name}.{tail}"
+        packed = zlib.compress(payload, level=6)
+        if len(packed) >= 100 * 1024**2 or zlib.decompress(packed) != payload:
+            raise ValueError(f"Invalid compressed asset {dest}")
+        dest.write_bytes(packed)
+        doc.update(
+            {
+                key + "Count": len(array),
+                key + "File": dest.name,
+                stamp: digest(dest),
+                key + "ContentSHA256": hashlib.sha256(payload).hexdigest(),
+            }
+        )
+    (directory / f"{name}.runtime.json").write_text(json.dumps(doc, indent=2, allow_nan=False) + "\n")
+    print(f"Packed {name}: {count:,} vertices, {first // 3:,} faces", flush=True)

@@ -1,0 +1,46 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "youdu.quay",
+      "lines": [
+        {
+          "id": "youdu.quay.note",
+          "speaker": "元初节",
+          "text": "北洲的元初节，灯从岸上一直亮到水里。看清水中倒影以后，再抬头找河上的楼船。"
+        }
+      ]
+    },
+    {
+      "id": "youdu.barge",
+      "lines": [
+        {
+          "id": "youdu.barge.note",
+          "speaker": "河上楼船",
+          "text": "最上层的灯勾出檐角，船身的灯低得几乎贴着水面。沿街向前，摊前还悬着谜签。"
+        }
+      ]
+    },
+    {
+      "id": "youdu.riddles",
+      "lines": [
+        {
+          "id": "youdu.riddles.note",
+          "speaker": "元初灯谜",
+          "text": "灯下有三道谜。看清水里、天上和手边的东西，再来猜它们的名字。"
+        }
+      ]
+    },
+    {
+      "id": "youdu.reflection",
+      "lines": [
+        {
+          "id": "youdu.reflection.note",
+          "speaker": "桥上回望",
+          "text": "走到街尾再回头，才看得出灯船离岸有多远。岸上的灯火没动，水里的那一排早已碎成了一片。"
+        }
+      ]
+    }
+  ]
+}

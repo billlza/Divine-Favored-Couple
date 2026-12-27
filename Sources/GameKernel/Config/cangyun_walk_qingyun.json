@@ -1,0 +1,30 @@
+{
+  "version": 3,
+  "id": "qingyun",
+  "spawn": {
+    "x": 0.14,
+    "distance": -44
+  },
+  "pavingStartsAt": -42.4,
+  "roofs": [
+    {
+      "near": -6.2,
+      "far": -0.08,
+      "height": 14.09
+    }
+  ],
+  "stations": [
+    {"distance": -49, "left": -3.35, "right": 3.35, "height": 1.905, "district": "青云宗 · 松关"},
+    {"distance": -42.29, "left": -4.03, "right": 4.03, "height": 1.91},
+    {"distance": -33.29, "left": -4.03, "right": 4.03, "height": 4.474, "district": "青云宗 · 下阶"},
+    {"distance": -28.86, "left": -4.03, "right": 4.03, "height": 4.474},
+    {"distance": -19.86, "left": -4.03, "right": 4.03, "height": 7.022, "district": "青云宗 · 云梯"},
+    {"distance": -15.42, "left": -4.03, "right": 4.03, "height": 7.022},
+    {"distance": -7.8, "left": -3.5, "right": 3.5, "height": 9.181},
+    {"distance": -6.42, "left": -2.58, "right": 2.58, "height": 9.56, "district": "青云宗 · 山门"},
+    {"distance": -0.16, "left": -2.58, "right": 2.58, "height": 9.56},
+    {"distance": 5.3, "left": -6.4, "right": 6.4, "height": 9.56, "district": "青云宗 · 殿前广场"},
+    {"distance": 18, "left": -6.65, "right": 6.65, "height": 9.56, "district": "青云宗 · 斗法遗痕"},
+    {"distance": 24.6, "left": -6.12, "right": 6.12, "height": 9.56}
+  ]
+}

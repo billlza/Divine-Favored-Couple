@@ -1,0 +1,45 @@
+{
+  "version": 3,
+  "id": "fire_bridge",
+  "spawn": {
+    "x": 0,
+    "distance": -43
+  },
+  "pavingStartsAt": -45,
+  "roofs": [
+    {
+      "near": -48,
+      "far": -36,
+      "height": 9.87
+    }
+  ],
+  "stations": [
+    {"distance": -48, "left": -2.37, "right": 2.37, "height": 4.72, "district": "浮峰 · 殿后"},
+    {"distance": -39, "left": -2.39, "right": 2.39, "height": 4.72},
+    {"distance": -33, "left": -1.43, "right": 1.43, "height": 4.72},
+    {"distance": -30, "left": -1.21, "right": 1.21, "height": 4.65, "district": "浮峰 · 第一座桥头"},
+    {"distance": -27, "left": -1.148, "right": 1.148, "height": 3.9793},
+    {"distance": -24, "left": -1.148, "right": 1.148, "height": 3.3792},
+    {"distance": -21, "left": -1.148, "right": 1.148, "height": 2.8497, "district": "火毒之桥 · 铁索"},
+    {"distance": -18, "left": -1.148, "right": 1.148, "height": 2.3908},
+    {"distance": -15, "left": -1.148, "right": 1.148, "height": 2.0025},
+    {"distance": -12, "left": -1.148, "right": 1.148, "height": 1.6848},
+    {"distance": -9, "left": -1.148, "right": 1.148, "height": 1.4377},
+    {"distance": -6, "left": -1.148, "right": 1.148, "height": 1.2612},
+    {"distance": -3, "left": -1.148, "right": 1.148, "height": 1.1553},
+    {"distance": 0, "left": -1.148, "right": 1.148, "height": 1.12, "district": "火毒之桥 · 紫红火海"},
+    {"distance": 3, "left": -1.148, "right": 1.148, "height": 1.1553},
+    {"distance": 6, "left": -1.148, "right": 1.148, "height": 1.2612},
+    {"distance": 9, "left": -1.148, "right": 1.148, "height": 1.4377},
+    {"distance": 12, "left": -1.148, "right": 1.148, "height": 1.6848},
+    {"distance": 15, "left": -1.148, "right": 1.148, "height": 2.0025},
+    {"distance": 18, "left": -1.148, "right": 1.148, "height": 2.3908},
+    {"distance": 21, "left": -1.148, "right": 1.148, "height": 2.8497, "district": "火毒之桥 · 彼岸"},
+    {"distance": 24, "left": -1.148, "right": 1.148, "height": 3.3792},
+    {"distance": 27, "left": -1.148, "right": 1.148, "height": 3.9793},
+    {"distance": 30, "left": -1.21, "right": 1.21, "height": 4.65},
+    {"distance": 33, "left": -1.61, "right": 1.61, "height": 4.72},
+    {"distance": 39, "left": -1.95, "right": 2.59, "height": 5.62, "district": "浮峰 · 第二座浮峰"},
+    {"distance": 46, "left": -1.42, "right": 4.0, "height": 6.9}
+  ]
+}

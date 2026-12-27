@@ -1,0 +1,23 @@
+{
+  "version": 3,
+  "id": "wilds",
+  "spawn": {
+    "x": -4.52,
+    "distance": -39
+  },
+  "pavingStartsAt": -20,
+  "stations": [
+    {"distance": -45, "left": -7.1, "right": -2.5, "height": 1.36, "district": "十万大山 · 林莽"},
+    {"distance": -36, "left": -6.88, "right": -2.52, "height": 2.7},
+    {"distance": -27, "left": -3.17, "right": 0.45, "height": 3.3, "district": "十万大山 · 追索剑痕"},
+    {"distance": -21, "left": 0.1, "right": 3.56, "height": 4.06},
+    {"distance": -16, "left": -0.83, "right": 3.35, "height": 4.63, "district": "十万大山 · 第一重"},
+    {"distance": -10, "left": -1.84, "right": 2.6, "height": 4.68, "district": "十万大山 · 第二重"},
+    {"distance": -4, "left": -2.52, "right": 2.52, "height": 4.72, "district": "十万大山 · 第三重"},
+    {"distance": 2, "left": -2.39, "right": 2.39, "height": 4.76, "district": "十万大山 · 第四重"},
+    {"distance": 8, "left": -3.0, "right": 2.18, "height": 4.81, "district": "十万大山 · 第五重"},
+    {"distance": 13, "left": -3.63, "right": 0.99, "height": 4.83},
+    {"distance": 17, "left": -4.28, "right": 1.54, "height": 4.91, "district": "十万大山 · 断裂阵眼"},
+    {"distance": 25, "left": -2.46, "right": 2.46, "height": 4.92}
+  ]
+}

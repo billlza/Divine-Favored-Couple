@@ -1,0 +1,115 @@
+import GameKernel
+import Metal
+import simd
+
+/// A moving set piece and its light-space projection for one presentation.
+/// Both the camera and depth passes use the same placement and gait.
+struct JourneyActor {
+    let part: CangyunRuntimeScene.Anchor
+    let placement: SIMD4<Float>
+    let step: SIMD4<Float>
+    let contact: SIMD4<Float>
+    let shadow: ShadowUniforms
+
+    init?(route: CangyunWalkRoute, rider: WorldFrame.Figure, time: Float, sun: SIMD3<Float>) {
+        let origin: SIMD3<Float>
+        let yaw: Float
+        let stride: SIMD2<Float>
+        let span: Float
+        var moving = true
+        switch route.id {
+        case .wedding:
+            part = .escort
+            yaw = rider.facing
+            let height = route.grade(near: -rider.position.z).rise(by: 0.676 * sin(yaw) + 0.09 * cos(yaw))
+            origin = rider.position + SIMD3(0, height, 0)
+            stride = rider.stride
+            span = 1.74
+        case .jiange:
+            guard let dock = route.swordPosition(for: rider.position) else { return nil }
+            part = .flyingSword
+            origin = dock
+            yaw = 0
+            stride = .zero
+            moving = false
+            span = 4.6
+        case .canglan:
+            part = .speaker
+            // A short walk, a pause to look across at the guest, then a turn.
+            let arc = time * 0.52
+            let s = sin(arc), c = cos(arc)
+            yaw = .pi * 0.5 * (1 - tanh(4 * c))
+            let z = -4.36 - 2.9 * s
+            let x: Float = -3.79
+            origin = SIMD3(x, 2.16, z)
+            stride = SIMD2(time * 0.83, min(1, abs(c) * 1.38))
+            span = 1.83
+        default:
+            return nil
+        }
+        placement = SIMD4(origin, moving ? (part == .speaker ? 2 : 1) : 0)
+        step = SIMD4(cos(yaw), sin(yaw), stride.x, stride.y)
+        let ground: SIMD3<Float>
+        switch part {
+        case .escort:
+            ground = origin + SIMD3(-0.676 * cos(yaw) + 0.09 * sin(yaw), 0,
+                                    -0.676 * sin(yaw) - 0.09 * cos(yaw))
+        case .flyingSword: ground = origin + SIMD3(-0.93, 0.12, -1.524)
+        default: ground = origin
+        }
+        contact = SIMD4(ground, 0.51)
+        let focus = (moving ? ground : origin) + SIMD3(0, 0.89, 0)
+        let side = simd_normalize(simd_cross(SIMD3<Float>(0, 1, 0), sun))
+        let rise = simd_cross(sun, side) / span
+        let forward = -sun / (span * 7)
+        var light = ShadowUniforms()
+        light.lightViewProjectionMatrix = simd_float4x4(rows: [
+            SIMD4(side / span, -simd_dot(side / span, focus)),
+            SIMD4(rise, -simd_dot(rise, focus)),
+            SIMD4(forward, 0.5 - simd_dot(forward, focus)), SIMD4(0,0,0,1)
+        ])
+        light.strength = 1
+        light.bias = 0.00063
+        light.texelSize = SIMD2(repeating: 1 / Float(Self.resolution))
+        shadow = light
+    }
+
+    static let resolution = 512
+
+    func applying(to source: WalkDaylight.Frame) -> WalkDaylight.Frame {
+        var result = source
+        result.anchor = placement
+        result.escort = step
+        result.escortGround = contact
+        return result
+    }
+}
+
+extension CangyunRuntimeScene {
+    /// Render only the moving company. The static day map stays reusable.
+    func movingShadow(on buffer: MTLCommandBuffer, for frame: WorldFrame) throws -> JourneyActor? {
+        guard let walkway,
+              let actor = JourneyActor(route: walkway, rider: frame.figure,
+                                       time: frame.reduceMotion ? 0 : Float(frame.ambienceTime),
+                                       sun: daylight.direction) else { return nil }
+        guard let depth = daylight.actorMap, let pipeline = daylight.actorPipeline else { throw LoadError.invalidAsset }
+        let pass = MTLRenderPassDescriptor()
+        pass.depthAttachment.texture = depth
+        pass.depthAttachment.loadAction = .clear
+        pass.depthAttachment.storeAction = .store
+        pass.depthAttachment.clearDepth = 1
+        guard let encoder = buffer.makeRenderCommandEncoder(descriptor: pass) else { throw LoadError.allocationFailed }
+        defer { encoder.endEncoding() }
+        encoder.setDepthStencilState(daylight.depth)
+        encoder.setRenderPipelineState(pipeline)
+        encoder.setVertexBuffer(vertices, offset: 0, index: 0)
+        let light = WalkDaylight.Frame(projection: actor.shadow.lightViewProjectionMatrix, eyeTime: .zero)
+        var uniform = actor.applying(to: light)
+        encoder.setVertexBytes(&uniform, length: MemoryLayout<WalkDaylight.Frame>.stride, index: 1)
+        for batch in batches where parts[batch.part].anchor == actor.part {
+            guard materials[parts[batch.part].material].journeySurface.castsShadow else { continue }
+            batch.encode(encoder, parts: parts, indices: indices)
+        }
+        return actor
+    }
+}

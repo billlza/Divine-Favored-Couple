@@ -1,0 +1,66 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "youdu.quay.inspect",
+      "position": {
+        "x": 2.7,
+        "y": 2.305,
+        "z": -0.318
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看河埠花灯",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "youdu.quay"
+    },
+    {
+      "id": "youdu.barge.inspect",
+      "position": {
+        "x": -0.772,
+        "y": 2.305,
+        "z": -15.618
+      },
+      "radius": 6.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看看楼船",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "youdu.barge"
+    },
+    {
+      "id": "youdu.riddles.inspect",
+      "position": {
+        "x": 3.21,
+        "y": 2.46,
+        "z": -31.3
+      },
+      "radius": 5.83,
+      "viewHalfAngleDegrees": 156,
+      "priority": 1.0,
+      "verb": "取一枝谜签",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "youdu.riddles"
+    },
+    {
+      "id": "youdu.reflection.inspect",
+      "position": {
+        "x": 5.121,
+        "y": 2.266,
+        "z": -74.339
+      },
+      "radius": 6.27,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回看元初长街",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "youdu.reflection"
+    }
+  ]
+}

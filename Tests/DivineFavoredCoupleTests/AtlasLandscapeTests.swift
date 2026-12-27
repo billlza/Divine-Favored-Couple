@@ -71,8 +71,14 @@ final class AtlasLandscapeTests: XCTestCase {
                 let renderer = SCNRenderer(device: device, options: nil)
                 renderer.scene = landscape.scene
                 renderer.pointOfView = camera
+                if [.ruins, .daluo].contains(stop.walkingRoute) {
+                    try assertUnobstructed(landscape, stop: stop.id)
+                }
                 let front = try frame(renderer, stop: stop.id, label: "model")
                 landscape.orbit(horizontal: -74, vertical: 12)
+                if [.ruins, .daluo].contains(stop.walkingRoute) {
+                    try assertUnobstructed(landscape, stop: stop.id)
+                }
                 let side = try frame(renderer, stop: stop.id, label: "orbit")
                 XCTAssertGreaterThan(pixelChange(front, side), 2, stop.id)
                 landscape.setClay(true)
@@ -88,6 +94,29 @@ final class AtlasLandscapeTests: XCTestCase {
                 XCTAssertLessThan(simd_distance(camera.simdPosition, landscape.shot.eye), 0.001)
             }
         }
+    }
+
+    /// A close lintel or a blossom across the entire lens can still produce
+    /// a colourful picture that changes on orbit. Probe the actual foreground.
+    private func assertUnobstructed(_ landscape: AtlasLandscape, stop: String) throws {
+        let camera = landscape.camera
+        let eye = camera.simdWorldPosition
+        let aim = landscape.shot.aim
+        let right = camera.simdWorldRight, up = camera.simdWorldUp
+        let reach = simd_distance(eye, aim)
+        var blocked = 0
+        for x: Float in [-0.2, 0, 0.2] {
+            for y: Float in [-0.12, 0, 0.12] {
+                let ray = camera.simdWorldFront + right * x + up * y
+                let end = eye + ray * reach * 0.22
+                let hit = landscape.scene.rootNode.hitTestWithSegment(
+                    from: SCNVector3(eye), to: SCNVector3(end),
+                    options: [SCNHitTestOption.backFaceCulling.rawValue: false,
+                              SCNHitTestOption.searchMode.rawValue: SCNHitTestSearchMode.any.rawValue])
+                if !hit.isEmpty { blocked += 1 }
+            }
+        }
+        XCTAssertLessThanOrEqual(blocked, 1, stop)
     }
 
     func testQingyunApproachKeepsTheAuthoredTreadsAboveTheTerrain() async throws {

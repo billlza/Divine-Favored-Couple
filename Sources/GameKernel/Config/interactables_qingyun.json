@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "qingyun.stairs.inspect",
+      "position": {
+        "x": -0.21,
+        "y": 7.05,
+        "z": 24.53
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "仰看石阶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "qingyun.stairs"
+    },
+    {
+      "id": "qingyun.court.inspect",
+      "position": {
+        "x": 0.96,
+        "y": 9.97,
+        "z": -8.781
+      },
+      "radius": 4.62,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "勘察砖缝",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "qingyun.court"
+    },
+    {
+      "id": "qingyun.scars.inspect",
+      "position": {
+        "x": 2.83,
+        "y": 10.91,
+        "z": -19.19
+      },
+      "radius": 5.67,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "察看冲击留下的凹痕",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "qingyun.scars"
+    }
+  ]
+}

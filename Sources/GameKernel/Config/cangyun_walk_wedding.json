@@ -1,0 +1,30 @@
+{
+  "version": 3,
+  "id": "wedding",
+  "spawn": {
+    "x": 0,
+    "distance": -29
+  },
+  "pavingStartsAt": -32,
+  "roofs": [
+    {
+      "near": -34,
+      "far": -18,
+      "height": 8.351
+    }
+  ],
+  "stations": [
+    {"distance": -34, "left": -2.56, "right": 2.56, "height": 3.54, "district": "月影宗 · 喜堂"},
+    {"distance": -25, "left": -2.16, "right": 2.16, "height": 3.54},
+    {"distance": -21, "left": -2.09, "right": 2.09, "height": 3.54},
+    {"distance": -17, "left": -2.31, "right": 2.31, "height": 3.51, "district": "月影宗 · 鸣钟"},
+    {"distance": -12, "left": -2.78, "right": 2.78, "height": 2.01},
+    {"distance": -7, "left": -2.78, "right": 2.78, "height": 1.83, "district": "月影宗 · 红绸长阶"},
+    {"distance": 0, "left": -2.71, "right": 2.71, "height": 1.83, "district": "月影宗 · 观礼广场"},
+    {"distance": 12, "left": -2.82, "right": 2.82, "height": 1.83},
+    {"distance": 16, "left": -2.92, "right": 2.92, "height": 1.83},
+    {"distance": 20, "left": -2.29, "right": 2.29, "height": 2.72, "district": "月影宗 · 婚台"},
+    {"distance": 26, "left": -2.31, "right": 2.31, "height": 2.72},
+    {"distance": 30, "left": -2.28, "right": 2.28, "height": 2.72}
+  ]
+}

@@ -60,6 +60,21 @@ struct TravellerFraming {
         throw .obstructedView
     }
 
+    /// Test the entire vertical path between the body's pivot and the eye point.
+    /// The eye is centred over the ground that the motor has already accepted.
+    static func eyes(above pivot: SIMD3<Float>, azimuth: Float, elevation: Float,
+                     clearance: (CameraProbe) -> Float) throws(CameraFault) -> CameraPose {
+        let lift = 1.58 - OrbitCameraRig.pivotHeight
+        let rise = CameraProbe(origin: pivot, direction: SIMD3(0, 1, 0), reach: lift)
+        guard try rise.freeDistance(using: clearance) >= rise.reach else { throw .obstructedView }
+        let eye = pivot + SIMD3(0, lift, 0)
+        let tilt = elevation - OrbitCameraRig.defaultElevation + 0.023
+        let forward = SIMD3(-sin(azimuth) * cos(tilt), -sin(tilt), -cos(azimuth) * cos(tilt))
+        var view = CameraPose(eye: eye, target: eye + forward, fieldOfView: 63)
+        view.atEyeLevel = true
+        return view
+    }
+
     /// A wall behind the traveller can shorten the boom to zero. Raise
     /// the eye over the same patch of ground, checking the vertical path.
     static func keepingClear(

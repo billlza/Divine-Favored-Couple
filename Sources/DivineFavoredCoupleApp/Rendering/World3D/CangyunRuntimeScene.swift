@@ -16,6 +16,9 @@ struct CangyunRuntimeScene {
         let horizon: Bool
         var hillside = false
         var valleySurface: ValleySurface?
+        var journeySurface: JourneySurface = .matter
+        var emission: SIMD3<Float> = .zero
+        var atlasNormal = false
 
         enum ValleySurface: String, Decodable {
             case plaster, cliff, pine, fall, pool
@@ -45,7 +48,16 @@ struct CangyunRuntimeScene {
             return texture == nil ? .solid : .albedo
         }
     }
-    enum Anchor: String, Decodable { case trainingDummy }
+    enum Anchor: String, Decodable {
+        case trainingDummy, flyingSword, westernPeak, easternPeak, escort, speaker
+
+        var isActor: Bool {
+            switch self {
+            case .escort, .flyingSword, .speaker: true
+            case .trainingDummy, .westernPeak, .easternPeak: false
+            }
+        }
+    }
 
     struct Part {
         let anchor: Anchor?
@@ -99,19 +111,27 @@ struct CangyunRuntimeScene {
     let daylight: WalkDaylight
 
     /// Must match WalkAtmosphere in WalkLighting.metal.
-    private enum Atmosphere: UInt32 { case open, valley, court }
+    private enum Atmosphere: UInt32 { case open, valley, court, regional }
 
     func encode(_ encoder: MTLRenderCommandEncoder, viewProjection: simd_float4x4,
-                eye: SIMD3<Float>, time: Float, character: Character3DRenderer? = nil, horizonOrigin: SIMD3<Float>? = nil,
+                eye: SIMD3<Float>, time: Float, event: ChapterPerformance.Phase? = nil,
+                actor: JourneyActor? = nil, character: Character3DRenderer? = nil, horizonOrigin: SIMD3<Float>? = nil,
                 dummyPosition: SIMD3<Float>? = nil, swordLamps: SwordLamps = .init()) {
-        daylight.begin(encoder, projection: viewProjection, eye: eye, time: time, character: character, dummyPosition: dummyPosition)
+        var nearFrame = daylight.frame(projection: viewProjection, eye: eye, time: time)
+        if let event {
+            nearFrame.region.key.w = Float(event.action.rawValue)
+            nearFrame.region.event = event.originAndAge
+        }
+        if let actor { nearFrame.escortGround = actor.contact }
+        daylight.begin(encoder, frame: nearFrame, character: character, dummyPosition: dummyPosition, actor: actor)
         var lamps = swordLamps
         encoder.setFragmentBytes(&lamps,length:MemoryLayout<SwordLamps>.stride,index:7)
         encoder.setVertexBuffer(vertices, offset: 0, index: 0)
-        let atmosphere: Atmosphere = daylight.isTrainingCourt ? .court : (route == .pingxi ? .valley : .open)
+        let atmosphere: Atmosphere
+        if daylight.isTrainingCourt { atmosphere = .court }
+        else if route == .pingxi { atmosphere = .valley }
+        else { atmosphere = daylight.region == nil ? .open : .regional }
         let frustum = WalkFrustum(viewProjection)
-        let nearFrame = WalkDaylight.Frame(projection: viewProjection, eyeTime: SIMD4(eye,time),
-                                           springImpact: daylight.springImpact)
         var shifted = matrix_identity_float4x4
         let origin = horizonOrigin.map { SIMD3($0.x,0,$0.z) } ?? .zero
         shifted.columns.3 = SIMD4(origin,1)
@@ -127,15 +147,27 @@ struct CangyunRuntimeScene {
         for batch in batches {
             let part = parts[batch.part], material = materials[part.material]
             if part.anchor == .trainingDummy && dummyPosition == nil { continue }
+            if part.anchor?.isActor == true && part.anchor != actor?.part { continue }
             if material.horizon != drawingHorizon || part.anchor != boundAnchor {
                 boundAnchor = part.anchor
                 drawingHorizon = material.horizon
-                var camera = boundAnchor == .trainingDummy ? dummyFrame : (drawingHorizon ? farFrame : nearFrame)
+                var camera = drawingHorizon ? farFrame : nearFrame
+                switch boundAnchor {
+                case .trainingDummy: camera = dummyFrame
+                case .flyingSword, .escort, .speaker:
+                    guard let actor else { continue }
+                    camera = actor.applying(to: nearFrame)
+                case .westernPeak, .easternPeak:
+                    camera.anchor = event?.mountainOffset(east: boundAnchor == .easternPeak) ?? .zero
+                case nil: break
+                }
                 encoder.setVertexBytes(&camera, length: MemoryLayout<WalkDaylight.Frame>.stride, index: 1)
                 encoder.setFragmentBytes(&camera, length: MemoryLayout<WalkDaylight.Frame>.stride, index: 0)
             }
             var surface = WalkDaylight.Surface(color: material.color, response: material.response,
-                maps: SIMD4(material.surface.rawValue, material.detail == nil ? 0 : 1, material.cutout ? 1 : 0, atmosphere.rawValue))
+                maps: SIMD4(material.surface.rawValue, material.atlasNormal ? 2 : (material.detail == nil ? 0 : 1),
+                            material.cutout ? 1 : 0, atmosphere.rawValue),
+                emission: SIMD4(material.emission, material.journeySurface.index))
             if let gaze = part.glance {
                 surface.glance = SIMD4(gaze.neck, gaze.turn(towards: traveller, time: time))
             }
@@ -146,7 +178,8 @@ struct CangyunRuntimeScene {
             encoder.setFragmentBytes(&surface, length: MemoryLayout<WalkDaylight.Surface>.stride, index: 1)
             encoder.setFragmentTexture(material.reflection ?? material.texture ?? daylight.sky, index: 0)
             encoder.setFragmentTexture(material.detail ?? daylight.sky, index: 1)
-            batch.encode(encoder, parts: parts, indices: indices, frustum: frustum)
+            batch.encode(encoder, parts: parts, indices: indices,
+                         frustum: material.journeySurface.movesBeyondBounds ? nil : frustum)
         }
     }
 
@@ -166,6 +199,9 @@ struct CangyunRuntimeScene {
     private struct Manifest: Decodable {
         struct Material: Decodable {
             let name: String
+            let journeySurface: JourneySurface?
+            let emission: SIMD3<Float>?
+            let atlasTile: Bool?
             let texture: String?
             let surfaceMap: String?
             let reflection: String?
@@ -200,6 +236,9 @@ struct CangyunRuntimeScene {
         let vertexContentSHA256: String?
         let indexContentSHA256: String?
         let vertexFile: String
+        let lighting: JourneyLighting?
+        let sourceRouteSHA256: String?
+        let shaded: Bool?
         let vertexStride: Int
         let vertexCount: Int
         let indexFile: String
@@ -233,14 +272,27 @@ struct CangyunRuntimeScene {
     private static func loadMesh(from url: URL, route: CangyunWalkRoute.ID?, scene: String?,
                                  device: MTLDevice, colorFormat: MTLPixelFormat) throws -> Self {
         let manifest = try JSONDecoder().decode(Manifest.self, from: Data(contentsOf: url))
-        func file(_ name: String) throws -> URL {
+        let regional = manifest.lighting != nil
+        let walkway = try route.map(CangyunWalkRoute.load)
+        guard regional == (route != nil && route != .pingxi) else { throw LoadError.invalidAsset }
+        if let lighting = manifest.lighting {
+            try lighting.validate()
+            guard let walkway, manifest.sourceRouteSHA256 == walkway.sourceDigest,
+                  manifest.version == 3, manifest.bufferEncoding == .zlib, manifest.shaded == true,
+                  manifest.vertexFile == walkway.id.rawValue + ".vertices",
+                  manifest.indexFile == walkway.id.rawValue + ".indices",
+                  manifest.sky == walkway.id.rawValue + ".sky.png" else { throw LoadError.invalidAsset }
+        }
+        func file(_ name: String, in folder: URL? = nil) throws -> URL {
             guard !name.isEmpty, URL(fileURLWithPath: name).lastPathComponent == name,
                   !name.contains(".."), !name.contains("\\") else { throw LoadError.invalidAsset }
-            return url.deletingLastPathComponent().appendingPathComponent(name)
+            return (folder ?? url.deletingLastPathComponent()).appendingPathComponent(name)
         }
+        let atlas = url.deletingLastPathComponent().appendingPathComponent("CangyunAtlas", isDirectory: true)
+        let tiles = atlas.appendingPathComponent("Surfaces", isDirectory: true)
         let layout = try WalkVertexLayout(version: manifest.version)
         guard manifest.route == route, manifest.scene == scene,
-              manifest.version < 3 || route == .pingxi, manifest.vertexStride == layout.byteCount,
+              manifest.version < 3 || route == .pingxi || regional, manifest.vertexStride == layout.byteCount,
               (3...4_000_000).contains(manifest.vertexCount), (3...12_000_000).contains(manifest.indexCount),
               !manifest.parts.isEmpty,
               (1...12000).contains(manifest.instances.count), (1...256).contains(manifest.materials.count) else {
@@ -271,7 +323,7 @@ struct CangyunRuntimeScene {
         }
         let sky: MTLTexture
         if let name = manifest.sky {
-            sky = try image(file(name), color: true)
+            sky = try image(file(name, in: regional ? atlas : nil), color: true)
         } else if manifest.version == 1,
                   let legacySky = AppResources.bundle.url(forResource: "pingxi_dawn", withExtension: "png") {
             sky = try image(legacySky, color: true)
@@ -281,13 +333,26 @@ struct CangyunRuntimeScene {
         let materials = try manifest.materials.map { material in
             let rough = material.roughness ?? 0.8, saturation = material.saturation ?? 1
             let motion = material.leafMotion ?? 0
+            let atlasTile = material.atlasTile == true
+            let emission = material.emission ?? .zero
+            guard regional == (material.journeySurface != nil),
+                  !atlasTile || (regional && material.texture != nil),
+                  regional || material.emission == nil,
+                  [emission.x, emission.y, emission.z].allSatisfy({ (0...48).contains($0) }),
+                  !regional || (material.reflection == nil && material.cornea == nil &&
+                      material.silt == nil && material.hillside == nil && material.valleySurface == nil &&
+                      material.leafMotion == nil && (material.cutout == nil ||
+                          (material.cutout == true && material.journeySurface == .foliage &&
+                           material.texture == "pingxi_elm_bough.png" && !atlasTile && material.surfaceMap == nil)))
+            else { throw LoadError.invalidAsset }
             guard (material.horizon != true || scene != nil), material.color.count == 4, material.color.allSatisfy({ $0.isFinite && $0 >= 0 && $0 <= 4 }),
                   (0...1).contains(rough), (0...2).contains(saturation), (0...1).contains(motion),
                   material.cutout != true || material.texture != nil,
-                  manifest.version == 1 || (material.roughness != nil && (material.texture == nil || material.surfaceMap != nil || material.cutout == true))
+                  manifest.version == 1 || (material.roughness != nil && (material.texture == nil || material.surfaceMap != nil || material.cutout == true || atlasTile))
             else { throw LoadError.invalidAsset }
-            let texture = try material.texture.map { try image(file($0), color: true) }
-            let detail = try material.surfaceMap.map { try image(file($0), color: false) }
+            let folder = atlasTile ? tiles : nil
+            let texture = try material.texture.map { try image(file($0, in: folder), color: true) }
+            let detail = try material.surfaceMap.map { try image(file($0, in: folder), color: false) }
             let reflection = try material.reflection.map { try image(file($0), color: true) }
             if let reflection {
                 guard layout == .painted, texture == nil, detail == nil, motion == 0,
@@ -313,14 +378,23 @@ struct CangyunRuntimeScene {
                 texture: texture, cutout: material.cutout == true, detail: detail, reflection: reflection, cornea: material.cornea == true,
                 silt: material.silt == true,
                 response: SIMD4(rough, saturation, motion, Float(manifest.version - 1)), horizon: material.horizon == true,
-                hillside: material.hillside == true, valleySurface: material.valleySurface)
+                hillside: material.hillside == true, valleySurface: material.valleySurface,
+                journeySurface: material.journeySurface ?? .matter, emission: emission, atlasNormal: atlasTile && detail != nil)
         }
         let parts = try manifest.parts.map { part in
             guard part.firstIndex >= 0, part.indexCount > 0, part.indexCount % 3 == 0,
                   part.firstIndex <= manifest.indexCount,
                   part.indexCount <= manifest.indexCount - part.firstIndex,
                   materials.indices.contains(part.material) else { throw LoadError.invalidAsset }
-            guard part.anchor == nil || (scene == "training_court" && !materials[part.material].horizon) else {
+            let anchorAllowed = switch part.anchor {
+            case .trainingDummy: scene == "training_court"
+            case .flyingSword: walkway?.flight != nil
+            case .westernPeak, .easternPeak: route == .zhongzhou
+            case .escort: route == .wedding
+            case .speaker: route == .canglan
+            case nil: true
+            }
+            guard anchorAllowed, part.anchor == nil || !materials[part.material].horizon else {
                 throw LoadError.invalidAsset
             }
             let glance = try part.glance.map(Glance.init)
@@ -340,7 +414,18 @@ struct CangyunRuntimeScene {
             return Part(anchor: part.anchor, glance: glance, blink: blink, start: part.firstIndex,
                         count: part.indexCount, material: part.material)
         }
-        if layout == .painted {
+        guard parts.contains(where: { $0.anchor == .flyingSword }) == (walkway?.flight != nil) else {
+            throw LoadError.invalidAsset
+        }
+        guard parts.contains(where: { $0.anchor == .escort }) == (route == .wedding),
+              parts.contains(where: { $0.anchor == .speaker }) == (route == .canglan) else {
+            throw LoadError.invalidAsset
+        }
+        if route == .zhongzhou {
+            guard parts.contains(where: { $0.anchor == .westernPeak }),
+                  parts.contains(where: { $0.anchor == .easternPeak }) else { throw LoadError.invalidAsset }
+        }
+        if layout == .painted && route == .pingxi {
             let faces = Set(parts.filter { $0.blink == nil }.compactMap(\.glance))
             let lids = parts.filter { $0.blink != nil }.compactMap(\.glance)
             let eyes = parts.filter { materials[$0.material].cornea }.compactMap(\.glance)
@@ -433,8 +518,9 @@ struct CangyunRuntimeScene {
         }
         let daylight = try WalkDaylight(device: device, colorFormat: colorFormat, sky: sky, layout: layout.descriptor,
                                         vertices: buffer, indices: indexBuffer, materials: materials, parts: parts, batches: batches,
-                                        springImpact: springImpact, isTrainingCourt: scene == "training_court")
-        return Self(walkway: try route.map(CangyunWalkRoute.load), vertices: buffer, indices: indexBuffer,
+                                        springImpact: springImpact, isTrainingCourt: scene == "training_court",
+                                        region: manifest.lighting)
+        return Self(walkway: walkway, vertices: buffer, indices: indexBuffer,
                     materials: materials, parts: parts, batches: batches,
                     hasTrainingDummy: parts.contains { $0.anchor == .trainingDummy }, daylight: daylight)
     }

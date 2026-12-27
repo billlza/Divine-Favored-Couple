@@ -45,7 +45,9 @@ enum RainStageDisplay: Equatable {
 
     /// Repeated SwiftUI updates can arrive before an import finishes. A stale
     /// request must never change the shot, enable its controls or start audio.
-    func present(_ state: RainStagePlayer.State, readAhead: Bool, report: @escaping (RainStageDisplay) -> Void) {
+    func present(_ state: RainStagePlayer.State, readAhead: Bool,
+                 pending: @escaping (RainStagePreparation) -> Void = { _ in },
+                 report: @escaping (RainStageDisplay) -> Void) {
         guard let player, requested != state else { return }
         presentation?.cancel()
         if requested?.frame != state.frame || !state.active { clearGesture() }
@@ -53,7 +55,7 @@ enum RainStageDisplay: Equatable {
         if state.stages.contains(where: { player.assets.sets[$0] == nil }) { player.suspend() }
         presentation = Task { @MainActor [weak self] in
             do {
-                try await player.assets.prepare(state.stages)
+                try await player.assets.prepare(state.stages, pending: pending)
                 try Task.checkCancellation()
                 guard let self, self.player === player else { return }
                 try player.update(state)
@@ -133,6 +135,7 @@ private struct StageSurface: NSViewRepresentable {
     let choose: (RentalAction) -> Void
     let beginHold, endHold: () -> Void
     let readAhead: Bool
+    let pending: (RainStagePreparation) -> Void
     let report: (RainStageDisplay) -> Void
 
     func makeNSView(context: Context) -> StageInputView {
@@ -142,7 +145,7 @@ private struct StageSurface: NSViewRepresentable {
     func updateNSView(_ view: StageInputView, context: Context) {
         view.choose = choose; view.beginHold = beginHold; view.endHold = endHold
         view.onError = { report(.failed($0)) }
-        view.present(state, readAhead: readAhead, report: report)
+        view.present(state, readAhead: readAhead, pending: pending, report: report)
     }
 
     static func dismantleNSView(_ view: StageInputView, coordinator: ()) {
@@ -155,6 +158,8 @@ private struct StageSurface: NSViewRepresentable {
 struct RainStageSurface: View {
     let state: RainStagePlayer.State
     @Binding var display: RainStageDisplay
+    @State private var preparation: RainStagePreparation?
+    var backdrop = false
     var readAhead = false
     var choose: (RentalAction) -> Void = { _ in }
     var beginHold: () -> Void = {}
@@ -162,38 +167,56 @@ struct RainStageSurface: View {
 
     var body: some View {
         if case .failed(let error) = display {
-            ContentUnavailableView("三维场景未能载入", systemImage: "cube", description: Text(error))
+            SceneLoadFailure(reason: error) {
+                // A failed import remains in the old player's job table.
+                // Reinsert the surface with a new player and a clean table.
+                display = .waiting
+            }
         } else {
+            let ready = display.isReady(for: state)
             StageSurface(state: state, choose: choose, beginHold: beginHold, endHold: endHold,
-                         readAhead: readAhead, report: { display = $0 })
-                .allowsHitTesting(display.isReady(for: state))
+                         readAhead: readAhead, pending: { preparation = $0 }, report: {
+                             preparation = nil
+                             display = $0
+                         })
+                .allowsHitTesting(ready)
+                .accessibilityHidden(!ready)
                 .accessibilityLabel("三维场景，拖动环视，滚轮拉近")
                 .accessibilityHint("右键近看，拖动调整取景，再按右键返回")
                 .overlay {
-                    if !display.isReady(for: state) {
-                        RainSceneProgress(location: (state.liveScreen ?? state.frame.set).location)
+                    ZStack {
+                        if !ready {
+                            RainSceneProgress(stage: state.liveScreen ?? state.frame.set,
+                                              preparation: preparation, backdrop: backdrop,
+                                              cold: display == .waiting)
+                                .id(state.stages)
+                                .transition(.asymmetric(insertion: .identity, removal: .opacity))
+                        }
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .allowsHitTesting(false)
+                    .animation(Folio.motion(state.reducedMotion), value: ready)
                 }
         }
     }
 }
 
 private struct RainSceneProgress: View {
-    let location: String
+    let stage: RainStageSet
+    let preparation: RainStagePreparation?
+    let backdrop, cold: Bool
     @State private var visible = false
 
     var body: some View {
         ZStack {
-            Folio.deep.opacity(0.91)
-            VStack(spacing: 19) {
-                Text(location).font(Folio.title(25)).tracking(4)
-                ProgressView("正在载入场景…").tint(Folio.brass).font(.callout)
+            if cold || visible {
+                JourneyLoadingView(stage: stage, preparation: preparation, backdrop: backdrop)
             }
-            .foregroundStyle(Folio.paper)
         }
-        .opacity(visible ? 1 : 0)
         .task {
-            // Avoid flashing the loading curtain on a change to a warm shot.
+            // The old shot remains visible while a read-ahead job catches up.
+            // Never delay a fresh window or a completed import.
+            guard !cold else { return }
             do { try await Task.sleep(for: .milliseconds(150)) }
             catch { return }
             visible = true
@@ -208,6 +231,6 @@ struct RainStageView: View {
 
     var body: some View {
         RainStageSurface(state: .init(moment: moment, active: true, inspecting: false,
-                                     handset: false, clay: false, reducedMotion: reduced), display: $display)
+                                     handset: false, clay: false, reducedMotion: reduced), display: $display, backdrop: true)
     }
 }

@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "wanqing.stream",
+      "lines": [
+        {
+          "id": "wanqing.stream.note",
+          "speaker": "溪谷",
+          "text": "水声沿着坡底传来。往屋里走时，先要转过树丛，再沿泥地上的小路向右。"
+        }
+      ]
+    },
+    {
+      "id": "wanqing.basin",
+      "lines": [
+        {
+          "id": "wanqing.basin.note",
+          "speaker": "未洗完的碗",
+          "text": "这处水边离屋门并不远。可示警来得急，清然得丢下一切，赶在危险追上来之前跨进门。"
+        }
+      ]
+    },
+    {
+      "id": "wanqing.shelter",
+      "lines": [
+        {
+          "id": "wanqing.shelter.note",
+          "speaker": "一门之隔",
+          "text": "雷火符守着小屋。站在门后回望，来时那段归路只有几步，出了这道门却再没有遮挡。"
+        }
+      ]
+    }
+  ]
+}

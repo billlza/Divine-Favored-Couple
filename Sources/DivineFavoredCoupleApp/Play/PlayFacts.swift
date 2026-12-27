@@ -47,7 +47,7 @@ struct PlayFacts: Equatable, Sendable {
         guard !committingChoice, story.dismissable else { return false }
         switch page {
         case nil, .menu?, .journey?, .keepsake?: return true
-        case .streetConversation?, .rentalReplay?, .panel?: return false
+        case .streetConversation?, .rentalReplay?, .panel?, .encounter?: return false
         }
     }
 
@@ -60,7 +60,7 @@ struct PlayFacts: Equatable, Sendable {
         switch page {
         case .menu?, .journey?, .keepsake?, .rentalReplay?:
             return PlayModeMachine(scene: scene, activity: .roaming, overlay: .opaque, host: host)
-        case .panel?:
+        case .panel?, .encounter?:
             return PlayModeMachine(scene: scene, activity: .roaming, overlay: .translucent, host: host)
         case .streetConversation?:
             return PlayModeMachine(scene: scene, activity: .conversation, overlay: .none, host: host)

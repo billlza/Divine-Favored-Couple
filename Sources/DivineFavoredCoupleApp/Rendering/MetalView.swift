@@ -986,8 +986,11 @@ final class MetalRenderer {
                 do { try arenaWolf.shadowPass(commandBuffer, frame:wolfFrame) }
                 catch { throw .scenery(error.localizedDescription) }
             }
+            let actor: JourneyActor?
+            do { actor = try scenery?.movingShadow(on: commandBuffer, for: frame) }
+            catch { throw .scenery(error.localizedDescription) }
             renderState.character3DRenderer?.setScenery(scenery)
-            if renderState.use3DCharacter, let character = renderState.character3DRenderer,
+            if frame.showsTraveller, renderState.use3DCharacter, let character = renderState.character3DRenderer,
                let depthState = depthStencilState {
                 character.modelMatrix = createCharacterModelMatrix(figure: frame.figure,
                                                                    metreCoordinates: character.usesMetreCoordinates)
@@ -1047,7 +1050,9 @@ final class MetalRenderer {
             // Scene/Parallax → Particles → Character → VFX
             if let scenery {
                 scenery.encode(sceneEncoder, viewProjection: viewProjection, eye: frame.camera.eye,
-                               time: frame.reduceMotion ? 0 : Float(frame.ambienceTime), character: renderState.character3DRenderer,
+                               time: frame.reduceMotion ? 0 : Float(frame.ambienceTime),
+                               event: frame.performance?.phase(reduceMotion: frame.reduceMotion), actor: actor,
+                               character: frame.showsTraveller ? renderState.character3DRenderer : nil,
                                horizonOrigin: frame.scene == nil ? frame.figure.position : nil,
                                dummyPosition: renderState.combatDummy.isAlive ? renderState.combatDummy.position : nil, swordLamps: swordLamps)
             } else if renderState.useCangyunScene, let sceneRenderer = renderState.cangyunSceneRenderer {
@@ -1153,6 +1158,10 @@ final class MetalRenderer {
             enc.setFragmentTexture(depthTex, index: 1)
             enc.setFragmentSamplerState(sampler, index: 0)
             var fog = WorldDepthFogUniforms(pingxi: frame.scene?.route == .pingxi)
+            if let site = frame.scene?.daylight.region {
+                fog.colorAndDensity = SIMD4(site.air, site.extinction * 0.12)
+                fog.depthRange.w = 0.22
+            }
             fog.depthRange.x = frame.projection.near
             fog.depthRange.y = frame.projection.far
             enc.setFragmentBytes(&fog, length: MemoryLayout<WorldDepthFogUniforms>.stride, index: 0)
@@ -1372,7 +1381,7 @@ final class MetalRenderer {
             }
             // Resolve dependencies before opening either the normal or the overlay encoder.
             let character: CharacterDraw?
-            if renderState.use3DCharacter {
+            if frame.showsTraveller && renderState.use3DCharacter {
                 guard let renderer = renderState.character3DRenderer,
                       let pipeline = renderer.usesAuthoredSurfaces ? authoredCharacterPipelineState : skinPipelineState else {
                     throw .scenery("人物渲染管线未能建立")

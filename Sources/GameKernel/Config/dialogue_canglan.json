@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "canglan.mark",
+      "lines": [
+        {
+          "id": "canglan.mark.note",
+          "speaker": "沧澜界",
+          "text": "穿过门前这道火纹，就进了炎豚家族的议事厅。来自另一界的人，得在这里重新听懂强弱的分寸。"
+        }
+      ]
+    },
+    {
+      "id": "canglan.floor",
+      "lines": [
+        {
+          "id": "canglan.floor.note",
+          "speaker": "客席",
+          "text": "有人在席前来回踱步。两边座次不动，话里的分量却随着斗之力三个字变了。"
+        }
+      ]
+    },
+    {
+      "id": "canglan.seat",
+      "lines": [
+        {
+          "id": "canglan.seat.note",
+          "speaker": "炎豚家族",
+          "text": "从堂下抬头看去，主座高过客席几级。人已在一个屋檐下，心思却还隔得很远。"
+        }
+      ]
+    }
+  ]
+}

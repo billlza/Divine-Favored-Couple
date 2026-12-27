@@ -15,6 +15,7 @@ struct ContentView: View {
     @State private var inspectingReplay = false
     /// How often the player has asked the street conversation for its next line.
     @State private var conversationAdvances = 0
+    @State private var chapterInput: ChapterInput?
     @ObservedObject private var audio = AudioService.shared
 
     private var story: StoryChoice? { session.onTheRoad ? nil : game.activeStoryChoice }
@@ -32,9 +33,12 @@ struct ContentView: View {
                               chromeVisible: facts.sceneInFront, onJourney: { open(.journey) }, onMenu: { open(.menu) })
                     .allowsHitTesting(facts.sceneInFront)
                     .accessibilityHidden(!facts.sceneInFront)
-                if facts.sceneInFront && session.hud.canTalkAtGate {
-                    VStack { Spacer(); StreetTalkPrompt(action: talkAtGate) }
-                        .padding(.bottom, 63)
+                if facts.sceneInFront, let verb = interactionVerb {
+                    VStack {
+                        Spacer()
+                        RoadPrompt(key: session.hud.interactionKey, verb: verb, action: interact)
+                    }
+                    .padding(.bottom, 66)
                 }
                 if case .rental = facts.story {
                     OpeningChapterView(progress: game.saveState.narrative, inspecting: $inspectingStory,
@@ -119,7 +123,10 @@ struct ContentView: View {
     private func connectRouter() {
         session.router.targets = LegacyActionRouter.Targets(
             state: session.renderState, game: game, allowsAtlas: { facts.allowsAtlas }, back: back,
-            journey: toggleJourney, interact: talkAtGate, panel: { open(.panel($0)) },
+            journey: toggleJourney, interact: interact, readingChapter: {
+                if case .encounter = navigation.current { return true }
+                return false
+            }, chapterKey: { chapterInput = ChapterInput(action: $0) }, panel: { open(.panel($0)) },
             advanceConversation: { conversationAdvances += 1 }, pauseForLostController: pauseForLostController)
     }
 
@@ -137,6 +144,24 @@ struct ContentView: View {
                                pause: back, finished: back)
                 .onDisappear { inspectingReplay = false }
         case .keepsake: KeepsakeView(close: back, browse: { open(.journey) })
+        case .encounter(let prompt):
+            let visit = navigation.visit
+            ChapterEncounterView(prompt: prompt, input: chapterInput, dismiss: {
+                if navigation.visit == visit { back() }
+            }, remember: { note in
+                guard navigation.visit == visit, navigation.current == .encounter(.note(note)),
+                      let current = session.walkCheckpoint else { throw CancellationError() }
+                try await game.rememberJourneyNote(note, at: current)
+                if navigation.visit == visit { back() }
+            }, enter: { arrival in
+                guard navigation.visit == visit, navigation.current == .encounter(prompt), game.canPlay,
+                      case .onward(let next) = prompt, next.walkingRoute == arrival.route.id,
+                      let index = CangyunJourney.stops.firstIndex(of: next) else { throw CancellationError() }
+                try session.enterWorld(arrival.route, scene: arrival.scene, checkpoint: arrival.checkpoint)
+                selectedStop = index
+                resumeWorld()
+            })
+            .id(visit)
         case .streetConversation:
             StreetConversationView(advances: conversationAdvances, glance: { session.conversationGlance = $0 },
                                    onClose: back)
@@ -146,6 +171,11 @@ struct ContentView: View {
         case .journey:
             let visit = navigation.visit
             CangyunJourneyView(currentScene: session.scene, selection: $selectedStop, onBack: back,
+                               resumeRoad: {
+                                   guard navigation.current == .journey, navigation.visit == visit,
+                                         session.onTheRoad else { return }
+                                   resumeWorld()
+                               },
                                replay: game.saveState.narrative.isComplete ? { open(.rentalReplay) } : nil) { route, scene, checkpoint in
                 // A cancelled page can still be on screen during its fade-out.
                 guard navigation.current == .journey, navigation.visit == visit else { throw CancellationError() }
@@ -207,9 +237,19 @@ struct ContentView: View {
         }
     }
 
-    private func talkAtGate() {
-        guard facts.sceneInFront, session.hud.canTalkAtGate else { return }
-        open(.streetConversation)
+    private var interactionVerb: String? {
+        if session.hud.canTalkAtGate { return "与陈怀安交谈" }
+        return session.hud.prompt?.verb
+    }
+
+    private func interact() {
+        guard facts.sceneInFront else { return }
+        if session.hud.canTalkAtGate {
+            open(.streetConversation)
+        } else if let prompt = session.hud.prompt {
+            chapterInput = nil
+            open(.encounter(prompt))
+        }
     }
 
     private func toggleJourney() {

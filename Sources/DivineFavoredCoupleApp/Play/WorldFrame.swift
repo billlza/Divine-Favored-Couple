@@ -14,6 +14,7 @@ struct WorldFrame {
         var facing: Float
         /// Height of the ground her shadow lies on.
         var ground: Float
+        var stride: SIMD2<Float> = .zero
     }
 
     /// Counts the frames from 1.
@@ -32,10 +33,20 @@ struct WorldFrame {
     let godRays: RenderState.GodRayRenderState
     /// Whether the picture keeps still where it would otherwise move by itself.
     let reduceMotion: Bool
+    var performance: ChapterPerformance? = nil
+
+    var showsTraveller: Bool { !camera.atEyeLevel && scene?.route?.isObserver != true }
 
     /// World to clip space for a picture `aspect` times as wide as it is high.
     func viewProjection(aspect: Float) throws(CameraFault) -> simd_float4x4 {
         try projection.matrix(fieldOfView: camera.fieldOfView, aspect: aspect) * camera.viewMatrix()
+    }
+}
+
+extension WorldFrame.Figure {
+    init(traveller: TravellerPose) {
+        self.init(position: traveller.position, facing: traveller.facing, ground: traveller.position.y)
+        stride = SIMD2(traveller.gaitPhase, traveller.travelWeight)
     }
 }
 

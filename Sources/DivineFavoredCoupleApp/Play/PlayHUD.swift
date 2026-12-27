@@ -4,6 +4,9 @@ import GameKernel
 struct PlayHUD: Equatable {
     /// The name of where the player is.
     var location = "演武场"
+    var chapter = ""
+    var prompt: JourneyGuide.Prompt?
+    var interactionKey = "F"
     /// The fastest gait her clips can show on the road she is on, and nil off the road. Holding more than it asks
     /// for changes nothing she does.
     var fastestGait: Gait?
@@ -18,6 +21,19 @@ struct PlayHUD: Equatable {
 
     /// Whether she is on the road: she is there for as long as her clips have a fastest gait to show on it.
     var onTheRoad: Bool { fastestGait != nil }
+
+    static func interactionKey(_ source: ButtonSource?) -> String {
+        guard let source else { return "点按" }
+        switch source {
+        case .key(let key) where key.rawValue.hasPrefix("Key"): return String(key.rawValue.dropFirst(3))
+        case .key(let key) where key.rawValue.hasPrefix("Digit"): return String(key.rawValue.dropFirst(5))
+        case .pad(.south): return "下键"
+        case .pad(.north): return "上键"
+        case .pad(.east): return "右键"
+        case .pad(.west): return "左键"
+        default: return source.name
+        }
+    }
 
     /// Whether the road's controls name sprinting: only when her clips can show a sprint. Clips that stop at a jog
     /// still let Shift lift a walk to a jog, which is no sprint and is not named.
@@ -39,6 +55,7 @@ struct PlayHUD: Equatable {
         switch fault {
         case .motor(.outsideSurface): "当前落点缺少可行走地面"
         case .motor(.nonFiniteInput): "行走指令无效（nonFiniteInput）"
+        case .interaction(let reason): "无法定位沿途线索（\(reason)）"
         case .camera(let camera): Self.fault(for: camera)
         case .mismatchedContext(let input, let directive):
             "操作与当前场景不符（\(input.rawValue) / \(directive.rawValue)）"

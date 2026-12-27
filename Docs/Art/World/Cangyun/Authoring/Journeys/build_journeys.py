@@ -1,0 +1,108 @@
+"""Model or export chapter walks. Run only from Blender in background mode."""
+
+import argparse
+import importlib
+import math
+import random
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [
+    str(HERE),
+    str(HERE.parent / "Atlas"),
+    str(HERE.parent / "Candidates/pingxi-woodland-road"),
+    str(HERE.parents[5] / "Scripts"),
+]
+
+from book import MODELS, SITES, PathProfile, route_file
+from export_pingxi import digest
+from packing import pack
+
+
+ART = {
+    "foothills": ("wanqing", "qingyun", "jiange"),
+    "crossings": ("yueying", "cangbo", "youdu", "north_gate"),
+    "earth": ("wetland",),
+    "sanctuary": ("zhongzhou", "ruins", "wilds"),
+    "thresholds": ("wedding", "canglan", "fire_bridge"),
+    "ascension": ("tower_city", "sea_palace", "abyss", "daluo"),
+}
+
+
+def model(profile, source):
+    name = profile.name
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.context.preferences.filepaths.save_version = 0
+    scene = bpy.context.scene
+    scene.name = name
+    scene["district"] = name
+    scene["route"] = digest(route_file(name))
+    scheme = profile.site.light
+    scene["lamp_color"] = scheme.lamps
+    scene.unit_settings.system = "METRIC"
+    ambient = scene.world = bpy.data.worlds.new("Horizon")
+    ambient.color = scheme.air
+    light = bpy.data.lights.new("Key", "SUN")
+    light.energy = max(scheme.key)
+    light.angle = 0.042
+    light.color = [v / light.energy for v in scheme.key]
+    key = bpy.data.objects.new(light.name, light)
+    scene.collection.objects.link(key)
+    key.rotation_euler = (0.48, -0.68, -0.67)
+
+    (module,) = [module for module, group in ART.items() if name in group]
+    author = getattr(importlib.import_module(module), name)
+    author(profile, random.Random("Cangyun." + name))
+    if not any(obj.type == "MESH" for obj in scene.objects):
+        raise ValueError(f"Empty scene {name}")
+    camera = bpy.data.cameras.new("Walk and vista")
+    camera.clip_end = 3200
+    camera.angle = math.radians(profile.site.lens)
+    obj = bpy.data.objects.new(camera.name, camera)
+    scene.collection.objects.link(obj)
+    d = profile.d[0] + 2
+    obj.location = profile.site.eye or (profile.centre(d), d, profile.elevation(d) + 1.75)
+    target = Vector(profile.site.aim or (profile.centre(d + 15), d + 15, profile.elevation(d + 15) + 2.5))
+    obj.rotation_euler = (target - obj.location).to_track_quat("-Z", "Y").to_euler()
+    scene.camera = obj
+    scene.render.resolution_x, scene.render.resolution_y = 1920, 1080
+    guide = bpy.data.collections.new("Route in metres")
+    scene.collection.children.link(guide)
+    for i, y in enumerate(profile.d):
+        anchor = bpy.data.objects.new(f"Station {i + 1:02}", None)
+        anchor.location = (profile.centre(y), y, profile.elevation(y))
+        anchor.empty_display_size = 0.16
+        guide.objects.link(anchor)
+    source.parent.mkdir(parents=True, exist_ok=True)
+    if bpy.ops.wm.save_as_mainfile(filepath=str(source), relative_remap=False, compress=True) != {"FINISHED"}:
+        raise OSError(source)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["build", "export", "all"])
+    parser.add_argument("output", type=Path)
+    parser.add_argument("names", nargs="+", choices=list(SITES))
+    parser.add_argument("--quick", action="store_true", help="unshaded previews, rejected by the release verifier")
+    parser.add_argument("--models", type=Path, default=MODELS, help="editable sources, only for export")
+    options = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
+    if not bpy.app.background:
+        raise RuntimeError("Use a background Blender process")
+    output = options.output.resolve()
+    for name in options.names:
+        profile = PathProfile(name)
+        if options.action in ("build", "all"):
+            source = output / "Models" / (name + ".blend")
+            model(profile, source)
+        else:
+            source = options.models.resolve() / (name + ".blend")
+        if options.action != "build":
+            pack(profile, source, output, quick=options.quick)
+
+
+if __name__ == "__main__":
+    main()

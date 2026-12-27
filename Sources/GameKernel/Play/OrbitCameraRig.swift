@@ -12,7 +12,13 @@ public struct OrbitCameraRig: Equatable, Sendable {
     public struct Subject: Equatable, Sendable {
         /// A point may be approached all the way to its pivot. The traveller
         /// has a head and shoulders between the lens and that pivot.
-        public enum Shape: Sendable { case point, traveller }
+        public enum Shape: Sendable {
+            case point, traveller
+            /// Follow from behind when there is room, with a checked eye point under low ceilings.
+            case sheltered
+            /// Witness a chapter through the traveller's eyes.
+            case witness
+        }
 
         public var shape: Shape
         /// World position of the soles.
@@ -206,8 +212,18 @@ public struct OrbitCameraRig: Equatable, Sendable {
         let shot = next.framing.map { follow.blended(with: $0.shot, share: $0.share) } ?? follow
         next.pose = try next.cleared(shot.pose(around: next.centre, facing: subject.facing), seconds: seconds,
                                      clearance: clearance)
-        if subject.shape == .traveller {
-            next.pose = try TravellerFraming.keepingClear(next.pose, of: subject.position, clearance: clearance)
+        if subject.shape != .point {
+            let pivot = subject.position + SIMD3(0, Self.pivotHeight, 0)
+            let distance = simd_distance(next.pose.eye, pivot)
+            // Hysteresis avoids oscillating at the entrance to a covered passage.
+            let headroom = OrbitShot.dialogue.distance + (pose.atEyeLevel ? 0.24 : 0)
+            let inside = subject.shape == .sheltered && distance < headroom && next.framing == nil
+            if inside || subject.shape == .witness {
+                next.pose = try TravellerFraming.eyes(above: pivot, azimuth: next.azimuth,
+                                                       elevation: next.elevation, clearance: clearance)
+            } else {
+                next.pose = try TravellerFraming.keepingClear(next.pose, of: subject.position, clearance: clearance)
+            }
         }
         self = next
         return pose

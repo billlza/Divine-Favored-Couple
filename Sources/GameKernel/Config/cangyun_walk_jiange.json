@@ -1,0 +1,39 @@
+{
+  "version": 3,
+  "id": "jiange",
+  "spawn": {
+    "x": -4.6,
+    "distance": -59
+  },
+  "pavingStartsAt": -61,
+  "flight": {
+    "takeoff": -44,
+    "landing": -19
+  },
+  "stations": [
+    {"distance": -64, "left": -8.2, "right": -1.0, "height": 1.04, "district": "剑阁 · 旧庭"},
+    {"distance": -56, "left": -9.4, "right": 0.2, "height": 1.04, "district": "剑阁 · 入阁院落"},
+    {"distance": -49.54, "left": -7.72, "right": -1.48, "height": 1.04},
+    {"distance": -47.38, "left": -6.38, "right": -2.82, "height": 1.04},
+    {"distance": -44, "left": -6.09, "right": -3.11, "height": 1.04, "district": "剑阁 · 问剑台"},
+    {"distance": -41, "left": -5.75, "right": -3.45, "height": 2.03},
+    {"distance": -36, "left": -5.84, "right": -3.56, "height": 4.03, "district": "剑阁 · 御剑云路"},
+    {"distance": -32, "left": -5.94, "right": -3.66, "height": 5.48},
+    {"distance": -27, "left": -6.18, "right": -3.9, "height": 3.89},
+    {"distance": -22, "left": -6.32, "right": -4.04, "height": 1.997},
+    {"distance": -19, "left": -6.4, "right": -3.8, "height": 1.2, "district": "洞府峰 · 崖径"},
+    {"distance": -13, "left": -5.75, "right": -3.45, "height": 1.32},
+    {"distance": -7, "left": -5.01, "right": -2.87, "height": 1.48},
+    {"distance": -1, "left": -3.87, "right": -1.83, "height": 1.62},
+    {"distance": 4, "left": -3.18, "right": -1.06, "height": 1.75, "district": "洞府峰 · 石舍"},
+    {"distance": 9, "left": -2.31, "right": -0.09, "height": 1.914},
+    {"distance": 15, "left": -1.64, "right": 0.64, "height": 2.04, "district": "洞府峰 · 灵田"},
+    {"distance": 20, "left": -0.9, "right": 1.04, "height": 2.125},
+    {"distance": 25, "left": -0.4, "right": 1.52, "height": 2.227, "district": "洞府峰 · 菊圃"},
+    {"distance": 32, "left": -0.13, "right": 1.69, "height": 2.34},
+    {"distance": 38, "left": -0.36, "right": 1.68, "height": 2.45},
+    {"distance": 43, "left": -0.88, "right": 1.4, "height": 2.565, "district": "洞府峰 · 仙人掌园"},
+    {"distance": 50, "left": -1.28, "right": 1.08, "height": 2.71},
+    {"distance": 56, "left": -1.38, "right": 0.82, "height": 2.81}
+  ]
+}

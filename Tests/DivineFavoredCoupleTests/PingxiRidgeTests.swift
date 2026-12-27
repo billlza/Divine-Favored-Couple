@@ -113,7 +113,8 @@ final class PingxiRidgeTests: XCTestCase {
             pass.depthAttachment.clearDepth = 1
             let command = try XCTUnwrap(queue.makeCommandBuffer())
             let encoder = try XCTUnwrap(command.makeRenderCommandEncoder(descriptor: pass))
-            daylight.begin(encoder, projection: view, eye: camera.eye, time: time, character: nil, dummyPosition: nil)
+            let lit = daylight.frame(projection: view, eye: camera.eye, time: time)
+            daylight.begin(encoder, frame: lit, character: nil, dummyPosition: nil)
             encoder.endEncoding()
             command.commit()
             command.waitUntilCompleted()

@@ -1,0 +1,6 @@
+# This is GitHub's arm64 Xcode image (https://github.com/actions/runner-images).
+# actionlint 1.7.12 exposes extra exact labels through this configuration key.
+# The workflow itself continues to use GitHub-hosted runners.
+self-hosted-runner:
+  labels:
+    - xcode-27

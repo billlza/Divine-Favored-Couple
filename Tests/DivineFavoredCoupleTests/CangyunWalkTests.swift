@@ -89,9 +89,18 @@ final class CangyunWalkTests: XCTestCase {
 
     func testNovelStopsKeepOrderAndSeparateTheTwoChapter583Entries() {
         XCTAssertEqual(CangyunJourney.stops.map(\.id), [
-            "wanqing", "qingyun", "jiange", "yueying", "cangbo", "pingxi", "youdu", "north_gate",
+            "wanqing", "qingyun", "jiange", "wetland", "zhongzhou", "ruins", "wilds", "yueying", "cangbo",
+            "pingxi", "youdu", "north_gate", "wedding", "canglan", "fire_bridge", "tower_city", "sea_palace",
+            "abyss", "daluo",
         ])
-        let pingxi = CangyunJourney.stops[5]
+        let stops = CangyunJourney.stops
+        XCTAssertEqual(stops.map(\.walkingRoute), CangyunWalkRoute.ID.allCases)
+        XCTAssertEqual(Set(stops.map(\.source)).count, stops.count)
+        XCTAssertEqual(stops[13].source.lastPathComponent, "7543642306637726233")
+        XCTAssertTrue(stops[13].chapter.contains("你也配"))
+        XCTAssertEqual(stops[14].source.lastPathComponent, "7576653273092850201")
+        XCTAssertTrue(stops[14].chapter.contains("火毒之桥"))
+        let pingxi = stops[9]
         XCTAssertEqual(pingxi.source.lastPathComponent, "7516192458456171070")
         XCTAssertTrue(pingxi.chapter.contains("民女刘翠娥"))
     }

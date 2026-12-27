@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "wanqing.stream.inspect",
+      "position": {
+        "x": -4.9,
+        "y": 1.358,
+        "z": 17.3
+      },
+      "radius": 4.6,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听一听溪声",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wanqing.stream"
+    },
+    {
+      "id": "wanqing.basin.inspect",
+      "position": {
+        "x": 1.64,
+        "y": 0.74,
+        "z": 1.16
+      },
+      "radius": 3.2,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "察看洗碗处",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wanqing.basin"
+    },
+    {
+      "id": "wanqing.shelter.inspect",
+      "position": {
+        "x": -0.49,
+        "y": 1.56,
+        "z": -1.264
+      },
+      "radius": 1.91,
+      "viewHalfAngleDegrees": 180,
+      "priority": 0.75,
+      "verb": "回看门槛",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wanqing.shelter"
+    }
+  ]
+}

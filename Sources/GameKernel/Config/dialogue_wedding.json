@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "wedding.bell",
+      "lines": [
+        {
+          "id": "wedding.bell.note",
+          "speaker": "喜堂外",
+          "text": "钟声响起时，清然在岳千池的搀扶下走出来。红绸从门前铺下石阶，一直连到宾客之间。"
+        }
+      ]
+    },
+    {
+      "id": "wedding.guests",
+      "lines": [
+        {
+          "id": "wedding.guests.note",
+          "speaker": "观礼的人",
+          "text": "站在阶上只能望见一片人影。走近了，才看得清月影宗弟子身旁，还站着从各宗赶来观礼的客人。"
+        }
+      ]
+    },
+    {
+      "id": "wedding.parting",
+      "lines": [
+        {
+          "id": "wedding.parting.note",
+          "speaker": "明日远行",
+          "text": "今日是大婚。等到明天，清然便要告别师门，前往界门。她和岳千池并肩走的这段路，已快走完了。"
+        }
+      ]
+    }
+  ]
+}

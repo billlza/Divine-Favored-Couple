@@ -184,7 +184,7 @@ final class PlaySession: ObservableObject {
         return WorldFrame(
             ordinal: framesDrawn, interval: interval, ambienceSeconds: ambienceSeconds, ambienceTime: ambience.time,
             figure: shot.figure, camera: shot.camera, projection: shot.projection, scene: shot.scene,
-            godRays: shot.godRays, reduceMotion: settings.reduceMotion)
+            godRays: shot.godRays, reduceMotion: settings.reduceMotion, performance: visit?.stage.performance)
     }
 
     // MARK: - Preferences and notices
@@ -298,14 +298,16 @@ final class PlaySession: ObservableObject {
         router.route(input)
         renderState.update(dt: ambienceSeconds)
         let traveller = shown.traveller
-        renderState.update3DCharacter(time: ambience.time, seconds: ambienceSeconds, traveller: traveller,
-                                      gaze: shown.gaze)
+        if !visit.stage.route.id.isObserver {
+            renderState.update3DCharacter(time: ambience.time, seconds: ambienceSeconds, traveller: traveller,
+                                          gaze: shown.gaze)
+        }
         var light = renderState.godRayState
         // The imported meshes carry their own lighting. Screen-space light sources
         // from the legacy parallax pack are expressed in that pack's camera.
         light.enabled = false
         return Shot(
-            figure: WorldFrame.Figure(position: traveller.position, facing: traveller.facing, ground: traveller.position.y),
+            figure: WorldFrame.Figure(traveller: traveller),
             camera: shown.camera, projection: .outdoor, scene: visit.scene, godRays: light)
     }
 
@@ -364,14 +366,23 @@ final class PlaySession: ObservableObject {
         if let visit {
             next.location = visit.stage.location
             next.fastestGait = visit.stage.simulation.motor.gaitLimit
-            next.canTalkAtGate = mode.directive.inputContext == .world && visit.stage.isInTown
-                && renderState.character3DRuntimeAssetStatus.isReady && renderState.use3DCharacter
+            next.chapter = visit.stage.guide.stop.chapter
+            let heroReady = renderState.character3DRuntimeAssetStatus.isReady && renderState.use3DCharacter
+            let acceptsAction = mode.directive.inputContext == .world && visit.fault == nil && drawFault == nil
+            if acceptsAction && (heroReady || visit.stage.route.id.isObserver) {
+                next.prompt = visit.stage.guide.prompt
+                next.canTalkAtGate = visit.stage.isInTown && next.prompt == nil
+            }
+            next.interactionKey = PlayHUD.interactionKey(
+                hub.preferences.bindings.sources(for: .interact, device: hub.activeDevice).first)
             sceneFault = visit.fault.map { PlayHUD.fault(for: $0) }
         } else {
             sceneFault = arenaFault.map { PlayHUD.fault(for: $0) }
         }
         next.fault = sceneFault ?? drawFault.map { PlayHUD.fault(for: $0) }
-        if case .blocked = renderState.character3DRuntimeAssetStatus { next.characterBlocked = true }
+        if case .blocked = renderState.character3DRuntimeAssetStatus, visit?.stage.route.id.isObserver != true {
+            next.characterBlocked = true
+        }
         next.notices = Self.notices(preferences: preferencesFailure, pointer: hub.pointer.failure,
                                     controller: hub.controllerLoss)
         if next != hud { hud = next }

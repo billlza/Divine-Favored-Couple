@@ -1,0 +1,1464 @@
+{
+  "version": 3,
+  "route": "north_gate",
+  "vertexStride": 40,
+  "bufferEncoding": "zlib",
+  "sky": "north_gate.sky.png",
+  "lighting": {
+    "sun": [
+      -0.8562151212733917,
+      0.3317832358138011,
+      0.3959994324941826
+    ],
+    "centre": [
+      0.0,
+      5.0,
+      13.0
+    ],
+    "span": [
+      63,
+      49,
+      249
+    ],
+    "light": [
+      2.69,
+      2.42,
+      2.27
+    ],
+    "fill": [
+      0.68,
+      0.87,
+      0.98
+    ],
+    "sky": [
+      1.1,
+      1.12,
+      1.2
+    ],
+    "air": [
+      0.47,
+      0.562,
+      0.63
+    ],
+    "extinction": 0.0061,
+    "glow": [
+      1.0,
+      0.437,
+      0.121
+    ],
+    "lamps": [
+      [
+        -4.659999847412109,
+        7.480999946594238,
+        -20.519563674926758,
+        6.760000228881836
+      ],
+      [
+        -7.373000144958496,
+        7.480999946594238,
+        -23.047880172729492,
+        6.760000228881836
+      ],
+      [
+        -10.086000442504883,
+        7.480999946594238,
+        -21.460315704345703,
+        6.760000228881836
+      ],
+      [
+        4.659999847412109,
+        7.480999946594238,
+        -23.35477638244629,
+        6.760000228881836
+      ],
+      [
+        7.373000144958496,
+        7.480999946594238,
+        -22.250091552734375,
+        6.760000228881836
+      ],
+      [
+        10.086000442504883,
+        7.480999946594238,
+        -22.17259407043457,
+        6.760000228881836
+      ]
+    ]
+  },
+  "sourceRouteSHA256": "9c3eb0e96aa08472c348e360014c63c53f702b1be0e06424df4dcf1cf9f3163e",
+  "sourceBlendSHA256": "412b476e8771814e352093dc633d731bda0f867b12ebfd7db579ae1e7c92dc63",
+  "sourceAtlasSHA256": "59de09f0804ee71512c540298d20a844c4f86ae50755b3938b08344f9b678508",
+  "materials": [
+    {
+      "name": "Bleached_dry_alpine_tussocks",
+      "roughness": 0.7699999809265137,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        0.12399999797344208,
+        0.09099999815225601,
+        0.04800000041723251,
+        1.0
+      ]
+    },
+    {
+      "name": "Blue_grey_hewn_trim",
+      "roughness": 0.7599999904632568,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "rock_01_diff_2k_50e981c8643c.png",
+      "atlasTile": true,
+      "surfaceMap": "rock_01_disp_1k_e7cbdf86a209.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Carved_and_weathered_gate_stone",
+      "roughness": 0.7799999713897705,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "rock_01_diff_2k_d88aa1a7c6b7.png",
+      "atlasTile": true,
+      "surfaceMap": "rock_01_disp_1k_c6787714b56a.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Coarse_moraine_under_the_thin_snow",
+      "roughness": 0.8500000238418579,
+      "journeySurface": "snow",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "rocky_gravel_diff_2k_0b25cc79e858.png",
+      "atlasTile": true,
+      "surfaceMap": "rocky_gravel_disp_1k_191bef1a91a2.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Coarse_moraine_under_the_thin_snow_snow",
+      "roughness": 0.8500000238418579,
+      "journeySurface": "snow",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "snow_02_diff_2k_c644e86dd559.png",
+      "atlasTile": true,
+      "surfaceMap": "snow_02_disp_2k_1c4afa36249f.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Cold_split_faces_of_the_half_buried_flagstones",
+      "roughness": 0.7699999809265137,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "dark_rock_diff_4k_c3536cabc826.png",
+      "atlasTile": true,
+      "surfaceMap": "dark_rock_disp_2k_054b5333b051.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Cold_split_faces_of_the_half_buried_flagstones_snow",
+      "roughness": 0.7699999809265137,
+      "journeySurface": "snow",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "snow_02_diff_2k_c644e86dd559.png",
+      "atlasTile": true,
+      "surfaceMap": "snow_02_disp_2k_31effe580ca7.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Dark_rock_exposed_by_collapse",
+      "roughness": 0.7900000214576721,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "dark_rock_diff_4k_d1a74b4defcf.png",
+      "atlasTile": true,
+      "surfaceMap": "dark_rock_disp_2k_3337641943a5.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Dark_rock_exposed_by_collapse_snow",
+      "roughness": 0.7900000214576721,
+      "journeySurface": "snow",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "snow_02_diff_2k_c644e86dd559.png",
+      "atlasTile": true,
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Dark_water_between_the_split_ice",
+      "roughness": 0.0949999988079071,
+      "journeySurface": "water",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        0.026000000536441803,
+        0.0560000017285347,
+        0.06700000166893005,
+        1.0
+      ]
+    },
+    {
+      "name": "Fissured_blue_ice_and_rime_on_the_glacier",
+      "roughness": 0.3400000035762787,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "snow_02_diff_2k_6a391e763188.png",
+      "atlasTile": true,
+      "surfaceMap": "snow_02_disp_2k_5f57a0b304bb.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Fissured_blue_ice_and_rime_on_the_glacier_snow",
+      "roughness": 0.3400000035762787,
+      "journeySurface": "snow",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "snow_02_diff_2k_c644e86dd559.png",
+      "atlasTile": true,
+      "surfaceMap": "snow_02_disp_2k_5f57a0b304bb.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Sheer_alpine_faces_and_snowfields",
+      "roughness": 0.8100000023841858,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "cliff_side_diff_2k_143ff0e7030f.png",
+      "atlasTile": true,
+      "surfaceMap": "cliff_side_disp_2k_a3742c9fe663.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Sheer_alpine_faces_and_snowfields_snow",
+      "roughness": 0.8100000023841858,
+      "journeySurface": "snow",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "snow_02_diff_2k_c644e86dd559.png",
+      "atlasTile": true,
+      "surfaceMap": "snow_02_disp_2k_98b6d53afd5f.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Split_lake_ice",
+      "roughness": 0.23000000417232513,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        0.20000000298023224,
+        0.3199999928474426,
+        0.36000001430511475,
+        1.0
+      ]
+    },
+    {
+      "name": "Split_rock_strata_and_avalanche_gullies",
+      "roughness": 0.8100000023841858,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "cliff_side_diff_2k_143ff0e7030f.png",
+      "atlasTile": true,
+      "surfaceMap": "cliff_side_disp_2k_2b98552cb12d.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Split_rock_strata_and_avalanche_gullies_snow",
+      "roughness": 0.8100000023841858,
+      "journeySurface": "snow",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "snow_02_diff_2k_c644e86dd559.png",
+      "atlasTile": true,
+      "surfaceMap": "snow_02_disp_2k_6a6a7838e226.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Undulating_snow_on_steps_and_rock_cuts",
+      "roughness": 0.7400000095367432,
+      "journeySurface": "snow",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "snow_02_diff_2k_d9850b526865.png",
+      "atlasTile": true,
+      "surfaceMap": "snow_02_disp_2k_b6f8b6c2ecbc.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Detail_alpine",
+      "color": [
+        0.771,
+        0.848,
+        0.865,
+        1.0
+      ],
+      "roughness": 0.867,
+      "journeySurface": "alpine",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "texture": "rock_01_diff_2k.jpg",
+      "surfaceMap": "rock_01_217mm_surface.png"
+    },
+    {
+      "name": "Detail_aureole",
+      "color": [
+        0.671,
+        0.313,
+        0.065,
+        1.0
+      ],
+      "roughness": 0.225,
+      "journeySurface": "trace",
+      "emission": [
+        3.27,
+        1.57,
+        0.326
+      ]
+    },
+    {
+      "name": "Detail_bronze",
+      "color": [
+        0.36,
+        0.186,
+        0.044,
+        1.0
+      ],
+      "roughness": 0.31,
+      "journeySurface": "alloy",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_embers",
+      "color": [
+        0.564,
+        0.201,
+        0.036,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "sparks",
+      "emission": [
+        3.0,
+        1.418,
+        0.185
+      ]
+    },
+    {
+      "name": "Detail_flakes",
+      "color": [
+        0.81,
+        0.87,
+        0.947,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "flakes",
+      "emission": [
+        0.252,
+        0.309,
+        0.43
+      ]
+    },
+    {
+      "name": "Detail_frostStone",
+      "color": [
+        0.891,
+        0.939,
+        1.0,
+        1.0
+      ],
+      "roughness": 0.65,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "atlasTile": true,
+      "texture": "dark_rock_diff_4k_c3536cabc826.png",
+      "surfaceMap": "dark_rock_disp_2k_054b5333b051.png"
+    },
+    {
+      "name": "Detail_gilt",
+      "color": [
+        0.519,
+        0.237,
+        0.04,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "rune",
+      "emission": [
+        2.007,
+        1.081,
+        0.263
+      ]
+    },
+    {
+      "name": "Detail_glyph",
+      "color": [
+        0.569,
+        0.296,
+        0.085,
+        1.0
+      ],
+      "roughness": 0.354,
+      "journeySurface": "seal",
+      "emission": [
+        2.48,
+        1.07,
+        0.119
+      ]
+    },
+    {
+      "name": "Detail_gold",
+      "color": [
+        0.72,
+        0.452,
+        0.114,
+        1.0
+      ],
+      "roughness": 0.19,
+      "journeySurface": "alloy",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_ice",
+      "color": [
+        0.256,
+        0.56,
+        0.71,
+        1.0
+      ],
+      "roughness": 0.176,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_keystone",
+      "color": [
+        0.784,
+        0.77,
+        0.668,
+        1.0
+      ],
+      "roughness": 0.691,
+      "journeySurface": "rebuild",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "texture": "rock_01_diff_2k.jpg",
+      "surfaceMap": "rock_01_27mm_surface.png"
+    },
+    {
+      "name": "Detail_shale",
+      "color": [
+        0.57,
+        0.692,
+        0.751,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "texture": "rock_01_diff_2k.jpg",
+      "surfaceMap": "rock_01_217mm_surface.png"
+    },
+    {
+      "name": "Detail_snowStone",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "roughness": 0.838,
+      "journeySurface": "snow",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "atlasTile": true,
+      "texture": "snow_02_diff_2k_d9850b526865.png",
+      "surfaceMap": "snow_02_disp_2k_b6f8b6c2ecbc.png"
+    }
+  ],
+  "parts": [
+    {
+      "firstIndex": 0,
+      "indexCount": 44298,
+      "material": 0
+    },
+    {
+      "firstIndex": 44298,
+      "indexCount": 188418,
+      "material": 1
+    },
+    {
+      "firstIndex": 232716,
+      "indexCount": 221712,
+      "material": 2
+    },
+    {
+      "firstIndex": 454428,
+      "indexCount": 495321,
+      "material": 3
+    },
+    {
+      "firstIndex": 949749,
+      "indexCount": 1016850,
+      "material": 4
+    },
+    {
+      "firstIndex": 1966599,
+      "indexCount": 86028,
+      "material": 5
+    },
+    {
+      "firstIndex": 2052627,
+      "indexCount": 11190,
+      "material": 6
+    },
+    {
+      "firstIndex": 2063817,
+      "indexCount": 68760,
+      "material": 7
+    },
+    {
+      "firstIndex": 2132577,
+      "indexCount": 2916,
+      "material": 8
+    },
+    {
+      "firstIndex": 2135493,
+      "indexCount": 53991,
+      "material": 9
+    },
+    {
+      "firstIndex": 2189484,
+      "indexCount": 119286,
+      "material": 10
+    },
+    {
+      "firstIndex": 2308770,
+      "indexCount": 67608,
+      "material": 11
+    },
+    {
+      "firstIndex": 2376378,
+      "indexCount": 215991,
+      "material": 12
+    },
+    {
+      "firstIndex": 2592369,
+      "indexCount": 262566,
+      "material": 13
+    },
+    {
+      "firstIndex": 2854935,
+      "indexCount": 61581,
+      "material": 14
+    },
+    {
+      "firstIndex": 2916516,
+      "indexCount": 51480,
+      "material": 15
+    },
+    {
+      "firstIndex": 2967996,
+      "indexCount": 32157,
+      "material": 16
+    },
+    {
+      "firstIndex": 3000153,
+      "indexCount": 33540,
+      "material": 17
+    },
+    {
+      "firstIndex": 3033693,
+      "indexCount": 203940,
+      "material": 18
+    },
+    {
+      "firstIndex": 3237633,
+      "indexCount": 24342,
+      "material": 19
+    },
+    {
+      "firstIndex": 3261975,
+      "indexCount": 10620,
+      "material": 20
+    },
+    {
+      "firstIndex": 3272595,
+      "indexCount": 7152,
+      "material": 21
+    },
+    {
+      "firstIndex": 3279747,
+      "indexCount": 33366,
+      "material": 22
+    },
+    {
+      "firstIndex": 3313113,
+      "indexCount": 21012,
+      "material": 23
+    },
+    {
+      "firstIndex": 3334125,
+      "indexCount": 8856,
+      "material": 24
+    },
+    {
+      "firstIndex": 3342981,
+      "indexCount": 28320,
+      "material": 25
+    },
+    {
+      "firstIndex": 3371301,
+      "indexCount": 4752,
+      "material": 26
+    },
+    {
+      "firstIndex": 3376053,
+      "indexCount": 1536,
+      "material": 27
+    },
+    {
+      "firstIndex": 3377589,
+      "indexCount": 3132,
+      "material": 28
+    },
+    {
+      "firstIndex": 3380721,
+      "indexCount": 4584,
+      "material": 29
+    },
+    {
+      "firstIndex": 3385305,
+      "indexCount": 85344,
+      "material": 30
+    }
+  ],
+  "instances": [
+    {
+      "part": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 1,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 2,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 3,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 4,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 5,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 6,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 7,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 8,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 9,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 10,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 11,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 12,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 13,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 14,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 15,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 16,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 17,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 18,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 19,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 20,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 21,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 22,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 23,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 24,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 25,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 26,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 27,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 28,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 29,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 30,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  ],
+  "shaded": true,
+  "vertexCount": 1206816,
+  "vertexFile": "north_gate.vertices",
+  "sha256": "6b5c030bc43df1c2ef767b9adb2770282b3360c4a6f23e73d69ca026326c4e18",
+  "vertexContentSHA256": "fffaa35a0752ec482f0b8db6facfeb3f6ebdf775daa10cee3180eeb8a7480abc",
+  "indexCount": 3470649,
+  "indexFile": "north_gate.indices",
+  "indexSHA256": "2c3d65ddc0fc9a0d0ddbc9a4fd0be2c80c466ce5711c54242e8b6e487f0c5507",
+  "indexContentSHA256": "bbc5df59ba5189ae493a4ba3074c1b981f120f57f637b2b81ecf7f17a5feee48"
+}

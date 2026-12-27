@@ -1,0 +1,28 @@
+{
+  "version": 3,
+  "id": "youdu",
+  "spawn": {
+    "x": 2.48,
+    "distance": -11
+  },
+  "pavingStartsAt": -15,
+  "stations": [
+    {"distance": -16, "left": 1.0, "right": 4.3, "height": 0.955, "district": "幽都皇城 · 元初长街"},
+    {"distance": -8, "left": 0.99, "right": 4.39, "height": 0.955},
+    {"distance": -2.8, "left": 2.153, "right": 4.421, "height": 0.955},
+    {"distance": 0, "left": 2.158, "right": 4.454, "height": 0.955, "district": "幽都皇城 · 河埠"},
+    {"distance": 7, "left": 1.39, "right": 4.41, "height": 0.955},
+    {"distance": 14, "left": 0.77, "right": 4.09, "height": 0.955, "district": "幽都皇城 · 灯船"},
+    {"distance": 22, "left": 0.3, "right": 3.94, "height": 0.954},
+    {"distance": 28, "left": -0.23, "right": 3.31, "height": 0.952, "district": "幽都皇城 · 猜灯谜"},
+    {"distance": 33, "left": -0.83, "right": 2.77, "height": 0.947},
+    {"distance": 41, "left": -0.83, "right": 2.69, "height": 0.949},
+    {"distance": 49, "left": 0.47, "right": 3.89, "height": 0.943, "district": "幽都皇城 · 桥头"},
+    {"distance": 54, "left": 2.37, "right": 5.25, "height": 0.932},
+    {"distance": 60, "left": 3.39, "right": 6.45, "height": 0.918},
+    {"distance": 69, "left": 3.59, "right": 7.33, "height": 0.916, "district": "幽都皇城 · 夜市"},
+    {"distance": 80, "left": 3.71, "right": 7.41, "height": 0.916},
+    {"distance": 90, "left": 3.56, "right": 7.26, "height": 0.916},
+    {"distance": 101, "left": 3.3, "right": 6.9, "height": 0.916}
+  ]
+}

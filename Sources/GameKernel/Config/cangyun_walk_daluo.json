@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "id": "daluo",
+  "spawn": {
+    "x": -1.04,
+    "distance": -44
+  },
+  "pavingStartsAt": -38,
+  "roofs": [
+    {
+      "near": -5,
+      "far": 3,
+      "height": 12.35
+    }
+  ],
+  "stations": [
+    {"distance": -49, "left": -3.32, "right": 1.06, "height": 0.94, "district": "大罗天 · 春山"},
+    {"distance": -37, "left": -3.0, "right": 1.52, "height": 1.27},
+    {"distance": -30, "left": -2.23, "right": 2.23, "height": 1.53},
+    {"distance": -25, "left": -2.28, "right": 2.28, "height": 1.73, "district": "大罗天 · 拜山长队"},
+    {"distance": -18, "left": -2.13, "right": 2.13, "height": 2.68},
+    {"distance": -11, "left": -2.11, "right": 2.11, "height": 4.61},
+    {"distance": -4, "left": -2.27, "right": 2.27, "height": 6.54, "district": "大罗天 · 月影宗山门"},
+    {"distance": 2, "left": -2.47, "right": 2.47, "height": 6.54},
+    {"distance": 10, "left": -3.47, "right": 3.47, "height": 6.59, "district": "大罗天 · 山顶广场"},
+    {"distance": 19, "left": -3.66, "right": 3.66, "height": 6.59},
+    {"distance": 26, "left": -2.74, "right": 2.74, "height": 6.61},
+    {"distance": 31, "left": -2.11, "right": 2.11, "height": 7.54, "district": "大罗天 · 测天石"},
+    {"distance": 36, "left": -2.16, "right": 2.16, "height": 7.54}
+  ]
+}

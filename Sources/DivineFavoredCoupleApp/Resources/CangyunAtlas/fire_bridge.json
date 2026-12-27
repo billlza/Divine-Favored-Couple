@@ -1,0 +1,134 @@
+{
+  "eye": [
+    -2.0,
+    5.0,
+    12.0
+  ],
+  "aim": [
+    3.0,
+    1.6,
+    -12.0
+  ],
+  "lens": 67,
+  "far": 1900,
+  "fog": 78.33333333333333,
+  "sun": [
+    0.38233941480679007,
+    0.7546173272392206,
+    -0.5332628444918476
+  ],
+  "sunColor": [
+    1.0,
+    0.49635036496350365,
+    0.3313868613138686
+  ],
+  "sunPower": 1.9591,
+  "lamps": [
+    {
+      "position": [
+        -4.855951309204102,
+        1.5621088743209839,
+        13.277704238891602
+      ],
+      "color": [
+        1.0,
+        0.111,
+        0.094
+      ],
+      "power": 286.8160095214844
+    },
+    {
+      "position": [
+        -3.352445363998413,
+        2.1498987674713135,
+        18.11178207397461
+      ],
+      "color": [
+        1.0,
+        0.111,
+        0.094
+      ],
+      "power": 286.8160095214844
+    },
+    {
+      "position": [
+        4.760834693908691,
+        1.3426345586776733,
+        10.978161811828613
+      ],
+      "color": [
+        1.0,
+        0.111,
+        0.094
+      ],
+      "power": 286.8160095214844
+    },
+    {
+      "position": [
+        -5.086556434631348,
+        0.9957563877105713,
+        5.789133071899414
+      ],
+      "color": [
+        1.0,
+        0.111,
+        0.094
+      ],
+      "power": 286.8160095214844
+    },
+    {
+      "position": [
+        4.177639961242676,
+        0.9386655688285828,
+        4.1718292236328125
+      ],
+      "color": [
+        1.0,
+        0.111,
+        0.094
+      ],
+      "power": 286.8160095214844
+    },
+    {
+      "position": [
+        5.3192033767700195,
+        2.465143918991089,
+        20.17265510559082
+      ],
+      "color": [
+        1.0,
+        0.111,
+        0.094
+      ],
+      "power": 286.8160095214844
+    }
+  ],
+  "horizon": [
+    0.217,
+    0.056,
+    0.108
+  ],
+  "sky": "fire_bridge.sky.png",
+  "tiles": [
+    "Chapter_eruption.png",
+    "Chapter_magma.png",
+    "Chapter_redlamp.png",
+    "granite_wall_diff_2k_6e7702c20496.png",
+    "granite_wall_diff_2k_7543a00ca131.png",
+    "granite_wall_disp_1k_4f7715b23026.png",
+    "granite_wall_disp_1k_dd9cc1e44ef1.png",
+    "grey_stone_path_diff_2k_8e6a033814cf.png",
+    "grey_stone_path_disp_2k_f4c4bc46f7bf.png",
+    "marble_cliff_04_diff_4k_522c893daf37.png",
+    "marble_cliff_04_disp_2k_ed83d08ede99.png",
+    "pingxi_paving_diff_2k_95884ff1a9b3.png",
+    "pingxi_paving_disp_1k_6babc31359d7.png",
+    "rock_01_diff_2k_431369d46637.png",
+    "rock_01_disp_1k_082b773cd3b6.png",
+    "rough_wood_diff_2k_1113ad3beb97.png",
+    "rough_wood_diff_2k_727821e93f84.png",
+    "rough_wood_disp_1k_23c2bd362d3a.png",
+    "worn_plaster_wall_diff_2k_0d7cf08250bb.png",
+    "worn_plaster_wall_disp_1k_9edc7e7b13c9.png"
+  ]
+}

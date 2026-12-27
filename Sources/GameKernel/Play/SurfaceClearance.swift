@@ -18,9 +18,14 @@ public protocol LensGround {
     /// The height of the ground under a lens centred over `point`, or nil where there is no room for one:
     /// off the ground, or nearer its edges than `OrbitCameraRig.cameraRadius`.
     func lensGroundHeight(at point: SIMD2<Float>) -> Float?
+
+    /// Maximum centre height under a roof or lintel. Outdoors the sky is open.
+    func lensCeiling(at point: SIMD2<Float>) -> Float?
 }
 
 extension LensGround {
+    public func lensCeiling(at point: SIMD2<Float>) -> Float? { nil }
+
     /// The free distance along `probe`: how far a lens can travel from its origin while it stays over this
     /// ground and at least `SurfaceClearance.groundMargin` above it. Its whole reach when nothing is in the way.
     ///
@@ -48,7 +53,10 @@ extension LensGround {
     }
 
     private func admitsLens(at point: SIMD3<Float>) -> Bool {
-        guard let floor = lensGroundHeight(at: SIMD2(point.x, point.z)) else { return false }
-        return point.y >= floor + SurfaceClearance.groundMargin
+        let position = SIMD2(point.x, point.z)
+        guard let floor = lensGroundHeight(at: position),
+              point.y >= floor + SurfaceClearance.groundMargin else { return false }
+        guard let ceiling = lensCeiling(at: position) else { return true }
+        return point.y <= ceiling
     }
 }

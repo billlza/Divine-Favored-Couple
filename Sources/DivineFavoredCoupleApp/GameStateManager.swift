@@ -834,6 +834,21 @@ final class GameStateManager: ObservableObject {
         return await persistCurrentSnapshot()
     }
 
+    /// Save the lines on screen and the feet that reached them together.
+    /// A failed write uses the same recovery and retry path as every save.
+    func rememberJourneyNote(_ note: JourneyGuide.Note, at checkpoint: CangyunWalkCheckpoint) async throws {
+        guard canPlay, !isCommittingStoryChoice else { throw CancellationError() }
+        guard note.route == checkpoint.route else {
+            throw CangyunWalkRoute.RouteError.invalidCheckpoint(checkpoint.route)
+        }
+        _ = try CangyunWalkRoute.load(checkpoint.route).restore(checkpoint)
+        note.remember(in: &saveState.interactions)
+        guard await persistCurrentSnapshot(at: checkpoint) else {
+            if let persistenceError { throw persistenceError }
+            throw CocoaError(.fileWriteUnknown)
+        }
+    }
+
     func saveWalkCheckpoint(_ checkpoint: CangyunWalkCheckpoint) async -> Bool {
         guard canPlay else { return false }
         do {

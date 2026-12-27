@@ -1,0 +1,3741 @@
+{
+  "version": 3,
+  "route": "jiange",
+  "vertexStride": 40,
+  "bufferEncoding": "zlib",
+  "sky": "jiange.sky.png",
+  "lighting": {
+    "sun": [
+      -0.6586058344869481,
+      0.7077555876805197,
+      0.25557852587170315
+    ],
+    "centre": [
+      -1.0,
+      3.0,
+      0.0
+    ],
+    "span": [
+      79,
+      52,
+      322
+    ],
+    "light": [
+      2.64,
+      2.12,
+      1.46
+    ],
+    "fill": [
+      0.77,
+      0.79,
+      0.85
+    ],
+    "sky": [
+      1.0,
+      0.99,
+      0.925
+    ],
+    "air": [
+      0.49,
+      0.56,
+      0.61
+    ],
+    "extinction": 0.0083,
+    "glow": [
+      1.0,
+      0.437,
+      0.121
+    ],
+    "lamps": [
+      [
+        18.396377563476562,
+        3.5059871673583984,
+        -17.1299991607666,
+        9.0
+      ],
+      [
+        13.20150089263916,
+        4.013112545013428,
+        -44.22999954223633,
+        9.0
+      ],
+      [
+        10.920340538024902,
+        15.295886039733887,
+        -58.130001068115234,
+        9.0
+      ],
+      [
+        9.6850004196167,
+        2.061452865600586,
+        -0.0071000000461936,
+        0.8830976104736328
+      ],
+      [
+        -3.0999999046325684,
+        2.610460042953491,
+        -25.85300064086914,
+        1.8022400856018066
+      ],
+      [
+        -6.1573333740234375,
+        2.477952003479004,
+        42.29999923706055,
+        1.7750400304794312
+      ],
+      [
+        -6.638333320617676,
+        2.0809519290924072,
+        18.799999237060547,
+        1.7750400304794312
+      ],
+      [
+        -2.411433219909668,
+        2.8207719326019287,
+        -10.420000076293945,
+        1.7750400304794312
+      ],
+      [
+        -0.5663333535194397,
+        3.3012852668762207,
+        -36.599998474121094,
+        1.7750400304794312
+      ],
+      [
+        -1.559999942779541,
+        3.606951951980591,
+        -51.20000076293945,
+        1.7750400304794312
+      ],
+      [
+        -3.0426666736602783,
+        2.477952003479004,
+        42.29999923706055,
+        1.7750400304794312
+      ],
+      [
+        -3.5283334255218506,
+        2.0809519290924072,
+        18.799999237060547,
+        1.7750400304794312
+      ],
+      [
+        0.342766672372818,
+        2.8207719326019287,
+        -10.420000076293945,
+        1.7750400304794312
+      ],
+      [
+        1.9423333406448364,
+        3.3012852668762207,
+        -36.599998474121094,
+        1.7750400304794312
+      ],
+      [
+        1.2879999876022339,
+        3.606951951980591,
+        -51.20000076293945,
+        1.7750400304794312
+      ]
+    ]
+  },
+  "sourceRouteSHA256": "0fedac482103722d79ac0a05aba05cd5d2ca2daac44bdb6d28b10afd6d72e20a",
+  "sourceBlendSHA256": "3343ae33d764640f5011301c7e3e69af92c80efdfef277eff912d4edc1a4459c",
+  "sourceAtlasSHA256": "cbe49ff44c16d1676b497bf15521e12276dd101aabbd801acb921140f42825f6",
+  "materials": [
+    {
+      "name": "Autumn_scrub",
+      "roughness": 0.7699999809265137,
+      "journeySurface": "foliage",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        0.10100000351667404,
+        0.03500000014901161,
+        0.017000000923871994,
+        1.0
+      ]
+    },
+    {
+      "name": "Chrysanthemum_stems_and_leaves",
+      "roughness": 0.75,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        0.07199999690055847,
+        0.14499999582767487,
+        0.03099999949336052,
+        1.0
+      ]
+    },
+    {
+      "name": "Damp_cultivated_soil",
+      "roughness": 0.9100000262260437,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "brown_mud_leaves_01_diff_2k_28775851a8e9.png",
+      "atlasTile": true,
+      "surfaceMap": "brown_mud_leaves_01_disp_1k_281ab4c83dbd.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Dressed_limestone",
+      "roughness": 0.8199999928474426,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "rock_01_diff_2k_ca1d5a2343b1.png",
+      "atlasTile": true,
+      "surfaceMap": "rock_01_disp_1k_791cbfff41cc.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Fissured_pine_bark",
+      "roughness": 0.8199999928474426,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "chinese_cedar_bark_diff_2k_c1ed657a51d6.png",
+      "atlasTile": true,
+      "surfaceMap": "chinese_cedar_bark_disp_1k_68e7abfdb0bd.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Fractured_mountain_stone",
+      "roughness": 0.8199999928474426,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "marble_cliff_04_diff_4k_522c893daf37.png",
+      "atlasTile": true,
+      "surfaceMap": "marble_cliff_04_disp_2k_ed83d08ede99.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Gold_and_olive_leaves_among_the_rock_joints",
+      "roughness": 0.7799999713897705,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        0.14800000190734863,
+        0.11800000071525574,
+        0.04100000113248825,
+        1.0
+      ]
+    },
+    {
+      "name": "Hand_split_slate_roof",
+      "roughness": 0.7200000286102295,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "roof_slates_03_diff_2k_39f1fdd00dae.png",
+      "atlasTile": true,
+      "surfaceMap": "roof_slates_03_disp_1k_4532950159b7.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Leaf_litter_and_mountain_soil",
+      "roughness": 0.8700000047683716,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "brown_mud_leaves_01_diff_2k_1b62e25bcb40.png",
+      "atlasTile": true,
+      "surfaceMap": "brown_mud_leaves_01_disp_1k_0c0da2f4614f.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Matte_wax_on_cactus",
+      "roughness": 0.5099999904632568,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        0.07900000363588333,
+        0.23100000619888306,
+        0.10100000351667404,
+        1.0
+      ]
+    },
+    {
+      "name": "Mortared_mountain_stone",
+      "roughness": 0.8500000238418579,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "granite_wall_diff_2k_6e7702c20496.png",
+      "atlasTile": true,
+      "surfaceMap": "granite_wall_disp_1k_4f7715b23026.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Mossy_exposed_rock",
+      "roughness": 0.8600000143051147,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "rock_wall_02_diff_2k_071921885276.png",
+      "atlasTile": true,
+      "surfaceMap": "rock_wall_02_disp_1k_6e8ac9707016.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Ochre_leaves_on_the_cliff_fringe",
+      "roughness": 0.7900000214576721,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        0.1459999978542328,
+        0.1080000028014183,
+        0.03400000184774399,
+        1.0
+      ]
+    },
+    {
+      "name": "Oiled_lantern_paper",
+      "roughness": 0.4699999988079071,
+      "journeySurface": "lantern",
+      "emission": [
+        2.5999999046325684,
+        1.0139999389648438,
+        0.31199997663497925
+      ],
+      "color": [
+        0.7099999785423279,
+        0.3400000035762787,
+        0.10000000149011612,
+        1.0
+      ]
+    },
+    {
+      "name": "Pine_needles_1",
+      "roughness": 0.8199999928474426,
+      "journeySurface": "foliage",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        0.026000000536441803,
+        0.06499999761581421,
+        0.039000000804662704,
+        1.0
+      ]
+    },
+    {
+      "name": "Pine_needles_2",
+      "roughness": 0.8199999928474426,
+      "journeySurface": "foliage",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        0.052000001072883606,
+        0.11299999803304672,
+        0.05999999865889549,
+        1.0
+      ]
+    },
+    {
+      "name": "Pine_needles_2_crown",
+      "roughness": 0.8199999928474426,
+      "journeySurface": "foliage",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        0.052000001072883606,
+        0.11299999803304672,
+        0.05999999865889549,
+        1.0
+      ]
+    },
+    {
+      "name": "Pine_needles_3",
+      "roughness": 0.8199999928474426,
+      "journeySurface": "foliage",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        0.10000000149011612,
+        0.164000004529953,
+        0.07699999958276749,
+        1.0
+      ]
+    },
+    {
+      "name": "Russet_chrysanthemum",
+      "roughness": 0.7300000190734863,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        0.44999998807907104,
+        0.07199999690055847,
+        0.01899999938905239,
+        1.0
+      ]
+    },
+    {
+      "name": "Sun_dried_field_grasses",
+      "roughness": 0.7900000214576721,
+      "journeySurface": "foliage",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        0.27000001072883606,
+        0.17499999701976776,
+        0.054999999701976776,
+        1.0
+      ]
+    },
+    {
+      "name": "Weathered_flagstone_1",
+      "roughness": 0.8100000023841858,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "rock_01_diff_2k_434c5a837f50.png",
+      "atlasTile": true,
+      "surfaceMap": "rock_01_disp_1k_1b0620646cba.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Weathered_flagstone_2",
+      "roughness": 0.8100000023841858,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "rock_01_diff_2k_de0ab54cdaea.png",
+      "atlasTile": true,
+      "surfaceMap": "rock_01_disp_1k_1b0620646cba.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Weathered_flagstone_3",
+      "roughness": 0.8100000023841858,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "rock_01_diff_2k_121c5df04f83.png",
+      "atlasTile": true,
+      "surfaceMap": "rock_01_disp_1k_1b0620646cba.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Weathered_flagstone_4",
+      "roughness": 0.8100000023841858,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "rock_01_diff_2k_5cc9c8f21016.png",
+      "atlasTile": true,
+      "surfaceMap": "rock_01_disp_1k_1b0620646cba.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Weathered_red_timber",
+      "roughness": 0.6299999952316284,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "rough_wood_diff_2k_e318c65c99dd.png",
+      "atlasTile": true,
+      "surfaceMap": "rough_wood_disp_1k_f26ce5cb8e3e.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Weathered_untreated_timber",
+      "roughness": 0.75,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "texture": "rough_wood_diff_2k_5addc827a106.png",
+      "atlasTile": true,
+      "surfaceMap": "rough_wood_disp_1k_3d9e2428073f.png",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "name": "Yellow_chrysanthemum",
+      "roughness": 0.6800000071525574,
+      "journeySurface": "matter",
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "color": [
+        0.6299999952316284,
+        0.3149999976158142,
+        0.026000000536441803,
+        1.0
+      ]
+    },
+    {
+      "name": "Detail_autumn",
+      "color": [
+        0.558,
+        0.119,
+        0.029,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "foliage",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_bark",
+      "color": [
+        0.64,
+        0.52,
+        0.453,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "texture": "chinese_cedar_bark_diff_2k.jpg",
+      "surfaceMap": "chinese_cedar_bark_150mm_surface.png"
+    },
+    {
+      "name": "Detail_brick",
+      "color": [
+        0.91,
+        0.997,
+        1.11,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "texture": "granite_wall_diff_2k.jpg",
+      "surfaceMap": "granite_wall_74mm_surface.png"
+    },
+    {
+      "name": "Detail_brocade",
+      "color": [
+        0.34,
+        0.373,
+        0.417,
+        1.0
+      ],
+      "roughness": 0.51,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_bronze",
+      "color": [
+        0.36,
+        0.186,
+        0.044,
+        1.0
+      ],
+      "roughness": 0.31,
+      "journeySurface": "alloy",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_bud",
+      "color": [
+        0.78,
+        0.269,
+        0.188,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "foliage",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_cedar",
+      "color": [
+        0.94,
+        0.71,
+        0.52,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "texture": "rough_wood_diff_2k.jpg",
+      "surfaceMap": "rough_wood_35mm_surface.png"
+    },
+    {
+      "name": "Detail_earth",
+      "color": [
+        1.04,
+        0.97,
+        0.889,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "texture": "brown_mud_leaves_01_diff_2k.jpg",
+      "surfaceMap": "brown_mud_leaves_01_38mm_surface.png"
+    },
+    {
+      "name": "Detail_ebony",
+      "color": [
+        0.26,
+        0.209,
+        0.214,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "texture": "rough_wood_diff_2k.jpg",
+      "surfaceMap": "rough_wood_35mm_surface.png"
+    },
+    {
+      "name": "Detail_elm",
+      "color": [
+        0.53,
+        0.42,
+        0.356,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "texture": "rough_wood_diff_2k.jpg",
+      "surfaceMap": "rough_wood_35mm_surface.png"
+    },
+    {
+      "name": "Detail_gold",
+      "color": [
+        0.72,
+        0.452,
+        0.114,
+        1.0
+      ],
+      "roughness": 0.19,
+      "journeySurface": "alloy",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_grey",
+      "color": [
+        0.79,
+        0.826,
+        0.847,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "texture": "pingxi_paving_diff_2k.jpg",
+      "surfaceMap": "pingxi_paving_24mm_surface.png"
+    },
+    {
+      "name": "Detail_hair",
+      "color": [
+        0.023,
+        0.017,
+        0.014,
+        1.0
+      ],
+      "roughness": 0.41,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_hazel",
+      "color": [
+        0.048,
+        0.022,
+        0.014,
+        1.0
+      ],
+      "roughness": 0.2,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_indigo",
+      "color": [
+        0.05,
+        0.068,
+        0.141,
+        1.0
+      ],
+      "roughness": 0.59,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_ink",
+      "color": [
+        0.019,
+        0.024,
+        0.027,
+        1.0
+      ],
+      "roughness": 0.47,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_jade",
+      "color": [
+        0.022,
+        0.236,
+        0.191,
+        1.0
+      ],
+      "roughness": 0.22,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_jet",
+      "color": [
+        0.46,
+        0.52,
+        0.61,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "texture": "granite_wall_diff_2k.jpg",
+      "surfaceMap": "granite_wall_74mm_surface.png"
+    },
+    {
+      "name": "Detail_lamp",
+      "color": [
+        0.89,
+        0.41,
+        0.092,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "lantern",
+      "emission": [
+        2.9,
+        1.026,
+        0.209
+      ]
+    },
+    {
+      "name": "Detail_linen",
+      "color": [
+        0.63,
+        0.614,
+        0.517,
+        1.0
+      ],
+      "roughness": 0.54,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_lotus",
+      "color": [
+        0.84,
+        0.33,
+        0.46,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "foliage",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "mapleSprig",
+      "color": [
+        2.46,
+        0.53,
+        0.235,
+        1.0
+      ],
+      "roughness": 0.706,
+      "journeySurface": "foliage",
+      "texture": "pingxi_elm_bough.png",
+      "cutout": true,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Detail_moss",
+      "color": [
+        0.46,
+        0.62,
+        0.31,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "texture": "rock_01_diff_2k.jpg",
+      "surfaceMap": "rock_01_217mm_surface.png"
+    },
+    {
+      "name": "Detail_ochre",
+      "color": [
+        0.882,
+        0.267,
+        0.074,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "texture": "rock_01_diff_2k.jpg",
+      "surfaceMap": "rock_01_27mm_surface.png"
+    },
+    {
+      "name": "Detail_pale",
+      "color": [
+        0.94,
+        0.956,
+        0.915,
+        1.0
+      ],
+      "roughness": 0.668,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "texture": "rock_01_diff_2k.jpg",
+      "surfaceMap": "rock_01_27mm_surface.png"
+    },
+    {
+      "name": "Detail_pearl",
+      "color": [
+        0.85,
+        0.8,
+        0.71,
+        1.0
+      ],
+      "roughness": 0.26,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_pine",
+      "color": [
+        0.034,
+        0.086,
+        0.052,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "foliage",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_putty",
+      "color": [
+        0.82,
+        0.77,
+        0.656,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "texture": "worn_plaster_wall_diff_2k.jpg",
+      "surfaceMap": "worn_plaster_wall_54mm_surface.png"
+    },
+    {
+      "name": "Detail_quartz",
+      "color": [
+        0.897,
+        0.926,
+        0.931,
+        1.0
+      ],
+      "roughness": 0.69,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "texture": "rock_01_diff_2k.jpg",
+      "surfaceMap": "rock_01_27mm_surface.png"
+    },
+    {
+      "name": "Detail_reed",
+      "color": [
+        0.178,
+        0.224,
+        0.061,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "foliage",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_shale",
+      "color": [
+        0.57,
+        0.692,
+        0.751,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "texture": "rock_01_diff_2k.jpg",
+      "surfaceMap": "rock_01_217mm_surface.png"
+    },
+    {
+      "name": "Detail_shingle",
+      "color": [
+        0.817,
+        0.83,
+        0.796,
+        1.0
+      ],
+      "roughness": 0.721,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "texture": "rock_01_diff_2k.jpg",
+      "surfaceMap": "rock_01_27mm_surface.png"
+    },
+    {
+      "name": "Detail_silver",
+      "color": [
+        0.48,
+        0.565,
+        0.6,
+        1.0
+      ],
+      "roughness": 0.18,
+      "journeySurface": "alloy",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_skin",
+      "color": [
+        0.647,
+        0.38,
+        0.236,
+        1.0
+      ],
+      "roughness": 0.57,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_spruce",
+      "color": [
+        0.034,
+        0.108,
+        0.084,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "foliage",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_stars",
+      "color": [
+        0.53,
+        0.71,
+        0.99,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "stars",
+      "emission": [
+        2.04,
+        2.39,
+        3.05
+      ]
+    },
+    {
+      "name": "Detail_tanned",
+      "color": [
+        0.442,
+        0.222,
+        0.138,
+        1.0
+      ],
+      "roughness": 0.63,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_tile",
+      "color": [
+        0.17,
+        0.233,
+        0.27,
+        1.0
+      ],
+      "roughness": 0.46,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "texture": "rock_01_diff_2k.jpg",
+      "surfaceMap": "rock_01_27mm_surface.png"
+    },
+    {
+      "name": "Detail_wheat",
+      "color": [
+        0.68,
+        0.4,
+        0.079,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "foliage",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_willow",
+      "color": [
+        0.089,
+        0.206,
+        0.068,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "foliage",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "willowSprig",
+      "color": [
+        0.541,
+        1.038,
+        0.725,
+        1.0
+      ],
+      "roughness": 0.706,
+      "journeySurface": "foliage",
+      "texture": "pingxi_elm_bough.png",
+      "cutout": true,
+      "emission": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Detail_blade",
+      "color": [
+        0.208,
+        0.289,
+        0.361,
+        1.0
+      ],
+      "roughness": 0.197,
+      "journeySurface": "alloy",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_bronze",
+      "color": [
+        0.36,
+        0.186,
+        0.044,
+        1.0
+      ],
+      "roughness": 0.31,
+      "journeySurface": "alloy",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_ebony",
+      "color": [
+        0.26,
+        0.209,
+        0.214,
+        1.0
+      ],
+      "roughness": 0.76,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "texture": "rough_wood_diff_2k.jpg",
+      "surfaceMap": "rough_wood_35mm_surface.png"
+    },
+    {
+      "name": "Detail_edge",
+      "color": [
+        0.232,
+        0.498,
+        0.654,
+        1.0
+      ],
+      "roughness": 0.147,
+      "journeySurface": "rune",
+      "emission": [
+        0.12,
+        0.42,
+        0.559
+      ]
+    },
+    {
+      "name": "Detail_gold",
+      "color": [
+        0.72,
+        0.452,
+        0.114,
+        1.0
+      ],
+      "roughness": 0.19,
+      "journeySurface": "alloy",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_hair",
+      "color": [
+        0.023,
+        0.017,
+        0.014,
+        1.0
+      ],
+      "roughness": 0.41,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_hazel",
+      "color": [
+        0.048,
+        0.022,
+        0.014,
+        1.0
+      ],
+      "roughness": 0.2,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_indigo",
+      "color": [
+        0.05,
+        0.068,
+        0.141,
+        1.0
+      ],
+      "roughness": 0.59,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_ink",
+      "color": [
+        0.019,
+        0.024,
+        0.027,
+        1.0
+      ],
+      "roughness": 0.47,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_jade",
+      "color": [
+        0.022,
+        0.236,
+        0.191,
+        1.0
+      ],
+      "roughness": 0.22,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_linen",
+      "color": [
+        0.63,
+        0.614,
+        0.517,
+        1.0
+      ],
+      "roughness": 0.54,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_pearl",
+      "color": [
+        0.85,
+        0.8,
+        0.71,
+        1.0
+      ],
+      "roughness": 0.26,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_silver",
+      "color": [
+        0.48,
+        0.565,
+        0.6,
+        1.0
+      ],
+      "roughness": 0.18,
+      "journeySurface": "alloy",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_skin",
+      "color": [
+        0.647,
+        0.38,
+        0.236,
+        1.0
+      ],
+      "roughness": 0.57,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "Detail_teal",
+      "color": [
+        0.023,
+        0.123,
+        0.143,
+        1.0
+      ],
+      "roughness": 0.49,
+      "journeySurface": "matter",
+      "emission": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "firstIndex": 0,
+      "indexCount": 88344,
+      "material": 0
+    },
+    {
+      "firstIndex": 88344,
+      "indexCount": 41601,
+      "material": 1
+    },
+    {
+      "firstIndex": 129945,
+      "indexCount": 972,
+      "material": 2
+    },
+    {
+      "firstIndex": 130917,
+      "indexCount": 101106,
+      "material": 3
+    },
+    {
+      "firstIndex": 232023,
+      "indexCount": 112152,
+      "material": 4
+    },
+    {
+      "firstIndex": 344175,
+      "indexCount": 422469,
+      "material": 5
+    },
+    {
+      "firstIndex": 766644,
+      "indexCount": 26790,
+      "material": 6
+    },
+    {
+      "firstIndex": 793434,
+      "indexCount": 29568,
+      "material": 7
+    },
+    {
+      "firstIndex": 823002,
+      "indexCount": 243390,
+      "material": 8
+    },
+    {
+      "firstIndex": 1066392,
+      "indexCount": 6918,
+      "material": 9
+    },
+    {
+      "firstIndex": 1073310,
+      "indexCount": 3717,
+      "material": 10
+    },
+    {
+      "firstIndex": 1077027,
+      "indexCount": 67074,
+      "material": 11
+    },
+    {
+      "firstIndex": 1144101,
+      "indexCount": 129222,
+      "material": 12
+    },
+    {
+      "firstIndex": 1273323,
+      "indexCount": 180,
+      "material": 13
+    },
+    {
+      "firstIndex": 1273503,
+      "indexCount": 258438,
+      "material": 14
+    },
+    {
+      "firstIndex": 1531941,
+      "indexCount": 571737,
+      "material": 15
+    },
+    {
+      "firstIndex": 2103678,
+      "indexCount": 319332,
+      "material": 16
+    },
+    {
+      "firstIndex": 2423010,
+      "indexCount": 446016,
+      "material": 17
+    },
+    {
+      "firstIndex": 2869026,
+      "indexCount": 1635,
+      "material": 18
+    },
+    {
+      "firstIndex": 2870661,
+      "indexCount": 5838,
+      "material": 19
+    },
+    {
+      "firstIndex": 2876499,
+      "indexCount": 59469,
+      "material": 20
+    },
+    {
+      "firstIndex": 2935968,
+      "indexCount": 76224,
+      "material": 21
+    },
+    {
+      "firstIndex": 3012192,
+      "indexCount": 96282,
+      "material": 22
+    },
+    {
+      "firstIndex": 3108474,
+      "indexCount": 63114,
+      "material": 23
+    },
+    {
+      "firstIndex": 3171588,
+      "indexCount": 1836,
+      "material": 24
+    },
+    {
+      "firstIndex": 3173424,
+      "indexCount": 156144,
+      "material": 25
+    },
+    {
+      "firstIndex": 3329568,
+      "indexCount": 2151,
+      "material": 26
+    },
+    {
+      "firstIndex": 3331719,
+      "indexCount": 7440,
+      "material": 27
+    },
+    {
+      "firstIndex": 3339159,
+      "indexCount": 53040,
+      "material": 28
+    },
+    {
+      "firstIndex": 3392199,
+      "indexCount": 288,
+      "material": 29
+    },
+    {
+      "firstIndex": 3392487,
+      "indexCount": 13776,
+      "material": 30
+    },
+    {
+      "firstIndex": 3406263,
+      "indexCount": 27924,
+      "material": 31
+    },
+    {
+      "firstIndex": 3434187,
+      "indexCount": 9012,
+      "material": 32
+    },
+    {
+      "firstIndex": 3443199,
+      "indexCount": 6576,
+      "material": 33
+    },
+    {
+      "firstIndex": 3449775,
+      "indexCount": 108,
+      "material": 34
+    },
+    {
+      "firstIndex": 3449883,
+      "indexCount": 5040,
+      "material": 35
+    },
+    {
+      "firstIndex": 3454923,
+      "indexCount": 134448,
+      "material": 36
+    },
+    {
+      "firstIndex": 3589371,
+      "indexCount": 156,
+      "material": 37
+    },
+    {
+      "firstIndex": 3589527,
+      "indexCount": 21540,
+      "material": 38
+    },
+    {
+      "firstIndex": 3611067,
+      "indexCount": 24864,
+      "material": 39
+    },
+    {
+      "firstIndex": 3635931,
+      "indexCount": 2640,
+      "material": 40
+    },
+    {
+      "firstIndex": 3638571,
+      "indexCount": 13776,
+      "material": 41
+    },
+    {
+      "firstIndex": 3652347,
+      "indexCount": 9312,
+      "material": 42
+    },
+    {
+      "firstIndex": 3661659,
+      "indexCount": 2892,
+      "material": 43
+    },
+    {
+      "firstIndex": 3664551,
+      "indexCount": 7656,
+      "material": 44
+    },
+    {
+      "firstIndex": 3672207,
+      "indexCount": 600,
+      "material": 45
+    },
+    {
+      "firstIndex": 3672807,
+      "indexCount": 13776,
+      "material": 46
+    },
+    {
+      "firstIndex": 3686583,
+      "indexCount": 1944,
+      "material": 47
+    },
+    {
+      "firstIndex": 3688527,
+      "indexCount": 20808,
+      "material": 48
+    },
+    {
+      "firstIndex": 3709335,
+      "indexCount": 25194,
+      "material": 49
+    },
+    {
+      "firstIndex": 3734529,
+      "indexCount": 13104,
+      "material": 50
+    },
+    {
+      "firstIndex": 3747633,
+      "indexCount": 6420,
+      "material": 51
+    },
+    {
+      "firstIndex": 3754053,
+      "indexCount": 4032,
+      "material": 52
+    },
+    {
+      "firstIndex": 3758085,
+      "indexCount": 34704,
+      "material": 53
+    },
+    {
+      "firstIndex": 3792789,
+      "indexCount": 864,
+      "material": 54
+    },
+    {
+      "firstIndex": 3793653,
+      "indexCount": 8460,
+      "material": 55
+    },
+    {
+      "firstIndex": 3802113,
+      "indexCount": 34800,
+      "material": 56
+    },
+    {
+      "firstIndex": 3836913,
+      "indexCount": 122592,
+      "material": 57
+    },
+    {
+      "firstIndex": 3959505,
+      "indexCount": 10020,
+      "material": 58
+    },
+    {
+      "firstIndex": 3969525,
+      "indexCount": 1920,
+      "material": 59
+    },
+    {
+      "firstIndex": 3971445,
+      "indexCount": 124320,
+      "material": 60
+    },
+    {
+      "firstIndex": 4095765,
+      "indexCount": 57072,
+      "material": 61
+    },
+    {
+      "firstIndex": 4152837,
+      "indexCount": 2226,
+      "material": 62
+    },
+    {
+      "firstIndex": 4155063,
+      "indexCount": 60948,
+      "material": 63
+    },
+    {
+      "firstIndex": 4216011,
+      "indexCount": 45228,
+      "material": 64
+    },
+    {
+      "firstIndex": 4261239,
+      "indexCount": 24042,
+      "material": 65
+    },
+    {
+      "firstIndex": 4285281,
+      "indexCount": 64944,
+      "material": 66
+    },
+    {
+      "firstIndex": 4350225,
+      "indexCount": 65928,
+      "material": 67
+    },
+    {
+      "firstIndex": 4416153,
+      "indexCount": 180,
+      "material": 68,
+      "anchor": "flyingSword"
+    },
+    {
+      "firstIndex": 4416333,
+      "indexCount": 3468,
+      "material": 69,
+      "anchor": "flyingSword"
+    },
+    {
+      "firstIndex": 4419801,
+      "indexCount": 372,
+      "material": 70,
+      "anchor": "flyingSword"
+    },
+    {
+      "firstIndex": 4420173,
+      "indexCount": 552,
+      "material": 71,
+      "anchor": "flyingSword"
+    },
+    {
+      "firstIndex": 4420725,
+      "indexCount": 516,
+      "material": 72,
+      "anchor": "flyingSword"
+    },
+    {
+      "firstIndex": 4421241,
+      "indexCount": 6384,
+      "material": 73,
+      "anchor": "flyingSword"
+    },
+    {
+      "firstIndex": 4427625,
+      "indexCount": 660,
+      "material": 74,
+      "anchor": "flyingSword"
+    },
+    {
+      "firstIndex": 4428285,
+      "indexCount": 6888,
+      "material": 75,
+      "anchor": "flyingSword"
+    },
+    {
+      "firstIndex": 4435173,
+      "indexCount": 1968,
+      "material": 76,
+      "anchor": "flyingSword"
+    },
+    {
+      "firstIndex": 4437141,
+      "indexCount": 1884,
+      "material": 77,
+      "anchor": "flyingSword"
+    },
+    {
+      "firstIndex": 4439025,
+      "indexCount": 1152,
+      "material": 78,
+      "anchor": "flyingSword"
+    },
+    {
+      "firstIndex": 4440177,
+      "indexCount": 216,
+      "material": 79,
+      "anchor": "flyingSword"
+    },
+    {
+      "firstIndex": 4440393,
+      "indexCount": 132,
+      "material": 80,
+      "anchor": "flyingSword"
+    },
+    {
+      "firstIndex": 4440525,
+      "indexCount": 46632,
+      "material": 81,
+      "anchor": "flyingSword"
+    },
+    {
+      "firstIndex": 4487157,
+      "indexCount": 1704,
+      "material": 82,
+      "anchor": "flyingSword"
+    }
+  ],
+  "instances": [
+    {
+      "part": 0,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 1,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 2,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 3,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 4,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 5,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 6,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 7,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 8,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 9,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 10,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 11,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 12,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 13,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 14,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 15,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 16,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 17,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 18,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 19,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 20,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 21,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 22,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 23,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 24,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 25,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 26,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 27,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 28,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 29,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 30,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 31,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 32,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 33,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 34,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 35,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 36,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 37,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 38,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 39,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 40,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 41,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 42,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 43,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 44,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 45,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 46,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 47,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 48,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 49,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 50,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 51,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 52,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 53,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 54,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 55,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 56,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 57,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 58,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 59,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 60,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 61,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 62,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 63,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 64,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 65,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 66,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 67,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 68,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 69,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 70,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 71,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 72,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 73,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 74,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 75,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 76,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 77,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 78,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 79,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 80,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 81,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "part": 82,
+      "matrix": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  ],
+  "shaded": true,
+  "vertexCount": 2353285,
+  "vertexFile": "jiange.vertices",
+  "sha256": "1b267cf5bc78e8ba473b1f81690d5664ec60d31a43c8722b30a4416ddfb13f45",
+  "vertexContentSHA256": "e7cba0b0e6835778b27aa821590517964f22c8825aa447fa7f29b44f325f1abf",
+  "indexCount": 4488861,
+  "indexFile": "jiange.indices",
+  "indexSHA256": "e89d8f6c56d689bff74de6e8ded624331513026cfa324158d66ae9b2ea4bce07",
+  "indexContentSHA256": "bf91a39f376b04837e473f1e08799b3fe9a67eb1a3467b5d6de0e2065f4cc99a"
+}

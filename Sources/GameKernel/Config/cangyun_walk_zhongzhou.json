@@ -1,0 +1,23 @@
+{
+  "version": 3,
+  "id": "zhongzhou",
+  "spawn": {
+    "x": 1,
+    "distance": -40
+  },
+  "pavingStartsAt": -42,
+  "stations": [
+    {"distance": -45, "left": -2.6, "right": 4.6, "height": 1.68, "district": "中洲 · 浮山"},
+    {"distance": -33, "left": -1.61, "right": 3.61, "height": 1.68},
+    {"distance": -28, "left": -2.03, "right": 2.79, "height": 2.99},
+    {"distance": -22, "left": -2.51, "right": 2.51, "height": 4.59, "district": "中洲 · 问道台石阶"},
+    {"distance": -18, "left": -2.51, "right": 2.51, "height": 5.61},
+    {"distance": -12, "left": -5.67, "right": 5.67, "height": 5.61, "district": "中洲 · 问道台"},
+    {"distance": -4, "left": -6.25, "right": 6.25, "height": 5.61},
+    {"distance": 2, "left": -6.88, "right": 3.86, "height": 5.61},
+    {"distance": 5, "left": -7.63, "right": 0.79, "height": 5.61, "district": "中洲 · 青铜双门"},
+    {"distance": 10, "left": -8.31, "right": -3.85, "height": 5.61},
+    {"distance": 14, "left": -7.42, "right": -4.78, "height": 5.61, "district": "中洲 · 小秘境入口"},
+    {"distance": 16, "left": -7.42, "right": -4.78, "height": 5.61}
+  ]
+}

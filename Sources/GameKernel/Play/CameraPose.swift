@@ -24,6 +24,8 @@ public struct CameraPose: Equatable, Sendable {
     public var target: SIMD3<Float>
     /// Vertical field of view in degrees.
     public var fieldOfView: Float
+    /// The lens occupies the traveller's head. Neither the body nor its shadow is drawn here.
+    public internal(set) var atEyeLevel = false
 
     public init(eye: SIMD3<Float>, target: SIMD3<Float>, fieldOfView: Float) {
         self.eye = eye

@@ -2,6 +2,85 @@ import GameKernel
 import Metal
 import SwiftUI
 
+/// The destination alone cannot identify an import. A reader may return to
+/// the same drawing or retry it while a previous request is winding down.
+struct AtlasPreview {
+    enum Page {
+        case reading
+        case ready(AtlasLandscape)
+        case failed(String)
+    }
+
+    private(set) var page: Page = .reading
+    private(set) var ticket = UUID()
+
+    mutating func turnPage() {
+        ticket = UUID()
+        page = .reading
+    }
+
+    mutating func finish(_ result: Result<AtlasLandscape, Error>, ticket: UUID) {
+        guard ticket == self.ticket, case .reading = page else { return }
+        switch result {
+        case .success(let landscape): page = .ready(landscape)
+        case .failure(let error): page = .failed(error.localizedDescription)
+        }
+    }
+}
+
+/// Opening the atlas pauses the live road. A persisted checkpoint can be
+/// several minutes behind it, and restoring even an equal position would
+/// rebuild the traveller, the camera and the wind animation.
+enum RoadContinuation: Equatable {
+    case resume, restore(CangyunWalkCheckpoint), start
+
+    init(route: CangyunWalkRoute.ID, live: CangyunWalkRoute.ID?, saved: CangyunWalkCheckpoint?) {
+        if live == route {
+            self = .resume
+        } else if let saved, saved.route == route {
+            self = .restore(saved)
+        } else {
+            self = .start
+        }
+    }
+
+    func label(for stop: CangyunJourney.Stop) -> String {
+        switch self {
+        case .resume: "原地继续行走"
+        case .restore: "从存处继续"
+        case .start: stop.departure
+        }
+    }
+}
+
+/// Both the chapter-end crossing and the atlas perform the same checked GPU
+/// import. The previous visit stays live until the new placement is accepted.
+struct WalkRequest: Identifiable {
+    let id = UUID()
+    let route: CangyunWalkRoute.ID
+    let checkpoint: CangyunWalkCheckpoint?
+
+    struct Arrival {
+        let route: CangyunWalkRoute
+        let scene: CangyunRuntimeScene
+        let checkpoint: CangyunWalkCheckpoint?
+    }
+
+    @MainActor func load(current: CangyunRuntimeScene?) async throws -> Arrival {
+        try Task.checkCancellation()
+        let ground = try CangyunWalkRoute.load(route)
+        if let checkpoint { _ = try ground.restore(checkpoint) }
+        let scene: CangyunRuntimeScene
+        if let current, current.route == route {
+            scene = current
+        } else {
+            scene = try await AtlasLandscapeLoader.shared.walkingScene(route)
+        }
+        try Task.checkCancellation()
+        return Arrival(route: ground, scene: scene, checkpoint: checkpoint)
+    }
+}
+
 struct CangyunJourneyView: View {
     /// The scene of the road the traveller is on, which a journey along the same road takes up again.
     let currentScene: CangyunRuntimeScene?
@@ -9,23 +88,16 @@ struct CangyunJourneyView: View {
     @Environment(\.accessibilityReduceMotion) private var reduced
     @Binding var selection: Int
     let onBack: () -> Void
+    let resumeRoad: () -> Void
     let replay: (() -> Void)?
     let onEnter: (CangyunWalkRoute, CangyunRuntimeScene, CangyunWalkCheckpoint?) throws -> Void
 
-    @State private var landscape: AtlasLandscape?
-    @State private var displayedID: String?
-    @State private var modelError: String?
+    @State private var preview = AtlasPreview()
     @State private var clay = false
     @State private var inspecting = false
-    @State private var request: TravelRequest?
+    @State private var request: WalkRequest?
     @State private var error: String?
     @FocusState private var focused: Bool
-
-    private struct TravelRequest: Identifiable {
-        let id = UUID()
-        let route: CangyunWalkRoute.ID
-        let checkpoint: CangyunWalkCheckpoint?
-    }
 
     private let stops = CangyunJourney.stops
     private var stop: CangyunJourney.Stop { stops[selection] }
@@ -36,13 +108,12 @@ struct CangyunJourneyView: View {
             let rail = min(310, geometry.size.width * 0.27)
             ZStack {
                 Folio.deep.ignoresSafeArea()
-                if displayedID == stop.id, let landscape {
+                if case .ready(let landscape) = preview.page {
                     AtlasLandscapeView(landscape: landscape, clay: clay)
                         .accessibilityLabel(stop.name + "，拖动环视，滚轮拉近，双击复位")
-                } else if let modelError, displayedID == stop.id {
-                    ContentUnavailableView("三维场景未能载入", systemImage: "cube", description: Text(modelError))
+                        .transition(.opacity)
                 } else {
-                    ProgressView("载入三维场景…").tint(Folio.paper)
+                    JourneyLoadingView(backdrop: true)
                 }
                 if inspecting {
                     VStack {
@@ -92,12 +163,18 @@ struct CangyunJourneyView: View {
                             Text("拖动环视 · 滚轮拉近").font(.caption)
                             clayControl
                             FolioCommand(title: "观景", key: "空格") { inspecting = true }
+                                .disabled(request != nil)
                             Spacer()
                             Text("第 \(selection + 1) 景 / 共 \(stops.count) 景").font(.caption.monospacedDigit())
                         }.foregroundStyle(Folio.mist).padding(.vertical, 16)
                     }
                     .padding(.horizontal, inset)
                     .padding(.top, 6)
+                }
+                if request == nil {
+                    // Keep the index, back button and source notes usable during a read.
+                    previewStatus.position(x: (geometry.size.width + (inspecting ? 0 : rail)) * 0.5,
+                                           y: geometry.size.height * (inspecting ? 0.5 : 0.32))
                 }
             }
         }
@@ -119,29 +196,41 @@ struct CangyunJourneyView: View {
             return .handled
         }
         .onKeyPress(keys: [.leftArrow, .rightArrow], phases: [.down, .repeat]) { press in
-            if displayedID == stop.id {
-                landscape?.orbit(horizontal: press.key == .leftArrow ? -16 : 16, vertical: 0)
+            if request == nil, case .ready(let landscape) = preview.page {
+                landscape.orbit(horizontal: press.key == .leftArrow ? -16 : 16, vertical: 0)
             }
             return .handled
         }
-        .task(id: stop.id) {
-            let id = stop.id
-            landscape = nil
-            modelError = nil
+        .task(id: preview.ticket) { [ticket = preview.ticket, id = stop.id] in
+            guard case .reading = preview.page else { return }
             do {
                 let loaded = try await AtlasLandscapeLoader.shared.load(id)
                 try Task.checkCancellation()
-                landscape = loaded
-                displayedID = id
+                withAnimation(Folio.motion(reduced)) {
+                    preview.finish(.success(loaded), ticket: ticket)
+                }
             } catch {
                 guard !Task.isCancelled else { return }
-                modelError = error.localizedDescription
-                displayedID = id
+                preview.finish(.failure(error), ticket: ticket)
             }
         }
         .task(id: request?.id) {
             guard let request else { return }
             await travel(request)
+        }
+    }
+
+    @ViewBuilder private var previewStatus: some View {
+        switch preview.page {
+        case .reading:
+            JourneyActivity(message: "正在展开图卷")
+                .padding(.vertical, 10).padding(.horizontal, 18)
+                .background(Folio.deep.opacity(0.74))
+                .allowsHitTesting(false)
+        case .failed(let reason):
+            SceneLoadFailure(reason: reason) { preview.turnPage() }
+        case .ready:
+            EmptyView()
         }
     }
 
@@ -151,7 +240,7 @@ struct CangyunJourneyView: View {
 
     private func index(width: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("苍云界行旅").font(Folio.title(32)).tracking(3).foregroundStyle(Folio.paper)
+            Text("山河行旅").font(Folio.title(32)).tracking(3).foregroundStyle(Folio.paper)
                 .padding(.vertical, 13)
             ScrollViewReader { proxy in
                 ScrollView {
@@ -166,13 +255,12 @@ struct CangyunJourneyView: View {
                                     Image(systemName: active ? "diamond.fill" : "diamond")
                                         .font(.system(size: 7)).foregroundStyle(active ? Folio.brass : Folio.mist.opacity(0.6))
                                     VStack(alignment: .leading, spacing: 4) {
-                                        Text(item.name).font(Folio.title(17))
+                                        Text(item.name).font(Folio.title(17)).lineLimit(1).minimumScaleFactor(0.78)
                                         Text(item.chapter).font(.system(size: 11)).foregroundStyle(active ? Folio.brass : Folio.mist)
                                     }
                                     Spacer(minLength: 0)
-                                    if item.walkingRoute != nil {
-                                        Image(systemName: "figure.walk").font(.system(size: 13)).accessibilityLabel("可步行")
-                                    }
+                                    Image(systemName: item.walkingRoute.isObserver ? "eye" : "figure.walk")
+                                        .font(.system(size: 13)).accessibilityLabel(item.perspective)
                                 }
                                 .foregroundStyle(active ? Folio.paper : Folio.mist)
                                 .padding(.horizontal, 12).frame(height: 53)
@@ -191,6 +279,7 @@ struct CangyunJourneyView: View {
                     }
                 }
                 .scrollIndicators(.hidden)
+                .onAppear { proxy.scrollTo(selection, anchor: .center) }
                 .onChange(of: selection) { _, value in
                     withAnimation(Folio.motion(reduced)) { proxy.scrollTo(value) }
                 }
@@ -205,66 +294,79 @@ struct CangyunJourneyView: View {
     private var details: some View {
         VStack(alignment: .leading, spacing: 13) {
             HStack(spacing: 10) {
-                Seal(text: stop.walkingRoute == nil ? "览" : "游")
-                Text(stop.walkingRoute == nil ? "风物图录" : "可步行游历")
+                Seal(text: stop.walkingRoute.isObserver ? "观" : "游")
+                Text(stop.perspective)
                     .font(.system(size: 12, weight: .medium)).tracking(2).foregroundStyle(Folio.brass)
+                if stop.walkingRoute != .pingxi {
+                    JourneyNotebook(route: stop.walkingRoute, record: game.saveState.interactions)
+                        .id(stop.id).disabled(request != nil)
+                }
             }
             Text(stop.name).font(Folio.title(42)).tracking(2).foregroundStyle(Folio.paper)
+                .lineLimit(1).minimumScaleFactor(0.64)
             Text(stop.summary).font(.system(size: 15)).lineSpacing(5).foregroundStyle(Folio.paper)
             Link(destination: stop.source) {
                 Label(stop.chapter, systemImage: "book.pages")
                     .font(.caption).foregroundStyle(Folio.brass)
             }
             if let error { Text(error).font(.callout).foregroundStyle(Folio.warning).textSelection(.enabled) }
-            if let route = stop.walkingRoute {
-                HStack(spacing: 10) {
-                    let saved = game.saveState.walkCheckpoint.flatMap { $0.route == route ? $0 : nil }
-                    FolioCommand(title: request != nil ? "正在入境…" : (saved == nil ? "从树林步行进镇" : "从存处继续"),
-                                 key: "↵", primary: true) {
-                        request = TravelRequest(route: route, checkpoint: saved)
+            let route = stop.walkingRoute
+            HStack(spacing: 10) {
+                let continuation = RoadContinuation(route: route, live: currentScene?.route,
+                                                    saved: game.saveState.walkCheckpoint)
+                if request != nil {
+                    JourneyActivity(message: "正在准备步行场景")
+                    FolioCommand(title: "取消入境") { request = nil }
+                } else {
+                    FolioCommand(title: continuation.label(for: stop), key: "↵", primary: true) {
+                        switch continuation {
+                        case .resume: resumeRoad()
+                        case .restore(let saved): request = WalkRequest(route: route, checkpoint: saved)
+                        case .start: request = WalkRequest(route: route, checkpoint: nil)
+                        }
                     }
                     .keyboardShortcut(.defaultAction)
-                    if saved != nil {
-                        FolioCommand(title: "从树林步行进镇", icon: "figure.walk") {
-                            request = TravelRequest(route: route, checkpoint: nil)
+                    if continuation != .start {
+                        FolioCommand(title: "回到起点", icon: "figure.walk") {
+                            request = WalkRequest(route: route, checkpoint: nil)
                         }
                     }
                 }
-                .padding(.top, 7).disabled(request != nil)
             }
+            .padding(.top, 7)
         }
     }
 
     private func choose(_ index: Int) {
         guard stops.indices.contains(index), index != selection else { return }
         selection = index
+        preview.turnPage()
         error = nil
     }
 
-    @MainActor private func travel(_ trip: TravelRequest) async {
+    @MainActor private func travel(_ trip: WalkRequest) async {
         defer { if request?.id == trip.id { request = nil } }
         error = nil
         do {
-            let route = try CangyunWalkRoute.load(trip.route)
-            let scene: CangyunRuntimeScene
-            if let current = currentScene, current.route == trip.route {
-                scene = current
-            } else {
-                scene = try await Self.loadScene(trip.route)
-            }
-            try Task.checkCancellation()
-            try onEnter(route, scene, trip.checkpoint)
-        } catch is CancellationError {
-            return
+            let arrival = try await trip.load(current: currentScene)
+            guard request?.id == trip.id else { return }
+            try onEnter(arrival.route, arrival.scene, arrival.checkpoint)
         } catch {
-            if !Task.isCancelled { self.error = error.localizedDescription }
+            guard !Task.isCancelled, request?.id == trip.id else { return }
+            self.error = error.localizedDescription
         }
     }
+}
 
-    private nonisolated static func loadScene(_ route: CangyunWalkRoute.ID) async throws -> CangyunRuntimeScene {
+/// The GPU upload itself cannot be interrupted. Serialize it with atlas imports
+/// so repeated cancellations never queue several live copies of the terrain.
+private extension AtlasLandscapeLoader {
+    func walkingScene(_ route: CangyunWalkRoute.ID) throws -> sending CangyunRuntimeScene {
         try Task.checkCancellation()
         guard let device = MTLCreateSystemDefaultDevice() else { throw CangyunRuntimeScene.LoadError.allocationFailed }
         let format = MetalRenderer.chooseInternalColorPixelFormat(device: device, fallback: .bgra8Unorm)
-        return try CangyunRuntimeScene.load(route, device: device, colorFormat: format)
+        let scene = try CangyunRuntimeScene.load(route, device: device, colorFormat: format)
+        try Task.checkCancellation()
+        return scene
     }
 }

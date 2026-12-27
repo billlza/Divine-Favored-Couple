@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "wedding.bell.inspect",
+      "position": {
+        "x": 1.91,
+        "y": 4.869,
+        "z": 18.19
+      },
+      "radius": 5.63,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "留意迎亲钟",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wedding.bell"
+    },
+    {
+      "id": "wedding.guests.inspect",
+      "position": {
+        "x": 3.91,
+        "y": 3.18,
+        "z": -0.263
+      },
+      "radius": 6.83,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看看观礼席",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wedding.guests"
+    },
+    {
+      "id": "wedding.parting.inspect",
+      "position": {
+        "x": 0.157,
+        "y": 4.07,
+        "z": -23.563
+      },
+      "radius": 5.361,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "在婚台前停一停",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wedding.parting"
+    }
+  ]
+}

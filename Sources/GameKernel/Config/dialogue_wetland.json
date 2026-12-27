@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "wetland.walk",
+      "lines": [
+        {
+          "id": "wetland.walk.note",
+          "speaker": "下班时分",
+          "text": "楼窗一扇一扇亮起来。湿地那头有陈怀安刚租下的复式公寓，屋里还有行李没来得及收。"
+        }
+      ]
+    },
+    {
+      "id": "wetland.cases",
+      "lines": [
+        {
+          "id": "wetland.cases.note",
+          "speaker": "搬家",
+          "text": "扶手还没收进箱子。陈怀安放好行李，忽然想起一笔钱，和这间新屋的房租一样实在。"
+        }
+      ]
+    },
+    {
+      "id": "wetland.phone",
+      "lines": [
+        {
+          "id": "wetland.phone.note",
+          "speaker": "一笔悬赏",
+          "text": "先前除掉的那只黑毛老鼠，究竟值多少赏金？没进斩妖司，民间斩妖师也能领吗？陈怀安还得去问个明白。"
+        }
+      ]
+    }
+  ]
+}

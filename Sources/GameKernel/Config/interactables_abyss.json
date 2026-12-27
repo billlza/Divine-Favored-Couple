@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "abyss.crack.inspect",
+      "position": {
+        "x": 0.173,
+        "y": 1.309,
+        "z": 23.468
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "观察裂隙",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "abyss.crack"
+    },
+    {
+      "id": "abyss.gaze.inspect",
+      "position": {
+        "x": -0.137,
+        "y": 1.857,
+        "z": -5.396
+      },
+      "radius": 6.54,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "仰望金色雷眼",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "abyss.gaze"
+    },
+    {
+      "id": "abyss.crowd.inspect",
+      "position": {
+        "x": 2.771,
+        "y": 2.043,
+        "z": -22.196
+      },
+      "radius": 5.791,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "观察魔群",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "abyss.crowd"
+    }
+  ]
+}

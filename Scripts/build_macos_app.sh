@@ -102,11 +102,32 @@ resources="$RESOURCES_DIR/DivineFavoredCouple_DivineFavoredCoupleApp.bundle"
 if [ -d "$resources/Contents/Resources" ]; then
   resources="$resources/Contents/Resources"
 fi
-for shader in Shaders.metal WalkLighting.metal Daylight.metalh SwordLighting.metalh; do
+for shader in Shaders.metal WalkLighting.metal Daylight.metalh SwordLighting.metalh JourneyLighting.metalh; do
   cmp "$ROOT_DIR/Sources/DivineFavoredCoupleApp/Rendering/$shader" "$resources/$shader"
 done
-for mesh in pingxi.runtime.json pingxi.vertices pingxi.indices; do
-  cmp "$ROOT_DIR/Sources/DivineFavoredCoupleApp/Resources/CangyunWalk/$mesh" "$resources/$mesh"
+# A reused build directory can contain an older embedded resource bundle.
+# Verify the exact files the app will open, including both halves of each
+# interaction and the panorama stage alongside the compressed walk.
+kernel="$RESOURCES_DIR/DivineFavoredCouple_GameKernel.bundle"
+if [ -d "$kernel/Contents/Resources" ]; then
+  kernel="$kernel/Contents/Resources"
+fi
+assets="$ROOT_DIR/Sources/DivineFavoredCoupleApp/Resources"
+for layout in "$ROOT_DIR"/Sources/GameKernel/Config/cangyun_walk_*.json; do
+  route="${layout##*/cangyun_walk_}"
+  route="${route%.json}"
+  for entry in "cangyun_walk_$route" "interactables_$route" "dialogue_$route"; do
+    cmp "$ROOT_DIR/Sources/GameKernel/Config/$entry.json" "$kernel/$entry.json"
+  done
+  for ext in runtime.json vertices indices; do
+    cmp "$assets/CangyunWalk/$route.$ext" "$resources/$route.$ext"
+  done
+  for ext in json usdc sky.png; do
+    cmp "$assets/CangyunAtlas/$route.$ext" "$resources/CangyunAtlas/$route.$ext"
+  done
+done
+for tile in "$assets"/CangyunAtlas/Surfaces/Chapter_*.png; do
+  cmp "$tile" "$resources/CangyunAtlas/Surfaces/${tile##*/}"
 done
 
 codesign --force --deep --sign - "$APP_DIR" >/dev/null

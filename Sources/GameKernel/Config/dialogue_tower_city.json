@@ -1,0 +1,46 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "tower_city.mask",
+      "lines": [
+        {
+          "id": "tower_city.mask.note",
+          "speaker": "十三号",
+          "text": "接待者给清然的是一副银白面具和十三号牌。记住这个数字，稍后住处门上的号码另有所指。"
+        }
+      ]
+    },
+    {
+      "id": "tower_city.tower",
+      "lines": [
+        {
+          "id": "tower_city.tower.note",
+          "speaker": "塔下长街",
+          "text": "走过这段街，塔影越来越高。接待处领到的号牌不能拿来当门牌找路。"
+        }
+      ]
+    },
+    {
+      "id": "tower_city.villa",
+      "lines": [
+        {
+          "id": "tower_city.villa.note",
+          "speaker": "七百二十三号",
+          "text": "黑石别墅的门牌是七百二十三。进了门，街上的喧闹便隔在了外头。"
+        }
+      ]
+    },
+    {
+      "id": "tower_city.silence",
+      "lines": [
+        {
+          "id": "tower_city.silence.note",
+          "speaker": "门内",
+          "text": "在长街上走了那么久，此刻最先叫人察觉的，反倒是突然安静下来的四周。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "yueying.bridge",
+      "lines": [
+        {
+          "id": "yueying.bridge.note",
+          "speaker": "月下的桥",
+          "text": "站在桥上看，水里除了灯影还有一线屋脊。过了柳荫，才能看到整座山门。"
+        }
+      ]
+    },
+    {
+      "id": "yueying.monkey",
+      "lines": [
+        {
+          "id": "yueying.monkey.note",
+          "speaker": "山门前的来客",
+          "text": "小猴停在阶边。这段路往上通向月影宗，陈怀安关心的人就在山门里。"
+        }
+      ]
+    },
+    {
+      "id": "yueying.moon",
+      "lines": [
+        {
+          "id": "yueying.moon.note",
+          "speaker": "一轮圆月",
+          "text": "沿荷池穿过圆门，回头看山阶。圆门恰好把一路走过的灯与水圈在一起。"
+        }
+      ]
+    }
+  ]
+}

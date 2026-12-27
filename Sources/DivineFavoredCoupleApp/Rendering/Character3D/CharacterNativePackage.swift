@@ -478,6 +478,24 @@ struct CharacterSurfaceUniforms {
     var fibreVariance: Float = 0
     var cloudLens: SIMD3<Float> = .zero
     var cloudCentre: SIMD3<Float> = .zero
+    /// Linear pigment and thread visibility. Zero for the ordinary outfit.
+    var ceremonialDye: SIMD4<Float> = .zero
+
+    mutating func dressForCeremony(_ material: CharacterSurfaceMaterial) {
+        switch material.surface {
+        case .cloth:
+            if material.coverage == .tassel {
+                ceremonialDye = SIMD4(0.82, 0.406, 0.073, 0.12)
+            } else if material.albedo == nil {
+                ceremonialDye = SIMD4(0.76, 0.376, 0.084, 0.26)
+            } else {
+                ceremonialDye = SIMD4(0.692, 0.013, 0.022, 1)
+            }
+        case .metal, .jade:
+            ceremonialDye = SIMD4(0.91, 0.537, 0.137, 0.14)
+        default: break
+        }
+    }
 
     init(_ material: CharacterSurfaceMaterial) {
         color = material.color; metallic = material.metallic; roughness = material.roughness

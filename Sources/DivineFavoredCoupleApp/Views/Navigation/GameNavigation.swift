@@ -4,6 +4,7 @@ import GameKernel
 enum GamePage: Equatable {
     case menu
     case journey
+    case encounter(JourneyGuide.Prompt)
     case keepsake, streetConversation
     case rentalReplay
     case panel(PanelType)

@@ -7,7 +7,8 @@ final class PlayFactsTests: XCTestCase {
     private typealias Activity = PlayModeMachine.Activity
     private typealias Overlay = PlayModeMachine.Overlay
 
-    private static let pages: [GamePage?] = [nil, .menu, .journey, .keepsake, .streetConversation, .rentalReplay]
+    private static let pages: [GamePage?] = [nil, .menu, .journey, .keepsake, .streetConversation, .rentalReplay,
+                                           .encounter(.onward(CangyunJourney.stops[0]))]
         + PanelType.allCases.map { .panel($0) }
 
     private static func choice(rental: Bool, dismissable: Bool) -> StoryChoice {
@@ -49,7 +50,7 @@ final class PlayFactsTests: XCTestCase {
                 }
             }
         }
-        XCTAssertEqual(cells, 2 * 5 * 2 * 2 * (6 + PanelType.allCases.count) * 2)
+        XCTAssertEqual(cells, 2 * 5 * 2 * 2 * (7 + PanelType.allCases.count) * 2)
     }
 
     /// The rule the game view used for whether the world was in front, copied as it stood.
@@ -80,7 +81,7 @@ final class PlayFactsTests: XCTestCase {
                 }
             }
         }
-        XCTAssertEqual(cells, 3 * 5 * 2 * (6 + PanelType.allCases.count))
+        XCTAssertEqual(cells, 3 * 5 * 2 * (7 + PanelType.allCases.count))
     }
 
     func testTheStoryShownIsTheRoomsTheChoicesOrNoneAndNeverOnTheRoad() {
@@ -122,7 +123,7 @@ final class PlayFactsTests: XCTestCase {
                         } else {
                             switch page {
                             case .menu?, .journey?, .keepsake?, .rentalReplay?: expected = (current, .roaming, .opaque)
-                            case .panel?: expected = (current, .roaming, .translucent)
+                            case .panel?, .encounter?: expected = (current, .roaming, .translucent)
                             case .streetConversation?: expected = (current, .conversation, .none)
                             case nil:
                                 if case .choice = story { expected = (current, .roaming, .translucent) }

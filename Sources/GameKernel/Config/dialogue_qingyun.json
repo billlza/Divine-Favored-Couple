@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "qingyun.stairs",
+      "lines": [
+        {
+          "id": "qingyun.stairs.note",
+          "speaker": "青云山路",
+          "text": "越过松关，旗影被石阶切成一截一截。走上最后一级，眼前才会露出整片殿前空地。"
+        }
+      ]
+    },
+    {
+      "id": "qingyun.court",
+      "lines": [
+        {
+          "id": "qingyun.court.note",
+          "speaker": "殿前",
+          "text": "留意脚下砖石。两股灵压在这里碰撞，碎砖离地，向广场两边打去。"
+        }
+      ]
+    },
+    {
+      "id": "qingyun.scars",
+      "lines": [
+        {
+          "id": "qingyun.scars.note",
+          "speaker": "碎砖去处",
+          "text": "顺着碎块飞出的方向看向围墙。散开的孔痕，比殿前的尘雾留得久。"
+        }
+      ]
+    }
+  ]
+}

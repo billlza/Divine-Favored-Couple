@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "zhongzhou.peaks",
+      "lines": [
+        {
+          "id": "zhongzhou.peaks.note",
+          "speaker": "问道台外",
+          "text": "远处山峰正在移动。以眼前的阶沿作准，能看见两侧浮山一点一点向中间靠近。"
+        }
+      ]
+    },
+    {
+      "id": "zhongzhou.gates",
+      "lines": [
+        {
+          "id": "zhongzhou.gates.note",
+          "speaker": "一金一紫",
+          "text": "两道门的大小和门内的光都不同。大门里是金色的旋流，左侧小门里的光偏紫。"
+        }
+      ]
+    },
+    {
+      "id": "zhongzhou.choice",
+      "lines": [
+        {
+          "id": "zhongzhou.choice.note",
+          "speaker": "小秘境",
+          "text": "清然选的是这道泛紫的小门。若要循她走过的路，就从这里去往小秘境的宗门遗址。"
+        }
+      ]
+    }
+  ]
+}

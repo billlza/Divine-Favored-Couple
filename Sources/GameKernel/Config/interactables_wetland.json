@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "wetland.walk.inspect",
+      "position": {
+        "x": -0.916,
+        "y": 2.46,
+        "z": 23.0
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "眺望公寓灯火",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wetland.walk"
+    },
+    {
+      "id": "wetland.cases.inspect",
+      "position": {
+        "x": -1.96,
+        "y": 2.55,
+        "z": -5.86
+      },
+      "radius": 3.86,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "查看刚放下的行李",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wetland.cases"
+    },
+    {
+      "id": "wetland.phone.inspect",
+      "position": {
+        "x": -0.58,
+        "y": 2.7,
+        "z": -12.25
+      },
+      "radius": 4.13,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "查看桌上的手机",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wetland.phone"
+    }
+  ]
+}

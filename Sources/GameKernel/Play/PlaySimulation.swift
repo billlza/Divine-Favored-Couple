@@ -4,6 +4,7 @@ import simd
 public enum PlayFault: Error, Equatable, Sendable {
     case motor(MotorFault)
     case camera(CameraFault)
+    case interaction(InteractionStepError)
     /// The input was read in a context other than the one the directive names.
     case mismatchedContext(input: InputContext, directive: InputContext)
 }
@@ -144,7 +145,7 @@ public struct PlaySimulation<Surface: WalkableSurface>: Sendable {
             throw .motor(error)
         }
         do {
-            camera = try OrbitCameraRig(subject: OrbitCameraRig.Subject(position: motor.position, facing: motor.facing, shape: .traveller))
+            camera = try OrbitCameraRig(subject: OrbitCameraRig.Subject(position: motor.position, facing: motor.facing, shape: surface.cameraSubject))
         } catch {
             throw .camera(error)
         }
@@ -209,7 +210,7 @@ public struct PlaySimulation<Surface: WalkableSurface>: Sendable {
         let shown = previous.blended(with: snapshot, share: due.fraction)
         let subject = OrbitCameraRig.Subject(
             position: shown.position, facing: shown.facing, isMoving: motor.speed > 0,
-            isSprinting: motor.speed > CharacterMotor.speed(of: .jog), shape: .traveller)
+            isSprinting: motor.speed > CharacterMotor.speed(of: .jog), shape: surface.cameraSubject)
         let conditions = OrbitCameraRig.Conditions(
             device: input.device, autoRecentre: settings.autoRecentre, reduceMotion: settings.reduceMotion)
         do {

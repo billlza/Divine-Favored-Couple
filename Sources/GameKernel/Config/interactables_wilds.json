@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "wilds.traces.inspect",
+      "position": {
+        "x": -0.83,
+        "y": 4.753,
+        "z": 26.19
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿剑痕辨路",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wilds.traces"
+    },
+    {
+      "id": "wilds.wards.inspect",
+      "position": {
+        "x": 0.25,
+        "y": 4.87,
+        "z": 4.0
+      },
+      "radius": 4.29,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "数一数残阵",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wilds.wards"
+    },
+    {
+      "id": "wilds.core.inspect",
+      "position": {
+        "x": -1.111,
+        "y": 5.48,
+        "z": -17.19
+      },
+      "radius": 4.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "察看破阵处",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wilds.core"
+    }
+  ]
+}

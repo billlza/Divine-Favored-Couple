@@ -135,13 +135,12 @@ public struct CharacterMotor: Equatable, Sendable {
         var next = self
         let turn = next.steer(command)
         let stride = SIMD2(sin(next.facing), -cos(next.facing)) * (next.speed * Self.stepSeconds)
-        var end = surface.resolveMove(from: start, by: stride)
-        var floor = try Self.ground(of: surface, under: end)
+        var (end, floor) = try Self.land(on: surface, from: start, stride: stride)
         let run = simd_distance(start, end)
         if run > 0, (floor - ground) / run > Self.freeGrade {
             let grade = (floor - ground) / run
-            end = surface.resolveMove(from: start, by: stride / (1 + Self.climbCost * (grade - Self.freeGrade)))
-            floor = try Self.ground(of: surface, under: end)
+            let uphill = stride / (1 + Self.climbCost * (grade - Self.freeGrade))
+            (end, floor) = try Self.land(on: surface, from: start, stride: uphill)
         }
         next.position = SIMD3(end.x, floor, end.y)
         self = next
@@ -154,6 +153,39 @@ public struct CharacterMotor: Equatable, Sendable {
         speed = 0
         pushedToJog = false
         reversing = false
+    }
+
+    /// A narrowing corridor can move the feet sideways as well as forward.
+    /// Limit the combined travel to one stride. Query the swept surface for
+    /// each candidate: clipping the exit in a straight line would cut corners.
+    private static func land<Surface: WalkableSurface>(
+        on surface: Surface, from start: SIMD2<Float>, stride: SIMD2<Float>
+    ) throws(MotorFault) -> (SIMD2<Float>, Float) {
+        let end = surface.resolveMove(from: start, by: stride)
+        let floor = try ground(of: surface, under: end)
+        let budget = simd_length(stride) + max(start.x.ulp, start.y.ulp, end.x.ulp, end.y.ulp)
+        let length = simd_distance(start, end)
+        guard length > budget else { return (end, floor) }
+
+        var near: Float = 0, far: Float = 1
+        var fraction = budget / length
+        var accepted = (start, try ground(of: surface, under: start))
+        // First try is exact for a straight bank. At a bend, twelve
+        // subdivisions leave less than 0.02 mm even at sprint speed.
+        for _ in 0..<13 {
+            let point = surface.resolveMove(from: start, by: fraction * stride)
+            let y = try ground(of: surface, under: point)
+            let travelled = simd_distance(point, start)
+            if travelled <= budget {
+                accepted = (point, y)
+                if budget - travelled < 0.00001 { break }
+                near = fraction
+            } else {
+                far = fraction
+            }
+            fraction = (near + far) * 0.5
+        }
+        return accepted
     }
 
     /// The height of the ground under `point`. A surface that has none there, or answers with

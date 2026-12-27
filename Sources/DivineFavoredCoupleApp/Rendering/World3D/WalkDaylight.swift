@@ -5,12 +5,16 @@ import simd
 /// while the moving character contributes its current skinned shadow each frame.
 final class WalkDaylight {
     static let sun = simd_normalize(SIMD3<Float>(-0.83, 0.46, 0.54))
+    let region: JourneyLighting?
+    let direction: SIMD3<Float>
     let springImpact: SIMD4<Float>
     let isTrainingCourt: Bool
     let sky: MTLTexture
     let shadow: MTLTexture
     let sunShadow: ShadowUniforms
     private let dummyMap: MTLTexture?
+    let actorMap: MTLTexture?
+    let actorPipeline: MTLRenderPipelineState?
     private let valleyMap: MTLTexture?
     let valleyShadow: ShadowUniforms
     private let dummyShadow: ShadowUniforms
@@ -27,6 +31,9 @@ final class WalkDaylight {
         var sun = SIMD4(WalkDaylight.sun, 0)
         var anchor: SIMD4<Float> = .zero
         var springImpact: SIMD4<Float> = .zero
+        var region = JourneyLighting.Uniforms()
+        var escort: SIMD4<Float> = .zero
+        var escortGround: SIMD4<Float> = .zero
     }
 
     struct Surface {
@@ -36,14 +43,18 @@ final class WalkDaylight {
         var glance: SIMD4<Float> = .zero
         // The fourth component is a closure in 0...1 on lids, -1 on all other surfaces.
         var lids: SIMD4<Float> = [0, 0, 0, -1]
+        var emission: SIMD4<Float> = .zero
     }
 
     init(device: MTLDevice, colorFormat: MTLPixelFormat, sky: MTLTexture, layout: MTLVertexDescriptor,
          vertices: MTLBuffer, indices: MTLBuffer, materials: [CangyunRuntimeScene.Material],
          parts: [CangyunRuntimeScene.Part], batches: [CangyunRuntimeScene.Batch],
-         springImpact: SIMD3<Float>?, isTrainingCourt: Bool) throws {
+         springImpact: SIMD3<Float>?, isTrainingCourt: Bool, region: JourneyLighting?) throws {
         typealias Failure = CangyunRuntimeScene.LoadError
         self.sky = sky
+        self.region = region
+        let key = region?.sun ?? Self.sun
+        direction = key
         self.springImpact = springImpact.map { SIMD4($0, 1) } ?? .zero
         self.isTrainingCourt = isTrainingCourt
         guard let library = MetalLibraryLoader.loadLibrary(device: device) else { throw Failure.invalidAsset }
@@ -62,8 +73,21 @@ final class WalkDaylight {
         }
         geometry = try pipeline("walkSurfaceVertex", "walkSurfaceFragment", mesh: true)
         skyPipeline = try pipeline("walkSkyVertex", "walkSkyFragment", mesh: false)
-        cranes = isTrainingCourt ? nil : try RidgeCranes(
+        cranes = isTrainingCourt || region != nil ? nil : try RidgeCranes(
             device: device, pipeline: pipeline("ridgeCraneVertex", "ridgeCraneFragment", mesh: false))
+        if parts.contains(where: { $0.anchor?.isActor == true }) {
+            let size = JourneyActor.resolution
+            let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float,
+                width: size, height: size, mipmapped: false)
+            descriptor.usage = [.renderTarget, .shaderRead]
+            descriptor.storageMode = .private
+            guard let map = device.makeTexture(descriptor: descriptor) else { throw Failure.allocationFailed }
+            actorMap = map
+            actorPipeline = try pipeline("walkActorDepth", nil, mesh: true, depthOnly: true)
+        } else {
+            actorMap = nil
+            actorPipeline = nil
+        }
         let shadowPipeline = try pipeline("walkSunDepth", nil, mesh: true)
         let foliageDepth = try pipeline("walkFoliageSunVertex", "walkFoliageSunFragment", mesh: true, depthOnly: true)
         let descriptor = MTLDepthStencilDescriptor()
@@ -88,13 +112,14 @@ final class WalkDaylight {
 
         // The lane now runs up to the ridge. Its long axis projects across
         // the shadow map, so only that dimension needs a second 2048 pixels.
-        let center = isTrainingCourt ? SIMD3<Float>(0, 1, -1.9) : SIMD3<Float>(0, 8, -79)
-        let side = simd_normalize(simd_cross(SIMD3<Float>(0,1,0), Self.sun))
-        let up = simd_cross(Self.sun, side)
-        let r = side / (isTrainingCourt ? 25 : 94)
-        let u = up / (isTrainingCourt ? 19 : 43)
-        let depthMetres: Float = isTrainingCourt ? 114 : 158
-        let z = -Self.sun / depthMetres
+        let center = region?.centre ?? (isTrainingCourt ? SIMD3<Float>(0, 1, -1.9) : SIMD3<Float>(0, 8, -79))
+        let side = simd_normalize(simd_cross(SIMD3<Float>(0,1,0), key))
+        let up = simd_cross(key, side)
+        let extent = region?.span ?? (isTrainingCourt ? SIMD3<Float>(25, 19, 114) : SIMD3<Float>(94, 43, 158))
+        let r = side / extent.x
+        let u = up / extent.y
+        let depthMetres = extent.z
+        let z = -key / depthMetres
         var sun = ShadowUniforms()
         sun.lightViewProjectionMatrix = simd_float4x4(rows: [
             SIMD4(r, -simd_dot(r, center)), SIMD4(u, -simd_dot(u, center)),
@@ -128,7 +153,7 @@ final class WalkDaylight {
             encoder.setFragmentSamplerState(tiles, index: 0)
             for batch in batches {
                 let part = parts[batch.part]
-                guard part.anchor == anchor else { continue }
+                guard part.anchor == anchor, materials[part.material].journeySurface.castsShadow else { continue }
                 let material = materials[part.material]
                 encoder.setRenderPipelineState(material.cutout ? foliageDepth : shadowPipeline)
                 if material.cutout { encoder.setFragmentTexture(material.texture, index: 0) }
@@ -175,16 +200,22 @@ final class WalkDaylight {
         if let error = command.error { throw error }
     }
 
-    func begin(_ encoder: MTLRenderCommandEncoder, projection: simd_float4x4, eye: SIMD3<Float>,
-               time: Float, character: Character3DRenderer?, dummyPosition: SIMD3<Float>?) {
-        var inverse = projection.inverse
-        var frame = Frame(projection: projection, eyeTime: SIMD4(eye, time), springImpact: springImpact)
+    func frame(projection: simd_float4x4, eye: SIMD3<Float>, time: Float) -> Frame {
+        Frame(projection: projection, eyeTime: SIMD4(eye, time), sun: SIMD4(direction, 0),
+              springImpact: springImpact, region: region?.uniforms(eye: eye) ?? .init())
+    }
+
+    func begin(_ encoder: MTLRenderCommandEncoder, frame source: Frame,
+               character: Character3DRenderer?, dummyPosition: SIMD3<Float>?, actor: JourneyActor? = nil) {
+        var inverse = source.projection.inverse
+        var frame = source
         encoder.setRenderPipelineState(skyPipeline)
         encoder.setDepthStencilState(skyDepth)
         encoder.setFragmentBytes(&inverse, length: MemoryLayout<simd_float4x4>.stride, index: 0)
         encoder.setFragmentBytes(&frame.eyeTime, length: MemoryLayout<SIMD4<Float>>.stride, index: 1)
-        var skySun = SIMD4(Self.sun, isTrainingCourt ? Float(1) : 0)
+        var skySun = SIMD4(direction, isTrainingCourt ? Float(1) : (region == nil ? 0 : 2))
         encoder.setFragmentBytes(&skySun, length: MemoryLayout<SIMD4<Float>>.stride, index: 2)
+        encoder.setFragmentBytes(&frame.region, length: MemoryLayout<JourneyLighting.Uniforms>.stride, index: 3)
         encoder.setFragmentTexture(sky, index: 0)
         encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
 
@@ -209,14 +240,16 @@ final class WalkDaylight {
         }
         encoder.setFragmentBytes(&feet, length: MemoryLayout<TravelFooting.Shadows>.stride, index: 6)
         var post = dummyShadow
-        if let dummyPosition, dummyMap != nil {
+        if let actor {
+            post = actor.shadow
+        } else if let dummyPosition, dummyMap != nil {
             let displacement = post.lightViewProjectionMatrix * SIMD4(dummyPosition, 0)
             post.lightViewProjectionMatrix.columns.3 -= displacement
         } else {
             post.strength = 0
         }
         encoder.setFragmentBytes(&post, length: MemoryLayout<ShadowUniforms>.stride, index: 4)
-        encoder.setFragmentTexture(dummyMap ?? shadow, index: 5)
+        encoder.setFragmentTexture(actor == nil ? (dummyMap ?? shadow) : actorMap, index: 5)
         encoder.setFragmentTexture(sky, index: 4)
         encoder.setFragmentSamplerState(tiles, index: 0)
     }

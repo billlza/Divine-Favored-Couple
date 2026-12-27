@@ -1,0 +1,46 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "jiange.court",
+      "lines": [
+        {
+          "id": "jiange.court.note",
+          "speaker": "初入剑阁",
+          "text": "剑阁收徒的院落已经有些旧了。真正安顿下来，还要跟着岳千池越过崖间的云路。"
+        }
+      ]
+    },
+    {
+      "id": "jiange.flight",
+      "lines": [
+        {
+          "id": "jiange.flight.note",
+          "speaker": "并剑过谷",
+          "text": "两柄剑一前一后。越过谷地最深的地方，岩壁上的洞府逐渐抬到了眼前。"
+        }
+      ]
+    },
+    {
+      "id": "jiange.chrysanthemum",
+      "lines": [
+        {
+          "id": "jiange.chrysanthemum.note",
+          "speaker": "一方灵田",
+          "text": "洞府前的灵田各有主人。这一片把地留给了菊花，叶间的空处正好容人俯身打理。"
+        }
+      ]
+    },
+    {
+      "id": "jiange.cactus",
+      "lines": [
+        {
+          "id": "jiange.cactus.note",
+          "speaker": "别有偏爱",
+          "text": "离菊圃不远，另一处洞口长满了带刺的仙人掌。进了剑阁，也能按自己的喜好过日子。"
+        }
+      ]
+    }
+  ]
+}

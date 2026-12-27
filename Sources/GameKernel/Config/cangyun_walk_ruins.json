@@ -1,0 +1,34 @@
+{
+  "version": 3,
+  "id": "ruins",
+  "spawn": {
+    "x": -4,
+    "distance": -38
+  },
+  "pavingStartsAt": -28,
+  "roofs": [
+    {
+      "near": 27,
+      "far": 50,
+      "height": 0.76
+    }
+  ],
+  "stations": [
+    {"distance": -43, "left": -7.09, "right": -2.31, "height": 1.5, "district": "小秘境 · 山谷入口"},
+    {"distance": -32, "left": -5.16, "right": -1.04, "height": 1.79},
+    {"distance": -25, "left": -3.79, "right": -0.49, "height": 1.96},
+    {"distance": -20, "left": -3.34, "right": 0.56, "height": 2.29, "district": "小秘境 · 旧山门"},
+    {"distance": -16, "left": -3.01, "right": 0.51, "height": 2.32},
+    {"distance": -12, "left": -2.11, "right": 2.11, "height": 2.52},
+    {"distance": -5, "left": -0.46, "right": 4.08, "height": 2.79, "district": "小秘境 · 丹阁岔道"},
+    {"distance": 3, "left": 0.88, "right": 4.96, "height": 2.97},
+    {"distance": 10, "left": 0.19, "right": 3.73, "height": 3.23, "district": "小秘境 · 丹阁残基"},
+    {"distance": 14, "left": 0.08, "right": 2.56, "height": 3.22},
+    {"distance": 19, "left": -0.84, "right": 1.64, "height": 1.37},
+    {"distance": 24, "left": -1.24, "right": 1.24, "height": -0.6, "district": "小秘境 · 断墙下方"},
+    {"distance": 29, "left": -1.24, "right": 1.24, "height": -2.48},
+    {"distance": 34, "left": -1.24, "right": 1.24, "height": -3.54},
+    {"distance": 40, "left": -1.36, "right": 1.36, "height": -3.54, "district": "小秘境 · 地下囚牢"},
+    {"distance": 50, "left": -1.5, "right": 1.5, "height": -3.54}
+  ]
+}

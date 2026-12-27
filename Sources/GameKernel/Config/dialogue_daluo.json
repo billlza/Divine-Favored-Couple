@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "daluo.queue",
+      "lines": [
+        {
+          "id": "daluo.queue.note",
+          "speaker": "大罗天二百年春",
+          "text": "月影宗开山收徒。队伍沿石阶一直排到山门前，春花已落在后来人的脚边。"
+        }
+      ]
+    },
+    {
+      "id": "daluo.tree",
+      "lines": [
+        {
+          "id": "daluo.tree.note",
+          "speaker": "树影",
+          "text": "在山门下退开几步，就能看清远处的树冠。抬头时，屋脊和山门都显得低了。"
+        }
+      ]
+    },
+    {
+      "id": "daluo.assay",
+      "lines": [
+        {
+          "id": "daluo.assay.note",
+          "speaker": "开山收徒",
+          "text": "队伍等候的，就是山顶这块只有半人高的测天石。走过这么长的山路，轮到自己时，只消向前一步。"
+        }
+      ]
+    }
+  ]
+}

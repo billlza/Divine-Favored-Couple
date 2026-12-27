@@ -1,0 +1,128 @@
+{
+  "eye": [
+    2.0,
+    6.85,
+    17.0
+  ],
+  "aim": [
+    -0.54,
+    6.6,
+    3.0
+  ],
+  "lens": 69,
+  "far": 1900,
+  "fog": 104.44444444444444,
+  "sun": [
+    -0.741111507384237,
+    0.5985900086368278,
+    0.3040456136549683
+  ],
+  "sunColor": [
+    0.8842975206611571,
+    1.0,
+    0.8925619834710745
+  ],
+  "sunPower": 3.4606,
+  "lamps": [
+    {
+      "position": [
+        3.871000051498413,
+        6.329999923706055,
+        16.0
+      ],
+      "color": [
+        1.0,
+        0.437,
+        0.121
+      ],
+      "power": 86.72000122070312
+    },
+    {
+      "position": [
+        -1.3509999513626099,
+        6.329999923706055,
+        16.0
+      ],
+      "color": [
+        1.0,
+        0.437,
+        0.121
+      ],
+      "power": 86.72000122070312
+    },
+    {
+      "position": [
+        2.990999937057495,
+        6.380000114440918,
+        10.0
+      ],
+      "color": [
+        1.0,
+        0.437,
+        0.121
+      ],
+      "power": 86.72000122070312
+    },
+    {
+      "position": [
+        -2.2309999465942383,
+        6.380000114440918,
+        10.0
+      ],
+      "color": [
+        1.0,
+        0.437,
+        0.121
+      ],
+      "power": 86.72000122070312
+    },
+    {
+      "position": [
+        2.6110000610351562,
+        6.420000076293945,
+        4.0
+      ],
+      "color": [
+        1.0,
+        0.437,
+        0.121
+      ],
+      "power": 86.72000122070312
+    },
+    {
+      "position": [
+        -2.6110000610351562,
+        6.420000076293945,
+        4.0
+      ],
+      "color": [
+        1.0,
+        0.437,
+        0.121
+      ],
+      "power": 86.72000122070312
+    }
+  ],
+  "horizon": [
+    0.245,
+    0.403,
+    0.356
+  ],
+  "sky": "wilds.sky.png",
+  "tiles": [
+    "brown_mud_leaves_01_diff_2k_1b62e25bcb40.png",
+    "brown_mud_leaves_01_diff_2k_28775851a8e9.png",
+    "brown_mud_leaves_01_disp_1k_0c0da2f4614f.png",
+    "brown_mud_leaves_01_disp_1k_281ab4c83dbd.png",
+    "chinese_cedar_bark_diff_2k_c1ed657a51d6.png",
+    "chinese_cedar_bark_disp_1k_68e7abfdb0bd.png",
+    "granite_wall_diff_2k_7543a00ca131.png",
+    "granite_wall_disp_1k_dd9cc1e44ef1.png",
+    "grey_stone_path_diff_2k_8e6a033814cf.png",
+    "grey_stone_path_disp_2k_f4c4bc46f7bf.png",
+    "marble_cliff_04_diff_4k_522c893daf37.png",
+    "marble_cliff_04_disp_2k_ed83d08ede99.png",
+    "rock_wall_02_diff_2k_071921885276.png",
+    "rock_wall_02_disp_1k_6e8ac9707016.png"
+  ]
+}

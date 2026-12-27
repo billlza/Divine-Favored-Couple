@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "cangbo.crosswind",
+      "lines": [
+        {
+          "id": "cangbo.crosswind.note",
+          "speaker": "峡口",
+          "text": "山口最先卷起的是叶子。再往前，连碎石也脱离了山壁。"
+        }
+      ]
+    },
+    {
+      "id": "cangbo.array",
+      "lines": [
+        {
+          "id": "cangbo.array.note",
+          "speaker": "借山成阵",
+          "text": "李自平和张梦初在这里借山势布阵。面前的峡谷，也成了阵中的一部分。"
+        }
+      ]
+    },
+    {
+      "id": "cangbo.fall",
+      "lines": [
+        {
+          "id": "cangbo.fall.note",
+          "speaker": "凝住的一刻",
+          "text": "水从绝壁边缘翻了出去，却没有继续坠落。顺着这些微小的碎石往下看，瀑布也凝在了半空。"
+        }
+      ]
+    }
+  ]
+}

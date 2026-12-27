@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "ruins.valley",
+      "lines": [
+        {
+          "id": "ruins.valley.note",
+          "speaker": "谷底遗址",
+          "text": "往谷口回望，断墙从这一头延伸到了另一头。山谷这条路曾经穿过整座宗门。"
+        }
+      ]
+    },
+    {
+      "id": "ruins.pavilion",
+      "lines": [
+        {
+          "id": "ruins.pavilion.note",
+          "speaker": "残存的路标",
+          "text": "循着丹阁的方向走，断梁后面还能看见楼舍的基脚。往更低处去，石路便开始下沉。"
+        }
+      ]
+    },
+    {
+      "id": "ruins.cells",
+      "lines": [
+        {
+          "id": "ruins.cells.note",
+          "speaker": "石下",
+          "text": "山上的楼宇多已倒塌，地下的栏杆却还在。站在这一线暗处，已经看不到来时的山门。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "version": 3,
+  "id": "north_gate",
+  "spawn": {
+    "x": 1.54,
+    "distance": -53
+  },
+  "pavingStartsAt": -44,
+  "stations": [
+    {"distance": -58, "left": 0.4, "right": 2.8, "height": 1.1, "district": "极北 · 冰湖"},
+    {"distance": -46, "left": 0.12, "right": 2.66, "height": 1.68},
+    {"distance": -39, "left": 0.43, "right": 2.89, "height": 1.82},
+    {"distance": -34, "left": 0.97, "right": 3.37, "height": 1.97},
+    {"distance": -27, "left": 1.04, "right": 3.28, "height": 2.22, "district": "极北 · 风蚀石道"},
+    {"distance": -22, "left": 0.57, "right": 2.97, "height": 2.51},
+    {"distance": -17, "left": 0.26, "right": 2.56, "height": 2.94},
+    {"distance": -12, "left": 0.05, "right": 2.17, "height": 3.27},
+    {"distance": -7, "left": -0.15, "right": 2.05, "height": 3.47},
+    {"distance": -2, "left": -0.36, "right": 1.8, "height": 3.82, "district": "极北 · 门前雪坡"},
+    {"distance": 3, "left": -0.79, "right": 1.67, "height": 4.16},
+    {"distance": 6, "left": -1.54, "right": 1.54, "height": 4.4},
+    {"distance": 8.5, "left": -2.15, "right": 2.15, "height": 4.34},
+    {"distance": 17.44, "left": -3.14, "right": 3.14, "height": 6.602, "district": "极北 · 界门废墟"},
+    {"distance": 22.4, "left": -3.2, "right": 3.2, "height": 6.6, "district": "极北 · 界门"},
+    {"distance": 28.97, "left": -3.28, "right": 3.28, "height": 6.6}
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "cangbo.crosswind.inspect",
+      "position": {
+        "x": 1.213,
+        "y": 3.559,
+        "z": 21.638
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "察看风向",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "cangbo.crosswind"
+    },
+    {
+      "id": "cangbo.array.inspect",
+      "position": {
+        "x": -1.38,
+        "y": 3.08,
+        "z": 1.281
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "察看阵势",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "cangbo.array"
+    },
+    {
+      "id": "cangbo.fall.inspect",
+      "position": {
+        "x": 2.25,
+        "y": 3.137,
+        "z": -15.12
+      },
+      "radius": 5.42,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看停在空中的瀑布",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "cangbo.fall"
+    }
+  ]
+}

@@ -16,7 +16,7 @@ struct WalkingHUD: View {
             VStack {
                 if showLocation {
                     VStack(spacing: 6) {
-                        Text("中州 · 南朝").font(.system(size: 11, weight: .medium)).tracking(5)
+                        Text(hud.chapter).font(.system(size: 11, weight: .medium)).tracking(5)
                         Text(hud.location).font(Folio.title(30)).tracking(6)
                     }
                     .shadow(color: .black.opacity(0.83), radius: 4, y: 1)
@@ -61,20 +61,23 @@ struct WalkingHUD: View {
     }
 }
 
-struct StreetTalkPrompt: View {
+struct RoadPrompt: View {
+    let key: String
+    let verb: String
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
-                Text("F").font(.system(size: 13, weight: .semibold, design: .serif))
-                    .frame(width: 25, height: 25)
-                    .overlay { Circle().stroke(Folio.paper.opacity(0.75), lineWidth: 1) }
-                Text("与陈怀安交谈").font(Folio.title(16)).tracking(1)
+                Text(key).font(.system(size: 13, weight: .semibold, design: .serif))
+                    .padding(.horizontal, 6)
+                    .frame(minWidth: 25, minHeight: 25)
+                    .overlay { Capsule().stroke(Folio.paper.opacity(0.75), lineWidth: 1) }
+                Text(verb).font(Folio.title(16)).tracking(1)
             }
             .padding(.horizontal, 12).padding(.vertical, 7)
             .background(Folio.deep.opacity(0.65), in: Capsule())
         }
-        .buttonStyle(.plain).foregroundStyle(Folio.paper).accessibilityLabel("与陈怀安交谈")
+        .buttonStyle(.plain).foregroundStyle(Folio.paper).accessibilityLabel(verb)
     }
 }

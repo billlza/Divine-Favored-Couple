@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "ruins.valley.inspect",
+      "position": {
+        "x": -1.42,
+        "y": 3.644,
+        "z": 19.451
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "辨认倒塌的山门",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ruins.valley"
+    },
+    {
+      "id": "ruins.pavilion.inspect",
+      "position": {
+        "x": 3.62,
+        "y": 4.407,
+        "z": -5.34
+      },
+      "radius": 5.381,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "辨认丹阁方向",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ruins.pavilion"
+    },
+    {
+      "id": "ruins.cells.inspect",
+      "position": {
+        "x": -1.72,
+        "y": -2.19,
+        "z": -42.26
+      },
+      "radius": 4.973,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "隔栏看囚牢",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ruins.cells"
+    }
+  ]
+}

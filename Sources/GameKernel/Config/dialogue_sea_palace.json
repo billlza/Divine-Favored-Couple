@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "sea_palace.sea",
+      "lines": [
+        {
+          "id": "sea_palace.sea.note",
+          "speaker": "海神殿",
+          "text": "从岸边看，柱廊还连着殿身。再往高处走，石阶的裂口就藏不住了。"
+        }
+      ]
+    },
+    {
+      "id": "sea_palace.ward",
+      "lines": [
+        {
+          "id": "sea_palace.ward.note",
+          "speaker": "剑光迎击",
+          "text": "当龙爪从高处压下来，银白色剑幕从殿前撑起。看清这一击，再看两边的殿墙。"
+        }
+      ]
+    },
+    {
+      "id": "sea_palace.waves",
+      "lines": [
+        {
+          "id": "sea_palace.waves.note",
+          "speaker": "余波",
+          "text": "剑幕接下了龙爪，向外散开的余波却落在海神殿上。残柱之间，又露出一线海面。"
+        }
+      ]
+    }
+  ]
+}

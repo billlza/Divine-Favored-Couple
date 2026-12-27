@@ -245,6 +245,8 @@ final class CharacterNativeRuntimeTests: XCTestCase {
             float3 other = normalize(sight + float3(0, .05, 0));
             out[13] = cloudFolds(cloudSight(surface.cloudLens + other * 3.9, surface));
             out[14] = surface.fibreVariance;
+            out[15] = surface.ceremonialDye.x;
+            out[16] = surface.ceremonialDye.w;
         }
         """
         let library = try device.makeLibrary(source: source, options: nil)
@@ -257,7 +259,8 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         surface.fibreVariance = 0.12
         surface.cloudLens = SIMD3(4.45, 1.93, -3.08)
         surface.cloudCentre = SIMD3(0.12, 0.90, -0.31)
-        let samples = 15
+        surface.ceremonialDye = SIMD4(0.37, 0.15, 0.03, 0.86)
+        let samples = 17
         let result = try XCTUnwrap(device.makeBuffer(length: samples * MemoryLayout<Float>.stride, options: .storageModeShared))
         encoder.setComputePipelineState(pipeline)
         encoder.setBytes(&surface, length: MemoryLayout<CharacterSurfaceUniforms>.stride, index: 0)
@@ -266,6 +269,8 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         encoder.endEncoding(); command.commit(); command.waitUntilCompleted()
         let values = Array(UnsafeBufferPointer(start: result.contents().bindMemory(to: Float.self, capacity: samples), count: samples))
         XCTAssertEqual(values[14], surface.fibreVariance)
+        XCTAssertEqual(values[15], surface.ceremonialDye.x)
+        XCTAssertEqual(values[16], surface.ceremonialDye.w)
         XCTAssertEqual(values[0], Float(MemoryLayout<CharacterSurfaceUniforms>.stride))
         XCTAssertEqual(Array(values[1...9]), [3, 0, 0.43, 4.45, 1.93, -3.08, 0.12, 0.90, -0.31])
         XCTAssertEqual(values[10], values[11], accuracy: 1e-5)

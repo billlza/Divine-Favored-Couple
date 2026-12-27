@@ -1170,6 +1170,7 @@ struct CharacterSurfaceUniforms {
     float fibreVariance;
     float3 cloudLens;
     float3 cloudCentre;
+    float4 ceremonialDye;
 };
 
 // Where the lens's line of sight through `p` passes nearest her middle, measured from her middle. Every surface on one
@@ -1432,6 +1433,27 @@ inline float2 keyDepthGradient(float3 normal, constant ShadowUniforms& shadow) {
     return float2(-2., 2.) * n.xy * n.z / (n.z * n.z + .018 * dot(n.xy, n.xy));
 }
 
+// The dye follows the authored UVs, so folds carry the gold thread with them.
+// Only the colour changes. Preserve the original weave, alpha and relief.
+inline float3 marriageSilk(float3 base, float2 uv, float4 pigment) {
+    float luminance = dot(base,float3(.2126,.7152,.0722));
+    float3 silk = pigment.rgb * (.219 + .94 * sqrt(saturate(luminance)));
+    if (pigment.w < .5) return silk;
+    float2 grid = uv * float2(14., 21.);
+    float fade = 1.-smoothstep(.142,.451,max(length(dfdx(grid)),length(dfdy(grid))));
+    float2 local = fract(grid)-.5;
+    float a = atan2(local.y,local.x);
+    float r = length(local);
+    float flower = r-.22-.081*cos(5.*a+.29);
+    float border = abs(local.x)+abs(local.y)-.484;
+    float stem = abs(local.x-.071*sin(6.283185*local.y));
+    float d = min(abs(flower),min(abs(border),stem));
+    float width = max(.0031,.71*fwidth(d));
+    float braid = (1.-smoothstep(.009,.009+width,d))*fade;
+    float3 goldThread = float3(.84,.374,.052)*(.641+.541*luminance);
+    return mix(silk, goldThread, braid*mix(.64,.293,saturate(luminance)));
+}
+
 fragment float4 authoredCharacterFragmentShader(
     CharacterFragmentIn in [[stage_in]],
     constant LightingUniforms& lighting [[buffer(0)]],
@@ -1460,6 +1482,7 @@ fragment float4 authoredCharacterFragmentShader(
         coverage = surface.finish == CharacterFinish::cloth ? sampleColor.a : hairCoverage(surface, sampleColor.a);
     }
     float3 albedo = surface.color * sampleColor.rgb;
+    if (surface.ceremonialDye.w > 0.) albedo = marriageSilk(albedo, point.centre, surface.ceremonialDye);
     if (surface.finish == CharacterFinish::eye) {
         float cover = smoothstep(.026, .599, in.occlusion);
         albedo *= mix(float3(1.), float3(.87, .681, .621), cover);

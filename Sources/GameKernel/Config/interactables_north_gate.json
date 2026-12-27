@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "north_gate.ice.inspect",
+      "position": {
+        "x": 1.362,
+        "y": 3.416,
+        "z": 31.3
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循冰面辨路",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "north_gate.ice"
+    },
+    {
+      "id": "north_gate.seal.inspect",
+      "position": {
+        "x": 0.46,
+        "y": 7.264,
+        "z": -14.721
+      },
+      "radius": 5.87,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "辨认金光中的符文",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "north_gate.seal"
+    },
+    {
+      "id": "north_gate.crossing.inspect",
+      "position": {
+        "x": -0.582,
+        "y": 8.21,
+        "z": -25.186
+      },
+      "radius": 4.82,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "察看界门开度",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "north_gate.crossing"
+    }
+  ]
+}

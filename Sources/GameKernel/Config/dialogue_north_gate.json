@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "north_gate.ice",
+      "lines": [
+        {
+          "id": "north_gate.ice.note",
+          "speaker": "极北",
+          "text": "冰雪把旧路遮去大半。沿着露出雪面的石头走，可以从湖边登上界门前的雪坡。"
+        }
+      ]
+    },
+    {
+      "id": "north_gate.seal",
+      "lines": [
+        {
+          "id": "north_gate.seal.note",
+          "speaker": "界门修复",
+          "text": "破碎的石块将从雪地里升起。等它们归位，再看高处的金光和旋转的符文。"
+        }
+      ]
+    },
+    {
+      "id": "north_gate.crossing",
+      "lines": [
+        {
+          "id": "north_gate.crossing.note",
+          "speaker": "一人可渡",
+          "text": "通往沧澜界的门修好了，却还不能让所有人一同过去。此刻能通过的修士只有一人。"
+        }
+      ]
+    }
+  ]
+}

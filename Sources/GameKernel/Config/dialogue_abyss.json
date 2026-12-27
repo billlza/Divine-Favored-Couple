@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "abyss.crack",
+      "lines": [
+        {
+          "id": "abyss.crack.note",
+          "speaker": "深渊位面",
+          "text": "脚下的焦土顺着裂隙向前延伸。岩石之间的火光很低，照不亮上方的黑暗。"
+        }
+      ]
+    },
+    {
+      "id": "abyss.gaze",
+      "lines": [
+        {
+          "id": "abyss.gaze.note",
+          "speaker": "天道之眼",
+          "text": "天道之眼在深渊上方张开。沿着横贯长空的雷光看去，正中央是金色的眼瞳。"
+        }
+      ]
+    },
+    {
+      "id": "abyss.crowd",
+      "lines": [
+        {
+          "id": "abyss.crowd.note",
+          "speaker": "仰望者",
+          "text": "那些身影正抬头望着同一处。雷光照到他们身上，眼前的魔群也没有退去。"
+        }
+      ]
+    }
+  ]
+}

@@ -14,6 +14,8 @@ final class LegacyActionRouter {
         var back: () -> Void = {}
         var journey: () -> Void = {}
         var interact: () -> Void = {}
+        var readingChapter: () -> Bool = { false }
+        var chapterKey: (InputAction) -> Void = { _ in }
         var panel: (PanelType) -> Void = { _ in }
         /// Moves the conversation on by one line.
         var advanceConversation: () -> Void = {}
@@ -28,9 +30,12 @@ final class LegacyActionRouter {
     /// Attack and jump held together guard; the guard ends when either is let go.
     private var guarding = false
 
-    /// A page handles its own keys; the game itself only takes the one that leaves it.
+    /// Chapter slips share the player's menu bindings and controller.
+    private static let chapterKeys: [InputAction] = [.menuConfirm, .menuLeft, .menuRight, .menuUp, .menuDown]
+
     func takesInMenus(_ action: InputAction) -> Bool {
-        action == .menuCancel && targets?.game.canPlay == true
+        guard let targets, targets.game.canPlay else { return false }
+        return action == .menuCancel || (targets.readingChapter() && Self.chapterKeys.contains(action))
     }
 
     /// Asks the interface to pause play, as a frame does when the controller the player was using has gone. The
@@ -48,7 +53,12 @@ final class LegacyActionRouter {
 
         switch frame.context {
         case .menu:
-            if frame.pressed.contains(.menuCancel) { targets.back() }
+            if frame.pressed.contains(.menuCancel) {
+                targets.back()
+            } else if targets.readingChapter(),
+                      let command = Self.chapterKeys.first(where: { frame.pressed.contains($0) }) {
+                targets.chapterKey(command)
+            }
         case .world:
             if frame.pressed.contains(.pause) { targets.back() }
             if frame.pressed.contains(.openAtlas), targets.allowsAtlas() { targets.journey() }

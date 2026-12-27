@@ -1,0 +1,66 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "tower_city.mask.inspect",
+      "position": {
+        "x": 2.407,
+        "y": 3.0,
+        "z": 24.84
+      },
+      "radius": 5.56,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看银白面具与号牌",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "tower_city.mask"
+    },
+    {
+      "id": "tower_city.tower.inspect",
+      "position": {
+        "x": 1.219,
+        "y": 3.305,
+        "z": -2.91
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿街仰望魔塔",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "tower_city.tower"
+    },
+    {
+      "id": "tower_city.villa.inspect",
+      "position": {
+        "x": -0.136,
+        "y": 5.68,
+        "z": -26.812
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "核对别墅门牌",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "tower_city.villa"
+    },
+    {
+      "id": "tower_city.silence.inspect",
+      "position": {
+        "x": -1.221,
+        "y": 5.68,
+        "z": -36.019
+      },
+      "radius": 3.071,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听静室里的声音",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "tower_city.silence"
+    }
+  ]
+}

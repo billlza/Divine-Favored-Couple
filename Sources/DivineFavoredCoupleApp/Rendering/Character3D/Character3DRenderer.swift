@@ -201,7 +201,7 @@ public final class Character3DRenderer {
     private var walkDaylight: WalkDaylight? {
         didSet { if oldValue !== walkDaylight { updateLightingBuffer() } }
     }
-    var keyDirection: SIMD3<Float>? { walkDaylight == nil ? lights.first?.position : WalkDaylight.sun }
+    var keyDirection: SIMD3<Float>? { walkDaylight?.direction ?? lights.first?.position }
     public var shadowMapTexture: MTLTexture?
 
     /// Shadow uniforms
@@ -395,11 +395,18 @@ public final class Character3DRenderer {
         if lights.count > 2 { lighting.lights.2 = LightUniforms(lights[2]) }
         if lights.count > 3 { lighting.lights.3 = LightUniforms(lights[3]) }
         
-        if walkDaylight != nil {
-            lighting.lights.0 = LightUniforms(Light(type: .directional, position: WalkDaylight.sun,
+        if let daylight = walkDaylight {
+            lighting.lights.0 = LightUniforms(Light(type: .directional, position: daylight.direction,
                 color: SIMD3<Float>(1, 0.84, 0.69), intensity: 2.6))
             lighting.lights.1 = LightUniforms(Light(type: .directional, position: normalize(SIMD3<Float>(0.35, 0.9, -0.45)),
                 color: SIMD3<Float>(0.71, 0.82, 1), intensity: 0.48))
+            if let layer = daylight.region {
+                lighting.lights.0 = LightUniforms(Light(type: .directional, position: layer.sun,
+                    color: layer.light, intensity: 1.12))
+                lighting.lights.1 = LightUniforms(Light(type: .directional,
+                    position: normalize(SIMD3<Float>(-0.25, 0.85, 0.35)), color: layer.fill, intensity: 0.68))
+                lighting.ambientColor *= simd_min(layer.fill * 1.4, SIMD3<Float>(repeating: 1))
+            }
             lighting.activeLightCount = 2
         }
         buffer.contents().copyMemory(
@@ -533,6 +540,7 @@ public final class Character3DRenderer {
                     }
                 }
                 var surface = CharacterSurfaceUniforms(material)
+                if walkway?.id == .wedding { surface.dressForCeremony(material) }
                 if group == .hair {
                     surface.fibreVariance = HairLayers.fibreVariance(part: submesh.id)
                 }

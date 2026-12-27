@@ -1,0 +1,27 @@
+{
+  "version": 3,
+  "id": "canglan",
+  "spawn": {
+    "x": 0.39,
+    "distance": -22
+  },
+  "pavingStartsAt": -20,
+  "roofs": [
+    {
+      "near": -13,
+      "far": 12.47,
+      "height": 8.66
+    }
+  ],
+  "stations": [
+    {"distance": -26, "left": -2.04, "right": 2.04, "height": 0.64, "district": "沧澜界 · 炎豚府外"},
+    {"distance": -18, "left": -2.11, "right": 2.11, "height": 1.02},
+    {"distance": -14, "left": -1.9, "right": 1.9, "height": 2.16},
+    {"distance": -10, "left": -1.86, "right": 1.86, "height": 2.16, "district": "沧澜界 · 议事厅"},
+    {"distance": -4, "left": -2.001, "right": 2.341, "height": 2.16},
+    {"distance": 0, "left": -2.14, "right": 2.42, "height": 2.16},
+    {"distance": 5, "left": -2.47, "right": 2.47, "height": 2.16, "district": "炎豚家族 · 贵客席"},
+    {"distance": 9, "left": -2.04, "right": 2.04, "height": 2.16, "district": "炎豚家族 · 主座前"},
+    {"distance": 12.47, "left": -2.03, "right": 2.03, "height": 2.16}
+  ]
+}

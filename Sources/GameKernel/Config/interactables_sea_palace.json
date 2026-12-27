@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "sea_palace.sea.inspect",
+      "position": {
+        "x": -1.662,
+        "y": 2.649,
+        "z": 19.312
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "查看临海残廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sea_palace.sea"
+    },
+    {
+      "id": "sea_palace.ward.inspect",
+      "position": {
+        "x": -0.396,
+        "y": 5.89,
+        "z": -6.13
+      },
+      "radius": 5.389,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "向上看剑幕",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sea_palace.ward"
+    },
+    {
+      "id": "sea_palace.waves.inspect",
+      "position": {
+        "x": 0.191,
+        "y": 4.804,
+        "z": -21.975
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "勘察崩塌的殿墙",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sea_palace.waves"
+    }
+  ]
+}

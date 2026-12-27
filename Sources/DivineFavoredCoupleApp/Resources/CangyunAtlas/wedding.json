@@ -1,0 +1,137 @@
+{
+  "eye": [
+    1.31,
+    8.27,
+    7.0
+  ],
+  "aim": [
+    0.0,
+    4.26,
+    -15.0
+  ],
+  "lens": 72,
+  "far": 1900,
+  "fog": 116.04938271604938,
+  "sun": [
+    0.6648671833730472,
+    0.7045605997719352,
+    0.24808464225461774
+  ],
+  "sunColor": [
+    1.0,
+    0.7750865051903114,
+    0.643598615916955
+  ],
+  "sunPower": 4.1327,
+  "lamps": [
+    {
+      "position": [
+        3.3239998817443848,
+        5.515399932861328,
+        7.572999954223633
+      ],
+      "color": [
+        1.0,
+        0.437,
+        0.121
+      ],
+      "power": 124.05744171142578
+    },
+    {
+      "position": [
+        3.3239998817443848,
+        5.510000228881836,
+        3.243000030517578
+      ],
+      "color": [
+        1.0,
+        0.437,
+        0.121
+      ],
+      "power": 124.05744171142578
+    },
+    {
+      "position": [
+        -3.3239998817443848,
+        5.515399932861328,
+        7.572999954223633
+      ],
+      "color": [
+        1.0,
+        0.437,
+        0.121
+      ],
+      "power": 124.05744171142578
+    },
+    {
+      "position": [
+        3.3239998817443848,
+        5.6712799072265625,
+        11.902999877929688
+      ],
+      "color": [
+        1.0,
+        0.437,
+        0.121
+      ],
+      "power": 124.05744171142578
+    },
+    {
+      "position": [
+        -3.3239998817443848,
+        5.510000228881836,
+        3.243000030517578
+      ],
+      "color": [
+        1.0,
+        0.437,
+        0.121
+      ],
+      "power": 124.05744171142578
+    },
+    {
+      "position": [
+        -3.3239998817443848,
+        5.6712799072265625,
+        11.902999877929688
+      ],
+      "color": [
+        1.0,
+        0.437,
+        0.121
+      ],
+      "power": 124.05744171142578
+    }
+  ],
+  "horizon": [
+    0.594,
+    0.514,
+    0.566
+  ],
+  "sky": "wedding.sky.png",
+  "tiles": [
+    "Chapter_redlamp.png",
+    "chinese_cedar_bark_diff_2k_c1ed657a51d6.png",
+    "chinese_cedar_bark_disp_1k_68e7abfdb0bd.png",
+    "granite_wall_diff_2k_6e7702c20496.png",
+    "granite_wall_disp_1k_4f7715b23026.png",
+    "marble_cliff_04_diff_4k_522c893daf37.png",
+    "marble_cliff_04_disp_2k_ed83d08ede99.png",
+    "pingxi_paving_diff_2k_95884ff1a9b3.png",
+    "pingxi_paving_disp_1k_6babc31359d7.png",
+    "rock_01_diff_2k_911618d8c329.png",
+    "rock_01_diff_2k_ca1d5a2343b1.png",
+    "rock_01_diff_2k_de0ab54cdaea.png",
+    "rock_01_disp_1k_1b0620646cba.png",
+    "rock_01_disp_1k_3cb0a9ff2a25.png",
+    "rock_01_disp_1k_791cbfff41cc.png",
+    "rough_wood_diff_2k_1113ad3beb97.png",
+    "rough_wood_diff_2k_5addc827a106.png",
+    "rough_wood_diff_2k_e318c65c99dd.png",
+    "rough_wood_disp_1k_23c2bd362d3a.png",
+    "rough_wood_disp_1k_3d9e2428073f.png",
+    "rough_wood_disp_1k_f26ce5cb8e3e.png",
+    "worn_plaster_wall_diff_2k_0d7cf08250bb.png",
+    "worn_plaster_wall_disp_1k_9edc7e7b13c9.png"
+  ]
+}

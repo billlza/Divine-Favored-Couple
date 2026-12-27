@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "fire_bridge.chains.inspect",
+      "position": {
+        "x": -0.39,
+        "y": 5.981,
+        "z": 29.916
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "察看桥头的铁索",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "fire_bridge.chains"
+    },
+    {
+      "id": "fire_bridge.heat.inspect",
+      "position": {
+        "x": 1.263,
+        "y": 1.447,
+        "z": -0.873
+      },
+      "radius": 5.96,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "低头看熔岩",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "fire_bridge.heat"
+    },
+    {
+      "id": "fire_bridge.isle.inspect",
+      "position": {
+        "x": 0.1,
+        "y": 6.36,
+        "z": -34.932
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望第一座浮峰",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "fire_bridge.isle"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "id": "cangbo",
+  "spawn": {
+    "x": 0,
+    "distance": -38
+  },
+  "pavingStartsAt": -41,
+  "stations": [
+    {"distance": -42, "left": -2.53, "right": 2.53, "height": 2.58, "district": "沧波山脉 · 绝壁"},
+    {"distance": -33, "left": -1.19, "right": 3.19, "height": 2.41},
+    {"distance": -23, "left": -0.04, "right": 3.12, "height": 2.24, "district": "沧波山脉 · 风口"},
+    {"distance": -16, "left": -0.97, "right": 2.27, "height": 2.08},
+    {"distance": -9, "left": -2.76, "right": 1.24, "height": 1.86},
+    {"distance": -2, "left": -3.71, "right": 0.59, "height": 1.73, "district": "沧波山脉 · 布阵台"},
+    {"distance": 3, "left": -3.48, "right": 2.26, "height": 1.73},
+    {"distance": 8, "left": -1.81, "right": 2.83, "height": 1.71},
+    {"distance": 14, "left": -1.2, "right": 3.5, "height": 1.66, "district": "沧波山脉 · 凝瀑"},
+    {"distance": 19, "left": -0.9, "right": 3.6, "height": 1.64}
+  ]
+}

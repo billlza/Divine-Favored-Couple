@@ -2,11 +2,22 @@ import SwiftUI
 import ImageIO
 
 /// Decoding belongs to selection changes, not to the Metal frame loop.
-struct FolioArtwork: View {
+struct FolioArtwork<Detail: View>: View {
     let name: String
-    var fileExtension = "png"
-    var alignment: Alignment = .center
-    var transparent = false
+    let fileExtension: String
+    let alignment: Alignment
+    let transparent: Bool
+    private let detail: Detail
+
+    init(name: String, fileExtension: String = "png", alignment: Alignment = .center,
+         transparent: Bool = false, @ViewBuilder detail: () -> Detail = { EmptyView() }) {
+        self.name = name
+        self.fileExtension = fileExtension
+        self.alignment = alignment
+        self.transparent = transparent
+        self.detail = detail()
+    }
+
     private struct Artwork {
         let name: String
         let image: NSImage
@@ -19,11 +30,12 @@ struct FolioArtwork: View {
         GeometryReader { geo in
             ZStack {
                 if !transparent { Folio.ink }
-                if let artwork {
+                if let artwork, artwork.name == name {
                     Image(nsImage: artwork.image)
                         .resizable().aspectRatio(contentMode: .fill)
                         .frame(width: geo.size.width, height: geo.size.height, alignment: alignment)
                         .clipped()
+                        .overlay { detail }
                         .id(artwork.name)
                         .transition(.opacity)
                 } else if failed {
@@ -57,6 +69,7 @@ private actor FolioImages {
     init() { cache.totalCostLimit = 56 * 1024 * 1024 }
 
     func image(_ name: String, extension ext: String) throws -> CGImage {
+        try Task.checkCancellation()
         let key = "\(name).\(ext)" as NSString
         if let cached = cache.object(forKey: key) { return cached }
         guard let url = AppResources.bundle.url(forResource: name, withExtension: ext),
@@ -67,6 +80,7 @@ private actor FolioImages {
                 kCGImageSourceShouldCacheImmediately: true,
                 kCGImageSourceThumbnailMaxPixelSize: 2240
               ] as CFDictionary) else { throw CocoaError(.fileReadCorruptFile) }
+        try Task.checkCancellation()
         cache.setObject(decoded, forKey: key, cost: decoded.bytesPerRow * decoded.height)
         return decoded
     }

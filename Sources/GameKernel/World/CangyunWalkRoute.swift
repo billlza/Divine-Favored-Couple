@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// Metres along a scene's authored ground corridor. Blender uses +Y along the route,
@@ -25,7 +26,23 @@ public struct CangyunWalkCheckpoint: Codable, Equatable, Sendable {
 }
 
 public struct CangyunWalkRoute: Sendable {
-    public enum ID: String, Codable, Sendable { case pingxi }
+    public enum ID: String, Codable, CaseIterable, Sendable {
+        case wanqing, qingyun, jiange, wetland, zhongzhou, ruins, wilds
+        case yueying, cangbo, pingxi, youdu, northGate = "north_gate"
+        case wedding, canglan, fireBridge = "fire_bridge", towerCity = "tower_city"
+        case seaPalace = "sea_palace", abyss, daluo
+
+        /// Chapters in which the source follows other people use a visitor's
+        /// camera. A walking trail does not put Li Qingran into those events.
+        public var isObserver: Bool {
+            switch self {
+            case .wetland, .wilds, .cangbo, .fireBridge, .towerCity, .seaPalace, .abyss, .daluo, .canglan:
+                true
+            case .wanqing, .qingyun, .jiange, .zhongzhou, .ruins, .yueying, .pingxi, .youdu, .northGate, .wedding:
+                false
+            }
+        }
+    }
 
     public enum RouteError: LocalizedError {
         case missing(ID)
@@ -53,9 +70,18 @@ public struct CangyunWalkRoute: Sendable {
         let version: Int
         let id: ID
         let spawn: CangyunWalkPoint
-        let townEntrance: Float
-        let terrace: Terrace
+        let townEntrance: Float?
+        let pavingStartsAt: Float?
+        let terrace: Terrace?
         let stations: [Station]
+        let roofs: [Roof]?
+        let flight: Flight?
+    }
+
+    /// An overhead obstacle spans the corridor. Bounds include the thickness
+    /// of the lintel, but not the camera clearance, which is applied at use.
+    private struct Roof: Decodable, Sendable {
+        let near, far, height: Float
     }
 
     /// The solid stone plinth in the upper court. The same footprint sets
@@ -97,12 +123,34 @@ public struct CangyunWalkRoute: Sendable {
     }
 
     public static let bodyRadius: Float = 0.34
+    public let sourceDigest: String
     public let id: ID
     public let spawn: CangyunWalkPoint
-    public let townEntrance: Float
+    public let pavingStartsAt: Float
+
+    /// The carrier has a horizontal deck even where the trajectory climbs.
+    public struct Flight: Decodable, Sendable {
+        public let takeoff, landing: Float
+
+        public func support(at distance: Float) -> Float {
+            let inside = min(distance - takeoff, landing - distance)
+            let t = max(0, min(1, inside / 0.72 + 0.5))
+            return t * t * (3 - 2 * t)
+        }
+    }
+    public let flight: Flight?
+
+    /// The start of the Pingxi street in the original v2 route coordinates.
+    public var townEntrance: Float { pavingStartsAt }
+    public var cameraSubject: OrbitCameraRig.Subject.Shape {
+        if id.isObserver { return .witness }
+        return roofs.isEmpty ? .traveller : .sheltered
+    }
+    public var extent: ClosedRange<Float> { distanceLimits }
     private let stations: [Station]
-    private let bodyBarrier: Terrace
-    private let lensBarrier: Terrace
+    private let roofs: [Roof]
+    private let bodyBarrier: Terrace?
+    private let lensBarrier: Terrace?
     /// How far across the corridor a body keeps from its side edges: its radius, measured across the steepest edge.
     private let sideClearance: Float
     private let distanceLimits: ClosedRange<Float>
@@ -115,14 +163,20 @@ public struct CangyunWalkRoute: Sendable {
         guard let url = KernelResources.bundle.url(forResource: resource, withExtension: "json") else {
             throw RouteError.missing(id)
         }
-        let layout = try JSONDecoder().decode(Layout.self, from: Data(contentsOf: url))
-        guard layout.id == id else { throw RouteError.invalidLayout(id) }
-        return try Self(layout)
+        return try decode(id, data: Data(contentsOf: url))
     }
 
-    private init(_ layout: Layout) throws {
+    static func decode(_ id: ID, data: Data) throws -> Self {
+        let layout = try JSONDecoder().decode(Layout.self, from: data)
+        guard layout.id == id else { throw RouteError.invalidLayout(id) }
+        let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        return try Self(layout, digest: digest)
+    }
+
+    private init(_ layout: Layout, digest: String) throws {
+        sourceDigest = digest
         let rows = layout.stations
-        guard layout.version == 2, (2...256).contains(rows.count),
+        guard (2...256).contains(rows.count),
               rows.allSatisfy({ [$0.distance, $0.left, $0.right, $0.height].allSatisfy(\.isFinite) }),
               rows.compactMap(\.district).allSatisfy({ !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) else {
             throw RouteError.invalidLayout(layout.id)
@@ -138,26 +192,68 @@ public struct CangyunWalkRoute: Sendable {
         let slant = hypot(1, maxSideSlope)
         let clearance = Self.bodyRadius * slant
         let start = rows[0].distance + Self.bodyRadius, end = rows[rows.count - 1].distance - Self.bodyRadius
-        let terrace = layout.terrace
-        let body = terrace.expanded(by: Self.bodyRadius)
-        // Keep the plinth in one flat span. There must be a continuous
-        // path down *both* sides, including room to turn at either end.
-        let summit = rows.suffix(2)
-        guard start < end, rows.allSatisfy({ $0.right - $0.left > 2 * clearance }),
-              terrace.left < terrace.right, terrace.near < terrace.far,
-              body.near > rows[rows.count - 2].distance, body.far < end,
-              summit.allSatisfy({ $0.height == rows[rows.count - 1].height &&
-                  $0.left + clearance < body.left && $0.right - clearance > body.right }),
-              layout.townEntrance.isFinite, (start...end).contains(layout.townEntrance),
-              layout.townEntrance > layout.spawn.distance else {
+        guard start < end, rows.allSatisfy({ $0.district == nil || $0.distance <= end }),
+              rows.allSatisfy({ $0.right - $0.left > 2 * clearance }) else {
             throw RouteError.invalidLayout(layout.id)
         }
+        let paving: Float
+        switch layout.id {
+        case .pingxi:
+            // The v2 terrace is compulsory. Both sides of the plinth must
+            // remain passable with the full body radius on a level summit.
+            guard layout.version == 2, layout.pavingStartsAt == nil,
+                  let gate = layout.townEntrance, let terrace = layout.terrace else {
+                throw RouteError.invalidLayout(layout.id)
+            }
+            let body = terrace.expanded(by: Self.bodyRadius)
+            guard terrace.left < terrace.right, terrace.near < terrace.far,
+                  body.near > rows[rows.count - 2].distance, body.far < end,
+                  rows.suffix(2).allSatisfy({ $0.height == rows[rows.count - 1].height &&
+                      $0.left + clearance < body.left && $0.right - clearance > body.right }),
+                  gate > layout.spawn.distance else {
+                throw RouteError.invalidLayout(layout.id)
+            }
+            paving = gate
+        default:
+            // These corridors have continuous traversable cross-sections.
+            // Every section has a local name from its first station onwards.
+            guard layout.version == 3, layout.townEntrance == nil, layout.terrace == nil,
+                  rows[0].district != nil, let threshold = layout.pavingStartsAt else {
+                throw RouteError.invalidLayout(layout.id)
+            }
+            paving = threshold
+        }
+        guard paving.isFinite, (start...end).contains(paving) else {
+            throw RouteError.invalidLayout(layout.id)
+        }
+        let overhead = layout.roofs ?? []
+        guard overhead.count <= 32 else { throw RouteError.invalidLayout(layout.id) }
+        for roof in overhead {
+            guard roof.near.isFinite, roof.far.isFinite, roof.height.isFinite, roof.near < roof.far,
+                  roof.near >= rows[0].distance, roof.far <= rows[rows.count - 1].distance else {
+                throw RouteError.invalidLayout(layout.id)
+            }
+            for (a, b) in zip(rows, rows.dropFirst()) where a.distance <= roof.far && b.distance >= roof.near {
+                let slope = (b.height - a.height) / (b.distance - a.distance)
+                let limit = slope >= 0 ? min(b.distance, roof.far) : max(a.distance, roof.near)
+                let floor = a.height + (limit - a.distance) * slope
+                guard roof.height - floor >= 1.94 else { throw RouteError.invalidLayout(layout.id) }
+            }
+        }
+        if let ride = layout.flight {
+            guard layout.id == .jiange, ride.takeoff.isFinite, ride.landing.isFinite,
+                  ride.takeoff > layout.spawn.distance + 1, ride.landing - ride.takeoff > 2,
+                  ride.landing < end - 1, rows.contains(where: { $0.distance == ride.takeoff }),
+                  rows.contains(where: { $0.distance == ride.landing }) else { throw RouteError.invalidLayout(layout.id) }
+        } else if layout.id == .jiange { throw RouteError.invalidLayout(layout.id) }
+        flight = layout.flight
+        roofs = overhead
         id = layout.id
         stations = rows
-        bodyBarrier = body
-        lensBarrier = terrace.expanded(by: OrbitCameraRig.cameraRadius)
+        bodyBarrier = layout.terrace?.expanded(by: Self.bodyRadius)
+        lensBarrier = layout.terrace?.expanded(by: OrbitCameraRig.cameraRadius)
         spawn = layout.spawn
-        townEntrance = layout.townEntrance
+        pavingStartsAt = paving
         sideClearance = clearance
         distanceLimits = start...end
         // A lens is smaller than a body, so it has room wherever a body has.
@@ -170,6 +266,9 @@ public struct CangyunWalkRoute: Sendable {
         guard contains(point) else { return nil }
         return section(at: point.distance).height
     }
+
+    /// Every named span reachable from the normal point of entry.
+    public var districts: [String] { stations.compactMap(\.district) }
 
     /// A new local name begins at its station and holds through the next unnamed spans.
     public func district(at distance: Float) -> String? {
@@ -190,6 +289,29 @@ public struct CangyunWalkRoute: Sendable {
         }
     }
 
+    /// Stay at the nearer dock outside the crossing. Align the waiting blade to the
+    /// approaching foot before it starts travelling so boarding has no lateral cut.
+    public func swordPosition(for feet: SIMD3<Float>) -> SIMD3<Float>? {
+        guard let flight else { return nil }
+        let d = -feet.z
+        let stop = max(flight.takeoff, min(d, flight.landing))
+        let row = section(at: stop)
+        let centre = (row.left + row.right) * 0.5
+        let share = (1 - min(1, abs(d - stop) / 1.8))
+        let x = centre + (feet.x - centre) * share * share * (3 - 2 * share)
+        return SIMD3(x, row.height, -stop)
+    }
+
+    public func carried(_ frame: PlayFrame) -> PlayFrame {
+        let pose = frame.traveller
+        guard let share = flight?.support(at: -pose.position.z), share > 0 else { return frame }
+        let rider = TravellerPose(position: pose.position, facing: pose.facing, gaitPhase: pose.gaitPhase,
+                                  cycle: pose.cycle, playbackRate: pose.playbackRate,
+                                  travelWeight: pose.travelWeight * (1 - share), lean: pose.lean * (1 - 0.62 * share))
+        return PlayFrame(steps: frame.steps, traveller: rider, gaze: frame.gaze, camera: frame.camera,
+                         footsteps: share >= 0.5 ? [] : frame.footsteps)
+    }
+
     public func grade(near distance: Float) -> Grade {
         precondition(distance.isFinite)
         let right = stations.firstIndex { $0.distance > distance } ?? stations.count
@@ -202,7 +324,9 @@ public struct CangyunWalkRoute: Sendable {
             let a = stations[index], b = stations[index + 1]
             return (b.height - a.height) / (b.distance - a.distance)
         }
-        return Grade(offset: stations[knot].distance - distance, before: slope(knot - 1), after: slope(knot))
+        let ground = 1 - (flight?.support(at: distance) ?? 0)
+        return Grade(offset: stations[knot].distance - distance, before: slope(knot - 1) * ground,
+                     after: slope(knot) * ground)
     }
 
     public func restore(_ checkpoint: CangyunWalkCheckpoint) throws -> SIMD3<Float> {
@@ -214,7 +338,7 @@ public struct CangyunWalkRoute: Sendable {
     }
 
     public func contains(_ point: CangyunWalkPoint) -> Bool {
-        lies(point, within: distanceLimits, keeping: sideClearance) && !bodyBarrier.contains(point)
+        lies(point, within: distanceLimits, keeping: sideClearance) && bodyBarrier?.contains(point) != true
     }
 
     /// Whether `point` lies within `limits` along the corridor and at least `side` from its side edges.
@@ -247,6 +371,7 @@ public struct CangyunWalkRoute: Sendable {
     }
 
     private func slide(from a: CangyunWalkPoint, to b: CangyunWalkPoint) -> CangyunWalkPoint {
+        guard let bodyBarrier else { return b }
         let result = bodyBarrier.slide(from: a, to: b)
         // The outer wall can narrow as the traveller slides across a face.
         return result.distance == b.distance ? result : bounded(x: result.x, distance: result.distance)
@@ -301,10 +426,19 @@ extension CangyunWalkRoute: RestorableSurface {
 /// A lens keeps `OrbitCameraRig.cameraRadius` from the corridor's edges and ends, measured as the body's
 /// radius is: across the steepest side edge.
 extension CangyunWalkRoute: LensGround {
+    public func lensCeiling(at point: SIMD2<Float>) -> Float? {
+        let margin = OrbitCameraRig.cameraRadius
+        var lowest: Float?
+        for roof in roofs where -point.y >= roof.near - margin && -point.y <= roof.far + margin {
+            lowest = min(lowest ?? roof.height, roof.height)
+        }
+        return lowest.map { $0 - margin }
+    }
+
     public func lensGroundHeight(at point: SIMD2<Float>) -> Float? {
         let point = CangyunWalkPoint(x: point.x, distance: -point.y)
         guard lies(point, within: lensDistanceLimits, keeping: lensSideClearance),
-              !lensBarrier.contains(point) else { return nil }
+              lensBarrier?.contains(point) != true else { return nil }
         return section(at: point.distance).height
     }
 }

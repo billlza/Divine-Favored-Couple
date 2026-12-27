@@ -10,6 +10,8 @@ struct WorldStage: Sendable {
     private(set) var simulation: PlaySimulation<CangyunWalkRoute>
     /// What the road shows until the next frame: the traveller between her latest steps and the camera on her.
     private(set) var shown: PlayFrame
+    private(set) var performance: ChapterPerformance
+    private(set) var guide: JourneyGuide
 
     /// Places the traveller at `checkpoint`, or at the route's spawn facing along the road when there is none,
     /// and lets the camera settle behind her before the first picture is taken.
@@ -23,6 +25,10 @@ struct WorldStage: Sendable {
         shown = try simulation.advance(InputFrame(context: .world), frameSeconds: 0, directive: Self.settling,
                                        clearance: route.cameraClearance)
         self.simulation = simulation
+        shown = route.carried(shown)
+        performance = ChapterPerformance(route: route.id)
+        guide = try JourneyGuide(route: route)
+        try guide.observe(shown)
     }
 
     var route: CangyunWalkRoute { simulation.surface }
@@ -42,26 +48,35 @@ struct WorldStage: Sendable {
     }
 
     /// Whether the traveller has passed the town gate.
-    var isInTown: Bool { -simulation.motor.position.z >= route.townEntrance }
+    var isInTown: Bool { route.id == .pingxi && -simulation.motor.position.z >= route.townEntrance }
 
     /// What the road is made of where she stands: the town's paving past the gate, the forest's soil before it.
-    var ground: Ground { isInTown ? .stone : .soil }
+    var ground: Ground { -simulation.motor.position.z >= route.pavingStartsAt ? .stone : .soil }
 
     /// The name of the place she stands in.
     var location: String {
         if let district = route.district(at: -simulation.motor.position.z) { return district }
-        switch route.id {
-        case .pingxi: return isInTown ? "平西镇街口" : "平西镇外树林"
-        }
+        // Every non-Pingxi layout supplies its initial district at decode time.
+        return isInTown ? "平西镇街口" : "平西镇外树林"
     }
 
     /// Runs one rendered frame of the road; see `PlaySimulation.advance`. The camera keeps clear of the
     /// route's edges and ground. When it throws, nothing has changed.
     mutating func advance(_ input: InputFrame, frameSeconds: Double, directive: PlayDirective) throws(PlayFault) -> PlayFrame {
         let route = route
-        let frame = try simulation.advance(input, frameSeconds: frameSeconds, directive: directive,
-                                           clearance: route.cameraClearance)
-        shown = frame
-        return frame
+        var next = simulation
+        let frame = try next.advance(input, frameSeconds: frameSeconds, directive: directive,
+                                     clearance: route.cameraClearance)
+        if directive.simulationRuns, directive.inputContext == .world {
+            do { try guide.observe(frame) }
+            catch { throw .interaction(error) }
+        }
+        simulation = next
+        if directive.ambienceRuns, directive.simulationRuns, frameSeconds <= FixedStepClock.longestInterval {
+            performance.advance(distance: -frame.traveller.position.z,
+                                seconds: Float(min(frameSeconds, AmbienceClock.longestStep)))
+        }
+        shown = route.carried(frame)
+        return shown
     }
 }

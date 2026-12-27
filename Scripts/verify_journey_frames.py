@@ -1,0 +1,73 @@
+"""Require the saved views from a fresh full game test run on each Mac."""
+
+import hashlib
+from pathlib import Path
+import struct
+import sys
+
+# Lower bounds per location, including the spawn. Adding a frame never
+# masks a missing close-up: the numbered sequence has to be contiguous.
+VIEWS = {
+    "wanqing": 8,
+    "qingyun": 7,
+    "jiange": 9,
+    "wetland": 10,
+    "zhongzhou": 7,
+    "ruins": 10,
+    "wilds": 7,
+    "yueying": 8,
+    "cangbo": 9,
+    "youdu": 9,
+    "north_gate": 8,
+    "wedding": 11,
+    "canglan": 7,
+    "fire_bridge": 9,
+    "tower_city": 10,
+    "sea_palace": 10,
+    "abyss": 9,
+    "daluo": 10,
+}
+CUES = ["qingyun", "zhongzhou", "north_gate", "sea_palace", "daluo"]
+
+
+def require_frame(url):
+    data = url.read_bytes()
+    if url.suffix == ".png":
+        if (
+            data[:8] != b"\x89PNG\r\n\x1a\n"
+            or len(data) < 24
+            or struct.unpack(">II", data[16:24]) != (1600, 1000)
+            or data[-8:-4] != b"IEND"
+        ):
+            raise ValueError(f"Missing or damaged Metal capture {url.name}")
+    elif data[:2] != b"\xff\xd8" or data[-2:] != b"\xff\xd9":
+        raise ValueError(f"Damaged atlas capture {url.name}")
+    return hashlib.sha256(data).digest()
+
+
+def verify(walk, atlas):
+    profiles = Path(__file__).resolve().parents[1] / "Sources/GameKernel/Config"
+    locations = {f.stem[len("cangyun_walk_") :] for f in profiles.glob("cangyun_walk_*.json")}
+    expected = set(VIEWS) | {"pingxi"}
+    if expected != locations:
+        raise ValueError(f"Update the capture list for {locations ^ expected}")
+    for name in sorted(locations):
+        files = [atlas / f"{name}-{label}.jpg" for label in ("model", "orbit", "clay")]
+        if len(set(map(require_frame, files))) != 3:
+            raise ValueError(f"{name}: orbit and clay controls did not change the presentation")
+    for name, count in VIEWS.items():
+        frames = {require_frame(walk / f"Walk_{name}_{i}.png") for i in range(count)}
+        if len(frames) != count:
+            raise ValueError(f"Repeated camera on {name}")
+    for name in CUES:
+        start, _, played = [
+            require_frame(walk / f"Event_{name}_{pose}.png") for pose in ("start", "repeat", "played")
+        ]
+        if start == played:
+            raise ValueError(f"No visible change in the {name} event")
+    print(f"Verified {3 * len(locations)} atlas, {sum(VIEWS.values())} walking and {3 * len(CUES)} event captures")
+
+
+if __name__ == "__main__":
+    root = Path(sys.argv[1])
+    verify(root, Path(sys.argv[2]) if len(sys.argv) > 2 else root)

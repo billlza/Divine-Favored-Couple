@@ -18,6 +18,9 @@ public struct SurfacePlacement: Equatable, Sendable {
 ///
 /// Points are world ground coordinates: the first component is the world's x and the second its z.
 public protocol WalkableSurface: Sendable {
+    /// The lens follows the person outdoors, or occupies a checked eye point in tight quarters.
+    var cameraSubject: OrbitCameraRig.Subject.Shape { get }
+
     /// Whether a body centred on `point` stands on the surface.
     func isWalkable(_ point: SIMD2<Float>) -> Bool
 
@@ -28,6 +31,10 @@ public protocol WalkableSurface: Sendable {
     /// stops at the ends of the surface; from a start outside the surface, or by a displacement that is
     /// not finite, it does not move.
     func resolveMove(from start: SIMD2<Float>, by displacement: SIMD2<Float>) -> SIMD2<Float>
+}
+
+extension WalkableSurface {
+    public var cameraSubject: OrbitCameraRig.Subject.Shape { .traveller }
 }
 
 /// Ground whose standing places a save keeps as they are, so that play resumes where the body stood.

@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "yueying.bridge.inspect",
+      "position": {
+        "x": -0.188,
+        "y": 2.722,
+        "z": 14.4
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿桥看水",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "yueying.bridge"
+    },
+    {
+      "id": "yueying.monkey.inspect",
+      "position": {
+        "x": 2.857,
+        "y": 3.571,
+        "z": -11.757
+      },
+      "radius": 5.57,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看看阶旁的小猴",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "yueying.monkey"
+    },
+    {
+      "id": "yueying.moon.inspect",
+      "position": {
+        "x": 0.188,
+        "y": 4.31,
+        "z": -36.18
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望月洞门",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "yueying.moon"
+    }
+  ]
+}
