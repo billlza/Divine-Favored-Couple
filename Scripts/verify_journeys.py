@@ -13,12 +13,43 @@ from verify_walk_assets import ART, ROOT, WALK, digest, mesh_buffer
 sys.path[:0] = [str(ART / "Journeys"), str(ART / "Atlas")]
 from book import ATLAS, MODELS, SITES, route_file, PathProfile
 from clearance import sweep
+from orbit import atlas_shot
+from architecture import FACADES, layer_file
 from verify_atlas import SHOTS, check_mesh
 
 APP = ROOT / "Sources/DivineFavoredCoupleApp"
 KERNEL = ROOT / "Sources/GameKernel"
 LAYOUT = np.dtype([("shape", "<f4", 8), ("tint", "<f2", 4)])
+INSPECTIONS = {
+    "century_avenue": {"century_avenue.traffic", "century_avenue.city", "century_avenue.lions"},
+    "ascension_desk": {"ascension_desk.wait", "ascension_desk.bell", "ascension_desk.portrait"},
+    "lotus_sea": {"lotus_sea.blaze", "lotus_sea.blade"},
+    "night_camp": {"night_camp.signal", "night_camp.report"},
+    "arena_final": {"arena_final.doors", "arena_final.last"},
+    "execution_dais": {"execution_dais.answer", "execution_dais.breath"},
+    "gate_mirror": {"gate_mirror.watch", "gate_mirror.silent"},
+    "soul_room": {"soul_room.ring", "soul_room.room"},
+    "spirit_mine": {"spirit_mine.sky"},
+    "clear_pool": {"clear_pool.bow"},
+    "longteng": {"longteng.dim", "longteng.blade"},
+    "lingxi": {"lingxi.plants", "lingxi.falls"},
+    "hunter_house": {"hunter_house.basket", "hunter_house.meal"},
+}
+
 ANCHORS = {
+    "century_avenue": {"sequence"},
+    "ascension_desk": {"sequence"},
+    "lotus_sea": {"sequence"},
+    "night_camp": {"sequence"},
+    "arena_final": {"sequence"},
+    "execution_dais": {"sequence"},
+    "gate_mirror": {"sequence"},
+    "soul_room": {"sequence"},
+    "spirit_mine": {"sequence"},
+    "clear_pool": {"sequence"},
+    "longteng": {"sequence"},
+    "lingxi": {"sequence"},
+    "hunter_house": {"sequence"},
     "coliseum": {"sequence"},
     "heaven_gate": {"sequence"},
     "kunlun_peak": {"sequence"},
@@ -37,11 +68,26 @@ ANCHORS = {
     "vault": {"sequence"},
     "zhenwu": {"sequence"},
     "jiange": {"flyingSword"},
+    "pingxi_flight": {"flyingSword", "escort"},
     "zhongzhou": {"westernPeak", "easternPeak"},
     "wedding": {"escort"},
     "canglan": {"speaker"},
 }
 REQUIRED = {
+    "lotus_sea": {"carminePetal", "karmaSea", "karmaFlame", "alloy", "sparks", "oath", "flame"},
+    "night_camp": {"vortex", "watchWard", "alloy", "flame", "lantern", "foliage"},
+    "arena_final": {"cheer", "fingerLight", "rune", "alloy", "lantern"},
+    "execution_dais": {"cinnabar", "oath", "alloy", "sparks", "cloudDeck"},
+    "century_avenue": {"movingGlass","alloy","cloudSteel","riverMist","polished","lantern","foliage"},
+    "ascension_desk": {"portraitGlass", "alloy", "lantern", "cloudDeck", "silk"},
+    "gate_mirror": {"livingGlass","snow","flakes","drift"},
+    "soul_room": {"polished", "lantern", "stars"},
+    "spirit_mine": {"pelt", "divination", "stars"},
+    "clear_pool": {"water", "foliage", "petals"},
+    "longteng": {"polished", "lantern"},
+    "lingxi": {"cascade", "petals", "water", "spindrift"},
+    "hunter_house": {"flame", "polished"},
+    "pingxi_flight": {"cloudDeck", "glider", "foliage", "petals"},
     "cloud_kiosk": {"alpine"},
     "coliseum": {"worldRing", "flags"},
     "demon_tower": {"pelt", "swallowed"},
@@ -103,6 +149,7 @@ def catalog():
     require(ids == expected, f"Missing or unknown profiles: {ids ^ expected}")
     require({p.stem for p in MODELS.glob("*.blend")} == set(SITES), "Unpaired Blender project")
     require({p.stem for p in ATLAS.glob("*.usdc")} == expected, "Unpaired USD stage")
+    require({p.stem for p in (ATLAS / "Layers").glob("*.usdc")} == set(FACADES), "Unpaired geometry layer")
     require(
         {p.stem for p in (KERNEL / "Config").glob("interactables_*.json")}
         == {"interactables_" + name for name in ids},
@@ -133,8 +180,18 @@ def tile(folder, name):
     require(path.is_file() and path.stat().st_size > 64, f"Missing tile {path}")
 
 
-def vista(name, source, triangles):
+def check_sublayer(name, layer, directory):
+    wanted = [layer_file(name)] if name in FACADES else []
+    require(list(layer.subLayerPaths) == wanted, f"{name}: unexpected sublayer composition")
+    if wanted:
+        data = directory / wanted[0]
+        require(data.is_file() and layer.customLayerData.get("architectureSHA256") == digest(data),
+                f"{name}: missing or stale architecture")
+
+
+def vista(name, source, triangles, lighting):
     stage = Usd.Stage.Open(str(ATLAS / (name + ".usdc")))
+    check_sublayer(name, stage.GetRootLayer(), ATLAS)
     require(stage and stage.GetRootLayer().customLayerData.get("sourceSHA256") == source, f"{name}: stale vista")
     require(
         UsdGeom.GetStageUpAxis(stage) == "Y" and UsdGeom.GetStageMetersPerUnit(stage) == 1,
@@ -170,14 +227,19 @@ def vista(name, source, triangles):
         np.linalg.norm(np.subtract(shot["aim"], shot["eye"])) > 0.1 and 10 <= shot["lens"] <= 145,
         f"{name}: invalid first view",
     )
+    expected = atlas_shot(name, lighting, used)
+    require(shot.keys() == expected.keys(), f"{name}: unmatched camera metadata")
+    for field, value in expected.items():
+        require(shot[field] == value, f"{name}: stale orbit {field}")
     return used
 
 
 def verify_coat(name, manifest, tint, indices):
     """Partial guard-hair colours must not bleach all of the parent's materials."""
-    if name not in {"tiger_spire", "demon_tower"}:
+    fur = {"tiger_spire": "Detail_ochreFur", "demon_tower": "Detail_sable", "spirit_mine": "Detail_ivoryFur"}
+    if name not in fur:
         return
-    required = "Detail_ochreFur" if name == "tiger_spire" else "Detail_sable"
+    required = fur[name]
     total = 0
     for part, material in zip(manifest["parts"], manifest["materials"], strict=True):
         if material["name"] == "Detail_iron":
@@ -195,6 +257,64 @@ def verify_coat(name, manifest, tint, indices):
         require(np.all(dye <= ceiling + 0.002), f"{name}: paint bleaches {required}")
         total += np.count_nonzero(dye[:, 0] < 0.83 * ceiling[0])
     require(total > 1200, f"{name}: missing dyed guard hairs on {required}")
+
+
+def face_guard(data):
+    points, normals, indices = (np.asarray(data[k]) for k in ("points","normals","indices"))
+    require(
+        points.ndim==2 and normals.shape==points.shape and 500<=len(points)<=8192 and points.shape[1]==3
+        and np.isfinite(points).all() and np.isfinite(normals).all()
+        and np.allclose(np.linalg.norm(normals,axis=1),1,atol=0.0001)
+        and np.all(points>=[-.095,1.425,-.155]) and np.all(points<=[.095,1.64,-.03]),
+        "Arena face guard is outside its bind space",
+    )
+    require(
+        indices.ndim==1 and indices.dtype.kind in "iu" and 1500<=indices.size<=50000 and indices.size%3==0
+        and indices.min()>=0 and indices.max()<len(points),
+        "Arena face guard has invalid indices",
+    )
+    a,b,c=points[indices.reshape(-1,3)].transpose(1,0,2)
+    require(np.all(np.linalg.norm(np.cross(b-a,c-a),axis=1)>1e-10),"Collapsed mask triangles")
+
+
+def verify_aperture(name, manifest, vertices, indices):
+    disks = [
+        (p, manifest["materials"][p["material"]])
+        for p in manifest["parts"]
+        if manifest["materials"][p["material"]]["journeySurface"] in {"livingGlass","portraitGlass"}
+    ]
+    require(len(disks) == int(name in {"gate_mirror","ascension_desk"}), f"{name}: expected exactly one live view in a mirror scene")
+    if not disks:
+        return
+    part, material = disks[0]
+    require(not ({"texture", "surfaceMap", "reflection"} & material.keys()), f"{name}: live disk must be untextured")
+    if name == "gate_mirror":
+        require(material["journeySurface"] == "livingGlass" and "anchor" not in part and "track" not in part,
+                f"{name}: live disk must be stationary")
+        diameter = (2., 4.)
+    else:
+        track = part.get("track")
+        joints = manifest.get("motion",{}).get("tracks",[])
+        require(material["journeySurface"] == "portraitGlass" and part.get("anchor") == "sequence"
+                and type(track) is int and 0 <= track < len(joints)
+                and joints[track]["name"] == "Yu Ci | wrist"
+                and not {"hemScale","appearance"} & joints[track].keys(),
+                f"{name}: glass must follow the rigid wrist")
+        diameter = (.21, .35)
+    start = part["firstIndex"]
+    shape = vertices[indices[start : start + part["indexCount"]]]
+    span = np.ptp(shape[:, :3], axis=0)
+    require(
+        diameter[0] <= span[0] <= diameter[1] and abs(span[1] - span[0]) < 0.001 and span[2] < 0.001,
+        f"{name}: invalid aperture plane",
+    )
+    centre = (shape[:, :2].max(axis=0) + shape[:, :2].min(axis=0)) * 0.5
+    mapped = (shape[:, :2] - centre) / [span[0], -span[1]]
+    require(
+        np.sum(mapped**2, axis=1).max() <= 0.25001
+        and np.linalg.norm(mapped + 0.5 - shape[:, 4:6], axis=1).max() < 0.0001,
+        f"{name}: wrong live image coordinates",
+    )
 
 
 def buffers(name, manifest):
@@ -222,6 +342,7 @@ def buffers(name, manifest):
     )
     require(np.max(np.abs(values[:, 6:8])) <= 1.00001, f"{name}: invalid octahedral normal")
     verify_coat(name, manifest, tint, indices)
+    verify_aperture(name, manifest, values, indices)
     ao = values[:, 3]
     require(
         0 <= ao.min() and 0.1 < ao.max() <= 1 and np.count_nonzero(ao > 0.01) > 1000,
@@ -273,6 +394,12 @@ def check_motion(name, doc, expected):
     )
     for track in tracks:
         require(1 <= len(track["name"].encode("utf-8")) <= 128, f"{name}: invalid track label")
+        if "hemScale" in track:
+            folds=np.asarray(track["hemScale"],dtype=float)
+            require(folds.shape==(data.shape[1],) and np.isfinite(folds).all()
+                    and folds.min()>=.22 and folds.max()<=1.18 and abs(folds[clip["still"]]-1)<.0001
+                    and np.allclose(track["samples"],[0,0,0,0,0,0,1],atol=1e-5,rtol=0),
+                    f"{name}: invalid hem contraction")
         if "appearance" in track:
             a, b, c, d = track["appearance"]
             end = (data.shape[1] - 1) / clip["fps"]
@@ -295,6 +422,28 @@ def check_motion(name, doc, expected):
     require((delta > np.sqrt(0.5)).all(), f"{name}: discontinuous angular motion")
 
 
+def validate_inspections(name, shots, items):
+    required = INSPECTIONS.get(name, set())
+    if shots is None:
+        require(not required, f"{name}: missing study cameras")
+        return
+    require(isinstance(shots, list) and len(shots) == len(required) > 0, f"{name}: wrong study camera count")
+    require({row["note"] for row in shots} == required, f"{name}: unknown or duplicate camera")
+    for row in shots:
+        item = next((x for x in items if x["dialogue"] == row["note"]), None)
+        require(item is not None, f"{name}: view without a note")
+        origin = np.array([item["position"][a] for a in "xyz"])
+        lens = row["fieldOfView"]
+        require(10 <= lens <= 120, f"{name}: invalid lens")
+        eye, target = (np.array(row[k], dtype="f") for k in ("eye", "target"))
+        for p in (eye, target):
+            require(
+                p.shape == (3,) and np.linalg.norm(p - origin) <= item["radius"] + 6, f"{name}: misplaced study"
+            )
+        axis = target - eye
+        require(np.hypot(axis[0], axis[2]) > 1.0e-4 * np.linalg.norm(axis), f"{name}: degenerate study camera")
+
+
 def validate_lighting(name, rig):
     """Mirror the specialisation and physical ranges the Metal pass reads."""
     sources = rig["lamps"]
@@ -312,7 +461,10 @@ def validate_lighting(name, rig):
     require(("swell" in rig) == (name == "gale"), f"{name}: inconsistent sea state")
     if "swell" in rig:
         require(0.01 <= rig["swell"] <= 1.0, f"{name}: invalid swell")
-    require(("mistBank" in rig) == (name == "sword_mist"), f"{name}: inconsistent mist volume")
+    require(
+        ("mistBank" in rig) == (name in {"sword_mist", "pingxi_flight", "lingxi"}),
+        f"{name}: inconsistent mist volume",
+    )
     if "mistBank" in rig:
         near, far, edge, extinction = rig["mistBank"]
         require(
@@ -352,6 +504,12 @@ def check(name, kinds):
     check_motion(name, doc, "sequence" in ANCHORS.get(name, set()))
     rig = doc["lighting"]
     validate_lighting(name, rig)
+    if "inspections" in doc or name in INSPECTIONS:
+        items = read(route_file(name).parent / f"interactables_{name}.json")["interactables"]
+        validate_inspections(name, doc.get("inspections"), items)
+    require(("faceGuard" in doc) == (name == "arena_final"), f"{name}: wrong head attachment")
+    if "faceGuard" in doc:
+        face_guard(doc["faceGuard"])
     lengths = len(doc["parts"])
     require(
         1 <= lengths <= 256 and len(doc["instances"]) == len(doc["materials"]) == lengths, f"{name}: part mismatch"
@@ -382,7 +540,7 @@ def check(name, kinds):
     require(cursor == buffers(name, doc), f"{name}: unrendered indices")
     rendered = set()
     if name not in SHOTS:
-        rendered = vista(name, doc["sourceBlendSHA256"], cursor // 3)
+        rendered = vista(name, doc["sourceBlendSHA256"], cursor // 3, rig)
     print(f"{name}: {cursor // 3:,} triangles, {lengths} batches, {len(anchors)} moving groups", flush=True)
     return rendered
 

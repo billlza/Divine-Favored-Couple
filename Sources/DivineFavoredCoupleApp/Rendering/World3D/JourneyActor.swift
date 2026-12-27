@@ -13,12 +13,24 @@ struct JourneyActor {
     let pose: [simd_float4x4]
     private let coverage: [Float]
 
+    /// Only a shared flight has two independently transformed anchors. The
+    /// leader keeps walking when the blade vanishes. Depth and colour use
+    /// exactly the same placements, including a reverse trip.
+    private struct Landing {
+        let feet: SIMD3<Float>
+        let step: SIMD2<Float>
+        let bladeOpacity: Float
+    }
+    private let landing: Landing?
+
     init?(route: CangyunWalkRoute, rider: WorldFrame.Figure, time: Float, sun: SIMD3<Float>) {
         let origin: SIMD3<Float>
         let yaw: Float
         let stride: SIMD2<Float>
         let span: Float
         var moving = true
+        let company = route.sharedFlight(for: rider.position)
+        landing = company.map { Landing(feet: $0.leader, step: rider.stride, bladeOpacity: $0.bladeOpacity) }
         switch route.id {
         case .wedding:
             part = .escort
@@ -27,7 +39,7 @@ struct JourneyActor {
             origin = rider.position + SIMD3(0, height, 0)
             stride = rider.stride
             span = 1.74
-        case .jiange:
+        case .jiange, .pingxiFlight:
             guard let dock = route.swordPosition(for: rider.position) else { return nil }
             part = .flyingSword
             origin = dock
@@ -56,11 +68,11 @@ struct JourneyActor {
         case .escort:
             ground = origin + SIMD3(-0.676 * cos(yaw) + 0.09 * sin(yaw), 0,
                                     -0.676 * sin(yaw) - 0.09 * cos(yaw))
-        case .flyingSword: ground = origin + SIMD3(-0.93, 0.12, -1.524)
+        case .flyingSword: ground = company?.leader ?? (origin + SIMD3(-0.93, 0.12, -1.524))
         default: ground = origin
         }
         contact = SIMD4(ground, 0.51)
-        let focus = (moving ? ground : origin) + SIMD3(0, 0.89, 0)
+        let focus = (moving || company != nil ? ground : origin) + SIMD3(0, 0.89, 0)
         pose = []
         coverage = []
         shadow = Self.light(focus: focus, span: span, sun: sun)
@@ -68,6 +80,7 @@ struct JourneyActor {
 
     init(motion: JourneyMotion, frame: WorldFrame, sun: SIMD3<Float>) {
         part = .sequence
+        landing = nil
         let phase = frame.performance?.phase(reduceMotion: frame.reduceMotion)
         let forming = frame.scene?.route == .thunderBasin
         placement = SIMD4(0, 0, 0, forming ? -1 : 0)
@@ -99,12 +112,26 @@ struct JourneyActor {
 
     static let resolution = 512
 
-    func opacity(track: Int?) -> Float { track.map { coverage[$0] } ?? 1 }
+    func drives(_ anchor: CangyunRuntimeScene.Anchor?) -> Bool {
+        anchor == part || (landing != nil && anchor == .escort)
+    }
 
-    func applying(to source: WalkDaylight.Frame, opacity: Float = 1) -> WalkDaylight.Frame {
+    func opacity(for anchor: CangyunRuntimeScene.Anchor?, track: Int?) -> Float {
+        if let landing, anchor == .flyingSword { return landing.bladeOpacity }
+        return track.map { coverage[$0] } ?? 1
+    }
+
+    func applying(to source: WalkDaylight.Frame, anchor: CangyunRuntimeScene.Anchor?,
+                  opacity: Float) -> WalkDaylight.Frame {
         var result = source
-        result.anchor = placement
-        result.escort = step
+        if let landing, anchor == .escort {
+            // Local +d faces the path. Use a gait centred between Chen's feet.
+            result.anchor = SIMD4(landing.feet, 2)
+            result.escort = SIMD4(1, 0, landing.step.x, landing.step.y)
+        } else {
+            result.anchor = placement
+            result.escort = step
+        }
         result.escortGround = contact
         if opacity < 1 {
             result.anchor.w = -2
@@ -141,12 +168,14 @@ extension CangyunRuntimeScene {
         encoder.setVertexBuffer(vertices, offset: 0, index: 0)
         let light = WalkDaylight.Frame(projection: actor.shadow.lightViewProjectionMatrix, eyeTime: .zero)
         var boundOpacity: Float?
-        for batch in batches where parts[batch.part].anchor == actor.part {
+        var boundAnchor: Anchor?
+        for batch in batches where actor.drives(parts[batch.part].anchor) {
             let part = parts[batch.part]
-            let opacity = actor.opacity(track: part.track)
+            let opacity = actor.opacity(for: part.anchor, track: part.track)
             guard opacity > 0, materials[part.material].journeySurface.castsShadow else { continue }
-            if opacity != boundOpacity {
-                var uniform = actor.applying(to: light, opacity: opacity)
+            if opacity != boundOpacity || part.anchor != boundAnchor {
+                boundAnchor = part.anchor
+                var uniform = actor.applying(to: light, anchor: part.anchor, opacity: opacity)
                 encoder.setVertexBytes(&uniform, length: MemoryLayout<WalkDaylight.Frame>.stride, index: 1)
                 boundOpacity = opacity
             }

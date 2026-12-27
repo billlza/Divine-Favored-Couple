@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "hunter_house.loss",
+      "lines": [
+        {
+          "id": "hunter_house.loss.note",
+          "speaker": "父亲的猎径",
+          "text": "刘翠娥说起相依为命的父亲。他前些天上山打猎，没能从狼群中回来。"
+        }
+      ]
+    },
+    {
+      "id": "hunter_house.basket",
+      "lines": [
+        {
+          "id": "hunter_house.basket.note",
+          "speaker": "家里的存粮",
+          "text": "篮子里能拿出来的只有一些野菜和山上摘的蘑菇。还有两颗鸡蛋，她一直仔细收着。"
+        }
+      ]
+    },
+    {
+      "id": "hunter_house.meal",
+      "lines": [
+        {
+          "id": "hunter_house.meal.note",
+          "speaker": "两颗鸡蛋",
+          "text": "两颗蛋上都没有一点灰。为了招待两位恩人，她把家里仅有的鸡蛋都拿了出来。"
+        }
+      ]
+    }
+  ]
+}

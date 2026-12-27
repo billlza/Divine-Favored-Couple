@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "night_camp.night.inspect",
+      "position": {
+        "x": -0.413,
+        "y": 3.172,
+        "z": 29.121
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向两界通道",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "night_camp.night"
+    },
+    {
+      "id": "night_camp.signal.inspect",
+      "position": {
+        "x": 1.031,
+        "y": 3.467,
+        "z": 4.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看守军如何应对",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "night_camp.signal"
+    },
+    {
+      "id": "night_camp.report.inspect",
+      "position": {
+        "x": 0,
+        "y": 3.467,
+        "z": -22.014
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "到营帐前听急报",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "night_camp.report"
+    }
+  ]
+}

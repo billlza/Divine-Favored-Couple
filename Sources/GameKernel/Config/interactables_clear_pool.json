@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "clear_pool.shore.inspect",
+      "position": {
+        "x": -0.871,
+        "y": 5.625,
+        "z": 26.641
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听潭前的声音",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "clear_pool.shore"
+    },
+    {
+      "id": "clear_pool.white.inspect",
+      "position": {
+        "x": 0.71,
+        "y": 2.786,
+        "z": 2.131
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "辨认剑阁弟子",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "clear_pool.white"
+    },
+    {
+      "id": "clear_pool.bow.inspect",
+      "position": {
+        "x": 0.041,
+        "y": 2.786,
+        "z": -15.526
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "等两人见礼",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "clear_pool.bow"
+    }
+  ]
+}

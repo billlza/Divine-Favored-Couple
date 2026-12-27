@@ -13,6 +13,7 @@ final class AtlasLandscape {
         let lens, far, fog, sunPower: Double
         let lamps: [Lamp]
         let sky: String
+        let geometryLayer: String?
         let tiles: [String]
     }
 
@@ -36,6 +37,11 @@ final class AtlasLandscape {
             guard tile == (tile as NSString).lastPathComponent,
                   FileManager.default.fileExists(atPath: directory.appendingPathComponent("Surfaces").appendingPathComponent(tile).path)
             else { throw StageAssetError.missing(tile) }
+        }
+        if let layer = shot.geometryLayer {
+            guard layer == "Layers/" + id + ".usdc",
+                  FileManager.default.fileExists(atPath: directory.appendingPathComponent(layer).path)
+            else { throw StageAssetError.missing(id) }
         }
         let model = directory.appendingPathComponent(id + ".usdc")
         scene = try SCNScene(url: model, options: [.convertToYUp: true])

@@ -45,6 +45,91 @@ final class ChapterTraversalTests: XCTestCase {
         }
     }
 
+    func testTheForestLandingCanBeRetracedWithoutLosingEitherRider() throws {
+        let route = try CangyunWalkRoute.load(.pingxiFlight)
+        let flight = try XCTUnwrap(route.flight)
+        XCTAssertTrue(flight.startsAirborne)
+        XCTAssertEqual(flight.support(at: route.extent.lowerBound), 1)
+        let lens = SIMD2<Float>(-2.68, 34)
+        XCTAssertFalse(route.isWalkable(lens))
+        XCTAssertNotNil(route.lensGroundHeight(at: lens))
+        XCTAssertNil(route.lensGroundHeight(at: SIMD2(-2.68, -11)))
+        let temple = try CangyunWalkRoute.load(.jiange)
+        XCTAssertNil(temple.sharedFlight(for: .zero))
+        XCTAssertFalse(try XCTUnwrap(temple.flight).startsAirborne)
+        let sun = simd_normalize(SIMD3<Float>(1, 2, 1))
+        for side: Float in [-1, 0, 1] {
+            var previous: SIMD3<Float>?
+            for sample in Array(-220...360) + Array((-220...360).reversed()) {
+                let d = flight.landing + Float(sample) * 0.01
+                let point = CangyunWalkPoint(x: 0.31 + side * 0.777, distance: d)
+                let feet = try route.restore(.init(route: .pingxiFlight, point: point, facing: .pi))
+                let pair = try XCTUnwrap(route.sharedFlight(for: feet))
+                let figure = WorldFrame.Figure(position: feet, facing: .pi, ground: feet.y)
+                let actor = try XCTUnwrap(JourneyActor(route: route, rider: figure, time: 0, sun: sun))
+                XCTAssertTrue(actor.drives(.escort) && actor.drives(.flyingSword))
+                XCTAssertFalse(actor.drives(.speaker))
+                XCTAssertEqual(actor.opacity(for: .escort, track: nil), 1)
+                XCTAssertEqual(actor.opacity(for: .flyingSword, track: nil), pair.bladeOpacity)
+                XCTAssertEqual(actor.contact, SIMD4(pair.leader, 0.51))
+                if let previous { XCTAssertLessThan(simd_distance(previous, pair.leader), 0.014) }
+                previous = pair.leader
+                XCTAssertEqual(feet.z - pair.leader.z, 1.08, accuracy: 0.00001)
+                if d <= flight.landing {
+                    XCTAssertEqual(feet.y, pair.leader.y)
+                    XCTAssertEqual(feet.x, pair.leader.x)
+                    XCTAssertEqual(pair.bladeOpacity, 1)
+                } else {
+                    let ground = try XCTUnwrap(route.height(at: .init(x: pair.leader.x, distance: -pair.leader.z)))
+                    XCTAssertEqual(pair.leader.y, ground)
+                    if d >= flight.landing + 1.3 { XCTAssertEqual(pair.bladeOpacity, 0) }
+                }
+            }
+        }
+    }
+
+    func testMirrorTracksTheRingWithoutChangingTheVisitorsSavedWorld() throws {
+        let route = try CangyunWalkRoute.load(.gateMirror)
+        let start = CangyunWalkPoint(x: 0.061, distance: 12.947)
+        var stage = try WorldStage(route: route, checkpoint: .init(route: .gateMirror, point: start, facing: 0),
+                                   clips: LegacyLocomotion.walkOnly(), settings: .init())
+        let opening = try XCTUnwrap(stage.character)
+        XCTAssertTrue(route.id.isObserver)
+        XCTAssertTrue(route.id.needsHeroine)
+        XCTAssertFalse(route.id.hasIndependentHeroine)
+        let checkpoint = stage.checkpoint
+        let visitor = stage.shown.traveller
+        XCTAssertNotEqual(visitor.position, opening.figure.position)
+        var look = InputFrame(context: .world, device: .keyboardMouse)
+        look.lookRadians.x = .pi / 2
+        _ = try stage.advance(look, frameSeconds: 1.0 / 30, directive: walking)
+        XCTAssertEqual(stage.character?.gaze, opening.gaze)
+        for _ in 0..<74 {
+            _ = try stage.advance(InputFrame(context: .world), frameSeconds: 1.0 / 30, directive: walking)
+        }
+        let inside = try XCTUnwrap(stage.character)
+        let other = try XCTUnwrap(stage.performance.viewedRoom)
+        XCTAssertEqual(stage.performance.age, other.age)
+        XCTAssertNotEqual(stage.performance.phase(reduceMotion: false), other.phase(reduceMotion: false))
+        XCTAssertNil(other.viewedRoom)
+        XCTAssertEqual(inside.figure.position, opening.figure.position)
+        XCTAssertGreaterThan(inside.figure.facing - opening.figure.facing, 0.4)
+        XCTAssertGreaterThan(inside.gaze.total.x, 0.1)
+        XCTAssertTrue(stage.shown.camera.atEyeLevel)
+        XCTAssertEqual(stage.shown.traveller.position, visitor.position)
+        XCTAssertEqual(stage.checkpoint.point, checkpoint.point)
+        XCTAssertEqual(stage.checkpoint.route, .gateMirror)
+        try roundTrip(stage, save: SaveState())
+        var settings = stage.settings
+        settings.reduceMotion = true
+        stage.settings = settings
+        let still = try XCTUnwrap(stage.character)
+        for _ in 0..<40 { _ = try stage.advance(look, frameSeconds: 1.0 / 30, directive: walking) }
+        XCTAssertEqual(stage.character?.figure, still.figure)
+        XCTAssertEqual(stage.character?.gaze, still.gaze)
+        XCTAssertLessThan(still.gaze.total.y, -0.1)
+    }
+
     func testWatchingTheStormNeverSubstitutesAnAirborneActorForTheSavedVisitor() throws {
         let route = try CangyunWalkRoute.load(.gale)
         let start = CangyunWalkPoint(x: 0, distance: -5)
@@ -122,6 +207,122 @@ final class ChapterTraversalTests: XCTestCase {
         }
         XCTAssertGreaterThan(-visiting.shown.traveller.position.z, -20)
         XCTAssertLessThan(simd_length(visiting.shown.gaze.total), 0.014)
+    }
+
+    func testAvenueTrafficKeepsItsPhaseOverMultipleCyclesWithoutMovingTheVisitor() throws {
+        var cue = ChapterPerformance(route: .centuryAvenue)
+        cue.advance(distance: -43, seconds: 1.0/60)
+        let still = cue.phase(reduceMotion: true)
+        cue.advance(distance: -43, seconds: 9.985)
+        XCTAssertEqual(try XCTUnwrap(cue.age), 9.985, accuracy: 0.0001)
+        cue.advance(distance: -43, seconds: 0.03)
+        XCTAssertEqual(try XCTUnwrap(cue.age), 0.015, accuracy: 0.0001)
+        cue.advance(distance: 12, seconds: 30.75)
+        XCTAssertEqual(try XCTUnwrap(cue.age), 0.765, accuracy: 0.0001)
+        XCTAssertEqual(cue.phase(reduceMotion: true), still)
+        var story = ChapterPerformance(route: .nightCamp)
+        story.advance(distance: 13.2, seconds: 0.1)
+        story.advance(distance: 13.2, seconds: 34.07)
+        XCTAssertEqual(story.age, 15.5)
+    }
+
+    func testTheRetreatHoldsForTheVisitorBeforeTheLotusOpens() throws {
+        var cue = ChapterPerformance(route: .lotusSea)
+        cue.advance(distance: -32, seconds: 0.016)
+        XCTAssertNil(cue.age)
+        cue.advance(distance: -24, seconds: 0.016)
+        for _ in 0..<360 { cue.advance(distance: -22, seconds: 0.05) }
+        XCTAssertEqual(cue.age, 2.375)
+        XCTAssertEqual(cue.phase(reduceMotion: true)?.originAndAge.w, 2.25)
+        cue.advance(distance: -4.71, seconds: 0.05)
+        let opening = try XCTUnwrap(cue.age)
+        XCTAssertGreaterThan(opening, 2.375)
+        cue.advance(distance: -7, seconds: 0.05)
+        XCTAssertGreaterThan(try XCTUnwrap(cue.age), opening)
+        var restored = ChapterPerformance(route: .lotusSea)
+        restored.advance(distance: 0, seconds: 0.05)
+        XCTAssertEqual(restored.age, 2.375)
+        XCTAssertEqual(restored.phase(reduceMotion: true)?.originAndAge.w, 10.5)
+    }
+
+    func testTheMistGateWaitsForThePlayerAndKeepsItsPlaceWhenTheyTurnBack() throws {
+        var cue = ChapterPerformance(route: .lingxi)
+        cue.advance(distance: -31, seconds: 0.02)
+        for _ in 0..<600 { cue.advance(distance: -23, seconds: 0.05) }
+        XCTAssertEqual(cue.age, 6)
+        let still = try XCTUnwrap(cue.phase(reduceMotion: true))
+        XCTAssertEqual(still.originAndAge.w, 4.16)
+        cue.advance(distance: -14.84, seconds: 0.05)
+        let resumed = try XCTUnwrap(cue.age)
+        XCTAssertGreaterThan(resumed, 6)
+        cue.advance(distance: -21, seconds: 0.05)
+        XCTAssertGreaterThan(try XCTUnwrap(cue.age), resumed)
+        var restored = ChapterPerformance(route: .lingxi)
+        restored.advance(distance: -13.44, seconds: 0.05)
+        XCTAssertEqual(restored.age, 6)
+        XCTAssertEqual(restored.phase(reduceMotion: true)?.originAndAge.w, 12.5)
+    }
+
+    func testLastBoutWaitsForTheAisleAndFollowsTheDistanceWalkedOnTheSand() throws {
+        let route = try CangyunWalkRoute.load(.arenaFinal)
+        let start = CangyunWalkPoint(x: 0, distance: -5.63)
+        let clips = try LegacyLocomotion.walkOnly()
+        var stage = try WorldStage(route: route, checkpoint: .init(route: route.id, point: start, facing: 0),
+                                   clips: clips, settings: .init())
+        let idle = InputFrame(context: .world)
+        let cue = try XCTUnwrap(ChapterPerformance.cue(for: .arenaFinal))
+        let pause = try XCTUnwrap(cue.intermission)
+        let mark = try XCTUnwrap(stage.character).figure
+        let visitor = stage.shown.traveller
+        XCTAssertTrue(route.id.isObserver && route.id.hasIndependentHeroine)
+        XCTAssertLessThan(mark.position.x, -19)
+        for _ in 0..<171 { _ = try stage.advance(idle, frameSeconds: 1.0/30, directive: walking) }
+        XCTAssertEqual(stage.performance.age, pause.seconds)
+        XCTAssertEqual(stage.character?.figure, mark)
+        XCTAssertEqual(stage.shown.traveller, visitor)
+        var walk = idle
+        walk.move = [0, 1]
+        for _ in 0..<97 where -stage.shown.traveller.position.z < pause.resumeAt {
+            _ = try stage.advance(walk, frameSeconds: 1.0/30, directive: walking)
+        }
+        XCTAssertGreaterThanOrEqual(-stage.shown.traveller.position.z, pause.resumeAt)
+        let stop = stage.checkpoint
+        let prior = stage.performance.age
+        _ = try stage.advance(idle, frameSeconds: 1.0/60, directive: reading)
+        XCTAssertEqual(stage.performance.age, prior)
+        var previous = try XCTUnwrap(stage.character).traveller
+        var planted = false
+        var advancing = false
+        var hit = false
+        for _ in 0..<574 {
+            _ = try stage.advance(idle, frameSeconds: 1.0/30, directive: walking)
+            let hero = try XCTUnwrap(stage.character)
+            let traveller = hero.traveller
+            let step = traveller.position.x - previous.position.x
+            XCTAssertGreaterThanOrEqual(step, 0)
+            XCTAssertLessThan(step, 0.067)
+            XCTAssertEqual(traveller.position.y, hero.ground)
+            XCTAssertEqual(traveller.position.z, ChapterCharacter.finalMark.z)
+            if traveller.travelWeight > 0.99 {
+                advancing = true
+                XCTAssertTrue(LocomotionClipSet.playbackRates.contains(traveller.cycle.rate))
+                let turn = traveller.gaitPhase - previous.gaitPhase
+                XCTAssertEqual((turn < 0 ? turn + 1 : turn) * traveller.cycle.stride, step, accuracy: 0.00002)
+            }
+            if stage.drape.strike > 0.98 {
+                XCTAssertEqual(hero.figure.position, ChapterCharacter.finalMark)
+                XCTAssertEqual(traveller.travelWeight, 0)
+                hit = true
+            }
+            if hit && stage.drape.strike == 0 { planted = true }
+            previous = traveller
+        }
+        XCTAssertTrue(advancing && hit && planted)
+        XCTAssertEqual(stage.performance.age, cue.duration)
+        XCTAssertEqual(stage.checkpoint.route, stop.route)
+        XCTAssertLessThan(abs(stage.checkpoint.point.distance - stop.point.distance), 1)
+        XCTAssertGreaterThan(simd_distance(stage.shown.traveller.position, previous.position), 12)
+        try roundTrip(stage, save: SaveState())
     }
 
     func testEarlyBoutsHoldUntilTheNorthernStandAndDoNotRestartOnBacktracking() throws {

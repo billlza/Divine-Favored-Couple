@@ -126,6 +126,10 @@ for layout in "$ROOT_DIR"/Sources/GameKernel/Config/cangyun_walk_*.json; do
     cmp "$assets/CangyunAtlas/$route.$ext" "$resources/CangyunAtlas/$route.$ext"
   done
 done
+for layer in "$assets"/CangyunAtlas/Layers/*.usdc; do
+  cmp "$layer" "$resources/CangyunAtlas/Layers/${layer##*/}"
+done
+cmp "$assets/Folio/ascension_bell.wav" "$resources/ascension_bell.wav"
 for tile in "$assets"/CangyunAtlas/Surfaces/Chapter_*.png; do
   cmp "$tile" "$resources/CangyunAtlas/Surfaces/${tile##*/}"
 done

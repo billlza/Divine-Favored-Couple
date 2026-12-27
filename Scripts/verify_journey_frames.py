@@ -44,9 +44,36 @@ VIEWS = {
     "kunlun_peak": 11,
     "heaven_gate": 12,
     "coliseum": 14,
+    "pingxi_flight": 11,
+    "hunter_house": 13,
+    "lingxi": 13,
+    "longteng": 14,
+    "clear_pool": 12,
+    "spirit_mine": 13,
+    "soul_room": 12,
+    "gate_mirror": 13,
+    "execution_dais": 13,
+    "arena_final": 17,
+    "night_camp": 17,
+    "lotus_sea": 14,
+    "ascension_desk": 19,
+    "century_avenue": 21,
     "daluo": 10,
 }
 CUES = [
+    "century_avenue",
+    "ascension_desk",
+    "lotus_sea",
+    "night_camp",
+    "arena_final",
+    "execution_dais",
+    "gate_mirror",
+    "soul_room",
+    "spirit_mine",
+    "clear_pool",
+    "longteng",
+    "lingxi",
+    "hunter_house",
     "coliseum",
     "heaven_gate",
     "kunlun_peak",
@@ -101,13 +128,47 @@ def verify(walk, atlas):
         frames = {require_frame(walk / f"Walk_{name}_{i}.png") for i in range(count)}
         if len(frames) != count:
             raise ValueError(f"Repeated camera on {name}")
+    details = (
+        "century_avenue.traffic", "century_avenue.city", "century_avenue.lions",
+        "ascension_desk.wait", "ascension_desk.bell", "ascension_desk.portrait",
+        "lotus_sea.blaze", "lotus_sea.blade",
+        "night_camp.signal", "night_camp.report",
+        "arena_final.doors", "arena_final.last",
+        "execution_dais.answer", "execution_dais.breath",
+        "gate_mirror.watch", "gate_mirror.silent",
+        "soul_room.ring",
+        "soul_room.room",
+        "spirit_mine.sky",
+        "clear_pool.bow",
+        "longteng.dim",
+        "longteng.blade",
+        "lingxi.plants",
+        "lingxi.falls",
+        "hunter_house.basket",
+        "hunter_house.meal",
+    )
+    for detail in details:
+        require_frame(walk / f"Detail_{detail}.png")
+    # The renderer compares centre and surround pixels. Ensure CI retains
+    # the controls as well as every presentation that those checks used.
+    mirrors = (
+        ("Mirror", ("wait", "hold", "turn")),
+        ("Glass", ("sleep", "awake", "lowered", "lit", "hold", "turn")),
+    )
+    for name, states in mirrors:
+        poses = {pose: require_frame(walk / f"{name}_{pose}.png") for pose in states}
+        unique = [v for k, v in poses.items() if k != "hold"]
+        if len(set(unique)) != len(unique):
+            raise ValueError(f"Missing mirror transition in {name}")
+    require_frame(walk / "Event_century_avenue_cycle.png")
     for name in CUES:
         start, _, played = [
             require_frame(walk / f"Event_{name}_{pose}.png") for pose in ("start", "repeat", "played")
         ]
         if start == played:
             raise ValueError(f"No visible change in the {name} event")
-    print(f"Verified {3 * len(locations)} atlas, {sum(VIEWS.values())} walking and {3 * len(CUES)} event captures")
+    print(f"Verified {3 * len(locations)} atlas, {sum(VIEWS.values())} walking, {len(details)} study, "
+          f"{sum(len(steps) for _,steps in mirrors)} mirror and {3 * len(CUES)+1} event captures")
 
 
 if __name__ == "__main__":

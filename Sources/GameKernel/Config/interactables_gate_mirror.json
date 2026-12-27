@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "gate_mirror.snow.inspect",
+      "position": {
+        "x": 0.034,
+        "y": 8.105,
+        "z": 23.37
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看雪里的界门",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "gate_mirror.snow"
+    },
+    {
+      "id": "gate_mirror.watch.inspect",
+      "position": {
+        "x": -1.25,
+        "y": 10.01,
+        "z": -7.73
+      },
+      "radius": 3.59,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看看风雪中的人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "gate_mirror.watch"
+    },
+    {
+      "id": "gate_mirror.silent.inspect",
+      "position": {
+        "x": 0.131,
+        "y": 10.44,
+        "z": -13.26
+      },
+      "radius": 3.751,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走近镜面",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "gate_mirror.silent"
+    }
+  ]
+}

@@ -30,7 +30,7 @@ struct WorldStage: Sendable {
         shown = route.carried(shown)
         performance = ChapterPerformance(route: route.id)
         guide = try JourneyGuide(route: route)
-        try guide.observe(shown)
+        try guide.observe(shown, allows: performance.allows)
     }
 
     var route: CangyunWalkRoute { simulation.surface }
@@ -74,7 +74,7 @@ struct WorldStage: Sendable {
         let frame = try next.advance(input, frameSeconds: frameSeconds, directive: directive,
                                      clearance: route.cameraClearance)
         if directive.simulationRuns, directive.inputContext == .world {
-            do { try guide.observe(frame) }
+            do { try guide.observe(frame, allows: performance.allows) }
             catch { throw .interaction(error) }
         }
         // Staging is a per-frame request. A dialogue or a player glance

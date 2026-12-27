@@ -27,27 +27,33 @@ public struct CangyunWalkCheckpoint: Codable, Equatable, Sendable {
 
 public struct CangyunWalkRoute: Sendable {
     public enum ID: String, Codable, CaseIterable, Sendable {
-        case wanqing, qingyun, jiange, wetland, zhongzhou, ruins, wilds, shelter, zhenwu
-        case skyBarge = "sky_barge", tigerSpire = "tiger_spire", thunderBasin = "thunder_basin"
-        case peachIsle = "peach_isle", vault, yueying, cangbo, nightclub, pingxi, youdu
-        case tigerSword = "tiger_sword", demonTower = "demon_tower", undercourt
-        case northGate = "north_gate", wedding, farewell, canglan, fireBridge = "fire_bridge"
-        case thunderPrison = "thunder_prison", cloudKiosk = "cloud_kiosk"
-        case kunlunPeak = "kunlun_peak", towerCity = "tower_city", coliseum, gale
-        case seaPalace = "sea_palace", abyss, heavenGate = "heaven_gate", swordMist = "sword_mist"
+        case wanqing, qingyun, jiange, wetland, lingxi, longteng, zhongzhou, ruins, wilds, shelter
+        case clearPool = "clear_pool", zhenwu, skyBarge = "sky_barge", tigerSpire = "tiger_spire"
+        case thunderBasin = "thunder_basin", peachIsle = "peach_isle", vault, yueying
+        case spiritMine = "spirit_mine", cangbo, nightclub, pingxiFlight = "pingxi_flight", pingxi
+        case hunterHouse = "hunter_house", youdu, tigerSword = "tiger_sword"
+        case demonTower = "demon_tower", undercourt, northGate = "north_gate", wedding, farewell
+        case canglan, soulRoom = "soul_room", gateMirror = "gate_mirror", fireBridge = "fire_bridge"
+        case thunderPrison = "thunder_prison", executionDais = "execution_dais"
+        case cloudKiosk = "cloud_kiosk", kunlunPeak = "kunlun_peak", towerCity = "tower_city"
+        case coliseum, arenaFinal = "arena_final", gale, seaPalace = "sea_palace", abyss
+        case nightCamp = "night_camp", lotusSea = "lotus_sea", ascensionDesk = "ascension_desk"
+        case heavenGate = "heaven_gate", centuryAvenue = "century_avenue", swordMist = "sword_mist"
         case daluo
 
         /// Chapters in which the source follows other people use a visitor's
         /// camera. A walking trail does not put Li Qingran into those events.
         public var isObserver: Bool {
             switch self {
-            case .wetland, .wilds, .shelter, .zhenwu, .tigerSpire, .thunderBasin, .peachIsle, .vault,
-                 .cangbo, .nightclub, .tigerSword, .demonTower, .undercourt, .canglan, .fireBridge,
-                 .thunderPrison, .cloudKiosk, .kunlunPeak, .towerCity, .coliseum, .gale, .seaPalace, .abyss,
-                 .heavenGate, .daluo:
+            case .wetland, .longteng, .wilds, .shelter, .clearPool, .zhenwu, .tigerSpire, .thunderBasin,
+                 .peachIsle, .vault, .spiritMine, .cangbo, .nightclub, .tigerSword, .demonTower,
+                 .undercourt, .canglan, .gateMirror, .fireBridge, .thunderPrison, .executionDais,
+                 .cloudKiosk, .kunlunPeak, .towerCity, .coliseum, .arenaFinal, .gale, .seaPalace, .abyss,
+                 .nightCamp, .lotusSea, .ascensionDesk, .heavenGate, .centuryAvenue, .daluo:
                 true
-            case .wanqing, .qingyun, .jiange, .zhongzhou, .ruins, .skyBarge, .yueying, .pingxi, .youdu,
-                 .northGate, .wedding, .farewell, .swordMist:
+            case .wanqing, .qingyun, .jiange, .lingxi, .zhongzhou, .ruins, .skyBarge, .yueying,
+                 .pingxiFlight, .pingxi, .hunterHouse, .youdu, .northGate, .wedding, .farewell,
+                 .soulRoom, .swordMist:
                 false
             }
         }
@@ -84,7 +90,7 @@ public struct CangyunWalkRoute: Sendable {
         let terrace: Terrace?
         let stations: [Station]
         let roofs: [Roof]?
-        let flight: Flight?
+        let flight: FlightLayout?
     }
 
     /// An overhead obstacle spans the corridor. Bounds include the thickness
@@ -138,11 +144,16 @@ public struct CangyunWalkRoute: Sendable {
     public let pavingStartsAt: Float
 
     /// The carrier has a horizontal deck even where the trajectory climbs.
-    public struct Flight: Decodable, Sendable {
+    private struct FlightLayout: Decodable {
+        let takeoff, landing: Float
+    }
+
+    public struct Flight: Sendable {
         public let takeoff, landing: Float
+        public let startsAirborne: Bool
 
         public func support(at distance: Float) -> Float {
-            let inside = min(distance - takeoff, landing - distance)
+            let inside = startsAirborne ? landing - distance : min(distance - takeoff, landing - distance)
             let t = max(0, min(1, inside / 0.72 + 0.5))
             return t * t * (3 - 2 * t)
         }
@@ -153,6 +164,7 @@ public struct CangyunWalkRoute: Sendable {
     public var townEntrance: Float { pavingStartsAt }
     public var cameraSubject: OrbitCameraRig.Subject.Shape {
         if id.isObserver { return .witness }
+        if id == .pingxiFlight { return .tandem }
         return roofs.isEmpty ? .traveller : .sheltered
     }
     public var extent: ClosedRange<Float> { distanceLimits }
@@ -250,12 +262,19 @@ public struct CangyunWalkRoute: Sendable {
             }
         }
         if let ride = layout.flight {
-            guard layout.id == .jiange, ride.takeoff.isFinite, ride.landing.isFinite,
-                  ride.takeoff > layout.spawn.distance + 1, ride.landing - ride.takeoff > 2,
-                  ride.landing < end - 1, rows.contains(where: { $0.distance == ride.takeoff }),
+            let startsAirborne = layout.id == .pingxiFlight
+            let validBoarding = startsAirborne
+                ? ride.takeoff == rows[0].distance && layout.spawn.distance + 1 < ride.landing
+                : layout.id == .jiange && ride.takeoff > layout.spawn.distance + 1
+            guard validBoarding, ride.takeoff.isFinite, ride.landing.isFinite,
+                  ride.landing - ride.takeoff > 2, ride.landing < end - 1,
+                  rows.contains(where: { $0.distance == ride.takeoff }),
                   rows.contains(where: { $0.distance == ride.landing }) else { throw RouteError.invalidLayout(layout.id) }
-        } else if layout.id == .jiange { throw RouteError.invalidLayout(layout.id) }
-        flight = layout.flight
+            flight = Flight(takeoff: ride.takeoff, landing: ride.landing, startsAirborne: startsAirborne)
+        } else {
+            guard layout.id != .jiange, layout.id != .pingxiFlight else { throw RouteError.invalidLayout(layout.id) }
+            flight = nil
+        }
         roofs = overhead
         id = layout.id
         stations = rows
@@ -309,6 +328,28 @@ public struct CangyunWalkRoute: Sendable {
         let share = (1 - min(1, abs(d - stop) / 1.8))
         let x = centre + (feet.x - centre) * share * share * (3 - 2 * share)
         return SIMD3(x, row.height, -stop)
+    }
+
+    /// On the approach to Pingxi, Chen stands ahead of Li on the same blade.
+    /// Their feet are coplanar in flight. Beyond the landing the leading rider
+    /// steps onto the path, which extends flat for a pace beyond its last station.
+    /// All positions depend on distance, including after loading or backing up.
+    public func sharedFlight(for feet: SIMD3<Float>) -> (leader: SIMD3<Float>, bladeOpacity: Float)? {
+        guard id == .pingxiFlight, let flight else { return nil }
+        let distance = -feet.z
+        let advance: Float = 1.08
+        if distance <= flight.landing {
+            return (feet - SIMD3(0, 0, advance), 1)
+        }
+        func progress(_ offset: Float, _ length: Float) -> Float {
+            let t = min(1, max(0, (distance - flight.landing - offset) / length))
+            return t * t * (3 - 2 * t)
+        }
+        let ahead = distance + advance
+        let end = min(ahead, distanceLimits.upperBound)
+        let track = bounded(x: feet.x - 0.68, distance: end)
+        let x = feet.x + (track.x - feet.x) * progress(0, 1.87)
+        return (SIMD3(x, section(at: end).height, -ahead), 1 - progress(0.34, 0.94))
     }
 
     public func carried(_ frame: PlayFrame) -> PlayFrame {
@@ -446,6 +487,17 @@ extension CangyunWalkRoute: LensGround {
 
     public func lensGroundHeight(at point: SIMD2<Float>) -> Float? {
         let point = CangyunWalkPoint(x: point.x, distance: -point.y)
+        // Open air on both sides of the sword is part of the lens corridor
+        // only. Trees begin beyond it. The extra space ends at the first
+        // grove and never increases the rider's movement envelope.
+        if id == .pingxiFlight, let flight, lensDistanceLimits.contains(point.distance) {
+            let t = min(1, max(0, (flight.landing + 3 - point.distance) / 5))
+            let span = 1.92 * t * t * (3 - 2 * t)
+            let row = section(at: point.distance)
+            guard point.x >= row.left + lensSideClearance - span,
+                  point.x <= row.right - lensSideClearance + span else { return nil }
+            return row.height
+        }
         guard lies(point, within: lensDistanceLimits, keeping: lensSideClearance),
               lensBarrier?.contains(point) != true else { return nil }
         return section(at: point.distance).height

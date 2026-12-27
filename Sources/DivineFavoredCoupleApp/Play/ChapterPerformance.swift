@@ -1,8 +1,8 @@
 import GameKernel
 import simd
 
-/// One spatial cue per set. Age belongs to the visit, never to the save or to wall time.
-/// Approaching from either side plays it once. Leave the area to arm a second showing.
+/// Age belongs to the visit. Story events play once on entry and reset
+/// after departure. Everyday traffic repeats for the whole visit.
 struct ChapterPerformance: Sendable {
     enum Action: Int, Sendable { case impact = 1, restoration, convergence, shatter, assay, sequence }
 
@@ -33,6 +33,7 @@ struct ChapterPerformance: Sendable {
         let duration: Float
         let origin: SIMD3<Float>
         var intermission: Intermission? = nil
+        var cycles = false
     }
 
     static func cue(for id: CangyunWalkRoute.ID) -> Cue? {
@@ -60,6 +61,29 @@ struct ChapterPerformance: Sendable {
         case .coliseum:
             Cue(action: .sequence, range: -1.71...27, duration: 16, origin: [5.711, 2.11, -21.79],
                 intermission: Intermission(seconds: 8.5, resumeAt: 13.1, firstStill: 1.62))
+        case .hunterHouse: Cue(action: .sequence, range: 10.6...15.99, duration: 6.5, origin: [0.227, 2.097, -17.083])
+        case .lingxi:
+            Cue(action: .sequence, range: -33.71...34.91, duration: 12.5, origin: [0.12, 8.746, 11.1],
+                intermission: Intermission(seconds: 6.0, resumeAt: -14.9, firstStill: 4.16))
+        case .longteng: Cue(action: .sequence, range: 15.31...25.69, duration: 6, origin: [0.17, 5.551, -27.92])
+        case .clearPool: Cue(action: .sequence, range: 13.13...20.91, duration: 6.75, origin: [0, 2.383, -24.21])
+        case .spiritMine: Cue(action: .sequence, range: 16.69...25.93, duration: 7, origin: [0.031, 4.951, -28.172])
+        case .soulRoom: Cue(action: .sequence, range: 6.71...17.94, duration: 6.25, origin: [2.317, 4.542, -14.63])
+        case .gateMirror: Cue(action: .sequence, range: 6.627...16.613, duration: 6.25, origin: [-1.741, 10.104, -16.171])
+        case .executionDais: Cue(action: .sequence, range: 8.11...17.89, duration: 8.25, origin: [0, 16.65, -67.19])
+        case .arenaFinal:
+            Cue(action: .sequence, range: -9.31...19.83, duration: 19.75, origin: [-0.836, 2.561, -24.794],
+                intermission: Intermission(seconds: 1.0, resumeAt: -1.75, firstStill: 0.93))
+        case .nightCamp:
+            Cue(action: .sequence, range: -10.33...26.91, duration: 15.5, origin: [-0.134, 8.14, -1.73],
+                intermission: Intermission(seconds: 4.75, resumeAt: 2.03, firstStill: 2.73))
+        case .lotusSea:
+            Cue(action: .sequence, range: -27.143...19.0, duration: 10.5, origin: [0, 11.93, -49.267],
+                intermission: Intermission(seconds: 2.375, resumeAt: -4.73, firstStill: 2.25))
+        case .ascensionDesk:
+            Cue(action: .sequence, range: -4.468...19.0, duration: 8.75, origin: [0.147, 7.064, -20.657],
+                intermission: Intermission(seconds: 2.0, resumeAt: 6.837, firstStill: 1.69))
+        case .centuryAvenue: Cue(action: .sequence, range: -49...34, duration: 10, origin: [-6.31, 45.66, -191.11], cycles: true)
         case .daluo: Cue(action: .assay, range: 34.3...36, duration: 3.8, origin: [0, 8.02, -37.061])
         default: nil
         }
@@ -73,6 +97,15 @@ struct ChapterPerformance: Sendable {
     init(route: CangyunWalkRoute.ID) {
         self.route = route
         cue = Self.cue(for: route)
+    }
+
+    /// The ring and the watcher share the same elapsed seconds, but keep
+    /// their own animation tracks, origins and reduce-motion states.
+    var viewedRoom: Self? {
+        guard route == .gateMirror else { return nil }
+        var inside = Self(route: .soulRoom)
+        if let age, let ring = inside.cue { inside.age = min(ring.duration, age) }
+        return inside
     }
 
     /// A glance towards the person sitting by the bed. Ease out as he
@@ -96,6 +129,30 @@ struct ChapterPerformance: Sendable {
         return gaze.total * ease((7.25-distance)/3) * ease((dot+0.72)/0.81)
     }
 
+    private static let bellContact: Float = 9.0 / 24
+
+    /// Reading freezes a performance. A prompt about a reveal must wait
+    /// for it, including on a restore next to the desk.
+    func allows(_ note: JourneyGuide.Note) -> Bool {
+        switch note.id.rawValue {
+        case "ascension_desk.bell": (age ?? -1) >= Self.bellContact
+        case "ascension_desk.portrait": (age ?? -1) >= 5.4
+        default: true
+        }
+    }
+
+    enum Sound: Equatable { case deskBell }
+
+    /// Contact occurs nine Blender frames after the bell starts. Crossing
+    /// the instant is sufficient even if the display skips that exact frame.
+    /// Loading at the desk itself starts after the awakening, in silence.
+    func sound(since previous: Self) -> Sound? {
+        guard route == .ascensionDesk, previous.route == route,
+              let before = previous.age, let now = age,
+              before < Self.bellContact, now >= Self.bellContact else { return nil }
+        return .deskBell
+    }
+
     mutating func advance(distance: Float, seconds: Float) {
         guard let cue, distance.isFinite, seconds.isFinite, seconds > 0 else { return }
         if distance < cue.range.lowerBound - 7 || distance > cue.range.upperBound + 7 {
@@ -107,7 +164,8 @@ struct ChapterPerformance: Sendable {
         if let cut = cue.intermission, distance >= cut.resumeAt { resumed = true }
         if let age {
             let end = resumed ? cue.duration : cue.intermission?.seconds ?? cue.duration
-            self.age = min(end, age + seconds)
+            let elapsed = age + seconds
+            self.age = cue.cycles ? elapsed.truncatingRemainder(dividingBy: end) : min(end, elapsed)
         } else {
             // A save placed in the second part starts there. Walking back a
             // few steps never reverses a fight or awards anything again.

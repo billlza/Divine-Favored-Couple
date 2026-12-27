@@ -19,10 +19,11 @@ final class JourneyLightingTests: XCTestCase {
         let palette = (0..<12).map { SIMD3(Float($0) * 0.08, 0.41, 0.32) }
         let lights = rig(count: 12, colors: palette)
         try lights.validate()
-        XCTAssertEqual(MemoryLayout<JourneyLighting.Uniforms>.stride, 23 * MemoryLayout<SIMD4<Float>>.stride)
+        XCTAssertEqual(MemoryLayout<JourneyLighting.Uniforms>.stride, 24 * MemoryLayout<SIMD4<Float>>.stride)
         for eye in [SIMD3<Float>.zero, [11, 0, 0], [5.1, 0.7, 0.3]] {
             let frame = lights.uniforms(eye: eye)
             XCTAssertEqual(frame.glow.w, 8)
+            XCTAssertEqual(frame.plumeRadii, .zero)
             var sources = Set<Int>()
             for slot in 0..<8 {
                 let lamp = slot < 4 ? frame.near[slot] : frame.far[slot - 4]

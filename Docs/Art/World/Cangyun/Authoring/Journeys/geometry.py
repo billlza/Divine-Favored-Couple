@@ -171,11 +171,16 @@ class Model(Mesh):
         for i in self.smooth:
             mesh.polygons[i].use_smooth = True
         if self.paint:
-            # Absolute pigment with full coverage on dyed points only.
+            # RGB fully dyes a point. RGBA keeps part of the scanned surface
+            # visible, e.g. in ruts where compacted dirt covers the leaves.
             tint = mesh.color_attributes.new(name=OVERLAY, domain="POINT", type="FLOAT_COLOR")
             colours = np.zeros((len(self.points), 4), dtype="f")
-            colours[list(self.paint), :3] = list(self.paint.values())
-            colours[list(self.paint), 3] = 1.0
+            for index, pigment in self.paint.items():
+                if not 0 <= index < len(colours) or len(pigment) not in (3, 4):
+                    raise ValueError(f"Invalid pigment on {self.name} point {index}")
+                colours[index] = (*pigment, 1.0) if len(pigment) == 3 else pigment
+            if not np.isfinite(colours).all() or np.any((colours[:, 3] < 0) | (colours[:, 3] > 1)):
+                raise ValueError(f"Invalid pigment coverage on {self.name}")
             tint.data.foreach_set("color", colours.ravel())
             mesh.color_attributes.active_color = tint
         mesh.update()

@@ -24,6 +24,16 @@ from packing import pack
 
 
 ART = {
+    "herbalists": ("lingxi","clear_pool"),
+    "cafe": ("longteng",),
+    "quarry": ("spirit_mine",),
+    "forest_landing": ("pingxi_flight","hunter_house"),
+    "looking_glass": ("soul_room","gate_mirror"),
+    "registry": ("ascension_desk",),
+    "siege": ("execution_dais","lotus_sea"),
+    "encampment": ("night_camp",),
+    "finale": ("arena_final",),
+    "avenue": ("century_avenue",),
     "bureau": ("shelter", "nightclub"),
     "orders": ("zhenwu", "vault", "tiger_sword"),
     "voyage": ("sky_barge", "gale"),

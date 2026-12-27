@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "century_avenue.traffic.inspect",
+      "position": {
+        "x": -0.716,
+        "y": 1.72,
+        "z": 34.611
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看路面和天空",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "century_avenue.traffic"
+    },
+    {
+      "id": "century_avenue.city.inspect",
+      "position": {
+        "x": 0.873,
+        "y": 1.72,
+        "z": 2.842
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "抬头看两侧屋顶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "century_avenue.city"
+    },
+    {
+      "id": "century_avenue.lions.inspect",
+      "position": {
+        "x": 0.017,
+        "y": 1.731,
+        "z": -24.336
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "靠近门前石狮",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "century_avenue.lions"
+    }
+  ]
+}

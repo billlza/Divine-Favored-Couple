@@ -56,6 +56,18 @@ def joint(label, pivot, keys, *, parent=None, appearance=None):
     return obj
 
 
+def gather(name, origin, keys):
+    """The feet stay at the origin. Only the vertical folds can shorten.
+    The scale is relative to the standing still in which the mesh is saved.
+    """
+    obj = joint(name, origin, [(t, (0, 0, 0), (0, 0, 0)) for t, _ in keys])
+    obj["gathered_hem"] = True
+    for t, factor in keys:
+        obj.scale.z = factor
+        obj.keyframe_insert(data_path="scale", index=2, frame=1 + round(FPS * t))
+    return obj
+
+
 def bind(obj, controller):
     if obj.parent or "anchor" in obj:
         raise ValueError(f"Conflicting parent for {obj.name}")
@@ -74,7 +86,7 @@ def controller(obj):
 
 
 def rig(scene):
-    """Sample only active rigid groups. Blender evaluates all nested pivots."""
+    """Sample rigid joints and explicitly marked, vertically gathered skirts."""
     names = sorted({controller(obj) for obj in scene.objects if obj.type == "MESH" and not obj.hide_render} - {""})
     if not names:
         if "chapter_focus" in scene:
@@ -108,6 +120,18 @@ def rig(scene):
         for name in names:
             basis = scene.objects[name].matrix_world
             delta = HAND @ basis.to_3x3() @ refs[name].to_3x3().inverted() @ HAND.transposed()
+            if scene.objects[name].get("gathered_hem"):
+                h = delta[1][1]
+                if (
+                    scene.objects[name].parent
+                    or not 0.22 <= h <= 1.18
+                    or (basis.translation - refs[name].translation).length > 1e-5
+                ):
+                    raise ValueError(f"Unanchored or collapsed hem on {name} at {frame}")
+                delta[1][1] = 1
+                if any(abs(delta[i][j] - float(i == j)) > 1e-5 for i in range(3) for j in range(3)):
+                    raise ValueError(f"Non-vertical cloth transformation on {name} at {frame}")
+                tracks[name].setdefault("hemScale", []).append(round(h, 7))
             scale = delta.to_scale()
             if abs(delta.determinant() - 1) > 0.0001 or any(abs(s - 1) > 0.0001 for s in scale):
                 raise ValueError(f"Non-rigid transform on {name} at {frame}")

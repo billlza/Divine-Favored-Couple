@@ -35,8 +35,8 @@ final class PlaySession: ObservableObject {
     /// The controller, read once by every frame. Unlike the window's keyboard and mouse it belongs to no window, and
     /// what it holds and whether it has gone must outlast any one host.
     private let pads: GamepadSource
-    /// Where the feet that land on the road are heard.
-    private let footsteps: any FootstepSink
+    /// Ground contacts and scene actions use the same presentation clock.
+    private let sounds: any WalkSoundSink
     @Published private(set) var hud = PlayHUD()
     /// The state of play as of the latest facts and the host's standing.
     private(set) var mode = PlayModeMachine()
@@ -76,12 +76,12 @@ final class PlaySession: ObservableObject {
     /// - Parameters:
     ///   - pointer: The pointer calls to use instead of the window's own, as tests do.
     ///   - gamepads: Where controllers are read from: the GameController framework, or a test's own.
-    ///   - footsteps: Where the feet that land on the road are heard: the game's audio, or a test's own.
-    init(pointer: (any PointerSystem)? = nil, gamepads: any GamepadSystem, footsteps: any FootstepSink) {
+    ///   - sounds: Ground contacts and chapter sound cues.
+    init(pointer: (any PointerSystem)? = nil, gamepads: any GamepadSystem, sounds: any WalkSoundSink) {
         let hub = InputHub(pointer: PointerCapture(system: pointer ?? windowPointer))
         self.hub = hub
         pads = GamepadSource(hub: hub, system: gamepads)
-        self.footsteps = footsteps
+        self.sounds = sounds
         hub.takesInMenus = { [router] in router.takesInMenus($0) }
         applyMode()
     }
@@ -284,11 +284,13 @@ final class PlaySession: ObservableObject {
         visit.stage.glance = directive.inputContext == .dialogue ? conversationGlance : .zero
         let shown: PlayFrame
         do {
+            let previous = visit.stage.performance
             shown = try visit.stage.advance(
                 input, frameSeconds: interval, directive: visit.fault == nil ? directive : Self.holding(directive))
             for footstep in shown.footsteps {
-                footsteps.sound(footstep, on: visit.stage.ground)
+                sounds.sound(footstep, on: visit.stage.ground)
             }
+            if let effect = visit.stage.performance.sound(since: previous) { sounds.sound(effect) }
         } catch {
             // Nothing has changed: the road shows where it stopped, and holds from here on.
             visit.fault = error
@@ -304,7 +306,8 @@ final class PlaySession: ObservableObject {
         light.enabled = false
         return Shot(
             figure: figure,
-            camera: shown.camera, projection: .outdoor, scene: visit.scene, godRays: light)
+            camera: visit.scene.inspection(page: facts.page, guide: visit.stage.guide, figure: figure) ?? shown.camera,
+            projection: .outdoor, scene: visit.scene, godRays: light)
     }
 
     /// One frame of the arena: its camera's look, the arena's own actions, the weather and the encounter, and the

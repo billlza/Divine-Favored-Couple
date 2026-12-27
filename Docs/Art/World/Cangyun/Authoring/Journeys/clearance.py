@@ -33,6 +33,12 @@ def frames(track):
         ),
         axis=1,
     ).reshape((-1, 3, 3))
+    if "hemScale" in track:
+        values = np.asarray(track["hemScale"], dtype=float)
+        heights = np.empty(len(rotation))
+        heights[::2] = values
+        heights[1::2] = (values[:-1] + values[1:]) * 0.5
+        rotation[:, :, 1] *= heights[:, None]
     pivot = np.asarray(track["pivot"])
     return rotation, full[:, :3] + pivot - rotation @ pivot
 

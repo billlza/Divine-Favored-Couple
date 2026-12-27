@@ -29,8 +29,8 @@ final class AudioService: ObservableObject {
     @Published var duckingEnabled: Bool = true
 
     // MARK: - Internal Pools
-    private var sfxPools: [String: [AVAudioPlayer]] = [:]
-    private var sfxPoolIndex: [String: Int] = [:]
+    private var sfxPools: [URL: [AVAudioPlayer]] = [:]
+    private var sfxPoolIndex: [URL: Int] = [:]
     private var bgmPlayer: AVAudioPlayer?
     private var bgmState: BGMState = .none
     private var duckTask: Task<Void, Never>?
@@ -49,7 +49,7 @@ final class AudioService: ObservableObject {
         case victory
         case storyChoice
         case reset
-        case inspect, soilStep, stoneStep
+        case inspect, soilStep, stoneStep, deskBell
     }
 
     enum BGMState: String, CaseIterable, Sendable {
@@ -120,17 +120,25 @@ final class AudioService: ObservableObject {
         }
 
         #if os(macOS)
-        // Reliable built-in fallback
-        let builtIn: String = {
-            switch sfx {
-            case .hit: return "Funk"
-            case .ultimate: return "Submarine"
-            case .victory: return "Glass"
-            default: return "Tink"
-            }
-        }()
-        NSSound(named: builtIn)?.play()
+        guard let name = Self.systemFallback(for: sfx) else {
+            print("[AudioService] No recording could play for " + sfx.rawValue)
+            return
+        }
+        if NSSound(named: name)?.play() != true {
+            print("[AudioService] Could not play " + sfx.rawValue + " or " + name)
+        }
         #endif
+    }
+
+    /// A notification chime would misrepresent a timed strike in the scene.
+    static func systemFallback(for sfx: SFX) -> String? {
+        switch sfx {
+        case .deskBell: nil
+        case .hit: "Funk"
+        case .ultimate: "Submarine"
+        case .victory: "Glass"
+        default: "Tink"
+        }
     }
 
     /// The bundled recordings that may play `sfx`, in the order they are tried.
@@ -148,6 +156,7 @@ final class AudioService: ObservableObject {
         case .inspect: [("folio_inspect", "wav")]
         case .soilStep: [("walk_earth", "wav")]
         case .stoneStep: [("walk_stone", "wav")]
+        case .deskBell: [("ascension_bell", "wav")]
         }
     }
 
@@ -276,11 +285,11 @@ final class AudioService: ObservableObject {
         guard let url = findSoundURL(soundName, fileExtension) else { return false }
 
         // Build pool lazily (up to 6 concurrent players per sound).
-        if sfxPools[soundName] == nil {
-            sfxPools[soundName] = []
-            sfxPoolIndex[soundName] = 0
+        if sfxPools[url] == nil {
+            sfxPools[url] = []
+            sfxPoolIndex[url] = 0
         }
-        var pool = sfxPools[soundName] ?? []
+        var pool = sfxPools[url] ?? []
         let maxPool = 6
         if pool.isEmpty {
             // Create 2 by default for overlap.
@@ -291,7 +300,7 @@ final class AudioService: ObservableObject {
 
         if pool.isEmpty { return false }
 
-        var idx = sfxPoolIndex[soundName] ?? 0
+        var idx = sfxPoolIndex[url] ?? 0
         idx = idx % max(1, pool.count)
         var player = pool[idx]
         if player.isPlaying, pool.count < maxPool, let extra = makePlayer(url: url) {
@@ -302,17 +311,23 @@ final class AudioService: ObservableObject {
 
         player.volume = effectiveSFXVolume()
         player.currentTime = 0
-        player.play()
+        guard player.play() else {
+            print("[AudioService] Playback refused for " + url.lastPathComponent)
+            return false
+        }
 
-        sfxPoolIndex[soundName] = (idx + 1) % max(1, pool.count)
-        sfxPools[soundName] = pool
+        sfxPoolIndex[url] = (idx + 1) % max(1, pool.count)
+        sfxPools[url] = pool
         return true
     }
 
     private func makePlayer(url: URL) -> AVAudioPlayer? {
         do {
             let p = try AVAudioPlayer(contentsOf: url)
-            p.prepareToPlay()
+            guard p.prepareToPlay() else {
+                print("[AudioService] Could not prepare " + url.lastPathComponent)
+                return nil
+            }
             p.volume = effectiveSFXVolume()
             return p
         } catch {
@@ -329,7 +344,13 @@ final class AudioService: ObservableObject {
     }
 }
 
-extension AudioService: FootstepSink {
+extension AudioService: WalkSoundSink {
+    func sound(_ effect: ChapterPerformance.Sound) {
+        switch effect {
+        case .deskBell: playSFX(.deskBell)
+        }
+    }
+
     /// The effect of a step on `ground`, whichever foot lands and however fast.
     static func step(on ground: Ground) -> SFX {
         switch ground {

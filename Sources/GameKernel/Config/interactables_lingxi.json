@@ -1,0 +1,66 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "lingxi.path.inspect",
+      "position": {
+        "x": -0.91,
+        "y": 11.707,
+        "z": 35.21
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "顺着山坡往下看",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "lingxi.path"
+    },
+    {
+      "id": "lingxi.veil.inspect",
+      "position": {
+        "x": 0.39,
+        "y": 4.2,
+        "z": 5.43
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "辨认幻阵中的谷口",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "lingxi.veil"
+    },
+    {
+      "id": "lingxi.plants.inspect",
+      "position": {
+        "x": -1.314,
+        "y": 3.49,
+        "z": -24.067
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看谷里的灵草",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "lingxi.plants"
+    },
+    {
+      "id": "lingxi.falls.inspect",
+      "position": {
+        "x": 0.131,
+        "y": 3.49,
+        "z": -31.867
+      },
+      "radius": 3.83,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向瀑布上方",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "lingxi.falls"
+    }
+  ]
+}

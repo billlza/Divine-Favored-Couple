@@ -481,6 +481,14 @@ struct CharacterSurfaceUniforms {
     /// Linear pigment and thread visibility. Zero for the ordinary outfit.
     var ceremonialDye: SIMD4<Float> = .zero
 
+    mutating func dressForArena(_ material: CharacterSurfaceMaterial) {
+        if material.surface == .cloth {
+            ceremonialDye = material.albedo == nil
+                ? SIMD4(0.167, 0.251, 0.281, 0.42)
+                : SIMD4(0.841, 0.87, 0.914, 0.37)
+        }
+    }
+
     mutating func dressForCeremony(_ material: CharacterSurfaceMaterial) {
         switch material.surface {
         case .cloth:

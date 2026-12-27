@@ -183,8 +183,14 @@ public final class Character3DRenderer {
     /// 环境光颜色
     public var ambientColor: SIMD3<Float> = SIMD3<Float>(0.1, 0.1, 0.15)
 
+    private var faceGuard: ArenaFaceGuard?
     private var walkway: CangyunWalkRoute?
-    var inPlainClothes: Bool { walkway?.id == .pingxi }
+    var inPlainClothes: Bool {
+        switch walkway?.id {
+        case .pingxiFlight, .pingxi, .hunterHouse: true
+        default: false
+        }
+    }
 
     var travelGround: (feet: TravelFooting, grade: CangyunWalkRoute.Grade)? {
         guard let walkway, let feet = authoredRigPlayer?.footing else { return nil }
@@ -194,6 +200,7 @@ public final class Character3DRenderer {
     /// Pingxi is visited in ordinary travelling clothes. The light pass and colour pass must
     /// draw the same silhouette, including when returning to the court in the next frame.
     func setScenery(_ scene: CangyunRuntimeScene?) {
+        faceGuard = scene?.faceGuard
         walkway = scene?.walkway
         walkDaylight = scene?.daylight
     }
@@ -348,9 +355,14 @@ public final class Character3DRenderer {
     /// only by `seconds` that are a duration: a Verlet step of no time would still carry its particles on. `time` is a
     /// finite number of seconds, as the ambience's clock keeps it.
     public func update(time: Double, seconds: Float, traveller: TravellerPose, gaze: GazePose) {
+        update(time: time, seconds: seconds, traveller: traveller, gaze: gaze, drape: .openAir)
+    }
+
+    func update(time: Double, seconds: Float, traveller: TravellerPose, gaze: GazePose, drape: ChapterDrape) {
         precondition(time.isFinite, "the ambience's time is a number of seconds")
         self.time = Float(time)
-        authoredRigPlayer?.show(time: time, traveller: traveller, gaze: gaze, swords: swordMoments, defeatSeconds: defeatSeconds)
+        authoredRigPlayer?.show(time: time, traveller: traveller, gaze: gaze, swords: swordMoments,
+                                defeatSeconds: defeatSeconds, drape: drape)
         guard seconds.isFinite, seconds > 0 else { return }
 
         if authoredRigPlayer == nil {
@@ -481,6 +493,24 @@ public final class Character3DRenderer {
 
         // 绑定骨骼矩阵
         if let player = authoredRigPlayer {
+            if let faceGuard {
+                if let p = pipelineForGroup?(.ornaments) { encoder.setRenderPipelineState(p) }
+                // A single transform drives the head attachment, so the
+                // exported fitting need not assume a particular bone index.
+                var head = player.headSkin
+                var collar = SIMD4<Float>.zero
+                var finish = CharacterSurfaceUniforms(faceGuard.silver)
+                var slot = Int32(materials.getMaterialIndex(for: .ornaments))
+                encoder.setVertexBuffer(faceGuard.vertices, offset: 0, index: 0)
+                encoder.setVertexBytes(&head, length: MemoryLayout<simd_float4x4>.stride, index: 2)
+                encoder.setVertexBytes(&collar, length: MemoryLayout<SIMD4<Float>>.stride, index: 4)
+                encoder.setFragmentBytes(&finish, length: MemoryLayout<CharacterSurfaceUniforms>.stride, index: 4)
+                encoder.setFragmentBytes(&slot, length: MemoryLayout<Int32>.stride, index: 2)
+                for index in 0...2 { encoder.setFragmentTexture(whiteTexture, index: index) }
+                encoder.setFragmentSamplerState(surfaceSampler, index: 0)
+                encoder.drawIndexedPrimitives(type: .triangle, indexCount: faceGuard.indexCount, indexType: .uint32,
+                                              indexBuffer: faceGuard.triangles, indexBufferOffset: 0)
+            }
             // Sixty matrices fit Metal's 4 KiB inline limit. Copy a frame's
             // pose so CPU animation cannot overwrite an in-flight GPU draw.
             encoder.setVertexBytes(player.buffer.contents(), length: player.buffer.length, index: 2)
@@ -524,8 +554,17 @@ public final class Character3DRenderer {
         // 绑定顶点缓冲区
         encoder.setVertexBuffer(meshData.vertices, offset: 0, index: 0)
         
+        var collarBound: Bool?
         var readingDepth = false
         for submesh in meshData.submeshes {
+            if let player = authoredRigPlayer {
+                let follows = group == .hair && player.nape.z > 0 && HairLayers.followsCollar(submesh.id)
+                if follows != collarBound {
+                    var collar = follows ? player.nape : .zero
+                    encoder.setVertexBytes(&collar, length: MemoryLayout<SIMD4<Float>>.stride, index: 4)
+                    collarBound = follows
+                }
+            }
             let authored = characterAsset.authoredMaterials[submesh.materialId]
             if group == .ornaments, (authored?.coverage == .tassel) != tassels { continue }
             if let original = authored {
@@ -541,6 +580,7 @@ public final class Character3DRenderer {
                 }
                 var surface = CharacterSurfaceUniforms(material)
                 if walkway?.id == .wedding { surface.dressForCeremony(material) }
+                if faceGuard != nil { surface.dressForArena(material) }
                 if group == .hair {
                     surface.fibreVariance = HairLayers.fibreVariance(part: submesh.id)
                 }

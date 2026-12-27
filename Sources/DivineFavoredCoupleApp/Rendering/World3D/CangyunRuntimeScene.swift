@@ -115,6 +115,9 @@ struct CangyunRuntimeScene {
 
     let hasTrainingDummy: Bool
     let daylight: WalkDaylight
+    let inspections: [String: CameraPose]
+    let mirror: ChapterMirror?
+    let faceGuard: ArenaFaceGuard?
 
     /// Must match WalkAtmosphere in WalkLighting.metal.
     private enum Atmosphere: UInt32 { case open, valley, court, regional }
@@ -127,6 +130,12 @@ struct CangyunRuntimeScene {
         if let event {
             nearFrame.region.key.w = Float(event.action.rawValue)
             nearFrame.region.event = event.originAndAge
+            switch route {
+            case .executionDais: nearFrame.region.plumeRadii.x = 30.17
+            case .lotusSea: nearFrame.region.plumeRadii.y = 86
+            case .centuryAvenue: nearFrame.region.plumeRadii.z = 53.7
+            default: break
+            }
         }
         if let actor { nearFrame.escortGround = actor.contact }
         daylight.begin(encoder, frame: nearFrame, character: character, dummyPosition: dummyPosition, actor: actor)
@@ -153,9 +162,16 @@ struct CangyunRuntimeScene {
         }
         for batch in batches {
             let part = parts[batch.part], material = materials[part.material]
+            let diffuse: MTLTexture
+            if material.journeySurface.isMirror {
+                guard let mirror, mirror.visible(in: frustum, actor: actor) else { continue }
+                diffuse = mirror.image
+            } else {
+                diffuse = material.reflection ?? material.texture ?? daylight.sky
+            }
             if part.anchor == .trainingDummy && dummyPosition == nil { continue }
-            if part.anchor?.isActor == true && part.anchor != actor?.part { continue }
-            let opacity = actor?.opacity(track: part.track) ?? 1
+            if part.anchor?.isActor == true && actor?.drives(part.anchor) != true { continue }
+            let opacity = actor?.opacity(for: part.anchor, track: part.track) ?? 1
             guard opacity > 0 else { continue }
             if material.horizon != drawingHorizon || part.anchor != boundAnchor || opacity != boundOpacity {
                 boundOpacity = opacity
@@ -166,7 +182,7 @@ struct CangyunRuntimeScene {
                 case .trainingDummy: camera = dummyFrame
                 case .flyingSword, .escort, .speaker, .sequence:
                     guard let actor else { continue }
-                    camera = actor.applying(to: nearFrame, opacity: opacity)
+                    camera = actor.applying(to: nearFrame, anchor: part.anchor, opacity: opacity)
                 case .westernPeak, .easternPeak:
                     camera.anchor = event?.mountainOffset(east: boundAnchor == .easternPeak) ?? .zero
                 case nil: break
@@ -186,7 +202,7 @@ struct CangyunRuntimeScene {
             }
             encoder.setVertexBytes(&surface, length: MemoryLayout<WalkDaylight.Surface>.stride, index: 3)
             encoder.setFragmentBytes(&surface, length: MemoryLayout<WalkDaylight.Surface>.stride, index: 1)
-            encoder.setFragmentTexture(material.reflection ?? material.texture ?? daylight.sky, index: 0)
+            encoder.setFragmentTexture(diffuse, index: 0)
             encoder.setFragmentTexture(material.detail ?? daylight.sky, index: 1)
             batch.encode(encoder, parts: parts, indices: indices,
                          frustum: material.journeySurface.movesBeyondBounds ? nil : frustum, pose: actor?.pose ?? [])
@@ -249,6 +265,8 @@ struct CangyunRuntimeScene {
         let vertexFile: String
         let lighting: JourneyLighting?
         let motion: JourneyMotion?
+        let inspections: [JourneyInspection]?
+        let faceGuard: ArenaFaceGuard.Fitting?
         let sourceRouteSHA256: String?
         let shaded: Bool?
         let vertexStride: Int
@@ -285,12 +303,16 @@ struct CangyunRuntimeScene {
                                  device: MTLDevice, colorFormat: MTLPixelFormat) throws -> Self {
         let manifest = try JSONDecoder().decode(Manifest.self, from: Data(contentsOf: url))
         let regional = manifest.lighting != nil
+        guard (route == .arenaFinal) == (manifest.faceGuard != nil) else { throw LoadError.invalidAsset }
+        let faceGuard = try manifest.faceGuard.map { try ArenaFaceGuard($0, device: device) }
         let walkway = try route.map(CangyunWalkRoute.load)
+        let inspections = try JourneyInspection.checked(manifest.inspections, route: walkway)
         guard regional == (route != nil && route != .pingxi) else { throw LoadError.invalidAsset }
         if let lighting = manifest.lighting {
             try lighting.validate()
+            let requiresMist = route == .swordMist || route == .pingxiFlight || route == .lingxi
             guard let walkway, manifest.sourceRouteSHA256 == walkway.sourceDigest,
-                  (lighting.mistBank != nil) == (route == .swordMist),
+                  (lighting.mistBank != nil) == requiresMist,
                   (lighting.swell != nil) == (route == .gale),
                   manifest.version == 3, manifest.bufferEncoding == .zlib, manifest.shaded == true,
                   manifest.vertexFile == walkway.id.rawValue + ".vertices",
@@ -412,7 +434,7 @@ struct CangyunRuntimeScene {
             case .trainingDummy: scene == "training_court"
             case .flyingSword: walkway?.flight != nil
             case .westernPeak, .easternPeak: route == .zhongzhou
-            case .escort: route == .wedding
+            case .escort: route == .wedding || route == .pingxiFlight
             case .speaker: route == .canglan
             case .sequence: manifest.motion != nil
             case nil: true
@@ -441,7 +463,7 @@ struct CangyunRuntimeScene {
         guard parts.contains(where: { $0.anchor == .flyingSword }) == (walkway?.flight != nil) else {
             throw LoadError.invalidAsset
         }
-        guard parts.contains(where: { $0.anchor == .escort }) == (route == .wedding),
+        guard parts.contains(where: { $0.anchor == .escort }) == (route == .wedding || route == .pingxiFlight),
               parts.contains(where: { $0.anchor == .speaker }) == (route == .canglan) else {
             throw LoadError.invalidAsset
         }
@@ -482,6 +504,39 @@ struct CangyunRuntimeScene {
         guard let indexBuffer else { throw LoadError.allocationFailed }
         let grouped = Dictionary(grouping: instances, by: \.part)
         guard layout != .painted || grouped.count == parts.count else {
+            throw LoadError.invalidAsset
+        }
+        let glass = materials.indices.filter { materials[$0].journeySurface.isMirror }
+        var mirror: ChapterMirror?
+        if route == .gateMirror || route == .ascensionDesk {
+            guard glass.count == 1, let material = glass.first,
+                  materials[material].texture == nil, materials[material].detail == nil,
+                  materials[material].reflection == nil else { throw LoadError.invalidAsset }
+            let panes = parts.indices.filter { parts[$0].material == material }
+            guard panes.count == 1, let id = panes.first,
+                  let placements = grouped[id], placements.count == 1, let placement = placements.first,
+                  simd_equal(placement.matrix, matrix_identity_float4x4) else { throw LoadError.invalidAsset }
+            let part = parts[id]
+            let source: ChapterMirror.Source
+            let diameter: ClosedRange<Float>
+            if route == .gateMirror {
+                guard part.anchor == nil, part.track == nil, materials[material].journeySurface == .livingGlass
+                else { throw LoadError.invalidAsset }
+                diameter = 2...4
+                try Task.checkCancellation()
+                source = .room(try .load(.soulRoom, device: device, colorFormat: colorFormat))
+            } else {
+                guard part.anchor == .sequence, materials[material].journeySurface == .portraitGlass,
+                      let track = part.track, let tracks = manifest.motion?.tracks, tracks.indices.contains(track),
+                      tracks[track].name == "Yu Ci | wrist", tracks[track].hemScale == nil,
+                      tracks[track].appearance == nil else { throw LoadError.invalidAsset }
+                diameter = 0.21...0.35
+                source = .portrait(track: track)
+            }
+            let aperture = try layout.aperture(vertices: data, indices: indexData,
+                                               range: part.start..<(part.start + part.count), diameter: diameter)
+            mirror = try ChapterMirror(source: source, aperture: aperture, device: device, colorFormat: colorFormat)
+        } else if !glass.isEmpty {
             throw LoadError.invalidAsset
         }
         var springImpact: SIMD3<Float>?
@@ -546,6 +601,7 @@ struct CangyunRuntimeScene {
                                         region: manifest.lighting, motion: manifest.motion)
         return Self(walkway: walkway, vertices: buffer, indices: indexBuffer,
                     materials: materials, parts: parts, batches: batches,
-                    hasTrainingDummy: parts.contains { $0.anchor == .trainingDummy }, daylight: daylight)
+                    hasTrainingDummy: parts.contains { $0.anchor == .trainingDummy }, daylight: daylight,
+                    inspections: inspections, mirror: mirror, faceGuard: faceGuard)
     }
 }

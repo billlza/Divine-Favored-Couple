@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "arena_final.announce.inspect",
+      "position": {
+        "x": 0.234,
+        "y": 6.663,
+        "z": 20.717
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看对阵双方的名号",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "arena_final.announce"
+    },
+    {
+      "id": "arena_final.doors.inspect",
+      "position": {
+        "x": 1.237,
+        "y": 4.301,
+        "z": -1.27
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看两侧闸门",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "arena_final.doors"
+    },
+    {
+      "id": "arena_final.last.inspect",
+      "position": {
+        "x": 0,
+        "y": 2.52,
+        "z": -15.711
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看人群的反应",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "arena_final.last"
+    }
+  ]
+}

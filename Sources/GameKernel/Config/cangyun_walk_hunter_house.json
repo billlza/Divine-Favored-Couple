@@ -1,0 +1,29 @@
+{
+  "version": 3,
+  "id": "hunter_house",
+  "spawn": {
+    "x": 1.16,
+    "distance": -31
+  },
+  "pavingStartsAt": -9,
+  "roofs": [
+    {
+      "near": -3.43,
+      "far": 16,
+      "height": 4.543
+    }
+  ],
+  "stations": [
+    {"distance": -36, "left": -0.692, "right": 3.06, "height": 1.84, "district": "刘家 · 土路"},
+    {"distance": -23, "left": -1.554, "right": 2.014, "height": 1.172},
+    {"distance": -14, "left": -2.267, "right": 0.775, "height": 0.793, "district": "刘家 · 柴垛"},
+    {"distance": -8, "left": -1.363, "right": 1.363, "height": 0.71},
+    {"distance": -3, "left": -0.896, "right": 0.896, "height": 0.717, "district": "刘家 · 灶门"},
+    {"distance": -2, "left": -0.817, "right": 0.817, "height": 0.926},
+    {"distance": -1, "left": -0.873, "right": 0.873, "height": 0.931},
+    {"distance": 4, "left": -1.143, "right": 1.143, "height": 0.931, "district": "刘家 · 菜篮"},
+    {"distance": 9, "left": -1.174, "right": 1.8, "height": 0.931},
+    {"distance": 13, "left": -1.199, "right": 1.541, "height": 0.931, "district": "刘家 · 灶台"},
+    {"distance": 16, "left": -1.317, "right": 1.317, "height": 0.931}
+  ]
+}

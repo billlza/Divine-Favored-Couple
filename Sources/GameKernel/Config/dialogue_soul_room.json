@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "soul_room.hall",
+      "lines": [
+        {
+          "id": "soul_room.hall.note",
+          "speaker": "离开大厅",
+          "text": "身后还有争执，清然已经不在意了。眼下更要紧的是弄清楚这个世界的规则。"
+        }
+      ]
+    },
+    {
+      "id": "soul_room.room",
+      "lines": [
+        {
+          "id": "soul_room.room.note",
+          "speaker": "沧澜的规矩",
+          "text": "清然回到自己的房间，想到师尊给的东西。若是在这里不能用，就得另外想办法。"
+        }
+      ]
+    },
+    {
+      "id": "soul_room.ring",
+      "lines": [
+        {
+          "id": "soul_room.ring.note",
+          "speaker": "百立方米",
+          "text": "空间戒指依旧有用。只是里面的天地缩小了，原来接近无限的空间如今仅余百立方米。"
+        }
+      ]
+    }
+  ]
+}

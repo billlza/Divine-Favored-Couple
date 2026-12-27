@@ -1,0 +1,62 @@
+"""Keep the street's skyline geometry in a separate OpenUSD sublayer.
+
+A prim is defined once on the stage, with material bindings relative to the
+root. Move only dense array properties. Leave all instances and face order
+as authored; the walking scene and the orbital view share triangle counts.
+"""
+
+from pxr import Sdf
+
+FACADES = {
+    "century_avenue": (
+        "tile",
+        "celadon",
+        "lacquer",
+        "bronze",
+        "slateGlass",
+        "avenueGlass",
+        "blueglass",
+        "concrete",
+    ),
+}
+
+
+def layer_file(name):
+    return "Layers/" + name + ".usdc"
+
+
+def separate(stage, name, output, digest):
+    if name not in FACADES:
+        if not stage.GetRootLayer().Save():
+            raise OSError(output)
+        return
+    root = Sdf.Layer.CreateAnonymous("root.usdc")
+    root.TransferContent(stage.GetRootLayer())
+    section = Sdf.Layer.CreateAnonymous("architecture.usdc")
+    for key in FACADES[name]:
+        path = Sdf.Path("/Landmarks/Detail_" + key)
+        mesh = root.GetPrimAtPath(path)
+        if not mesh:
+            raise ValueError(f"Missing architectural mesh {path}")
+        Sdf.CreatePrimInLayer(section, path)
+        for field in ("points", "normals", "faceVertexCounts", "faceVertexIndices", "primvars:st"):
+            attribute = path.AppendProperty(field)
+            prop = root.GetPropertyAtPath(attribute)
+            if field == "primvars:st" and not prop:
+                continue
+            if not prop or not Sdf.CopySpec(root, attribute, section, attribute):
+                raise ValueError(f"Could not move {attribute}")
+            mesh.RemoveProperty(prop)
+    path = layer_file(name)
+    part = output.parent / path
+    part.parent.mkdir(exist_ok=True)
+    if not section.Export(str(part)):
+        raise OSError(part)
+    # The default composition order otherwise visits the weaker geometry
+    # layer first. Preserve the scene graph order, including opaque overlays.
+    group = root.GetPrimAtPath("/Landmarks")
+    group.nameChildrenOrder = list(group.nameChildren.keys())
+    root.subLayerPaths = [path]
+    root.customLayerData = {**root.customLayerData, "architectureSHA256": digest(part)}
+    if not root.Export(str(output)):
+        raise OSError(output)

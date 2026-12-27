@@ -86,12 +86,16 @@ public struct JourneyGuide: Sendable {
 
     /// Only the last few steps offer the next chapter. Backing away or
     /// choosing to stay preserves the camera, location and performance.
-    public mutating func observe(_ frame: PlayFrame) throws(InteractionStepError) {
+    public mutating func observe(_ frame: PlayFrame,
+                                 allows: (Note) -> Bool = { _ in true }) throws(InteractionStepError) {
         try resolver?.highlight(frame)
         if let successor, end + frame.traveller.position.z <= 1.35 {
             prompt = .onward(successor)
         } else {
-            prompt = resolver?.focus.map { .note(Note(route: stop.walkingRoute, item: $0)) }
+            prompt = resolver?.focus.flatMap { item in
+                let note = Note(route: stop.walkingRoute, item: item)
+                return allows(note) ? .note(note) : nil
+            }
         }
     }
 }

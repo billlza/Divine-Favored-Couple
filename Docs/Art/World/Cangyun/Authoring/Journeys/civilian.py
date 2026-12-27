@@ -5,7 +5,7 @@ All attachment points are in the same local frame, facing down the Y axis.
 from math import cos, sin, pi, tau
 from mathutils import Vector
 
-from company import face, hand, sew
+from company import face, hand, sew, support_hand
 from geometry import Model
 
 
@@ -200,6 +200,9 @@ def person(
             wrist = Vector((side * 0.142, -0.317, 1.049 - drop))
             if pose == "raised" and side == 1:
                 wrist = Vector((0.083, -0.324, 1.215 - drop))
+        braced = seated and pose == "brace" and side == 1
+        if braced:
+            elbow, wrist, vertical, _ = support_hand()
         sleeve = pieces.get(side, m)
         tube(
             sleeve,
@@ -222,9 +225,9 @@ def person(
             role,
             wrist,
             axis,
-            (cos(turn), sin(turn), 0),
+            vertical if braced else (cos(turn), sin(turn), 0),
             side,
-            gesture="grip" if pose == "vigil" and side == 1 else None,
+            gesture="brace" if braced else ("grip" if pose == "vigil" and side == 1 else None),
         )
     if finery:
         chain(m, drop)

@@ -113,7 +113,7 @@ def sky_only(source, target, stop):
 
 
 def run(args):
-    from atlas_locations import CANDIDATES, SHOTS
+    from atlas_locations import CANDIDATES, ORBIT_RADII, SHOTS
     from atlas_mesh import BASIS, build_geometry, visible_instances
 
     label, camera_name, arm, fog = SHOTS[args.stop]
@@ -151,7 +151,7 @@ def run(args):
             verify_roots(stage, visible_instances(camera, arm), BASIS)
         tiles = bind_surfaces(stage, args.output, args.stop)
         stage.GetRootLayer().Save()
-        shot = shot_info(scene, camera, arm, fog, args.stop)
+        shot = shot_info(scene, camera, ORBIT_RADII.get(args.stop, arm), fog, args.stop)
         shot["tiles"] = tiles
         sky = scratch / shot["sky"]
         sky_only(scene, sky, args.stop)

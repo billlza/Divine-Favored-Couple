@@ -84,7 +84,7 @@ def benches(m, side, lo, hi, z, rng):
                 m.box("amberglass", (x - side * 0.62, pos + 0.073, h + 0.113), (0.014, 0.046, 0.032))
 
 
-def terminal(m, x, y, z, rng, burnt):
+def terminal(m, x, y, z, rng, burnt, *, powered=True):
     # Display, separated keys, mouse, hinged case and rear looms. The monitor
     # faces the entry; the tower extends the footprint only to the left.
     m.box("vinyl", (x, y, z + 0.804), (1.91, 0.843, 0.084))
@@ -94,7 +94,7 @@ def terminal(m, x, y, z, rng, burnt):
     m.box("vinyl", (x, y + 0.171, z + 0.873), (0.34, 0.26, 0.023))
     m.box("ink", (x, y + 0.208, z + 1.032), (0.08, 0.073, 0.35))
     m.box("vinyl", (x, y + 0.156, z + 1.233), (0.758, 0.087, 0.463))
-    m.box("slateGlass" if burnt else "blueglass", (x, y + 0.107, z + 1.242), (0.722, 0.02, 0.408))
+    m.box("blueglass" if powered and not burnt else "slateGlass", (x, y + 0.107, z + 1.242), (0.722, 0.02, 0.408))
     m.box("ink", (x, y - 0.181, z + 0.873), (0.561, 0.19, 0.022))
     for row in range(5):
         for i in range(16):
@@ -123,6 +123,8 @@ def terminal(m, x, y, z, rng, burnt):
             ],
             0.0073,
         )
+    if not burnt and not powered:
+        return
     if not burnt:
         for j in range(12):
             w = rng.uniform(0.09, 0.61)

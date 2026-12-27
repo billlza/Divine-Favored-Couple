@@ -59,6 +59,10 @@ struct JourneyLighting: Decodable, Sendable {
         var glow: SIMD4<Float> = .zero
         var event: SIMD4<Float> = [0, 0, 0, -1]
         var mistBank: SIMD4<Float> = .zero
+        // Radii in metres around the performance origin. x is spray at
+        // the execution dais, y is the fire surrounding the lotus,
+        // z is the distant sea of mist above the hundred-year city.
+        var plumeRadii: SIMD4<Float> = .zero
         var near = matrix_identity_float4x4
         var far = matrix_identity_float4x4
         var nearColors = matrix_identity_float4x4
@@ -124,6 +128,26 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
 
     case worldRing
 
+    case glider
+
+    case spindrift
+
+    case livingGlass
+
+    case cinnabar, oath
+
+    case cheer, fingerLight
+
+    case watchWard
+
+    case carminePetal, karmaSea, karmaFlame
+
+    case portraitGlass
+
+    var isMirror: Bool { self == .livingGlass || self == .portraitGlass }
+
+    case riverMist, movingGlass, cloudSteel
+
     var index: Float {
         switch self {
         case .matter: 0
@@ -178,6 +202,21 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
         case .cloudTrace: 49
         case .drift: 50
         case .worldRing: 51
+        case .glider: 52
+        case .spindrift: 53
+        case .livingGlass: 54
+        case .cinnabar: 55
+        case .oath: 56
+        case .cheer: 57
+        case .fingerLight: 58
+        case .watchWard: 59
+        case .carminePetal: 60
+        case .karmaSea: 61
+        case .karmaFlame: 62
+        case .portraitGlass: 63
+        case .riverMist: 64
+        case .movingGlass: 65
+        case .cloudSteel: 66
         }
     }
 
@@ -189,6 +228,11 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
         case .condense, .discharge, .divination: true
         case .cascade: true
         case .worldRing: true
+        case .glider: true
+        case .spindrift: true
+        case .cheer, .fingerLight: true
+        case .karmaSea, .karmaFlame: true
+        case .riverMist: true
         default: false
         }
     }
@@ -199,6 +243,9 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
         case .polished: true
         case .pelt: true
         case .drift: true
+        case .cinnabar: true
+        case .carminePetal: true
+        case .movingGlass, .cloudSteel: true
         default: false
         }
     }

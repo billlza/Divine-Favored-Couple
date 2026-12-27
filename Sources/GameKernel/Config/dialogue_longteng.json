@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "longteng.dim",
+      "lines": [
+        {
+          "id": "longteng.dim.note",
+          "speaker": "昏暗的机房",
+          "text": "一楼冷清，十几个显示屏零零落落地亮着，空气里还有淡淡的烟味。"
+        }
+      ]
+    },
+    {
+      "id": "longteng.up",
+      "lines": [
+        {
+          "id": "longteng.up.note",
+          "speaker": "二楼",
+          "text": "沿楼梯向上，能看到二楼的一面墙被撞碎。"
+        }
+      ]
+    },
+    {
+      "id": "longteng.blade",
+      "lines": [
+        {
+          "id": "longteng.blade.note",
+          "speaker": "墙角",
+          "text": "络腮胡退到角落，用那把裂纹密布的砍刀撑着自己。另一边，人面蜘蛛身上几乎看不见伤。"
+        }
+      ]
+    }
+  ]
+}

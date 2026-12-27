@@ -1,0 +1,22 @@
+{
+  "version": 3,
+  "id": "century_avenue",
+  "spawn": {
+    "x": 0,
+    "distance": -43
+  },
+  "pavingStartsAt": -46,
+  "stations": [
+    {"distance": -49, "left": -2.816, "right": 2.816, "height": 0.37, "district": "大罗天百年 · 旧街"},
+    {"distance": -34, "left": -2.017, "right": 2.017, "height": 0.37},
+    {"distance": -22, "left": -1.994, "right": 2.328, "height": 0.37, "district": "百年街市 · 车道"},
+    {"distance": -15, "left": -2.673, "right": 2.893, "height": 0.37},
+    {"distance": -4, "left": -2.437, "right": 2.437, "height": 0.37, "district": "百年街市 · 琼楼"},
+    {"distance": 5, "left": -2.271, "right": 2.271, "height": 0.37},
+    {"distance": 13, "left": -2.21, "right": 3.472, "height": 0.37, "district": "斩妖司 · 原址"},
+    {"distance": 20, "left": -1.825, "right": 2.657, "height": 0.37},
+    {"distance": 28, "left": -2.284, "right": 2.284, "height": 0.39, "district": "斩妖司 · 石狮"},
+    {"distance": 31, "left": -1.641, "right": 1.641, "height": 0.789},
+    {"distance": 34, "left": -1.916, "right": 1.916, "height": 0.789}
+  ]
+}

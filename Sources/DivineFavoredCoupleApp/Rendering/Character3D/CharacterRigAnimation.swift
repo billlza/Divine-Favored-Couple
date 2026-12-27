@@ -99,6 +99,11 @@ final class CharacterRigPlayer {
     let buffer: MTLBuffer
     let swordActions: [String: SwordArtBank.Action]
     private let hand: Int?
+    private let lengths: ChapterDrape.Joints
+    /// Head joint, chest joint, shelter weight and reserved lane for the
+    /// long-hair batches of the colour and character shadow passes.
+    private(set) var nape = SIMD4<Float>.zero
+    private(set) var headSkin = matrix_identity_float4x4
     private(set) var handSkin = matrix_identity_float4x4
     private var headPivot = SIMD4<Float>(0, 0, 0, 1)
     private var backOfHead = SIMD4<Float>(0, 0, 1, 0)
@@ -123,6 +128,7 @@ final class CharacterRigPlayer {
         guard let buffer = device.makeBuffer(length: rig.bones.count * MemoryLayout<simd_float4x4>.stride) else {
             throw CharacterNativePackage.PackageError.invalid("rig GPU allocation")
         }
+        lengths = try ChapterDrape.Joints(bones: rig.bones, head: head)
         hand = bone("hand_R")
         self.soles = soles
         swordActions = Dictionary(uniqueKeysWithValues: (rig.swordplay?.actions ?? []).map { ($0.clip.name, $0) })
@@ -138,12 +144,14 @@ final class CharacterRigPlayer {
 
     /// Poses her `time` seconds into the ambience, which is a finite number, travelling as `traveller` travels and
     /// turned to look as `gaze` turns her, and in the sword casts `swords` shows, oldest first.
-    func show(time: Double, traveller: TravellerPose, gaze: GazePose, swords: [SwordMoment] = [], defeatSeconds: Float? = nil) {
+    func show(time: Double, traveller: TravellerPose, gaze: GazePose, swords: [SwordMoment] = [],
+              defeatSeconds: Float? = nil, drape: ChapterDrape = .openAir) {
         pose(time: time, gaitPhase: traveller.gaitPhase, travelWeight: traveller.travelWeight, lean: traveller.lean,
-             gaze: gaze, swords: swords, defeatSeconds: defeatSeconds)
+             gaze: gaze, swords: swords, defeatSeconds: defeatSeconds, drape: drape)
     }
 
-    private func pose(time: Double, gaitPhase: Float, travelWeight: Float, lean: Float, gaze: GazePose, swords: [SwordMoment] = [], defeatSeconds: Float? = nil) {
+    private func pose(time: Double, gaitPhase: Float, travelWeight: Float, lean: Float, gaze: GazePose, swords: [SwordMoment] = [],
+              defeatSeconds: Float? = nil, drape: ChapterDrape = .openAir) {
         precondition(time.isFinite, "the ambience's time is a number of seconds")
         let standingPeriod = Double(standing.frames.count) / Double(standing.fps)
         let intoStanding = time - (time / standingPeriod).rounded(.down) * standingPeriod
@@ -169,9 +177,12 @@ final class CharacterRigPlayer {
         }
         // Each joint is left turned by its own share of the gaze together with the shares of the joints below it.
         let toChest = gaze.chest, toNeck = toChest + gaze.neck, toHead = toNeck + gaze.head
-        let turns = [chest: Self.looking(toChest),
+        var turns = [chest: Self.looking(toChest),
                      neck: Self.looking(toNeck) * Self.looking(toChest).inverse,
                      head: Self.looking(toHead) * Self.looking(toNeck).inverse]
+        let offset = drape.apply(lengths, gaze: toHead, time: time, gait: gaitPhase,
+                                 weight: travelWeight, to: &turns)
+        nape = SIMD4(Float(head), Float(chest), drape.shelter, 0)
         // She faces -z: a positive roll about her forward tips her head towards +x, her right, about her soles.
         let rolled = simd_float4x4(simd_quatf(angle: lean, axis: SIMD3(0, 0, -1)))
         var world: [simd_float4x4] = []
@@ -183,13 +194,15 @@ final class CharacterRigPlayer {
                 transform = simd_float4x4(turn) * transform
                 transform.columns.3 = pivot
             }
+            if index == lengths.root { transform.columns.3.z += offset }
             world.append(transform)
             skin.append(rolled * transform * bone.inverseBindMatrix)
         }
         // The bind mesh faces -Z. The skin transform carries its +Z axis to
         // the nape, independent of the author's local bone axis convention.
         headPivot = rolled * world[head].columns.3
-        backOfHead = skin[head].columns.2
+        headSkin = skin[head]
+        backOfHead = headSkin.columns.2
         if let hand { handSkin = skin[hand] }
         if let soles {
             footing = TravelFooting(left: soles.left.contact(in: world), right: soles.right.contact(in: world), lean: lean)

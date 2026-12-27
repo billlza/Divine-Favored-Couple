@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "arena_final.announce",
+      "lines": [
+        {
+          "id": "arena_final.announce.note",
+          "speaker": "排名前二",
+          "text": "排名第一的一指杀星，对上排名第二的玉面鬼手。场内的欢呼声已经响成一片。"
+        }
+      ]
+    },
+    {
+      "id": "arena_final.doors",
+      "lines": [
+        {
+          "id": "arena_final.doors.note",
+          "speaker": "相对而立",
+          "text": "两道闸门同时升起。清然从暗处走到光下，隔着银白面具，目光落在唐二身上。"
+        }
+      ]
+    },
+    {
+      "id": "arena_final.last",
+      "lines": [
+        {
+          "id": "arena_final.last.note",
+          "speaker": "九十九连胜",
+          "text": "主持人的话还没说完，胜负就已分明。清然拿下第九十九场连胜，喧闹的观众席忽然静了。"
+        }
+      ]
+    }
+  ]
+}

@@ -106,6 +106,20 @@ enum WalkVertexLayout {
         return result
     }
 
+    /// One vertical disk in world space. A reflected or collapsed UV chart
+    /// would still pass ordinary vertex/normal checks.
+    func aperture(vertices: Data, indices: Data, range: Range<Int>, diameter: ClosedRange<Float>) throws -> SIMD4<Float> {
+        let box = try bounds(vertices: vertices, indices: indices, range: range)
+        let centre = (box.low + box.high) * 0.5
+        let span = box.high - box.low
+        guard diameter.contains(span.x), abs(span.x - span.y) < 0.001, span.z < 0.001,
+              allCorners(vertices: vertices, indices: indices, range: range, satisfy: { _, vertex in
+                  let uv = (vertex.xy - SIMD2(centre.x, centre.y)) / SIMD2(span.x, -span.y)
+                  return simd_length_squared(uv) <= 0.25001 && simd_distance(vertex.uv, uv + 0.5) < 0.0001
+              }) else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        return SIMD4(centre, span.x * 0.5 + 0.001)
+    }
+
     /// Both arcs share a hinge and axis. On this untextured batch only, the
     /// fourth half carries the closed-pose occlusion instead of a stain weight.
     func validLids(vertices: Data, indices: Data, range: Range<Int>, hinge: SIMD3<Float>, yaw: Float) -> Bool {

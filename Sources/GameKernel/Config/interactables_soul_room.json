@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "soul_room.hall.inspect",
+      "position": {
+        "x": -0.437,
+        "y": 4.631,
+        "z": 18.76
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听远处的动静",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_room.hall"
+    },
+    {
+      "id": "soul_room.room.inspect",
+      "position": {
+        "x": 0.816,
+        "y": 4.631,
+        "z": 1.279
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走到镜前",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_room.room"
+    },
+    {
+      "id": "soul_room.ring.inspect",
+      "position": {
+        "x": -0.041,
+        "y": 4.631,
+        "z": -13.74
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "试探戒中空间",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_room.ring"
+    }
+  ]
+}

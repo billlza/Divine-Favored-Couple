@@ -1122,12 +1122,21 @@ inline float3 lidDisplacement(short4 micrometres, float closure) {
 vertex CharacterVertexOut authoredCharacterVertexShader(
     CharacterVertexIn in [[stage_in]],
     constant CharacterUniforms& uniforms [[buffer(1)]],
-    device const float4x4* bones [[buffer(2)]]
+    device const float4x4* bones [[buffer(2)]],
+    constant float4& collar [[buffer(4)]]
 ) {
     float4x4 skin = bones[in.boneIndices.x] * in.boneWeights.x
                   + bones[in.boneIndices.y] * in.boneWeights.y
                   + bones[in.boneIndices.z] * in.boneWeights.z
                   + bones[in.boneIndices.w] * in.boneWeights.w;
+    // At the nape, transfer the head's remaining influence smoothly to
+    // the chest. Only the long back layers bind a non-zero collar weight.
+    if (collar.z > 0. && in.position.y < 1.508) {
+        uint head = uint(collar.x), chest = uint(collar.y);
+        float weight = dot(select(float4(0.), in.boneWeights, in.boneIndices == head), float4(1.));
+        float transfer = (1. - smoothstep(1.393, 1.508, in.position.y)) * weight * collar.z;
+        skin += (bones[chest] - bones[head]) * transfer;
+    }
     float phase = fmod(uniforms.time, 4.65);
     float blink = smoothstep(2.52, 2.61, phase) * (1.0 - smoothstep(2.64, 2.80, phase));
     float4 posed = skin * float4(in.position + lidDisplacement(in.lidMicrometres, blink), 1);

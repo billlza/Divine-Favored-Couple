@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "pingxi_flight.mist.inspect",
+      "position": {
+        "x": 0.014,
+        "y": 19.27,
+        "z": 39.79
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "俯看山河",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "pingxi_flight.mist"
+    },
+    {
+      "id": "pingxi_flight.canopy.inspect",
+      "position": {
+        "x": 0.143,
+        "y": 7.402,
+        "z": 8.77
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向树林深处",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "pingxi_flight.canopy"
+    },
+    {
+      "id": "pingxi_flight.plain.inspect",
+      "position": {
+        "x": -0.316,
+        "y": 2.655,
+        "z": -17.61
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看收剑后的山道",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "pingxi_flight.plain"
+    }
+  ]
+}

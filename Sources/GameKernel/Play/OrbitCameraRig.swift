@@ -16,6 +16,9 @@ public struct OrbitCameraRig: Equatable, Sendable {
             case point, traveller
             /// Follow from behind when there is room, with a checked eye point under low ceilings.
             case sheltered
+            /// Two travellers share the same forward axis. Keep the steering
+            /// azimuth intact while placing the lens off their common line.
+            case tandem
             /// Witness a chapter through the traveller's eyes.
             case witness
         }
@@ -141,7 +144,8 @@ public struct OrbitCameraRig: Equatable, Sendable {
         elevation = Self.defaultElevation
         arm = Self.defaultArm
         centre = subject.position
-        pose = Self.followShot(azimuth: azimuth, elevation: elevation, arm: arm, lens: 0, facing: subject.facing)
+        pose = Self.followShot(azimuth: azimuth, elevation: elevation, arm: arm, lens: 0, facing: subject.facing,
+                               tandem: subject.shape == .tandem)
             .pose(around: subject.position, facing: subject.facing)
     }
 
@@ -208,7 +212,7 @@ public struct OrbitCameraRig: Equatable, Sendable {
         next.widen(for: subject, seconds: seconds, reduceMotion: conditions.reduceMotion)
         next.blendShot(seconds: seconds, reduceMotion: conditions.reduceMotion)
         let follow = Self.followShot(azimuth: next.azimuth, elevation: next.elevation, arm: next.arm,
-                                     lens: next.sprintLens, facing: subject.facing)
+                                     lens: next.sprintLens, facing: subject.facing, tandem: subject.shape == .tandem)
         let shot = next.framing.map { follow.blended(with: $0.shot, share: $0.share) } ?? follow
         next.pose = try next.cleared(shot.pose(around: next.centre, facing: subject.facing), seconds: seconds,
                                      clearance: clearance)
@@ -238,8 +242,17 @@ public struct OrbitCameraRig: Equatable, Sendable {
         subject.position.x.isFinite && subject.position.y.isFinite && subject.position.z.isFinite && subject.facing.isFinite
     }
 
-    private static func followShot(azimuth: Float, elevation: Float, arm: Float, lens: Float, facing: Float) -> OrbitShot {
-        OrbitShot(
+    private static func followShot(azimuth: Float, elevation: Float, arm: Float, lens: Float,
+                                   facing: Float, tandem: Bool = false) -> OrbitShot {
+        if tandem {
+            // Keep both feet and the tip visible at the default pitch. The
+            // same boom and swept clearance still constrain every orbit.
+            return OrbitShot(
+                measured: (), yawOffset: azimuth + facing, distance: arm * cos(elevation),
+                eyeHeight: pivotHeight + arm * sin(elevation) + 0.649, targetHeight: pivotHeight - 0.43,
+                eyeShift: -0.72 * arm, targetShift: -0.241, fieldOfView: 46 + lens)
+        }
+        return OrbitShot(
             measured: (), yawOffset: azimuth + facing, distance: arm * cos(elevation),
             eyeHeight: pivotHeight + arm * sin(elevation), targetHeight: pivotHeight,
             eyeShift: shoulderOffset, targetShift: shoulderOffset, fieldOfView: fieldOfView + lens)

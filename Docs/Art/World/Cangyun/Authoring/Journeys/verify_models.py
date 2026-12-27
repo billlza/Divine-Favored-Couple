@@ -13,6 +13,7 @@ from hashlib import sha256
 from movement import rig
 from action_contact import verify_action
 from board_contact import verify_hand
+from inspections import inspections
 
 
 def verify(name):
@@ -23,7 +24,13 @@ def verify(name):
         raise ValueError(f"Wrong ground profile in {source}")
     if not scene.camera or not any(ob.type == "MESH" for ob in scene.objects):
         raise ValueError(f"Missing authoring camera or geometry in {source}")
-    baked = json.loads((WALK / (name + ".runtime.json")).read_bytes()).get("motion")
+    manifest = json.loads((WALK / (name + ".runtime.json")).read_bytes())
+    for a, b in zip(manifest.get("inspections", []), inspections(scene), strict=True):
+        if a["note"] != b["note"] or any(
+            not np.allclose(a[k], b[k], atol=1.0e-5, rtol=1.0e-6) for k in ("eye", "target", "fieldOfView")
+        ):
+            raise ValueError(f"{name}: stale close view of {a['note']}")
+    baked = manifest.get("motion")
     clip = rig(scene)
     if (baked is None) != (clip is None):
         raise ValueError(f"{name}: animation data missing from one side of the export")
@@ -38,10 +45,15 @@ def verify(name):
             if (
                 a["name"] != b["name"]
                 or a.get("appearance") != b.get("appearance")
+                or a.get("hemScale") != b.get("hemScale")
                 or not compare(a["pivot"], b["pivot"])
                 or not compare(a["samples"], b["samples"])
             ):
                 raise ValueError(f"{name}: stale joint poses in {a['name']}")
+    if name == "arena_final":
+        from silver_mask import check
+
+        check(scene, manifest)
     verify_hand(scene, name)
     verify_action(scene, name)
     images = set()

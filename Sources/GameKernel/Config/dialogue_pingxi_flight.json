@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "pingxi_flight.mist",
+      "lines": [
+        {
+          "id": "pingxi_flight.mist.note",
+          "speaker": "中州南朝",
+          "text": "陈怀安在前，清然在他身后。凡间灵气远比洞天福地稀薄，脚下的山川却有另一番秀色。"
+        }
+      ]
+    },
+    {
+      "id": "pingxi_flight.canopy",
+      "lines": [
+        {
+          "id": "pingxi_flight.canopy.note",
+          "speaker": "镇外的落脚处",
+          "text": "为免引人注意，两人选中了镇外的一片树林。再往下，就是人间的路。"
+        }
+      ]
+    },
+    {
+      "id": "pingxi_flight.plain",
+      "lines": [
+        {
+          "id": "pingxi_flight.plain.note",
+          "speaker": "轻装进镇",
+          "text": "两人早已换好朴素的衣裳。落地收剑，稍稍整一整衣服，便步行往平西镇去。"
+        }
+      ]
+    }
+  ]
+}

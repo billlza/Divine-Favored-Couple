@@ -1,0 +1,19 @@
+{
+  "version": 3,
+  "id": "gate_mirror",
+  "spawn": {
+    "x": 1,
+    "distance": -35
+  },
+  "pavingStartsAt": -18,
+  "stations": [
+    {"distance": -41, "left": -0.839, "right": 4.381, "height": 5.413, "district": "极北 · 风雪来路"},
+    {"distance": -29, "left": -2.443, "right": 2.785, "height": 6.233},
+    {"distance": -19, "left": -3.482, "right": 1.18, "height": 7.16, "district": "界门 · 雪痕"},
+    {"distance": -8, "left": -2.01, "right": 2.01, "height": 8.473},
+    {"distance": -3, "left": -2.347, "right": 2.347, "height": 8.671, "district": "界门 · 守候"},
+    {"distance": 7, "left": -1.961, "right": 1.961, "height": 8.671},
+    {"distance": 13, "left": -1.417, "right": 1.417, "height": 8.671, "district": "极北 · 隔界观镜"},
+    {"distance": 16.7, "left": -1.623, "right": 1.623, "height": 8.671}
+  ]
+}

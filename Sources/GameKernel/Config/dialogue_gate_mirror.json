@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "gate_mirror.snow",
+      "lines": [
+        {
+          "id": "gate_mirror.snow.note",
+          "speaker": "极北之地",
+          "text": "离开月影宗以后，清然已在沧澜。陈怀安却留在苍云界的界门前。"
+        }
+      ]
+    },
+    {
+      "id": "gate_mirror.watch",
+      "lines": [
+        {
+          "id": "gate_mirror.watch.note",
+          "speaker": "几乎成了雪人",
+          "text": "陈怀安盘膝坐在风雪里。雪落在他头上和肩上，他还在盯着眼前的镜面。"
+        }
+      ]
+    },
+    {
+      "id": "gate_mirror.silent",
+      "lines": [
+        {
+          "id": "gate_mirror.silent.note",
+          "speaker": "看得见，听不着",
+          "text": "镜里是斗魂城炎豚家中的李清然。他能看到她，话却传不到她耳边，她也察觉不到他的注视。"
+        }
+      ]
+    }
+  ]
+}

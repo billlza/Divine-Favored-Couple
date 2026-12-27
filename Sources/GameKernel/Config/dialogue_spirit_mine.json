@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "spirit_mine.scout",
+      "lines": [
+        {
+          "id": "spirit_mine.scout.note",
+          "speaker": "鲲鹏大圣的矿山",
+          "text": "带路的小妖把九尾天狐领到鲲鹏大圣看守的地方。近前只剩下断开的岩层。"
+        }
+      ]
+    },
+    {
+      "id": "spirit_mine.cut",
+      "lines": [
+        {
+          "id": "spirit_mine.cut.note",
+          "speaker": "凭空消失",
+          "text": "矿山失踪，周围的石头还在。前后查验过，仍找不到足以解释这一切的线索。"
+        }
+      ]
+    },
+    {
+      "id": "spirit_mine.sky",
+      "lines": [
+        {
+          "id": "spirit_mine.sky.note",
+          "speaker": "窥天",
+          "text": "天机玄狐擅长占星。眼前的九尾天狐走的并非那一脉，不过也有窥视天机的本领。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "version": 3,
+  "id": "spirit_mine",
+  "spawn": {
+    "x": -1.371,
+    "distance": -39
+  },
+  "pavingStartsAt": -37,
+  "roofs": [
+    {
+      "near": -31,
+      "far": -17,
+      "height": 16.73
+    }
+  ],
+  "stations": [
+    {"distance": -44, "left": -4.9, "right": -0.02, "height": 9.643, "district": "妖族矿山 · 入山"},
+    {"distance": -30, "left": -2.193, "right": 2.427, "height": 7.413, "district": "矿山 · 小妖引路"},
+    {"distance": -21, "left": -1.362, "right": 3.982, "height": 6.417},
+    {"distance": -11, "left": -2.057, "right": 2.597, "height": 4.217, "district": "矿山 · 断层"},
+    {"distance": -1, "left": -4.089, "right": 0.851, "height": 3.14},
+    {"distance": 7, "left": -2.961, "right": 0.699, "height": 3.14, "district": "断脉 · 岩壁"},
+    {"distance": 15, "left": -2.198, "right": 2.524, "height": 3.141},
+    {"distance": 22, "left": -2.047, "right": 2.047, "height": 3.14, "district": "断脉 · 卜问"},
+    {"distance": 26, "left": -1.91, "right": 1.91, "height": 3.14}
+  ]
+}

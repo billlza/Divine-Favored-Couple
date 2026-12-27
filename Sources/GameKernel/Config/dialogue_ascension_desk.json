@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "ascension_desk.wait",
+      "lines": [
+        {
+          "id": "ascension_desk.wait.note",
+          "speaker": "上界",
+          "text": "又有飞升的事要处理了。值守的人还伏在长桌上打盹。"
+        }
+      ]
+    },
+    {
+      "id": "ascension_desk.bell",
+      "lines": [
+        {
+          "id": "ascension_desk.bell.note",
+          "speaker": "玉慈",
+          "text": "铃铛一响，玉慈立刻醒来。她想知道这一次飞升上来的又是谁。"
+        }
+      ]
+    },
+    {
+      "id": "ascension_desk.portrait",
+      "lines": [
+        {
+          "id": "ascension_desk.portrait.note",
+          "speaker": "镜中人",
+          "text": "玉慈取出一面小巧的镜子。等了片刻，一张清丽的脸从镜面上浮现出来。"
+        }
+      ]
+    }
+  ]
+}

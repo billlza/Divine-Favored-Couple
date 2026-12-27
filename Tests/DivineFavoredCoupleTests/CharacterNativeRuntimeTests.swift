@@ -802,6 +802,60 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         XCTAssertEqual(palette(of: fresh), palette(of: player))
     }
 
+    func testShelterLetsTheBackLengthsFallWithoutPullingTheFringeOrChangingTheNextOutdoorStep() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let asset = try CharacterNativePackage.loadBundled(device: device)
+        let rig = try XCTUnwrap(asset.authoredRig)
+        let player = try CharacterRigPlayer(rig: rig, device: device)
+        let mesh = try XCTUnwrap(asset.mesh(forLOD: 0)?.getMesh(.hair))
+        let trailing = mesh.submeshes.filter { HairLayers.followsCollar($0.id) }
+        XCTAssertEqual(Set(trailing.map(\.id)), ["Inner cascade_0", "Layered black silk_0", "HairCards_LOD0_back_0",
+                                                "HairCards_LOD0_flyaways_0", "Silhouette Tail_0"])
+        let tips = try XCTUnwrap(trailing.first { $0.id == "HairCards_LOD0_back_0" })
+        let vertices = mesh.vertices.contents().bindMemory(to: CharacterVertex.self, capacity: mesh.vertexCount)
+        let indices = mesh.indices.contents().bindMemory(to: UInt32.self, capacity: mesh.indexCount)
+        let hair = (tips.indexStart..<(tips.indexStart + tips.indexCount)).compactMap { i -> CharacterVertex? in
+            let vertex = vertices[Int(indices[i])]
+            return vertex.position.y < 1.065 ? vertex : nil
+        }
+        XCTAssertGreaterThan(hair.count, 500)
+        let skin = player.buffer.contents().bindMemory(to: simd_float4x4.self, capacity: rig.bones.count)
+        func meanTip() -> SIMD4<Float> {
+            var sum = SIMD4<Float>.zero
+            for vertex in hair {
+                for i in 0..<4 where vertex.boneWeights[i] > 0 {
+                    let bone = skin[Int(vertex.boneIndices[i])]
+                    sum += (bone * SIMD4(vertex.position, 1)) * vertex.boneWeights[i]
+                }
+            }
+            return sum / Float(hair.count)
+        }
+        let mark = try traveller(phase: 0.42, travelWeight: 0)
+        let head = try XCTUnwrap(rig.bones.firstIndex { $0.name == "head" })
+        let wrist = try XCTUnwrap(rig.bones.firstIndex { $0.name == "hand_R" })
+        player.show(time: 2, traveller: mark, gaze: .ahead)
+        let windy = palette(of: player)
+        let original = meanTip()
+        let crown = skin[head]
+        let hand = bones(of: player)[wrist].columns.3
+        let indoor = ChapterDrape(shelter: 1, reach: 1, still: false)
+        player.show(time: 2, traveller: mark, gaze: .ahead, drape: indoor)
+        XCTAssertEqual(player.nape.z, 1)
+        XCTAssertEqual(skin[head], crown)
+        XCTAssertGreaterThan(bones(of: player)[wrist].columns.3.y - hand.y, 0.145)
+        let quiet = meanTip()
+        XCTAssertGreaterThan(original.x - quiet.x, 0.19)
+        XCTAssertLessThan(abs(quiet.x), 0.082)
+        XCTAssertLessThan(quiet.y, original.y - 0.035)
+        XCTAssertGreaterThan(quiet.z, 0.14)
+        let sheltered = palette(of: player)
+        player.show(time: 2, traveller: mark, gaze: .ahead)
+        XCTAssertEqual(player.nape.z, 0)
+        XCTAssertEqual(palette(of: player), windy)
+        player.show(time: 2, traveller: mark, gaze: .ahead, drape: indoor)
+        XCTAssertEqual(palette(of: player), sheltered)
+    }
+
     /// The bone palette the player last wrote.
     private func palette(of player: CharacterRigPlayer) -> Data {
         Data(bytes: player.buffer.contents(), count: player.buffer.length)

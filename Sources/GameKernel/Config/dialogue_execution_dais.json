@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "execution_dais.ledge",
+      "lines": [
+        {
+          "id": "execution_dais.ledge.note",
+          "speaker": "九重天",
+          "text": "南天门外刮着腥风。暗红色的斩仙台悬在远处，看起来几乎一动不动。"
+        }
+      ]
+    },
+    {
+      "id": "execution_dais.breath",
+      "lines": [
+        {
+          "id": "execution_dais.breath.note",
+          "speaker": "吐息",
+          "text": "雾气一阵一阵地从台身涌出来。斩仙台仿佛也有呼吸。"
+        }
+      ]
+    },
+    {
+      "id": "execution_dais.answer",
+      "lines": [
+        {
+          "id": "execution_dais.answer.note",
+          "speaker": "回应",
+          "text": "陈怀安刚抬起剑，斩仙台就震动起来。那台上寄着多年来留下的怨念。"
+        }
+      ]
+    }
+  ]
+}

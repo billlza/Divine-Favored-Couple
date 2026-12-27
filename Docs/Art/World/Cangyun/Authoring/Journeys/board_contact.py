@@ -12,9 +12,9 @@ PLAYS = {
 }
 
 
-def vertices(obj):
+def vertices(obj, material="tanned"):
     mesh = obj.data
-    palm = {slot.material_index for slot in mesh.polygons if mesh.materials[slot.material_index].name == "tanned"}
+    palm = {slot.material_index for slot in mesh.polygons if mesh.materials[slot.material_index].name == material}
     active = {i for face in mesh.polygons if face.material_index in palm for i in face.vertices}
     if not active:
         raise ValueError(f"No palm vertices on {obj.name}")

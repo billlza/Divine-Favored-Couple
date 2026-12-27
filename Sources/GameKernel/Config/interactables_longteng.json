@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "longteng.dim.inspect",
+      "position": {
+        "x": 0.741,
+        "y": 1.874,
+        "z": 21.76
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "数亮着的机位",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "longteng.dim"
+    },
+    {
+      "id": "longteng.up.inspect",
+      "position": {
+        "x": -0.291,
+        "y": 4.483,
+        "z": 1.61
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "上楼查看",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "longteng.up"
+    },
+    {
+      "id": "longteng.blade.inspect",
+      "position": {
+        "x": -0.94,
+        "y": 5.76,
+        "z": -20.551
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看砍刀上的裂痕",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "longteng.blade"
+    }
+  ]
+}

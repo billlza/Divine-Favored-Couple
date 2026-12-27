@@ -1,0 +1,27 @@
+{
+  "version": 3,
+  "id": "ascension_desk",
+  "spawn": {
+    "x": -2.41,
+    "distance": -29
+  },
+  "pavingStartsAt": -32,
+  "roofs": [
+    {
+      "near": -11,
+      "far": 19,
+      "height": 13.867
+    }
+  ],
+  "stations": [
+    {"distance": -34, "left": -6.12, "right": -1.5, "height": 1.531, "district": "苍云上界 · 云桥"},
+    {"distance": -24, "left": -3.089, "right": 0.749, "height": 4.31},
+    {"distance": -16, "left": -1.484, "right": 2.144, "height": 6.11, "district": "上界 · 檐铃"},
+    {"distance": -10, "left": -1.583, "right": 1.583, "height": 6.11},
+    {"distance": -6, "left": -1.69, "right": 1.69, "height": 6.11, "district": "上界 · 值守处"},
+    {"distance": 5, "left": -2.389, "right": 2.389, "height": 6.11},
+    {"distance": 12, "left": -1.61, "right": 1.61, "height": 6.11, "district": "值守处 · 长桌"},
+    {"distance": 17, "left": -1.327, "right": 1.327, "height": 6.11},
+    {"distance": 19, "left": -1.341, "right": 1.341, "height": 6.11}
+  ]
+}

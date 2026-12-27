@@ -202,6 +202,28 @@ def face(m, role, eyes, z, rng, *, masked=False, topknot=True, hair_colour=None)
             )
 
 
+def support_hand(h=0.657):
+    """Forearm parallel to the floor. Return the centre of an upright grip
+    from the flexed fingers in the porter's loaded hand, in world metres.
+    """
+    elbow = Vector((0.28, -0.045, h))
+    wrist = Vector((0.348, -0.302, h))
+    axis = (wrist - elbow).normalized()
+    across = Vector((0, 0, 1))
+    center = wrist + axis * (0.073 - 0.022) - axis.cross(across) * 0.052
+    return elbow, wrist, across, center
+
+
+def mirror_hand():
+    """Turn the seated hand thumb-up. The shaft centre is measured in
+    the fitted hand frame before the common seat displacement.
+    """
+    elbow, wrist, upright, _ = support_hand(1.293)
+    axis = (wrist - elbow).normalized()
+    centre = wrist + axis * (0.065 - 0.022) + axis.cross(upright) * 0.044
+    return elbow, wrist, -upright, centre
+
+
 def hand(m, role, wrist, axis, across, side, *, gesture=None):
     """Wrist frame shared by the robe, uniform and loose sleeve fittings."""
     axis = Vector(axis).normalized()
@@ -216,6 +238,8 @@ def hand(m, role, wrist, axis, across, side, *, gesture=None):
         curls, gather = {
             "play": ((0.233, 0.083, 0.029, -0.374, -0.22), 0.27),
             "tap": ((0.287, 0.011, -0.39, -0.371, -0.311), 0.39),
+            "mirror": ((0.53, 1.205, 1.17, 1.105, 0.855), 0.631),
+            "brace": ((0.67, 0.878, 0.927, 0.917, 0.958), 0.37),
             "grip": ((1.091, 0.951, 1.112, 1.051, 1.093), 0.041),
             "rest": ((0.131, 0.212, 0.297, 0.364, 0.423), 0.43),
         }[gesture]
@@ -251,6 +275,7 @@ def robe(
     gesture,
     seated,
     footwear,
+    base,
 ):
     man = role == "porter"
     scale = 1.055 if man else 0.98
@@ -283,31 +308,44 @@ def robe(
         from tailoring import lap
 
         panels = lap(angles, phase, scale) + panels[5:]
-    sew(m, coat, panels)
-    sew(m, trim, [[(x * 1.013, y * 1.013, z - 0.001) for x, y, z in row] for row in panels[:2]])
-    for side in (-1, 1):
-        seam = [
-            (side * 0.061, -0.058, 1.443),
-            (side * 0.072, -0.103, 1.37),
-            (side * 0.046, -0.126, 1.304),
-            (-side * 0.04, -0.135, 1.218),
-            (-side * 0.101, -0.101, 1.118),
-            (-side * 0.141, -0.057, 1.029),
-        ]
-        m.cable(trim, seam, 0.021 if side > 0 else 0.014, sides=6, end_radius=0.015)
-        if ranked:
-            m.cable("gold", [(x, y - 0.021, z) for x, y, z in seam], 0.003, sides=4)
+    if base is m:
+        sew(m, coat, panels)
+    else:
+        # The two robe sections overlap only under the broad sash. Let the
+        # chest bend at the waist while the hem and both feet stay planted.
+        waist = len(panels) - 8
+        sew(base, coat, panels[: waist + 1])
+        hidden = [(x * 0.84, y * 0.84, z - 0.036) for x, y, z in panels[waist]]
+        sew(m, coat, [hidden] + panels[waist:])
+    sew(base, trim, [[(x * 1.013, y * 1.013, z - 0.001) for x, y, z in row] for row in panels[:2]])
+    if gesture == "mirror":
+        from tailoring import crossed_silk
+
+        crossed_silk(m, panels)
+    else:
+        for side in (-1, 1):
+            seam = [
+                (side * 0.061, -0.058, 1.443),
+                (side * 0.072, -0.103, 1.37),
+                (side * 0.046, -0.126, 1.304),
+                (-side * 0.04, -0.135, 1.218),
+                (-side * 0.101, -0.101, 1.118),
+                (-side * 0.141, -0.057, 1.029),
+            ]
+            m.cable(trim, seam, 0.021 if side > 0 else 0.014, sides=6, end_radius=0.015)
+            if ranked:
+                m.cable("gold", [(x, y - 0.021, z) for x, y, z in seam], 0.003, sides=4)
     for rad, z, h, key in [(0.18, 0.941, 0.063, belt), (0.179, 1.0, 0.033, trim), (0.181, 0.95, 0.009, trim)]:
-        m.lathe(key, (0, 0.009, z), [(scale * rad, 0), (scale * (rad - 0.002), h)], sides=28, oval=0.696)
-    m.cushion("bronze", (0, -0.124, 0.985), (0.054, 0.017, 0.037), loops=5)
-    m.cushion("jade", (0, -0.138, 0.986), (0.024, 0.009, 0.022), loops=5, sides=8)
+        base.lathe(key, (0, 0.009, z), [(scale * rad, 0), (scale * (rad - 0.002), h)], sides=28, oval=0.696)
+    base.cushion("bronze", (0, -0.124, 0.985), (0.054, 0.017, 0.037), loops=5)
+    base.cushion("jade", (0, -0.138, 0.986), (0.024, 0.009, 0.022), loops=5, sides=8)
     if ranked:
         m.cable("gold", [(0.122, -0.097, 0.962), (0.166, -0.118, 0.873), (0.163, -0.141, 0.76)], 0.004)
         m.rim("jade", (0.163, -0.141, 0.742), 0.033, 0.009, sides=14)
         m.pole(trim, (0.163, -0.141, 0.729), (0.188, -0.158, 0.557), 0.006, 0.019)
     for side in (-1, 1):
         x = 0.107 * side
-        leg = footwear.get(side, m)
+        leg = footwear.get(side, base)
         leg.cushion("ink", (x, -0.052 + 0.046 * side, 0.057), (0.054, 0.134, 0.051), yaw=side * 0.133)
         leg.pole("ink", (x, 0.019, 0.048), (x * 0.87, 0.003, 0.393), 0.044, 0.062)
         joint = Vector((side * 0.179, 0, 1.325))
@@ -320,7 +358,16 @@ def robe(
         if writing:
             elbow = Vector((side * 0.231, -0.123, 1.253))
             wrist = Vector((side * 0.174, -0.371, 1.279 if side > 0 else 1.226))
-        if gesture and side < 0:
+        raised = gesture in ("raise", "mirror") and side == 1
+        if raised:
+            elbow, wrist, vertical, _ = mirror_hand() if gesture == "mirror" else support_hand(1.101)
+        elif gesture == "mirror":
+            elbow = Vector((-0.224, -0.104, 1.248))
+            wrist = Vector((-0.154, -0.371, 1.284))
+        elif gesture == "salute":
+            # Local +X is the left hand, laid over the right fist.
+            wrist = Vector((side * 0.079, -0.292 - side * 0.011, 1.137 + side * 0.032))
+        elif gesture and side < 0:
             elbow = Vector((-0.267, -0.013, 1.186))
             wrist = Vector((-0.174, -0.198, 1.034))
         if escort and side < 0:
@@ -334,9 +381,12 @@ def robe(
         across = down.cross(axis)
         forearm = forearms.get(side, m)
         sleeve(m, forearm, coat, trim, joint, elbow, wrist, side, phase, across)
-        hand(
-            forearm, role, wrist, axis, across, side, gesture=("rest" if side < 0 else gesture) if gesture else None
-        )
+        if gesture == "salute":
+            shape = "rest" if side > 0 else "grip"
+        else:
+            shape = "rest" if side < 0 and gesture else gesture
+        pose = "brace" if raised and gesture == "raise" else shape
+        hand(forearm, role, wrist, axis, vertical if raised else across, side, gesture=pose)
     if weapon:
         blade(m, (0.177, 0.117, 1.207), (-0.331, 0.026, -0.963), scale=1.12)
 
@@ -365,6 +415,9 @@ def attendant(
     wrists=None,
     neck=None,
     feet=None,
+    waist=None,
+    hem=None,
+    portrait=None,
 ):
     role = role or rng.choice(("dyer", "porter", "porter", "mender"))
     if height is None:
@@ -372,7 +425,12 @@ def attendant(
     z = 1.568
     body, head = Model(name), Model(name + " | visage")
     scalp = Model(name + " | crown") if neck is not None else body
-    face(scalp, role, head, z, rng, masked=masked, hair_colour=tint)
+    if portrait is None:
+        face(scalp, role, head, z, rng, masked=masked, hair_colour=tint)
+    elif neck is None or not seated or yaw or lean or height != 1.69 or anchor or masked:
+        raise ValueError(f"{name}: the seated portrait needs an independent neck and unscaled sleeves")
+    else:
+        portrait(name, role, xyz, neck, z - 0.416)
     wrists = wrists or {}
     feet = feet or {}
     if not set(feet).issubset({-1, 1}) or (feet and seated):
@@ -381,6 +439,17 @@ def attendant(
     if not set(wrists).issubset({-1, 1}):
         raise ValueError(f"{name}: unknown wrist")
     sleeves = {side: Model(f"{name} | cuff {side}") for side in wrists}
+    if gesture == "raise" and (together or role != "porter" or 1 not in wrists):
+        raise ValueError(f"{name}: sword requires an articulated grip")
+    if gesture == "salute" and (not together or writing or anchor):
+        raise ValueError(f"{name}: the clasp needs both wrists free")
+    if gesture == "mirror" and (not seated or together or set(wrists) != {-1, 1} or not waist or not neck):
+        raise ValueError(f"{name}: taking the glass needs a seated body with two articulated forearms")
+    if waist and anchor:
+        raise ValueError(f"{name}: the waist hinge needs independent standing feet")
+    if hem and (not waist or set(feet) != {-1, 1}):
+        raise ValueError(f"{name}: gathering cloth needs an independent waist and both feet")
+    base = Model(name + " | hem and shoes") if waist else body
     robe(
         body,
         role,
@@ -395,15 +464,22 @@ def attendant(
         writing=writing,
         forearms=sleeves,
         footwear=boots,
+        base=base,
         gesture=gesture,
         seated=seated,
     )
     objects = []
     rigged = {sleeves[side]: joint for side, joint in wrists.items()}
     rigged.update({boots[s]: leg for s, leg in feet.items()})
-    if neck is not None:
+    if neck is not None and portrait is None:
         rigged.update({head: neck, scalp: neck})
-    for piece in dict.fromkeys((body, head, *rigged)):
+    if hem:
+        rigged[base] = hem
+    if waist:
+        rigged[body] = waist
+        if neck is None:
+            rigged[head] = waist
+    for piece in dict.fromkeys((body, base, *rigged) if portrait is not None else (body, head, base, *rigged)):
         if tint and "hair" in piece.keys:
             piece.keys[piece.keys.index("hair")] = tint
         if seated:

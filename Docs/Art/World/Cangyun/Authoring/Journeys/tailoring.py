@@ -1,6 +1,6 @@
 """Sleeve surfaces swept through shoulder, elbow and wrist frames."""
 
-from math import cos, sin, tau
+from math import cos, sin, tau, pi
 from mathutils import Vector
 
 
@@ -126,3 +126,52 @@ def lap(angles, phase, scale):
             row.append((x, y + 0.392 * (1 - f), z))
         result.append(row)
     return result
+
+
+def crossed_silk(m, panels):
+    """Drape the two folded lapels on the fluted chest, in garment space.
+    No floating cylindrical edges at the throat or near the sash.
+    """
+    from mathutils.bvhtree import BVHTree
+
+    rows = panels[-8:]
+    count = len(rows[0])
+    wrap = [(i, (i + 1) % count) for i in range(count)]
+    surface = BVHTree.FromPolygons(
+        [v for row in rows for v in row],
+        [
+            (a + k * count, b + k * count, b + (k + 1) * count, a + (k + 1) * count)
+            for k in range(len(rows) - 1)
+            for a, b in wrap
+        ],
+    )
+    for s in (-1, 1):
+        prior = None
+        path = [[], []]
+        for i in range(72):
+            u = i / 71
+            z = 1.436 - 0.414 * u
+            centre = s * (0.061 + 0.029 * sin(1.7 * pi * u) - 0.136 * u**1.37)
+            w = 0.018 + 0.014 * sin(pi * u)
+            grid = []
+            for j in range(17):
+                t = (j - 8) / 8
+                x = centre + t * w
+                height = min(z, 1.391)
+                hit = surface.ray_cast((x, -0.29, height), (0, 1, 0), 0.324)[0]
+                if hit is None:
+                    raise ValueError(f"Collar detached at {x},{height}")
+                fold = 0.0024 * cos(5.3 * t) * sin(2.9 * u)
+                y = hit.y - fold - 0.0043 - (0.009 if s == 1 else 0)
+                y += 0.019 * max(0.0, z - 1.392) / 0.044
+                point = (x, y, z)
+                if j in (1, 15):
+                    path[int(j == 15)].append((x, y - 0.00083, z))
+                grid.append(m.point(point))
+            if prior:
+                m.band("silkHem", prior[:4], grid[:4], smooth=True)
+                m.band("moonFlax", prior[3:14], grid[3:14], smooth=True)
+                m.band("silkHem", prior[13:], grid[13:], smooth=True)
+            prior = grid
+        for seam in path:
+            m.cable("gold", seam, 0.00124, end_radius=0.00089, sides=5)

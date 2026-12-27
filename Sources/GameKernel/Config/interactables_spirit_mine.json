@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "spirit_mine.scout.inspect",
+      "position": {
+        "x": -0.376,
+        "y": 8.51,
+        "z": 27.714
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "随小妖入山",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spirit_mine.scout"
+    },
+    {
+      "id": "spirit_mine.cut.inspect",
+      "position": {
+        "x": -0.587,
+        "y": 4.969,
+        "z": 5.443
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿岩层寻找痕迹",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spirit_mine.cut"
+    },
+    {
+      "id": "spirit_mine.sky.inspect",
+      "position": {
+        "x": 1.033,
+        "y": 4.49,
+        "z": -19.241
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看她如何查探",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spirit_mine.sky"
+    }
+  ]
+}

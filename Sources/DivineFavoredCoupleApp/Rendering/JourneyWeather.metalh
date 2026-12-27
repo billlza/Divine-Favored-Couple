@@ -32,7 +32,51 @@ inline void gravityWave(thread float& height, thread float2& gradient, float2 po
 
 inline void passageMotion(JourneySurface kind, thread float3& p, thread float3& n, float2 uv,
                           float t, constant JourneyLight& lights) {
-    if (kind == JourneySurface::stormSea) {
+    if (kind == JourneySurface::riverMist) {
+        float angle = uv.y*6.2831853;
+        float lift = 1.61*t + .416*p.y;
+        p.xz += 2.7*uv.x*float2(sin(3.*angle+lift),cos(4.*angle+lift));
+        p.y += uv.x*(2.11*sin(angle*5.+lift)+1.37*cos(3.*angle-1.17*t));
+    } else if (kind == JourneySurface::karmaSea) {
+        // A circular pressure wave also tips the normal. No displacement
+        // under the walking surface or on the three rings of petals.
+        float height = 0.;
+        float2 slope = 0.;
+        gravityWave(height,slope,p.xz,t,float2(.47,-.71),9.83,.31,.527);
+        gravityWave(height,slope,p.xz,t,float2(-.83,-.341),4.97,.186,.38);
+        float2 q = p.xz-lights.event.xz;
+        float r = max(.01,length(q));
+        float front = r-8.6*max(lights.event.w-2.57,0.);
+        float a = smoothstep(2.51,2.97,lights.event.w)*exp(-front*front*.0047);
+        height += .791*a*sin(.709*front);
+        slope += (q/r)*.791*a*(.709*cos(.709*front)-.0094*front*sin(.709*front));
+        p.y += height;
+        n = normalize(n-float3(slope.x,0.,slope.y));
+    } else if (kind == JourneySurface::karmaFlame) {
+        // Wings of fire open outwards in time with the first course.
+        float h = uv.x;
+        float pulse = smoothstep(2.48,3.96,lights.event.w);
+        float sway = 1.77*t+uv.y+h*3.9;
+        p.xz += float2(sin(sway),cos(.63*sway+uv.y))*h*h*(1.37+2.82*pulse);
+        p.y *= .15+.85*pulse+.086*sin(sway+uv.y);
+    } else if (kind == JourneySurface::spindrift) {
+        float pulse = .5+.5*sin(p.x*3.14+t*6.81+p.z*3.57);
+        float fringe = journeyNoise(p.xz*5.68 + float2(.7,-1.97)*t);
+        p.y += .051*(pulse-.46) + .083*(fringe-.47);
+    } else if (kind == JourneySurface::glider) {
+        // The flock circles the valley origin. UV carries signed span from
+        // the wrist root and each bird's bearing at time zero. Rotate the
+        // normal with the body, then apply the inverse wing shear.
+        float a = .241*t;
+        float2x2 turn(float2(cos(a),-sin(a)),float2(sin(a),cos(a)));
+        p.xz = turn * p.xz;
+        n.xz = turn * n.xz;
+        float phi = a + uv.y;
+        float lift = sin(4.79*t + 8.37*uv.y)*(.34 + .27*sin(1.83*t+uv.y));
+        p.y += .421*(sin(phi)-sin(uv.y)) + lift*abs(uv.x);
+        n.xz -= float2(sin(phi),cos(phi)) * (sign(uv.x)*lift*n.y);
+        n = normalize(n);
+    } else if (kind == JourneySurface::stormSea) {
         float swell = lights.sky.w;
         float2 tilt = passageTilt(t,swell);
         float2 slope = 0.;
@@ -66,8 +110,66 @@ inline void passageMotion(JourneySurface kind, thread float3& p, thread float3& 
     }
 }
 
-inline float3 passageLight(JourneySurface kind, float3 surface, float3 p, float3 n, float3 v,
+// March a short segment within the visible crest. The displaced mesh provides
+// occlusion against the actual mountain silhouettes. Detail moves with the
+// same wind as the vertices and gains parallax when the player turns.
+inline float3 cloudCrest(float3 p, float3 v, float3 sun, float t, constant JourneyLight& lights) {
+    float2 flow = p.xz*.023 + float2(.008,-.039)*t;
+    float broad = journeyFractal(flow);
+    float2 q = flow*4.67 + broad*.58;
+    float base = journeyNoise(q);
+    float3 shade = mix(float3(.153,.201,.311), lights.air.rgb*.57, .42);
+    float3 key = min(lights.key.rgb*.271 + lights.fill.rgb*.41, float3(1.24,1.29,1.36));
+    float opacity = 0.;
+    float3 source = 0.;
+    float2 delta = .058*v.xz/max(.32,abs(v.y));
+    float forward = pow(saturate(dot(-v,sun)), 7.);
+    for (int i = 0; i < 5; ++i) {
+        float level = float(i)*.25;
+        float2 layer = q-delta*(float(i)-1.8);
+        float billow = journeyNoise(layer*2.13 + 1.13*base);
+        float erosion = journeyNoise(layer*7.341 + billow*.67 + level*.061);
+        float cloud = .53*base+.34*billow+.13*erosion;
+        float density = smoothstep(.341,.76,cloud+.31*level-.108);
+        float litSide = journeyNoise(layer*2.13 + sun.xz*.331 + 1.13*base);
+        float selfShade = exp(-1.24*level - .91*max(0.,litSide-billow));
+        float light = clamp(.443 + .53*sun.y + 1.17*(billow-litSide),.17,1.);
+        float3 scattered = shade + key*(light*selfShade + .18*forward);
+        float gain = (1.-opacity)*(1.-exp(-density*.914));
+        source += gain*scattered;
+        opacity += gain;
+    }
+    float3 deck = source + (1.-opacity)*mix(shade,lights.air.rgb,.273+.417*broad);
+    return mix(lights.air.rgb, deck, smoothstep(.019,.49,abs(v.y)));
+}
+
+inline float3 passageLight(JourneySurface kind, float3 surface, float3 p, float3 n, float3 v, float3 sun,
                            float2 uv, float t, constant JourneyLight& lights) {
+    if (lights.plumeRadii.y > 0. && kind != JourneySurface::karmaFlame) {
+        // Warm moving glints on surfaces exposed to the sheets of fire.
+        float phase = smoothstep(2.53,3.96,lights.event.w);
+        float flicker = journeyNoise(p.xz*.391+t*1.361+p.y*.73);
+        float horizon = exp(-abs(p.x)*.071);
+        float glancing = pow(1.-saturate(dot(n,v)),3.);
+        float light = (.16+.31*phase)*(.3+flicker)*(.64*glancing+.29*abs(n.x)+.09);
+        surface += horizon*light*float3(1.21,.379,.074);
+    }
+    if (kind == JourneySurface::cinnabar || kind == JourneySurface::oath) {
+        float age = lights.event.w;
+        float pulse = .5+.5*sin(1.87*t-.081*(p.y-lights.event.y));
+        float strike = smoothstep(1.517,1.81,age)*(1.-smoothstep(1.944,3.81,age));
+        if (kind == JourneySurface::oath) return surface*(.211+.39*pulse*pulse+1.627*strike);
+        float edge = pow(1.-saturate(abs(dot(n,v))),2.27);
+        float veins = journeyNoise(.519*p.xz+.44*p.y);
+        float crack = smoothstep(.719,.883,veins) * (.28+pulse*pulse+strike*1.16);
+        return surface + float3(.387,.023,.008)*(crack+.24*edge*(pulse+strike));
+    }
+    if (kind == JourneySurface::spindrift) {
+        float2 flow = p.xz*3.638 + p.y*4.11 - float2(.39,4.63)*t;
+        float foam = journeyNoise(flow) + .41*journeyNoise(flow*3.72);
+        if (foam < .341) discard_fragment();
+        return surface*.371 + float3(.628,.851,.916)*(.347 + foam*.629);
+    }
     if (kind == JourneySurface::stormSea) {
         float2 q = p.xz + float2(.21,-.97)*t;
         float low = journeyNoise(q*.817);
@@ -86,13 +188,7 @@ inline float3 passageLight(JourneySurface kind, float3 surface, float3 p, float3
         float shine = pow(saturate(dot(normalize(float3(.36,.29,-.581)),ray)),36.);
         return mix(sea+shine*float3(.31,.52,.7),float3(.51,.633,.716),foam);
     }
-    if (kind == JourneySurface::cloudDeck) {
-        float2 q = p.xz*.023+float2(.008,-.039)*t;
-        float h = journeyFractal(q)+.203*journeyNoise(q*3.17);
-        float bright = smoothstep(.19,.976,h);
-        float smoothEdge = smoothstep(.08,.73,abs(v.y));
-        return mix(lights.air.rgb, mix(float3(.356,.46,.638),float3(1.4,1.51,1.59),bright),smoothEdge);
-    }
+    if (kind == JourneySurface::cloudDeck) return cloudCrest(p,v,sun,t,lights);
     if (kind == JourneySurface::squall) {
         float edge = fract(uv.x + t*(.913+.426*uv.y));
         float weight = smoothstep(.03,.19,edge)*(1.-smoothstep(.93,1.,edge));

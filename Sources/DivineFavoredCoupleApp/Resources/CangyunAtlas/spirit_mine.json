@@ -1,0 +1,76 @@
+{
+  "eye": [
+    -1.15,
+    6.51,
+    -11.64
+  ],
+  "aim": [
+    1.0,
+    6.2,
+    -28.0
+  ],
+  "lens": 71,
+  "far": 1900,
+  "fog": 79.66101694915254,
+  "sun": [
+    0.38233941480679007,
+    0.7546173272392206,
+    -0.5332628444918476
+  ],
+  "sunColor": [
+    1.0,
+    0.6172413793103448,
+    0.3626436781609195
+  ],
+  "sunPower": 2.4882,
+  "lamps": [
+    {
+      "position": [
+        1.7410000562667847,
+        6.316999912261963,
+        -26.21299934387207
+      ],
+      "color": [
+        1.0,
+        0.7239999771118164,
+        0.4309999942779541
+      ],
+      "power": 77.9520034790039
+    },
+    {
+      "position": [
+        -1.315999984741211,
+        5.829999923706055,
+        -27.11400032043457
+      ],
+      "color": [
+        0.3190000057220459,
+        0.640999972820282,
+        1.0
+      ],
+      "power": 44.47999954223633
+    }
+  ],
+  "horizon": [
+    0.19,
+    0.128,
+    0.08
+  ],
+  "sky": "spirit_mine.sky.png",
+  "tiles": [
+    "brown_mud_leaves_01_diff_2k_28775851a8e9.png",
+    "brown_mud_leaves_01_disp_1k_281ab4c83dbd.png",
+    "grey_stone_path_diff_2k_8e6a033814cf.png",
+    "grey_stone_path_disp_2k_f4c4bc46f7bf.png",
+    "hessian_380_diff_1k_4b7d3648d1bb.png",
+    "hessian_380_disp_1k_b499de728dce.png",
+    "marble_cliff_04_diff_4k_522c893daf37.png",
+    "marble_cliff_04_disp_2k_ed83d08ede99.png",
+    "rock_01_diff_2k_87f3f21ed5bd.png",
+    "rock_01_diff_2k_ca1d5a2343b1.png",
+    "rock_01_disp_1k_791cbfff41cc.png",
+    "rock_01_disp_1k_a62307812c6e.png",
+    "rough_wood_diff_2k_727821e93f84.png",
+    "rough_wood_disp_1k_23c2bd362d3a.png"
+  ]
+}

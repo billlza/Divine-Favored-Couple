@@ -71,14 +71,10 @@ final class AtlasLandscapeTests: XCTestCase {
                 let renderer = SCNRenderer(device: device, options: nil)
                 renderer.scene = landscape.scene
                 renderer.pointOfView = camera
-                if [.ruins, .daluo].contains(stop.walkingRoute) {
-                    try assertUnobstructed(landscape, stop: stop.id)
-                }
+                assertUnobstructed(landscape, stop: stop.id)
                 let front = try frame(renderer, stop: stop.id, label: "model")
                 landscape.orbit(horizontal: -74, vertical: 12)
-                if [.ruins, .daluo].contains(stop.walkingRoute) {
-                    try assertUnobstructed(landscape, stop: stop.id)
-                }
+                assertUnobstructed(landscape, stop: stop.id + " right")
                 let side = try frame(renderer, stop: stop.id, label: "orbit")
                 XCTAssertGreaterThan(pixelChange(front, side), 2, stop.id)
                 landscape.setClay(true)
@@ -90,15 +86,33 @@ final class AtlasLandscapeTests: XCTestCase {
                 XCTAssertGreaterThan(pixelChange(side, clay), 4, stop.id)
                 landscape.setClay(false)
                 for (node, geometry) in zip(original, surfaces) { XCTAssertTrue(node.geometry === geometry) }
+                checkOrbitLimits(landscape, stop: stop.id)
                 landscape.resetView()
                 XCTAssertLessThan(simd_distance(camera.simdPosition, landscape.shot.eye), 0.001)
             }
         }
     }
 
+    /// Mid-arc probes catch thin posts that clear the ends of a drag.
+    private func checkOrbitLimits(_ landscape: AtlasLandscape, stop: String) {
+        func check(_ h: CGFloat, _ v: CGFloat, _ pinch: CGFloat) {
+            landscape.resetView()
+            landscape.orbit(horizontal: h, vertical: v, magnification: pinch)
+            assertUnobstructed(landscape, stop: "\(stop) at \(h),\(v),\(pinch)")
+        }
+        check(74, 12, 0)
+        for pinch: CGFloat in [-1, 1] {
+            for sign: CGFloat in [-1, 1] {
+                check(53 * sign, 0, pinch)
+                check(100 * sign, -50, pinch)
+                check(100 * sign, 50, pinch)
+            }
+        }
+    }
+
     /// A close lintel or a blossom across the entire lens can still produce
     /// a colourful picture that changes on orbit. Probe the actual foreground.
-    private func assertUnobstructed(_ landscape: AtlasLandscape, stop: String) throws {
+    private func assertUnobstructed(_ landscape: AtlasLandscape, stop: String) {
         let camera = landscape.camera
         let eye = camera.simdWorldPosition
         let aim = landscape.shot.aim

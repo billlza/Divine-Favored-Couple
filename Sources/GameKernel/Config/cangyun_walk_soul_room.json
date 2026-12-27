@@ -1,0 +1,27 @@
+{
+  "version": 3,
+  "id": "soul_room",
+  "spawn": {
+    "x": 0,
+    "distance": -27
+  },
+  "pavingStartsAt": -31,
+  "roofs": [
+    {
+      "near": -32,
+      "far": 18,
+      "height": 8.913
+    }
+  ],
+  "stations": [
+    {"distance": -32, "left": -1.761, "right": 1.761, "height": 3.281, "district": "炎豚家 · 回廊"},
+    {"distance": -21, "left": -1.957, "right": 1.677, "height": 3.281},
+    {"distance": -13, "left": -1.984, "right": 0.75, "height": 3.281, "district": "炎豚家 · 屏风"},
+    {"distance": -9, "left": -0.919, "right": 0.919, "height": 3.281},
+    {"distance": -6, "left": -1.031, "right": 1.031, "height": 3.281},
+    {"distance": 1, "left": -0.981, "right": 2.241, "height": 3.281, "district": "闺房 · 镜前"},
+    {"distance": 8, "left": -1.763, "right": 1.763, "height": 3.281},
+    {"distance": 14, "left": -1.341, "right": 1.341, "height": 3.281, "district": "闺房 · 空间戒指"},
+    {"distance": 18, "left": -1.414, "right": 1.414, "height": 3.281}
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "hunter_house.loss.inspect",
+      "position": {
+        "x": 0.73,
+        "y": 2.474,
+        "z": 21.87
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看山边的小路",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hunter_house.loss"
+    },
+    {
+      "id": "hunter_house.basket.inspect",
+      "position": {
+        "x": -1.016,
+        "y": 2.281,
+        "z": -1.37
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看看菜篮里的野菜",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hunter_house.basket"
+    },
+    {
+      "id": "hunter_house.meal.inspect",
+      "position": {
+        "x": 1.271,
+        "y": 2.281,
+        "z": -11.94
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走到灶台边",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hunter_house.meal"
+    }
+  ]
+}

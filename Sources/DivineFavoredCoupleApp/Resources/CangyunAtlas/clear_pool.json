@@ -1,0 +1,52 @@
+{
+  "eye": [
+    -0.59,
+    3.72,
+    -12.5558
+  ],
+  "aim": [
+    0.07,
+    2.31,
+    -22.35
+  ],
+  "lens": 66,
+  "far": 1900,
+  "fog": 113.25301204819276,
+  "sun": [
+    -0.6586058344869481,
+    0.7077555876805197,
+    0.25557852587170315
+  ],
+  "sunColor": [
+    1.0,
+    0.803030303030303,
+    0.553030303030303
+  ],
+  "sunPower": 3.7752,
+  "lamps": [],
+  "horizon": [
+    0.49,
+    0.56,
+    0.61
+  ],
+  "sky": "clear_pool.sky.png",
+  "tiles": [
+    "brown_mud_leaves_01_diff_2k_1b62e25bcb40.png",
+    "brown_mud_leaves_01_diff_2k_28775851a8e9.png",
+    "brown_mud_leaves_01_disp_1k_0c0da2f4614f.png",
+    "brown_mud_leaves_01_disp_1k_281ab4c83dbd.png",
+    "chinese_cedar_bark_diff_2k_c1ed657a51d6.png",
+    "chinese_cedar_bark_disp_1k_68e7abfdb0bd.png",
+    "hessian_380_diff_1k_4b7d3648d1bb.png",
+    "hessian_380_disp_1k_b499de728dce.png",
+    "marble_cliff_04_diff_4k_522c893daf37.png",
+    "marble_cliff_04_disp_2k_ed83d08ede99.png",
+    "rock_01_diff_2k_87f3f21ed5bd.png",
+    "rock_01_disp_1k_a62307812c6e.png",
+    "rock_wall_02_diff_2k_071921885276.png",
+    "rock_wall_02_disp_1k_6e8ac9707016.png",
+    "rough_wood_diff_2k_1113ad3beb97.png",
+    "rough_wood_diff_2k_727821e93f84.png",
+    "rough_wood_disp_1k_23c2bd362d3a.png"
+  ]
+}

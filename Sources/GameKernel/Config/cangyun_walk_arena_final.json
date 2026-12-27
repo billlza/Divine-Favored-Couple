@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "id": "arena_final",
+  "spawn": {
+    "x": 0,
+    "distance": -28
+  },
+  "pavingStartsAt": -34,
+  "stations": [
+    {"distance": -35, "left": -1.913, "right": 1.913, "height": 8.041, "district": "魔塔城 · 看台上层"},
+    {"distance": -24, "left": -2.041, "right": 2.041, "height": 6.137},
+    {"distance": -17, "left": -1.767, "right": 1.767, "height": 4.381, "district": "魔塔城 · 唱名"},
+    {"distance": -10, "left": -2.331, "right": 2.331, "height": 3.61},
+    {"distance": -3, "left": -2.164, "right": 2.164, "height": 3.271, "district": "角斗场 · 双闸"},
+    {"distance": 4, "left": -2.31, "right": 2.31, "height": 2.747},
+    {"distance": 9, "left": -2.411, "right": 2.411, "height": 1.879, "district": "角斗场 · 巅峰一战"},
+    {"distance": 15, "left": -2.197, "right": 2.197, "height": 1.17},
+    {"distance": 18, "left": -2.161, "right": 2.161, "height": 1.17, "district": "角斗场 · 第九十九胜"},
+    {"distance": 20, "left": -2.11, "right": 2.11, "height": 1.17}
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "night_camp.night",
+      "lines": [
+        {
+          "id": "night_camp.night.note",
+          "speaker": "值夜",
+          "text": "两界通道旁，驻守的苍云界修士正在打坐。剑阵忽然有了动静。"
+        }
+      ]
+    },
+    {
+      "id": "night_camp.signal",
+      "lines": [
+        {
+          "id": "night_camp.signal.note",
+          "speaker": "夜警",
+          "text": "负责警戒的弟子纷纷起身。有人去查通道，有人跑向盟主的营帐。"
+        }
+      ]
+    },
+    {
+      "id": "night_camp.report",
+      "lines": [
+        {
+          "id": "night_camp.report.note",
+          "speaker": "空无一人",
+          "text": "明明感到了异动，附近却看不见来犯的人。弟子匆忙来请示陈怀安。"
+        }
+      ]
+    }
+  ]
+}

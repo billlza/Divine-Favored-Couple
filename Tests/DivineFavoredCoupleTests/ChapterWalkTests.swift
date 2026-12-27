@@ -436,6 +436,236 @@ final class ChapterWalkTests: XCTestCase {
                                           (0, 26.29, -0.317, 0.431)])
     }
 
+    func testPingxiFlight() throws {
+        try visit(.pingxiFlight, through: [(0, -36, 0, -0.109),
+                                              (0, -30.3, 1.133, -0.118),
+                                              (0.31, -24, -0.876, -0.131),
+                                              (0.456, -10, 0.132, -0.19),
+                                              (0.34, 2.31, 0.066, -0.159),
+                                              (0.28, 5.35, -1.079, -0.032),
+                                              (0.31, 6.73, -0.52, -0.122),
+                                              (0.11, 9.13, -0.33, -0.04),
+                                              (0.05, 15.4, 0.03, 0.13),
+                                              (0, 23.8, -0.07, 0)])
+    }
+
+    func testHunterHouse() throws {
+        try visit(.hunterHouse, through: [(0.3, -22, -0.21, 0),
+                                             (-0.56, -15, 0.046, -0.076),
+                                             (0, -8, 0, 0),
+                                             (0, -4.94, 0.173, 0.064),
+                                             (0, -1.01, -0.37, -0.09),
+                                             (-0.44, 1.12, -0.978, -0.237),
+                                             (0.32, 6.49, 0.072, 0),
+                                             (0.28, 10.8, 0.023, -0.067),
+                                             (0.61, 13.61, -0.101, -0.069),
+                                             (0.27, 14.87, -0.07, -0.107),
+                                             (-0.419, 15.45, 0.267, -0.219),
+                                             (0.791, 15.35, -0.096, -0.288)])
+    }
+
+    func testLingxi() throws {
+        try visit(.lingxi, through: [(0.23, -30, 0.341, 0.04),
+                                        (1.01, -25, 0.477, -0.017),
+                                        (1.93, -20, 0.52, 0.011),
+                                        (1.1, -13.41, -0.14, 0.227),
+                                        (0.43, -9.131, -0.141, 0.314),
+                                        (-1.12, -2.21, -0.29, 0.396),
+                                        (-0.83, 4.89, 0, 0.115),
+                                        (-0.8, 13.91, 0.38, 0.077),
+                                        (-0.87, 23.12, -0.51, -0.117),
+                                        (0.51, 29.41, 0.29, 0.587),
+                                        (0, 32.381, 0.28, 0.703),
+                                        (0, 34.4, 3.13, 0.166)])
+    }
+
+    func testLongteng() throws {
+        try visit(.longteng, through: [(0, -29, 0, 0.246),
+                                          (0, -26, 0, 0),
+                                          (0, -23.19, 0.71, -0.086),
+                                          (0, -18, -0.83, -0.086),
+                                          (-0.437, -11, 0.017, 0.207),
+                                          (-0.437, -3, 0, 0.113),
+                                          (0, 5.677, -0.311, 0),
+                                          (0, 10.72, -0.034, 0.01),
+                                          (0.042, 18.11, 0.047, 0.021),
+                                          (-0.451, 20.17, -0.18, 0.041),
+                                          (0, 22.13, 0.017, -0.071),
+                                          (0.513, 23.817, 0.409, -0.081),
+                                          (-0.69, 24.63, -0.21, -0.072)])
+    }
+
+    func testClearPool() throws {
+        try visit(.clearPool, through: [(-1.48, -29, 0.123, -0.043),
+                                           (-0.061, -20, 0.028, -0.056),
+                                           (0.37, -8, -0.631, -0.071),
+                                           (0, -1, 0.661, -0.12),
+                                           (0.617, 7.71, 1.264, -0.084),
+                                           (-0.713, 10.811, -0.336, -0.034),
+                                           (0, 13.79, 0.031, -0.031),
+                                           (0.05, 15.423, -0.113, -0.061),
+                                           (0.17, 18.573, -0.086, -0.047),
+                                           (-0.44, 19.56, -0.186, -0.102),
+                                           (0.441, 19.41, 0.227, -0.09)])
+    }
+
+    func testSpiritMine() throws {
+        try visit(.spiritMine, through: [(-0.19, -31, 0.07, 0.215),
+                                            (0.74, -25, 0.177, -0.186),
+                                            (1.17, -19, -0.203, 0.161),
+                                            (0.036, -11, 0.37, 0.127),
+                                            (-1.33, -3, -0.283, -0.124),
+                                            (-1.39, 3, 0.273, 0.114),
+                                            (-0.716, 7, 0.216, -0.049),
+                                            (0.41, 14, 0.063, 0.193),
+                                            (-0.13, 18, 0.04, 0.108),
+                                            (0.58, 22.07, -0.079, 0.101),
+                                            (0, 25.273, 0.024, 0.063),
+                                            (0.58, 25.316, 2.749, 0.186)])
+    }
+
+    func testSoulRoom() throws {
+        try visit(.soulRoom, through: [(0.14, -22, -0.447, 0.105),
+                                          (-0.54, -16, 0.291, -0.081),
+                                          (-0.44, -10, 0.047, -0.01),
+                                          (0.27, -4, 0.163, -0.027),
+                                          (0.417, 0.13, 0.473, -0.094),
+                                          (0.34, 6.414, -0.38, 0.079),
+                                          (0.11, 9.34, -0.403, -0.074),
+                                          (0.49, 11.624, 0.317, -0.078),
+                                          (0.18, 12.613, 0.573, -0.119),
+                                          (0.61, 14.36, 1.44, -0.131),
+                                          (-0.04, 16.916, 2.919, -0.074)])
+    }
+
+    func testGateMirror() throws {
+        try visit(.gateMirror, through: [(0.13, -28, 0.213, 0.127),
+                                            (-1.1, -19, 0.11, 0.198),
+                                            (0, -9, -0.054, 0.229),
+                                            (0, -3, -0.029, 0.191),
+                                            (-0.41, 3, -0.133, 0.106),
+                                            (-1.16, 7.03, -0.167, 0.013),
+                                            (0.734, 10.153, -0.123, 0.021),
+                                            (0.07, 12, 0.008, 0.176),
+                                            (-0.939, 13.61, 0.178, 0.109),
+                                            (1.04, 14.47, -0.179, 0.189),
+                                            (0, 15.76, -0.087, 0.126),
+                                            (0.1, 13.01, 3.01, 0.086)])
+    }
+
+    func testExecutionDais() throws {
+        try visit(.executionDais, through: [(0.3, -26.41, 0.128, 0.159),
+                                               (-0.294, -21.739, -0.149, 0.456),
+                                               (0.117, -18.036, 0.063, 0.147),
+                                               (0.19, -13.71, -0.094, 0.078),
+                                               (0.076, -8.746, -0.371, 0.134),
+                                               (1.164, -4.27, 0.017, 0.147),
+                                               (-0.439, 1.851, 3.06, 0.17),
+                                               (0.817, 6.694, -0.263, 0.117),
+                                               (-1.11, 10.369, -0.246, 0.079),
+                                               (0, 12.727, -0.042, 0.16),
+                                               (-1.083, 15.492, -0.537, 0.022),
+                                               (0.364, 16.327, 0.067, 0.214)])
+    }
+
+    func testArenaFinal() throws {
+        try visit(.arenaFinal, through: [(0, -22.374, 0.23, -0.041),
+                                            (-0.3, -16.139, 0.127, -0.117),
+                                            (0, -8.671, -0.181, 0.031),
+                                            (0.137, -5.715, -0.434, 0.073),
+                                            (-0.71, -2.847, 0.291, 0.094),
+                                            (0.663, 1.314, -0.66, -0.063),
+                                            (0.731, 3.163, 0.611, -0.034),
+                                            (-0.37, 6.733, -0.492, -0.139),
+                                            (0.412, 9.133, 0.317, -0.149),
+                                            (-1.174, 11.369, -0.227, -0.076),
+                                            (0.163, 13.917, 0.017, -0.063),
+                                            (0.014, 16.423, -0.071, -0.103),
+                                            (-0.473, 17.988, 0.131, -0.147),
+                                            (1.271, 19.147, -0.009, -0.173),
+                                            (1.558, 18.313, 1.017, 0.187),
+                                            (0, 19.113, 0.031, -0.153)])
+    }
+
+    func testNightCamp() throws {
+        try visit(.nightCamp, through: [(-1.913, -32, -0.196, 0.16),
+                                           (-0.57, -28.71, -0.246, 0.211),
+                                           (0.136, -22.37, -0.35, 0.141),
+                                           (0.37, -14.61, -0.63, 0.217),
+                                           (-0.011, -10.197, -0.391, 0.231),
+                                           (-1.051, -7.09, -0.651, 0.026),
+                                           (0.41, -3.471, 0.838, 0.313),
+                                           (-0.413, 0.773, -1.24, -0.097),
+                                           (1.673, 3.546, 0.741, -0.023),
+                                           (1.36, 5.631, 0.471, -0.024),
+                                           (1.174, 9.931, 0.379, 0.056),
+                                           (0.774, 14.673, 0.247, -0.071),
+                                           (0.971, 18.391, 0.217, -0.041),
+                                           (0.463, 22.114, 0.37, -0.053),
+                                           (0.31, 25.713, 0.653, -0.19),
+                                           (0.04, 25.73, 3.11, 0.13)])
+    }
+
+    func testLotusSea() throws {
+        try visit(.lotusSea, through: [(0.21, -29.8, 0, -0.093),
+                                          (0.673, -25, -0.31, -0.06),
+                                          (2.32, -20.11, 0.38, 0.13),
+                                          (-0.79, -14.334, -0.74, 0.25),
+                                          (1.003, -9.38, 0.036, -0.139),
+                                          (-0.27, -4.027, -0.039, -0.133),
+                                          (-1.173, -1.613, 0.112, -0.147),
+                                          (0.187, 4, -0.049, -0.074),
+                                          (1.114, 8.172, 0.147, -0.065),
+                                          (1.782, 13.481, 0.286, -0.097),
+                                          (0.61, 16.19, 0.743, 0.02),
+                                          (-1.334, 18.47, -0.056, -0.109),
+                                          (0.16, 18.62, 3.174, 0.111)])
+    }
+
+    func testAscensionDesk() throws {
+        try visit(.ascensionDesk, through: [(-2.367, -28.137, 0.171, -0.186),
+                                               (-1.54, -25.83, 0.126, -0.147),
+                                               (-0.31, -20.133, 0.027, -0.117),
+                                               (0.763, -17.7, -0.036, 0.014),
+                                               (0.081, -14.37, 0, -0.091),
+                                               (-0.433, -8.573, -0.046, -0.15),
+                                               (0.511, -5.012, -0.25, -0.094),
+                                               (-0.162, -2.74, -0.163, 0.186),
+                                               (-0.153, -1.24, -0.238, 0.298),
+                                               (0.169, 1.893, -1.127, 0.681),
+                                               (0.426, 3.623, 0.214, 0.054),
+                                               (-0.21, 7.377, 0.023, 0.041),
+                                               (0.231, 11.597, 0.029, 0.037),
+                                               (0.547, 14.933, -0.056, 0.091),
+                                               (-0.107, 15.873, 0.067, 0.053),
+                                               (0.437, 17.73, -0.031, 0.133),
+                                               (0.263, 18.574, 0.029, 0.197),
+                                               (0.136, 18.57, 3.121, -0.1)])
+    }
+
+    func testCenturyAvenue() throws {
+        try visit(.centuryAvenue, through: [(-1.68, -39.27, -0.217, 0.167),
+                                               (-1.25, -36.17, -0.426, 0.013),
+                                               (-0.39, -33.36, -1.007, 0.071),
+                                               (0.274, -28.37, 0.637, 0.267),
+                                               (1.184, -21.08, 0.24, 0.341),
+                                               (-0.261, -17.416, -0.373, 0.62),
+                                               (-0.331, -12.728, 0.167, 0.36),
+                                               (0.591, -6.711, -0.713, 0.431),
+                                               (1.173, -2.143, 0.417, 0.437),
+                                               (0.317, 3.611, -0.272, 0.314),
+                                               (0.694, 7.238, -0.13, 0.078),
+                                               (2.451, 13.297, 0.437, 0.157),
+                                               (0.75, 17.113, -0.016, 0.182),
+                                               (-1.181, 20.753, -0.241, 0.143),
+                                               (0.261, 23.427, 0, 0.239),
+                                               (-1.581, 26.59, -0.879, 0.171),
+                                               (1.745, 27.334, 0.83, 0.051),
+                                               (0.31, 29.48, 0, 0.463),
+                                               (0.194, 31.31, 0.13, 0.096),
+                                               (0.274, 33.597, 3.132, 0.175)])
+    }
+
     private func visit(_ id: CangyunWalkRoute.ID, through frames: [View]) throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let format = MetalRenderer.chooseInternalColorPixelFormat(device: device, fallback: .bgra8Unorm)
@@ -493,6 +723,7 @@ final class ChapterWalkTests: XCTestCase {
             return pixels
         }
 
+        var examined = Set<String>()
         let visits: [View] = [(route.spawn.x, route.spawn.distance, 0, 0)] + frames
         for (index, place) in visits.enumerated() {
             try autoreleasepool {
@@ -507,6 +738,37 @@ final class ChapterWalkTests: XCTestCase {
                     let elapsed: Double = switch id {
                     case .northGate: max(0.5, Double(place.distance - 4.5) * 0.46)
                     case .zhongzhou: min(6.4, Double(place.distance + 20) * 0.42)
+                    case .nightCamp:
+                        switch index {
+                        case 5: 0.11
+                        case 6: 0.97
+                        case 7: 1.74
+                        case 8: 2.71
+                        case 9: 0.79
+                        case 10: 1.37
+                        case 11: 3.19
+                        case 12: 5.41
+                        case 13: 7.842
+                        case 14: 9.71
+                        default: 10.75
+                        }
+                    case .arenaFinal:
+                        switch index {
+                        case 3: 0.24
+                        case 4: 1.18
+                        case 5: 2.34
+                        case 6: 4.12
+                        case 7: 5.41
+                        case 8: 8.29
+                        case 9: 12.09
+                        case 10: 13.528
+                        case 11: 14.236
+                        case 12: 14.426
+                        case 13: 14.933
+                        case 14: 15.687
+                        case 15: 17.561
+                        default: 18.75
+                        }
                     case .coliseum:
                         switch index {
                         case 6: 0.43
@@ -516,6 +778,15 @@ final class ChapterWalkTests: XCTestCase {
                         case 10: 3.817
                         case 11: 4.431
                         default: 6.417
+                        }
+                    case .lotusSea:
+                        switch index {
+                        case 5: 2.53
+                        case 6: 3.45
+                        case 7: 4.11
+                        case 8: 4.71
+                        case 9: 5.66
+                        default: min(8.9, max(0.13, Double(place.distance + 27.1) * 0.44))
                         }
                     case .heavenGate:
                         switch index {
@@ -545,6 +816,26 @@ final class ChapterWalkTests: XCTestCase {
                         case 8: 7.66
                         default: min(9.5, max(0, Double(place.distance + 7) * 0.514))
                         }
+                    case .ascensionDesk:
+                        switch index {
+                        case 8: 0.44
+                        case 9: 0.69
+                        case 10: 0.96
+                        case 13: 0.77
+                        case 14: 2.11
+                        case 15: 3.97
+                        case 16: 4.24
+                        default: 5.13
+                        }
+                    case .soulRoom: 4.267
+                    case .clearPool:
+                        switch index {
+                        case 7: 1.525
+                        case 8: 2.121
+                        case 9: 3.769
+                        case 10: 4.384
+                        default: 5.941
+                        }
                     case .daluo: 2.9
                     case .seaPalace: min(5.2, Double(place.distance - 1.7) * 0.31)
                     default:
@@ -571,6 +862,20 @@ final class ChapterWalkTests: XCTestCase {
                 XCTAssertEqual(frame.showsTraveller, !stage.shown.camera.atEyeLevel)
                 XCTAssertEqual(frame.showsHeroine, id.needsHeroine && (!stage.shown.camera.atEyeLevel || id.hasIndependentHeroine))
                 let visible = try present(frame, label, nil)
+                if frame.showsHeroine {
+                    let travelling: Set<CangyunWalkRoute.ID> = [.pingxiFlight, .pingxi, .hunterHouse]
+                    XCTAssertEqual(state.character3DRenderer?.inPlainClothes, travelling.contains(id))
+                }
+                if let prompt = stage.guide.prompt, case .note(let note) = prompt,
+                   let camera = scene.inspection(page: .encounter(prompt), guide: stage.guide, figure: figure),
+                   examined.insert(note.id.rawValue).inserted {
+                    let study = WorldFrame(
+                        ordinal: frame.ordinal, interval: frame.interval, ambienceSeconds: frame.ambienceSeconds,
+                        ambienceTime: frame.ambienceTime, figure: figure, camera: camera, projection: frame.projection,
+                        scene: scene, godRays: light, reduceMotion: frame.reduceMotion, performance: stage.performance)
+                    let view = try present(study, "Detail_\(note.id.rawValue)", nil)
+                    XCTAssertNotEqual(view, visible)
+                }
                 if id == .swordMist && (index == 2 || index == 6) {
                     let previous = state.ssaoEnabled
                     defer { state.ssaoEnabled = previous }
@@ -595,6 +900,14 @@ final class ChapterWalkTests: XCTestCase {
                     }
                 }
             }
+        }
+        XCTAssertEqual(examined, Set(scene.inspections.keys), "An inspection was never presented")
+        if id == .gateMirror {
+            try verifyLivingMirror(scene: scene, state: state, route: route, present: present)
+        } else if id == .ascensionDesk {
+            try verifyDeskMirror(scene: scene, state: state, route: route, present: present)
+        } else {
+            XCTAssertNil(scene.mirror)
         }
         if let cue = ChapterPerformance.cue(for: id) {
             try verifyChange(cue, scene: scene, state: state, route: route, present: present)
@@ -628,8 +941,168 @@ final class ChapterWalkTests: XCTestCase {
         .kunlunPeak: ((0.07, 21.346, 0.14, 0.229), 4.631),
         .heavenGate: ((-1.79, 1.371, -0.904, -0.231), 3.661),
         .coliseum: ((2.688, 6.067, 0.839, -0.127), 2.217),
+        .hunterHouse: ((0.64, 14.614, -0.063, -0.057), 3.667),
+        .lingxi: ((1.175, -13.313, -0.13, 0.174), 3.31),
+        .longteng: ((0, 22.761, 0.021, -0.082), 1.93),
+        .clearPool: ((-0.137, 19.017, -0.063, -0.107), 1.59),
+        .spiritMine: ((0, 23.073, 0, 0.076), 2.041),
+        .soulRoom: ((0.419, 12.831, 0.68, -0.053), 2.206),
+        .gateMirror: ((-0.643, 13.57, -0.281, 0.053), 2.527),
+        .executionDais: ((-0.974, 13.506, -0.204, 0.073), 1.76),
+        .arenaFinal: ((0.073, 18.744, 0.043, -0.143), 14.409),
+        .nightCamp: ((-0.839, -7.217, -0.62, 0.197), 1.67),
+        .lotusSea: ((0.54, -3.96, 0.03, -0.035), 4.875),
+        .ascensionDesk: ((-0.14, -1.537, -0.208, 0.24), 0.42),
+        .centuryAvenue: ((-1.187, -34.641, -0.8, 0.037), 2.173),
         .zhenwu: ((-0.161, 15.611, 0.011, -0.084), 2.91),
     ]
+
+    /// Keep Yu Ci's wrist, the lighting and the reveal time fixed.
+    /// Changing only the live figure must leave the room untouched.
+    private func verifyDeskMirror(scene: CangyunRuntimeScene, state: RenderState,
+                                  route: CangyunWalkRoute, present: Present) throws {
+        let mirror = try XCTUnwrap(scene.mirror)
+        guard case .portrait(let track) = mirror.source else { return XCTFail("Expected the hand glass") }
+        let motion = try XCTUnwrap(scene.daylight.motion)
+        XCTAssertNil(mirror.room)
+        let lens = try XCTUnwrap(scene.inspections["ascension_desk.portrait"])
+        var stage = try placed((0, 16.1, 0, 0), on: route)
+        var light = state.godRayState
+        light.enabled = false
+        func frame(_ view: CameraPose, cue: ChapterPerformance) -> WorldFrame {
+            let figure = stage.prepareCharacter(in: state, time: 6, seconds: 0)
+            return WorldFrame(ordinal: 510, interval: 1.0/60, ambienceSeconds: 0, ambienceTime: 6,
+                              figure: figure, camera: view, projection: .outdoor, scene: scene,
+                              godRays: light, reduceMotion: false, performance: cue)
+        }
+        func actor(_ frame: WorldFrame) -> JourneyActor {
+            JourneyActor(motion: motion, frame: frame, sun: scene.daylight.direction)
+        }
+        let door = stage
+        stage = try placed((0, -3.63, 0, 0), on: route)
+        let rest = CameraPose(eye: [0.631, 7.22, -19.179], target: [0.116, 6.927, -20.24],
+                              fieldOfView: 38.5)
+        _ = try present(frame(rest, cue: stage.performance), "Glass_sleep", nil)
+        for _ in 0..<31 {
+            _ = try stage.advance(InputFrame(context: .world), frameSeconds: 1.0 / 30, directive: roaming)
+        }
+        _ = try present(frame(lens, cue: stage.performance), "Glass_awake", nil)
+        stage = door
+        let waiting = frame(lens, cue: stage.performance)
+        _ = try present(waiting, "Glass_lowered", nil)
+        for _ in 0..<153 {
+            _ = try stage.advance(InputFrame(context: .world), frameSeconds: 1.0/30, directive: roaming)
+        }
+        let cue = stage.performance
+        let raised = frame(lens, cue: cue)
+        let projection = try raised.viewProjection(aspect: 1.6)
+        let visible = WalkFrustum(projection)
+        let hand = actor(raised)
+        XCTAssertTrue(mirror.visible(in: visible, actor: hand))
+        XCTAssertFalse(mirror.visible(in: visible, actor: nil))
+        let back = CameraPose(eye: lens.eye, target: 2 * lens.eye - lens.target, fieldOfView: lens.fieldOfView)
+        XCTAssertFalse(try mirror.visible(in: WalkFrustum(frame(back, cue: cue).viewProjection(aspect: 1.6)),
+                                          actor: hand))
+        let aperture = mirror.aperture
+        let centre = SIMD4(aperture.x, aperture.y, aperture.z, 1)
+        let target = hand.pose[track] * centre
+        XCTAssertGreaterThan(target.y - (actor(waiting).pose[track] * centre).y, 0.41)
+        let clip = projection * target
+        // The captured texture has already passed through the vertical
+        // Core Image flip in present(). The sample rows start at the top.
+        let projected = (SIMD2(clip.x, -clip.y)/clip.w + 1) * SIMD2<Float>(80, 50)
+        let radius = 50 * aperture.w / (tan(lens.fieldOfView * .pi / 360) * clip.w)
+        XCTAssertGreaterThan(radius, 11)
+        XCTAssertFalse(raised.showsHeroine)
+        let portrait = mirror.interiorFrame(for: raised)
+        XCTAssertTrue(portrait.showsHeroine)
+        XCTAssertNil(portrait.scene)
+        let before = try present(raised, "Glass_lit", nil)
+        let control = try present(raised, "Glass_hold", nil)
+        let alternate = WorldFrame.Figure(position: raised.figure.position, facing: 0.48, ground: raised.figure.ground)
+        let turned = WorldFrame(ordinal: 511, interval: 1.0/60, ambienceSeconds: 0, ambienceTime: 6,
+                                figure: alternate, camera: lens, projection: .outdoor, scene: scene,
+                                godRays: light, reduceMotion: false, performance: cue)
+        let after = try present(turned, "Glass_turn", nil)
+        var inside = 0, outside = 0, noise = 0
+        for y in 0..<100 {
+            for x in 0..<160 {
+                let q = SIMD2(Float(x)+0.5, Float(y)+0.5)
+                let offset = simd_distance(projected, q)
+                let p = (160*y + x)*4
+                for channel in p..<(p+3) {
+                    if abs(Int(before[channel]) - Int(control[channel])) >= 4 { noise += 1 }
+                    guard abs(Int(after[channel]) - Int(control[channel])) >= 4 else { continue }
+                    if offset <= radius*0.81 { inside += 1 }
+                    if offset >= radius*1.32+1 { outside += 1 }
+                }
+            }
+        }
+        print("Portrait · repeat", noise, "· inside", inside, "· outside", outside)
+        XCTAssertLessThan(noise, 9)
+        XCTAssertGreaterThan(inside, 140)
+        XCTAssertLessThan(outside, 9)
+    }
+
+    /// Hold the snow, Chen, the camera and the ring at the same instant.
+    /// A static painting, an empty room or the snow actor moving would not pass.
+    private func verifyLivingMirror(scene: CangyunRuntimeScene, state: RenderState,
+                                    route: CangyunWalkRoute, present: Present) throws {
+        let mirror = try XCTUnwrap(scene.mirror)
+        let interior = try XCTUnwrap(mirror.room)
+        XCTAssertEqual(interior.route, .soulRoom)
+        XCTAssertNil(interior.mirror)
+        let lens = try XCTUnwrap(scene.inspections["gate_mirror.silent"])
+        var stage = try placed((0, 13.2, 0, 0), on: route)
+        var light = state.godRayState
+        light.enabled = false
+        let cue = stage.performance
+        func frame(_ view: CameraPose) -> WorldFrame {
+            let figure = stage.prepareCharacter(in: state, time: 5, seconds: 0)
+            return WorldFrame(ordinal: 501, interval: 1.0/60, ambienceSeconds: 0, ambienceTime: 5,
+                              figure: figure, camera: view, projection: .outdoor, scene: scene,
+                              godRays: light, reduceMotion: false, performance: cue)
+        }
+        let forward = frame(lens)
+        XCTAssertFalse(forward.showsHeroine)
+        let projection = try forward.viewProjection(aspect: 1.6)
+        XCTAssertTrue(WalkFrustum(projection).intersects(mirror.aperture))
+        let room = mirror.interiorFrame(for: forward)
+        XCTAssertTrue(room.showsHeroine)
+        XCTAssertEqual(room.figure, forward.figure)
+        let back = CameraPose(eye: lens.eye, target: 2 * lens.eye - lens.target, fieldOfView: lens.fieldOfView)
+        XCTAssertFalse(try WalkFrustum(frame(back).viewProjection(aspect: 1.6)).intersects(mirror.aperture))
+        var shifted = lens
+        shifted.eye.x += 0.64
+        let side = mirror.interiorFrame(for: frame(shifted))
+        XCTAssertNotEqual(room.camera.eye, side.camera.eye)
+        XCTAssertEqual(side.figure, room.figure)
+        let before = try present(forward, "Mirror_wait", nil)
+        let control = try present(forward, "Mirror_hold", nil)
+        for _ in 0..<63 {
+            _ = try stage.advance(InputFrame(context: .world), frameSeconds: 1.0/30, directive: roaming)
+        }
+        let turn = frame(lens)
+        XCTAssertNotEqual(turn.figure.facing, forward.figure.facing)
+        let after = try present(turn, "Mirror_turn", nil)
+        // 160 by 100 samples, this square lies inside the disk of the inspection lens.
+        var inside = 0, outside = 0, noise = 0
+        for y in 0..<100 {
+            for x in 0..<160 {
+                let p = (160*y + x)*4
+                for channel in p..<(p+3) {
+                    if abs(Int(before[channel]) - Int(control[channel])) >= 4 { noise += 1 }
+                    if abs(Int(after[channel]) - Int(control[channel])) < 4 { continue }
+                    if (58..<102).contains(x) && (30..<70).contains(y) { inside += 1 }
+                    if x < 24 || x >= 136 { outside += 1 }
+                }
+            }
+        }
+        print("Gate mirror · repeat", noise, "· centre", inside, "· outside", outside)
+        XCTAssertLessThan(noise, 9)
+        XCTAssertGreaterThan(inside, 150)
+        XCTAssertLessThan(outside, 9)
+    }
 
     private func verifyChange(_ cue: ChapterPerformance.Cue, scene: CangyunRuntimeScene, state: RenderState,
                               route: CangyunWalkRoute, present: Present) throws {
@@ -648,14 +1121,22 @@ final class ChapterWalkTests: XCTestCase {
         light.enabled = false
         func snapshot(_ n: Int, _ label: String) throws -> [UInt8] {
             try autoreleasepool {
+                let participant = route.id == .arenaFinal
+                    ? stage.prepareCharacter(in: state, time: 4, seconds: 0) : rider
                 let frame = WorldFrame(ordinal: 100+n, interval: 1.0 / 60, ambienceSeconds: 0, ambienceTime: 4,
-                                       figure: rider, camera: settled.camera,
+                                       figure: participant, camera: settled.camera,
                                        projection: .outdoor, scene: scene, godRays: light, reduceMotion: false,
                                        performance: stage.performance)
                 return try present(frame, "Event_\(route.id.rawValue)_\(label)", nil)
             }
         }
-        XCTAssertEqual(stage.performance.age, 0)
+        let start: Float
+        if let pause = cue.intermission, plan.0.distance >= pause.resumeAt {
+            start = pause.seconds
+        } else {
+            start = 0
+        }
+        XCTAssertEqual(stage.performance.age, start)
         let first = try snapshot(0, "start")
         let repeatFirst = try snapshot(1, "repeat")
         if route.id == .tigerSpire || route.id == .demonTower {
@@ -685,6 +1166,17 @@ final class ChapterWalkTests: XCTestCase {
         let played = try snapshot(2, "played")
         func changed(_ a: [UInt8], _ b: [UInt8]) -> Int {
             zip(a,b).reduce(0) { $0 + (abs(Int($1.0) - Int($1.1)) >= 3 ? 1 : 0) }
+        }
+        if cue.cycles {
+            for _ in Int(30*plan.1)..<Int(30*cue.duration) {
+                _ = try stage.advance(InputFrame(context: .world), frameSeconds: 1.0/30, directive: roaming)
+            }
+            let seam = try snapshot(3, "cycle")
+            let atJoin = try XCTUnwrap(stage.performance.age)
+            XCTAssertLessThan(min(atJoin, abs(cue.duration-atJoin)), 0.0001)
+            let jump = changed(first, seam)
+            print("Traffic seam · changed", jump)
+            XCTAssertLessThan(jump, 96, "The traffic seam crosses the walking view")
         }
         let noise = changed(first, repeatFirst)
         let action = changed(repeatFirst, played)
@@ -737,6 +1229,20 @@ final class ChapterWalkTests: XCTestCase {
         .kunlunPeak: Sequence(start: (0, 12.579, 0.049, 0.267), seconds: 9, walk: 0.11...6.48),
         .heavenGate: Sequence(start: (-1.339, -3.071, -0.53, -0.141), seconds: 6, walk: 0.14...1.814),
         .coliseum: Sequence(start: (1.168, 3.911, 0.764, -0.101), seconds: 7, walk: 0.13...0.703),
+        .pingxiFlight: Sequence(start: (0.17, -4.76, 0, -0.07), seconds: 12, walk: 0.03...11.7),
+        .hunterHouse: Sequence(start: (0.083, 9.874, 0.012, -0.09), seconds: 8, walk: 0.05...3.01),
+        .lingxi: Sequence(start: (1.42, -16.43, -0.087, 0.264), seconds: 9, walk: 0.07...7.94),
+        .longteng: Sequence(start: (0.014, 14.683, -0.003, -0.031), seconds: 8, walk: 0.17...5.09),
+        .clearPool: Sequence(start: (0.13, 13.26, -0.056, -0.09), seconds: 7, walk: 0.01...4.09),
+        .spiritMine: Sequence(start: (0.056, 16.446, 0, 0.087), seconds: 8, walk: 0.03...4.78),
+        .soulRoom: Sequence(start: (0.057, 10.717, 0.44, -0.06), seconds: 7, walk: 0.1...1.71),
+        .gateMirror: Sequence(start: (0.06, 6.303, -0.077, 0.069), seconds: 8, walk: 0.14...5.56),
+        .executionDais: Sequence(start: (-0.72, 7.18, -0.181, 0.101), seconds: 9, walk: 0.13...3.731),
+        .arenaFinal: Sequence(start: (0.27, -2.851, 0.003, -0.103), seconds: 21, walk: 0.103...15.962),
+        .nightCamp: Sequence(start: (-0.27, -10.74, 0.067, 0.04), seconds: 28, walk: 0.123...26.663),
+        .lotusSea: Sequence(start: (-0.17, -5.38, 0.013, -0.092), seconds: 13, walk: 0.046...11.32),
+        .ascensionDesk: Sequence(start: (0.297, 14.355, -0.022, 0.152), seconds: 9, walk: 0.17...2.619),
+        .centuryAvenue: Sequence(start: (-0.107, -41.73, -0.018, 0.214), seconds: 47, walk: 0.131...45.517),
         .daluo: Sequence(start: (0, 29.41, 0, -0.108), seconds: 7, walk: 0.16...4.03)
     ]
 

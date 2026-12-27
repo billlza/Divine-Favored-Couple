@@ -1,0 +1,26 @@
+{
+  "version": 3,
+  "id": "pingxi_flight",
+  "spawn": {
+    "x": 0,
+    "distance": -47.7
+  },
+  "pavingStartsAt": 10,
+  "flight": {
+    "takeoff": -52,
+    "landing": 6
+  },
+  "stations": [
+    {"distance": -52, "left": -1.616, "right": 1.616, "height": 19.14, "district": "南朝 · 云上"},
+    {"distance": -41, "left": -1.331, "right": 1.331, "height": 18.371},
+    {"distance": -32, "left": -1.317, "right": 1.317, "height": 15.014, "district": "南朝 · 鹤径"},
+    {"distance": -18, "left": -1.157, "right": 1.783, "height": 9.73},
+    {"distance": -7, "left": -0.897, "right": 1.717, "height": 5.347, "district": "平西镇外 · 林顶"},
+    {"distance": 2, "left": -0.81, "right": 1.47, "height": 2.107},
+    {"distance": 6, "left": -0.96, "right": 1.58, "height": 1.44, "district": "平西镇外 · 落剑"},
+    {"distance": 9, "left": -1.276, "right": 1.91, "height": 1.44},
+    {"distance": 16, "left": -1.611, "right": 1.611, "height": 1.34, "district": "平西镇外 · 步行"},
+    {"distance": 23, "left": -1.82, "right": 1.82, "height": 1.187},
+    {"distance": 28, "left": -1.87, "right": 1.87, "height": 1.187}
+  ]
+}

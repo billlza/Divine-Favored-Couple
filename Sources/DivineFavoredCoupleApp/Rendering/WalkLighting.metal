@@ -603,7 +603,33 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
     }
     if (regional) {
         radiance = journeyRadiance(kind, radiance, mat.emission.rgb, v.world, v.uv, n, V, f.eyeTime.w, f.region.event);
-        radiance = passageLight(kind, radiance, v.world, n, V, v.uv, f.eyeTime.w, f.region);
+        radiance = passageLight(kind, radiance, v.world, n, V, L, v.uv, f.eyeTime.w, f.region);
+        if (kind == JourneySurface::livingGlass || kind == JourneySurface::portraitGlass) {
+            constexpr sampler glass(filter::linear, mip_filter::linear, address::clamp_to_edge);
+            float3 room = albedo.sample(glass, v.uv, gradient2d(uvDx,uvDy)).rgb;
+            // Undo walkDisplay once before applying the air in front of the disk.
+            float3 e = pow(max(room, 0.), float3(2.2));
+            float edge = smoothstep(.462,.501,length(v.uv-.5));
+            float3 live = e / max(.08, 1. - .36 * e);
+            if (kind == JourneySurface::portraitGlass) {
+                float age = f.region.event.w;
+                float wave = length(v.uv-.5);
+                float roll = journeyNoise(v.uv*11.+age*.57);
+                float bloom = smoothstep(3.613,4.76,age-wave-.13*roll);
+                float glint = exp(-abs(wave-1.12*(age-3.834))*17.);
+                float3 silver = .134*radiance + float3(.076,.153,.236)*(.51+.67*roll+3.*glint);
+                radiance = mix(silver,live,bloom*(1.-edge));
+                radiance += float3(.17,.331,.277)*edge;
+            } else {
+                radiance = mix(live, float3(.31,.64,.92), edge * .88);
+            }
+        }
+        if (kind == JourneySurface::movingGlass) {
+            float3 environment = sky.sample(panorama,dawnUV(reflection),level(2)).rgb;
+            float reflectance = .137+.713*pow(1.-saturate(dot(n,V)),4.);
+            float vertical = .43+.57*smoothstep(-.12,.27,reflection.y);
+            radiance = radiance*.49 + reflectance*vertical*environment*f.region.sky.xyz;
+        }
         if (kind == JourneySurface::polished) {
             radiance += journeyPolish(v.world, n, V, rough, f.region) * (1. - v.ambientOcclusion);
         }
@@ -687,6 +713,7 @@ fragment float4 walkSkyFragment(DawnRay ray [[stage_in]], constant float4x4& inv
         float3 skyDirection = passageHorizon(direction, eye.w, region.sky.w);
         rgb = journeySky(skyDirection, sun.xyz, haze, eye.w, region);
         rgb = journeyMist(rgb, eye.xyz, direction * 800., eye.w, region).rgb;
+        rgb = journeyPlume(float4(rgb,1.),eye.xyz,direction*800.,eye.w,region).rgb;
         rgb = shieldedSea(rgb, eye.xyz, direction * 800., region);
         if (region.key.w==2.) rgb=goldenCurtain(rgb, direction, 800., eye.xyz, region.event);
         return float4(walkDisplay(rgb),1.);

@@ -1,0 +1,19 @@
+{
+  "version": 3,
+  "id": "lotus_sea",
+  "spawn": {
+    "x": 0,
+    "distance": -33
+  },
+  "pavingStartsAt": -36,
+  "stations": [
+    {"distance": -38, "left": -2.014, "right": 2.014, "height": 2.867, "district": "天庭空域 · 红云"},
+    {"distance": -24, "left": -1.423, "right": 3.257, "height": 4.18},
+    {"distance": -15, "left": -1.069, "right": 3.329, "height": 5.41, "district": "血海 · 洪流"},
+    {"distance": -6, "left": -2.793, "right": 2.793, "height": 5.911},
+    {"distance": -1, "left": -1.731, "right": 1.731, "height": 6.411, "district": "血海 · 火光"},
+    {"distance": 7, "left": -1.731, "right": 1.731, "height": 7.731},
+    {"distance": 15, "left": -2.312, "right": 2.312, "height": 8.79, "district": "血海 · 十二品业火红莲"},
+    {"distance": 19, "left": -2.291, "right": 2.291, "height": 8.79}
+  ]
+}

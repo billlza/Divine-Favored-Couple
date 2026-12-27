@@ -1,0 +1,46 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "lingxi.path",
+      "lines": [
+        {
+          "id": "lingxi.path.note",
+          "speaker": "同行",
+          "text": "清然和大师姐岳千池一同下山，目的地是灵犀谷。听见师尊的声音，她先四下张望，才又抬头。"
+        }
+      ]
+    },
+    {
+      "id": "lingxi.veil",
+      "lines": [
+        {
+          "id": "lingxi.veil.note",
+          "speaker": "幻阵",
+          "text": "谷前的阵法已经开启。隔着一重重山影，很难分辨哪一个入口是真的。"
+        }
+      ]
+    },
+    {
+      "id": "lingxi.plants",
+      "lines": [
+        {
+          "id": "lingxi.plants.note",
+          "speaker": "黎明时分",
+          "text": "云素心被一声巨响惊醒。此时天刚亮，谷中已有弟子起来修行，另一些人正在田间照料灵草。"
+        }
+      ]
+    },
+    {
+      "id": "lingxi.falls",
+      "lines": [
+        {
+          "id": "lingxi.falls.note",
+          "speaker": "瀑布上方",
+          "text": "云素心的住处在瀑布之上。黎明时分，她被一声巨响惊醒。山门那边，一件菱形的东西正挡住朝阳。"
+        }
+      ]
+    }
+  ]
+}

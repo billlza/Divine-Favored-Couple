@@ -5,9 +5,10 @@ import XCTest
 
 final class JourneyMotionTests: XCTestCase {
     private func decode(samples: [[Float]], still: Int = 0, fps: Int = 24,
-                        appearance: [Float]? = nil) throws -> JourneyMotion {
+                        appearance: [Float]? = nil, hemScale: [Float]? = nil) throws -> JourneyMotion {
         var track: [String: Any] = ["name": "Wrist", "pivot": [0, 2, 8], "samples": samples]
         if let appearance { track["appearance"] = appearance }
+        if let hemScale { track["hemScale"] = hemScale }
         let motion: [String: Any] = ["tracks": [track], "radius": 8, "focus": [0, 2, 8],
                                      "still": still, "fps": fps]
         return try JSONDecoder().decode(JourneyMotion.self, from: JSONSerialization.data(withJSONObject: motion))
@@ -15,6 +16,25 @@ final class JourneyMotionTests: XCTestCase {
 
     private let origin: [Float] = [0, 0, 0, 0, 0, 0, 1]
     private let turn: [Float] = [0, 2, 0, 0, 0, 1, 0]
+
+    func testGatheredHemStaysOnTheFloorWithoutMovingSideways() throws {
+        let clip = try decode(samples: [origin, origin], hemScale: [1, 0.36])
+        try clip.validate(duration: 1/24, used: [0])
+        let heel = SIMD4<Float>(0.34, 2, 8.19, 1)
+        let belt = heel + SIMD4(0, 1, 0, 0)
+        for i in 0...24 {
+            let t = Float(i)/24
+            let model = clip.pose(seconds: t/24)[0]
+            XCTAssertLessThan(simd_distance(model*heel, heel), 0.00001)
+            XCTAssertEqual((model*belt).y, 3 - t*0.64, accuracy: 0.00001)
+        }
+        for scales: [Float] in [[], [1], [0.93, 1], [1, 0], [1, 1.19], [1, 0.21]] {
+            let malformed = try decode(samples: [origin, origin], hemScale: scales)
+            XCTAssertThrowsError(try malformed.validate(duration: 1/24, used: [0]))
+        }
+        let loose = try decode(samples: [origin, turn], hemScale: [1,0.62])
+        XCTAssertThrowsError(try loose.validate(duration: 1/24, used: [0]))
+    }
 
     func testInterpolationKeepsTheGripAtItsPivotAndRetainsLength() throws {
         let clip = try decode(samples: [origin, turn])

@@ -5,7 +5,7 @@ struct ContentView: View {
     @EnvironmentObject private var game: GameStateManager
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reducedMotion
-    @StateObject private var session = PlaySession(gamepads: GameControllerPads(), footsteps: AudioService.shared)
+    @StateObject private var session = PlaySession(gamepads: GameControllerPads(), sounds: AudioService.shared)
     @State private var navigation = GameNavigation()
     @State private var selectedMenuRow = 0
     @State private var selectedStop = CangyunJourney.stops.firstIndex { $0.walkingRoute == .pingxi } ?? 0

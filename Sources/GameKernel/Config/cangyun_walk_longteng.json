@@ -1,0 +1,39 @@
+{
+  "version": 3,
+  "id": "longteng",
+  "spawn": {
+    "x": 0,
+    "distance": -32
+  },
+  "pavingStartsAt": -37,
+  "roofs": [
+    {
+      "near": -27,
+      "far": -9,
+      "height": 3.98
+    },
+    {
+      "near": -9,
+      "far": 3,
+      "height": 8.91
+    },
+    {
+      "near": 3,
+      "far": 26,
+      "height": 10.71
+    }
+  ],
+  "stations": [
+    {"distance": -38, "left": -2.33, "right": 2.33, "height": 0.16, "district": "龙腾网吧 · 街沿"},
+    {"distance": -28, "left": -1.29, "right": 1.29, "height": 0.171},
+    {"distance": -24, "left": -1.247, "right": 1.247, "height": 0.524, "district": "龙腾网吧 · 一楼"},
+    {"distance": -15, "left": -1.469, "right": 1.469, "height": 0.524},
+    {"distance": -9, "left": -2.271, "right": 1.397, "height": 0.524, "district": "龙腾网吧 · 内梯"},
+    {"distance": -3, "left": -1.96, "right": 1.086, "height": 2.641},
+    {"distance": 2, "left": -2.078, "right": 1.204, "height": 4.41},
+    {"distance": 8, "left": -2.103, "right": 2.443, "height": 4.41, "district": "龙腾网吧 · 二楼"},
+    {"distance": 17, "left": -2.317, "right": 2.317, "height": 4.41},
+    {"distance": 23, "left": -1.917, "right": 1.917, "height": 4.41, "district": "二楼 · 破墙"},
+    {"distance": 26, "left": -1.68, "right": 1.68, "height": 4.41}
+  ]
+}

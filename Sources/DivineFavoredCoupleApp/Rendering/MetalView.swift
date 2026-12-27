@@ -931,7 +931,7 @@ final class MetalRenderer {
         let swordPacket: SwordArtRenderer.Packet?
         // The sword's pipelines are built with the arena's first frame, not mid-cast, so the first cast does not stall
         // the frame it starts on, and a sword that cannot be drawn shows as the arena opens.
-        let chapterDuel = frame.scene?.route?.hasIndependentHeroine == true
+        let chapterDuel = frame.scene?.route == .gale
         let swordPlayer = (frame.scene == nil || chapterDuel) && renderState.use3DCharacter
             ? renderState.character3DRenderer?.authoredRigPlayer : nil
         if let bank = swordPlayer?.rig.swordplay, swordArt?.source != bank.sourceSHA256 {
@@ -997,10 +997,15 @@ final class MetalRenderer {
             let actor: JourneyActor?
             do { actor = try scenery?.movingShadow(on: commandBuffer, for: frame) }
             catch { throw .scenery(error.localizedDescription) }
-            renderState.character3DRenderer?.setScenery(scenery)
-            if frame.showsHeroine, renderState.use3DCharacter, let character = renderState.character3DRenderer,
+            let mirror = scenery?.mirror.flatMap {
+                $0.visible(in: WalkFrustum(viewProjection), actor: actor) ? $0 : nil
+            }
+            let interior = mirror?.interiorFrame(for: frame)
+            let subject = interior ?? frame
+            renderState.character3DRenderer?.setScenery(interior?.scene ?? scenery)
+            if subject.showsHeroine, renderState.use3DCharacter, let character = renderState.character3DRenderer,
                let depthState = depthStencilState {
-                character.modelMatrix = createCharacterModelMatrix(figure: frame.figure,
+                character.modelMatrix = createCharacterModelMatrix(figure: subject.figure,
                                                                    metreCoordinates: character.usesMetreCoordinates)
                 let keyPipeline = character.usesAuthoredSurfaces ? shadowDepthPipelineAuthored : shadowDepthPipelineSkin
                 if let keyPipeline, character.usesAuthoredSurfaces || (shadowDepthPipelineHair != nil && shadowDepthPipelineCloth != nil) {
@@ -1008,7 +1013,7 @@ final class MetalRenderer {
                         try CharacterKeyShadow.encode(
                             character, on: commandBuffer, texture: targets.shadowMap, depthState: depthState,
                             strength: renderState.shadowStrength, biasMetres: renderState.shadowBias,
-                            lens: frame.camera.eye) { group in
+                            lens: subject.camera.eye) { group in
                             if character.usesAuthoredSurfaces { return keyPipeline }
                             switch group {
                             case .hair: return self.shadowDepthPipelineHair
@@ -1021,6 +1026,10 @@ final class MetalRenderer {
                     character.shadowMapTexture = nil
                     character.shadowUniforms.strength = 0
                 }
+            }
+
+            if let mirror, let interior {
+                try encodeMirror(mirror, frame: interior, state: renderState, buffer: commandBuffer)
             }
 
             // Pass 1: render the scene into the frame's part of the scene targets
@@ -1397,15 +1406,7 @@ final class MetalRenderer {
             // Resolve dependencies before opening either the normal or the overlay encoder.
             let character: CharacterDraw?
             if frame.showsHeroine && renderState.use3DCharacter {
-                guard let renderer = renderState.character3DRenderer,
-                      let pipeline = renderer.usesAuthoredSurfaces ? authoredCharacterPipelineState : skinPipelineState else {
-                    throw .scenery("人物渲染管线未能建立")
-                }
-                guard let depth = depthStencilState, let readOnly = depthStencilReadOnlyState else {
-                    throw .scenery("人物和发丝的深度状态未能建立")
-                }
-                character = CharacterDraw(renderer: renderer, pipeline: pipeline, pass: .color(
-                    width: content.width, height: content.height, depth: depth, readOnlyDepth: readOnly))
+                character = try characterDraw(in: renderState, width: content.width, height: content.height)
             } else {
                 character = nil
             }
@@ -1977,6 +1978,46 @@ final class MetalRenderer {
         initBuffer(packParticleBufferSpirit, count: desiredS, baseColor: SIMD4<Float>(ps.baseColor.x, ps.baseColor.y, ps.baseColor.z, ps.baseAlpha), size: ps.size, maxLife: ps.maxLife)
     }
     
+    @MainActor
+    private func characterDraw(in state: RenderState, width: Int, height: Int) throws(DrawFault) -> CharacterDraw {
+        guard state.use3DCharacter, let renderer = state.character3DRenderer,
+              let pipeline = renderer.usesAuthoredSurfaces ? authoredCharacterPipelineState : skinPipelineState else {
+            throw .scenery("人物渲染管线未能建立")
+        }
+        guard let depth = depthStencilState, let readOnly = depthStencilReadOnlyState else {
+            throw .scenery("人物和发丝的深度状态未能建立")
+        }
+        return CharacterDraw(renderer: renderer, pipeline: pipeline, pass: .color(
+            width: width, height: height, depth: depth, readOnlyDepth: readOnly))
+    }
+
+    /// Finish the room and its mips on the same command buffer, before the
+    /// outdoor pass can sample it. The two locations never share depth.
+    @MainActor
+    private func encodeMirror(_ mirror: ChapterMirror, frame: WorldFrame, state: RenderState,
+                              buffer: MTLCommandBuffer) throws(DrawFault) {
+        let image = mirror.image
+        let draw = try characterDraw(in: state, width: image.width, height: image.height)
+        let projection: simd_float4x4
+        do { projection = try frame.viewProjection(aspect: 1) }
+        catch { throw .camera(error) }
+        let actor: JourneyActor?
+        do { actor = try mirror.room?.movingShadow(on: buffer, for: frame) }
+        catch { throw .scenery(error.localizedDescription) }
+        guard let encoder = buffer.makeRenderCommandEncoder(descriptor: mirror.pass()) else {
+            throw .renderTargets(width: image.width, height: image.height)
+        }
+        mirror.room?.encode(encoder, viewProjection: projection, eye: frame.camera.eye,
+                           time: frame.reduceMotion ? 0 : Float(frame.ambienceTime),
+                           event: frame.performance?.phase(reduceMotion: frame.reduceMotion),
+                           actor: actor, character: draw.renderer)
+        render3DCharacter(encoder: encoder, character: draw, viewProjection: projection, frame: frame)
+        encoder.endEncoding()
+        guard let blit = buffer.makeBlitCommandEncoder() else { throw .scenery("镜面采样准备失败") }
+        blit.generateMipmaps(for: image)
+        blit.endEncoding()
+    }
+
     /// 渲染 3D 角色
     @MainActor
     private func render3DCharacter(

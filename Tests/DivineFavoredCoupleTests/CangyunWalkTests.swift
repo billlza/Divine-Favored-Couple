@@ -89,12 +89,14 @@ final class CangyunWalkTests: XCTestCase {
 
     func testNovelStopsKeepOrderAndSeparateTheTwoChapter583Entries() throws {
         XCTAssertEqual(CangyunJourney.stops.map(\.id), [
-            "wanqing", "qingyun", "jiange", "wetland", "zhongzhou", "ruins", "wilds", "shelter",
-            "zhenwu", "sky_barge", "tiger_spire", "thunder_basin", "peach_isle", "vault", "yueying",
-            "cangbo", "nightclub", "pingxi", "youdu", "tiger_sword", "demon_tower", "undercourt",
-            "north_gate", "wedding", "farewell", "canglan", "fire_bridge", "thunder_prison",
-            "cloud_kiosk", "kunlun_peak", "tower_city", "coliseum", "gale", "sea_palace", "abyss",
-            "heaven_gate", "sword_mist", "daluo",
+            "wanqing", "qingyun", "jiange", "wetland", "lingxi", "longteng", "zhongzhou", "ruins",
+            "wilds", "shelter", "clear_pool", "zhenwu", "sky_barge", "tiger_spire", "thunder_basin",
+            "peach_isle", "vault", "yueying", "spirit_mine", "cangbo", "nightclub", "pingxi_flight",
+            "pingxi", "hunter_house", "youdu", "tiger_sword", "demon_tower", "undercourt", "north_gate",
+            "wedding", "farewell", "canglan", "soul_room", "gate_mirror", "fire_bridge",
+            "thunder_prison", "execution_dais", "cloud_kiosk", "kunlun_peak", "tower_city", "coliseum",
+            "arena_final", "gale", "sea_palace", "abyss", "night_camp", "lotus_sea", "ascension_desk",
+            "heaven_gate", "century_avenue", "sword_mist", "daluo",
         ])
         let stops = CangyunJourney.stops
         XCTAssertEqual(stops.map(\.walkingRoute), CangyunWalkRoute.ID.allCases)

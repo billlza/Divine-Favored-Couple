@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "century_avenue.traffic",
+      "lines": [
+        {
+          "id": "century_avenue.traffic.note",
+          "speaker": "各走各的路",
+          "text": "地星与苍云已成一界。街上还有汽车，头顶的飞剑也有自己的去处。"
+        }
+      ]
+    },
+    {
+      "id": "century_avenue.city",
+      "lines": [
+        {
+          "id": "century_avenue.city.note",
+          "speaker": "同一座城",
+          "text": "凡人修的高楼旁就是仙门的琼楼。灵气复苏后，寻常人也能吐纳修行。"
+        }
+      ]
+    },
+    {
+      "id": "century_avenue.lions",
+      "lines": [
+        {
+          "id": "century_avenue.lions.note",
+          "speaker": "原来的招牌",
+          "text": "斩妖司的牌子还在原址。门前这对石狮是后来添的，出自苍云匠人之手。"
+        }
+      ]
+    }
+  ]
+}

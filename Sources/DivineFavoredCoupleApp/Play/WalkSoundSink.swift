@@ -8,9 +8,9 @@ enum Ground: Equatable, Sendable {
     case stone
 }
 
-/// Where the footsteps of play are heard. The session hands it every foot that lands, in the frame it lands in and
-/// in the order the feet land.
+/// Ground contacts and timed scene actions are sent in presentation order.
 @MainActor
-protocol FootstepSink {
+protocol WalkSoundSink {
+    func sound(_ effect: ChapterPerformance.Sound)
     func sound(_ footstep: Footstep, on ground: Ground)
 }

@@ -1,0 +1,22 @@
+{
+  "version": 3,
+  "id": "lingxi",
+  "spawn": {
+    "x": -1.92,
+    "distance": -43
+  },
+  "pavingStartsAt": -18,
+  "stations": [
+    {"distance": -49, "left": -5.501, "right": -0.519, "height": 14.41, "district": "灵犀谷 · 下山"},
+    {"distance": -38, "left": -3.147, "right": 0.707, "height": 11.28},
+    {"distance": -26, "left": -1.097, "right": 3.123, "height": 7.311, "district": "灵犀谷 · 同行"},
+    {"distance": -19, "left": 0.08, "right": 4.46, "height": 5.68},
+    {"distance": -11, "left": -1.961, "right": 3.101, "height": 3.63, "district": "谷口 · 幻阵"},
+    {"distance": -3, "left": -3.497, "right": 1.377, "height": 2.51},
+    {"distance": 2, "left": -3.141, "right": 0.821, "height": 2.14},
+    {"distance": 11, "left": -2.09, "right": 2.09, "height": 2.14, "district": "灵犀谷 · 药畦"},
+    {"distance": 23, "left": -2.23, "right": 2.85, "height": 2.14},
+    {"distance": 31, "left": -2.017, "right": 2.017, "height": 2.14, "district": "灵犀谷 · 黎明"},
+    {"distance": 36, "left": -2.0, "right": 2.0, "height": 2.14}
+  ]
+}

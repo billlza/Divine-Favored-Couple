@@ -1,0 +1,19 @@
+{
+  "version": 3,
+  "id": "execution_dais",
+  "spawn": {
+    "x": 0,
+    "distance": -33
+  },
+  "pavingStartsAt": -38,
+  "stations": [
+    {"distance": -39, "left": -2.91, "right": 2.91, "height": 2.67, "district": "南天门外 · 云路"},
+    {"distance": -25, "left": -2.081, "right": 2.081, "height": 4.661},
+    {"distance": -16, "left": -1.917, "right": 1.917, "height": 5.991, "district": "九重天 · 风口"},
+    {"distance": -8, "left": -2.692, "right": 1.39, "height": 7.591},
+    {"distance": 0, "left": -2.477, "right": 1.857, "height": 8.131, "district": "斩仙台 · 血雾"},
+    {"distance": 7, "left": -2.33, "right": 2.33, "height": 8.131},
+    {"distance": 15, "left": -1.81, "right": 1.81, "height": 8.131, "district": "斩仙台 · 举剑"},
+    {"distance": 18, "left": -1.42, "right": 2.16, "height": 8.131}
+  ]
+}

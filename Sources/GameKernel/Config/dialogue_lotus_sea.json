@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "lotus_sea.flow",
+      "lines": [
+        {
+          "id": "lotus_sea.flow.note",
+          "speaker": "天庭空域",
+          "text": "冥河老祖退到了洪流中央。远处的云渐渐染上了红色。"
+        }
+      ]
+    },
+    {
+      "id": "lotus_sea.blaze",
+      "lines": [
+        {
+          "id": "lotus_sea.blaze.note",
+          "speaker": "业火",
+          "text": "赤红的莲瓣开始展开。燃起的业火照亮了周围的天。"
+        }
+      ]
+    },
+    {
+      "id": "lotus_sea.blade",
+      "lines": [
+        {
+          "id": "lotus_sea.blade.note",
+          "speaker": "十二品业火红莲",
+          "text": "面对冥河老祖，陈怀安手中的剑越握越紧。漫天业火已经把整片空域笼罩起来。"
+        }
+      ]
+    }
+  ]
+}

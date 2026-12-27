@@ -1,0 +1,19 @@
+{
+  "version": 3,
+  "id": "clear_pool",
+  "spawn": {
+    "x": -2.637,
+    "distance": -36
+  },
+  "pavingStartsAt": -12,
+  "stations": [
+    {"distance": -40, "left": -6.11, "right": -0.85, "height": 7.16, "district": "清水潭 · 松径"},
+    {"distance": -29, "left": -3.44, "right": 0.78, "height": 4.81},
+    {"distance": -19, "left": -1.924, "right": 2.144, "height": 2.54, "district": "论剑 · 听水"},
+    {"distance": -11, "left": -1.263, "right": 3.297, "height": 1.631},
+    {"distance": -4, "left": -2.123, "right": 2.123, "height": 1.436, "district": "清水潭 · 潭畔"},
+    {"distance": 8, "left": -2.367, "right": 2.367, "height": 1.436},
+    {"distance": 14, "left": -1.963, "right": 1.963, "height": 1.436, "district": "清水潭 · 论剑"},
+    {"distance": 21, "left": -1.862, "right": 1.862, "height": 1.436}
+  ]
+}

@@ -9,7 +9,7 @@ import numpy as np
 from pxr import Usd, UsdGeom
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from atlas_locations import CANDIDATES, SHOTS
+from atlas_locations import CANDIDATES, ORBIT_RADII, SHOTS
 
 
 def check_mesh(mesh):
@@ -40,8 +40,11 @@ def check_mesh(mesh):
 
 
 def verify(folder):
-    for site, (label, _, _, _) in SHOTS.items():
+    for site, (label, _, arm, _) in SHOTS.items():
         shot = json.loads((folder / (site + ".json")).read_bytes())
+        radius = np.linalg.norm(np.subtract(shot["eye"], shot["aim"]))
+        if not np.isclose(radius, ORBIT_RADII.get(site, arm)):
+            raise ValueError(f"{site}: orbit no longer matches authored distance")
         model = Usd.Stage.Open(str(folder / (site + ".usdc")))
         (blend,) = CANDIDATES.glob(f"*/Cangyun_{label}.blend")
         if (

@@ -3,8 +3,8 @@ import simd
 
 extension CangyunWalkRoute.ID {
     /// A first-person witness can still see Qingran in the scene.
-    var hasIndependentHeroine: Bool { self == .gale }
-    var needsHeroine: Bool { !isObserver || hasIndependentHeroine }
+    var hasIndependentHeroine: Bool { self == .gale || self == .arenaFinal }
+    var needsHeroine: Bool { !isObserver || hasIndependentHeroine || self == .gateMirror || self == .ascensionDesk }
 }
 
 /// One position for the native character, its pose, depth pass and shadow.
@@ -20,6 +20,58 @@ struct ChapterCharacter {
         mark.ground = ground
         mark.chapterStroke = motion
         return mark
+    }
+
+    /// The ring rises on the desk, then settles into a smaller space.
+    /// The observer's walking controls never move this body.
+    static func examiningRing(at time: Float, standing: LocomotionAnimator) -> Self {
+        func ease(_ a: Float, _ b: Float) -> Float {
+            let u = max(0, min(1, (time-a)/(b-a)))
+            return u*u*(3-2*u)
+        }
+        let turn = ease(0.18, 1.91)
+        let lower = ease(2.46, 4.21)
+        let start = SIMD3<Float>(0.631, 3.281, -13.341)
+        let facing: Float = 0.137 + 0.527*turn - 0.099*lower
+        let hand = SIMD3<Float>(2.317, 4.351 + 0.491*turn - 0.41*lower, -14.63)
+        let target = simd_mix(start + SIMD3<Float>(0.37, 1.591, -2.71), hand,
+                              SIMD3<Float>(repeating: ease(0.03, 1.26)))
+        let gaze = GazeSolver.solve(eye: start + [0, 1.56, 0], facing: facing, target: target)
+        return Self(traveller: standing.pose(at: start, facing: facing), ground: start.y,
+                    gaze: gaze ?? .ahead, motion: nil)
+    }
+
+    static let finalMark = SIMD3<Float>(-1.47, 1.17, -24.93)
+
+    /// The left grille is 18.917 metres from the middle. Wait behind
+    /// the bars, accelerate, then brake for the last half step.
+    static func finalBout(at time: Float, standing: LocomotionAnimator) -> Self {
+        // Seventeen complete cycles keep both feet behind the grille
+        // at rest and stay within the measured playback rate throughout.
+        let length = 17 * LegacyLocomotion.walkStride
+        let duration: Float = 13.25
+        let ramp: Float = 0.507
+        let elapsed = min(duration, max(0, time - 1.125))
+        let speed = length / (duration - ramp)
+        let remaining = duration - elapsed
+        let distance: Float
+        if elapsed < ramp {
+            distance = speed * elapsed * elapsed / (2*ramp)
+        } else if remaining < ramp {
+            distance = length - speed * remaining * remaining / (2*ramp)
+        } else {
+            distance = speed * (elapsed - 0.5*ramp)
+        }
+        let step = min(1, min(remaining, elapsed) / ramp)
+        let position = finalMark + SIMD3<Float>(distance - length, 0, 0)
+        let glance = min(1, max(0, (time-16.51)/1.26))
+        let facing: Float = .pi / 2
+        let traveller = standing.stagedPose(at: position, facing: facing, distance: distance,
+                                           pace: speed, travelWeight: step)
+        let eye = position + SIMD3<Float>(0, 1.58, 0)
+        let target = SIMD3<Float>(1.77, 2.847 - 2.19*glance, -25.246)
+        let gaze = GazeSolver.solve(eye: eye, facing: facing, target: target)
+        return Self(traveller: traveller, ground: position.y, gaze: gaze ?? .ahead, motion: nil)
     }
 
     static func storm(at time: Float, standing: LocomotionAnimator) -> Self {
@@ -52,8 +104,23 @@ struct ChapterCharacter {
 }
 
 extension WorldStage {
+    private var performanceTime: Float {
+        max(0, performance.phase(reduceMotion: settings.reduceMotion)?.originAndAge.w ?? 0)
+    }
+
     var character: ChapterCharacter? {
         switch route.id {
+        case .arenaFinal:
+            return .finalBout(at: performanceTime, standing: standing)
+        case .ascensionDesk:
+            // Only the mirror's portrait pass sees this face. Its pose has
+            // no checkpoint, world shadow or ownership of the walk camera.
+            let age = performanceTime
+            let turn = min(1, max(0, (age-4.13)/2.14))
+            let face = standing.pose(at: [0, 6.11, 0], facing: -0.19 + 0.267*turn*turn*(3-2*turn))
+            return ChapterCharacter(traveller: face, ground: face.position.y, gaze: .ahead, motion: nil)
+        case .gateMirror:
+            return .examiningRing(at: settings.reduceMotion ? 6.25 : (performance.age ?? 0), standing: standing)
         case .gale:
             return .storm(at: settings.reduceMotion ? 8.8 : (performance.age ?? 0), standing: standing)
         default:
@@ -63,11 +130,34 @@ extension WorldStage {
         }
     }
 
+    var drape: ChapterDrape {
+        func ease(_ a: Float, _ b: Float, _ value: Float) -> Float {
+            let u = max(0, min(1, (value-a)/(b-a)))
+            return u*u*(3-2*u)
+        }
+        switch route.id {
+        case .soulRoom, .ascensionDesk: return ChapterDrape(shelter: 1, reach: 0, still: settings.reduceMotion)
+        case .gateMirror:
+            let age = settings.reduceMotion ? 6.25 : (performance.age ?? 0)
+            let reach = ease(0.19, 1.67, age) * (1 - 0.83*ease(3.38, 5.96, age))
+            return ChapterDrape(shelter: 1, reach: reach, still: settings.reduceMotion)
+        case .arenaFinal:
+            let time = performanceTime
+            let strike = ease(14.813, 15.337, time) * (1 - ease(15.683, 16.871, time))
+            return ChapterDrape(shelter: 0.79, reach: 0, still: settings.reduceMotion, strike: strike)
+        case .hunterHouse:
+            // Settle over the last steps up to the threshold, in either direction.
+            let cover = ease(-7.1, -2.06, -shown.traveller.position.z)
+            return ChapterDrape(shelter: cover, reach: 0, still: settings.reduceMotion)
+        default: return .openAir
+        }
+    }
+
     @MainActor
     func prepareCharacter(in state: RenderState, time: Double, seconds: Float) -> WorldFrame.Figure {
         guard let character else { return WorldFrame.Figure(traveller: shown.traveller) }
         state.update3DCharacter(time: time, seconds: seconds, traveller: character.traveller,
-                                gaze: character.gaze, swords: character.motion.map { [$0] } ?? [])
+                                gaze: character.gaze, swords: character.motion.map { [$0] } ?? [], drape: drape)
         return character.figure
     }
 }

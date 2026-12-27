@@ -27,6 +27,9 @@ struct JourneyMotion: Decodable, Sendable {
         let pivot: SIMD3<Float>
         let samples: [Sample]
         let appearance: SIMD4<Float>?
+        /// Only the lower robe may gather vertically relative to its
+        /// standing length. Soles and upper body have their own joints.
+        let hemScale: [Float]?
 
         /// Entrance and exit intervals in clip seconds. A zero-length ramp
         /// at a clip endpoint means the actor already occupies that frame.
@@ -49,6 +52,13 @@ struct JourneyMotion: Decodable, Sendable {
             let i = Int(frame)
             let a = samples[i], b = samples[min(i + 1, samples.count - 1)]
             let fraction = frame - Float(i)
+            if let hemScale {
+                let h = hemScale[i] + (hemScale[min(i+1, samples.count-1)] - hemScale[i]) * fraction
+                var cloth = matrix_identity_float4x4
+                cloth.columns.1.y = h
+                cloth.columns.3.y = pivot.y * (1-h)
+                return cloth
+            }
             let rotation = simd_slerp(a.rotation, b.rotation, fraction)
             let delta = a.offset + (b.offset - a.offset) * fraction
             var matrix = simd_float4x4(rotation)
@@ -74,6 +84,13 @@ struct JourneyMotion: Decodable, Sendable {
         for track in tracks {
             guard (1...128).contains(track.name.utf8.count), simd_length(track.pivot) <= 1_000,
                   track.samples.count == count else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+            if let lengths = track.hemScale {
+                guard lengths.count == count, abs(lengths[still]-1) < 0.0001,
+                      lengths.allSatisfy({ (0.22...1.18).contains($0) }),
+                      track.samples.allSatisfy({
+                          simd_length($0.offset) < 0.00001 && simd_length($0.rotation.imag) < 0.00001
+                      }) else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+            }
             if let a = track.appearance {
                 guard a.x >= 0, a.x <= a.y, a.y < a.z, a.z <= a.w, a.w <= duration,
                       a.x < a.y || a.x == 0, a.z < a.w || a.w == duration else {

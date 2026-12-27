@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "clear_pool.shore",
+      "lines": [
+        {
+          "id": "clear_pool.shore.note",
+          "speaker": "论剑",
+          "text": "山路到了水边，前面正有人谈论天下剑招。谈的是快慢，也要亲手试一试。"
+        }
+      ]
+    },
+    {
+      "id": "clear_pool.white",
+      "lines": [
+        {
+          "id": "clear_pool.white.note",
+          "speaker": "暮丛雨",
+          "text": "潭前那位穿白衣的剑修，是来自剑阁的暮丛雨。众人正互报姓名，先行一礼。"
+        }
+      ]
+    },
+    {
+      "id": "clear_pool.bow",
+      "lines": [
+        {
+          "id": "clear_pool.bow.note",
+          "speaker": "林动",
+          "text": "林动是一名散修。他请暮丛雨手下留情。相比旁人如何称许，二人都更期待接下来的切磋。"
+        }
+      ]
+    }
+  ]
+}

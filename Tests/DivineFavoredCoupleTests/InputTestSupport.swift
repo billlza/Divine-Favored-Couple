@@ -98,7 +98,11 @@ func makeHub(in context: InputContext = .world, focus: HostFocus = .playing,
 
 /// Keeps every footstep it is handed, in order, instead of sounding it.
 @MainActor
-final class RecordingFootsteps: FootstepSink {
+final class RecordingFootsteps: WalkSoundSink {
+    private(set) var effects: [ChapterPerformance.Sound] = []
+
+    func sound(_ effect: ChapterPerformance.Sound) { effects.append(effect) }
+
     struct Heard: Equatable {
         let footstep: Footstep
         let ground: Ground
@@ -119,7 +123,7 @@ func makeSession(system: RecordingPointerSystem = RecordingPointerSystem(),
                  facts: PlayFacts = PlayFacts(canPlay: true),
                  gamepads: SyntheticGamepads = SyntheticGamepads(),
                  footsteps: RecordingFootsteps = RecordingFootsteps()) -> PlaySession {
-    let session = PlaySession(pointer: system, gamepads: gamepads, footsteps: footsteps)
+    let session = PlaySession(pointer: system, gamepads: gamepads, sounds: footsteps)
     session.facts = facts
     return session
 }

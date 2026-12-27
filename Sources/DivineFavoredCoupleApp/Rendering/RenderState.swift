@@ -2860,15 +2860,15 @@ public class RenderState: ObservableObject {
 
     /// Shows the character `time` seconds into the ambience, `seconds` after the previous frame, travelling as
     /// `traveller` travels and turned to look as `gaze` turns her; see `Character3DRenderer.update`.
-    func update3DCharacter(time: Double, seconds: Float, traveller: TravellerPose, gaze: GazePose, swords: [SwordMoment] = [], falling: Float? = nil) {
+    func update3DCharacter(time: Double, seconds: Float, traveller: TravellerPose, gaze: GazePose, swords: [SwordMoment] = [],
+                           falling: Float? = nil, drape: ChapterDrape = .openAir) {
         guard let renderer = character3DRenderer, use3DCharacter else { return }
 
         // 更新 3D 角色
         renderer.swordMoments = swords
         renderer.defeatSeconds = falling
-        renderer.update(time: time, seconds: seconds, traveller: traveller, gaze: gaze)
+        // Apply the current frame's pressure before advancing the hair.
 
-        // 同步风力到 3D 角色物理
         let windDirX = cos(windDirection)
         let windDirZ = sin(windDirection)
         renderer.setWind(
@@ -2876,6 +2876,7 @@ public class RenderState: ObservableObject {
             strength: windStrength
         )
         renderer.setWindTurbulence(0.3)
+        renderer.update(time: time, seconds: seconds, traveller: traveller, gaze: gaze, drape: drape)
     }
 
     /// Shows the arena's traveller where the arena has moved her, as far into her gait as she has walked there,

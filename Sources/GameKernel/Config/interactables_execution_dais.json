@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "execution_dais.ledge.inspect",
+      "position": {
+        "x": -0.692,
+        "y": 6.533,
+        "z": 21.47
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向门外",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "execution_dais.ledge"
+    },
+    {
+      "id": "execution_dais.breath.inspect",
+      "position": {
+        "x": 1.16,
+        "y": 9.231,
+        "z": 3.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "留心血雾",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "execution_dais.breath"
+    },
+    {
+      "id": "execution_dais.answer.inspect",
+      "position": {
+        "x": -1.131,
+        "y": 9.481,
+        "z": -12.39
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看台前的人举剑",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "execution_dais.answer"
+    }
+  ]
+}

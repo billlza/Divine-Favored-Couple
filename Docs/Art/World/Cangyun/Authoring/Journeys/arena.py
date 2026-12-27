@@ -117,7 +117,7 @@ def passage(m, p, rng):
     light("Pass counter", (x + 0.627, y - 0.669, z + 2.911), 4.179, color=(1.41, 0.661, 0.34), landmark=True)
 
 
-def onlooker(m, x, y, z, az, rng):
+def onlooker(m, x, y, z, az, rng, *, cheering=False):
     """Crowd silhouettes seated on the actual risers, in varied colours."""
     u = Vector((cos(az), sin(az), 0))
     v = Vector((sin(az), -cos(az), 0))
@@ -136,13 +136,28 @@ def onlooker(m, x, y, z, az, rng):
         m.pole("ink", k, k + 0.131 * v + Vector((0, 0, -0.471)), 0.079, 0.047, 6)
         high = rng.random() < 0.161
         point = k + Vector((0, 0, 0.971 if high else 0.21))
-        m.pole(coat, collar + s * 0.171 * u, point, 0.084, 0.047, 7)
-        if high:
-            m.cushion("bone", point, (0.064, 0.067, 0.074), loops=3, sides=6)
+        shoulder = collar + s * 0.171 * u
+        if high and cheering:
+            from surfaces import PALETTE
+
+            phase = 2.31 * x + 0.371 * y + s * 0.419
+            for key in (coat, "bone"):
+                start = len(m.points)
+                if key == coat:
+                    m.pole("cheer", shoulder, point, 0.084, 0.047, 7)
+                else:
+                    m.cushion("cheer", point, (0.064, 0.067, 0.074), loops=4, sides=7)
+                for j in range(start, len(m.points)):
+                    w = max(0, min(1, (m.points[j][2] - shoulder.z) / (point.z - shoulder.z)))
+                    m.chart[j] = (w, phase)
+                    m.paint[j] = PALETTE[key].pigment
+        else:
+            m.pole(coat, shoulder, point, 0.084, 0.047, 7)
+            if high:
+                m.cushion("bone", point, (0.064, 0.067, 0.074), loops=3, sides=6)
 
 
-def stands(m, rng):
-    cy = 13.39
+def stands(m, rng, *, cy=13.39, portcullis=None):
     for row in range(10):
         w = 19.141 + 1.486 * row
         h = 2.49 + 1.136 * row
@@ -153,7 +168,17 @@ def stands(m, rng):
             x, d = w * cos(a), cy + w * sin(a)
             m.box("midnight" if row % 3 else "cinder", (x, d, h - 1.393), (w * 0.087, 1.667, 2.817), a + pi / 2)
             m.box("ebony", (x, d, h + 0.063), (w * 0.086, 1.591, 0.111), a + pi / 2)
-            if row % 2 == 0 or rng.random() < 0.319:
+            if portcullis:
+                # Stagger the audience along the actual curve of each riser.
+                # The rest of the gallery stays motionless when arms come down.
+                count = 2 if row < 4 else 3
+                for k in range(count):
+                    if rng.random() < 0.134:
+                        continue
+                    b = a + (k - 0.5 * (count - 1)) * 0.069 / count + rng.uniform(-0.002, 0.002)
+                    r = w - rng.uniform(0.274, 0.537)
+                    onlooker(m, r * cos(b), cy + r * sin(b), h + 0.123, b - 0.5 * pi, rng, cheering=True)
+            elif row % 2 == 0 or rng.random() < 0.319:
                 onlooker(m, x - 0.513 * cos(a), d - 0.513 * sin(a), h + 0.123, a - pi * 0.5, rng)
     for j in range(32):
         a = tau * j / 32
@@ -172,12 +197,19 @@ def stands(m, rng):
     for s in (-1, 1):
         # Lift gates in opposite walls.
         x = 18.917 * s
-        m.box("ink", (x + s * 1.113, cy, 5.331), (1.0, 7.016, 10.653))
+        if portcullis:
+            grate = Model(f"Final | grille {s:+}")
+            rise = portcullis(m, grate, x, cy, s)
+        else:
+            m.box("ink", (x + s * 1.113, cy, 5.331), (1.0, 7.016, 10.653))
+            grate = m
         for j in range(13):
             y = cy + (j - 6) * 0.412
-            m.pole("iron", (x, y, DUST), (x, y, 10.447), 0.083, 0.131, 8)
+            grate.pole("iron", (x, y, DUST), (x, y, 10.447), 0.083, 0.131, 8)
         for k in range(5):
-            m.box("bronze", (x, cy, 1.411 + k * 2.171), (0.413, 5.781, 0.219))
+            grate.box("bronze", (x, cy, 1.411 + k * 2.171), (0.413, 5.781, 0.219))
+        if portcullis:
+            bind(grate.build(), rise)
         for sign in (-1, 1):
             m.lathe(
                 "obsidian",
@@ -190,7 +222,8 @@ def stands(m, rng):
     for i in range(11):
         a = (i + 0.5) * tau / 11
         x, y = 15.17 * cos(a), cy + 15.17 * sin(a)
-        if y < 3 and abs(x) < 5:
+        # Reserve the southern aisle through both seating arrangements.
+        if y < cy and abs(x) < 5:
             continue
         m.lathe("ebony", (x, y, DUST), [(0.44, 0), (0.317, 0.63), (0.14, 1.71), (0.453, 2.141)], sides=9)
         m.cushion("redlamp", (x, y, DUST + 2.411), (0.294, 0.271, 0.491), sides=11)

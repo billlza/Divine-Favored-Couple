@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "lotus_sea.flow.inspect",
+      "position": {
+        "x": 0.831,
+        "y": 5.514,
+        "z": 24.173
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "辨认洪流的方向",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "lotus_sea.flow"
+    },
+    {
+      "id": "lotus_sea.blaze.inspect",
+      "position": {
+        "x": -1.014,
+        "y": 7.754,
+        "z": 1.067
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走近火光",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "lotus_sea.blaze"
+    },
+    {
+      "id": "lotus_sea.blade.inspect",
+      "position": {
+        "x": 0.914,
+        "y": 9.896,
+        "z": -13.156
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向莲台中央",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "lotus_sea.blade"
+    }
+  ]
+}

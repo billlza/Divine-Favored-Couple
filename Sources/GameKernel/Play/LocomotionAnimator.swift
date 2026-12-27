@@ -99,6 +99,21 @@ public struct LocomotionAnimator: Equatable, Sendable {
                       travelWeight: weight, lean: lean)
     }
 
+    /// A seekable walk on a fixed trajectory. The caller integrates the
+    /// distance and the ease at either end. No steps are emitted when the
+    /// camera jumps to a different moment in a scene.
+    public func stagedPose(at position: SIMD3<Float>, facing: Float, distance: Float,
+                           pace: Float, travelWeight: Float) -> TravellerPose {
+        precondition(distance.isFinite && distance >= 0 && pace.isFinite && pace > 0)
+        precondition((0...1).contains(travelWeight))
+        let cycle = clips.cycle(at: pace)
+        let rates = LocomotionClipSet.playbackRates
+        let rate = min(rates.upperBound, max(rates.lowerBound, cycle.rate))
+        let cycles = distance / (cycle.stride * (cycle.rate / rate))
+        return TravellerPose(position: position, facing: facing, gaitPhase: cycles - cycles.rounded(.down),
+                             cycle: cycle, playbackRate: rate, travelWeight: travelWeight, lean: 0)
+    }
+
     /// Moves `weight` towards `share` by a step's part of a whole blend, and onto it exactly once it is that near.
     private mutating func blend(towards share: Float) {
         let most = CharacterMotor.stepSeconds / Self.blendSeconds

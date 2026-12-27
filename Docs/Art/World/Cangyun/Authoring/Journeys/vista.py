@@ -7,7 +7,9 @@ import numpy as np
 from pxr import Sdf, Usd, UsdGeom, UsdShade, Vt
 
 from atlas_surfaces import channel
-from book import ATLAS, BASIS
+from book import ATLAS
+from architecture import FACADES, separate
+from orbit import atlas_shot
 from projection import PLATES, plate
 from export_pingxi import digest
 
@@ -116,7 +118,7 @@ def write_atlas(profile, source, layers, illumination, regions, motion):
         return
     name = profile.name
     output = regions / (name + ".usdc")
-    stage = Usd.Stage.CreateNew(str(output))
+    stage = Usd.Stage.CreateInMemory() if name in FACADES else Usd.Stage.CreateNew(str(output))
     root = UsdGeom.Xform.Define(stage, "/Landmarks")
     stage.SetDefaultPrim(root.GetPrim())
     UsdGeom.Scope.Define(stage, "/Surfaces")
@@ -145,6 +147,10 @@ def write_atlas(profile, source, layers, illumination, regions, motion):
         position = values[:, :3].copy()
         if item.anchor == "speaker":
             position += (-3.79, 2.16, -4.36)
+        elif profile.name == "pingxi_flight" and item.anchor in {"flyingSword", "escort"}:
+            d = -32.0
+            lead = 1.08 if item.anchor == "escort" else 0.0
+            position += (profile.centre(d), profile.elevation(d), -d - lead)
         elif item.anchor == "escort":
             position += (0.0, profile.elevation(-14.0), 14.0)
         mesh.CreatePointsAttr(Vt.Vec3fArray.FromNumpy(position))
@@ -154,33 +160,9 @@ def write_atlas(profile, source, layers, illumination, regions, motion):
         mesh.CreateFaceVertexIndicesAttr(Vt.IntArray.FromNumpy(item.indices.ravel().astype("i")))
         shading(stage, item, mesh, library, tiles, regions / "Surfaces")
     stage.GetRootLayer().customLayerData = {"sourceSHA256": digest(source)}
-    stage.GetRootLayer().Save()
+    separate(stage, name, output, digest)
 
     sky = name + ".sky.png"
     shutil.copyfile(ATLAS / (site.sky_from + ".sky.png"), regions / sky)
-    eye = BASIS @ np.asarray(site.eye)
-
-    def importance(lamp):
-        return lamp[3] / (6.0 + np.linalg.norm(eye - lamp[:3]))
-
-    scheme = site.light
-    peak = max(scheme.key)
-    positions = illumination["lamps"]
-    colours = illumination.get("lampColors", [scheme.lamps] * len(positions))
-    ranked = sorted(zip(positions, colours, strict=True), key=lambda pair: importance(pair[0]), reverse=True)
-    lamps = [dict(position=p[:3], color=tint, power=p[3] * 32) for p, tint in ranked[:6]]
-    shot = dict(
-        eye=eye.tolist(),
-        aim=(BASIS @ np.asarray(site.aim)).tolist(),
-        lens=site.lens,
-        far=1900,
-        fog=0.94 / scheme.extinction,
-        sun=illumination["sun"],
-        sunColor=[v / peak for v in scheme.key],
-        sunPower=peak * 1.43,
-        lamps=lamps,
-        horizon=scheme.air,
-        sky=sky,
-        tiles=sorted(tiles),
-    )
+    shot = atlas_shot(name, illumination, tiles)
     (regions / (name + ".json")).write_text(json.dumps(shot, indent=2, allow_nan=False) + "\n")

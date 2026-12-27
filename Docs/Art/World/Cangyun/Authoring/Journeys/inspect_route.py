@@ -66,11 +66,16 @@ def solids(directory, p):
     if deck:
         ids, remap = np.unique(np.concatenate(deck), return_inverse=True)
         carrier = BVHTree.FromPolygons(points[ids].tolist(), remap.reshape(-1, 3).tolist(), all_triangles=True)
-        for u in (-0.107, 0.0, 0.107):
-            for v in (-0.156, 0.0, 0.156):
-                support, _, _, _ = carrier.ray_cast((u, v, 0.1), (0, 0, -1), 0.19)
-                if support is None or abs(support.z) > 0.009:
-                    raise ValueError(f"No support on blade ({u}, {v})")
+        # The second pair of shoes needs solid steel too. At Jiange the guide
+        # stands on an adjacent blade. At Pingxi the two share the centreline.
+        decks = [(0, 0, 0), (0, 1.08, 0)] if p.name == "pingxi_flight" else [(0, 0, 0), (-0.93, 1.524, 0.12)]
+        for x, y, h in decks:
+            for u in (-0.107, 0.0, 0.107):
+                for v in (-0.156, 0.0, 0.156):
+                    start = (x + u, y + v, h + 0.10)
+                    support, _, _, _ = carrier.ray_cast(start, (0, 0, -1), 0.19)
+                    if support is None or abs(support.z - h) > 0.009:
+                        raise ValueError(f"No support on blade {start}")
         if carrier.ray_cast((0, 0, 0.22), (0, 0, 1), 1.7)[0] is not None:
             raise ValueError("Guide and rider overlap")
     return tree, keys

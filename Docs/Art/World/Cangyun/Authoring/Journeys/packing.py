@@ -321,6 +321,7 @@ def lighting(profile, scene):
 def pack(profile, source, output, *, quick=False):
     import hashlib
     from vista import write_atlas
+    from inspections import inspections
 
     bpy.ops.wm.open_mainfile(filepath=str(source), load_ui=False, use_scripts=False)
     name = profile.name
@@ -380,8 +381,13 @@ def pack(profile, source, output, *, quick=False):
         instances=placements,
         shaded=not quick,
     )
+    if name=="arena_final":
+        from silver_mask import mesh
+        doc["faceGuard"]=mesh(scene)
     if motion:
         doc["motion"] = motion
+    if close_views := inspections(scene):
+        doc["inspections"] = close_views
     directory = output / "CangyunWalk"
     directory.mkdir(parents=True, exist_ok=True)
     for key, items, tail, stamp in (
