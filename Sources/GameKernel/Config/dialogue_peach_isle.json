@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "peach_isle.ferry",
+      "lines": [
+        {
+          "id": "peach_isle.ferry.note",
+          "speaker": "归墟",
+          "text": "桃花从岛上一直飘向水面。往林深处走，有两个人正在对弈。"
+        }
+      ]
+    },
+    {
+      "id": "peach_isle.petal",
+      "lines": [
+        {
+          "id": "peach_isle.petal.note",
+          "speaker": "风从林中过",
+          "text": "一片花瓣落在棋盘上。执黑子的剑客和对面披着狐裘的女子，都因此停了一下。"
+        }
+      ]
+    },
+    {
+      "id": "peach_isle.game",
+      "lines": [
+        {
+          "id": "peach_isle.game.note",
+          "speaker": "两次落子",
+          "text": "这一局，剑客把黑子按在花瓣上。另一次对局中，白剑的一手断了涂山月的退路。试在缩小的练习盘上找出收官的一手。"
+        }
+      ]
+    }
+  ]
+}

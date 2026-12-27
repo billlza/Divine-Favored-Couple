@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "kunlun_peak.cloud",
+      "lines": [
+        {
+          "id": "kunlun_peak.cloud.note",
+          "speaker": "云天重开",
+          "text": "凌霄众仙已退回九重天，天空又澄澈起来。高天之下却多了一座仙山。"
+        }
+      ]
+    },
+    {
+      "id": "kunlun_peak.summit",
+      "lines": [
+        {
+          "id": "kunlun_peak.summit.note",
+          "speaker": "远在万里",
+          "text": "相距万里，在昆仑山顶依然能见到那一带耸立的峰峦。山间极有生气。"
+        }
+      ]
+    },
+    {
+      "id": "kunlun_peak.birds",
+      "lines": [
+        {
+          "id": "kunlun_peak.birds.note",
+          "speaker": "山中动静",
+          "text": "树木苍翠，瀑布悬在亭台楼阁下方。以华锦真人的眼力，还能看清林间飞禽和走兽。"
+        }
+      ]
+    }
+  ]
+}

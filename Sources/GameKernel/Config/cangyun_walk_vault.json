@@ -1,0 +1,28 @@
+{
+  "version": 3,
+  "id": "vault",
+  "spawn": {
+    "x": 0,
+    "distance": -29
+  },
+  "pavingStartsAt": -33,
+  "roofs": [
+    {
+      "near": -34,
+      "far": 22,
+      "height": 9.81
+    }
+  ],
+  "stations": [
+    {"distance": -34, "left": -1.85, "right": 1.85, "height": 2.19, "district": "焚净 · 库门"},
+    {"distance": -24, "left": -1.71, "right": 1.71, "height": 2.19},
+    {"distance": -16, "left": -2.74, "right": 2.74, "height": 1.17, "district": "焚净 · 舍利龛"},
+    {"distance": -8, "left": -3.19, "right": 1.35, "height": 1.17},
+    {"distance": -2, "left": -3.582, "right": 1.442, "height": 1.17, "district": "焚净 · 法器架"},
+    {"distance": 7, "left": -2.206, "right": 3.346, "height": 1.17},
+    {"distance": 11, "left": -1.316, "right": 3.436, "height": 1.17},
+    {"distance": 15, "left": -1.319, "right": 2.261, "height": 1.17, "district": "焚净 · 晶库"},
+    {"distance": 20, "left": -1.93, "right": 1.93, "height": 1.17},
+    {"distance": 22, "left": -1.8, "right": 1.8, "height": 1.17}
+  ]
+}

@@ -16,6 +16,9 @@ from book import SITES, WALK, PathProfile
 
 # These materials have no rigid volume at shoe or shoulder height.
 SOFT = {
+    "squall",
+    "bulwark",
+    "sprayFoam",
     "foliage",
     "flakes",
     "petals",

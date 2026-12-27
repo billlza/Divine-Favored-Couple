@@ -1,0 +1,29 @@
+{
+  "version": 3,
+  "id": "zhenwu",
+  "spawn": {
+    "x": 0,
+    "distance": -33
+  },
+  "pavingStartsAt": -32,
+  "roofs": [
+    {
+      "near": -7,
+      "far": 17.36,
+      "height": 12.71
+    }
+  ],
+  "stations": [
+    {"distance": -38, "left": -2.0, "right": 2.0, "height": 0.83, "district": "真武 · 松院"},
+    {"distance": -28, "left": -2.11, "right": 2.11, "height": 1.03},
+    {"distance": -16, "left": -2.52, "right": 2.52, "height": 3.81, "district": "真武 · 问剑阶"},
+    {"distance": -10, "left": -2.15, "right": 2.15, "height": 4.79},
+    {"distance": -6, "left": -1.914, "right": 1.914, "height": 4.79, "district": "真武 · 入殿"},
+    {"distance": -1, "left": -2.6, "right": 2.6, "height": 4.79},
+    {"distance": 6, "left": -2.16, "right": 2.78, "height": 4.79, "district": "真武 · 长老席"},
+    {"distance": 11, "left": -1.43, "right": 1.81, "height": 4.79},
+    {"distance": 14, "left": -1.53, "right": 1.53, "height": 4.79},
+    {"distance": 16.2, "left": -1.32, "right": 1.32, "height": 4.79, "district": "真武 · 黑鳞剑前"},
+    {"distance": 17.36, "left": -1.27, "right": 1.27, "height": 4.79}
+  ]
+}

@@ -15,6 +15,7 @@ struct ChapterEncounterView: View {
     let remember: @MainActor (JourneyGuide.Note) async throws -> Void
     let enter: @MainActor (WalkRequest.Arrival) throws -> Void
 
+    @State private var study = GuixuProblem()
     @State private var fair = LanternFair()
     @State private var working = false
     @State private var failure: String?
@@ -56,6 +57,11 @@ struct ChapterEncounterView: View {
                 label(seal: "记", text: note.isRead(in: game.saveState.interactions) ? "沿途手记  ·  已收录" : "沿途手记")
                 if note.isRiddle {
                     riddle
+                } else if note.isGoProblem {
+                    ForEach(note.item.dialogue.lines) { line in
+                        Text(line.text).font(.system(size: 16)).lineSpacing(4)
+                    }
+                    GuixuBoard(study: $study)
                 } else {
                     ForEach(note.item.dialogue.lines) { line in
                         entry(title: line.speaker, body: line.text)
@@ -92,8 +98,9 @@ struct ChapterEncounterView: View {
     }
 
     private var choosing: Bool {
-        guard case .note(let note) = prompt, note.isRiddle else { return false }
-        return fair.status == .asking || fair.status == .hint
+        guard case .note(let note) = prompt else { return false }
+        if note.isGoProblem { return !study.solved }
+        return note.isRiddle && (fair.status == .asking || fair.status == .hint)
     }
 
     private var waitingText: String { isNote ? "正在收录手记" : "正在载入下一站" }
@@ -153,6 +160,10 @@ struct ChapterEncounterView: View {
 
     private func perform(_ action: InputAction) {
         guard !working else { return }
+        if case .note(let note) = prompt, note.isGoProblem, !study.solved {
+            study.handle(action)
+            return
+        }
         switch action {
         case .menuConfirm: accept()
         case .menuLeft, .menuUp: if choosing { fair.move(by: -1) }
@@ -164,6 +175,7 @@ struct ChapterEncounterView: View {
     private func accept() {
         guard !working else { return }
         if case .note(let note) = prompt {
+            if note.isGoProblem && !study.solved { return }
             if note.isRiddle && fair.status != .completed {
                 fair.advance()
                 return

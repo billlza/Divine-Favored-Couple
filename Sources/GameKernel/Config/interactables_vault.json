@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "vault.relic.inspect",
+      "position": {
+        "x": 2.321,
+        "y": 2.52,
+        "z": 15.34
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "查看舍利龛",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "vault.relic"
+    },
+    {
+      "id": "vault.robe.inspect",
+      "position": {
+        "x": -3.127,
+        "y": 2.52,
+        "z": 0.291
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看法器上的针脚",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "vault.robe"
+    },
+    {
+      "id": "vault.crystal.inspect",
+      "position": {
+        "x": 0.42,
+        "y": 2.52,
+        "z": -18.57
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看看成堆的灵晶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "vault.crystal"
+    }
+  ]
+}

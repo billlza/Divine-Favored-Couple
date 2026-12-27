@@ -55,6 +55,10 @@ struct JourneyNotebook: View {
                                 Text(line.speaker).font(Folio.title(17)).foregroundStyle(Folio.brass)
                                 Text(line.text).lineSpacing(4)
                             }
+                            if note.isGoProblem {
+                                Text("归墟残局  ·  已解。黑三子相连，共用最后一口气。")
+                                    .foregroundStyle(Folio.jade)
+                            }
                             if note.isRiddle {
                                 ForEach(LanternFair.slips.indices, id: \.self) { i in
                                     let slip = LanternFair.slips[i]

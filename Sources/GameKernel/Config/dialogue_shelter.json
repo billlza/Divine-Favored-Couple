@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "shelter.orders",
+      "lines": [
+        {
+          "id": "shelter.orders.note",
+          "speaker": "三件事",
+          "text": "锁妖塔的消息传来，斩妖师先守城市，再抓紧修炼。除非事情紧急，别打扰在零号收容所闭关的总督。"
+        }
+      ]
+    },
+    {
+      "id": "shelter.terminal",
+      "lines": [
+        {
+          "id": "shelter.terminal.note",
+          "speaker": "来不及保存",
+          "text": "屏幕已经暗了。赵英没能保住许多数据，但此刻让她愤怒的，是眼睁睁地失去两名斩妖师。"
+        }
+      ]
+    },
+    {
+      "id": "shelter.orchid",
+      "lines": [
+        {
+          "id": "shelter.orchid.note",
+          "speaker": "沙发前的来客",
+          "text": "盆里那张留着络腮胡子的脸正望着人，头顶生出一株九转灵兰。陈怀安坐在对面的沙发上，手里已经有了雷火符。"
+        }
+      ]
+    }
+  ]
+}

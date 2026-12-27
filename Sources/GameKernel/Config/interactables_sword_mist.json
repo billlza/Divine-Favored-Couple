@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "sword_mist.heart.inspect",
+      "position": {
+        "x": -0.22,
+        "y": 5.427,
+        "z": 22.41
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "凭剑心往前走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sword_mist.heart"
+    },
+    {
+      "id": "sword_mist.blossom.inspect",
+      "position": {
+        "x": 1.12,
+        "y": 5.867,
+        "z": -9.11
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向雪里盛放的桃花",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sword_mist.blossom"
+    },
+    {
+      "id": "sword_mist.stones.inspect",
+      "position": {
+        "x": 0.041,
+        "y": 5.242,
+        "z": -30.971
+      },
+      "radius": 5.751,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看石桌上的棋局",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sword_mist.stones"
+    }
+  ]
+}

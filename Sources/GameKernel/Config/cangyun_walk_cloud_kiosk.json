@@ -1,0 +1,27 @@
+{
+  "version": 3,
+  "id": "cloud_kiosk",
+  "spawn": {
+    "x": -4,
+    "distance": -29
+  },
+  "pavingStartsAt": -34,
+  "roofs": [
+    {
+      "near": 9,
+      "far": 19.57,
+      "height": 13.79
+    }
+  ],
+  "stations": [
+    {"distance": -35, "left": -6.88, "right": -3.58, "height": 1.31, "district": "上界 · 天阶"},
+    {"distance": -24, "left": -4.46, "right": -1.32, "height": 4.68},
+    {"distance": -18, "left": -2.58, "right": 0.74, "height": 5.62, "district": "云亭 · 石梁"},
+    {"distance": -11, "left": -1.107, "right": 2.127, "height": 6.41},
+    {"distance": -4, "left": -1.301, "right": 1.821, "height": 6.814},
+    {"distance": 1, "left": -2.488, "right": 2.488, "height": 6.814, "district": "云亭 · 栏前"},
+    {"distance": 9, "left": -2.616, "right": 2.616, "height": 7.84},
+    {"distance": 13, "left": -1.914, "right": 1.914, "height": 7.84, "district": "云亭 · 棋局"},
+    {"distance": 19.57, "left": -1.742, "right": 1.742, "height": 7.84}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "version": 3,
+  "id": "kunlun_peak",
+  "spawn": {
+    "x": -3,
+    "distance": -36
+  },
+  "pavingStartsAt": 12,
+  "stations": [
+    {"distance": -42, "left": -7.208, "right": -1.712, "height": 1.23, "district": "昆仑山 · 冰碛"},
+    {"distance": -32, "left": -4.064, "right": 0.284, "height": 3.9},
+    {"distance": -24, "left": -1.084, "right": 2.804, "height": 6.68, "district": "昆仑山 · 雪线"},
+    {"distance": -18, "left": -0.57, "right": 3.79, "height": 7.672},
+    {"distance": -10, "left": -1.634, "right": 3.986, "height": 9.24},
+    {"distance": -5, "left": -2.19, "right": 2.19, "height": 9.98, "district": "昆仑山 · 云隙"},
+    {"distance": 3, "left": -4.25, "right": -0.03, "height": 11.35},
+    {"distance": 14, "left": -2.29, "right": 1.97, "height": 14.14, "district": "昆仑山 · 绝顶"},
+    {"distance": 19, "left": -2.09, "right": 2.91, "height": 14.56},
+    {"distance": 25, "left": -2.12, "right": 2.12, "height": 14.632, "district": "昆仑山顶 · 遥望仙山"},
+    {"distance": 27, "left": -1.71, "right": 1.71, "height": 14.63}
+  ]
+}

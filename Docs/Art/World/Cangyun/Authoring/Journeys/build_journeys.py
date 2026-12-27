@@ -24,6 +24,14 @@ from packing import pack
 
 
 ART = {
+    "bureau": ("shelter", "nightclub"),
+    "orders": ("zhenwu", "vault", "tiger_sword"),
+    "voyage": ("sky_barge", "gale"),
+    "guardians": ("tiger_spire", "demon_tower"),
+    "weichi": ("peach_isle", "sword_mist", "cloud_kiosk"),
+    "tribulation": ("thunder_basin", "thunder_prison", "undercourt"),
+    "afterglow": ("farewell", "kunlun_peak", "heaven_gate"),
+    "arena": ("coliseum",),
     "foothills": ("wanqing", "qingyun", "jiange"),
     "crossings": ("yueying", "cangbo", "youdu", "north_gate"),
     "earth": ("wetland",),
@@ -57,6 +65,8 @@ def model(profile, source):
     (module,) = [module for module, group in ART.items() if name in group]
     author = getattr(importlib.import_module(module), name)
     author(profile, random.Random("Cangyun." + name))
+    if "chapter_still" in scene:
+        scene.frame_set(scene["chapter_still"])
     if not any(obj.type == "MESH" for obj in scene.objects):
         raise ValueError(f"Empty scene {name}")
     camera = bpy.data.cameras.new("Walk and vista")

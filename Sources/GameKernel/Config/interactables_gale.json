@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "gale.storm.inspect",
+      "position": {
+        "x": 1.271,
+        "y": 6.298,
+        "z": 22.39
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "开舱看海",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "gale.storm"
+    },
+    {
+      "id": "gale.shield.inspect",
+      "position": {
+        "x": 2.247,
+        "y": 6.298,
+        "z": -0.531
+      },
+      "radius": 5.61,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看两人撑起护盾",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "gale.shield"
+    },
+    {
+      "id": "gale.gaze.inspect",
+      "position": {
+        "x": -0.31,
+        "y": 9.185,
+        "z": -23.49
+      },
+      "radius": 5.68,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "顺着众人目光抬头",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "gale.gaze"
+    }
+  ]
+}

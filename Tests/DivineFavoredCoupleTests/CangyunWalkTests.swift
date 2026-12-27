@@ -87,20 +87,25 @@ final class CangyunWalkTests: XCTestCase {
         XCTAssertNil(loaded.walkCheckpoint)
     }
 
-    func testNovelStopsKeepOrderAndSeparateTheTwoChapter583Entries() {
+    func testNovelStopsKeepOrderAndSeparateTheTwoChapter583Entries() throws {
         XCTAssertEqual(CangyunJourney.stops.map(\.id), [
-            "wanqing", "qingyun", "jiange", "wetland", "zhongzhou", "ruins", "wilds", "yueying", "cangbo",
-            "pingxi", "youdu", "north_gate", "wedding", "canglan", "fire_bridge", "tower_city", "sea_palace",
-            "abyss", "daluo",
+            "wanqing", "qingyun", "jiange", "wetland", "zhongzhou", "ruins", "wilds", "shelter",
+            "zhenwu", "sky_barge", "tiger_spire", "thunder_basin", "peach_isle", "vault", "yueying",
+            "cangbo", "nightclub", "pingxi", "youdu", "tiger_sword", "demon_tower", "undercourt",
+            "north_gate", "wedding", "farewell", "canglan", "fire_bridge", "thunder_prison",
+            "cloud_kiosk", "kunlun_peak", "tower_city", "coliseum", "gale", "sea_palace", "abyss",
+            "heaven_gate", "sword_mist", "daluo",
         ])
         let stops = CangyunJourney.stops
         XCTAssertEqual(stops.map(\.walkingRoute), CangyunWalkRoute.ID.allCases)
         XCTAssertEqual(Set(stops.map(\.source)).count, stops.count)
-        XCTAssertEqual(stops[13].source.lastPathComponent, "7543642306637726233")
-        XCTAssertTrue(stops[13].chapter.contains("你也配"))
-        XCTAssertEqual(stops[14].source.lastPathComponent, "7576653273092850201")
-        XCTAssertTrue(stops[14].chapter.contains("火毒之桥"))
-        let pingxi = stops[9]
+        let canglan = try XCTUnwrap(stops.first { $0.walkingRoute == .canglan })
+        let fireBridge = try XCTUnwrap(stops.first { $0.walkingRoute == .fireBridge })
+        XCTAssertEqual(canglan.source.lastPathComponent, "7543642306637726233")
+        XCTAssertTrue(canglan.chapter.contains("你也配"))
+        XCTAssertEqual(fireBridge.source.lastPathComponent, "7576653273092850201")
+        XCTAssertTrue(fireBridge.chapter.contains("火毒之桥"))
+        let pingxi = try XCTUnwrap(stops.first { $0.walkingRoute == .pingxi })
         XCTAssertEqual(pingxi.source.lastPathComponent, "7516192458456171070")
         XCTAssertTrue(pingxi.chapter.contains("民女刘翠娥"))
     }

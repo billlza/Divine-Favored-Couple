@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "id": "tiger_sword",
+  "spawn": {
+    "x": 2,
+    "distance": -37
+  },
+  "pavingStartsAt": -26,
+  "roofs": [
+    {
+      "near": -21,
+      "far": -15,
+      "height": 6.81
+    },
+    {
+      "near": 16,
+      "far": 25,
+      "height": 6.15
+    }
+  ],
+  "stations": [
+    {"distance": -42, "left": 0.11, "right": 5.33, "height": 0.93, "district": "凡间 · 村道"},
+    {"distance": -31, "left": 0.09, "right": 3.73, "height": 1.17},
+    {"distance": -25, "left": -1.37, "right": 2.85, "height": 1.36, "district": "龙虎剑宗 · 门外"},
+    {"distance": -19, "left": -1.39, "right": 1.39, "height": 2.07},
+    {"distance": -15, "left": -1.39, "right": 1.39, "height": 2.11},
+    {"distance": -11, "left": -2.51, "right": 2.51, "height": 2.11, "district": "龙虎剑宗 · 习武院"},
+    {"distance": -5, "left": -3.47, "right": 1.85, "height": 2.11},
+    {"distance": 3, "left": -3.93, "right": 0.89, "height": 2.11},
+    {"distance": 8, "left": -2.83, "right": 2.11, "height": 2.11, "district": "习武院 · 过杂役席"},
+    {"distance": 15, "left": -1.59, "right": 2.31, "height": 2.11},
+    {"distance": 20, "left": -1.831, "right": 1.831, "height": 2.11, "district": "龙虎剑宗 · 传功处"},
+    {"distance": 25, "left": -1.97, "right": 1.97, "height": 2.11}
+  ]
+}

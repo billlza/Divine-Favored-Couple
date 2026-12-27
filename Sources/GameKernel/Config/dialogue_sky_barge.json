@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "sky_barge.passage",
+      "lines": [
+        {
+          "id": "sky_barge.passage.note",
+          "speaker": "飞舟之内",
+          "text": "舱门外渐渐平静。刚才的风波过去了，舟上众人对陈怀安和李清然的看法却已改变。"
+        }
+      ]
+    },
+    {
+      "id": "sky_barge.assembly",
+      "lines": [
+        {
+          "id": "sky_barge.assembly.note",
+          "speaker": "同行者",
+          "text": "王守一作为领队，对陈怀安颇为尊敬。无相门的王德彪也在舟上。"
+        }
+      ]
+    },
+    {
+      "id": "sky_barge.bow",
+      "lines": [
+        {
+          "id": "sky_barge.bow.note",
+          "speaker": "天上的路",
+          "text": "从舟首向侧下方望去，云层遮住山脚。这里的山峰和云路用于表现高度，不能据此推断下一站的方位。"
+        }
+      ]
+    }
+  ]
+}

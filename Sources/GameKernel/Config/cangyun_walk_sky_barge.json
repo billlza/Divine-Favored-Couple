@@ -1,0 +1,28 @@
+{
+  "version": 3,
+  "id": "sky_barge",
+  "spawn": {
+    "x": 0,
+    "distance": -27
+  },
+  "pavingStartsAt": -29,
+  "roofs": [
+    {
+      "near": -32,
+      "far": -10,
+      "height": 7.1
+    }
+  ],
+  "stations": [
+    {"distance": -32, "left": -1.694, "right": 1.694, "height": 3.41, "district": "飞舟 · 舱后"},
+    {"distance": -23, "left": -1.771, "right": 1.771, "height": 3.41},
+    {"distance": -16, "left": -1.413, "right": 1.413, "height": 3.41, "district": "飞舟 · 过廊"},
+    {"distance": -11, "left": -1.486, "right": 1.486, "height": 3.41},
+    {"distance": -5, "left": -2.781, "right": 2.781, "height": 3.41, "district": "飞舟 · 甲板"},
+    {"distance": 6, "left": -2.785, "right": 3.085, "height": 3.41},
+    {"distance": 15, "left": -2.41, "right": 2.41, "height": 3.43, "district": "飞舟 · 风帆下"},
+    {"distance": 20, "left": -3.498, "right": 3.498, "height": 4.48},
+    {"distance": 25, "left": -3.662, "right": 3.662, "height": 4.57, "district": "飞舟 · 舟首"},
+    {"distance": 29, "left": -2.693, "right": 2.693, "height": 4.841}
+  ]
+}

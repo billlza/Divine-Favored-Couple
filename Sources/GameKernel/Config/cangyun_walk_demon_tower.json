@@ -1,0 +1,34 @@
+{
+  "version": 3,
+  "id": "demon_tower",
+  "spawn": {
+    "x": -4,
+    "distance": -36
+  },
+  "pavingStartsAt": -38,
+  "roofs": [
+    {
+      "near": -40,
+      "far": -16,
+      "height": 12.21
+    },
+    {
+      "near": -16,
+      "far": 16,
+      "height": 19.77
+    }
+  ],
+  "stations": [
+    {"distance": -40, "left": -6.048, "right": -2.352, "height": 7.78, "district": "锁妖塔 · 下行栈道"},
+    {"distance": -29, "left": -4.911, "right": -1.351, "height": 5.66},
+    {"distance": -23, "left": -2.707, "right": 1.147, "height": 4.346, "district": "塔下层 · 囚门"},
+    {"distance": -19, "left": -2.21, "right": 2.21, "height": 3.27},
+    {"distance": -14, "left": -1.88, "right": 1.88, "height": 2.63},
+    {"distance": -9, "left": -1.87, "right": 1.87, "height": 1.96, "district": "塔下层 · 群妖"},
+    {"distance": -3, "left": -1.63, "right": 2.69, "height": 1.31},
+    {"distance": 4, "left": -1.814, "right": 3.154, "height": 1.31},
+    {"distance": 9, "left": -2.18, "right": 2.18, "height": 1.31, "district": "塔下层 · 合围"},
+    {"distance": 13, "left": -1.791, "right": 1.791, "height": 1.31},
+    {"distance": 16, "left": -1.769, "right": 1.769, "height": 1.31}
+  ]
+}

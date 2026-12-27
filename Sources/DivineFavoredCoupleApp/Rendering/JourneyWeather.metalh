@@ -1,0 +1,152 @@
+#ifndef DFC_JOURNEY_WEATHER
+#define DFC_JOURNEY_WEATHER
+#include <metal_stdlib>
+using namespace metal;
+
+// In the moving deck's reference frame the feet and the boards share one
+// coordinate system. The ocean plane and the sky rotate together around it.
+inline float2 passageTilt(float time, float swell) {
+    float roll = .061*sin(1.19*time) + .017*sin(.71*time);
+    float pitch = .014*sin(.89*time) + .005*sin(1.86*time);
+    return swell * float2(roll, pitch);
+}
+
+inline float3 passageHorizon(float3 d, float time, float swell) {
+    if (swell <= 0.) return d;
+    float3 up = normalize(float3(-passageTilt(time,swell).x, 1., -passageTilt(time,swell).y));
+    float3 side = normalize(cross(up, float3(0,0,1)));
+    return float3(dot(d,side), dot(d,up), dot(d,cross(side,up)));
+}
+
+// A dispersive gravity-wave packet. The wavelengths are in metres. The
+// gradient used to light the surface is the derivative of the displacement.
+inline void gravityWave(thread float& height, thread float2& gradient, float2 point, float t,
+                        float2 direction, float wavelength, float amplitude, float shift) {
+    float k = 6.2831853 / wavelength;
+    float2 wave = normalize(direction) * k;
+    float phase = dot(point,wave) - sqrt(9.81*k)*t + shift;
+    float c = cos(phase), s = sin(phase);
+    height += amplitude*(s + .087*(s*s-c*c));
+    gradient += wave * amplitude * c * (1.+.348*s);
+}
+
+inline void passageMotion(JourneySurface kind, thread float3& p, thread float3& n, float2 uv,
+                          float t, constant JourneyLight& lights) {
+    if (kind == JourneySurface::stormSea) {
+        float swell = lights.sky.w;
+        float2 tilt = passageTilt(t,swell);
+        float2 slope = 0.;
+        float h = 0.;
+        gravityWave(h,slope,p.xz,t,float2(.31,.93),34.16,1.547,1.);
+        gravityWave(h,slope,p.xz,t,float2(-.61,.74),18.77,.894,2.46);
+        gravityWave(h,slope,p.xz,t,float2(-.06,.91),9.13,.434,3.14);
+        gravityWave(h,slope,p.xz,t,float2(.8,.41),4.691,.192,.59);
+        float heave = .31*sin(1.49*t)+.41*sin(.91*t);
+        p.y += dot(p.xz,tilt) + (h-heave)*swell;
+        slope = tilt + slope*swell;
+        n = normalize(float3(-slope.x,1.,-slope.y));
+    } else if (kind == JourneySurface::cloudDeck) {
+        float2 q = p.xz*.023+float2(.008,-.039)*t;
+        p.y += journeyFractal(q)*10. + journeyNoise(q*3.17)*2.;
+    } else if (kind == JourneySurface::windSail) {
+        // Stitched to spars along the top and the foot.
+        float f = saturate(uv.y);
+        float billow = 4.*f*(1.-f)*sin(3.14159*saturate(uv.x));
+        p.z += billow * (.48*sin(.721*t+uv.x*2.171)+.193*sin(3.71*t+7.*uv.x));
+        n = normalize(n+float3(.143*sin(1.217*t+5.6*uv.x),.137*cos(t+4.*f),0)*billow);
+    } else if (kind == JourneySurface::squall) {
+        float age = fract(uv.x+t*(.913+.426*uv.y));
+        p += float3(-2.914*age, 15.1*(1.-age), 2.186*age);
+    } else if (kind == JourneySurface::sprayFoam) {
+        float age = fract(uv.x + t*(.614+.337*uv.y));
+        float impulse = 4.*age*(1.-age);
+        p.y += (3.72+.713*uv.x)*impulse;
+        p.x += sign(p.x)*(.313+1.8*age);
+        p.z += 2.613*age;
+    }
+}
+
+inline float3 passageLight(JourneySurface kind, float3 surface, float3 p, float3 n, float3 v,
+                           float2 uv, float t, constant JourneyLight& lights) {
+    if (kind == JourneySurface::stormSea) {
+        float2 q = p.xz + float2(.21,-.97)*t;
+        float low = journeyNoise(q*.817);
+        float grain = journeyNoise(float2(q.x+.39*q.y,q.y*4.94)*2.171);
+        float chop = journeyNoise(float2(q.x*4.21,q.y*2.61+grain));
+        float3 micro = normalize(n+float3(.19*(grain-.5),0,.16*(chop-.5)));
+        float grazing = pow(1.-saturate(dot(v,micro)),3.);
+        float3 ray = reflect(-v,micro);
+        float3 sea = mix(float3(.008,.037,.057),float3(.034,.197,.188),.61*low+.27*grain);
+        sea += (.073+.637*grazing)*lights.air.rgb;
+        float crest = p.y - dot(p.xz,passageTilt(t,lights.sky.w));
+        float lip = smoothstep(1.31,2.64,crest+.813*chop);
+        float distanceToHull = abs(abs(p.x)-6.47);
+        float wake = exp(-.517*distanceToHull*distanceToHull) * (1.-smoothstep(24.,38.,abs(p.z)));
+        float foam = saturate(lip + wake*(.436+.861*grain)-.527*chop);
+        float shine = pow(saturate(dot(normalize(float3(.36,.29,-.581)),ray)),36.);
+        return mix(sea+shine*float3(.31,.52,.7),float3(.51,.633,.716),foam);
+    }
+    if (kind == JourneySurface::cloudDeck) {
+        float2 q = p.xz*.023+float2(.008,-.039)*t;
+        float h = journeyFractal(q)+.203*journeyNoise(q*3.17);
+        float bright = smoothstep(.19,.976,h);
+        float smoothEdge = smoothstep(.08,.73,abs(v.y));
+        return mix(lights.air.rgb, mix(float3(.356,.46,.638),float3(1.4,1.51,1.59),bright),smoothEdge);
+    }
+    if (kind == JourneySurface::squall) {
+        float edge = fract(uv.x + t*(.913+.426*uv.y));
+        float weight = smoothstep(.03,.19,edge)*(1.-smoothstep(.93,1.,edge));
+        if (weight < .042) discard_fragment();
+        return mix(lights.air.rgb, float3(.327,.426,.516),weight);
+    }
+    if (kind == JourneySurface::sprayFoam) return float3(.643,.753,.793)*(.62+.413*uv.y);
+    if (kind == JourneySurface::bulwark) {
+        float age = lights.event.w;
+        float on = smoothstep(.01,1.661,age)*(1.-smoothstep(5.14,6.671,age));
+        if (on < .019) discard_fragment();
+        float pulse = .541+.32*cos(4.13*age-.73*p.y+.141*p.z);
+        return surface*.14+on*pulse*float3(.163,1.731,2.961);
+    }
+    return surface;
+}
+// The storm ward is an ellipsoidal surface in the deck frame. Use the
+// nearest positive ray crossing before the visible fragment. This also
+// keeps the field continuous across the mesh/sky silhouette.
+inline float3 shieldedSea(float3 rgb, float3 eye, float3 ray, constant JourneyLight& lights) {
+    float age = lights.event.w;
+    if (lights.sky.w <= 0. || age <= 0. || age >= 6.68) return rgb;
+    float lengthToPoint = length(ray);
+    float3 incident = ray / max(.001,lengthToPoint);
+    float3 axis = float3(7.31,8.16,18.69);
+    float3 center = float3(0.,4.51,-8.92);
+    float3 q = (eye-center)/axis;
+    float3 d = incident/axis;
+    float a=dot(d,d), b=dot(q,d);
+    float delta=b*b-a*(dot(q,q)-1.);
+    if (delta < 0.) return rgb;
+    float t = (-b-sqrt(delta))/a;
+    if (t <= 0.) t = (-b+sqrt(delta))/a;
+    if (t <= 0. || t > lengthToPoint) return rgb;
+    float3 p=eye+t*incident;
+    float3 local=(p-center)/axis;
+    float3 normal=normalize(local/axis);
+    float grazing=pow(1.-saturate(abs(dot(normal,incident))),2.);
+    // Both impacts propagate over the entire surface. Branching on the
+    // side of the ship would draw a seam down the middle of the shield.
+    float2 time = age-float2(2.39,3.26);
+    float2 radius = float2(distance(p, float3(-6.31,7.016,-13.82)),
+                           distance(p, float3(6.74,7.46,-10.74)));
+    float2 flow=float2(p.y+p.x*.76,p.z+p.y*.31);
+    float ripple=journeyNoise(flow*.837+age*.33);
+    float2 w = radius-max(float2(0.),time)*6.617+.51*ripple;
+    float2 echo = (w+2.07)*1.57;
+    float2 pulse = exp(-w*w*.69)+.327*exp(-echo*echo);
+    float2 flare = exp(-radius*.41-abs(time-.09)*4.);
+    float front=dot(pulse,smoothstep(float2(-.11),float2(.14),time));
+    float flash=dot(flare,smoothstep(float2(-.19),float2(0.),time));
+    float energy=smoothstep(.14,1.07,age)*(1.-smoothstep(5.21,6.66,age+.29*ripple));
+    float height=smoothstep(4.32,5.78,p.y);
+    float gain=height*energy*(.038+.077*grazing+.041*ripple+.271*front+1.74*flash);
+    return rgb*(1.-.19*gain)+gain*float3(.124,.97,1.79);
+}
+#endif

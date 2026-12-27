@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "tiger_sword.yard",
+      "lines": [
+        {
+          "id": "tiger_sword.yard.note",
+          "speaker": "凡间武宗",
+          "text": "陈怀安天还没大亮便醒了。他要来此找洛辰溪。龙虎剑宗教的是凡间武艺。"
+        }
+      ]
+    },
+    {
+      "id": "tiger_sword.servants",
+      "lines": [
+        {
+          "id": "tiger_sword.servants.note",
+          "speaker": "故人模样",
+          "text": "陈怀安把双手背在身后，从三名杂役弟子身边经过。等到洛辰溪跟前，他已经换作张梦初的模样。"
+        }
+      ]
+    },
+    {
+      "id": "tiger_sword.roots",
+      "lines": [
+        {
+          "id": "tiger_sword.roots.note",
+          "speaker": "水木相生",
+          "text": "水木灵根能相互助益。陈怀安手里的功法正好适合洛辰溪，她听到修仙的门路，忍不住开口相问。"
+        }
+      ]
+    }
+  ]
+}

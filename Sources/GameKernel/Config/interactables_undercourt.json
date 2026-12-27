@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "undercourt.sight.inspect",
+      "position": {
+        "x": 0.237,
+        "y": 8.693,
+        "z": 21.42
+      },
+      "radius": 5.13,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "抬头看无面雕像",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "undercourt.sight"
+    },
+    {
+      "id": "undercourt.will.inspect",
+      "position": {
+        "x": -0.041,
+        "y": 3.82,
+        "z": 1.312
+      },
+      "radius": 4.659,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿中轴走近",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "undercourt.will"
+    },
+    {
+      "id": "undercourt.withdraw.inspect",
+      "position": {
+        "x": 0.117,
+        "y": 3.82,
+        "z": -17.196
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看雕像脚下",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "undercourt.withdraw"
+    }
+  ]
+}

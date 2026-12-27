@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "sky_barge.passage.inspect",
+      "position": {
+        "x": 0.161,
+        "y": 4.76,
+        "z": 15.24
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走过舱廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sky_barge.passage"
+    },
+    {
+      "id": "sky_barge.assembly.inspect",
+      "position": {
+        "x": -2.31,
+        "y": 4.76,
+        "z": -1.126
+      },
+      "radius": 5.47,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看看走道旁的人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sky_barge.assembly"
+    },
+    {
+      "id": "sky_barge.bow.inspect",
+      "position": {
+        "x": 0,
+        "y": 5.913,
+        "z": -24.61
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "俯瞰舟底的云",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sky_barge.bow"
+    }
+  ]
+}

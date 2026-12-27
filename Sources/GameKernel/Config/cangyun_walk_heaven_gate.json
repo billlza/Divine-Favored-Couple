@@ -1,0 +1,23 @@
+{
+  "version": 3,
+  "id": "heaven_gate",
+  "spawn": {
+    "x": 0,
+    "distance": -43
+  },
+  "pavingStartsAt": -50,
+  "stations": [
+    {"distance": -51, "left": -2.914, "right": 2.914, "height": 1.31, "district": "九天玄阵 · 山前"},
+    {"distance": -36, "left": -2.673, "right": 2.673, "height": 4.77},
+    {"distance": -24, "left": -3.47, "right": 3.47, "height": 7.37, "district": "九天玄阵 · 石阶"},
+    {"distance": -13, "left": -3.313, "right": 3.313, "height": 10.97},
+    {"distance": -7, "left": -2.97, "right": 2.97, "height": 11.81},
+    {"distance": -2, "left": -2.32, "right": 2.32, "height": 11.81, "district": "九天玄阵 · 青铜巨门"},
+    {"distance": 4, "left": -2.611, "right": 2.611, "height": 11.81},
+    {"distance": 11, "left": -2.472, "right": 2.472, "height": 11.81},
+    {"distance": 17, "left": -2.32, "right": 2.32, "height": 11.81, "district": "九天玄阵 · 门外"},
+    {"distance": 20, "left": -2.213, "right": 2.213, "height": 11.81},
+    {"distance": 26, "left": -2.316, "right": 2.316, "height": 11.81, "district": "九天玄阵 · 鹤群"},
+    {"distance": 29, "left": -2.36, "right": 2.36, "height": 11.81}
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "gale.storm",
+      "lines": [
+        {
+          "id": "gale.storm.note",
+          "speaker": "考验已经开始",
+          "text": "清然醒来，身边的女子轻声提醒她风暴要来了。轮船剧烈颠簸，众人却都稳稳站着。"
+        }
+      ]
+    },
+    {
+      "id": "gale.shield",
+      "lines": [
+        {
+          "id": "gale.shield.note",
+          "speaker": "船舷外",
+          "text": "两名传奇斗者护住船身。巨鲸迎面撞来，章鱼的触手也从海里探了出来。"
+        }
+      ]
+    },
+    {
+      "id": "gale.gaze",
+      "lines": [
+        {
+          "id": "gale.gaze.note",
+          "speaker": "暴雨中的人影",
+          "text": "战局急转。甲板上有的人已经握不住武器。众人的眼神却都转到了半空中，盯着那道纤细的身影。"
+        }
+      ]
+    }
+  ]
+}

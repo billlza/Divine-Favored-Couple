@@ -1,0 +1,30 @@
+{
+  "version": 3,
+  "id": "gale",
+  "spawn": {
+    "x": 0,
+    "distance": -34
+  },
+  "pavingStartsAt": -37,
+  "roofs": [
+    {
+      "near": -38,
+      "far": -18,
+      "height": 8.64
+    }
+  ],
+  "stations": [
+    {"distance": -38, "left": -1.937, "right": 1.937, "height": 4.948, "district": "无尽之海 · 后舱"},
+    {"distance": -29, "left": -1.867, "right": 1.867, "height": 4.948},
+    {"distance": -24, "left": -1.73, "right": 1.73, "height": 4.948, "district": "风暴航船 · 出舱"},
+    {"distance": -21, "left": -1.43, "right": 1.43, "height": 4.948},
+    {"distance": -16, "left": -2.263, "right": 2.263, "height": 4.948},
+    {"distance": -11, "left": -3.31, "right": 3.31, "height": 4.948, "district": "风暴航船 · 船舷"},
+    {"distance": -3, "left": -3.73, "right": 3.73, "height": 4.948},
+    {"distance": 5, "left": -3.741, "right": 3.741, "height": 4.948, "district": "风暴航船 · 护盾"},
+    {"distance": 13, "left": -3.551, "right": 3.551, "height": 4.948},
+    {"distance": 20, "left": -3.056, "right": 3.056, "height": 5.761, "district": "风暴航船 · 迎浪"},
+    {"distance": 25, "left": -2.243, "right": 2.243, "height": 5.98},
+    {"distance": 29, "left": -1.93, "right": 1.93, "height": 5.98}
+  ]
+}

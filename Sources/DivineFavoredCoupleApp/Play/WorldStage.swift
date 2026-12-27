@@ -10,6 +10,7 @@ struct WorldStage: Sendable {
     private(set) var simulation: PlaySimulation<CangyunWalkRoute>
     /// What the road shows until the next frame: the traveller between her latest steps and the camera on her.
     private(set) var shown: PlayFrame
+    let standing: LocomotionAnimator
     private(set) var performance: ChapterPerformance
     private(set) var guide: JourneyGuide
 
@@ -25,6 +26,7 @@ struct WorldStage: Sendable {
         shown = try simulation.advance(InputFrame(context: .world), frameSeconds: 0, directive: Self.settling,
                                        clearance: route.cameraClearance)
         self.simulation = simulation
+        standing = simulation.animator
         shown = route.carried(shown)
         performance = ChapterPerformance(route: route.id)
         guide = try JourneyGuide(route: route)
@@ -65,12 +67,19 @@ struct WorldStage: Sendable {
     mutating func advance(_ input: InputFrame, frameSeconds: Double, directive: PlayDirective) throws(PlayFault) -> PlayFrame {
         let route = route
         var next = simulation
+        if directive.simulationRuns, directive.inputContext == .world,
+           !settings.reduceMotion, next.glance == .zero {
+            next.glance = performance.glance(from: shown.traveller)
+        }
         let frame = try next.advance(input, frameSeconds: frameSeconds, directive: directive,
                                      clearance: route.cameraClearance)
         if directive.simulationRuns, directive.inputContext == .world {
             do { try guide.observe(frame) }
             catch { throw .interaction(error) }
         }
+        // Staging is a per-frame request. A dialogue or a player glance
+        // remains authoritative on subsequent frames.
+        next.glance = simulation.glance
         simulation = next
         if directive.ambienceRuns, directive.simulationRuns, frameSeconds <= FixedStepClock.longestInterval {
             performance.advance(distance: -frame.traveller.position.z,

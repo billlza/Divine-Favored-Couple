@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "id": "coliseum",
+  "spawn": {
+    "x": 0,
+    "distance": -36
+  },
+  "pavingStartsAt": -41,
+  "roofs": [
+    {
+      "near": -42,
+      "far": -23,
+      "height": 11.44
+    },
+    {
+      "near": -23,
+      "far": -11,
+      "height": 9.27
+    },
+    {
+      "near": -11,
+      "far": -1,
+      "height": 7.96
+    }
+  ],
+  "stations": [
+    {"distance": -42, "left": -2.42, "right": 2.42, "height": 6.28, "district": "魔塔城 · 斗兽场"},
+    {"distance": -30, "left": -2.113, "right": 2.113, "height": 6.28, "district": "斗兽场 · 报名处"},
+    {"distance": -24, "left": -1.814, "right": 1.814, "height": 6.28},
+    {"distance": -20, "left": -1.827, "right": 1.827, "height": 5.46},
+    {"distance": -14, "left": -1.89, "right": 1.89, "height": 3.62, "district": "斗兽场 · 候场甬道"},
+    {"distance": -7, "left": -2.13, "right": 2.13, "height": 1.57},
+    {"distance": -2, "left": -2.43, "right": 2.43, "height": 1.23},
+    {"distance": 4, "left": -3.487, "right": 3.487, "height": 1.17, "district": "斗兽场 · 初战"},
+    {"distance": 10, "left": -3.637, "right": 3.637, "height": 1.17},
+    {"distance": 18, "left": -3.67, "right": 3.67, "height": 1.17, "district": "斗兽场 · 排名第八的对手"},
+    {"distance": 24, "left": -2.767, "right": 2.767, "height": 1.17},
+    {"distance": 27, "left": -2.13, "right": 2.13, "height": 1.17}
+  ]
+}

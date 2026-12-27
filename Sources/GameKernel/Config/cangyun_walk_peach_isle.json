@@ -1,0 +1,28 @@
+{
+  "version": 3,
+  "id": "peach_isle",
+  "spawn": {
+    "x": 0,
+    "distance": -36
+  },
+  "pavingStartsAt": -17,
+  "roofs": [
+    {
+      "near": 17,
+      "far": 25.294,
+      "height": 9.46
+    }
+  ],
+  "stations": [
+    {"distance": -41, "left": -1.71, "right": 1.71, "height": 1.41, "district": "归墟 · 渡口"},
+    {"distance": -29, "left": -1.427, "right": 1.427, "height": 1.561},
+    {"distance": -17, "left": -2.312, "right": 1.45, "height": 1.681, "district": "桃花岛 · 上岸"},
+    {"distance": -9, "left": -4.166, "right": 0.946, "height": 2.446},
+    {"distance": 0, "left": -2.697, "right": 1.637, "height": 3.84, "district": "桃花岛 · 桃林"},
+    {"distance": 10, "left": -1.753, "right": 3.273, "height": 4.132},
+    {"distance": 16, "left": -2.311, "right": 2.311, "height": 4.319, "district": "桃花岛 · 棋亭"},
+    {"distance": 20, "left": -1.547, "right": 1.547, "height": 4.319},
+    {"distance": 23.7, "left": -1.64, "right": 1.64, "height": 4.319, "district": "桃花岛 · 棋盘前"},
+    {"distance": 25.294, "left": -1.62, "right": 1.62, "height": 4.319}
+  ]
+}

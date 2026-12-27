@@ -45,7 +45,7 @@ enum MetalLibraryLoader {
     /// in packaged builds and for standalone Metal probes in the source tree.
     static func shaderSource(_ units: [URL], in bundle: Bundle? = nil) throws -> String {
         guard let directory = units.first?.deletingLastPathComponent() else { throw CocoaError(.fileReadInvalidFileName) }
-        let headers = try ["SwordLighting", "Daylight", "JourneyLighting"].map { name in
+        let headers = try ["SwordLighting", "Daylight", "JourneyLighting", "JourneyWeather"].map { name in
             let url: URL
             if let bundle {
                 guard let resource = findResourceURL(bundle: bundle, name: name, ext: "metalh") else {

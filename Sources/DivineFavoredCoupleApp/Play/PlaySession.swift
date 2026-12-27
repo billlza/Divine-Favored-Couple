@@ -297,17 +297,13 @@ final class PlaySession: ObservableObject {
         self.visit = visit
         router.route(input)
         renderState.update(dt: ambienceSeconds)
-        let traveller = shown.traveller
-        if !visit.stage.route.id.isObserver {
-            renderState.update3DCharacter(time: ambience.time, seconds: ambienceSeconds, traveller: traveller,
-                                          gaze: shown.gaze)
-        }
+        let figure = visit.stage.prepareCharacter(in: renderState, time: ambience.time, seconds: ambienceSeconds)
         var light = renderState.godRayState
         // The imported meshes carry their own lighting. Screen-space light sources
         // from the legacy parallax pack are expressed in that pack's camera.
         light.enabled = false
         return Shot(
-            figure: WorldFrame.Figure(traveller: traveller),
+            figure: figure,
             camera: shown.camera, projection: .outdoor, scene: visit.scene, godRays: light)
     }
 
@@ -369,7 +365,7 @@ final class PlaySession: ObservableObject {
             next.chapter = visit.stage.guide.stop.chapter
             let heroReady = renderState.character3DRuntimeAssetStatus.isReady && renderState.use3DCharacter
             let acceptsAction = mode.directive.inputContext == .world && visit.fault == nil && drawFault == nil
-            if acceptsAction && (heroReady || visit.stage.route.id.isObserver) {
+            if acceptsAction && (heroReady || !visit.stage.route.id.needsHeroine) {
                 next.prompt = visit.stage.guide.prompt
                 next.canTalkAtGate = visit.stage.isInTown && next.prompt == nil
             }
@@ -380,7 +376,7 @@ final class PlaySession: ObservableObject {
             sceneFault = arenaFault.map { PlayHUD.fault(for: $0) }
         }
         next.fault = sceneFault ?? drawFault.map { PlayHUD.fault(for: $0) }
-        if case .blocked = renderState.character3DRuntimeAssetStatus, visit?.stage.route.id.isObserver != true {
+        if case .blocked = renderState.character3DRuntimeAssetStatus, visit?.stage.route.id.needsHeroine != false {
             next.characterBlocked = true
         }
         next.notices = Self.notices(preferences: preferencesFailure, pointer: hub.pointer.failure,

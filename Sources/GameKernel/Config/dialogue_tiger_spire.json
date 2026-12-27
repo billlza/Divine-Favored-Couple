@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "tiger_spire.tracks",
+      "lines": [
+        {
+          "id": "tiger_spire.tracks.note",
+          "speaker": "来者",
+          "text": "虎王已察觉到人来了。更准确地说，它察觉到的是升仙者。"
+        }
+      ]
+    },
+    {
+      "id": "tiger_spire.tower",
+      "lines": [
+        {
+          "id": "tiger_spire.tower.note",
+          "speaker": "守在塔前",
+          "text": "王守一说，九座锁妖塔中有三座在险山，六座在城中，眼前这座秦岭锁妖塔尤其难攻。"
+        }
+      ]
+    },
+    {
+      "id": "tiger_spire.cubs",
+      "lines": [
+        {
+          "id": "tiger_spire.cubs.note",
+          "speaker": "两只幼虎",
+          "text": "一只抬头发问，另一只已经发出稚嫩的吼声。后来血珀山君投出一根标枪，飞舟被击落。他膝上横刀，身边还插着十七根。"
+        }
+      ]
+    }
+  ]
+}

@@ -5,9 +5,11 @@ from math import atan2, cos, pi, sin, tau
 
 import numpy as np
 from mathutils import Vector
+from townsfolk.fitting_math import bend as flex
 
 from book import HERE
 from geometry import Model
+from tailoring import sleeve
 from stonework import blade
 
 
@@ -16,8 +18,8 @@ def fittings(role):
     source = HERE.parent / "Candidates/pingxi-woodland-road/townsfolk/fittings.npz"
     with np.load(source, allow_pickle=False) as pack:
         return {
-            key: pack[role + "_" + key].astype(float if key in ("head", "eyes", "hand") else "i")
-            for key in ("head", "quads", "lips", "ears", "eyes", "hand")
+            key: pack[role + "_" + key].astype(float if key in ("head", "eyes", "hand", "knuckles") else "i")
+            for key in ("head", "quads", "lips", "ears", "eyes", "hand", "knuckles")
         } | {"fingers": pack["palm_quads"]}
 
 
@@ -38,7 +40,7 @@ def sew(m, key, rows, *, closed=True, ends=False):
         m.face(key, *prev)
 
 
-def face(m, role, eyes, z, rng, *, masked=False):
+def face(m, role, eyes, z, rng, *, masked=False, topknot=True, hair_colour=None):
     """Fit a scalp to the brow and the nape. Keep the neck inside the lapels."""
     spec = fittings(role)
     x, y, h = spec["head"].T
@@ -56,6 +58,20 @@ def face(m, role, eyes, z, rng, *, masked=False):
         tint * (1.0 - 0.39 * orbital[:, None]) + cheek[:, None] * np.array((0.06, -0.032, -0.033)), 0, 1
     )
     pigment[spec["lips"] > 0] *= (0.83, 0.436, 0.51)
+    if topknot:
+        colour = {"brocade": (0.34, 0.373, 0.417), "linen": (0.63, 0.614, 0.517)}
+        scalp = np.array(colour.get(hair_colour, (0.023, 0.017, 0.014)))
+        temple = np.clip((abs(x) - 0.024) * 24, 0, 1)
+        hairline = 0.039 - 0.018 * temple - 0.099 * np.clip((y - 0.024) * 10.6, 0, 1)
+        roots = np.clip((h - hairline + 0.003 * np.sin(161 * x)) / 0.006, 0, 1)
+        pigment += (scalp - pigment) * roots[:, None]
+    else:
+        # The high temples fall outside the central crown on some fittings.
+        # The pigment of the cropped roots follows each skull, not a sphere.
+        temple = np.clip((abs(x) - 0.037) * 33, 0, 1)
+        hairline = 0.051 - 0.026 * temple - 0.083 * np.clip((y - 0.042) * 11, 0, 1)
+        roots = np.clip((h - hairline + 0.009 * np.sin(101 * x)) / 0.011, 0, 1)
+        pigment += (np.array((0.022, 0.016, 0.014)) - pigment) * roots[:, None]
     pigment[spec["ears"] > 0] *= (0.97, 0.78, 0.75)
     base = len(eyes.points)
     for point, colour in zip(coords, pigment):
@@ -109,7 +125,7 @@ def face(m, role, eyes, z, rng, *, masked=False):
 
     # The front of the hairline stays above the brows, while the two wings
     # tuck behind the ears and lengthen towards the nape.
-    def crown(a, f, r=0.0874):
+    def crown(a, f, r=0.0891):
         angle = -0.04 + 1.604 * f
         front = cos(a)
         scallop = 0.0048 * sin(6 * a) + 0.0031 * cos(11 * a)
@@ -117,7 +133,7 @@ def face(m, role, eyes, z, rng, *, masked=False):
         return (
             r * sin(a) * cos(angle),
             -0.019 - r * 1.184 * cos(a) * cos(angle),
-            z + 0.005 + 0.106 * sin(angle) + low * (1.0 - f) ** 1.46,
+            z + 0.005 + 0.114 * sin(angle) + low * (1.0 - f) ** 1.46,
         )
 
     sew(m, "hair", [[crown(tau * j / 28, i / 7) for j in range(28)] for i in range(8)])
@@ -125,8 +141,27 @@ def face(m, role, eyes, z, rng, *, masked=False):
     m.cushion("hair", (0, 0.038, z - 0.012), (0.073, 0.066, 0.091), loops=8, sides=18)
     for i in range(16):
         a = tau * i / 16
-        points = [crown(a + 0.24 * j / 7, j / 7, 0.0878 + rng.uniform(0.0003, 0.0011)) for j in range(7)]
+        points = [crown(a + 0.24 * j / 7, j / 7, 0.0898 + rng.uniform(0.0003, 0.0011)) for j in range(7)]
         m.cable("hair", points, 0.0032, sides=4, end_radius=0.005)
+    if not topknot:
+        for i in range(37):
+            a = (i - 18) * 0.069
+            length = 0.129 - 0.027 * cos(1.671 * a)
+            u = 0.081 * sin(a)
+            m.cable(
+                "hair",
+                [
+                    (0.021 + 0.3 * u, -0.021, z + 0.116),
+                    (0.026 + 0.61 * u, -0.086 + 0.051 * abs(a), z + 0.099),
+                    (0.011 + 0.89 * u, -0.119 + 0.063 * a * a, z + 0.079),
+                    (u, -0.128 + 0.061 * a * a, z + 0.057 - 0.023 * abs(a)),
+                    (u - 0.013, -0.129 + 0.064 * a * a, z + 0.137 - length + 0.005 * sin(11 * i)),
+                ],
+                0.00341 + 0.0018 * cos(2.1 * i),
+                sides=5,
+                end_radius=0.00063,
+            )
+        return
     m.cushion("hair", (0, 0.013, z + 0.107), (0.053, 0.055, 0.042), loops=7)
     m.hoop("bronze", (0, 0.011, z + 0.094), 0.053, 0.0069, sides=16)
     if not man:
@@ -167,7 +202,56 @@ def face(m, role, eyes, z, rng, *, masked=False):
             )
 
 
-def robe(m, role, coat, trim, belt, rng, *, together, weapon, ranked, escort, writing):
+def hand(m, role, wrist, axis, across, side, *, gesture=None):
+    """Wrist frame shared by the robe, uniform and loose sleeve fittings."""
+    axis = Vector(axis).normalized()
+    down = axis.cross(Vector(across)).normalized()
+    across = down.cross(axis)
+    if down.length < 0.999:
+        raise ValueError("Invalid wrist frame")
+    man = role == "porter"
+    spec = fittings(role)
+    hand = spec["hand"]
+    if gesture is not None:
+        curls, gather = {
+            "play": ((0.233, 0.083, 0.029, -0.374, -0.22), 0.27),
+            "tap": ((0.287, 0.011, -0.39, -0.371, -0.311), 0.39),
+            "grip": ((1.091, 0.951, 1.112, 1.051, 1.093), 0.041),
+            "rest": ((0.131, 0.212, 0.297, 0.364, 0.423), 0.43),
+        }[gesture]
+        hand, _ = flex(hand, spec["knuckles"], curls, gather)
+        # The source hand's Y axis points into the palm. Turn it towards
+        # the board instead of retaining the palm-up carrying pose.
+        across = -across
+        down = -down
+    lateral = across * side
+    positions = hand @ np.array((lateral, down, axis)) + np.array(wrist - axis * 0.022)
+    start = len(m.points)
+    for pos in positions:
+        m.point(pos)
+    for row in spec["fingers"] + start:
+        m.smooth.append(len(m.faces))
+        m.face("tanned" if man else "skin", *(row if side > 0 else row[::-1]))
+
+
+def robe(
+    m,
+    role,
+    coat,
+    trim,
+    belt,
+    rng,
+    *,
+    together,
+    weapon,
+    ranked,
+    escort,
+    writing,
+    forearms,
+    gesture,
+    seated,
+    footwear,
+):
     man = role == "porter"
     scale = 1.055 if man else 0.98
     phase = rng.random() * tau
@@ -195,6 +279,10 @@ def robe(m, role, coat, trim, belt, rng, *, together, weapon, ranked, escort, wr
 
     angles = [tau * j / 64 for j in range(64)]
     panels = [[point(a, *row) for a in angles] for row in widths]
+    if seated:
+        from tailoring import lap
+
+        panels = lap(angles, phase, scale) + panels[5:]
     sew(m, coat, panels)
     sew(m, trim, [[(x * 1.013, y * 1.013, z - 0.001) for x, y, z in row] for row in panels[:2]])
     for side in (-1, 1):
@@ -219,8 +307,9 @@ def robe(m, role, coat, trim, belt, rng, *, together, weapon, ranked, escort, wr
         m.pole(trim, (0.163, -0.141, 0.729), (0.188, -0.158, 0.557), 0.006, 0.019)
     for side in (-1, 1):
         x = 0.107 * side
-        m.cushion("ink", (x, -0.052 + 0.046 * side, 0.057), (0.054, 0.134, 0.051), yaw=side * 0.133)
-        m.pole("ink", (x, 0.019, 0.048), (x * 0.87, 0.003, 0.393), 0.044, 0.062)
+        leg = footwear.get(side, m)
+        leg.cushion("ink", (x, -0.052 + 0.046 * side, 0.057), (0.054, 0.134, 0.051), yaw=side * 0.133)
+        leg.pole("ink", (x, 0.019, 0.048), (x * 0.87, 0.003, 0.393), 0.044, 0.062)
         joint = Vector((side * 0.179, 0, 1.325))
         elbow = Vector((side * 0.265, -0.077, 1.101))
         wrist = (
@@ -231,6 +320,9 @@ def robe(m, role, coat, trim, belt, rng, *, together, weapon, ranked, escort, wr
         if writing:
             elbow = Vector((side * 0.231, -0.123, 1.253))
             wrist = Vector((side * 0.174, -0.371, 1.279 if side > 0 else 1.226))
+        if gesture and side < 0:
+            elbow = Vector((-0.267, -0.013, 1.186))
+            wrist = Vector((-0.174, -0.198, 1.034))
         if escort and side < 0:
             elbow = Vector((-0.248, -0.087, 1.081))
             wrist = Vector((-0.377, 0.011, 1.016))
@@ -240,35 +332,11 @@ def robe(m, role, coat, trim, belt, rng, *, together, weapon, ranked, escort, wr
             across = Vector((axis.y, -axis.x, 0)).normalized()
         down = axis.cross(across).normalized()
         across = down.cross(axis)
-        sleeve = []
-        knot = elbow - joint
-        for f, w in ((-0.13, 0.031), (0, 0.083), (0.24, 0.1), (0.61, 0.103), (0.93, 0.129)):
-            base = joint + knot * f
-            sleeve.append([base + Vector((cos(a) * w, sin(a) * w, 0.014 * sin(a))) for a in angles[::4]])
-        sew(m, coat, sleeve, ends=True)
-        cuff = []
-        for f, r in ((-0.14, 0.102), (0.09, 0.124), (0.32, 0.101), (0.77, 0.088), (0.96, 0.091), (1.0, 0.095)):
-            base = elbow.lerp(wrist, f)
-            row = []
-            for a in angles[::4]:
-                dr = r + 0.009 * sin(6 * a + 0.72 * f + phase)
-                wave = dr * (cos(a) * across + sin(a) * down)
-                wave.z -= max(0.0, f) ** 0.45 * 0.083 * (1.0 - 0.6 * sin(a))
-                row.append(base + wave)
-            cuff.append(row)
-        sew(m, coat, cuff)
-        sew(m, trim, [[p + axis * 0.0015 for p in row] for row in cuff[-2:]])
-        m.pole("ink", wrist - axis * 0.063, wrist - axis * 0.013, 0.058, 0.063, sides=11)
-        spec = fittings(role)
-        hand = spec["hand"]
-        lateral = across * side
-        positions = hand @ np.array((lateral, down, axis)) + np.array(wrist - axis * 0.022)
-        start = len(m.points)
-        for pos in positions:
-            m.point(pos)
-        for row in spec["fingers"] + start:
-            m.smooth.append(len(m.faces))
-            m.face("tanned" if man else "skin", *(row if side > 0 else row[::-1]))
+        forearm = forearms.get(side, m)
+        sleeve(m, forearm, coat, trim, joint, elbow, wrist, side, phase, across)
+        hand(
+            forearm, role, wrist, axis, across, side, gesture=("rest" if side < 0 else gesture) if gesture else None
+        )
     if weapon:
         blade(m, (0.177, 0.117, 1.207), (-0.331, 0.026, -0.963), scale=1.12)
 
@@ -293,13 +361,26 @@ def attendant(
     tint=None,
     seated=False,
     writing=False,
+    gesture=None,
+    wrists=None,
+    neck=None,
+    feet=None,
 ):
     role = role or rng.choice(("dyer", "porter", "porter", "mender"))
     if height is None:
         height = rng.uniform(1.68, 1.89) if role == "porter" else rng.uniform(1.54, 1.715)
     z = 1.568
     body, head = Model(name), Model(name + " | visage")
-    face(body, role, head, z, rng, masked=masked)
+    scalp = Model(name + " | crown") if neck is not None else body
+    face(scalp, role, head, z, rng, masked=masked, hair_colour=tint)
+    wrists = wrists or {}
+    feet = feet or {}
+    if not set(feet).issubset({-1, 1}) or (feet and seated):
+        raise ValueError(f"{name}: invalid walking pose")
+    boots = {s: Model(f"{name} | boot {s}") for s in feet}
+    if not set(wrists).issubset({-1, 1}):
+        raise ValueError(f"{name}: unknown wrist")
+    sleeves = {side: Model(f"{name} | cuff {side}") for side in wrists}
     robe(
         body,
         role,
@@ -312,8 +393,17 @@ def attendant(
         ranked=ranked,
         escort=anchor == "escort",
         writing=writing,
+        forearms=sleeves,
+        footwear=boots,
+        gesture=gesture,
+        seated=seated,
     )
-    for piece in (body, head):
+    objects = []
+    rigged = {sleeves[side]: joint for side, joint in wrists.items()}
+    rigged.update({boots[s]: leg for s, leg in feet.items()})
+    if neck is not None:
+        rigged.update({head: neck, scalp: neck})
+    for piece in dict.fromkeys((body, head, *rigged)):
         if tint and "hair" in piece.keys:
             piece.keys[piece.keys.index("hair")] = tint
         if seated:
@@ -329,6 +419,12 @@ def attendant(
         obj.location = xyz
         obj.rotation_euler = (lean, 0, yaw)
         obj.scale = (height / 1.69,) * 3
+        if piece in rigged:
+            from movement import bind
+
+            bind(obj, rigged[piece])
+        objects.append(obj)
+    return objects
 
 
 def gaze_at(x, y, target):

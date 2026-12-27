@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "farewell.dawn",
+      "lines": [
+        {
+          "id": "farewell.dawn.note",
+          "speaker": "大婚之后",
+          "text": "清晨，清然已经穿戴整齐。一想到马上就要去小千世界，她还是舍不得离开夫君。"
+        }
+      ]
+    },
+    {
+      "id": "farewell.parting",
+      "lines": [
+        {
+          "id": "farewell.parting.note",
+          "speaker": "临别",
+          "text": "要踏上另一段路了。清然临行还想在夫君身边多停留片刻。"
+        }
+      ]
+    },
+    {
+      "id": "farewell.identity",
+      "lines": [
+        {
+          "id": "farewell.identity.note",
+          "speaker": "身份选择",
+          "text": "陈怀安打开游戏里的身份选择。寻常修士到了小千世界，谋生的事得自己摸索，清然却多了这一次机会。"
+        }
+      ]
+    }
+  ]
+}

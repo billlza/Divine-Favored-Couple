@@ -1,0 +1,29 @@
+{
+  "version": 3,
+  "id": "farewell",
+  "spawn": {
+    "x": 0,
+    "distance": -32
+  },
+  "pavingStartsAt": -37,
+  "roofs": [
+    {
+      "near": -38,
+      "far": -15,
+      "height": 10.049
+    }
+  ],
+  "stations": [
+    {"distance": -38, "left": -2.26, "right": 2.26, "height": 4.79, "district": "月影宗 · 翌晨"},
+    {"distance": -26, "left": -2.21, "right": 2.21, "height": 4.79},
+    {"distance": -20, "left": -1.91, "right": 1.91, "height": 4.79, "district": "喜堂 · 出门"},
+    {"distance": -16, "left": -2.09, "right": 2.09, "height": 4.79},
+    {"distance": -10, "left": -2.86, "right": 2.86, "height": 3.21},
+    {"distance": -2, "left": -1.92, "right": 3.36, "height": 3.21, "district": "月影宗 · 晨院"},
+    {"distance": 4, "left": -1.13, "right": 3.43, "height": 3.21},
+    {"distance": 12, "left": -2.349, "right": 2.349, "height": 3.21, "district": "送别 · 山路"},
+    {"distance": 20, "left": -1.83, "right": 1.83, "height": 2.47},
+    {"distance": 27, "left": -2.474, "right": 2.474, "height": 2.47, "district": "送别 · 临行"},
+    {"distance": 31, "left": -2.36, "right": 2.36, "height": 2.47}
+  ]
+}

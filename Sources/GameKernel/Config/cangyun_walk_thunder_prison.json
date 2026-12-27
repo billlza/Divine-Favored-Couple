@@ -1,0 +1,23 @@
+{
+  "version": 3,
+  "id": "thunder_prison",
+  "spawn": {
+    "x": 0,
+    "distance": -35
+  },
+  "pavingStartsAt": -38,
+  "stations": [
+    {"distance": -41, "left": -1.96, "right": 1.96, "height": 1.116, "district": "雷狱 · 风口"},
+    {"distance": -26, "left": -2.16, "right": 2.16, "height": 1.67},
+    {"distance": -19, "left": -2.482, "right": 2.482, "height": 2.1, "district": "雷狱 · 阵外"},
+    {"distance": -13, "left": -2.937, "right": 2.937, "height": 2.1},
+    {"distance": -9, "left": -2.73, "right": 2.73, "height": 2.1, "district": "雷狱 · 破口"},
+    {"distance": -4, "left": -3.26, "right": 3.26, "height": 2.1},
+    {"distance": 0, "left": -3.46, "right": 3.46, "height": 2.1},
+    {"distance": 6, "left": -2.82, "right": 2.82, "height": 2.1, "district": "雷狱 · 阵心"},
+    {"distance": 9, "left": -2.32, "right": 2.32, "height": 2.1},
+    {"distance": 13, "left": -2.24, "right": 2.24, "height": 2.1},
+    {"distance": 17.46, "left": -2.14, "right": 2.14, "height": 2.1, "district": "雷狱 · 雷将阵列"},
+    {"distance": 19, "left": -2.12, "right": 2.12, "height": 2.1}
+  ]
+}

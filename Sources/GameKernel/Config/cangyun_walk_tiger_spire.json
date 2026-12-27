@@ -1,0 +1,20 @@
+{
+  "version": 3,
+  "id": "tiger_spire",
+  "spawn": {
+    "x": -2.69,
+    "distance": -37
+  },
+  "pavingStartsAt": -6,
+  "stations": [
+    {"distance": -41, "left": -4.98, "right": 0.3, "height": 0.92, "district": "黑塔 · 风林"},
+    {"distance": -32, "left": -5.27, "right": -0.61, "height": 1.144},
+    {"distance": -23, "left": -2.971, "right": 2.151, "height": 1.96, "district": "黑塔 · 爪痕"},
+    {"distance": -14, "left": -2.157, "right": 3.377, "height": 2.52},
+    {"distance": -5, "left": -3.16, "right": 3.16, "height": 2.6, "district": "黑塔 · 塔坪"},
+    {"distance": 1, "left": -3.47, "right": 3.47, "height": 3.76},
+    {"distance": 8, "left": -2.87, "right": 2.87, "height": 3.76, "district": "黑塔 · 守塔处"},
+    {"distance": 14, "left": -2.44, "right": 2.44, "height": 3.76},
+    {"distance": 18.1, "left": -2.09, "right": 2.23, "height": 3.76}
+  ]
+}

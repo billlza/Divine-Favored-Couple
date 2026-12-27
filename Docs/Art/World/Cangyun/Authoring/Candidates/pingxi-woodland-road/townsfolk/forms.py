@@ -12,23 +12,12 @@ from build_valley import vertex_tint
 from landscape import group, mesh_object, surface
 from pingxi_materials import FLAX, HESSIAN, PALMS, PORTRAITS, paint, scanned
 
+from .fitting_math import smooth, unit
 from .weave import lay_out
 
 TAU = 2 * np.pi
 DYE = "Complexion and fibre"
 SOIL = "Wear on the hem"
-
-
-def unit(vectors):
-    scale = np.linalg.norm(vectors, axis=-1, keepdims=True)
-    if not np.isfinite(scale).all() or scale.min() < 1.e-9:
-        raise ValueError("Collapsed direction in a garment fitting")
-    return vectors / scale
-
-
-def smooth(low, high, value):
-    t = np.clip((value - low) / (high - low), 0, 1)
-    return t * t * (3 - 2 * t)
 
 
 def wear(points):

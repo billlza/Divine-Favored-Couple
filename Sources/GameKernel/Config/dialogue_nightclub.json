@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "nightclub.street",
+      "lines": [
+        {
+          "id": "nightclub.street.note",
+          "speaker": "地星的夜",
+          "text": "这里离 C 省斩妖司不远。陈怀安带顾长生来的地方，到了夜里还灯火通明。"
+        }
+      ]
+    },
+    {
+      "id": "nightclub.bar",
+      "lines": [
+        {
+          "id": "nightclub.bar.note",
+          "speaker": "新山头",
+          "text": "陈怀安说要把这里交给顾长生。这个新山头和他熟悉的山门相差甚远。"
+        }
+      ]
+    },
+    {
+      "id": "nightclub.chain",
+      "lines": [
+        {
+          "id": "nightclub.chain.note",
+          "speaker": "还差一样",
+          "text": "粗金项链挂上脖子，老祖又给他戴了一副墨镜。这么晚了，墨镜自有别的用处。"
+        }
+      ]
+    }
+  ]
+}

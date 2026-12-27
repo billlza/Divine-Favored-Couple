@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "thunder_basin.scorch.inspect",
+      "position": {
+        "x": -4.84,
+        "y": 2.987,
+        "z": 27.181
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "踏上焦土",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "thunder_basin.scorch"
+    },
+    {
+      "id": "thunder_basin.glass.inspect",
+      "position": {
+        "x": -0.68,
+        "y": 3.365,
+        "z": 11.462
+      },
+      "radius": 4.36,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "察看琉璃",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "thunder_basin.glass"
+    },
+    {
+      "id": "thunder_basin.petals.inspect",
+      "position": {
+        "x": 2.726,
+        "y": 4.69,
+        "z": -5.98
+      },
+      "radius": 4.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看坑沿的白衣人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "thunder_basin.petals"
+    }
+  ]
+}

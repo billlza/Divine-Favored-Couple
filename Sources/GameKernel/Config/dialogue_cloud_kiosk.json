@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "cloud_kiosk.words",
+      "lines": [
+        {
+          "id": "cloud_kiosk.words.note",
+          "speaker": "玉慈之言",
+          "text": "白剑还在思量玉慈真人方才说的话。有些事情，一味求快只怕要适得其反。"
+        }
+      ]
+    },
+    {
+      "id": "cloud_kiosk.sky",
+      "lines": [
+        {
+          "id": "cloud_kiosk.sky.note",
+          "speaker": "纸上境界",
+          "text": "空有境界的仙人未经生死，真到了战场上，又能拿什么去迎敌？"
+        }
+      ]
+    },
+    {
+      "id": "cloud_kiosk.knock",
+      "lines": [
+        {
+          "id": "cloud_kiosk.knock.note",
+          "speaker": "叩棋盘",
+          "text": "白剑在棋盘上叩了几下。他愿给那些还没经历过战阵的仙人多留些时间。"
+        }
+      ]
+    }
+  ]
+}

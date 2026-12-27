@@ -90,3 +90,115 @@ def watershed(
     if fill:
         hills.box(surface, (*centre, base - heights[0] - 0.263), (radii[0] * 2.25, radii[0] * 2.25, 0.42))
     hills.build()
+
+
+def mesa(m, xyz, axes, rng, *, key="ridge", floating=False, resolution=32):
+    """A weathered crown at xyz, with lobed ridges, ledges and a tapered foot."""
+    from math import pi, sin, cos, tau
+
+    x, y, z = xyz
+    rx, ry, drop = axes
+    phase = rng.random() * tau
+    lean = rng.uniform(-0.43, 0.43)
+    channels = [(rng.uniform(0, tau), rng.uniform(4, 17), rng.uniform(0.07, 0.27)) for _ in range(5)]
+    rows = max(13, int(0.66 * resolution))
+    prev = None
+    for i in range(rows + 1):
+        t = i / rows
+        top = max(0.0, (t - 0.71) / 0.29)
+        span = (0.843 + 0.166 * (1 - t) + 0.12 * sin(11.31 * t + phase)) * (1.0 - 0.731 * top**1.81)
+        if floating:
+            span *= 0.041 + 0.97 * sin(0.5 * pi * t) ** 1.273
+        ring = []
+        for j in range(resolution):
+            a = tau * j / resolution
+            ridge = (
+                0.94
+                + 0.149 * cos(5 * a + 0.791 * phase)
+                + 0.093 * cos(11 * a - 1.32 * t + phase)
+                + 0.036 * sin(21 * a + 0.417 * t)
+            )
+            for direction, narrow, gain in channels:
+                gap = 1 - cos(a - direction - 0.171 * sin(4.1 * t + a))
+                ridge -= gain * np.exp(-gap * narrow)
+            band = 0.067 * sin(47 * t + 0.87 * sin(4 * a)) + 0.057 * sin(17 * t + 2.169 * a)
+            r = span * max(0.33, ridge + band + rng.uniform(-0.017, 0.017))
+            u = x + rx * (r * cos(a) + (1 - t) * lean)
+            v = y + ry * (r * sin(a) + 0.147 * sin(6.0 * t) * sin(pi * t))
+            h = (
+                z
+                - drop * (1.0 - t)
+                + min(rx * 0.23, drop * 0.076)
+                * (0.173 * sin(a + phase) + 0.417 * cos(3 * a - 0.31 * t) + 0.117 * cos(12 * a))
+            )
+            ring.append(m.point((u, v, h)))
+        if prev:
+            m.smooth.extend(range(len(m.faces), len(m.faces) + len(ring)))
+            m.join(key, prev, ring)
+        else:
+            low = m.point((x + rx * lean, y, z - drop - ry * 0.17))
+            for j in range(resolution):
+                m.face(key, low, ring[j], ring[j - 1])
+        prev = ring
+    top = m.point((x, y, z + 0.077 * rx))
+    for j in range(resolution):
+        m.face(key, top, prev[j - 1], prev[j])
+
+
+def ridge_pines(m, xyz, height, rng, count):
+    """Compact mid-ground silhouettes on the sheltered side of a summit."""
+    from math import cos, sin
+    from garden import tree
+
+    for i in range(count):
+        a = i * 2.4
+        scale = height * rng.uniform(0.431, 1.07)
+        x, y, z = xyz
+        tree(
+            m,
+            (x + height * 0.21 * sin(a), y + height * 0.24 * cos(a), z - height * 0.359),
+            scale,
+            rng,
+            species="pine",
+            full=False,
+        )
+
+
+def distant_grove(m, xyz, height, rng, count):
+    """Distant pine silhouettes with overlapping, wind-swept whorls.
+
+    At 100 metres the individual needles and bark splinters of a foreground
+    pine project to much less than one pixel. Keep trunk, crown and gaps.
+    """
+    from math import cos, sin
+    from mathutils import Vector
+
+    x, y, z = xyz
+    for tree_id in range(count):
+        size = height * rng.uniform(0.619, 1.271)
+        angle = tree_id * 2.399
+        base = Vector((x + 0.349 * height * sin(angle), y + 0.349 * height * cos(angle), z - height * 0.21))
+        tilt = rng.uniform(-0.157, 0.191)
+
+        def trunk(v):
+            return base + size * Vector((tilt * v + 0.054 * sin(v * 4), 0.091 * v, v))
+
+        m.cable(
+            "bark", [trunk(0), trunk(0.42), trunk(0.86), trunk(1.0)], 0.03 * size, end_radius=0.006 * size, sides=6
+        )
+        for j in range(13):
+            a = j * 2.399 + angle
+            t = j / 13.0
+            d = Vector((cos(a), sin(a), 0))
+            r = (0.279 - 0.207 * t) * size
+            centre = trunk(0.241 + 0.703 * t)
+            tip = centre + r * d + Vector((0, 0, 0.12 * r))
+            m.pole("bark", centre, tip, 0.027 * r, 0.011 * r, 4)
+            m.cushion(
+                "pine" if (j + tree_id) % 3 else "spruce",
+                tip - 0.277 * r * d + Vector((0, 0, 0.14 * r)),
+                (0.921 * r, 0.637 * r, 0.414 * r),
+                loops=3,
+                sides=7,
+                yaw=a,
+            )

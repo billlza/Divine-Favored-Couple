@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "peach_isle.ferry.inspect",
+      "position": {
+        "x": 0.517,
+        "y": 2.947,
+        "z": 25.372
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看岛边的桃花",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "peach_isle.ferry"
+    },
+    {
+      "id": "peach_isle.petal.inspect",
+      "position": {
+        "x": -0.611,
+        "y": 5.332,
+        "z": -4.871
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "留意落花",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "peach_isle.petal"
+    },
+    {
+      "id": "peach_isle.game.inspect",
+      "position": {
+        "x": 0,
+        "y": 5.259,
+        "z": -23.841
+      },
+      "radius": 4.643,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看桃花落子，另解归墟残局",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "peach_isle.game"
+    }
+  ]
+}

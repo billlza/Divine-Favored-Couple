@@ -15,6 +15,7 @@ struct WorldFrame {
         /// Height of the ground her shadow lies on.
         var ground: Float
         var stride: SIMD2<Float> = .zero
+        var chapterStroke: SwordMoment?
     }
 
     /// Counts the frames from 1.
@@ -36,6 +37,7 @@ struct WorldFrame {
     var performance: ChapterPerformance? = nil
 
     var showsTraveller: Bool { !camera.atEyeLevel && scene?.route?.isObserver != true }
+    var showsHeroine: Bool { showsTraveller || scene?.route?.hasIndependentHeroine == true }
 
     /// World to clip space for a picture `aspect` times as wide as it is high.
     func viewProjection(aspect: Float) throws(CameraFault) -> simd_float4x4 {

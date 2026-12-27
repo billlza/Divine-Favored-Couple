@@ -10,6 +10,8 @@ struct JourneyActor {
     let step: SIMD4<Float>
     let contact: SIMD4<Float>
     let shadow: ShadowUniforms
+    let pose: [simd_float4x4]
+    private let coverage: [Float]
 
     init?(route: CangyunWalkRoute, rider: WorldFrame.Figure, time: Float, sun: SIMD3<Float>) {
         let origin: SIMD3<Float>
@@ -59,6 +61,27 @@ struct JourneyActor {
         }
         contact = SIMD4(ground, 0.51)
         let focus = (moving ? ground : origin) + SIMD3(0, 0.89, 0)
+        pose = []
+        coverage = []
+        shadow = Self.light(focus: focus, span: span, sun: sun)
+    }
+
+    init(motion: JourneyMotion, frame: WorldFrame, sun: SIMD3<Float>) {
+        part = .sequence
+        let phase = frame.performance?.phase(reduceMotion: frame.reduceMotion)
+        let forming = frame.scene?.route == .thunderBasin
+        placement = SIMD4(0, 0, 0, forming ? -1 : 0)
+        // The shadow pass does not carry region lighting. Share this event
+        // explicitly with it so that invisible parts never cast a shadow.
+        step = forming ? phase?.originAndAge ?? SIMD4(motion.focus, -1) : .zero
+        contact = .zero
+        let seconds = phase?.originAndAge.w ?? 0
+        pose = motion.pose(seconds: seconds)
+        coverage = motion.tracks.map { $0.coverage(at: max(0, seconds)) }
+        shadow = Self.light(focus: motion.focus, span: motion.radius, sun: sun)
+    }
+
+    private static func light(focus: SIMD3<Float>, span: Float, sun: SIMD3<Float>) -> ShadowUniforms {
         let side = simd_normalize(simd_cross(SIMD3<Float>(0, 1, 0), sun))
         let rise = simd_cross(sun, side) / span
         let forward = -sun / (span * 7)
@@ -71,16 +94,22 @@ struct JourneyActor {
         light.strength = 1
         light.bias = 0.00063
         light.texelSize = SIMD2(repeating: 1 / Float(Self.resolution))
-        shadow = light
+        return light
     }
 
     static let resolution = 512
 
-    func applying(to source: WalkDaylight.Frame) -> WalkDaylight.Frame {
+    func opacity(track: Int?) -> Float { track.map { coverage[$0] } ?? 1 }
+
+    func applying(to source: WalkDaylight.Frame, opacity: Float = 1) -> WalkDaylight.Frame {
         var result = source
         result.anchor = placement
         result.escort = step
         result.escortGround = contact
+        if opacity < 1 {
+            result.anchor.w = -2
+            result.escort.w = opacity
+        }
         return result
     }
 }
@@ -88,10 +117,17 @@ struct JourneyActor {
 extension CangyunRuntimeScene {
     /// Render only the moving company. The static day map stays reusable.
     func movingShadow(on buffer: MTLCommandBuffer, for frame: WorldFrame) throws -> JourneyActor? {
-        guard let walkway,
-              let actor = JourneyActor(route: walkway, rider: frame.figure,
-                                       time: frame.reduceMotion ? 0 : Float(frame.ambienceTime),
-                                       sun: daylight.direction) else { return nil }
+        guard let walkway else { return nil }
+        let actor: JourneyActor
+        if let motion = daylight.motion {
+            actor = JourneyActor(motion: motion, frame: frame, sun: daylight.direction)
+        } else if let rider = JourneyActor(route: walkway, rider: frame.figure,
+                                           time: frame.reduceMotion ? 0 : Float(frame.ambienceTime),
+                                           sun: daylight.direction) {
+            actor = rider
+        } else {
+            return nil
+        }
         guard let depth = daylight.actorMap, let pipeline = daylight.actorPipeline else { throw LoadError.invalidAsset }
         let pass = MTLRenderPassDescriptor()
         pass.depthAttachment.texture = depth
@@ -104,11 +140,17 @@ extension CangyunRuntimeScene {
         encoder.setRenderPipelineState(pipeline)
         encoder.setVertexBuffer(vertices, offset: 0, index: 0)
         let light = WalkDaylight.Frame(projection: actor.shadow.lightViewProjectionMatrix, eyeTime: .zero)
-        var uniform = actor.applying(to: light)
-        encoder.setVertexBytes(&uniform, length: MemoryLayout<WalkDaylight.Frame>.stride, index: 1)
+        var boundOpacity: Float?
         for batch in batches where parts[batch.part].anchor == actor.part {
-            guard materials[parts[batch.part].material].journeySurface.castsShadow else { continue }
-            batch.encode(encoder, parts: parts, indices: indices)
+            let part = parts[batch.part]
+            let opacity = actor.opacity(track: part.track)
+            guard opacity > 0, materials[part.material].journeySurface.castsShadow else { continue }
+            if opacity != boundOpacity {
+                var uniform = actor.applying(to: light, opacity: opacity)
+                encoder.setVertexBytes(&uniform, length: MemoryLayout<WalkDaylight.Frame>.stride, index: 1)
+                boundOpacity = opacity
+            }
+            batch.encode(encoder, parts: parts, indices: indices, pose: actor.pose)
         }
         return actor
     }

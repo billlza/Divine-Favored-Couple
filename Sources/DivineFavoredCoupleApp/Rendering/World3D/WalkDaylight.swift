@@ -6,6 +6,7 @@ import simd
 final class WalkDaylight {
     static let sun = simd_normalize(SIMD3<Float>(-0.83, 0.46, 0.54))
     let region: JourneyLighting?
+    let motion: JourneyMotion?
     let direction: SIMD3<Float>
     let springImpact: SIMD4<Float>
     let isTrainingCourt: Bool
@@ -49,10 +50,11 @@ final class WalkDaylight {
     init(device: MTLDevice, colorFormat: MTLPixelFormat, sky: MTLTexture, layout: MTLVertexDescriptor,
          vertices: MTLBuffer, indices: MTLBuffer, materials: [CangyunRuntimeScene.Material],
          parts: [CangyunRuntimeScene.Part], batches: [CangyunRuntimeScene.Batch],
-         springImpact: SIMD3<Float>?, isTrainingCourt: Bool, region: JourneyLighting?) throws {
+         springImpact: SIMD3<Float>?, isTrainingCourt: Bool, region: JourneyLighting?, motion: JourneyMotion? = nil) throws {
         typealias Failure = CangyunRuntimeScene.LoadError
         self.sky = sky
         self.region = region
+        self.motion = motion
         let key = region?.sun ?? Self.sun
         direction = key
         self.springImpact = springImpact.map { SIMD4($0, 1) } ?? .zero

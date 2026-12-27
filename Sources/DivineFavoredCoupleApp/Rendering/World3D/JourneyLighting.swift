@@ -1,8 +1,8 @@
 import Foundation
 import simd
 
-/// Illumination in scene metres. The point lights have RGB in common and
-/// individual power in .w. Small neighbouring lamps fade into the light bake.
+/// Meter-space point lights. Older homogeneous rigs share one RGB triplet.
+/// A mixed rig supplies one linear colour per lamp in Blender export order.
 struct JourneyLighting: Decodable, Sendable {
     let sun: SIMD3<Float>
     let light, fill, air, sky: SIMD3<Float>
@@ -11,10 +11,33 @@ struct JourneyLighting: Decodable, Sendable {
     let span: SIMD3<Float>
     let glow: SIMD3<Float>
     let lamps: [SIMD4<Float>]
+    let lampColors: [SIMD3<Float>]?
+    /// Distance along the route, far edge, taper length and extinction per metre.
+    let mistBank: SIMD4<Float>?
+    /// Sea state controls both the visible horizon and the wave geometry.
+    let swell: Float?
+    /// Fixed leading slots for light on distant landmarks. The remaining
+    /// slots follow the camera and fade at their normal distance boundary.
+    let landmarkCount: Int?
 
     func validate() throws {
         func valid(_ value: SIMD3<Float>, within limits: ClosedRange<Float>) -> Bool {
             limits.contains(value.x) && limits.contains(value.y) && limits.contains(value.z)
+        }
+        if let landmarkCount, !(1...4).contains(landmarkCount) || landmarkCount > lamps.count {
+            throw CangyunRuntimeScene.LoadError.invalidAsset
+        }
+        if let swell, !(0.01...1.0).contains(swell) { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        if let mistBank {
+            guard (-1000...1000).contains(mistBank.x), (-1000...1000).contains(mistBank.y),
+                  (0.1...100).contains(mistBank.z), mistBank.y - mistBank.x >= 2 * mistBank.z,
+                  (0.001...2).contains(mistBank.w) else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        }
+        if let lampColors {
+            guard lampColors.count == lamps.count,
+                  lampColors.allSatisfy({ valid($0, within: 0...4) }) else {
+                throw CangyunRuntimeScene.LoadError.invalidAsset
+            }
         }
         guard abs(simd_length(sun) - 1) < 0.001, sun.y > 0.04,
               valid(light, within: 0...12), valid(fill, within: 0...4),
@@ -35,27 +58,44 @@ struct JourneyLighting: Decodable, Sendable {
         var sky: SIMD4<Float> = .zero
         var glow: SIMD4<Float> = .zero
         var event: SIMD4<Float> = [0, 0, 0, -1]
+        var mistBank: SIMD4<Float> = .zero
         var near = matrix_identity_float4x4
         var far = matrix_identity_float4x4
+        var nearColors = matrix_identity_float4x4
+        var farColors = matrix_identity_float4x4
     }
 
     func uniforms(eye: SIMD3<Float>) -> Uniforms {
         var frame = Uniforms(key: SIMD4(light, 0), fill: SIMD4(fill, 1),
-                             air: SIMD4(air, extinction), sky: SIMD4(sky, 1))
+                             air: SIMD4(air, extinction), sky: SIMD4(sky, swell ?? 0), mistBank: mistBank ?? .zero)
         // Select by proximity to the lens so rotating in place never changes
         // illumination. Taper the outer pair across the ninth-light boundary.
-        let sorted = lamps.map { lamp in
-            (lamp, simd_distance(SIMD3(lamp.x, lamp.y, lamp.z), eye))
+        let fixed = landmarkCount ?? 0
+        let sorted = lamps.indices.dropFirst(fixed).map { slot -> (Int, Float) in
+            let lamp = lamps[slot]
+            return (slot, simd_distance(SIMD3(lamp.x, lamp.y, lamp.z), eye))
         }.sorted { $0.1 < $1.1 }
-        let range = sorted.count > 8 ? min(48, sorted[8].1) : 48
-        var count = 0
-        for (index, pair) in sorted.prefix(8).enumerated() {
-            let (lamp, distance) = pair
+        let available = 8 - fixed
+        let range = sorted.count > available ? min(48, sorted[available].1) : 48
+        for index in 0..<fixed {
+            frame.near[index] = lamps[index]
+            frame.nearColors[index] = SIMD4(lampColors?[index] ?? glow, 0)
+        }
+        var count = fixed
+        for (slot, distance) in sorted.prefix(available) {
+            let index = count
             let fade = min(1, max(0, (range - distance) / min(8, max(0.1, range * 0.25))))
             guard fade > 0 else { break }
-            var value = lamp
+            var value = lamps[slot]
             value.w *= fade * fade * (3 - 2 * fade)
-            if index < 4 { frame.near[index] = value } else { frame.far[index - 4] = value }
+            let tint = SIMD4(lampColors?[slot] ?? glow, 0)
+            if index < 4 {
+                frame.near[index] = value
+                frame.nearColors[index] = tint
+            } else {
+                frame.far[index - 4] = value
+                frame.farColors[index - 4] = tint
+            }
             count += 1
         }
         frame.glow = SIMD4(glow, Float(count))
@@ -69,6 +109,20 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
     case matter, water, stillFall, snow, foliage, lantern, silk, vortex, lava
     case flakes, petals, sparks, mist, lightning, ribbons, stars, rune, ring, shard, flags, burst
     case mountain, alpine, basalt, rebuild, seal, trace, alloy, eruption, claw, canopy, collapse, iris, assay, flame, spray
+
+    case polished
+
+    case windSail, cloudDeck, stormSea, squall, bulwark, sprayFoam
+
+    case pelt, swallowed
+
+    case condense, discharge, divination
+
+    case cascade, cloudTrace
+
+    case drift
+
+    case worldRing
 
     var index: Float {
         switch self {
@@ -108,12 +162,33 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
         case .assay: 33
         case .flame: 34
         case .spray: 35
+        case .polished: 36
+        case .windSail: 37
+        case .cloudDeck: 38
+        case .stormSea: 39
+        case .squall: 40
+        case .bulwark: 41
+        case .sprayFoam: 42
+        case .pelt: 43
+        case .swallowed: 44
+        case .condense: 45
+        case .discharge: 46
+        case .divination: 47
+        case .cascade: 48
+        case .cloudTrace: 49
+        case .drift: 50
+        case .worldRing: 51
         }
     }
 
     var movesBeyondBounds: Bool {
         switch self {
         case .burst, .shard, .eruption, .spray, .flame, .rebuild, .seal, .trace, .claw, .collapse, .sparks, .flakes, .petals: true
+        case .windSail, .cloudDeck, .stormSea, .squall, .bulwark, .sprayFoam: true
+        case .swallowed: true
+        case .condense, .discharge, .divination: true
+        case .cascade: true
+        case .worldRing: true
         default: false
         }
     }
@@ -121,6 +196,9 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
     var castsShadow: Bool {
         switch self {
         case .matter, .foliage, .snow, .lantern, .silk, .flags, .mountain, .alpine, .basalt, .alloy, .assay: true
+        case .polished: true
+        case .pelt: true
+        case .drift: true
         default: false
         }
     }

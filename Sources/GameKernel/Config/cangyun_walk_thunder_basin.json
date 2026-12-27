@@ -1,0 +1,19 @@
+{
+  "version": 3,
+  "id": "thunder_basin",
+  "spawn": {
+    "x": -6.32,
+    "distance": -37
+  },
+  "pavingStartsAt": -36,
+  "stations": [
+    {"distance": -43, "left": -11.53, "right": -5.59, "height": 0.69, "district": "雷劫 · 焦土"},
+    {"distance": -33, "left": -8.727, "right": -3.093, "height": 1.21},
+    {"distance": -24, "left": -6.839, "right": -1.321, "height": 1.87, "district": "雷劫 · 琉璃滩"},
+    {"distance": -13, "left": -4.547, "right": 0.147, "height": 2.52},
+    {"distance": -6, "left": -3.253, "right": 1.019, "height": 3.13, "district": "雷劫 · 桃花雨"},
+    {"distance": 0, "left": -2.411, "right": 2.411, "height": 3.26},
+    {"distance": 6, "left": -0.995, "right": 3.079, "height": 3.34, "district": "雷劫 · 坑沿"},
+    {"distance": 10, "left": -0.299, "right": 2.679, "height": 3.26}
+  ]
+}

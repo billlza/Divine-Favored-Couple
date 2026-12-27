@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "nightclub.street.inspect",
+      "position": {
+        "x": 0.24,
+        "y": 1.662,
+        "z": 24.28
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看街口的灯火",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "nightclub.street"
+    },
+    {
+      "id": "nightclub.bar.inspect",
+      "position": {
+        "x": 2.41,
+        "y": 2.09,
+        "z": 3.41
+      },
+      "radius": 4.23,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿着吧台去找二人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "nightclub.bar"
+    },
+    {
+      "id": "nightclub.chain.inspect",
+      "position": {
+        "x": 0.175,
+        "y": 2.09,
+        "z": -14.716
+      },
+      "radius": 4.92,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "细看顾长生的打扮",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "nightclub.chain"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "zhenwu.steps",
+      "lines": [
+        {
+          "id": "zhenwu.steps.note",
+          "speaker": "真武门人",
+          "text": "在真武圣地，长老和弟子都极为信重张真人。有人带来了剑魂的消息。"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu.circle",
+      "lines": [
+        {
+          "id": "zhenwu.circle.note",
+          "speaker": "一圈人",
+          "text": "方才还在席间的人都围了过来。消息出自陈怀安之口，和张一白的谋划有关。"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu.blade",
+      "lines": [
+        {
+          "id": "zhenwu.blade.note",
+          "speaker": "剑魂的消息",
+          "text": "众人的视线落在黑鳞剑上。陈怀安说自己找到了张真人的剑魂。单凭剑身，仍看不出整件事的来龙去脉。"
+        }
+      ]
+    }
+  ]
+}

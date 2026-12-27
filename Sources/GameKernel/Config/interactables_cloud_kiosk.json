@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "cloud_kiosk.words.inspect",
+      "position": {
+        "x": -0.939,
+        "y": 6.912,
+        "z": 18.37
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走上石梁",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "cloud_kiosk.words"
+    },
+    {
+      "id": "cloud_kiosk.sky.inspect",
+      "position": {
+        "x": 1.986,
+        "y": 8.164,
+        "z": -0.814
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "远眺上界",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "cloud_kiosk.sky"
+    },
+    {
+      "id": "cloud_kiosk.knock.inspect",
+      "position": {
+        "x": 0.617,
+        "y": 8.733,
+        "z": -17.74
+      },
+      "radius": 4.511,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看白剑手指轻叩",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "cloud_kiosk.knock"
+    }
+  ]
+}

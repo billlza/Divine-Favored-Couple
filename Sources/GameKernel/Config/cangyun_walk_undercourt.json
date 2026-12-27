@@ -1,0 +1,32 @@
+{
+  "version": 3,
+  "id": "undercourt",
+  "spawn": {
+    "x": 0,
+    "distance": -39
+  },
+  "pavingStartsAt": -44,
+  "roofs": [
+    {
+      "near": -45,
+      "far": -23,
+      "height": 15.43
+    },
+    {
+      "near": -23,
+      "far": 20,
+      "height": 43.72
+    }
+  ],
+  "stations": [
+    {"distance": -45, "left": -2.559, "right": 2.559, "height": 9.88, "district": "昆仑仙宫 · 玄廊"},
+    {"distance": -33, "left": -1.884, "right": 1.884, "height": 8.56},
+    {"distance": -23, "left": -1.824, "right": 1.824, "height": 5.37, "district": "地宫 · 长阶"},
+    {"distance": -16, "left": -2.013, "right": 2.013, "height": 3.871},
+    {"distance": -8, "left": -2.842, "right": 2.842, "height": 2.47},
+    {"distance": -3, "left": -2.94, "right": 2.94, "height": 2.47, "district": "地宫 · 内殿"},
+    {"distance": 7, "left": -2.417, "right": 2.417, "height": 2.47},
+    {"distance": 15, "left": -1.625, "right": 1.625, "height": 2.47, "district": "地宫 · 神像前"},
+    {"distance": 20, "left": -1.58, "right": 1.58, "height": 2.47}
+  ]
+}

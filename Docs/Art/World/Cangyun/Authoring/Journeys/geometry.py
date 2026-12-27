@@ -11,6 +11,7 @@ from mathutils import Vector
 from surfaces import PALETTE, SCANS, shader
 
 TAU = math.tau
+OVERLAY = "Pigment overlay"
 
 
 class Model(Mesh):
@@ -34,6 +35,22 @@ class Model(Mesh):
             if smooth:
                 self.smooth.append(len(self.faces))
             self.face(key, a[j - 1], a[j], b[j], b[j - 1])
+
+    def panel(self, key, centre, size, *, spacing):
+        """A slab with a dense receiving face for small contact shadows."""
+        x, y, z = centre
+        w, d, h = size
+        u = np.linspace(x - w / 2, x + w / 2, 1 + math.ceil(w / spacing))
+        v = np.linspace(y - d / 2, y + d / 2, 1 + math.ceil(d / spacing))
+        grid = [[self.point((a, b, z + h / 2)) for a in u] for b in v]
+        for last, row in pairwise(grid):
+            self.band(key, last, row)
+        rim = grid[0][:-1] + [row[-1] for row in grid[:-1]] + grid[-1][:0:-1] + [row[0] for row in grid[:0:-1]]
+        base = [self.point((*self.points[index][:2], z - h / 2)) for index in rim]
+        self.join(key, base, rim)
+        mid = self.point((x, y, z - h / 2))
+        for j, b in enumerate(base):
+            self.face(key, mid, b, base[j - 1])
 
     def slab(self, key, corners, bottom, *, bevel=0.025):
         """A convex slab with a chamfered upper arris and an uneven bed."""
@@ -154,10 +171,11 @@ class Model(Mesh):
         for i in self.smooth:
             mesh.polygons[i].use_smooth = True
         if self.paint:
-            tint = mesh.color_attributes.new(name="Complexion", domain="POINT", type="FLOAT_COLOR")
-            colours = np.ones((len(self.points), 4), dtype="f")
-            for index, value in self.paint.items():
-                colours[index, :3] = value
+            # Absolute pigment with full coverage on dyed points only.
+            tint = mesh.color_attributes.new(name=OVERLAY, domain="POINT", type="FLOAT_COLOR")
+            colours = np.zeros((len(self.points), 4), dtype="f")
+            colours[list(self.paint), :3] = list(self.paint.values())
+            colours[list(self.paint), 3] = 1.0
             tint.data.foreach_set("color", colours.ravel())
             mesh.color_attributes.active_color = tint
         mesh.update()
@@ -191,14 +209,16 @@ class Model(Mesh):
         return result
 
 
-def light(name, xyz, power):
+def light(name, xyz, power, *, color=None, landmark=False):
     bulb = bpy.data.lights.new(name, "POINT")
-    bulb.color = bpy.context.scene["lamp_color"]
+    bulb.color = color if color is not None else bpy.context.scene["lamp_color"]
     bulb.energy = power
     bulb.shadow_soft_size = 0.36
     obj = bpy.data.objects.new(name, bulb)
     bpy.context.scene.collection.objects.link(obj)
     obj.location = xyz
+    if landmark:
+        obj["landmark"] = True
     return obj
 
 

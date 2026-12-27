@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "demon_tower.descent",
+      "lines": [
+        {
+          "id": "demon_tower.descent.note",
+          "speaker": "锁妖塔下层",
+          "text": "云省深山，霸肌曾在这座锁妖塔中调息。乌鳄借着偷梁换柱的神通，藏进那具黑猫躯壳。塔底还有妖兽不断扑来。"
+        }
+      ]
+    },
+    {
+      "id": "demon_tower.swarm",
+      "lines": [
+        {
+          "id": "demon_tower.swarm.note",
+          "speaker": "围攻",
+          "text": "乌鳄一口就能吞下几十只妖兽，仍旧腾不出手应付余下的围攻。"
+        }
+      ]
+    },
+    {
+      "id": "demon_tower.appetite",
+      "lines": [
+        {
+          "id": "demon_tower.appetite.note",
+          "speaker": "模仿者",
+          "text": "它模仿的是饕餮的天赋神通，能吞下妖兽，从中得到的力量却太少。眼下已渐渐吃不消了。"
+        }
+      ]
+    }
+  ]
+}

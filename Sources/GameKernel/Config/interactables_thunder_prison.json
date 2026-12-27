@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "thunder_prison.cape.inspect",
+      "position": {
+        "x": -2.421,
+        "y": 3.45,
+        "z": 17.96
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看阵外的衣角",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "thunder_prison.cape"
+    },
+    {
+      "id": "thunder_prison.turn.inspect",
+      "position": {
+        "x": 0,
+        "y": 3.45,
+        "z": 5.77
+      },
+      "radius": 4.57,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回看风口",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "thunder_prison.turn"
+    },
+    {
+      "id": "thunder_prison.circle.inspect",
+      "position": {
+        "x": 1.731,
+        "y": 3.45,
+        "z": -15.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿圆阵数雷将",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "thunder_prison.circle"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "shelter.orders.inspect",
+      "position": {
+        "x": -2.51,
+        "y": 1.89,
+        "z": 14.781
+      },
+      "radius": 4.03,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "翻阅斩妖司的命令",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "shelter.orders"
+    },
+    {
+      "id": "shelter.terminal.inspect",
+      "position": {
+        "x": -1.51,
+        "y": 1.89,
+        "z": 3.183
+      },
+      "radius": 4.07,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "查看烧坏的电脑",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "shelter.terminal"
+    },
+    {
+      "id": "shelter.orchid.inspect",
+      "position": {
+        "x": 0.03,
+        "y": 1.65,
+        "z": -13.184
+      },
+      "radius": 4.294,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看桌上的兰花盆",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "shelter.orchid"
+    }
+  ]
+}

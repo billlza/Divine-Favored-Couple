@@ -1,0 +1,49 @@
+{
+  "eye": [
+    -1.21,
+    14.31,
+    -8.0
+  ],
+  "aim": [
+    12.0,
+    39.81,
+    -108.0
+  ],
+  "lens": 63,
+  "far": 1900,
+  "fog": 154.09836065573768,
+  "sun": [
+    -0.8562151212733917,
+    0.3317832358138011,
+    0.3959994324941826
+  ],
+  "sunColor": [
+    1.0,
+    0.8996282527881041,
+    0.8438661710037175
+  ],
+  "sunPower": 3.8467,
+  "lamps": [],
+  "horizon": [
+    0.47,
+    0.562,
+    0.63
+  ],
+  "sky": "kunlun_peak.sky.png",
+  "tiles": [
+    "brown_mud_leaves_01_diff_2k_1b62e25bcb40.png",
+    "brown_mud_leaves_01_disp_1k_0c0da2f4614f.png",
+    "chinese_cedar_bark_diff_2k_c1ed657a51d6.png",
+    "chinese_cedar_bark_disp_1k_68e7abfdb0bd.png",
+    "marble_cliff_04_diff_4k_522c893daf37.png",
+    "marble_cliff_04_disp_2k_ed83d08ede99.png",
+    "pingxi_paving_diff_2k_95884ff1a9b3.png",
+    "pingxi_paving_disp_1k_6babc31359d7.png",
+    "rock_01_diff_2k_911618d8c329.png",
+    "rock_01_disp_1k_3cb0a9ff2a25.png",
+    "rough_wood_diff_2k_727821e93f84.png",
+    "rough_wood_diff_2k_e318c65c99dd.png",
+    "rough_wood_disp_1k_23c2bd362d3a.png",
+    "rough_wood_disp_1k_f26ce5cb8e3e.png"
+  ]
+}

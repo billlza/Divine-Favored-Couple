@@ -8,7 +8,7 @@ from geometry import Model, light, track
 from stonework import boulder
 
 
-def block(m, x, y, z, width, depth, floors, rng):
+def block(m, x, y, z, width, depth, floors, rng, *, frontage_distance=58):
     height = floors * 3.08
     colour = rng.choice(("cement", "concrete", "vinyl"))
     m.box(colour, (x, y, z + height * 0.5), (width, depth, height))
@@ -16,7 +16,7 @@ def block(m, x, y, z, width, depth, floors, rng):
     m.box(colour, (x, y, z + height + 1.1), (width * 0.493, depth * 0.589, 2.14))
     m.pole("silver", (x, y, z + height + 2.14), (x, y, z + height + 6.708), 0.084, 0.041, 6)
     m.cushion("redlamp", (x, y, z + height + 6.708), (0.137, 0.137, 0.164), loops=4, sides=7)
-    if x * x + y * y < 58**2:
+    if x * x + y * y < frontage_distance**2:
         frontage(m, x, y, z, width, depth, floors, rng)
     for side in (-1, 1):
         for i in range(floors):

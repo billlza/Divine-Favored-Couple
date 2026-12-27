@@ -2,6 +2,7 @@
 #include "SwordLighting.metalh"
 #include "Daylight.metalh"
 #include "JourneyLighting.metalh"
+#include "JourneyWeather.metalh"
 using namespace metal;
 
 struct WalkPoint {
@@ -18,6 +19,7 @@ struct WalkVertex {
     float2 uv;
     float4 tint;
     float ambientOcclusion;
+    float contour [[clip_distance]];
 };
 struct WalkFrame {
     float4x4 projection;
@@ -102,12 +104,22 @@ inline void journeyActorPose(thread float3& p, thread float3& n, constant WalkFr
     p += f.anchor.xyz;
 }
 
-vertex float4 walkActorDepth(WalkPoint v [[stage_in]], constant WalkFrame& f [[buffer(1)]],
+// Clip the forming figure and its actual shadow against exactly the same
+// irregular edge. The other actors have a positive distance at every vertex.
+inline float walkContour(float3 p, constant WalkFrame& f) {
+    if (f.anchor.w < -1.5) {
+        // Evaluate a stable world-space fade for both shadow and view.
+        return f.escort.w - journeyHash(p.xz*23.31 + p.y*31.17);
+    }
+    return f.anchor.w < -.5 ? journeyBloom(p,f.escort) : 1.;
+}
+struct ActorDepth { float4 clip [[position]]; float contour [[clip_distance]]; };
+vertex ActorDepth walkActorDepth(WalkPoint v [[stage_in]], constant WalkFrame& f [[buffer(1)]],
                              device const float4x4* models [[buffer(2)]], uint id [[instance_id]]) {
     float3 p = (models[id]*float4(v.position,1)).xyz;
     float3 n = float3(0,1,0);
     journeyActorPose(p,n,f);
-    return f.projection*float4(p,1);
+    return {f.projection*float4(p,1),walkContour(p,f)};
 }
 
 vertex WalkVertex walkSurfaceVertex(WalkPoint v [[stage_in]], constant WalkFrame& f [[buffer(1)]],
@@ -151,9 +163,11 @@ vertex WalkVertex walkSurfaceVertex(WalkPoint v [[stage_in]], constant WalkFrame
         p.xz += float2(.028, -.044) * wind * mat.response.z;
     }
     if (mat.emission.w > 0.) {
-        p = journeyMotion(JourneySurface(uint(mat.emission.w)), p, v.uv, f.eyeTime.w, f.region.event);
+        JourneySurface kind = JourneySurface(uint(mat.emission.w));
+        p = journeyMotion(kind, p, v.uv, f.eyeTime.w, f.region.event);
+        passageMotion(kind, p, n, v.uv, f.eyeTime.w, f.region);
     }
-    return {f.projection * float4(p,1), p, n, v.uv, tint, occlusion};
+    return {f.projection * float4(p,1), p, n, v.uv, tint, occlusion, walkContour(p,f)};
 }
 
 static float daylightVisible(float3 p, constant WalkShadow& s, depth2d<float> map, bool casterOnly = false) {
@@ -551,7 +565,10 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
     if (regional) {
         direct = f.region.key.rgb;
         hemi *= f.region.fill.rgb;
-        hemi += journeyBounce(v.world, n, V, rough, f.region);
+        // The local lamps are unshadowed. Let the baked sky access reduce
+        // their diffuse bounce in cavities too, especially under furniture.
+        float access = 1. - .89 * saturate(v.ambientOcclusion);
+        hemi += access * journeyBounce(v.world, n, V, rough, f.region);
     }
     float3 light = hemi + visible*nl*direct + swordIncident(v.world,n,lamps);
     if (mat.maps.z != 0) light += visible * saturate(dot(-n,L)) * float3(.42,.55,.28);
@@ -585,7 +602,11 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         if (finish == WalkSurface::cornea) radiance += cornealLight(reflection, reflected);
     }
     if (regional) {
-        radiance = journeyRadiance(kind, radiance, mat.emission.rgb, v.world, v.uv, n, V, f.eyeTime.w, f.region.event.w);
+        radiance = journeyRadiance(kind, radiance, mat.emission.rgb, v.world, v.uv, n, V, f.eyeTime.w, f.region.event);
+        radiance = passageLight(kind, radiance, v.world, n, V, v.uv, f.eyeTime.w, f.region);
+        if (kind == JourneySurface::polished) {
+            radiance += journeyPolish(v.world, n, V, rough, f.region) * (1. - v.ambientOcclusion);
+        }
         if (kind == JourneySurface::alloy) {
             float3 environment = sky.sample(panorama,dawnUV(reflection),level(3)).rgb;
             radiance = journeyAlloy(base,v.world,n,V,light,L,environment*f.region.sky.xyz,visible,rough);
@@ -632,7 +653,13 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         }
         radiance = courtAir(radiance,f.eyeTime.xyz,v.world,L,terrain,staticDepth);
     }
-    if (regional) radiance = journeyAir(radiance,v.world,f.eyeTime,L,f.region);
+    if (regional) {
+        // This opaque intermediate carries fog transmission in alpha to the
+        // depth composite. The final picture is opaque again after SSAO.
+        float4 air = journeyAir(radiance,v.world,f.eyeTime,L,f.region);
+        float3 scene = shieldedSea(air.rgb, f.eyeTime.xyz, v.world-f.eyeTime.xyz, f.region);
+        return float4(walkDisplay(scene), air.a);
+    }
     return float4(walkDisplay(radiance), mat.color.a);
 }
 
@@ -657,7 +684,10 @@ fragment float4 walkSkyFragment(DawnRay ray [[stage_in]], constant float4x4& inv
     float horizon = 1 - smoothstep(-.04,.13,direction.y);
     if (sun.w == 2.) {
         float3 haze = sky.sample(panorama,skyUV,level(3.)).rgb;
-        rgb = journeySky(direction, sun.xyz, haze, eye.w, region);
+        float3 skyDirection = passageHorizon(direction, eye.w, region.sky.w);
+        rgb = journeySky(skyDirection, sun.xyz, haze, eye.w, region);
+        rgb = journeyMist(rgb, eye.xyz, direction * 800., eye.w, region).rgb;
+        rgb = shieldedSea(rgb, eye.xyz, direction * 800., region);
         if (region.key.w==2.) rgb=goldenCurtain(rgb, direction, 800., eye.xyz, region.event);
         return float4(walkDisplay(rgb),1.);
     }

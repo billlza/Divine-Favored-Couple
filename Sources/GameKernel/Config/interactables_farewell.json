@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "farewell.dawn.inspect",
+      "position": {
+        "x": -1.694,
+        "y": 6.14,
+        "z": 22.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望红绸",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "farewell.dawn"
+    },
+    {
+      "id": "farewell.parting.inspect",
+      "position": {
+        "x": 1.411,
+        "y": 4.56,
+        "z": 0.68
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走出庭院",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "farewell.parting"
+    },
+    {
+      "id": "farewell.identity.inspect",
+      "position": {
+        "x": -0.461,
+        "y": 3.82,
+        "z": -25.73
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "查看出发前的准备",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "farewell.identity"
+    }
+  ]
+}

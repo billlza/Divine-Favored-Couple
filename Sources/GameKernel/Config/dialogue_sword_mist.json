@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "sword_mist.heart",
+      "lines": [
+        {
+          "id": "sword_mist.heart.note",
+          "speaker": "圣山之巅",
+          "text": "浓雾里充满剑道意志，连神识也无法穿透。清然没有停下来打坐，只随心往前。"
+        }
+      ]
+    },
+    {
+      "id": "sword_mist.blossom",
+      "lines": [
+        {
+          "id": "sword_mist.blossom.note",
+          "speaker": "雾散",
+          "text": "忽然能看见路了。这片林子里的雪已下了百年，枝头的桃花始终没有凋谢。"
+        }
+      ]
+    },
+    {
+      "id": "sword_mist.stones",
+      "lines": [
+        {
+          "id": "sword_mist.stones.note",
+          "speaker": "百年一局",
+          "text": "陈怀安和白剑相对而坐。这盘棋下了百年，黑白子把棋盘占得满满当当，已经无处再落一子。"
+        }
+      ]
+    }
+  ]
+}

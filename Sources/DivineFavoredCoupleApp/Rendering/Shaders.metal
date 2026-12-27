@@ -2103,6 +2103,7 @@ struct SsaoUniformsPP {
     float radiusPx;     // sampling radius in pixels
     float strength;     // 0..2
     float bias;         // depth bias
+    uint mistBank;      // the opaque world pass supplies per-pixel transmission
 };
 
 // MARK: - TAA-lite (PP) – history accumulation without motion vectors (safe baseline)
@@ -2147,6 +2148,7 @@ fragment float4 fogCompositeFragmentShaderPP(
 struct WorldDepthFogUniforms {
     float4 colorAndDensity;
     float4 depthRange; // near, far, start distance, maximum opacity
+    uint mistBank;
 };
 
 fragment float4 worldDepthFogFragmentShader(
@@ -2165,6 +2167,7 @@ fragment float4 worldDepthFogFragmentShader(
     float near = fog.depthRange.x, far = fog.depthRange.y;
     float distance = near*far/max(far-value*(far-near),.0001);
     float opacity = min(fog.depthRange.w,1-exp(-max(0.0,distance-fog.depthRange.z)*fog.colorAndDensity.w));
+    if (fog.mistBank != 0) opacity *= saturate(base.a);
     return float4(mix(base.rgb,fog.colorAndDensity.rgb,opacity),base.a);
 }
 
@@ -2177,7 +2180,9 @@ fragment float4 ssaoCompositeFragmentShaderPP(
     constant ContentRect& picture [[buffer(1)]]
 ) {
     float2 uv = inPicture(pictureUV(in.texCoord, picture), picture);
-    float3 base = colorTexture.sample(textureSampler, uv).rgb;
+    float4 source = colorTexture.sample(textureSampler, uv);
+    float3 base = source.rgb;
+    float transmission = u.mistBank != 0 ? saturate(source.a) : 1.;
 
     constexpr sampler ds(address::clamp_to_edge, filter::nearest);
     float d0 = depthTexture.sample(ds, uv);
@@ -2208,7 +2213,7 @@ fragment float4 ssaoCompositeFragmentShaderPP(
     }
 
     ao = (w > 0.0) ? (ao / w) : 0.0;
-    float aoFactor = 1.0 - saturate(ao * u.strength);
+    float aoFactor = 1.0 - transmission * saturate(ao * u.strength);
 
     // Slightly preserve highlights by applying AO in luma space.
     float luma = dot(base, float3(0.2126, 0.7152, 0.0722));

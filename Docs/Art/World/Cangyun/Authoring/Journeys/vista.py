@@ -109,7 +109,7 @@ def shading(stage, item, mesh, library, tiles, folder):
     UsdShade.MaterialBindingAPI.Apply(mesh.GetPrim()).Bind(surface)
 
 
-def write_atlas(profile, source, layers, illumination, regions):
+def write_atlas(profile, source, layers, illumination, regions, motion):
     site = profile.site
     if not site.sky_from:
         # The existing eight stages remain the authoritative survey.
@@ -125,11 +125,22 @@ def write_atlas(profile, source, layers, illumination, regions):
     tiles, library = set(), {}
     for item in layers:
         leaf = item.material["name"]
-        if item.anchor:
+        if item.track is not None:
+            leaf = f"Sequence_{item.track:02d}_{leaf}"
+        elif item.anchor:
             leaf = item.anchor + "_" + leaf
         mesh = UsdGeom.Mesh.Define(stage, "/Landmarks/" + leaf)
         mesh.CreateSubdivisionSchemeAttr("none")
         mesh.CreateDoubleSidedAttr(True)
+        if item.track is not None:
+            limits = motion["tracks"][item.track].get("appearance")
+            if limits and not limits[0] <= motion["still"] / motion["fps"] <= limits[-1]:
+                mesh.CreateVisibilityAttr(UsdGeom.Tokens.invisible)
+        if (
+            item.material["journeySurface"] == "worldRing"
+            and motion["still"] / motion["fps"] < item.points[:, 4].min()
+        ):
+            mesh.CreateVisibilityAttr(UsdGeom.Tokens.invisible)
         values = item.points
         position = values[:, :3].copy()
         if item.anchor == "speaker":
@@ -154,10 +165,10 @@ def write_atlas(profile, source, layers, illumination, regions):
 
     scheme = site.light
     peak = max(scheme.key)
-    lamps = [
-        dict(position=p[:3], color=scheme.lamps, power=p[3] * 32)
-        for p in sorted(illumination["lamps"], key=importance, reverse=True)[:6]
-    ]
+    positions = illumination["lamps"]
+    colours = illumination.get("lampColors", [scheme.lamps] * len(positions))
+    ranked = sorted(zip(positions, colours, strict=True), key=lambda pair: importance(pair[0]), reverse=True)
+    lamps = [dict(position=p[:3], color=tint, power=p[3] * 32) for p, tint in ranked[:6]]
     shot = dict(
         eye=eye.tolist(),
         aim=(BASIS @ np.asarray(site.aim)).tolist(),

@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "undercourt.sight",
+      "lines": [
+        {
+          "id": "undercourt.sight.note",
+          "speaker": "昆仑地宫",
+          "text": "宫里立着一尊无面雕像。顺长阶走下去，华锦真人的身影才渐渐看得分明。"
+        }
+      ]
+    },
+    {
+      "id": "undercourt.will",
+      "lines": [
+        {
+          "id": "undercourt.will.note",
+          "speaker": "威压",
+          "text": "华锦真人所面对的是一股难以抗衡的意志。那种恐惧从灵魂深处生出来，脚下仿佛是万丈深渊。"
+        }
+      ]
+    },
+    {
+      "id": "undercourt.withdraw",
+      "lines": [
+        {
+          "id": "undercourt.withdraw.note",
+          "speaker": "心中的声音",
+          "text": "那意志察看过她的身体便褪去了。她心里传来一个嘶哑的声音，问起她损毁的根基。"
+        }
+      ]
+    }
+  ]
+}

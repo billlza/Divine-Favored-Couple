@@ -1,0 +1,49 @@
+{
+  "eye": [
+    -1.39,
+    6.2,
+    -20.761
+  ],
+  "aim": [
+    0.561,
+    5.58,
+    -31.0
+  ],
+  "lens": 69,
+  "far": 1900,
+  "fog": 154.09836065573768,
+  "sun": [
+    -0.8562151212733917,
+    0.3317832358138011,
+    0.3959994324941826
+  ],
+  "sunColor": [
+    1.0,
+    0.8996282527881041,
+    0.8438661710037175
+  ],
+  "sunPower": 3.8467,
+  "lamps": [],
+  "horizon": [
+    0.47,
+    0.562,
+    0.63
+  ],
+  "sky": "sword_mist.sky.png",
+  "tiles": [
+    "chinese_cedar_bark_diff_2k_c1ed657a51d6.png",
+    "chinese_cedar_bark_disp_1k_68e7abfdb0bd.png",
+    "marble_cliff_04_diff_4k_522c893daf37.png",
+    "marble_cliff_04_disp_2k_ed83d08ede99.png",
+    "rock_01_diff_2k_434c5a837f50.png",
+    "rock_01_diff_2k_5cc9c8f21016.png",
+    "rock_01_diff_2k_ca1d5a2343b1.png",
+    "rock_01_disp_1k_1b0620646cba.png",
+    "rock_01_disp_1k_791cbfff41cc.png",
+    "rough_wood_diff_2k_1113ad3beb97.png",
+    "rough_wood_diff_2k_727821e93f84.png",
+    "rough_wood_disp_1k_23c2bd362d3a.png",
+    "snow_02_diff_2k_d9850b526865.png",
+    "snow_02_disp_2k_b6f8b6c2ecbc.png"
+  ]
+}

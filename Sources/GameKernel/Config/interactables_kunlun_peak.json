@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "kunlun_peak.cloud.inspect",
+      "position": {
+        "x": 1.212,
+        "y": 8.093,
+        "z": 23.617
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看九重天方向",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "kunlun_peak.cloud"
+    },
+    {
+      "id": "kunlun_peak.summit.inspect",
+      "position": {
+        "x": 0.314,
+        "y": 13.259,
+        "z": 3.193
+      },
+      "radius": 5.041,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "从云隙看仙山",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "kunlun_peak.summit"
+    },
+    {
+      "id": "kunlun_peak.birds.inspect",
+      "position": {
+        "x": 0,
+        "y": 15.965,
+        "z": -23.61
+      },
+      "radius": 5.08,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循华锦真人的目光望去",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "kunlun_peak.birds"
+    }
+  ]
+}

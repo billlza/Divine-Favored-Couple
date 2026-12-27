@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "zhenwu.steps.inspect",
+      "position": {
+        "x": 0.047,
+        "y": 4.579,
+        "z": 18.51
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "抬头望殿",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu.steps"
+    },
+    {
+      "id": "zhenwu.circle.inspect",
+      "position": {
+        "x": 2.199,
+        "y": 6.14,
+        "z": -4.441
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看长老们的站位",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu.circle"
+    },
+    {
+      "id": "zhenwu.blade.inspect",
+      "position": {
+        "x": 0.247,
+        "y": 6.14,
+        "z": -15.933
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "细看黑鳞",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu.blade"
+    }
+  ]
+}

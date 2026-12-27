@@ -8,6 +8,7 @@ from pathlib import Path
 import bpy
 import numpy as np
 from blender_occlusion import occlusion
+from geometry import OVERLAY
 from export_pingxi import digest, evaluated_parts, street_vertices
 from mathutils.bvhtree import BVHTree
 from pxr import Usd, UsdGeom
@@ -15,6 +16,7 @@ from walk_surfaces import oct_encode
 
 from book import ATLAS, BASIS, WALK, route_file
 from surfaces import PALETTE, SCANS
+from movement import rig, controller
 from woodland import branches, split_crown
 
 
@@ -24,6 +26,7 @@ class Section:
     points: np.ndarray  # xyz, occlusion, uv, unit normals, pigment + weight
     indices: np.ndarray
     anchor: str | None = None
+    track: int | None = None
 
 
 WATER = {
@@ -154,7 +157,7 @@ def original_sections(key):
         yield Section(material, block, triangles)
 
 
-def attachments(scene):
+def attachments(scene, tracks):
     # Geometry is read back from the saved project so edits to mesh positions,
     # normals, UVs and object transforms survive without rerunning generation.
     parts = {}
@@ -166,13 +169,18 @@ def attachments(scene):
         shift = BASIS @ matrix[:3, 3]
         if np.linalg.det(linear) < 0.000001:
             raise ValueError(f"Collapsed or mirrored attachment {obj.name}")
-        for key, block in evaluated_parts(obj, lambda mat: mat.name):
+        bone = controller(obj)
+        track = tracks[bone] if bone else -1
+        if bone and "anchor" in obj:
+            raise ValueError(f"Ambiguous motion on {obj.name}")
+        anchor = "sequence" if bone else obj.get("anchor", "")
+        for key, block in evaluated_parts(obj, lambda mat: mat.name, overlay=OVERLAY):
             block[:, :3] = block[:, :3] @ linear.T + shift
             block[:, 6:9] = block[:, 6:9] @ np.linalg.inv(linear)
-            parts.setdefault((obj.get("anchor", ""), key), []).append(block)
+            parts.setdefault((anchor, track, key), []).append(block)
     if not parts:
         raise ValueError("Empty model")
-    for (anchor, key), blocks in sorted(parts.items()):
+    for (anchor, track, key), blocks in sorted(parts.items()):
         swatch = PALETTE[key]
         data = dict(
             name="Detail_" + key,
@@ -201,7 +209,9 @@ def attachments(scene):
                     raise ValueError(f"Missing scan {image}")
             data.update(texture=color, surfaceMap=relief)
         vertices, lookup = np.unique(np.concatenate(blocks), axis=0, return_inverse=True)
-        yield Section(data, vertices, lookup.astype("<u4").reshape(-1, 3), anchor or None)
+        yield Section(
+            data, vertices, lookup.astype("<u4").reshape(-1, 3), anchor or None, track if track >= 0 else None
+        )
 
 
 def clean(section):
@@ -227,6 +237,8 @@ def bake(sections, profile):
     for section in sections:
         if section.anchor or section.material["journeySurface"] not in {
             "matter",
+            "polished",
+            "pelt",
             "snow",
             "lantern",
             "foliage",
@@ -269,15 +281,21 @@ def lighting(profile, scene):
     lamps = []
     if not site.sky_from:
         lamps.extend([*light["position"], min(9.0, max(0.1, light["power"] * 0.11))] for light in source["lamps"])
-    lamps.extend(
-        [*(BASIS @ np.array(obj.matrix_world.translation)).tolist(), float(obj.data.energy)]
-        for obj in scene.objects
-        if not obj.hide_render and obj.type == "LIGHT" and obj.data.type == "POINT"
-    )
+    palette = [site.light.lamps] * len(lamps)
+    landmarks = 0
+    for obj in scene.objects:
+        if not obj.hide_render and obj.type == "LIGHT" and obj.data.type == "POINT":
+            slot = landmarks if obj.get("landmark") else len(lamps)
+            lamps.insert(slot, [*(BASIS @ np.array(obj.matrix_world.translation)).tolist(), float(obj.data.energy)])
+            palette.insert(slot, tuple(obj.data.color))
+            if obj.get("landmark"):
+                landmarks += 1
+    if landmarks > 4:
+        raise ValueError(f"At most four landmark lights on {profile.name}")
     if len(lamps) > 192:
         raise ValueError(f"Too many lamps on {profile.name}")
     scheme = site.light
-    return dict(
+    rig = dict(
         sun=(sun / np.linalg.norm(sun)).tolist(),
         centre=(BASIS @ np.array(site.focus)).tolist(),
         span=site.span,
@@ -289,6 +307,15 @@ def lighting(profile, scene):
         glow=scheme.lamps,
         lamps=lamps,
     )
+    if any(not np.allclose(rgb, scheme.lamps, atol=1e-6) for rgb in palette):
+        rig["lampColors"] = palette
+    if landmarks:
+        rig["landmarkCount"] = landmarks
+    if "swell" in scene:
+        rig["swell"] = float(scene["swell"])
+    if "mist_bank" in scene:
+        rig["mistBank"] = list(scene["mist_bank"])
+    return rig
 
 
 def pack(profile, source, output, *, quick=False):
@@ -302,7 +329,9 @@ def pack(profile, source, output, *, quick=False):
         raise ValueError(f"Changed ground stations for {name}, refit the model")
     if scene.get("district") != name:
         raise ValueError(f"Wrong Blender project for {name}")
-    layers = list(attachments(scene))
+    motion = rig(scene)
+    tracks = {v["name"]: i for i, v in enumerate(motion["tracks"])} if motion else {}
+    layers = list(attachments(scene, tracks))
     sections = layers if profile.site.sky_from else [*original_sections(name), *layers]
     for section in sections:
         clean(section)
@@ -312,7 +341,7 @@ def pack(profile, source, output, *, quick=False):
         bake(sections, profile)
     regions = output / "CangyunAtlas"
     regions.mkdir(parents=True, exist_ok=True)
-    write_atlas(profile, source, layers, illumination, regions)
+    write_atlas(profile, source, layers, illumination, regions, motion)
     atlas = regions if profile.site.sky_from else ATLAS
     chunks = []
     indices = []
@@ -329,6 +358,8 @@ def pack(profile, source, output, *, quick=False):
         part = dict(firstIndex=first, indexCount=section.indices.size, material=slot)
         if section.anchor:
             part["anchor"] = section.anchor
+        if section.track is not None:
+            part["track"] = section.track
         parts.append(part)
         placements.append(dict(part=slot, matrix=np.eye(4).ravel().tolist()))
         first += section.indices.size
@@ -349,6 +380,8 @@ def pack(profile, source, output, *, quick=False):
         instances=placements,
         shaded=not quick,
     )
+    if motion:
+        doc["motion"] = motion
     directory = output / "CangyunWalk"
     directory.mkdir(parents=True, exist_ok=True)
     for key, items, tail, stamp in (

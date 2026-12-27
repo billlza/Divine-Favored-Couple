@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "vault.relic",
+      "lines": [
+        {
+          "id": "vault.relic.note",
+          "speaker": "佛门至宝",
+          "text": "焚净圣地的宝库里藏着佛修舍利。陈怀安一见就决定把它带走。"
+        }
+      ]
+    },
+    {
+      "id": "vault.robe",
+      "lines": [
+        {
+          "id": "vault.robe.note",
+          "speaker": "袈裟",
+          "text": "袈裟的品级不高，陈怀安却想到了旁的用处。带到现代，也许还能拿来驱邪。"
+        }
+      ]
+    },
+    {
+      "id": "vault.crystal",
+      "lines": [
+        {
+          "id": "vault.crystal.note",
+          "speaker": "收入囊中",
+          "text": "从舍利、袈裟到这一库的灵晶，陈怀安越找越高兴。此刻他还不知道，苍云界的宗门又要添上两家。"
+        }
+      ]
+    }
+  ]
+}

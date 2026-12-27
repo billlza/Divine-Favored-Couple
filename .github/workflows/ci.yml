@@ -31,6 +31,7 @@ jobs:
       - name: Check Metal vertex buffers, indices and surface files
         run: |
           python Scripts/verify_walk_assets.py
+          python -B -W error -m unittest discover -s Scripts -p test_journeys.py
           python -B -W error Scripts/verify_journeys.py
           python Scripts/verify_combat_art.py
 
@@ -73,15 +74,8 @@ jobs:
           codesign --verify --deep --strict "$DFC_APP_OUTPUT_DIR/Divine Favored Couple.app"
       - name: Archive the signed app
         run: ditto -c -k --keepParent "$RUNNER_TEMP/release-game/Divine Favored Couple.app" "$RUNNER_TEMP/Divine-Favored-Couple-macOS.zip"
-      - name: Upload the macOS build
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: Divine-Favored-Couple-macOS${{ matrix.suffix }}
-          path: ${{ runner.temp }}/Divine-Favored-Couple-macOS.zip
-          compression-level: 0
-          retention-days: 5
-          if-no-files-found: error
       - name: Run the complete test suite
+        id: game_validation
         env:
           DFC_WORLD_EVIDENCE: ${{ runner.temp }}/scene-evidence
           DFC_ATLAS_EVIDENCE: ${{ runner.temp }}/scene-evidence
@@ -99,10 +93,23 @@ jobs:
           for shot in ReferenceFace Eye Blink3 Knot Tie Sash Standing PingxiDay StageRainClose StageFluteClose Woods Warning Dodge Platter Run Sill Lock WideDoor WideWindow WidePursuit PushTable ToWindow AtLattice DoorRush DoorFire WindowFire LastWolf SkyFire AfterStorm Lower Salute Kowtow RiseAgain Plant Aisle AtBar SitDown DoorRest WideWatch WideLower WideSalute WideStand WideAisle WideSit Afterward PhoneWarning PhoneRefuge; do
             test -s "$DFC_CHARACTER_EVIDENCE/$shot.png" || { echo "::error::Missing character capture $shot"; exit 1; }
           done
+      - name: Upload the macOS build
+        timeout-minutes: 15
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: Divine-Favored-Couple-macOS${{ matrix.suffix }}
+          path: ${{ runner.temp }}/Divine-Favored-Couple-macOS.zip
+          compression-level: 0
+          retention-days: 5
+          if-no-files-found: error
       - name: Upload rendered scene views
+        # Preserve validated frames even when the independent app upload fails.
+        if: ${{ !cancelled() && steps.game_validation.outcome == 'success' }}
+        timeout-minutes: 15
         uses: actions/upload-artifact@v7.0.2
         with:
           name: scene-render-evidence${{ matrix.suffix }}
           path: ${{ runner.temp }}/scene-evidence
           if-no-files-found: error
+          compression-level: 0
           retention-days: 7

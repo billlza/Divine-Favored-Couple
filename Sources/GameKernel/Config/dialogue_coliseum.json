@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "coliseum.registration",
+      "lines": [
+        {
+          "id": "coliseum.registration.note",
+          "speaker": "报名",
+          "text": "十三号。清然戴着银白面具，一身素衣。报名处的斗者愣了愣，没想到她是来参赛的。"
+        }
+      ]
+    },
+    {
+      "id": "coliseum.opening",
+      "lines": [
+        {
+          "id": "coliseum.opening.note",
+          "speaker": "一击",
+          "text": "起初的几日，清然不必动用斗技便能取胜，连界环和斗魂都没有显露。唐二一直在看她出招。"
+        }
+      ]
+    },
+    {
+      "id": "coliseum.third",
+      "lines": [
+        {
+          "id": "coliseum.third.note",
+          "speaker": "第三界环",
+          "text": "后来遇上排名第八的斗者，她才用到第三斗技。陈怀安留在斗魂空间里，依旧没轮到他帮忙。"
+        }
+      ]
+    }
+  ]
+}

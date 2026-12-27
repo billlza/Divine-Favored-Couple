@@ -27,18 +27,27 @@ public struct CangyunWalkCheckpoint: Codable, Equatable, Sendable {
 
 public struct CangyunWalkRoute: Sendable {
     public enum ID: String, Codable, CaseIterable, Sendable {
-        case wanqing, qingyun, jiange, wetland, zhongzhou, ruins, wilds
-        case yueying, cangbo, pingxi, youdu, northGate = "north_gate"
-        case wedding, canglan, fireBridge = "fire_bridge", towerCity = "tower_city"
-        case seaPalace = "sea_palace", abyss, daluo
+        case wanqing, qingyun, jiange, wetland, zhongzhou, ruins, wilds, shelter, zhenwu
+        case skyBarge = "sky_barge", tigerSpire = "tiger_spire", thunderBasin = "thunder_basin"
+        case peachIsle = "peach_isle", vault, yueying, cangbo, nightclub, pingxi, youdu
+        case tigerSword = "tiger_sword", demonTower = "demon_tower", undercourt
+        case northGate = "north_gate", wedding, farewell, canglan, fireBridge = "fire_bridge"
+        case thunderPrison = "thunder_prison", cloudKiosk = "cloud_kiosk"
+        case kunlunPeak = "kunlun_peak", towerCity = "tower_city", coliseum, gale
+        case seaPalace = "sea_palace", abyss, heavenGate = "heaven_gate", swordMist = "sword_mist"
+        case daluo
 
         /// Chapters in which the source follows other people use a visitor's
         /// camera. A walking trail does not put Li Qingran into those events.
         public var isObserver: Bool {
             switch self {
-            case .wetland, .wilds, .cangbo, .fireBridge, .towerCity, .seaPalace, .abyss, .daluo, .canglan:
+            case .wetland, .wilds, .shelter, .zhenwu, .tigerSpire, .thunderBasin, .peachIsle, .vault,
+                 .cangbo, .nightclub, .tigerSword, .demonTower, .undercourt, .canglan, .fireBridge,
+                 .thunderPrison, .cloudKiosk, .kunlunPeak, .towerCity, .coliseum, .gale, .seaPalace, .abyss,
+                 .heavenGate, .daluo:
                 true
-            case .wanqing, .qingyun, .jiange, .zhongzhou, .ruins, .yueying, .pingxi, .youdu, .northGate, .wedding:
+            case .wanqing, .qingyun, .jiange, .zhongzhou, .ruins, .skyBarge, .yueying, .pingxi, .youdu,
+                 .northGate, .wedding, .farewell, .swordMist:
                 false
             }
         }

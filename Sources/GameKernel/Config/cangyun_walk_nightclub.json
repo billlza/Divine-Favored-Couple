@@ -1,0 +1,29 @@
+{
+  "version": 3,
+  "id": "nightclub",
+  "spawn": {
+    "x": -1,
+    "distance": -31
+  },
+  "pavingStartsAt": -35,
+  "roofs": [
+    {
+      "near": -19,
+      "far": 16,
+      "height": 5.16
+    }
+  ],
+  "stations": [
+    {"distance": -36, "left": -3.13, "right": 1.13, "height": 0.23, "district": "地星 · 夜街"},
+    {"distance": -27, "left": -3.47, "right": 1.47, "height": 0.23},
+    {"distance": -22, "left": -2.84, "right": 1.38, "height": 0.38},
+    {"distance": -18, "left": -1.307, "right": 1.307, "height": 0.74, "district": "街边 · 门廊"},
+    {"distance": -14, "left": -1.307, "right": 1.307, "height": 0.74},
+    {"distance": -10, "left": -2.16, "right": 2.16, "height": 0.74},
+    {"distance": -5, "left": -1.51, "right": 2.73, "height": 0.74, "district": "夜总会 · 长吧台"},
+    {"distance": 1, "left": -1.277, "right": 3.217, "height": 0.74},
+    {"distance": 7, "left": -1.57, "right": 2.41, "height": 0.74},
+    {"distance": 11, "left": -2.069, "right": 1.829, "height": 0.74, "district": "夜总会 · 里座"},
+    {"distance": 16, "left": -1.71, "right": 1.71, "height": 0.74}
+  ]
+}

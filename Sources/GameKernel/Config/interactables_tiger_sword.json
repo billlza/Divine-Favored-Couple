@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "tiger_sword.yard.inspect",
+      "position": {
+        "x": 0.141,
+        "y": 3.253,
+        "z": 20.41
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走进龙虎剑宗",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "tiger_sword.yard"
+    },
+    {
+      "id": "tiger_sword.servants.inspect",
+      "position": {
+        "x": 1.334,
+        "y": 3.46,
+        "z": -3.33
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "越过三名杂役",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "tiger_sword.servants"
+    },
+    {
+      "id": "tiger_sword.roots.inspect",
+      "position": {
+        "x": 0.371,
+        "y": 3.46,
+        "z": -22.27
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听洛辰溪问道",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "tiger_sword.roots"
+    }
+  ]
+}

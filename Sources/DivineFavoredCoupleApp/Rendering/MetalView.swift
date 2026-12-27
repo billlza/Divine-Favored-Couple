@@ -931,7 +931,8 @@ final class MetalRenderer {
         let swordPacket: SwordArtRenderer.Packet?
         // The sword's pipelines are built with the arena's first frame, not mid-cast, so the first cast does not stall
         // the frame it starts on, and a sword that cannot be drawn shows as the arena opens.
-        let swordPlayer = frame.scene == nil && renderState.use3DCharacter
+        let chapterDuel = frame.scene?.route?.hasIndependentHeroine == true
+        let swordPlayer = (frame.scene == nil || chapterDuel) && renderState.use3DCharacter
             ? renderState.character3DRenderer?.authoredRigPlayer : nil
         if let bank = swordPlayer?.rig.swordplay, swordArt?.source != bank.sourceSHA256 {
             do {
@@ -941,7 +942,14 @@ final class MetalRenderer {
         }
         // Casts cut short keep their effects, lights and darkness under the cast under way while the picture lets go
         // of them.
-        let swordMoments = frame.scene == nil && renderState.use3DCharacter ? renderState.swordMomentsShown : []
+        let swordMoments: [SwordMoment]
+        if chapterDuel, let move = frame.figure.chapterStroke {
+            swordMoments = [move]
+        } else if frame.scene == nil, renderState.use3DCharacter {
+            swordMoments = renderState.swordMomentsShown
+        } else {
+            swordMoments = []
+        }
         if !swordMoments.isEmpty {
             guard let player = swordPlayer, let bank = player.rig.swordplay, let drawing = swordArt,
                   drawing.source == bank.sourceSHA256 else {
@@ -990,7 +998,7 @@ final class MetalRenderer {
             do { actor = try scenery?.movingShadow(on: commandBuffer, for: frame) }
             catch { throw .scenery(error.localizedDescription) }
             renderState.character3DRenderer?.setScenery(scenery)
-            if frame.showsTraveller, renderState.use3DCharacter, let character = renderState.character3DRenderer,
+            if frame.showsHeroine, renderState.use3DCharacter, let character = renderState.character3DRenderer,
                let depthState = depthStencilState {
                 character.modelMatrix = createCharacterModelMatrix(figure: frame.figure,
                                                                    metreCoordinates: character.usesMetreCoordinates)
@@ -1052,7 +1060,7 @@ final class MetalRenderer {
                 scenery.encode(sceneEncoder, viewProjection: viewProjection, eye: frame.camera.eye,
                                time: frame.reduceMotion ? 0 : Float(frame.ambienceTime),
                                event: frame.performance?.phase(reduceMotion: frame.reduceMotion), actor: actor,
-                               character: frame.showsTraveller ? renderState.character3DRenderer : nil,
+                               character: frame.showsHeroine ? renderState.character3DRenderer : nil,
                                horizonOrigin: frame.scene == nil ? frame.figure.position : nil,
                                dummyPosition: renderState.combatDummy.isAlive ? renderState.combatDummy.position : nil, swordLamps: swordLamps)
             } else if renderState.useCangyunScene, let sceneRenderer = renderState.cangyunSceneRenderer {
@@ -1148,6 +1156,7 @@ final class MetalRenderer {
             var fogMultiplier: Float
         }
 
+        let mistBank: UInt32 = frame.scene?.daylight.region?.mistBank == nil ? 0 : 1
         // Pass 2: Fog composite
         if frame.scene != nil || (renderState.usesBundledTrainingCourt && !renderState.useCangyunScene),
            let pso = worldDepthFogPipelineState,
@@ -1162,6 +1171,7 @@ final class MetalRenderer {
                 fog.colorAndDensity = SIMD4(site.air, site.extinction * 0.12)
                 fog.depthRange.w = 0.22
             }
+            fog.mistBank = mistBank
             fog.depthRange.x = frame.projection.near
             fog.depthRange.y = frame.projection.far
             enc.setFragmentBytes(&fog, length: MemoryLayout<WorldDepthFogUniforms>.stride, index: 0)
@@ -1209,14 +1219,19 @@ final class MetalRenderer {
             enc.setFragmentTexture(fogTex, index: 0)
             enc.setFragmentTexture(depthTex, index: 1)
             enc.setFragmentSamplerState(sampler, index: 0)
-            struct SsaoU { var invResolution: SIMD2<Float>; var radiusPx: Float; var strength: Float; var bias: Float }
+            struct SsaoU {
+                let invResolution: SIMD2<Float>
+                let radiusPx, strength, bias: Float
+                let mistBank: UInt32
+            }
             let inv = SIMD2<Float>(1.0 / Float(max(1, aoTex.width)), 1.0 / Float(max(1, aoTex.height)))
             let ssaoStrength = renderState.ssaoEnabled ? max(0.0, renderState.ssaoStrength) : 0.0
             var su = SsaoU(
                 invResolution: inv,
                 radiusPx: max(0.25, renderState.ssaoRadiusPx),
                 strength: ssaoStrength,
-                bias: max(0.0001, renderState.ssaoBias)
+                bias: max(0.0001, renderState.ssaoBias),
+                mistBank: mistBank
             )
             enc.setFragmentBytes(&su, length: MemoryLayout<SsaoU>.stride, index: 0)
             setPicture(enc, in: fogTex, content, index: 1)
@@ -1381,7 +1396,7 @@ final class MetalRenderer {
             }
             // Resolve dependencies before opening either the normal or the overlay encoder.
             let character: CharacterDraw?
-            if frame.showsTraveller && renderState.use3DCharacter {
+            if frame.showsHeroine && renderState.use3DCharacter {
                 guard let renderer = renderState.character3DRenderer,
                       let pipeline = renderer.usesAuthoredSurfaces ? authoredCharacterPipelineState : skinPipelineState else {
                     throw .scenery("人物渲染管线未能建立")

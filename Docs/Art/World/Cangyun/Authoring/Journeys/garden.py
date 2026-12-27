@@ -3,6 +3,7 @@
 from math import cos, sin, tau
 
 from mathutils import Vector
+from blossom import bough
 
 
 def blades(m, xyz, height, rng, *, stems=13, keys=("willow", "reed", "spruce"), flower=None):
@@ -185,7 +186,7 @@ def tree(m, xyz, height, rng, *, species="pine", full=True, fine=False):
         "maple": ("autumn", "wheat", "bud"),
         "snow": ("pine", "spruce", "snow"),
     }
-    palette = palettes[species]
+    palette = palettes[species] if species != "peach" else None
     for i in range(11 if full else 7):
         a = i * 2.3999 + rng.uniform(-0.27, 0.27)
         lateral = Vector((-sin(a), cos(a), 0))
@@ -212,6 +213,9 @@ def tree(m, xyz, height, rng, *, species="pine", full=True, fine=False):
             if j:
                 m.pole("bark", hinge, point, r * 0.184, r * 0.041, 5)
             size = height * rng.uniform(0.094, 0.186) * (1.0 if full else 1.36)
+            if species == "peach":
+                bough(m, point, (size, size * 0.93, size * 0.65), rng, fine=fine)
+                continue
             tuft(
                 m,
                 point,
@@ -250,7 +254,10 @@ def tree(m, xyz, height, rng, *, species="pine", full=True, fine=False):
                                     m.point(centre + lateral * side * width * 4.0 - Vector((0, 0, 0.058))),
                                 )
                         previous = centre
-    tuft(m, spine[-1], (height * 0.176, height * 0.18, height * 0.099), rng, palette=palette, density=77)
+    if species == "peach":
+        bough(m, spine[-1], (height * 0.164, height * 0.171, height * 0.091), rng, fine=fine)
+    else:
+        tuft(m, spine[-1], (height * 0.176, height * 0.18, height * 0.099), rng, palette=palette, density=77)
 
 
 def flowers(m, xyz, rng, *, heads=7):

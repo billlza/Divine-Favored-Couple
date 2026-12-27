@@ -1,0 +1,23 @@
+{
+  "version": 3,
+  "id": "sword_mist",
+  "spawn": {
+    "x": 1,
+    "distance": -38
+  },
+  "pavingStartsAt": -11,
+  "stations": [
+    {"distance": -43, "left": -0.85, "right": 3.87, "height": 1.64, "district": "圣山 · 山巅"},
+    {"distance": -31, "left": -0.98, "right": 3.34, "height": 2.91},
+    {"distance": -26, "left": -1.928, "right": 3.368, "height": 3.89, "district": "圣山 · 剑意雾海"},
+    {"distance": -17, "left": -4.573, "right": 1.247, "height": 4.36},
+    {"distance": -8, "left": -4.85, "right": 0.67, "height": 4.46, "district": "雾海 · 深处"},
+    {"distance": 1, "left": -3.24, "right": 2.68, "height": 4.64},
+    {"distance": 6, "left": -1.921, "right": 3.861, "height": 4.638, "district": "雾海 · 雾散"},
+    {"distance": 14, "left": -1.596, "right": 3.84, "height": 4.326},
+    {"distance": 20, "left": -2.16, "right": 2.16, "height": 4.211, "district": "雾海 · 雪中桃林"},
+    {"distance": 27, "left": -1.68, "right": 1.68, "height": 4.211},
+    {"distance": 30.28, "left": -1.612, "right": 1.612, "height": 4.211, "district": "桃林 · 百年一局"},
+    {"distance": 31.86, "left": -1.61, "right": 1.61, "height": 4.211}
+  ]
+}

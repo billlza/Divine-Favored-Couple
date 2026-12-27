@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "demon_tower.descent.inspect",
+      "position": {
+        "x": -1.049,
+        "y": 5.217,
+        "z": 21.22
+      },
+      "radius": 4.812,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "俯看塔底",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "demon_tower.descent"
+    },
+    {
+      "id": "demon_tower.swarm.inspect",
+      "position": {
+        "x": 2.634,
+        "y": 2.884,
+        "z": 5.07
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿外圈靠近",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "demon_tower.swarm"
+    },
+    {
+      "id": "demon_tower.appetite.inspect",
+      "position": {
+        "x": -0.316,
+        "y": 2.66,
+        "z": -12.5
+      },
+      "radius": 4.79,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看乌鳄如何招架",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "demon_tower.appetite"
+    }
+  ]
+}

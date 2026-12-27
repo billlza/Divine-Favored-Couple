@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "thunder_basin.scorch",
+      "lines": [
+        {
+          "id": "thunder_basin.scorch.note",
+          "speaker": "雷劫已过",
+          "text": "云开了。循着焦土由外向里走，连草木的根也难以辨认。"
+        }
+      ]
+    },
+    {
+      "id": "thunder_basin.glass",
+      "lines": [
+        {
+          "id": "thunder_basin.glass.note",
+          "speaker": "砂石熔成的亮面",
+          "text": "雷击留下的高温熔化了砂石。站在背光的一面，黑地上能看清一道道冷却后的光泽。"
+        }
+      ]
+    },
+    {
+      "id": "thunder_basin.petals",
+      "lines": [
+        {
+          "id": "thunder_basin.petals.note",
+          "speaker": "花落成形",
+          "text": "雷坑深不见底。白衣剑修从桃花瓣中现出身影，低头向坑底看去。"
+        }
+      ]
+    }
+  ]
+}

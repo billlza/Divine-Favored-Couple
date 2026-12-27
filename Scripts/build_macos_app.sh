@@ -102,7 +102,7 @@ resources="$RESOURCES_DIR/DivineFavoredCouple_DivineFavoredCoupleApp.bundle"
 if [ -d "$resources/Contents/Resources" ]; then
   resources="$resources/Contents/Resources"
 fi
-for shader in Shaders.metal WalkLighting.metal Daylight.metalh SwordLighting.metalh JourneyLighting.metalh; do
+for shader in Shaders.metal WalkLighting.metal Daylight.metalh SwordLighting.metalh JourneyLighting.metalh JourneyWeather.metalh; do
   cmp "$ROOT_DIR/Sources/DivineFavoredCoupleApp/Rendering/$shader" "$resources/$shader"
 done
 # A reused build directory can contain an older embedded resource bundle.

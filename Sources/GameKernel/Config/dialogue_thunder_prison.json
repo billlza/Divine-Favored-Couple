@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "thunder_prison.cape",
+      "lines": [
+        {
+          "id": "thunder_prison.cape.note",
+          "speaker": "一步之遥",
+          "text": "风撩起陈怀安破碎的衣摆。他才跨出这一步，身后便是那座原本要取他性命的雷狱。"
+        }
+      ]
+    },
+    {
+      "id": "thunder_prison.turn",
+      "lines": [
+        {
+          "id": "thunder_prison.turn.note",
+          "speaker": "回身",
+          "text": "他没有走远。转过身再望来时，目光里已找不到一点醉意。"
+        }
+      ]
+    },
+    {
+      "id": "thunder_prison.circle",
+      "lines": [
+        {
+          "id": "thunder_prison.circle.note",
+          "speaker": "反噬",
+          "text": "布阵的三十六名雷将都在这里。雷狱没能困住陈怀安，布阵的人反受其害。"
+        }
+      ]
+    }
+  ]
+}

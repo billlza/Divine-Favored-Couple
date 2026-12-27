@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "coliseum.registration.inspect",
+      "position": {
+        "x": -2.312,
+        "y": 7.63,
+        "z": 27.38
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看报名台前的来客",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "coliseum.registration"
+    },
+    {
+      "id": "coliseum.opening.inspect",
+      "position": {
+        "x": 2.61,
+        "y": 2.52,
+        "z": -5.378
+      },
+      "radius": 5.54,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看第一场的出招",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "coliseum.opening"
+    },
+    {
+      "id": "coliseum.third.inspect",
+      "position": {
+        "x": 0.274,
+        "y": 2.52,
+        "z": -22.51
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看另一日的对手",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "coliseum.third"
+    }
+  ]
+}

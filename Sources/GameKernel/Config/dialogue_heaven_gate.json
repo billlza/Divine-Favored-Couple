@@ -1,0 +1,36 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "heaven_gate.stairs",
+      "lines": [
+        {
+          "id": "heaven_gate.stairs.note",
+          "speaker": "天已变了",
+          "text": "林灵零和赵英站在青铜巨门下。她们望了许久，眼前的天和从前全然不同。"
+        }
+      ]
+    },
+    {
+      "id": "heaven_gate.gun",
+      "lines": [
+        {
+          "id": "heaven_gate.gun.note",
+          "speaker": "失手",
+          "text": "林灵零倚着巨门，枪从指间滑落。她伸手去碰身边的赵英，想确认自己没有在做梦。"
+        }
+      ]
+    },
+    {
+      "id": "heaven_gate.cranes",
+      "lines": [
+        {
+          "id": "heaven_gate.cranes.note",
+          "speaker": "新天",
+          "text": "成群的白鹤驮着修士掠过浮山。高处的剑光拖着白痕，久久不散。"
+        }
+      ]
+    }
+  ]
+}

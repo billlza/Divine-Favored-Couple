@@ -11,19 +11,56 @@ from pxr import Usd, UsdGeom, UsdShade
 from verify_walk_assets import ART, ROOT, WALK, digest, mesh_buffer
 
 sys.path[:0] = [str(ART / "Journeys"), str(ART / "Atlas")]
-from book import ATLAS, MODELS, SITES, route_file
+from book import ATLAS, MODELS, SITES, route_file, PathProfile
+from clearance import sweep
 from verify_atlas import SHOTS, check_mesh
 
 APP = ROOT / "Sources/DivineFavoredCoupleApp"
 KERNEL = ROOT / "Sources/GameKernel"
 LAYOUT = np.dtype([("shape", "<f4", 8), ("tint", "<f2", 4)])
 ANCHORS = {
+    "coliseum": {"sequence"},
+    "heaven_gate": {"sequence"},
+    "kunlun_peak": {"sequence"},
+    "farewell": {"sequence"},
+    "thunder_prison": {"sequence"},
+    "undercourt": {"sequence"},
+    "thunder_basin": {"sequence"},
+    "demon_tower": {"sequence"},
+    "tiger_spire": {"sequence"},
+    "gale": {"sequence"},
+    "sky_barge": {"sequence"},
+    "sword_mist": {"sequence"},
+    "cloud_kiosk": {"sequence"},
+    "peach_isle": {"sequence"},
+    "tiger_sword": {"sequence"},
+    "vault": {"sequence"},
+    "zhenwu": {"sequence"},
     "jiange": {"flyingSword"},
     "zhongzhou": {"westernPeak", "easternPeak"},
     "wedding": {"escort"},
     "canglan": {"speaker"},
 }
 REQUIRED = {
+    "cloud_kiosk": {"alpine"},
+    "coliseum": {"worldRing", "flags"},
+    "demon_tower": {"pelt", "swallowed"},
+    "farewell": {"petals", "ribbons", "silk"},
+    "gale": {"bulwark", "polished", "sprayFoam", "squall", "stormSea"},
+    "heaven_gate": {"cascade", "cloudTrace", "cloudDeck", "water"},
+    "kunlun_peak": {"cascade", "drift", "alpine", "cloudDeck"},
+    "nightclub": {"polished"},
+    "peach_isle": {"petals", "water"},
+    "shelter": {"rune"},
+    "sky_barge": {"windSail", "cloudDeck"},
+    "sword_mist": {"flakes", "petals", "snow"},
+    "thunder_basin": {"condense", "polished", "petals"},
+    "thunder_prison": {"discharge", "flags"},
+    "tiger_spire": {"pelt", "windSail"},
+    "tiger_sword": {"water", "flags"},
+    "undercourt": {"divination", "stars", "polished"},
+    "vault": {"rune"},
+    "zhenwu": {"flags"},
     "wanqing": {"water"},
     "qingyun": {"burst"},
     "zhongzhou": {"vortex"},
@@ -49,6 +86,16 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
+def check_chapter_sources(references, guide):
+    """Chapter numbers can repeat. Check the reader address on that exact row."""
+    table = guide.split("## 可行走段落", 1)[-1].split("\n## ", 1)[0]
+    rows = [row for row in table.splitlines() if row.startswith("| [")]
+    require(len(rows) == len(references), "Catalogue and journey guide length differ")
+    for row, (guide_row, reader) in enumerate(zip(rows, references, strict=True), 1):
+        links = re.findall(r"\(https://fanqienovel\.com/reader/(\d+)\)", guide_row.split("|")[1])
+        require(reader in links, f"Missing reader {reader} at catalogue row {row}")
+
+
 def catalog():
     """Every footprint has a model, a ground profile, a published source and a view."""
     expected = set(SITES) | {"pingxi"}
@@ -69,6 +116,8 @@ def catalog():
         r'stop\(\.\w+,\s*"[^"]+",\s*"[^"]+",\s*"(\d+)"', (KERNEL / "World/CangyunJourney.swift").read_text()
     )
     require(len(references) == len(set(references)) == len(ids), "Missing or repeated novel reader ID")
+
+    check_chapter_sources(references, (ROOT / "Docs/Narrative/CANGYUN_JOURNEY.md").read_text())
     # Swift and Metal must agree on the integer sent to the shader for every finish.
     shader = (APP / "Rendering/JourneyLighting.metalh").read_text().split("enum class JourneySurface", 1)[1]
     kinds = [key.strip() for key in shader.split("{", 1)[1].split("}", 1)[0].split(",")]
@@ -124,6 +173,30 @@ def vista(name, source, triangles):
     return used
 
 
+def verify_coat(name, manifest, tint, indices):
+    """Partial guard-hair colours must not bleach all of the parent's materials."""
+    if name not in {"tiger_spire", "demon_tower"}:
+        return
+    required = "Detail_ochreFur" if name == "tiger_spire" else "Detail_sable"
+    total = 0
+    for part, material in zip(manifest["parts"], manifest["materials"], strict=True):
+        if material["name"] == "Detail_iron":
+            start = part["firstIndex"]
+            weight = tint[indices[start : start + part["indexCount"]], 3]
+            require(not np.any(weight), f"{name}: paint overrides iron texture")
+        if material["name"] != required:
+            continue
+        start = part["firstIndex"]
+        colour = tint[indices[start : start + part["indexCount"]]]
+        dye = colour[colour[:, 3] > 0.8, :3].astype(np.float32)
+        if not len(dye):
+            continue
+        ceiling = np.array(material["color"][:3])
+        require(np.all(dye <= ceiling + 0.002), f"{name}: paint bleaches {required}")
+        total += np.count_nonzero(dye[:, 0] < 0.83 * ceiling[0])
+    require(total > 1200, f"{name}: missing dyed guard hairs on {required}")
+
+
 def buffers(name, manifest):
     require(
         manifest["bufferEncoding"] == "zlib" and manifest["vertexStride"] == LAYOUT.itemsize,
@@ -148,6 +221,7 @@ def buffers(name, manifest):
         f"{name}: invalid vertex or index",
     )
     require(np.max(np.abs(values[:, 6:8])) <= 1.00001, f"{name}: invalid octahedral normal")
+    verify_coat(name, manifest, tint, indices)
     ao = values[:, 3]
     require(
         0 <= ao.min() and 0.1 < ao.max() <= 1 and np.count_nonzero(ao > 0.01) > 1000,
@@ -158,7 +232,109 @@ def buffers(name, manifest):
         a, b, c = (values[idx, :3] for idx in faces.T)
         area = np.linalg.norm(np.cross(b - a, c - a), axis=1)
         require(np.all(area > 1e-11), f"{name}: collapsed face near index {start}")
+    if "motion" in manifest:
+        steps = sweep(PathProfile(name), manifest, values, indices)
+        print(f"{name}: {steps:,} rigid poses checked at 48 Hz")
     return length
+
+
+def check_motion(name, doc, expected):
+    require(("motion" in doc) == expected, f"{name}: missing or unexpected keyframes")
+    for part in doc["parts"]:
+        require(("track" in part) == (part.get("anchor") == "sequence"), f"{name}: invalid bone binding")
+    if not expected:
+        return
+    clip = doc["motion"]
+    focus = np.asarray(clip["focus"])
+    tracks = clip["tracks"]
+    require(
+        clip["fps"] == 24 and 0.1 <= clip["radius"] <= 150 and focus.shape == (3,) and np.linalg.norm(focus) < 1000,
+        f"{name}: invalid animation clock or shadow projection",
+    )
+    require(
+        1 <= len(tracks) <= 64
+        and len({track["name"] for track in tracks}) == len(tracks)
+        and {part["track"] for part in doc["parts"] if "track" in part} == set(range(len(tracks))),
+        f"{name}: unused or missing motion tracks",
+    )
+    data = np.asarray([track["samples"] for track in tracks], dtype=float)
+    pivot = np.asarray([track["pivot"] for track in tracks], dtype=float)
+    require(
+        pivot.shape == (len(tracks), 3) and (np.linalg.norm(pivot, axis=1) < 1000).all(),
+        f"{name}: invalid joint centres",
+    )
+    require(
+        data.ndim == 3
+        and data.shape[2] == 7
+        and 2 <= data.shape[1] <= 481
+        and 0 <= clip["still"] < data.shape[1]
+        and np.isfinite(data).all(),
+        f"{name}: bad motion channels",
+    )
+    for track in tracks:
+        require(1 <= len(track["name"].encode("utf-8")) <= 128, f"{name}: invalid track label")
+        if "appearance" in track:
+            a, b, c, d = track["appearance"]
+            end = (data.shape[1] - 1) / clip["fps"]
+            require(
+                0 <= a <= b < c <= d <= end and (a < b or a == 0) and (c < d or d == end),
+                f"{name}: invalid appearance",
+            )
+    q = data[:, :, 3:]
+    require(
+        np.allclose(np.linalg.norm(q, axis=2), 1, atol=0.0001)
+        and (np.linalg.norm(data[:, :, :3], axis=2) <= 300).all(),
+        f"{name}: nonrigid animation",
+    )
+    reference = data[:, clip["still"], :]
+    require(np.allclose(reference[:, :6], 0, atol=0.0001), f"{name}: atlas frame is not the reference pose")
+    require(np.any(abs(data[:, :, :6]) > 0.001), f"{name}: no joint moves")
+    # Discontinuities larger than 90 degrees between two film frames are
+    # either a flipped interpolation or a prop teleport, both visible in play.
+    delta = abs((q[:, 1:] * q[:, :-1]).sum(axis=2))
+    require((delta > np.sqrt(0.5)).all(), f"{name}: discontinuous angular motion")
+
+
+def validate_lighting(name, rig):
+    """Mirror the specialisation and physical ranges the Metal pass reads."""
+    sources = rig["lamps"]
+    require(len(sources) <= 192, f"{name}: too many lights")
+    if sources:
+        values = np.asarray(sources, dtype=float)
+        require(
+            values.shape == (len(sources), 4)
+            and np.isfinite(values).all()
+            and (abs(values[:, :3]) <= 1000).all()
+            and (0.01 <= values[:, 3]).all()
+            and (values[:, 3] <= 180).all(),
+            f"{name}: invalid lamps",
+        )
+    require(("swell" in rig) == (name == "gale"), f"{name}: inconsistent sea state")
+    if "swell" in rig:
+        require(0.01 <= rig["swell"] <= 1.0, f"{name}: invalid swell")
+    require(("mistBank" in rig) == (name == "sword_mist"), f"{name}: inconsistent mist volume")
+    if "mistBank" in rig:
+        near, far, edge, extinction = rig["mistBank"]
+        require(
+            -1000 <= near < far <= 1000
+            and 0.1 <= edge <= 100
+            and far - near >= 2 * edge
+            and 0.001 <= extinction <= 2,
+            f"{name}: invalid bank",
+        )
+    if "landmarkCount" in rig:
+        count = rig["landmarkCount"]
+        require(
+            type(count) is int and 1 <= count <= min(4, len(rig["lamps"])), f"{name}: invalid fixed lamp budget"
+        )
+    if "lampColors" in rig:
+        colors = np.asarray(rig["lampColors"], dtype=float)
+        require(
+            colors.shape == (len(rig["lamps"]), 3)
+            and np.isfinite(colors).all()
+            and ((colors >= 0) & (colors <= 4)).all(),
+            f"{name}: invalid local light palette",
+        )
 
 
 def check(name, kinds):
@@ -173,6 +349,9 @@ def check(name, kinds):
     require(doc["sourceAtlasSHA256"] == digest(ATLAS / (name + ".usdc")), f"{name}: wrong USD stage")
     require(doc["sky"] == name + ".sky.png", f"{name}: wrong panorama")
     tile(ATLAS, doc["sky"])
+    check_motion(name, doc, "sequence" in ANCHORS.get(name, set()))
+    rig = doc["lighting"]
+    validate_lighting(name, rig)
     lengths = len(doc["parts"])
     require(
         1 <= lengths <= 256 and len(doc["instances"]) == len(doc["materials"]) == lengths, f"{name}: part mismatch"

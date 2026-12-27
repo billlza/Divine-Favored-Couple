@@ -1,0 +1,51 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "heaven_gate.stairs.inspect",
+      "position": {
+        "x": 0.497,
+        "y": 10.155,
+        "z": 19.614
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走上巨门前的石阶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "heaven_gate.stairs"
+    },
+    {
+      "id": "heaven_gate.gun.inspect",
+      "position": {
+        "x": -2.74,
+        "y": 13.16,
+        "z": -3.176
+      },
+      "radius": 6.063,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看枪落在石阶上",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "heaven_gate.gun"
+    },
+    {
+      "id": "heaven_gate.cranes.inspect",
+      "position": {
+        "x": 0.142,
+        "y": 15.507,
+        "z": -23.71
+      },
+      "radius": 5.967,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "仰望浮山和鹤群",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "heaven_gate.cranes"
+    }
+  ]
+}

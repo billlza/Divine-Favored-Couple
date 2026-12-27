@@ -18,7 +18,7 @@ def read_array(data, field, components, dtype=np.float32):
     return result.reshape(-1, components)
 
 
-def evaluated_parts(obj, register, *, eyelids=None, probe=None):
+def evaluated_parts(obj, register, *, eyelids=None, probe=None, overlay=None):
     mesh = obj.to_mesh()
     try:
         mesh.calc_loop_triangles()
@@ -77,6 +77,10 @@ def evaluated_parts(obj, register, *, eyelids=None, probe=None):
                 elif "walk_exposure" in material:
                     block[:, 9:12] = tint
                     block[:, 12] = 1 - material["walk_exposure"] * pigment[:, 3]
+                elif overlay is not None and attribute.name == overlay:
+                    # Sparse overlays carry the actual paint coverage. Leave
+                    # unpainted corners to the material, including its scan.
+                    block[:, 9:13] = pigment
                 else:
                     block[:, 9:12] = tint
                     block[:, 12] = .38 if material.get("walk_texture") else 1
