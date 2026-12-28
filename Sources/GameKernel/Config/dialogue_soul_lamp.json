@@ -1,0 +1,126 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "soul_lamp.buzz",
+      "lines": [
+        {
+          "id": "soul_lamp.buzz.note",
+          "speaker": "试问",
+          "text": "潭心的暮丛雨还在琢磨，岸上已经议论开了。"
+        }
+      ]
+    },
+    {
+      "id": "soul_lamp.rice",
+      "lines": [
+        {
+          "id": "soul_lamp.rice.note",
+          "speaker": "诚实",
+          "text": "有人认定，剑魂是想试试答题的人是否诚实。"
+        }
+      ]
+    },
+    {
+      "id": "soul_lamp.shop",
+      "lines": [
+        {
+          "id": "soul_lamp.shop.note",
+          "speaker": "茶客",
+          "text": "茶楼中的庄家也在推敲，这话到底该怎么解。"
+        }
+      ]
+    },
+    {
+      "id": "soul_lamp.thought",
+      "lines": [
+        {
+          "id": "soul_lamp.thought.note",
+          "speaker": "第一关",
+          "text": "暮丛雨担心，第一关没有合格，往后即使都答对了也未必能参悟剑意。"
+        }
+      ]
+    },
+    {
+      "id": "soul_lamp.trial",
+      "lines": [
+        {
+          "id": "soul_lamp.trial.note",
+          "speaker": "试剑",
+          "text": "水光里是暮丛雨。他正对着剑魂的考验。"
+        }
+      ]
+    },
+    {
+      "id": "soul_lamp.blade",
+      "lines": [
+        {
+          "id": "soul_lamp.blade.note",
+          "speaker": "道具",
+          "text": "还有人惦记灵器飞剑。陈怀安听得无话可说，他看得出那只是件道具。"
+        }
+      ]
+    },
+    {
+      "id": "soul_lamp.signal",
+      "lines": [
+        {
+          "id": "soul_lamp.signal.note",
+          "speaker": "魂灯",
+          "text": "七天前，真人的魂灯又闪了起来。那是李自平到这里来的缘故。"
+        }
+      ]
+    },
+    {
+      "id": "soul_lamp.footsteps",
+      "lines": [
+        {
+          "id": "soul_lamp.footsteps.note",
+          "speaker": "来人",
+          "text": "李自平没把旁人的目光放在心上。他要找回真人的剑魂。"
+        }
+      ]
+    },
+    {
+      "id": "soul_lamp.pair",
+      "lines": [
+        {
+          "id": "soul_lamp.pair.note",
+          "speaker": "剑意",
+          "text": "李自平认得这阴阳剑意。他确信，剑魂与真人有关。"
+        }
+      ]
+    },
+    {
+      "id": "soul_lamp.third",
+      "lines": [
+        {
+          "id": "soul_lamp.third.note",
+          "speaker": "松口气",
+          "text": "第三题总算正常了些。李自平松了口气，他修仙以前还有个小李诗仙的名号。"
+        }
+      ]
+    },
+    {
+      "id": "soul_lamp.keeper",
+      "lines": [
+        {
+          "id": "soul_lamp.keeper.note",
+          "speaker": "旁听",
+          "text": "有人准备看三位如何作答，自己在旁记下。"
+        }
+      ]
+    },
+    {
+      "id": "soul_lamp.departure",
+      "lines": [
+        {
+          "id": "soul_lamp.departure.note",
+          "speaker": "猜想",
+          "text": "李自平猜测，这考验是要选一个能唤醒真人的人。"
+        }
+      ]
+    }
+  ]
+}

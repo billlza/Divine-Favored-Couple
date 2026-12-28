@@ -5,6 +5,9 @@ import simd
 /// A take and its cast share a clock and a field note. A stationary close-up
 /// and the phone's moving glass continue to use their inspection lenses.
 struct ChapterReplay: Sendable {
+    /// The camera remains bounded even when two takes share a longer cast.
+    static let maximumTakeSamples = 20 * 24 + 1
+
     struct Take: Decodable, Sendable {
         let note: String
         private let samples: [CameraPose]
@@ -17,7 +20,7 @@ struct ChapterReplay: Sendable {
             var rows = try record.nestedUnkeyedContainer(forKey: .samples)
             var cameras: [CameraPose] = []
             while !rows.isAtEnd {
-                guard cameras.count < 481 else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+                guard cameras.count < ChapterReplay.maximumTakeSamples else { throw CangyunRuntimeScene.LoadError.invalidAsset }
                 var row = try rows.nestedUnkeyedContainer()
                 let eye = try SIMD3<Float>(row.decode(Float.self), row.decode(Float.self), row.decode(Float.self))
                 let aim = try SIMD3<Float>(row.decode(Float.self), row.decode(Float.self), row.decode(Float.self))
@@ -156,6 +159,46 @@ struct ChapterReplay: Sendable {
             .init("crystal_crossing.glass", "回看水晶入屏"),
             .init("crystal_crossing.again", "回看静室掩门")
         ]
+        case .springWitness: [
+            .init("spring_witness.lean", "回看长春功与一柄剑")
+        ]
+        case .twoSkies: [
+            .init("two_skies.awe", "回看银河倒卷")
+        ]
+        case .moonRescue: [
+            .init("moon_rescue.lids", "回看岳千池初醒")
+        ]
+        case .heldAnswer: [
+            .init("held_answer.ask", "回看两次迟疑")
+        ]
+        case .baitPlan: [
+            .init("bait_plan.boast", "回看元尊道体与旧誓")
+        ]
+        case .bareScroll: [
+            .init("bare_scroll.tablet", "回看两人的所见")
+        ]
+        case .soulLamp: [
+            .init("soul_lamp.trial", "回看清水潭问剑")
+        ]
+        case .invertedPool: [
+            .init("inverted_pool.floor", "回看潭下试问")
+        ]
+        case .partingBank: [
+            .init("parting_bank.vanish", "回看岸上的两种选择")
+        ]
+        case .riverPass: [
+            .init("river_pass.sword", "回看横剑与雄关")
+        ]
+        case .returningFlame: [
+            .init("returning_flame.fist", "回看离渊回焰")
+        ]
+        case .mutedJade: [
+            .init("muted_jade.aside", "回看传音急讯")
+        ]
+        case .zhenwuArray: [
+            .init("zhenwu_array.order", "回看真武误击"),
+            .init("zhenwu_array.elders", "回看七人服种")
+        ]
         case .yaochiCell: [.init("yaochi_cell.look", "回看隔栏对质")]
         case .yaochiFurnace: [.init("yaochi_furnace.dust", "回看试丹")]
         case .danRuins: [.init("dan_ruins.thanks", "回看三叩首")]
@@ -283,6 +326,11 @@ struct ChapterReplay: Sendable {
 
         let intervals = try cue.intervals(fps: motion.fps, sampleCount: track.samples.count)
         guard intervals.count == shots.count else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        if track.samples.count > maximumTakeSamples {
+            guard let takes, takes.count == 2,
+                  takes[0].camera(at: Float(intervals[0].frames.count - 1)) == takes[1].camera(at: 0)
+            else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        }
         let guide = try JourneyGuide(route: walkway)
         var lenses = (takes ?? []).makeIterator()
         return try zip(shots, intervals).map { shot, interval in

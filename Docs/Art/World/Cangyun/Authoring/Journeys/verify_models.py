@@ -80,7 +80,7 @@ def verify(name):
                 or not compare(a["samples"], b["samples"])
             ):
                 raise ValueError(f"{name}: stale joint poses in {a['name']}")
-    if name in {"tianquan", "quiet_reply", "array_edge", "silent_peak", "spirit_sight", "crystal_crossing"}:
+    if name in {"tianquan", "quiet_reply", "array_edge", "silent_peak", "spirit_sight", "crystal_crossing", "bait_plan", "held_answer"}:
         from native_performance import native_take
         from native_contact import NativeSkin, recovery, supports
 
@@ -106,6 +106,12 @@ def verify(name):
         if name == "crystal_crossing":
             from seated_checks import verify_seat
             verify_seat(scene, actor, saved["costume"])
+        elif name == "bait_plan":
+            from apology_checks import question
+            question(scene, actor, clip)
+        elif name == "held_answer":
+            from apology_checks import reply
+            reply(scene, actor, clip)
         elif name == "tianquan":
             recovery(actor)
             supports(scene, actor)
@@ -167,6 +173,26 @@ def verify(name):
         else:
             stand_checks.check_cabinet(scene, clip)
             stand_checks.eye_line(scene,clip,manifest["replays"][-1])
+    if name == "river_pass":
+        from pass_checks import sword
+
+        sword(scene,clip,manifest)
+    if name == "inverted_pool":
+        from case_checks import pressing
+
+        pressing(scene,clip)
+    if name == "zhenwu_array":
+        from court_contact import court
+
+        court(scene, clip)
+    if name == "moon_rescue":
+        from dream_checks import inspect_dream
+
+        inspect_dream(scene, clip, manifest)
+    if name == "spring_witness":
+        from spring_checks import inspect_support
+
+        inspect_support(scene, clip)
     if name == "crystal_crossing":
         from pull_checks import inspect_transfer
 

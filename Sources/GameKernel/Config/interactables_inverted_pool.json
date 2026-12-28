@@ -1,0 +1,171 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "inverted_pool.light.inspect",
+      "position": {
+        "x": -0.131,
+        "y": 10.363,
+        "z": 51.13
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走下水幕",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "inverted_pool.light"
+    },
+    {
+      "id": "inverted_pool.still.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 7.463,
+        "z": 25.717
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "驻足",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "inverted_pool.still"
+    },
+    {
+      "id": "inverted_pool.floor.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 7.693,
+        "z": -8.317
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走进水波",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "inverted_pool.floor"
+    },
+    {
+      "id": "inverted_pool.waves.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 7.693,
+        "z": -11.03
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看脚下",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "inverted_pool.waves"
+    },
+    {
+      "id": "inverted_pool.fish.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 7.693,
+        "z": -13.73
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看太极",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "inverted_pool.fish"
+    },
+    {
+      "id": "inverted_pool.back.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 7.693,
+        "z": -16.43
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "辨背影",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "inverted_pool.back"
+    },
+    {
+      "id": "inverted_pool.box.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 7.693,
+        "z": -19.13
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看右手",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "inverted_pool.box"
+    },
+    {
+      "id": "inverted_pool.voice.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 7.693,
+        "z": -21.83
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听老人开口",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "inverted_pool.voice"
+    },
+    {
+      "id": "inverted_pool.again.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 7.693,
+        "z": -24.53
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "候回答",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "inverted_pool.again"
+    },
+    {
+      "id": "inverted_pool.away.inspect",
+      "position": {
+        "x": -0.13,
+        "y": 7.463,
+        "z": -37.41
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望水波",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "inverted_pool.away"
+    },
+    {
+      "id": "inverted_pool.surface.inspect",
+      "position": {
+        "x": 0.717,
+        "y": 10.283,
+        "z": -76.03
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "向水面去",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "inverted_pool.surface"
+    }
+  ]
+}

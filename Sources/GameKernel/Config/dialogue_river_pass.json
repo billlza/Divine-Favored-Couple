@@ -1,0 +1,136 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "river_pass.sun",
+      "lines": [
+        {
+          "id": "river_pass.sun.note",
+          "speaker": "落日",
+          "text": "陈怀安面前，落日的颜色铺满了天边。"
+        }
+      ]
+    },
+    {
+      "id": "river_pass.listen",
+      "lines": [
+        {
+          "id": "river_pass.listen.note",
+          "speaker": "焚音",
+          "text": "远处的声音穿透了焚音。"
+        }
+      ]
+    },
+    {
+      "id": "river_pass.gather",
+      "lines": [
+        {
+          "id": "river_pass.gather.note",
+          "speaker": "聚意",
+          "text": "散在四周的剑意正在收拢。"
+        }
+      ]
+    },
+    {
+      "id": "river_pass.sword",
+      "lines": [
+        {
+          "id": "river_pass.sword.note",
+          "speaker": "沉江",
+          "text": "陈怀安抽出沉江，横剑在前。"
+        }
+      ]
+    },
+    {
+      "id": "river_pass.draw",
+      "lines": [
+        {
+          "id": "river_pass.draw.note",
+          "speaker": "拔剑",
+          "text": "眼前只有挺直的剑和持剑的人。"
+        }
+      ]
+    },
+    {
+      "id": "river_pass.level",
+      "lines": [
+        {
+          "id": "river_pass.level.note",
+          "speaker": "无光",
+          "text": "没有剑光，也不见剑气。"
+        }
+      ]
+    },
+    {
+      "id": "river_pass.hair",
+      "lines": [
+        {
+          "id": "river_pass.hair.note",
+          "speaker": "静止",
+          "text": "银发和衣摆都定住了。"
+        }
+      ]
+    },
+    {
+      "id": "river_pass.pass",
+      "lines": [
+        {
+          "id": "river_pass.pass.note",
+          "speaker": "雄关",
+          "text": "周围的修士望向陈怀安身后，竟看见绵延的雄关。"
+        }
+      ]
+    },
+    {
+      "id": "river_pass.river",
+      "lines": [
+        {
+          "id": "river_pass.river.note",
+          "speaker": "长河",
+          "text": "落日下，长河从群山之间经过。"
+        }
+      ]
+    },
+    {
+      "id": "river_pass.horizon",
+      "lines": [
+        {
+          "id": "river_pass.horizon.note",
+          "speaker": "山道",
+          "text": "笔直的山道一直伸到高处。"
+        }
+      ]
+    },
+    {
+      "id": "river_pass.below",
+      "lines": [
+        {
+          "id": "river_pass.below.note",
+          "speaker": "关下",
+          "text": "从关下回望，持剑人还立在原处。"
+        }
+      ]
+    },
+    {
+      "id": "river_pass.gate",
+      "lines": [
+        {
+          "id": "river_pass.gate.note",
+          "speaker": "剑阁",
+          "text": "剑阁一带的雄关高险陡峭。"
+        }
+      ]
+    },
+    {
+      "id": "river_pass.end",
+      "lines": [
+        {
+          "id": "river_pass.end.note",
+          "speaker": "余晖",
+          "text": "日光将尽，关外的山与河仍在眼前。"
+        }
+      ]
+    }
+  ]
+}

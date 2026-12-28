@@ -5,6 +5,7 @@ Use a straight stride on the side path and sample its real longitudinal
 profile under each outsole, including the break at the top of the ascent.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from math import sin, cos, atan, tau, pi
 from random import Random
@@ -143,6 +144,7 @@ class ProcessionPath:
 
     rest: tuple[int, int] | None = None
     departure_frames: int | None = None
+    settle: Callable | None = None
 
     def runs(self):
         """An optional rest names the number of full steps before
@@ -262,6 +264,17 @@ class ProcessionPath:
             for s in SIDES:
                 locked = feet[s][0][1:]
                 feet[s] = [(t, *locked) for t in before] + feet[s]
+        if self.settle is not None:
+            # A shift after the last step still needs a complete knee
+            # solve. Each change is relative to the same planted pose.
+            hip = keys[-1][1:]
+            soles = {side: feet[side][-1][1:] for side in SIDES}
+            for tick in range(self.finish + 1, 1 + round(end * FPS)):
+                t = tick / FPS
+                body, shoes = self.settle(t, hip, soles)
+                keys.append((t, *body))
+                for s in SIDES:
+                    feet[s].append((t, *shoes[s]))
         root = joint(label + " | stride", a, keys)
         boots = {s: joint(f"{label} | sole {s:+}", a, feet[s]) for s in SIDES}
         leg_pair(label, a, keys, feet, end, prelude=prelude)

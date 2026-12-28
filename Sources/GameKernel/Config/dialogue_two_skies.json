@@ -1,0 +1,96 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "two_skies.ridge",
+      "lines": [
+        {
+          "id": "two_skies.ridge.note",
+          "speaker": "林海",
+          "text": "山道伸入密林。登到高处，能从另一面回望玉瑶真人方才见到的景象。"
+        }
+      ]
+    },
+    {
+      "id": "two_skies.ledge",
+      "lines": [
+        {
+          "id": "two_skies.ledge.note",
+          "speaker": "风口",
+          "text": "长阶尽头，松枝掩不住天上的光。"
+        }
+      ]
+    },
+    {
+      "id": "two_skies.eyes",
+      "lines": [
+        {
+          "id": "two_skies.eyes.note",
+          "speaker": "仰望",
+          "text": "玉瑶真人的注意力已从眼前的人转向空中的小世界。"
+        }
+      ]
+    },
+    {
+      "id": "two_skies.awe",
+      "lines": [
+        {
+          "id": "two_skies.awe.note",
+          "speaker": "洞虚八境",
+          "text": "陈怀安还不到大乘。玉瑶真人看清他的小世界，脸色随之一变。"
+        }
+      ]
+    },
+    {
+      "id": "two_skies.above",
+      "lines": [
+        {
+          "id": "two_skies.above.note",
+          "speaker": "灵气",
+          "text": "玉瑶辨出了这方小世界中的规则。令她吃惊的还有其中浓郁的灵气。"
+        }
+      ]
+    },
+    {
+      "id": "two_skies.stars",
+      "lines": [
+        {
+          "id": "two_skies.stars.note",
+          "speaker": "天河",
+          "text": "玉瑶仿佛见到银河倒卷。她本能地想唤出防御灵宝。"
+        }
+      ]
+    },
+    {
+      "id": "two_skies.cross",
+      "lines": [
+        {
+          "id": "two_skies.cross.note",
+          "speaker": "无声",
+          "text": "那一剑已经被天澜剑意截住。两道剑意相绞，林海上空竟听不到剑鸣。"
+        }
+      ]
+    },
+    {
+      "id": "two_skies.back",
+      "lines": [
+        {
+          "id": "two_skies.back.note",
+          "speaker": "石梁",
+          "text": "站在这头回看，剑意交会之处还在树冠之上。"
+        }
+      ]
+    },
+    {
+      "id": "two_skies.summit",
+      "lines": [
+        {
+          "id": "two_skies.summit.note",
+          "speaker": "月下",
+          "text": "再往前，跟到陈怀安救人的地方。"
+        }
+      ]
+    }
+  ]
+}

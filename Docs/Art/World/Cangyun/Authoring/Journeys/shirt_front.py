@@ -54,7 +54,7 @@ def suit(m, outlines, coat):
         [(1.417, -0.071, 0.071), (1.34, -0.094, 0.094), (1.217, -0.047, 0.047), (1.129, -0.003, 0.003)],
         0.0037,
     )
-    tie = "silkBraid" if coat == "tailoredWool" else "seaThread"
+    tie = "boundBraid" if coat == "tailoredWool" else "seaThread"
     pleat(
         tie,
         [(1.373, -0.013, 0.013), (1.271, -0.023, 0.023), (1.18, -0.031, 0.031), (1.126, -0.007, 0.007)],

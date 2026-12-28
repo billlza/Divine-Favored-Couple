@@ -111,9 +111,10 @@ final class JourneyLightingTests: XCTestCase {
         let palette = (0..<12).map { SIMD3(Float($0) * 0.08, 0.41, 0.32) }
         let lights = rig(count: 12, colors: palette)
         try lights.validate()
-        XCTAssertEqual(MemoryLayout<JourneyLighting.Uniforms>.stride, 31 * MemoryLayout<SIMD4<Float>>.stride)
+        XCTAssertEqual(MemoryLayout<JourneyLighting.Uniforms>.stride, 32 * MemoryLayout<SIMD4<Float>>.stride)
         XCTAssertEqual(MemoryLayout<JourneyLighting.Uniforms>.offset(of: \.near), 14 * 16)
         XCTAssertEqual(MemoryLayout<JourneyLighting.Uniforms>.offset(of: \.ritualColumn), 30 * 16)
+        XCTAssertEqual(MemoryLayout<JourneyLighting.Uniforms>.offset(of: \.afterglow), 31 * 16)
         for eye in [SIMD3<Float>.zero, [11, 0, 0], [5.1, 0.7, 0.3]] {
             let frame = lights.uniforms(eye: eye)
             XCTAssertEqual(frame.glow.w, 8)
@@ -528,6 +529,220 @@ final class JourneyLightingTests: XCTestCase {
         clock.advance(distance: 8, seconds: 1.75)
         XCTAssertEqual(try read()[1].w, 0)
         XCTAssertEqual(try read(true)[1].w, 0)
+    }
+
+    func testPassSkyHasOneDiscWhileShenjiangAndTheSleevesHoldStill() throws {
+        let probe = try lightingProbe("passSurvey", kernel: """
+        kernel void passSurvey(constant JourneyLight& lights [[buffer(0)]],
+                               device float4* result [[buffer(1)]],
+                               uint i [[thread_position_in_grid]]) {
+            float3 sun = normalize(float3(.117,.357,-.953));
+            float3 up = normalize(float3(0.,1.,0.) - sun*sun.y);
+            float offset = i == 0 ? 0. : (i == 1 ? .027 : (i == 2 ? -.027 : .13));
+            float3 ray = normalize(sun + up*offset);
+            float3 day = eveningDisc(float3(.2),ray,sun,lights.afterglow,.17);
+            float3 point = float3(.13,.73,.91);
+            float3 cloth = journeyMotion(JourneySurface::silk,point,float2(.973,.21),
+                                         1.13,lights.event,lights.stillAir);
+            result[i] = float4(day,length(cloth-point));
+        }
+        """)
+        var lights = rig(count: 0, colors: nil).uniforms(eye: .zero)
+        let ordinary = try probe(lights)
+        XCTAssertGreaterThan(ordinary[0].w, 0.01)
+        lights.riverPass(at: 5.17)
+        let held = try probe(lights)
+        XCTAssertEqual(held[0].w, 0)
+        lights.riverPass(at: 13.31)
+        let sunset = try probe(lights)
+        XCTAssertTrue(sunset.allSatisfy { $0.w == 0 })
+        XCTAssertGreaterThan(sunset[0].x, sunset[3].x * 6)
+        XCTAssertGreaterThan(sunset[1].y, sunset[2].y)
+        XCTAssertGreaterThan(sunset[0].x, held[0].x)
+        lights.riverPass(at: 5.17)
+        XCTAssertEqual(try probe(lights), held)
+        lights.riverPass(at: 0)
+        XCTAssertEqual(lights.stillAir, 0)
+        XCTAssertGreaterThan(try probe(lights)[0].w, 0.01)
+    }
+
+    func testTheFormationOutlivesTheStrikeAndRootsFollowEachSwallow() throws {
+        let probe = try lightingProbe("rootsAndBlades", kernel: """
+        kernel void rootsAndBlades(constant JourneyLight& lights [[buffer(0)]],
+                                   device float4* result [[buffer(1)]],
+                                   uint i [[thread_position_in_grid]]) {
+            float age = i == 0 ? 9.5 : (i == 1 ? 14.71 : (i == 2 ? 26.75 : 29.31));
+            float4 lead = livingRoot(float2(.17,25.75),age,1.);
+            float4 end = livingRoot(float2(.913,25.75),age,1.);
+            float4 last = livingRoot(float2(.17,26.741),age,1.);
+            float4 array = formationLight(float3(0.,1.13,3.17),age,.31);
+            result[i] = float4(lead.a,last.a,end.a,array.y);
+        }
+        """)
+        let stages = try probe(rig(count: 0, colors: nil).uniforms(eye: .zero))
+        XCTAssertGreaterThan(stages[0].w, stages[1].w * 2)
+        XCTAssertGreaterThan(stages[1].w, 0.45)
+        XCTAssertEqual(stages[1].x, 0)
+        XCTAssertGreaterThan(stages[2].x, 0)
+        XCTAssertEqual(stages[2].y, 0)
+        XCTAssertEqual(stages[2].z, 0)
+        XCTAssertEqual(stages[3].y, 1)
+        XCTAssertEqual(stages[3].z, 1)
+        XCTAssertEqual(JourneySurface.leechRoot.layer, .translucent)
+        XCTAssertFalse(JourneySurface.leechRoot.castsShadow)
+    }
+
+    func testSoundBoundaryFormsAfterArrivalAndLeavesTheFaceClear() throws {
+        let probe = try lightingProbe("hushSurvey", kernel: """
+        kernel void hushSurvey(constant JourneyLight& lights [[buffer(0)]],
+                               device float4* result [[buffer(1)]],
+                               uint i [[thread_position_in_grid]]) {
+            float t = i == 0 ? 7. : (i == 3 ? 20. : 11.5);
+            result[i] = hushBoundary(float3(.713,1.17,.319), i == 1 ? 1. : 0., t, .001);
+        }
+        """)
+        let samples = try probe(rig(count: 0, colors: nil).uniforms(eye: .zero))
+        XCTAssertEqual(samples[0].w, 0)
+        XCTAssertGreaterThan(samples[1].w, 0)
+        XCTAssertLessThan(samples[1].w, 0.04)
+        XCTAssertGreaterThan(samples[2].w, samples[1].w * 9)
+        XCTAssertEqual(samples[3].w, 0)
+        XCTAssertEqual(JourneySurface.hush.layer, .translucent)
+        XCTAssertFalse(JourneySurface.hush.castsShadow)
+    }
+
+    func testSwordCurtainOnlyFlaresAtContactAndTheFlameRetainsItsContour() throws {
+        let probe = try lightingProbe("testReflectedFlame", kernel: """
+        kernel void testReflectedFlame(constant JourneyLight& lights [[buffer(0)]],
+                                      device float4* result [[buffer(1)]],
+                                      uint i [[thread_position_in_grid]]) {
+            float age = i == 0 ? 1.25 : (i == 1 ? 5.875 : (i == 2 ? 12.417 : 17.));
+            float4 wall = Liyuan::wall(float3(-67.,1.37,0.),float2(0.),age,.003);
+            float4 dust = Liyuan::surge(float3(-36.13,11.1,.3),float2(.171,.73),age,.13);
+            float3 n = float3(0.,1.,0.);
+            float4 rim = Liyuan::flame(float3(.31),float2(.17,.73),n,float3(0.,0.,1.),age,.001);
+            float4 core = Liyuan::flame(float3(.31),float2(.17,.73),n,n,age,.001);
+            result[i] = float4(wall.a,dust.a,rim.r,core.r);
+        }
+        """)
+        let samples = try probe(rig(count: 0, colors: nil).uniforms(eye: .zero))
+        XCTAssertLessThan(samples[0].x, 0.05)
+        XCTAssertGreaterThan(samples[1].x, 0.27)
+        XCTAssertGreaterThan(samples[2].x, samples[1].x)
+        XCTAssertEqual(samples[3].x, 0)
+        for i in [0, 1, 3] { XCTAssertEqual(samples[i].y, 0) }
+        XCTAssertGreaterThan(samples[2].y, 0)
+        XCTAssertTrue(samples.allSatisfy { $0.z > $0.w && $0.w > 0 })
+    }
+
+    func testOneHundredZhangCrestAndGroundDebrisRemainBeyondTheGuard() throws {
+        let probe = try lightingProbe("surveyBlow", kernel: """
+        kernel void surveyBlow(constant JourneyLight& lights [[buffer(0)]],
+                               device float4* result [[buffer(1)]],
+                               uint i [[thread_position_in_grid]]) {
+            float age = i == 0 ? 9.25 : (i == 1 ? 11.37 : (i == 2 ? 12.417 : 17.0));
+            float4 anchor = float4(lights.event.xyz,age);
+            float3 p = float3(7.471,anchor.y,anchor.z);
+            float3 tip = journeyMotion(JourneySurface::cinderWake, p+float3(0.,1000./3.,0.), float2(.5), 0., anchor);
+            float3 soil = journeyMotion(JourneySurface::flyingEarth, p+float3(1.,0.,0.), float2(.347,.113), 0., anchor);
+            float4 wall = Liyuan::wall(float3(-67.,1.37,0.),float2(0.),age,.003);
+            result[i] = float4(tip.x,tip.y-anchor.y,soil.x,wall.w);
+        }
+        """)
+        var lights = rig(count: 0, colors: nil).uniforms(eye: .zero)
+        let cue = try XCTUnwrap(ChapterPerformance.cue(for: .returningFlame))
+        lights.event = SIMD4(cue.origin, 0)
+        let stages = try probe(lights)
+        XCTAssertGreaterThan(stages[0].x, 74)
+        XCTAssertLessThan(stages[0].y, 1)
+        XCTAssertGreaterThan(stages[1].x, 10)
+        XCTAssertEqual(stages[1].y, 1000.0 / 3, accuracy: 0.001)
+        XCTAssertEqual(stages[2].x, 7.471, accuracy: 0.001)
+        XCTAssertEqual(stages[2].y, stages[1].y, accuracy: 0.001)
+        XCTAssertTrue(stages.allSatisfy { $0.z > $0.x && $0.z >= 8.47 })
+        XCTAssertGreaterThan(stages[2].w, 0.5)
+        XCTAssertEqual(stages[3].w, 0)
+        for kind in [JourneySurface.cinderWake, .flyingEarth] {
+            XCTAssertTrue(kind.movesBeyondBounds)
+            XCTAssertEqual(kind.layer, .translucent)
+        }
+    }
+
+    func testSuspendedWaterFiltersCreasesAndReflectsAtGrazingAngles() throws {
+        let probe = try lightingProbe("stillSurvey", kernel: """
+        kernel void stillSurvey(constant JourneyLight& lights [[buffer(0)]],
+                                device float4* result [[buffer(1)]],
+                                uint i [[thread_position_in_grid]]) {
+            float3 normal = float3(0.,1.,0.);
+            float3 eye = i == 1 ? normalize(float3(1.,.01,0.)) : normal;
+            float3 p = i == 3 ? float3(.137,0.,1.37) : float3(2.,0.,.317);
+            result[i] = stillWaterLight(p,normal,eye,float3(.5),i > 1 ? .21 : .0017);
+        }
+        """)
+        var light = rig(count: 0, colors: nil).uniforms(eye: .zero)
+        let first = try probe(light)
+        light.event.w = 17.13
+        XCTAssertEqual(try probe(light), first)
+        XCTAssertGreaterThan(first[1].w - first[0].w, 0.36)
+        XCTAssertGreaterThan(first[1].z, first[0].z)
+        XCTAssertGreaterThan(first[0].w, first[2].w)
+        XCTAssertEqual(first[2], first[3])
+        XCTAssertFalse(JourneySurface.stillWater.isWater)
+        XCTAssertFalse(JourneySurface.stillWater.movesBeyondBounds)
+        XCTAssertEqual(JourneySurface.stillWater.layer, .translucent)
+    }
+
+    func testJadeRetainsAThinEdgeAndFiltersUnresolvedFibres() throws {
+        let probe = try lightingProbe("jadeSurvey", kernel: """
+        kernel void jadeSurvey(constant JourneyLight& lights [[buffer(0)]],
+                               device float4* result [[buffer(1)]],
+                               uint i [[thread_position_in_grid]]) {
+            float2 uv = i == 1 ? float2(.99, .01) : float2(0., 0.);
+            if (i == 3) uv = float2(.42,-.39);
+            float span = i == 0 ? .00091 : .41;
+            result[i] = float4(nephriteBody(float3(.73),uv,float2(span),1.),1.);
+        }
+        """)
+        let samples = try probe(rig(count: 0, colors: nil).uniforms(eye: .zero))
+        XCTAssertEqual(samples[2], samples[3])
+        XCTAssertGreaterThan(samples[1].y - samples[2].y, 0.13)
+        XCTAssertLessThan(samples[1].x - samples[2].x, samples[1].y - samples[2].y)
+        XCTAssertGreaterThan(simd_distance(samples[0], samples[2]), 0.0001)
+        XCTAssertNil(JourneySurface.nephrite.layer)
+        XCTAssertTrue(JourneySurface.nephrite.castsShadow)
+    }
+
+    func testCrossingFiltersTheCoreAndClosesBothEndsOnThePlayerClock() throws {
+        let probe = try lightingProbe("currentSurvey", kernel: """
+        kernel void currentSurvey(constant JourneyLight& lights [[buffer(0)]],
+                                  device float4* result [[buffer(1)]],
+                                  uint i [[thread_position_in_grid]]) {
+            float2 uv = i < 2 ? float2(.57, .5) : float2(i == 2 ? 0. : 1., .5);
+            float pixel = i == 1 ? .41 : .00071;
+            result[i] = starCurrent(uv, float2(pixel), float3(.17,2.73,1.917), lights.event.w);
+        }
+        """)
+        var clock = ChapterPerformance(route: .twoSkies)
+        var light = rig(count: 0, colors: nil).uniforms(eye: .zero)
+        func read() throws -> [SIMD4<Float>] {
+            let phase = try XCTUnwrap(clock.phase(reduceMotion: false))
+            XCTAssertEqual(phase.impactLight, .zero)
+            light.event = phase.originAndAge
+            let samples = try probe(light)
+            XCTAssertEqual(samples[2].w, 0)
+            XCTAssertEqual(samples[3].w, 0)
+            XCTAssertGreaterThan(samples[0].y, samples[0].z)
+            XCTAssertGreaterThan(samples[1].w, 0)
+            return samples
+        }
+        clock.advance(distance: 11, seconds: 11.25)
+        let first = try read()
+        XCTAssertEqual(try read(), first)
+        clock.advance(distance: 11, seconds: 0.431)
+        let second = try read()
+        XCTAssertGreaterThan(simd_distance(first[0], second[0]), 0.013)
+        XCTAssertGreaterThan(max(first[0].w, second[0].w), max(first[1].w, second[1].w))
+        XCTAssertEqual(JourneySurface.starCurrent.layer, .translucent)
     }
 
     func testChartRisesAndFadesOnTheVisitClockWithoutReversingTheCoast() throws {

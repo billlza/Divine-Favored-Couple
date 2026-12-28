@@ -1,0 +1,41 @@
+{
+  "version": 4,
+  "id": "inverted_pool",
+  "spawn": {
+    "x": 0.37,
+    "distance": -56.713
+  },
+  "pavingStartsAt": -54.71,
+  "islands": [
+    {
+      "left": 2.71,
+      "right": 7.491,
+      "near": 4.317,
+      "far": 9.31
+    },
+    {
+      "left": 2.71,
+      "right": 7.491,
+      "near": 14.31,
+      "far": 19.731
+    }
+  ],
+  "stations": [
+    {"distance": -61, "left": -1.7, "right": 3.134, "height": 10.917, "district": "潭下 · 水幕"},
+    {"distance": -52, "left": -3.14, "right": 2.32, "height": 9.171},
+    {"distance": -41, "left": -4.226, "right": 2.0, "height": 7.171, "district": "静水 · 下行"},
+    {"distance": -32, "left": -2.997, "right": 5.343, "height": 6.113},
+    {"distance": -21, "left": -3.413, "right": 6.047, "height": 6.113},
+    {"distance": -13, "left": -5.427, "right": 5.193, "height": 6.113, "district": "无流 · 近岸"},
+    {"distance": -2, "left": -7.171, "right": 7.171, "height": 6.113},
+    {"distance": 2, "left": -11.713, "right": 11.713, "height": 6.113, "district": "静水 · 入潭"},
+    {"distance": 11.713, "left": -11.713, "right": 11.713, "height": 6.113},
+    {"distance": 23, "left": -11.713, "right": 11.713, "height": 6.113, "district": "太极 · 伏波"},
+    {"distance": 31, "left": -9.173, "right": 9.173, "height": 6.113},
+    {"distance": 45, "left": -5.544, "right": 2.798, "height": 6.113, "district": "剑匣 · 问道"},
+    {"distance": 57, "left": -3.948, "right": 3.514, "height": 6.113},
+    {"distance": 66, "left": -1.947, "right": 4.287, "height": 7.71, "district": "远岸 · 归途"},
+    {"distance": 78, "left": -2.0, "right": 3.426, "height": 9.173},
+    {"distance": 89, "left": -2.541, "right": 2.279, "height": 11.131}
+  ]
+}

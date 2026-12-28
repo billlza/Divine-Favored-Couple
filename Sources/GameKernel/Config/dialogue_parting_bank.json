@@ -1,0 +1,106 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "parting_bank.ferry",
+      "lines": [
+        {
+          "id": "parting_bank.ferry.note",
+          "speaker": "清水潭",
+          "text": "潭面那边忽然有人叫了起来。"
+        }
+      ]
+    },
+    {
+      "id": "parting_bank.end",
+      "lines": [
+        {
+          "id": "parting_bank.end.note",
+          "speaker": "动静",
+          "text": "清水潭有了动静，岸上的目光都聚了过去。"
+        }
+      ]
+    },
+    {
+      "id": "parting_bank.talk",
+      "lines": [
+        {
+          "id": "parting_bank.talk.note",
+          "speaker": "流言",
+          "text": "有人在猜，那位前辈莫非领悟了剑意，或得了宝贝。"
+        }
+      ]
+    },
+    {
+      "id": "parting_bank.earlier",
+      "lines": [
+        {
+          "id": "parting_bank.earlier.note",
+          "speaker": "先行",
+          "text": "有经验的人已开始离开。"
+        }
+      ]
+    },
+    {
+      "id": "parting_bank.follow",
+      "lines": [
+        {
+          "id": "parting_bank.follow.note",
+          "speaker": "退避",
+          "text": "机缘一现，也要提防随之而来的争夺。"
+        }
+      ]
+    },
+    {
+      "id": "parting_bank.vanish",
+      "lines": [
+        {
+          "id": "parting_bank.vanish.note",
+          "speaker": "阴阳",
+          "text": "水上的阴阳剑意消失了。"
+        }
+      ]
+    },
+    {
+      "id": "parting_bank.quiet",
+      "lines": [
+        {
+          "id": "parting_bank.quiet.note",
+          "speaker": "疑问",
+          "text": "有人把动静当成了得宝的迹象，眼前还没有定论。"
+        }
+      ]
+    },
+    {
+      "id": "parting_bank.watch",
+      "lines": [
+        {
+          "id": "parting_bank.watch.note",
+          "speaker": "旁观",
+          "text": "还有不少人留在原地，等着看热闹。"
+        }
+      ]
+    },
+    {
+      "id": "parting_bank.two",
+      "lines": [
+        {
+          "id": "parting_bank.two.note",
+          "speaker": "洞虚",
+          "text": "现场另有两名洞虚境修士。"
+        }
+      ]
+    },
+    {
+      "id": "parting_bank.pass",
+      "lines": [
+        {
+          "id": "parting_bank.pass.note",
+          "speaker": "将起",
+          "text": "争夺机缘的大战将起。"
+        }
+      ]
+    }
+  ]
+}

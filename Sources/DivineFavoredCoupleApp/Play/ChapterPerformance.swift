@@ -77,6 +77,21 @@ struct ChapterPerformance: Sendable {
         case .northGate: Cue(action: .restoration, range: 4.5...29, duration: 7.5, origin: [0, 13.117, -21.92])
         case .zhongzhou: Cue(action: .convergence, range: -20...16, duration: 6.4, origin: [-6.1, 9.28, -18])
         case .seaPalace: Cue(action: .shatter, range: 1.7...28, duration: 5.2, origin: [0, 5.64, -8])
+        case .soulLamp:
+            Cue(action: .sequence, range: -11.17...42.73, duration: 20, origin: [4.317, 2.271, -16.71])
+        case .invertedPool:
+            Cue(action: .sequence, range: -9.17...48.31, duration: 20, origin: [4.93, 7.371, -12.37])
+        case .partingBank:
+            Cue(action: .sequence, range: -11.17...42.73, duration: 18.5, origin: [6.917, 1.731, -17.331])
+        case .riverPass:
+            Cue(action: .sequence, range: -15.71...69.31, duration: 20, origin: [4.317, 13.13, -13.41])
+        case .returningFlame:
+            Cue(action: .sequence, range: -13.31...47.37, duration: 20, origin: [74.317, 12.113, -13.41])
+        case .mutedJade:
+            Cue(action: .sequence, range: -9.391...47.37, duration: 20, origin: [5.617, 12.113, -10.417])
+        case .zhenwuArray:
+            Cue(action: .sequence, range: -19.713...69.31, duration: 36, origin: [6.417, 15.17, -8.31],
+                intermissions: [.init(seconds: 18, resumeAt: 6.117, still: 8.71)])
         case .zhenwu: Cue(action: .sequence, range: 10.4...17.1, duration: 4.5, origin: [0, 6.06, -18])
         case .vault: Cue(action: .sequence, range: 15.5...21.7, duration: 3.75, origin: [0, 2, -23])
         case .tigerSword: Cue(action: .sequence, range: 18.2...24.8, duration: 5.25, origin: [0, 3.31, -26.416])
@@ -101,6 +116,18 @@ struct ChapterPerformance: Sendable {
             Cue(action: .sequence, range: -33.71...34.91, duration: 12.5, origin: [0.12, 8.746, 11.1],
                 intermissions: [.init(seconds: 6.0, resumeAt: -14.9, still: 4.16)])
         case .longteng: Cue(action: .sequence, range: 15.31...25.69, duration: 6, origin: [0.17, 5.551, -27.92])
+        case .springWitness:
+            Cue(action: .sequence, range: -6.717...43, duration: 18.75, origin: [4.217, 14.93, -13.017])
+        case .twoSkies:
+            Cue(action: .sequence, range: -8.137...41, duration: 19.25, origin: [-3.147, 23.51, -12.317])
+        case .moonRescue:
+            Cue(action: .sequence, range: -9.31...37, duration: 18.5, origin: [3.83, 17.731, -15.417])
+        case .heldAnswer:
+            Cue(action: .sequence, range: -8.67...48.13, duration: 20, origin: [3.71, 11.291, -13.417])
+        case .baitPlan:
+            Cue(action: .sequence, range: -6.731...45.13, duration: 20, origin: [4.171, 18.771, -14.417])
+        case .bareScroll:
+            Cue(action: .sequence, range: -12.7...35.73, duration: 19, origin: [4.837, 9.437, -12.173])
         case .clearPool: Cue(action: .sequence, range: 13.13...20.91, duration: 6.75, origin: [0, 2.383, -24.21])
         case .spiritMine: Cue(action: .sequence, range: 16.69...25.93, duration: 7, origin: [0.031, 4.951, -28.172])
         case .soulRoom: Cue(action: .sequence, range: 6.71...17.94, duration: 6.25, origin: [2.317, 4.542, -14.63])
@@ -411,6 +438,91 @@ struct ChapterPerformance: Sendable {
         case "crystal_crossing.quiet": (age ?? -1) >= 11.73
         case "crystal_crossing.shut": (age ?? -1) >= 15.97
         case "crystal_crossing.waiting": (age ?? -1) >= 18.817
+        case "spring_witness.lean": (age ?? -1) >= 2.17
+        case "spring_witness.look": (age ?? -1) >= 7.1
+        case "spring_witness.quiet": (age ?? -1) >= 10.07
+        case "spring_witness.reply": (age ?? -1) >= 13.53
+        case "two_skies.awe": (age ?? -1) >= 1.97
+        case "two_skies.above": (age ?? -1) >= 3.37
+        case "two_skies.stars": (age ?? -1) >= 7.17
+        case "two_skies.cross": (age ?? -1) >= 11.47
+        case "moon_rescue.lids": (age ?? -1) >= 2.713
+        case "moon_rescue.moon": (age ?? -1) >= 4.37
+        case "moon_rescue.silver": (age ?? -1) >= 7.13
+        case "moon_rescue.palm": (age ?? -1) >= 11.97
+        case "moon_rescue.laugh": (age ?? -1) >= 14.17
+        case "held_answer.ask": (age ?? -1) >= 1.17
+        case "held_answer.lift": (age ?? -1) >= 4.83
+        case "held_answer.reply": (age ?? -1) >= 7.73
+        case "held_answer.news": (age ?? -1) >= 10.93
+        case "held_answer.wait": (age ?? -1) >= 12.31
+        case "held_answer.sigh": (age ?? -1) >= 15.87
+        case "bait_plan.boast": (age ?? -1) >= 1.31
+        case "bait_plan.pride": (age ?? -1) >= 3.73
+        case "bait_plan.bait": (age ?? -1) >= 6.37
+        case "bait_plan.rescue": (age ?? -1) >= 9.43
+        case "bait_plan.remember": (age ?? -1) >= 14.17
+        case "bait_plan.answer": (age ?? -1) >= 16.73
+        case "bare_scroll.tablet": (age ?? -1) >= 1.17
+        case "bare_scroll.surface": (age ?? -1) >= 4.13
+        case "bare_scroll.first": (age ?? -1) >= 6.47
+        case "bare_scroll.second": (age ?? -1) >= 10.317
+        case "bare_scroll.light": (age ?? -1) >= 15.37
+        case "soul_lamp.trial": (age ?? -1) >= 1.13
+        case "soul_lamp.blade": (age ?? -1) >= 3.37
+        case "soul_lamp.signal": (age ?? -1) >= 6.173
+        case "soul_lamp.footsteps": (age ?? -1) >= 10.33
+        case "soul_lamp.pair": (age ?? -1) >= 13.13
+        case "soul_lamp.third": (age ?? -1) >= 16.73
+        case "inverted_pool.floor": (age ?? -1) >= 1.117
+        case "inverted_pool.waves": (age ?? -1) >= 3.137
+        case "inverted_pool.fish": (age ?? -1) >= 5.713
+        case "inverted_pool.back": (age ?? -1) >= 8.13
+        case "inverted_pool.box": (age ?? -1) >= 10.31
+        case "inverted_pool.voice": (age ?? -1) >= 12.413
+        case "inverted_pool.again": (age ?? -1) >= 16.37
+        case "parting_bank.vanish": (age ?? -1) >= 1.317
+        case "parting_bank.quiet": (age ?? -1) >= 4.913
+        case "parting_bank.earlier": (age ?? -1) >= 6.717
+        case "parting_bank.follow": (age ?? -1) >= 9.731
+        case "parting_bank.watch": (age ?? -1) >= 14.31
+        case "river_pass.sword": (age ?? -1) >= 1.317
+        case "river_pass.draw": (age ?? -1) >= 2.731
+        case "river_pass.level": (age ?? -1) >= 5.171
+        case "river_pass.hair": (age ?? -1) >= 7.13
+        case "river_pass.pass": (age ?? -1) >= 10.71
+        case "river_pass.river": (age ?? -1) >= 14.13
+        case "river_pass.horizon": (age ?? -1) >= 17.11
+        case "returning_flame.fist": (age ?? -1) >= 1.77
+        case "returning_flame.borrow": (age ?? -1) >= 5.37
+        case "returning_flame.answer": (age ?? -1) >= 7.137
+        case "returning_flame.fall": (age ?? -1) >= 9.25
+        case "returning_flame.crest": (age ?? -1) >= 11.131
+        case "returning_flame.wall": (age ?? -1) >= 12.471
+        case "returning_flame.sand": (age ?? -1) >= 14.17
+        case "returning_flame.report": (age ?? -1) >= 16.137
+        case "muted_jade.aside": (age ?? -1) >= 0.41
+        case "muted_jade.step": (age ?? -1) >= 3.37
+        case "muted_jade.seal": (age ?? -1) >= 8.73
+        case "muted_jade.slip": (age ?? -1) >= 10.37
+        case "muted_jade.ask": (age ?? -1) >= 11.13
+        case "muted_jade.sole": (age ?? -1) >= 12.371
+        case "muted_jade.call": (age ?? -1) >= 15.37
+        case "muted_jade.return": (age ?? -1) >= 17.31
+        case "zhenwu_array.order": (age ?? -1) >= 0.671
+        case "zhenwu_array.rank": (age ?? -1) >= 1.31
+        case "zhenwu_array.leave": (age ?? -1) >= 6.31
+        case "zhenwu_array.blade": (age ?? -1) >= 8.73
+        case "zhenwu_array.error": (age ?? -1) >= 10.21
+        case "zhenwu_array.recognise": (age ?? -1) >= 12.31
+        case "zhenwu_array.spent": (age ?? -1) >= 15.713
+        case "zhenwu_array.elders": (age ?? -1) >= 18.417
+        case "zhenwu_array.lotus": (age ?? -1) >= 20.73
+        case "zhenwu_array.seed": (age ?? -1) >= 23.37
+        case "zhenwu_array.first": (age ?? -1) >= 25.71
+        case "zhenwu_array.others": (age ?? -1) >= 27.31
+        case "zhenwu_array.roots": (age ?? -1) >= 29.31
+        case "zhenwu_array.fade": (age ?? -1) >= 33.713
         case "yaochi_cell.look": (age ?? -1) >= 3.47
         case "yaochi_furnace.dust": (age ?? -1) >= 3.63
         case "sword_tomb.promise": (age ?? -1) >= 4.37

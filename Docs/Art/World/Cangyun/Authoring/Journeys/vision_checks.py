@@ -9,6 +9,22 @@ from math import isclose
 import numpy as np
 
 
+def frame_distance(view, points):
+    """Return signed-perspective distances to the centre at 16:10.
+    Points behind the lens have no valid projection. 1 is the frame edge.
+    """
+    axis = view[:, 3:6] - view[:, :3]
+    axis /= np.linalg.norm(axis, axis=1, keepdims=True)
+    right = np.cross(axis, [0, 1, 0])
+    right /= np.linalg.norm(right, axis=1, keepdims=True)
+    lift = np.cross(right, axis)
+    delta = points - view[:, :3]
+    depth = np.sum(delta * axis, axis=1)
+    scale = depth * np.tan(np.radians(view[:, 6]) * 0.5)
+    offset = np.maximum(abs(np.sum(delta * right, axis=1)) / 1.6, abs(np.sum(delta * lift, axis=1)))
+    return np.divide(offset, scale, out=np.full_like(depth, np.inf), where=depth > 0.1)
+
+
 def origins(track):
     return np.asarray(track["samples"])[:, :3] + np.asarray(track["pivot"])
 

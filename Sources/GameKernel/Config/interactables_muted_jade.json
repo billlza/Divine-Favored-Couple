@@ -1,0 +1,201 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "muted_jade.towards.inspect",
+      "position": {
+        "x": -0.71,
+        "y": 10.231,
+        "z": 53.11
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿潭岸走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "muted_jade.towards"
+    },
+    {
+      "id": "muted_jade.sight.inspect",
+      "position": {
+        "x": 0.131,
+        "y": 11.782,
+        "z": 40.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望陈怀安",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "muted_jade.sight"
+    },
+    {
+      "id": "muted_jade.near.inspect",
+      "position": {
+        "x": -2.71,
+        "y": 13.401,
+        "z": 19.17
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走近石梁",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "muted_jade.near"
+    },
+    {
+      "id": "muted_jade.aside.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -3.817
+      },
+      "radius": 6.617,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向玉简",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "muted_jade.aside"
+    },
+    {
+      "id": "muted_jade.step.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -6.117
+      },
+      "radius": 6.617,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "随行",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "muted_jade.step"
+    },
+    {
+      "id": "muted_jade.seal.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -8.417
+      },
+      "radius": 6.617,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "辨水纹",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "muted_jade.seal"
+    },
+    {
+      "id": "muted_jade.slip.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -10.717
+      },
+      "radius": 6.617,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看玉简",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "muted_jade.slip"
+    },
+    {
+      "id": "muted_jade.ask.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -13.017
+      },
+      "radius": 6.617,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听李自平问话",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "muted_jade.ask"
+    },
+    {
+      "id": "muted_jade.sole.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -15.317
+      },
+      "radius": 6.617,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看脚下",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "muted_jade.sole"
+    },
+    {
+      "id": "muted_jade.call.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -17.617
+      },
+      "radius": 6.617,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听急报",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "muted_jade.call"
+    },
+    {
+      "id": "muted_jade.return.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -19.917
+      },
+      "radius": 6.617,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听后来一句",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "muted_jade.return"
+    },
+    {
+      "id": "muted_jade.north.inspect",
+      "position": {
+        "x": 0.31,
+        "y": 13.049,
+        "z": -39.13
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "离开石梁",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "muted_jade.north"
+    },
+    {
+      "id": "muted_jade.home.inspect",
+      "position": {
+        "x": 0.37,
+        "y": 10.36,
+        "z": -64.17
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向远山",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "muted_jade.home"
+    }
+  ]
+}

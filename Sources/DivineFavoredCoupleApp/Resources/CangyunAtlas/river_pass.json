@@ -1,0 +1,140 @@
+{
+  "eye": [
+    6.731,
+    13.917,
+    -5.137
+  ],
+  "aim": [
+    4.717,
+    13.71,
+    -13.17
+  ],
+  "lens": 48,
+  "far": 1900,
+  "fog": 199.99999999999997,
+  "sun": [
+    0.11421582974274033,
+    0.3485047112663102,
+    -0.9303221003831754
+  ],
+  "sunColor": [
+    1.0,
+    0.4571657325860689,
+    0.17107018948492128
+  ],
+  "sunPower": 5.35821,
+  "lamps": [
+    {
+      "position": [
+        8.949666976928711,
+        13.346770286560059,
+        -2.0
+      ],
+      "color": [
+        1.0,
+        0.43700000643730164,
+        0.12099999934434891
+      ],
+      "power": 93.29280090332031
+    },
+    {
+      "position": [
+        3.4170000553131104,
+        14.90999984741211,
+        -11.710000038146973
+      ],
+      "color": [
+        1.0,
+        0.7409999966621399,
+        0.5299999713897705
+      ],
+      "power": 61.119998931884766
+    },
+    {
+      "position": [
+        -8.949666976928711,
+        13.346770286560059,
+        -2.0
+      ],
+      "color": [
+        1.0,
+        0.43700000643730164,
+        0.12099999934434891
+      ],
+      "power": 93.29280090332031
+    },
+    {
+      "position": [
+        4.2939229011535645,
+        13.118462562561035,
+        13.0
+      ],
+      "color": [
+        1.0,
+        0.43700000643730164,
+        0.12099999934434891
+      ],
+      "power": 93.29280090332031
+    },
+    {
+      "position": [
+        7.534365177154541,
+        13.346770286560059,
+        -26.729999542236328
+      ],
+      "color": [
+        1.0,
+        0.43700000643730164,
+        0.12099999934434891
+      ],
+      "power": 93.29280090332031
+    },
+    {
+      "position": [
+        -5.2166924476623535,
+        13.118462562561035,
+        13.0
+      ],
+      "color": [
+        1.0,
+        0.43700000643730164,
+        0.12099999934434891
+      ],
+      "power": 93.29280090332031
+    }
+  ],
+  "horizon": [
+    0.517,
+    0.364,
+    0.263
+  ],
+  "sky": "river_pass.sky.png",
+  "tiles": [
+    "Chapter_lamp.png",
+    "Chapter_redlamp.png",
+    "chinese_cedar_bark_diff_2k_c1ed657a51d6.png",
+    "chinese_cedar_bark_disp_1k_68e7abfdb0bd.png",
+    "granite_wall_diff_2k_6e7702c20496.png",
+    "granite_wall_disp_1k_4f7715b23026.png",
+    "grey_stone_path_diff_2k_8e6a033814cf.png",
+    "grey_stone_path_disp_2k_f4c4bc46f7bf.png",
+    "marble_cliff_04_diff_4k_522c893daf37.png",
+    "marble_cliff_04_disp_2k_ed83d08ede99.png",
+    "pingxi_paving_diff_2k_95884ff1a9b3.png",
+    "pingxi_paving_disp_1k_6babc31359d7.png",
+    "rock_01_diff_2k_431369d46637.png",
+    "rock_01_diff_2k_de0ab54cdaea.png",
+    "rock_01_disp_1k_082b773cd3b6.png",
+    "rock_01_disp_1k_1b0620646cba.png",
+    "rock_wall_02_diff_2k_071921885276.png",
+    "rock_wall_02_disp_1k_6e8ac9707016.png",
+    "rough_wood_diff_2k_1113ad3beb97.png",
+    "rough_wood_diff_2k_5addc827a106.png",
+    "rough_wood_diff_2k_e318c65c99dd.png",
+    "rough_wood_disp_1k_23c2bd362d3a.png",
+    "rough_wood_disp_1k_3d9e2428073f.png",
+    "rough_wood_disp_1k_f26ce5cb8e3e.png",
+    "worn_plaster_wall_diff_2k_0d7cf08250bb.png",
+    "worn_plaster_wall_disp_1k_9edc7e7b13c9.png"
+  ]
+}

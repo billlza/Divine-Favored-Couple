@@ -917,7 +917,10 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
             float cone = (dot(rx, rx) + dot(ry, ry)) / 24.;
             radiance += irisReflection(v.world, n, V, cone, f.region) * (1. - v.ambientOcclusion);
         }
-        if (kind == JourneySurface::polished) {
+        if (kind == JourneySurface::nephrite) {
+            radiance = nephriteBody(radiance, v.uv, abs(uvDx) + abs(uvDy), dot(n,V));
+        }
+        if (kind == JourneySurface::polished || kind == JourneySurface::nephrite) {
             radiance += journeyPolish(v.world, n, V, rough, f.region) * (1. - v.ambientOcclusion);
         }
         if (kind == JourneySurface::cityPane) {
@@ -1022,6 +1025,40 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         // This opaque intermediate carries fog transmission in alpha to the
         // depth composite. The final picture is opaque again after SSAO.
         float opacity = 1.;
+        if (kind == JourneySurface::formationEdge) {
+            float4 edge = formationLight(v.world-f.region.event.xyz, f.region.event.w, dot(n,V));
+            opacity = edge.a;
+            radiance = edge.rgb;
+        }
+        if (kind == JourneySurface::leechRoot) {
+            float4 fibre = livingRoot(v.uv, f.region.event.w, dot(n,V));
+            opacity = fibre.a;
+            radiance = fibre.rgb;
+        }
+        if (kind == JourneySurface::hush) {
+            float4 seal = hushBoundary(v.world-f.region.event.xyz, dot(n,V), f.region.event.w, max(length(dx),length(dy)));
+            opacity = seal.a;
+            radiance = seal.rgb;
+        }
+        if (kind == JourneySurface::firePalm) {
+            float4 fire = Liyuan::flame(radiance, v.uv, n, V, f.region.event.w, max(length(uvDx), length(uvDy)));
+            opacity = fire.a;
+            radiance = fire.rgb;
+        }
+        if (kind == JourneySurface::cinderWake) {
+            float4 veil = Liyuan::surge(v.world-f.region.event.xyz, v.uv, f.region.event.w, max(length(dx), length(dy)));
+            opacity = veil.a;
+            radiance = veil.rgb;
+        }
+        if (kind == JourneySurface::flyingEarth) {
+            float age = f.region.event.w - Liyuan::impact - .73 * v.uv.x;
+            opacity = smoothstep(0.,.27,age) * (1. - smoothstep(.93,1.,age/(4.03+1.57*v.uv.y)));
+        }
+        if (kind == JourneySurface::swordWall) {
+            float4 curtain = Liyuan::wall(v.world-f.region.event.xyz, v.uv, f.region.event.w, abs(uvDx.x)+abs(uvDy.x));
+            opacity = curtain.a;
+            radiance = curtain.rgb;
+        }
         if (kind == JourneySurface::celestialMap) {
             float4 projectionLight = reliefLight(v.uv, n, V, v.world - f.region.event.xyz,
                                                  f.region.event.w, max(abs(uvDx.x), abs(uvDy.x)));
@@ -1053,8 +1090,19 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
             opacity = threadLight.a;
             radiance = threadLight.rgb;
         }
+        if (kind == JourneySurface::starCurrent) {
+            float4 current = starCurrent(v.uv, abs(uvDx) + abs(uvDy), mat.emission.rgb, f.region.event.w);
+            opacity = current.a;
+            radiance = current.rgb;
+        }
         if (kind == JourneySurface::starCloud) {
             opacity = .41 + .381 * starSpread(f.region.event.w);
+        }
+        if (kind == JourneySurface::stillWater) {
+            float3 environment = sky.sample(panorama,dawnUV(reflection),level(1.17)).rgb;
+            float4 fold = stillWaterLight(v.world,n,V,environment*f.region.sky.xyz,max(length(dx),length(dy)));
+            opacity = fold.a;
+            radiance = fold.rgb;
         }
         if (kind == JourneySurface::quartz) {
             // The suspended material has real depth. Keep the centre
@@ -1080,10 +1128,13 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         }
         float4 air = journeyAir(radiance,v.world,f.eyeTime,L,f.region);
         float3 scene = shieldedSea(air.rgb, f.eyeTime.xyz, v.world-f.eyeTime.xyz, f.region);
-        if (kind == JourneySurface::quartz || kind == JourneySurface::gauze
+        if (kind == JourneySurface::quartz || kind == JourneySurface::gauze || kind == JourneySurface::stillWater
             || kind == JourneySurface::silkVeil || kind == JourneySurface::celestialMap
-            || kind == JourneySurface::starCloud || kind == JourneySurface::spiritSight
+            || kind == JourneySurface::starCurrent || kind == JourneySurface::starCloud || kind == JourneySurface::spiritSight
             || kind == JourneySurface::cinderCore || kind == JourneySurface::cinderFire || kind == JourneySurface::splinter
+            || kind == JourneySurface::formationEdge || kind == JourneySurface::leechRoot
+            || kind == JourneySurface::hush || kind == JourneySurface::firePalm || kind == JourneySurface::cinderWake
+            || kind == JourneySurface::swordWall || kind == JourneySurface::flyingEarth
             || kind == JourneySurface::riteSmoke) return float4(walkDisplay(scene), opacity);
         if (pool) {
             // See the moving carp through the surface looking down.

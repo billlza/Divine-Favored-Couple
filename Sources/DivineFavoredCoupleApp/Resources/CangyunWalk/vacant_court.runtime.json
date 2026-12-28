@@ -86,8 +86,8 @@
     "landmarkCount": 3
   },
   "sourceRouteSHA256": "93bde9f699b60d6f70755ad05a6ab17ed7c1b0b2b045a5816090f8785387cf2f",
-  "sourceBlendSHA256": "3bddde382caedaf75f4ec9de089d66bdc49512aea108bf3d45d5b2560f138ce5",
-  "sourceAtlasSHA256": "4ce9624ca0a1fc5d91126aa5ba1a4e0d2714161228d737f63c18eb31766f430e",
+  "sourceBlendSHA256": "66c9e677d621086ab23fb9690cd832f559f719d69a55f9f879ee9f6d8b9619ae",
+  "sourceAtlasSHA256": "c10db5c0dde4e2110bd6a74ae2e89a86dce95190b3a2e9839037de31926f1b43",
   "materials": [
     {
       "name": "Detail_amberglass",
@@ -905,6 +905,24 @@
       ]
     },
     {
+      "name": "Detail_boundBraid",
+      "color": [
+        0.547,
+        0.113,
+        0.022,
+        1.0
+      ],
+      "roughness": 0.437,
+      "journeySurface": "fittedSilk",
+      "emission": [
+        0,
+        0,
+        0
+      ],
+      "texture": "hessian_380_diff_1k.jpg",
+      "surfaceMap": "hessian_380_1mm_surface.png"
+    },
+    {
       "name": "Detail_fibre",
       "color": [
         0.269,
@@ -932,22 +950,6 @@
       ],
       "roughness": 0.54,
       "journeySurface": "matter",
-      "emission": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "Detail_silkBraid",
-      "color": [
-        0.547,
-        0.113,
-        0.022,
-        1.0
-      ],
-      "roughness": 0.42,
-      "journeySurface": "silk",
       "emission": [
         0,
         0,
@@ -1174,363 +1176,363 @@
     },
     {
       "firstIndex": 1926792,
-      "indexCount": 162102,
+      "indexCount": 162108,
       "material": 40,
       "anchor": "sequence",
       "track": 0
     },
     {
-      "firstIndex": 2088894,
+      "firstIndex": 2088900,
       "indexCount": 10854,
       "material": 41,
       "anchor": "sequence",
       "track": 0
     },
     {
-      "firstIndex": 2099748,
+      "firstIndex": 2099754,
       "indexCount": 6912,
       "material": 42,
       "anchor": "sequence",
       "track": 0
     },
     {
-      "firstIndex": 2106660,
+      "firstIndex": 2106666,
       "indexCount": 25872,
       "material": 43,
       "anchor": "sequence",
       "track": 0
     },
     {
-      "firstIndex": 2132532,
+      "firstIndex": 2132538,
       "indexCount": 3882,
       "material": 44,
       "anchor": "sequence",
       "track": 1
     },
     {
-      "firstIndex": 2136414,
+      "firstIndex": 2136420,
       "indexCount": 1500,
       "material": 45,
       "anchor": "sequence",
       "track": 1
     },
     {
-      "firstIndex": 2137914,
+      "firstIndex": 2137920,
       "indexCount": 870,
       "material": 44,
       "anchor": "sequence",
       "track": 2
     },
     {
-      "firstIndex": 2138784,
+      "firstIndex": 2138790,
       "indexCount": 10158,
       "material": 45,
       "anchor": "sequence",
       "track": 3
     },
     {
-      "firstIndex": 2148942,
+      "firstIndex": 2148948,
       "indexCount": 3882,
       "material": 44,
       "anchor": "sequence",
       "track": 4
     },
     {
-      "firstIndex": 2152824,
+      "firstIndex": 2152830,
       "indexCount": 1500,
       "material": 45,
       "anchor": "sequence",
       "track": 4
     },
     {
-      "firstIndex": 2154324,
+      "firstIndex": 2154330,
       "indexCount": 870,
       "material": 44,
       "anchor": "sequence",
       "track": 5
     },
     {
-      "firstIndex": 2155194,
+      "firstIndex": 2155200,
       "indexCount": 10158,
       "material": 45,
       "anchor": "sequence",
       "track": 6
     },
     {
-      "firstIndex": 2165352,
+      "firstIndex": 2165358,
       "indexCount": 2784,
       "material": 14,
       "anchor": "sequence",
       "track": 7
     },
     {
-      "firstIndex": 2168136,
+      "firstIndex": 2168142,
       "indexCount": 6264,
       "material": 15,
       "anchor": "sequence",
       "track": 7
     },
     {
-      "firstIndex": 2174400,
+      "firstIndex": 2174406,
       "indexCount": 3144,
       "material": 44,
       "anchor": "sequence",
       "track": 7
     },
     {
-      "firstIndex": 2177544,
+      "firstIndex": 2177550,
       "indexCount": 2160,
       "material": 35,
       "anchor": "sequence",
       "track": 7
     },
     {
-      "firstIndex": 2179704,
+      "firstIndex": 2179710,
       "indexCount": 5280,
       "material": 46,
       "anchor": "sequence",
       "track": 8
     },
     {
-      "firstIndex": 2184984,
+      "firstIndex": 2184990,
       "indexCount": 5280,
       "material": 46,
       "anchor": "sequence",
       "track": 9
     },
     {
-      "firstIndex": 2190264,
+      "firstIndex": 2190270,
       "indexCount": 918,
       "material": 47,
       "anchor": "sequence",
       "track": 10
     },
     {
-      "firstIndex": 2191182,
+      "firstIndex": 2191188,
       "indexCount": 918,
       "material": 47,
       "anchor": "sequence",
       "track": 11
     },
     {
-      "firstIndex": 2192100,
+      "firstIndex": 2192106,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 12
     },
     {
-      "firstIndex": 2192358,
+      "firstIndex": 2192364,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 13
     },
     {
-      "firstIndex": 2192616,
+      "firstIndex": 2192622,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 14
     },
     {
-      "firstIndex": 2192874,
+      "firstIndex": 2192880,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 15
     },
     {
-      "firstIndex": 2193132,
+      "firstIndex": 2193138,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 16
     },
     {
-      "firstIndex": 2193390,
+      "firstIndex": 2193396,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 17
     },
     {
-      "firstIndex": 2193648,
+      "firstIndex": 2193654,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 18
     },
     {
-      "firstIndex": 2193906,
+      "firstIndex": 2193912,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 19
     },
     {
-      "firstIndex": 2194164,
+      "firstIndex": 2194170,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 20
     },
     {
-      "firstIndex": 2194422,
+      "firstIndex": 2194428,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 21
     },
     {
-      "firstIndex": 2194680,
+      "firstIndex": 2194686,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 22
     },
     {
-      "firstIndex": 2194938,
+      "firstIndex": 2194944,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 23
     },
     {
-      "firstIndex": 2195196,
+      "firstIndex": 2195202,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 24
     },
     {
-      "firstIndex": 2195454,
+      "firstIndex": 2195460,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 25
     },
     {
-      "firstIndex": 2195712,
+      "firstIndex": 2195718,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 26
     },
     {
-      "firstIndex": 2195970,
+      "firstIndex": 2195976,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 27
     },
     {
-      "firstIndex": 2196228,
+      "firstIndex": 2196234,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 28
     },
     {
-      "firstIndex": 2196486,
+      "firstIndex": 2196492,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 29
     },
     {
-      "firstIndex": 2196744,
+      "firstIndex": 2196750,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 30
     },
     {
-      "firstIndex": 2197002,
+      "firstIndex": 2197008,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 31
     },
     {
-      "firstIndex": 2197260,
+      "firstIndex": 2197266,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 32
     },
     {
-      "firstIndex": 2197518,
+      "firstIndex": 2197524,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 33
     },
     {
-      "firstIndex": 2197776,
+      "firstIndex": 2197782,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 34
     },
     {
-      "firstIndex": 2198034,
+      "firstIndex": 2198040,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 35
     },
     {
-      "firstIndex": 2198292,
+      "firstIndex": 2198298,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 36
     },
     {
-      "firstIndex": 2198550,
+      "firstIndex": 2198556,
       "indexCount": 258,
       "material": 47,
       "anchor": "sequence",
       "track": 37
     },
     {
-      "firstIndex": 2198808,
+      "firstIndex": 2198814,
+      "indexCount": 1680,
+      "material": 48,
+      "anchor": "sequence",
+      "track": 38
+    },
+    {
+      "firstIndex": 2200494,
       "indexCount": 1296,
       "material": 12,
       "anchor": "sequence",
       "track": 38
     },
     {
-      "firstIndex": 2200104,
+      "firstIndex": 2201790,
       "indexCount": 4692,
-      "material": 48,
-      "anchor": "sequence",
-      "track": 38
-    },
-    {
-      "firstIndex": 2204796,
-      "indexCount": 960,
       "material": 49,
       "anchor": "sequence",
       "track": 38
     },
     {
-      "firstIndex": 2205756,
-      "indexCount": 1680,
+      "firstIndex": 2206482,
+      "indexCount": 960,
       "material": 50,
       "anchor": "sequence",
       "track": 38
     },
     {
-      "firstIndex": 2207436,
+      "firstIndex": 2207442,
       "indexCount": 8220,
       "material": 44,
       "anchor": "sequence",
       "track": 38
     },
     {
-      "firstIndex": 2215656,
+      "firstIndex": 2215662,
       "indexCount": 1680,
       "material": 51,
       "anchor": "sequence",
@@ -172934,12 +172936,12 @@
       ]
     }
   ],
-  "vertexCount": 967455,
+  "vertexCount": 967461,
   "vertexFile": "vacant_court.vertices",
-  "sha256": "de562444c0e5f0b8e92db8ea29fe3a0619a56e1872c94c661c89390c124b92c3",
-  "vertexContentSHA256": "7d1357c9d95c7db0981b4f004980cb293f537b7b6073e87e8802368526e58a9d",
-  "indexCount": 2217336,
+  "sha256": "3fde3cb2bd2113582195dc42e01b958d8b4d8b8999726a16e07c8b9b2b8d1e6b",
+  "vertexContentSHA256": "c3cc132dc7d4c4564cf8cdeaccc406e3cc571f9e15c97f0bbd4c4bc944201aa7",
+  "indexCount": 2217342,
   "indexFile": "vacant_court.indices",
-  "indexSHA256": "37689093b9b5abc853943ac04005029cee172a3f495baa4118d09c61430f16a2",
-  "indexContentSHA256": "b163de23d2da1d58b8f95ef47616531a5f19ee07fb88097252c7d02dd4899c11"
+  "indexSHA256": "ba0de27279d79b479029d7217dbac401a9142cc7305050a20eb15bc6629ff86a",
+  "indexContentSHA256": "9cf4f2bc6424f9ec18be9434b41ee5b559a94637a2ca72b964586eaa8790e414"
 }

@@ -11,6 +11,7 @@ struct JourneyLight {
     float2 mistCeiling;
     float4x4 nearLamps, farLamps, nearColors, farColors;
     float4 ritualColumn;
+    float4 afterglow;
 };
 enum class JourneySurface : uint {
     matter, water, stillFall, snow, foliage, lantern, silk, vortex, lava,
@@ -36,7 +37,8 @@ enum class JourneySurface : uint {
     riteCrack, riteSmoke,
     cinderFire, swordScar, splinter, echoCrack, cityPane,
     cinderCore, forgedPlate, carvedBone,
-    roofFan, cityTraffic, beacon, canal, gauze, phoneDisplay, quartz
+    roofFan, cityTraffic, beacon, canal, gauze, phoneDisplay, quartz, starCurrent, nephrite, stillWater,
+    firePalm, cinderWake, flyingEarth, swordWall, hush, leechRoot, formationEdge
 };
 
 // The former SDR transfer reached pure white at a radiance of 1.5625.
@@ -172,6 +174,21 @@ inline float3 moonLight(float3 sky, float3 view, float3 axis, float radius, floa
     return mix(lit, disc, rim*(1.-.49*cloud));
 }
 
+// A disc in direction space on the same axis as the pass's long
+// shadows. Only the silhouette and the intervening cloud attenuate it.
+// No part of the effect is added to the metal of the sword.
+inline float3 eveningDisc(float3 sky, float3 view, float3 axis, float4 setting, float cloud) {
+    float b = dot(view,axis);
+    if (b < .67 || setting.w <= 0.) return sky;
+    float r = length(cross(view,axis))/setting.w;
+    float air = .101*exp(-.32*r) + .247*exp(-1.41*r);
+    float depth = sqrt(saturate(1.-r*r));
+    float limb = (.49+.51*depth)*(1.-smoothstep(.977,1.031,r));
+    float reds = .47+.53*smoothstep(axis.y-setting.w,axis.y+.71*setting.w,view.y);
+    float3 sun = setting.xyz*float3(1.,reds,reds*reds);
+    return sky + sun*((1.-.63*cloud)*limb + (.81+.19*cloud)*air);
+}
+
 inline float3 journeySky(float3 view, float3 sun, float3 plate, float time, constant JourneyLight& layer) {
     // The original panorama sets the colour of the air. A second, wind-driven
     // cloud deck in direction space preserves detail during a turn or a zoom.
@@ -194,7 +211,8 @@ inline float3 journeySky(float3 view, float3 sun, float3 plate, float time, cons
     float3 colour=mix(clear,milk,volume)+edge*layer.key.xyz*(.063+.099*beam);
     float disc=smoothstep(.999934,.99998,beam);
     float sunspot=pow(beam,276.);
-    if (layer.moonRadius <= 0.) colour+=layer.key.xyz*(1.-.81*volume)*(.051*pow(beam,8.)+.156*sunspot+.771*disc);
+    if (layer.afterglow.w > 0.) colour=eveningDisc(colour,view,sun,layer.afterglow,volume);
+    else if (layer.moonRadius <= 0.) colour+=layer.key.xyz*(1.-.81*volume)*(.051*pow(beam,8.)+.156*sunspot+.771*disc);
     if (day<.5) {
         // Sample the spherical shell in three dimensions. Projecting it
         // onto XZ stretches each star into a streak at grazing angles.
@@ -331,6 +349,29 @@ inline float4 reliefLight(float2 uv, float3 n, float3 view, float3 offset, float
     float alpha = saturate(.271 + .377 * crest + .271 * line + .271 * water
                            + .217 * silhouette * silhouette);
     return float4(light, alpha);
+}
+
+// A swept strip in model space. Along it u goes from tail to point, v
+// from edge to edge. Use the pre-branch screen gradients so finer
+// filaments merge instead of sparkling on a sub-pixel pass.
+inline float4 starCurrent(float2 uv, float2 footprint, float3 emission, float age) {
+    float t = uv.x;
+    float across = uv.y * 2. - 1.;
+    float phase = 19.3*t - 3.11*age;
+    float wave = sin(phase + .83*sin(6.7*t + 1.43*age));
+    float offset = across - wave * .11;
+    float fade = smoothstep(0., .17, t) * smoothstep(0., .087, 1.-t);
+    float strand = .5 + .5*cos(61.*across + 13.71*wave - 23.*t + 1.91*age);
+    float contrast = 1. - smoothstep(.73, 3.14, 122.*footprint.y + 289.*footprint.x);
+    float detail = mix(.375, strand*strand, contrast);
+    float width = sqrt(.0017 + footprint.y*footprint.y);
+    float core = (.0412 / width) * exp(-offset*offset/(width*width));
+    float edge = max(0., 1.-across*across);
+    float aura = edge*edge * exp(-3.7*across*across);
+    float pulse = .67 + .33*cos(27.*t-6.7*age+.41*wave);
+    float light = (1.27*core + aura*(.23+.73*detail))*(.41+.59*pulse);
+    float3 colour = emission * (.31 + light) + float3(.91,1.07,1.14)*core;
+    return float4(colour, fade * (1.-exp(-.37*aura-1.37*light)));
 }
 
 // Sight lasts only while the observers turn. UV.x crosses the thread,
@@ -573,6 +614,110 @@ inline float3 stirCurtain(float3 p, float2 uv, float t) {
     return p;
 }
 
+// The cast and its trail are carried by the Blender hand. The cloud
+// and fragments instead use the terrain contact as their own pivot.
+// Time here is the seekable chapter clock, including on reflected draws.
+namespace Liyuan {
+    constant float impact = 9.25;
+    constant float arrival = 12.25;
+
+    inline float3 front(float3 p, float4 event) {
+        float age = event.w - impact;
+        float3 local = p - event.xyz;
+        float rise = smoothstep(0., 1.89, age);
+        // Let the crest hold through the first reflected pulse before shedding height.
+        float breakUp = smoothstep(arrival + .37, arrival + 2.71, event.w);
+        float r = saturate(age / (arrival - impact));
+        // A fast shock decelerates at the barrier. The photographed
+        // crest reaches its authored height before the lower front hits.
+        float spread = .002 + .998 * r * (2. - r);
+        local.xz *= spread;
+        local.y *= (.001 + .999 * rise) * (1. - .77 * breakUp);
+        return local + event.xyz;
+    }
+
+    inline float3 throwSoil(float3 p, float2 uv, float4 event) {
+        // UV is constant per connected shard. A radius of zero starts
+        // behind the leading edge. The radial component is bounded, so
+        // even the leading chips fall on the far side of the screen.
+        float start = impact + .73 * uv.x;
+        float age = max(0., event.w - start);
+        float travel = saturate(age / (arrival + .37 * uv.y - start));
+        float flight = saturate(age / (4.03 + 1.57 * uv.y));
+        float r = 1. - (1. - travel) * (1. - travel);
+        p.xz = mix(event.xz, p.xz, (.002 + .998 * r) * (1. - .061 * smoothstep(.73, 1., flight)));
+        p.y += (9.3 + 57.3 * uv.y * uv.y) * (4. * flight * (1. - flight));
+        p.y -= 5.71 * smoothstep(.93, 1., flight);
+        return p;
+    }
+
+    inline float4 flame(float3 base, float2 uv, float3 n, float3 v, float age, float footprint) {
+        bool wake = uv.x < 0.;
+        float along = abs(uv.x);
+        float2 flow = float2(4.13 * along - 2.73 * age, 3.71 * uv.y);
+        float film = journeyNoise(flow + .37 * journeyNoise(flow * 2.93));
+        float fine = 1. - smoothstep(.019, .117, footprint);
+        float eddy = mix(.5, journeyNoise(flow * 4.71), fine);
+        float heat = smoothstep(.23, .87, .64 * film + .36 * eddy);
+        float parry = smoothstep(4.93, 6.3, age) * (1. - smoothstep(6.73, 8., age));
+        if (wake) {
+            float fade = 1. - smoothstep(.43, 1.03, along);
+            float3 fire = mix(float3(.67,.063,.009), float3(2.17,.87,.17), heat*heat);
+            return float4(fire, fade * (.033 + .45 * heat) * (.71 + .29 * fine));
+        }
+        // Keep the flexed joints and gaps between the fingers readable.
+        // Incandescence is strongest on the rim and along narrow seams.
+        float rim = 1. - saturate(abs(dot(n,v)));
+        float incidence = saturate(.47 + .53 * dot(n, float3(.371,.861,-.347)));
+        float edge = rim * rim * rim;
+        float seam = fine * (1. - smoothstep(.013,.087,abs(.63 - film - .17 * eddy)));
+        float3 ember = float3(.159,.009,.003) + base * .083;
+        float3 core = float3(.89,.151,.021) * (.31 + heat) * incidence;
+        float3 halo = float3(2.47,.93,.173) * (edge * .81 + .41 * seam + parry * .11);
+        float wick = smoothstep(.41,1.,along);
+        float ash = smoothstep(.11,.91,wick + (.5-heat) * .37);
+        float3 tongue = float3(.91,.231,.017) * wick * (heat + .43);
+        return float4(ember + core + halo + tongue, 1.-ash);
+    }
+
+    inline float4 surge(float3 local, float2 uv, float age, float pixel) {
+        float f = 1. - smoothstep(.37,1.,abs(uv.x));
+        float dt = max(0., age - impact);
+        // Advect the rolling edge on a shared world-space field. Adjacent
+        // sheets keep their own density but join across the leading edge.
+        float2 q = float2(local.x*.063 + local.z*.041, .047*local.y - 1.53*dt);
+        float folds = journeyNoise(q + .73*journeyNoise(q*2.31));
+        float detail = mix(.5, journeyNoise(q*5.71 + uv.y*.13), 1. - smoothstep(.41,3.13,pixel));
+        float plume = smoothstep(.26, .847, .67*folds + .33*detail);
+        float shock = smoothstep(impact,impact+.17,age) * (1. - smoothstep(impact+.21,impact+.717,age));
+        float envelope = smoothstep(impact,impact+.29,age) * (1. - smoothstep(arrival+.13,arrival+2.69,age));
+        float high = smoothstep(9.,173.,local.y);
+        float3 veil = mix(float3(.37,.177,.073), float3(.913,.803,.691), high);
+        veil += float3(2.73,1.27,.37) * shock;
+        float weight = (.011 + .413*plume*plume + .031*high) / (1. + .13 * pixel);
+        return float4(veil*(.57+1.13*detail), envelope*f*weight);
+    }
+
+    inline float4 wall(float3 local, float2 uv, float age, float footprint) {
+        float ripple = length(float2(local.z,local.y - 1.37));
+        float flash = smoothstep(5.17,5.83,age) * (1. - smoothstep(6.53,7.17,age));
+        float dt = age - arrival - ripple * .031;
+        // Hold through the pressure peak before the reflected ring drains away.
+        float ring = smoothstep(-.23,.09,dt) * exp(-4.17 * max(0.,dt-.171));
+        float fine = 1. - smoothstep(.37,2.31,footprint);
+        float ridge = 1. - smoothstep(.013,.83,abs(uv.x));
+        float bevel = .17 + fine*(.69*ridge + .13*max(0.,uv.x));
+        float sweep = .5 + .5*sin(4.137*age + uv.y + .53*local.y);
+        float glint = sweep*sweep;
+        glint *= glint*glint;
+        float pulse = flash * exp(-.37*ripple) + 1.73*ring;
+        float reach = .27 + .73*smoothstep(4.71,5.57,age);
+        float fade = reach*(1. - smoothstep(13.31,15.73,age));
+        float3 shine = float3(.117,.417,.937) + float3(.73,1.33,1.97)*(pulse + glint*.53);
+        return float4(shine, fade*bevel*(.037 + .071*glint + .417*pulse));
+    }
+}
+
 inline float3 journeyMotion(JourneySurface kind, float3 p, float2 uv, float t, float4 event, float stillAir = 0.) {
     if (kind == JourneySurface::matter || kind == JourneySurface::water) return p;
     if (kind == JourneySurface::gauze) return stillAir < .5 ? stirCurtain(p, uv, t) : p;
@@ -584,6 +729,8 @@ inline float3 journeyMotion(JourneySurface kind, float3 p, float2 uv, float t, f
         if (stillAir < .5) p.xz += fanTurn(uv, t) - uv;
         return p;
     }
+    if (kind == JourneySurface::cinderWake) return Liyuan::front(p, event);
+    if (kind == JourneySurface::flyingEarth) return Liyuan::throwSoil(p, uv, event);
     if (kind == JourneySurface::cinderFire) return cinderLift(p, uv, event.w);
     if (kind == JourneySurface::splinter) return shardPath(p, uv, event.w);
     if (kind == JourneySurface::riteCrack) return rupturePosition(p, uv, event);
@@ -880,6 +1027,39 @@ inline float3 irisReflection(float3 p, float3 n, float3 view, float footprint2,
     return radiance * (.591 + .27 * pow(1. - saturate(dot(view, n)), 4.));
 }
 
+// The water beneath Qingshui has an optically bright skin but no
+// current. Caustics and the refracted folds stay fixed in world space.
+// Only the observer's angle changes the strength of the reflection.
+inline float4 stillWaterLight(float3 p, float3 n, float3 view, float3 reflected, float pixel) {
+    float facing = saturate(abs(dot(n,view)));
+    float grazing = pow(1.-facing, 4.);
+    float2 q = float2(p.x+.137*p.y, p.z-.417*p.y);
+    float2 w = float2(journeyNoise(q*.43), journeyNoise(q*.71+.217));
+    float2 phase = q*float2(2.71,4.17) + w*float2(4.31,3.73);
+    float crease = sin(phase.x+sin(phase.y)) + .53*cos(phase.y-.713*phase.x);
+    float focus = exp(-3.17*abs(crease)) * (1.-smoothstep(.027,.173,pixel));
+    float3 silver = mix(float3(.113,.47,.51),float3(.731,.951,.977),focus);
+    float3 light = (.417+.36*focus)*silver + (.27+1.31*grazing)*reflected;
+    return float4(light, .153+.331*focus+.41*grazing);
+}
+
+// Unit half-widths along both axes of the stone. The vein is fixed to
+// the tablet in object space. Average the finer fibres as their periods
+// approach one screen pixel so distant edges do not crawl on a dolly.
+inline float3 nephriteBody(float3 lit, float2 uv, float2 extent, float incidence) {
+    float2 q = uv * float2(1., 2.);
+    float span = max(extent.x, 2. * extent.y);
+    float warp = journeyNoise(1.93*q + 2.21);
+    float2 vein = float2(q.x - .41*q.y + .217*warp, q.y + .173*warp);
+    float clouds = (journeyNoise(vein*float2(3.71,1.31))-.5)*(1.-smoothstep(.081,.37,span));
+    float fibre = (journeyNoise(vein*float2(49.73,9.37))-.5)*(1.-smoothstep(.007,.031,span));
+    float body = .927 + .127*clouds + .091*fibre;
+    float thin = smoothstep(.767,1.,max(abs(uv.x),abs(uv.y)));
+    float veil = .063 + .263*thin + .093*(1.-saturate(incidence));
+    float3 transmission = float3(.41,.951,.797)*veil;
+    return lit * (float3(.847,.917,.881)*body + transmission);
+}
+
 inline float3 journeyPolish(float3 p, float3 n, float3 v, float rough, constant JourneyLight& lights) {
     float3 ray = reflect(-v, n);
     float3 sum = 0.;
@@ -962,6 +1142,52 @@ inline float rotorExposure(float2 uv, float age) {
     float trail = 1. - smoothstep(0., fraction, uv.x);
     float span = smoothstep(.18,.33,uv.y) * (1. - smoothstep(.91,1.,uv.y));
     return smoothstep(0.,.11,age) * trail * span * (.29 - .129*uv.y);
+}
+
+// One age per wearer is stored in V. The two endpoints of a branch
+// retain their place on the fitted robe during the retreat.
+inline float4 livingRoot(float2 uv, float age, float grazing) {
+    float delay = age - uv.y;
+    float reach = smoothstep(.11, 3.17, delay);
+    float along = uv.x;
+    float mask = smoothstep(0.,.073,reach - along);
+    float flow = 1. - smoothstep(.0,.171,abs(reach - along));
+    float loss = smoothstep(1.87,5.73,delay);
+    float wave = .61 + .331 * sin(41.13*along - 7.73*delay);
+    float3 sap = float3(.071,.517,.161) * (.317+wave) + float3(.571,1.37,.137)*flow;
+    float3 bark = float3(.041,.037,.017) * (1.+.371*abs(grazing));
+    return float4(mix(sap, bark, loss), mask);
+}
+
+inline float4 formationLight(float3 offset, float age, float cosine) {
+    float r = length(offset.xz);
+    float ring = .673 + .27 * sin(3.13 * age + 4.71 * r + .531 * offset.y);
+    float hit = smoothstep(8.73, 9.5, age) * (1. - smoothstep(9.5, 9.973, age));
+    // Recognition comes first. The discs remain powered through
+    // exhaustion, only shedding their light after the shared hold.
+    float late = 1.-smoothstep(18., 22.71, age);
+    float light = .17 + ring * late + 2.7*hit;
+    float rim = 1. - saturate(abs(cosine));
+    float3 core = float3(.193,.753,1.237) * light + float3(.233,.213,.171);
+    return float4(core + float3(.883,1.17,1.73)*rim*rim, .23 + .47*late + .23*hit);
+}
+
+// The seal rises from the paving after the last heel is planted.
+// View-dependent edges preserve the speaker and jade at close range.
+inline float4 hushBoundary(float3 q, float angle, float age, float pixel) {
+    float h = max(q.y, 0.);
+    float formed = smoothstep(7.071,7.87,age-.43*h);
+    float fading = 1.-smoothstep(17.83,19.17,age+.27*h);
+    float2 chart = float2(dot(q.xz, float2(1.731,-.717)), q.y);
+    float veil = journeyNoise(chart*3.37 + float2(.091*age,-.27*age));
+    float rim = pow(1.-saturate(abs(angle)), 2.71);
+    float edge = 1.-smoothstep(.019, .127+pixel, abs((age-7.73)*2.31 - h));
+    float crest = abs(sin(13.17*h - 3.173*age + 2.13*veil));
+    float lace = (1. - smoothstep(.07,.37,crest))*(1.-smoothstep(.009,.113,pixel));
+    float pulse = .37 + .63 * smoothstep(14.31,15.13,age) * (1.-smoothstep(16.71,17.91,age));
+    float amount = .013 + .371*rim + .163*edge + (.017 + .157*rim)*lace;
+    return float4(float3(.131,.617,.749)*(.53+veil)+float3(.371,.473,.347)*(pulse*lace+1.31*edge),
+                  formed*fading*amount);
 }
 
 inline float4 cultivationShell(float3 offset, float3 normal, float3 view, float age) {

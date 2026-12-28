@@ -149,7 +149,7 @@ def brows(person, scalp, place):
     strokes.emit(person, "Eyebrows", "hair")
 
 
-def build(person, *, beard=True, headwear=True):
+def build(person, *, beard=True, headwear=True, shaven=False):
     """Fit the bare head as well as the village costume used on the road."""
     pattern, parts = person.pattern, person.parts
     axes = np.array(Euler((pattern.pitch, 0, pattern.look), "XYZ").to_matrix())
@@ -175,8 +175,16 @@ def build(person, *, beard=True, headwear=True):
     brows(person, scalp, place)
     if beard:
         facial_hair(person, scalp, place)
-    shell, centre = hair(person, scalp, place)
-    pingxi_skin.place(head, person, points, roots(person, centre, points))
+    if shaven:
+        if headwear:
+            raise ValueError("The bare scalp has no support for the hair ornaments")
+        # Keep the whole scanned cranium. The comb's shadow mask must
+        # be omitted with it or a painted hairline will remain behind.
+        hair_mask = np.zeros(len(points))
+    else:
+        shell, centre = hair(person, scalp, place)
+        hair_mask = roots(person, centre, points)
+    pingxi_skin.place(head, person, points, hair_mask)
     if headwear:
         if person.man:
             straw_hat(person, place)

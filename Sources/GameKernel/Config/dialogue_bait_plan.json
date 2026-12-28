@@ -1,0 +1,126 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "bait_plan.lotus",
+      "lines": [
+        {
+          "id": "bait_plan.lotus.note",
+          "speaker": "莲池",
+          "text": "云素心还没回来。陈怀安有个主意，眼下却先说起了自己的道体。"
+        }
+      ]
+    },
+    {
+      "id": "bait_plan.arch",
+      "lines": [
+        {
+          "id": "bait_plan.arch.note",
+          "speaker": "水廊",
+          "text": "过了石堤，风把荷叶吹到了桥边。"
+        }
+      ]
+    },
+    {
+      "id": "bait_plan.divide",
+      "lines": [
+        {
+          "id": "bait_plan.divide.note",
+          "speaker": "两路",
+          "text": "沿池畔绕行，或从外侧的步道过去。"
+        }
+      ]
+    },
+    {
+      "id": "bait_plan.meet",
+      "lines": [
+        {
+          "id": "bait_plan.meet.note",
+          "speaker": "人群",
+          "text": "众人都被剑阁老祖的一句话惊住了。"
+        }
+      ]
+    },
+    {
+      "id": "bait_plan.boast",
+      "lines": [
+        {
+          "id": "bait_plan.boast.note",
+          "speaker": "道体",
+          "text": "陈怀安自称是元尊道体，嘴角忍不住往上扬。"
+        }
+      ]
+    },
+    {
+      "id": "bait_plan.pride",
+      "lines": [
+        {
+          "id": "bait_plan.pride.note",
+          "speaker": "得意",
+          "text": "陈怀安仰头看天，正等着众人赞叹。"
+        }
+      ]
+    },
+    {
+      "id": "bait_plan.bait",
+      "lines": [
+        {
+          "id": "bait_plan.bait.note",
+          "speaker": "作饵",
+          "text": "弟子看出他的打算。他想拿自己当诱饵，把玉瑶和焚业都引来。"
+        }
+      ]
+    },
+    {
+      "id": "bait_plan.rescue",
+      "lines": [
+        {
+          "id": "bait_plan.rescue.note",
+          "speaker": "救人",
+          "text": "两人若是有了矛盾，甚至引起两座圣地相争，便能趁乱救出云素心。"
+        }
+      ]
+    },
+    {
+      "id": "bait_plan.remember",
+      "lines": [
+        {
+          "id": "bait_plan.remember.note",
+          "speaker": "天道感应",
+          "text": "天道并不会回应每一句誓言，陈怀安记起李清然在青云宗的旧誓。"
+        }
+      ]
+    },
+    {
+      "id": "bait_plan.answer",
+      "lines": [
+        {
+          "id": "bait_plan.answer.note",
+          "speaker": "旧誓",
+          "text": "当时天道有了感应。她为那一句话吃过的苦，反倒成了证明清白的凭据。"
+        }
+      ]
+    },
+    {
+      "id": "bait_plan.out",
+      "lines": [
+        {
+          "id": "bait_plan.out.note",
+          "speaker": "计划",
+          "text": "去救云素心是他们的打算。眼下，还要看玉瑶和焚业有何倚仗。"
+        }
+      ]
+    },
+    {
+      "id": "bait_plan.jade",
+      "lines": [
+        {
+          "id": "bait_plan.jade.note",
+          "speaker": "玉简",
+          "text": "另一边，还有一枚外人看不出字迹的玉简。"
+        }
+      ]
+    }
+  ]
+}

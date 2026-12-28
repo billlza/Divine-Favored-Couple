@@ -65,6 +65,61 @@ final class AtlasLandscapeTests: XCTestCase {
         XCTAssertLessThan(pixelChange(water, restored), 1)
     }
 
+    func testDraggingBackAndForthKeepsTheAtlasHorizonLevel() async throws {
+        let scene = try await AtlasLandscapeLoader.shared.load("two_skies")
+        let lens = scene.camera
+        let initial = lens.simdWorldUp
+        for _ in 0..<4 {
+            for (h, v): (CGFloat, CGFloat) in [(-100, -50), (71, 50), (100, 50), (-55, -30)] {
+                scene.orbit(horizontal: h, vertical: v, magnification: -1)
+                XCTAssertEqual(lens.simdWorldRight.y, 0, accuracy: 0.0001)
+                let forward = simd_normalize(scene.shot.aim - lens.simdWorldPosition)
+                XCTAssertLessThan(simd_distance(forward, lens.simdWorldFront), 0.0001)
+            }
+            scene.resetView()
+            XCTAssertLessThan(simd_distance(lens.simdWorldUp, initial), 0.0001)
+        }
+    }
+
+    func testTheSoundBarrierHasAnEdgeButShowsTheMessenger() async throws {
+        let landscape = try await AtlasLandscapeLoader.shared.load("muted_jade")
+        let barrier = try XCTUnwrap(landscape.scene.rootNode.childNode(
+            withName: "Detail_silentGlass", recursively: true))
+        let glass = try XCTUnwrap(barrier.geometry?.firstMaterial)
+        XCTAssertFalse(barrier.castsShadow)
+        XCTAssertFalse(glass.writesToDepthBuffer)
+        XCTAssertTrue(glass.readsFromDepthBuffer)
+        let renderer = SCNRenderer(device: try XCTUnwrap(MTLCreateSystemDefaultDevice()), options: nil)
+        renderer.scene = landscape.scene
+        renderer.pointOfView = landscape.camera
+        defer {
+            barrier.isHidden = false
+            landscape.setClay(false)
+            barrier.geometry?.firstMaterial = glass
+        }
+        let lit = try frame(renderer, stop: "muted_jade", label: "barrier")
+        barrier.isHidden = true
+        let clear = try frame(renderer, stop: "muted_jade", label: "uncovered")
+        barrier.isHidden = false
+        let stone = SCNMaterial()
+        stone.lightingModel = .constant
+        stone.diffuse.contents = NSColor.white
+        barrier.geometry?.firstMaterial = stone
+        let solid = try frame(renderer, stop: "muted_jade", label: "opaque")
+        barrier.geometry?.firstMaterial = glass
+        let edge = pixelChange(lit, clear)
+        let occluded = pixelChange(solid, clear)
+        XCTAssertGreaterThan(occluded, 10)
+        XCTAssertGreaterThan(edge, 0.25)
+        XCTAssertLessThan(edge, 0.32 * occluded)
+        landscape.setClay(true)
+        let neutral = try XCTUnwrap(barrier.geometry?.firstMaterial)
+        XCTAssertFalse(neutral.writesToDepthBuffer)
+        XCTAssertLessThan(neutral.transparency, 0.15)
+        landscape.setClay(false)
+        XCTAssertTrue(barrier.geometry?.firstMaterial === glass)
+    }
+
     func testEveryCatalogueStopRendersGeometryAtMultipleDepthsFromTwoCameras() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         for stop in CangyunJourney.stops {

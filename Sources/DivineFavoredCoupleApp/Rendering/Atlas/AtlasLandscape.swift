@@ -49,6 +49,9 @@ final class AtlasLandscape {
             if let mesh = node.geometry { self.meshes.append((node, mesh, nil)) }
         }
         guard !meshes.isEmpty else { throw StageAssetError.missing(id) }
+        for mesh in meshes {
+            try AtlasVeil(mesh: mesh.node.name)?.configure(mesh.node, geometry: mesh.surface, focus: shot.aim)
+        }
         guard let sky = NSImage(contentsOf: directory.appendingPathComponent(shot.sky)) else {
             throw StageAssetError.missing(shot.sky)
         }
@@ -189,7 +192,10 @@ final class AtlasLandscape {
         let azimuth = atan2(offset.x, offset.z) + yaw
         let altitude = asin(offset.y / radius) + pitch
         camera.simdPosition = shot.aim + radius * zoom * SIMD3(sin(azimuth)*cos(altitude), sin(altitude), cos(azimuth)*cos(altitude))
-        camera.simdLook(at: shot.aim)
+        // Every orbit has the same horizon. Inferring up from the node's
+        // previous orientation accumulates roll while dragging and makes
+        // Reset depend on the path taken through the view.
+        camera.simdLook(at: shot.aim, up: [0, 1, 0], localFront: [0, 0, -1])
     }
 
     func setClay(_ enabled: Bool) {
@@ -201,12 +207,13 @@ final class AtlasLandscape {
         clay.roughness.contents = 0.84
         clay.lightingModel = .physicallyBased
         clay.isDoubleSided = true
+        let veil = AtlasVeil.clayMaterial()
         for i in meshes.indices {
             let original = meshes[i].surface
             if enabled && meshes[i].clay == nil {
                 let geometry = SCNGeometry(sources: original.sources.filter { $0.semantic == .vertex || $0.semantic == .normal },
                                            elements: original.elements)
-                geometry.materials = [clay]
+                geometry.materials = [AtlasVeil(mesh: meshes[i].node.name) == nil ? clay : veil]
                 meshes[i].clay = geometry
             }
             meshes[i].node.geometry = enabled ? meshes[i].clay : original

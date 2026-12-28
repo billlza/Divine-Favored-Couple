@@ -1,0 +1,321 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "zhenwu_array.forest.inspect",
+      "position": {
+        "x": -0.471,
+        "y": 5.916,
+        "z": 78.73
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "入松林",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu_array.forest"
+    },
+    {
+      "id": "zhenwu_array.gate.inspect",
+      "position": {
+        "x": -0.617,
+        "y": 10.66,
+        "z": 45.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "仰望山门",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu_array.gate"
+    },
+    {
+      "id": "zhenwu_array.forces.inspect",
+      "position": {
+        "x": -0.17,
+        "y": 14.029,
+        "z": 23.73
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "登剑坪",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu_array.forces"
+    },
+    {
+      "id": "zhenwu_array.order.inspect",
+      "position": {
+        "x": 0.53,
+        "y": 16.75,
+        "z": -2.17
+      },
+      "radius": 7.517,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向领队",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu_array.order"
+    },
+    {
+      "id": "zhenwu_array.rank.inspect",
+      "position": {
+        "x": 0.53,
+        "y": 16.75,
+        "z": -4.19
+      },
+      "radius": 7.517,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "辨认来人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu_array.rank"
+    },
+    {
+      "id": "zhenwu_array.leave.inspect",
+      "position": {
+        "x": 0.53,
+        "y": 16.75,
+        "z": -6.21
+      },
+      "radius": 7.517,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看阵前",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu_array.leave"
+    },
+    {
+      "id": "zhenwu_array.blade.inspect",
+      "position": {
+        "x": 0.53,
+        "y": 16.75,
+        "z": -8.23
+      },
+      "radius": 7.517,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看剑势",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu_array.blade"
+    },
+    {
+      "id": "zhenwu_array.error.inspect",
+      "position": {
+        "x": 0.53,
+        "y": 16.75,
+        "z": -10.25
+      },
+      "radius": 7.517,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "追看身影",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu_array.error"
+    },
+    {
+      "id": "zhenwu_array.recognise.inspect",
+      "position": {
+        "x": 0.53,
+        "y": 16.75,
+        "z": -12.27
+      },
+      "radius": 7.517,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听弟子呼喊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu_array.recognise"
+    },
+    {
+      "id": "zhenwu_array.spent.inspect",
+      "position": {
+        "x": 0.53,
+        "y": 16.75,
+        "z": -14.29
+      },
+      "radius": 7.517,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看支阵弟子",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu_array.spent"
+    },
+    {
+      "id": "zhenwu_array.elders.inspect",
+      "position": {
+        "x": 0.53,
+        "y": 16.75,
+        "z": -16.31
+      },
+      "radius": 7.517,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "留意长老神情",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu_array.elders"
+    },
+    {
+      "id": "zhenwu_array.lotus.inspect",
+      "position": {
+        "x": 0.53,
+        "y": 16.75,
+        "z": -18.33
+      },
+      "radius": 7.517,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听陈怀安的打算",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu_array.lotus"
+    },
+    {
+      "id": "zhenwu_array.seed.inspect",
+      "position": {
+        "x": 0.53,
+        "y": 16.75,
+        "z": -20.35
+      },
+      "radius": 7.517,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看掌心",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu_array.seed"
+    },
+    {
+      "id": "zhenwu_array.first.inspect",
+      "position": {
+        "x": 0.53,
+        "y": 16.75,
+        "z": -22.37
+      },
+      "radius": 7.517,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看领队",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu_array.first"
+    },
+    {
+      "id": "zhenwu_array.others.inspect",
+      "position": {
+        "x": 0.53,
+        "y": 16.75,
+        "z": -24.39
+      },
+      "radius": 7.517,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看其余六人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu_array.others"
+    },
+    {
+      "id": "zhenwu_array.roots.inspect",
+      "position": {
+        "x": 0.53,
+        "y": 16.75,
+        "z": -26.41
+      },
+      "radius": 7.517,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看根须",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu_array.roots"
+    },
+    {
+      "id": "zhenwu_array.fade.inspect",
+      "position": {
+        "x": 0.53,
+        "y": 16.75,
+        "z": -29.11
+      },
+      "radius": 7.517,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回看七人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu_array.fade"
+    },
+    {
+      "id": "zhenwu_array.stairs.inspect",
+      "position": {
+        "x": 0.317,
+        "y": 16.55,
+        "z": -41.13
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向大殿",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu_array.stairs"
+    },
+    {
+      "id": "zhenwu_array.court.inspect",
+      "position": {
+        "x": 0.171,
+        "y": 22.667,
+        "z": -79.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "进松院",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu_array.court"
+    },
+    {
+      "id": "zhenwu_array.inside.inspect",
+      "position": {
+        "x": -0.17,
+        "y": 24.52,
+        "z": -123.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望剑坪",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu_array.inside"
+    },
+    {
+      "id": "zhenwu_array.ridge.inspect",
+      "position": {
+        "x": -0.17,
+        "y": 24.868,
+        "z": -157.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "行至殿后",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "zhenwu_array.ridge"
+    }
+  ]
+}

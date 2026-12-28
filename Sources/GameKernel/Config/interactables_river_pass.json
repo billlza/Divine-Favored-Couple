@@ -1,0 +1,201 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "river_pass.sun.inspect",
+      "position": {
+        "x": -0.317,
+        "y": 9.067,
+        "z": 57.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "到岸边",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "river_pass.sun"
+    },
+    {
+      "id": "river_pass.listen.inspect",
+      "position": {
+        "x": 0.73,
+        "y": 11.857,
+        "z": 39.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "侧耳听",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "river_pass.listen"
+    },
+    {
+      "id": "river_pass.gather.inspect",
+      "position": {
+        "x": -0.731,
+        "y": 12.725,
+        "z": 21.93
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向远处",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "river_pass.gather"
+    },
+    {
+      "id": "river_pass.sword.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -5.731
+      },
+      "radius": 6.471,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望沉江",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "river_pass.sword"
+    },
+    {
+      "id": "river_pass.draw.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -8.331
+      },
+      "radius": 6.471,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "辨剑与鞘",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "river_pass.draw"
+    },
+    {
+      "id": "river_pass.level.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -10.931
+      },
+      "radius": 6.471,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看横剑",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "river_pass.level"
+    },
+    {
+      "id": "river_pass.hair.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -13.531
+      },
+      "radius": 6.471,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走近看",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "river_pass.hair"
+    },
+    {
+      "id": "river_pass.pass.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -16.131
+      },
+      "radius": 6.471,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "越过肩头",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "river_pass.pass"
+    },
+    {
+      "id": "river_pass.river.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -18.731
+      },
+      "radius": 6.471,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望长河",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "river_pass.river"
+    },
+    {
+      "id": "river_pass.horizon.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -21.331
+      },
+      "radius": 6.471,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看山道",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "river_pass.horizon"
+    },
+    {
+      "id": "river_pass.below.inspect",
+      "position": {
+        "x": 0.17,
+        "y": 15.949,
+        "z": -46.37
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回身看",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "river_pass.below"
+    },
+    {
+      "id": "river_pass.gate.inspect",
+      "position": {
+        "x": -0.137,
+        "y": 26.063,
+        "z": -116.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "行到关下",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "river_pass.gate"
+    },
+    {
+      "id": "river_pass.end.inspect",
+      "position": {
+        "x": 0.171,
+        "y": 31.708,
+        "z": -161.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "临关回望",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "river_pass.end"
+    }
+  ]
+}

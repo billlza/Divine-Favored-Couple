@@ -1,0 +1,216 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "zhenwu_array.forest",
+      "lines": [
+        {
+          "id": "zhenwu_array.forest.note",
+          "speaker": "真武",
+          "text": "真武圣地正遭瑶池来攻。"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu_array.gate",
+      "lines": [
+        {
+          "id": "zhenwu_array.gate.note",
+          "speaker": "来敌",
+          "text": "此番玉瑶真人把瑶池最要紧的一批人派了出来。"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu_array.forces",
+      "lines": [
+        {
+          "id": "zhenwu_array.forces.note",
+          "speaker": "疑心",
+          "text": "此时来攻真武，带队的真人自己也有些不解。"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu_array.order",
+      "lines": [
+        {
+          "id": "zhenwu_array.order.note",
+          "speaker": "青竹真人",
+          "text": "瑶池由洞虚七境的青竹真人领队。她开口问，焚净圣地可有人来支援？"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu_array.rank",
+      "lines": [
+        {
+          "id": "zhenwu_array.rank.note",
+          "speaker": "七人",
+          "text": "除了领队，还有六位洞虚境。"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu_array.leave",
+      "lines": [
+        {
+          "id": "zhenwu_array.leave.note",
+          "speaker": "撤开",
+          "text": "瑶池的人已经退开。"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu_array.blade",
+      "lines": [
+        {
+          "id": "zhenwu_array.blade.note",
+          "speaker": "来人",
+          "text": "真武的剑阵还在运转。"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu_array.error",
+      "lines": [
+        {
+          "id": "zhenwu_array.error.note",
+          "speaker": "误击",
+          "text": "被剑阵劈飞的那个人，衣着好生眼熟。"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu_array.recognise",
+      "lines": [
+        {
+          "id": "zhenwu_array.recognise.note",
+          "speaker": "认出长老",
+          "text": "来帮忙的是李自平！弟子认出了李长老，急着让同门停手。"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu_array.spent",
+      "lines": [
+        {
+          "id": "zhenwu_array.spent.note",
+          "speaker": "力竭",
+          "text": "剑阵抽走了他们的真气。如今连动动手指都难，哪里还停得下来。"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu_array.elders",
+      "lines": [
+        {
+          "id": "zhenwu_array.elders.note",
+          "speaker": "长老席",
+          "text": "陈怀安看见周围长老的神情，琢磨着该怎样才能让他们信服。"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu_array.lotus",
+      "lines": [
+        {
+          "id": "zhenwu_array.lotus.note",
+          "speaker": "青莲剑典",
+          "text": "他想把十二剑式都演上一遍，好叫长老们开开眼。"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu_array.seed",
+      "lines": [
+        {
+          "id": "zhenwu_array.seed.note",
+          "speaker": "青色种子",
+          "text": "领队手中有一颗青色种子。"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu_array.first",
+      "lines": [
+        {
+          "id": "zhenwu_array.first.note",
+          "speaker": "入口",
+          "text": "她先服下了那颗种子。"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu_array.others",
+      "lines": [
+        {
+          "id": "zhenwu_array.others.note",
+          "speaker": "跟随",
+          "text": "其余六人没有迟疑，也跟着服下青种。"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu_array.roots",
+      "lines": [
+        {
+          "id": "zhenwu_array.roots.note",
+          "speaker": "反噬",
+          "text": "并没有什么秘技或灵宝。根须在蚕食服种者的生命，吞去她们的力量。"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu_array.fade",
+      "lines": [
+        {
+          "id": "zhenwu_array.fade.note",
+          "speaker": "迟了",
+          "text": "领队来不及呼救，其余六人也没来得及察觉她的异状。"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu_array.stairs",
+      "lines": [
+        {
+          "id": "zhenwu_array.stairs.note",
+          "speaker": "剑典",
+          "text": "陈怀安刚才盘算的那一场演剑，终究被眼前的变故打断。"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu_array.court",
+      "lines": [
+        {
+          "id": "zhenwu_array.court.note",
+          "speaker": "长老",
+          "text": "如何让真武众人点头，还得看他们信服谁。"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu_array.inside",
+      "lines": [
+        {
+          "id": "zhenwu_array.inside.note",
+          "speaker": "前庭",
+          "text": "来时的剑坪就在松院外。"
+        }
+      ]
+    },
+    {
+      "id": "zhenwu_array.ridge",
+      "lines": [
+        {
+          "id": "zhenwu_array.ridge.note",
+          "speaker": "黑鳞",
+          "text": "再往前，就是陈怀安向一众长老展示黑鳞剑的时候了。"
+        }
+      ]
+    }
+  ]
+}

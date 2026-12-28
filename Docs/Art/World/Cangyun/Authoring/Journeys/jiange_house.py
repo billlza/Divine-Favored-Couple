@@ -73,7 +73,7 @@ def hairpiece(base, neck, label):
     rigid(m, base, 0, 1, neck)
 
 
-def whiskers(base, neck, face, words, end, label):
+def whiskers(base, neck, face, words, end, label, *, dyes=("inkHair", "tawnyHair")):
     """Roots start at the cheek surface. The chin follows the displacement
     of the lower jaw. Neither the brow nor the upper lip travels with it.
     """
@@ -128,7 +128,7 @@ def whiskers(base, neck, face, words, end, label):
             path,
             rng.uniform(0.00031, 0.000633),
             rng.uniform(0.000071, 0.000169),
-            pigment="inkHair" if rng.random() < 0.861 else "tawnyHair",
+            pigment=dyes[0] if rng.random() < 0.861 else dyes[1],
             density=rng.uniform(0.732, 0.921),
         )
     rigid(moustache, base, 0, 1, neck)

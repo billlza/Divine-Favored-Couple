@@ -89,6 +89,10 @@ final class JourneyClothTests: XCTestCase {
         let pair = left + right
         let ascent = Array(repeating: pair, count: 9).flatMap { $0 }
         let procession = Array(repeating: pair, count: 16).flatMap { $0 }
+        XCTAssertEqual(JourneyMorph.Purpose.garment(for: .soulLamp), .seeking)
+        XCTAssertEqual(JourneyMorph.Purpose.garment(for: .mutedJade), .seeking)
+        XCTAssertEqual(JourneyMorph.Purpose.expression(for: .mutedJade), .quietQuery)
+        XCTAssertEqual(JourneyMorph.Purpose.garment(for: .partingBank), .withdrawal)
         XCTAssertEqual(JourneyMorph.Purpose.garment(for: .yaochiGarden), .ascent)
         XCTAssertEqual(JourneyMorph.Purpose.garment(for: .yaochiElixir), .procession)
         try verify(18, ascent)

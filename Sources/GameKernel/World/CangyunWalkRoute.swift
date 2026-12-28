@@ -72,7 +72,21 @@ public struct CangyunWalkRoute: Sendable {
         case lostDisciple = "lost_disciple", danRuins = "dan_ruins", skyTrace = "sky_trace"
         case phoenixLitter = "phoenix_litter"
         case council, yaochiGarden = "yaochi_garden", yaochiElixir = "yaochi_elixir", shelter
-        case clearPool = "clear_pool", zhenwu, skyBarge = "sky_barge", tigerSpire = "tiger_spire"
+        case springWitness = "spring_witness"
+        case twoSkies = "two_skies"
+        case moonRescue = "moon_rescue"
+        case heldAnswer = "held_answer"
+        case baitPlan = "bait_plan"
+        case bareScroll = "bare_scroll"
+        case clearPool = "clear_pool"
+        case soulLamp = "soul_lamp"
+        case invertedPool = "inverted_pool"
+        case partingBank = "parting_bank"
+        case riverPass = "river_pass"
+        case returningFlame = "returning_flame"
+        case mutedJade = "muted_jade"
+        case zhenwuArray = "zhenwu_array"
+        case zhenwu, skyBarge = "sky_barge", tigerSpire = "tiger_spire"
         case thunderBasin = "thunder_basin", peachIsle = "peach_isle", vault, yueying
         case spiritMine = "spirit_mine", cangbo, nightclub, pingxiFlight = "pingxi_flight", pingxi
         case hunterHouse = "hunter_house", youdu, tigerSword = "tiger_sword"
@@ -94,7 +108,7 @@ public struct CangyunWalkRoute: Sendable {
                  .soulEdge, .dragonBreath, .jadeReport, .ghostDisc, .vacantCourt, .wallStrike, .yangMirror, .hiddenSign, .immortalArray, .silentNews, .closedCity, .brokenIllusion, .twoLamps, .jadeBoxes, .oneUse, .twinManuals, .fourPatients, .crystalCrossing, .yaochiCell, .swordTomb, .soulBloom, .huntBriefing, .summitPost, .quietReply, .arrayEdge, .silentPeak, .intercept, .dragonLake, .returnedGift, .starChart, .auction, .spiritSight, .reversedRite, .emberArm, .osakaHeight, .soulVisit, .pepperMemory, .rovingHealers, .hiddenErrand,
                  .strangeIngredient, .jiangeAssembly, .yaochiFurnace, .lingxiStorm, .lostDisciple,
                  .danRuins, .skyTrace, .phoenixLitter, .council,
-                 .yaochiGarden, .yaochiElixir, .shelter, .clearPool, .zhenwu, .tigerSpire, .thunderBasin,
+                 .yaochiGarden, .yaochiElixir, .shelter, .springWitness, .twoSkies, .moonRescue, .heldAnswer, .baitPlan, .bareScroll, .clearPool, .soulLamp, .invertedPool, .partingBank, .riverPass, .returningFlame, .mutedJade, .zhenwuArray, .zhenwu, .tigerSpire, .thunderBasin,
                  .peachIsle, .vault, .spiritMine, .cangbo, .nightclub, .tigerSword, .demonTower,
                  .undercourt, .canglan, .gateMirror, .fireBridge, .thunderPrison, .executionDais,
                  .cloudKiosk, .kunlunPeak, .towerCity, .coliseum, .arenaFinal, .gale, .seaPalace, .abyss,
@@ -137,6 +151,7 @@ public struct CangyunWalkRoute: Sendable {
         let townEntrance: Float?
         let pavingStartsAt: Float?
         let terrace: Terrace?
+        let islands: [Terrace]?
         let stations: [Station]
         let roofs: [Roof]?
         let flight: FlightLayout?
@@ -148,7 +163,7 @@ public struct CangyunWalkRoute: Sendable {
         let near, far, height: Float
     }
 
-    /// The solid stone plinth in the upper court. The same footprint sets
+    /// Solid plinths and courtyard islands. The same footprint sets
     /// the Blender dimensions and both the body and lens clearances.
     private struct Terrace: Decodable, Sendable {
         let left: Float
@@ -186,6 +201,38 @@ public struct CangyunWalkRoute: Sendable {
         }
     }
 
+    /// Every court leaves two independent passages and a clear strip at
+    /// each end. A single movement segment lies between successive stations,
+    /// so it can meet at most one island even when the input spans the map.
+    private static func barriers(in layout: Layout, clearance: Float) throws -> [Terrace] {
+        if layout.id == .pingxi, let terrace = layout.terrace { return [terrace] }
+        if layout.version == 3, layout.islands == nil { return [] }
+        guard layout.version == 4, layout.flight == nil, layout.terrace == nil,
+              let islands = layout.islands, (1...32).contains(islands.count) else {
+            throw RouteError.invalidLayout(layout.id)
+        }
+        let rows = layout.stations
+        var last = -1
+        for island in islands {
+            let body = island.expanded(by: bodyRadius)
+            guard [island.left, island.right, island.near, island.far].allSatisfy(\.isFinite),
+                  island.right - island.left >= bodyRadius, island.far - island.near >= bodyRadius,
+                  let span = rows.indices.last(where: { rows[$0].distance < body.near }),
+                  span > last, span + 1 < rows.count,
+                  rows[span].height == rows[span + 1].height,
+                  body.near - rows[span].distance >= 2 * bodyRadius,
+                  rows[span + 1].distance - body.far >= 2 * bodyRadius,
+                  rows[span...span + 1].allSatisfy({
+                      body.left - $0.left >= clearance + 2 * bodyRadius &&
+                      $0.right - body.right >= clearance + 2 * bodyRadius
+                  }) else {
+                throw RouteError.invalidLayout(layout.id)
+            }
+            last = span
+        }
+        return islands
+    }
+
     public static let bodyRadius: Float = 0.34
     public let sourceDigest: String
     public let id: ID
@@ -219,8 +266,7 @@ public struct CangyunWalkRoute: Sendable {
     public var extent: ClosedRange<Float> { distanceLimits }
     private let stations: [Station]
     private let roofs: [Roof]
-    private let bodyBarrier: Terrace?
-    private let lensBarrier: Terrace?
+    private let bodyBarriers, lensBarriers: [Terrace]
     /// How far across the corridor a body keeps from its side edges: its radius, measured across the steepest edge.
     private let sideClearance: Float
     private let distanceLimits: ClosedRange<Float>
@@ -271,7 +317,7 @@ public struct CangyunWalkRoute: Sendable {
         case .pingxi:
             // The v2 terrace is compulsory. Both sides of the plinth must
             // remain passable with the full body radius on a level summit.
-            guard layout.version == 2, layout.pavingStartsAt == nil,
+            guard layout.version == 2, layout.pavingStartsAt == nil, layout.islands == nil,
                   let gate = layout.townEntrance, let terrace = layout.terrace else {
                 throw RouteError.invalidLayout(layout.id)
             }
@@ -285,9 +331,10 @@ public struct CangyunWalkRoute: Sendable {
             }
             paving = gate
         default:
-            // These corridors have continuous traversable cross-sections.
-            // Every section has a local name from its first station onwards.
-            guard layout.version == 3, layout.townEntrance == nil, layout.terrace == nil,
+            // V3 is open across its width. V4 contains solid islands with
+            // two navigable approaches, checked against individual spans below.
+            guard (layout.version == 3 || layout.version == 4),
+                  layout.townEntrance == nil, layout.terrace == nil,
                   rows[0].district != nil, let threshold = layout.pavingStartsAt else {
                 throw RouteError.invalidLayout(layout.id)
             }
@@ -327,8 +374,9 @@ public struct CangyunWalkRoute: Sendable {
         roofs = overhead
         id = layout.id
         stations = rows
-        bodyBarrier = layout.terrace?.expanded(by: Self.bodyRadius)
-        lensBarrier = layout.terrace?.expanded(by: OrbitCameraRig.cameraRadius)
+        let islands = try Self.barriers(in: layout, clearance: clearance)
+        bodyBarriers = islands.map { $0.expanded(by: Self.bodyRadius) }
+        lensBarriers = islands.map { $0.expanded(by: OrbitCameraRig.cameraRadius) }
         spawn = layout.spawn
         pavingStartsAt = paving
         sideClearance = clearance
@@ -444,7 +492,8 @@ public struct CangyunWalkRoute: Sendable {
     }
 
     public func contains(_ point: CangyunWalkPoint) -> Bool {
-        lies(point, within: distanceLimits, keeping: sideClearance) && bodyBarrier?.contains(point) != true
+        lies(point, within: distanceLimits, keeping: sideClearance) &&
+            !bodyBarriers.contains { $0.contains(point) }
     }
 
     /// Whether `point` lies within `limits` along the corridor and at least `side` from its side edges.
@@ -477,10 +526,14 @@ public struct CangyunWalkRoute: Sendable {
     }
 
     private func slide(from a: CangyunWalkPoint, to b: CangyunWalkPoint) -> CangyunWalkPoint {
-        guard let bodyBarrier else { return b }
-        let result = bodyBarrier.slide(from: a, to: b)
-        // The outer wall can narrow as the traveller slides across a face.
-        return result.distance == b.distance ? result : bounded(x: result.x, distance: result.distance)
+        for island in bodyBarriers {
+            let result = island.slide(from: a, to: b)
+            if result != b {
+                // The outer wall can narrow while sliding along an end face.
+                return result.distance == b.distance ? result : bounded(x: result.x, distance: result.distance)
+            }
+        }
+        return b
     }
 
     /// `x` moved onto the corridor at `distance`. Every station is wider than a body (the layout is refused
@@ -555,7 +608,7 @@ extension CangyunWalkRoute: LensGround {
             return row.height
         }
         guard lies(point, within: lensDistanceLimits, keeping: lensSideClearance),
-              lensBarrier?.contains(point) != true else { return nil }
+              !lensBarriers.contains(where: { $0.contains(point) }) else { return nil }
         return section(at: point.distance).height
     }
 }

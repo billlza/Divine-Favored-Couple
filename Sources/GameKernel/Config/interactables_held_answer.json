@@ -1,0 +1,186 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "held_answer.gallery.inspect",
+      "position": {
+        "x": 0.41,
+        "y": 6.789,
+        "z": 46.417
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走出长廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "held_answer.gallery"
+    },
+    {
+      "id": "held_answer.live.inspect",
+      "position": {
+        "x": 1.117,
+        "y": 9.814,
+        "z": 29.531
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听见责问",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "held_answer.live"
+    },
+    {
+      "id": "held_answer.train.inspect",
+      "position": {
+        "x": -0.71,
+        "y": 10.978,
+        "z": 17.17
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望内庭",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "held_answer.train"
+    },
+    {
+      "id": "held_answer.divide.inspect",
+      "position": {
+        "x": -2.91,
+        "y": 11.081,
+        "z": 5.171
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "绕过花树",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "held_answer.divide"
+    },
+    {
+      "id": "held_answer.ask.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 11.311,
+        "z": -6.113
+      },
+      "radius": 6.37,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向阁主",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "held_answer.ask"
+    },
+    {
+      "id": "held_answer.lift.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 11.311,
+        "z": -9.113
+      },
+      "radius": 6.37,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看她抬眼",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "held_answer.lift"
+    },
+    {
+      "id": "held_answer.reply.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 11.311,
+        "z": -12.113
+      },
+      "radius": 6.37,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听她认错",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "held_answer.reply"
+    },
+    {
+      "id": "held_answer.news.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 11.311,
+        "z": -15.113
+      },
+      "radius": 6.37,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向另一边",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "held_answer.news"
+    },
+    {
+      "id": "held_answer.wait.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 11.311,
+        "z": -18.113
+      },
+      "radius": 6.37,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看等信的人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "held_answer.wait"
+    },
+    {
+      "id": "held_answer.sigh.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 11.311,
+        "z": -21.113
+      },
+      "radius": 6.37,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听岳千池",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "held_answer.sigh"
+    },
+    {
+      "id": "held_answer.rear.inspect",
+      "position": {
+        "x": -2.413,
+        "y": 11.081,
+        "z": -36.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循长廊回望",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "held_answer.rear"
+    },
+    {
+      "id": "held_answer.watch.inspect",
+      "position": {
+        "x": 0.53,
+        "y": 14.608,
+        "z": -72.731
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望群峰",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "held_answer.watch"
+    }
+  ]
+}

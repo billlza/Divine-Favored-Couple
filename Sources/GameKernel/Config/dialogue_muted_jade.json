@@ -1,0 +1,136 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "muted_jade.towards",
+      "lines": [
+        {
+          "id": "muted_jade.towards.note",
+          "speaker": "传音",
+          "text": "李自平收到了传音。"
+        }
+      ]
+    },
+    {
+      "id": "muted_jade.sight",
+      "lines": [
+        {
+          "id": "muted_jade.sight.note",
+          "speaker": "打量",
+          "text": "陈怀安正看着李自平。"
+        }
+      ]
+    },
+    {
+      "id": "muted_jade.near",
+      "lines": [
+        {
+          "id": "muted_jade.near.note",
+          "speaker": "回避",
+          "text": "被陈怀安这样看着，李自平有些不自在。"
+        }
+      ]
+    },
+    {
+      "id": "muted_jade.aside",
+      "lines": [
+        {
+          "id": "muted_jade.aside.note",
+          "speaker": "避开",
+          "text": "李自平拿着传音玉简走到了一旁。"
+        }
+      ]
+    },
+    {
+      "id": "muted_jade.step",
+      "lines": [
+        {
+          "id": "muted_jade.step.note",
+          "speaker": "脚步",
+          "text": "他没理会陈怀安的神情。"
+        }
+      ]
+    },
+    {
+      "id": "muted_jade.seal",
+      "lines": [
+        {
+          "id": "muted_jade.seal.note",
+          "speaker": "绝音",
+          "text": "李自平布下的一层结界能隔开声音。至于能不能瞒过陈怀安，他自己心里有数。"
+        }
+      ]
+    },
+    {
+      "id": "muted_jade.slip",
+      "lines": [
+        {
+          "id": "muted_jade.slip.note",
+          "speaker": "低语",
+          "text": "李自平捧起玉简，压低了声音。"
+        }
+      ]
+    },
+    {
+      "id": "muted_jade.ask",
+      "lines": [
+        {
+          "id": "muted_jade.ask.note",
+          "speaker": "在外办事",
+          "text": "他皱眉问怎么了，先前不是交代过，没有要紧的事别打扰他吗？"
+        }
+      ]
+    },
+    {
+      "id": "muted_jade.sole",
+      "lines": [
+        {
+          "id": "muted_jade.sole.note",
+          "speaker": "窘迫",
+          "text": "他嘴上问得严肃，脚掌却在地面上磨个不停。"
+        }
+      ]
+    },
+    {
+      "id": "muted_jade.call",
+      "lines": [
+        {
+          "id": "muted_jade.call.note",
+          "speaker": "求援",
+          "text": "真武在找张长老，请李自平想办法联络他，赶紧回来。"
+        }
+      ]
+    },
+    {
+      "id": "muted_jade.return",
+      "lines": [
+        {
+          "id": "muted_jade.return.note",
+          "speaker": "瑶池",
+          "text": "瑶池圣地已经攻上真武！"
+        }
+      ]
+    },
+    {
+      "id": "muted_jade.north",
+      "lines": [
+        {
+          "id": "muted_jade.north.note",
+          "speaker": "真武告急",
+          "text": "告急的传音从真武圣地传来。"
+        }
+      ]
+    },
+    {
+      "id": "muted_jade.home",
+      "lines": [
+        {
+          "id": "muted_jade.home.note",
+          "speaker": "回援",
+          "text": "那头的人还在催促，要两位长老尽快回来。"
+        }
+      ]
+    }
+  ]
+}

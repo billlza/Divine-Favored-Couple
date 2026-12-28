@@ -1,0 +1,35 @@
+{
+  "version": 4,
+  "id": "soul_lamp",
+  "spawn": {
+    "x": 0.313,
+    "distance": -55.173
+  },
+  "pavingStartsAt": -52.171,
+  "islands": [
+    {
+      "left": 2.21,
+      "right": 8.431,
+      "near": 5.13,
+      "far": 21.131
+    }
+  ],
+  "stations": [
+    {"distance": -61, "left": -1.261, "right": 3.481, "height": 6.173, "district": "潭外 · 入夏"},
+    {"distance": -48, "left": -2.842, "right": 2.1, "height": 4.731},
+    {"distance": -37, "left": -5.343, "right": 1.517, "height": 3.417, "district": "柳林 · 客来"},
+    {"distance": -27, "left": -4.704, "right": 3.558, "height": 2.317},
+    {"distance": -17, "left": -3.83, "right": 3.404, "height": 1.54, "district": "茶楼 · 议剑"},
+    {"distance": -8, "left": -6.587, "right": 6.247, "height": 1.431},
+    {"distance": -1, "left": -9.113, "right": 9.113, "height": 1.431, "district": "听剑台 · 潭口"},
+    {"distance": 4, "left": -10.217, "right": 10.217, "height": 1.431},
+    {"distance": 23, "left": -10.217, "right": 10.217, "height": 1.431, "district": "清水潭 · 潭心"},
+    {"distance": 30, "left": -8.31, "right": 8.31, "height": 1.431},
+    {"distance": 39, "left": -5.544, "right": 2.802, "height": 1.431, "district": "东廊 · 倒影"},
+    {"distance": 46, "left": -4.283, "right": 2.057, "height": 1.537},
+    {"distance": 55, "left": -2.093, "right": 3.727, "height": 1.913},
+    {"distance": 64, "left": -2.283, "right": 2.543, "height": 2.17, "district": "柳堤 · 回望"},
+    {"distance": 77, "left": -2.258, "right": 3.084, "height": 3.37},
+    {"distance": 87, "left": -2.85, "right": 1.424, "height": 4.31}
+  ]
+}

@@ -581,6 +581,18 @@ def verify_action(scene, name):
         from sky_watch import verify_trace
 
         verify_trace(scene)
+    elif name == "muted_jade":
+        from jade_checks import verify_call
+
+        verify_call(scene)
+    elif name == "parting_bank":
+        from trial_checks import withdrawal
+
+        withdrawal(scene)
+    elif name == "soul_lamp":
+        from trial_checks import arrival
+
+        arrival(scene)
     elif name == "roving_healers":
         from herb_gatherers import departure
 

@@ -96,10 +96,11 @@ def sleeve_pair(
 ):
     """A hanging elbow fold that covers both links, with piping at the cuff."""
     shoulder = Vector((side * 0.179, 0, 1.325))
-    pole = Vector((side * outward, 0.17, -1.24))
     arms = []
     folds = []
-    for point in positions:
+    for tick,point in enumerate(positions):
+        bias = outward(side, tick / FPS) if callable(outward) else outward
+        pole = Vector((side * bias, 0.17, -1.24))
         bend = elbow(shoulder, point, pole)
         if not arms:
             upper = bend - shoulder

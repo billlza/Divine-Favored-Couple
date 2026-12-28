@@ -8,6 +8,7 @@ as authored; the walking scene and the orbital view share triangle counts.
 from pxr import Sdf
 
 FACADES = {
+    "zhenwu_array": ("celadon", "lacquer", "ebony", "bronze", "pine", "spruce", "bark", "ridge", "elm", "cedar"),
     "crystal_crossing": ("tile", "cedar", "elm", "bronze", "walnut", "ebony", "ridge", "concrete", "vinyl"),
     "four_patients": ("tile", "cedar", "elm", "bronze", "walnut", "ebony", "ridge"),
     "two_lamps": ("ridge", "shale", "bark", "pine", "spruce", "elm", "reed", "willow"),

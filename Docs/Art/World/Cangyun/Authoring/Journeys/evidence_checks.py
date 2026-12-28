@@ -4,8 +4,9 @@ import numpy as np
 
 from clearance import frames
 from drape_checks import check_grip
+from dream_motion import dream
 from hearing_checks import dialogue
-from vision_checks import intervals, named, origins
+from vision_checks import frame_distance, intervals, named, origins
 
 
 def tears(doc):
@@ -178,22 +179,6 @@ def enclosure(doc):
     strides = cart[(elapsed >= reach[0]) & (elapsed <= reach[-1])]
     if strides[-1] - strides[0] < 2 or cart[-1] - cart[0] < 6.51:
         raise ValueError("The carrier stopped for the alarm")
-
-
-def frame_distance(view, points):
-    """Return signed-perspective distances to the centre at 16:10.
-    Points behind the lens have no valid projection. 1 is the frame edge.
-    """
-    axis = view[:, 3:6] - view[:, :3]
-    axis /= np.linalg.norm(axis, axis=1, keepdims=True)
-    right = np.cross(axis, [0, 1, 0])
-    right /= np.linalg.norm(right, axis=1, keepdims=True)
-    lift = np.cross(right, axis)
-    delta = points - view[:, :3]
-    depth = np.sum(delta * axis, axis=1)
-    scale = depth * np.tan(np.radians(view[:, 6]) * 0.5)
-    offset = np.maximum(abs(np.sum(delta * right, axis=1)) / 1.6, abs(np.sum(delta * lift, axis=1)))
-    return np.divide(offset, scale, out=np.full_like(depth, np.inf), where=depth > 0.1)
 
 
 def audience_framing(clip, samples):
@@ -582,7 +567,383 @@ def transfer(doc):
             raise ValueError(f"Subject outside the lens from {start} to {end}")
 
 
+def witness(doc):
+    """Watch the stalks incline before Yuyao speaks, then hear Zhang answer.
+    In exported coordinates up is +y. The garden lies in front of Yuyao."""
+    clip = doc["motion"]
+    dialogue(doc, ("Yuyao","Zhang"), 11.5, 18.75, companion_first=True)
+    fps=clip["fps"]
+    stems=named(clip,"Long spring | ",map(str, range(7)))
+    starts=[]
+    for k in map(str,range(7)):
+        track=stems[k]
+        if np.ptp(origins(track),axis=0).max()>.00001:
+            raise ValueError(f"Long spring root {k} lifted from its bed")
+        rotation,_=frames(track)
+        top=rotation[::2,:,1]
+        active=np.flatnonzero((top[:,0]>.09)&(top[:,2]<-.09))
+        if (len(active)<6*fps or np.median(top[3*fps:6*fps],axis=0)[1]>.989 or
+            np.linalg.norm(np.diff(top,axis=0),axis=1).max()>.062):
+            raise ValueError(f"Broken inclination on stalk {k}")
+        starts.append(active[0])
+    smile=np.asarray(doc["expression"]["weights"])[:,1]
+    if starts[0]>=fps or starts[-1]-starts[0]<.34*fps or smile[:13*fps].any() or smile[17*fps:].max()<.99:
+        raise ValueError("The grove and the smile lost their cues")
+
+
+def inspect_currents(doc):
+    """Silence over the forest. Two fronts arrive once, on the same tick.
+    A forked stripe which sticks through the other after impact is a break."""
+    clip = doc["motion"]
+    waves = [named(clip, title + " | arm ", map(str, range(4))) for title in ("Milky Way", "Tianlan")]
+    chase = named(clip, "Entwined | turn ", map(str, range(7)))
+    contact = np.array([-.713, 32.713, -24.317])
+    at = 270
+    for i, group in enumerate(waves):
+        for q in group.values():
+            points = origins(q)
+            distance = np.linalg.norm(points - contact, axis=1)
+            if (distance[0] < 14.0 or np.any(np.diff(distance) > .00001) or
+                distance[at-1] < .002 or distance[at:].max() > .00002 or
+                (i == 0 and np.ptp(points[:,1]) < 15) or (i == 1 and np.ptp(points[:,0]) < 14)):
+                raise ValueError(f"Misaligned sword at {q['name']}")
+    first = intervals(waves[0].values())
+    second = intervals(waves[1].values())
+    turns = intervals(chase.values())
+    if not (4 < first[:,0].min() and first[:,1].max() < second[:,0].min() and
+            second[:,1].max() < at/clip["fps"] and np.all(np.diff(turns[:,0]) > .16)
+            and abs(turns[0,0]-at/clip["fps"]) < .001):
+        raise ValueError("The entwined turns appeared before interception")
+    signs = []
+    for q in chase.values():
+        if np.max(np.abs(origins(q)-contact)) > .00001:
+            raise ValueError("Crossing slid out of the forest")
+        rot,_ = frames(q)
+        v=rot[2*at:,:,0]
+        signs.append(np.sum(np.cross(v[:-1],v[1:])[:,1]))
+    if min(abs(np.asarray(signs))) < 6 or np.any(np.array(signs[1:])*signs[:-1]>=0):
+        raise ValueError("Lost the opposing roll of the two streams")
+    view=np.asarray(doc["replays"][0]["samples"])
+    if np.max(frame_distance(view,contact)[at:])>.67:
+        raise ValueError("The replay loses the crossing")
+    if np.any(np.asarray(doc["expression"]["weights"])[7*clip["fps"]:]):
+        raise ValueError("Yuyao must stop speaking before Tianlan appears")
+
+
+def hesitation(doc):
+    """Two interruptions by Su separated by the disciple's reply.
+    Yue responds to the second one only after the pause."""
+    dialogue(doc,("Su","Yue"),15.5,20)
+    speech=np.asarray(doc["expression"]["weights"])
+    if (np.max(speech[:110])<.99 or speech[112:321].any() or
+        np.max(speech[322:359])<.79 or speech[360:].any()):
+        raise ValueError("Su interrupts the apology or forgets the second question")
+    tracks={m["name"]:m for m in doc["motion"]["tracks"]}
+    for fixed in ("Su | stance","Baiyu | feet","Yue | feet"):
+        if np.ptp(origins(tracks[fixed]),axis=0).max()>.00001:
+            raise ValueError(f"A listener slid on the terrace: {fixed}")
+    if np.ptp(tracks["Yue | neck"]["samples"][314:382],axis=0)[4]<.21:
+        raise ValueError("Yue must look back at her master before speaking")
+    camera=np.asarray(doc["replays"][0]["samples"])
+    for mark,begin,end in (([4.45,11.421,-15.517],31,63),([3.781,11.397,-13.543],109,215),
+                           ([6.417,11.417,-16.437],262,286),([6.617,11.417,-14.013],385,429)):
+        if np.max(frame_distance(camera,mark)[begin:end])>.67:
+            raise ValueError(f"Missing face at {begin}..{end}")
+
+
+def zhenwu_array(doc):
+    """Verify the actual addressable cast, not a sequence of event labels."""
+    cast=doc["motion"]
+    tracks={t["name"]:t for t in cast["tracks"]}
+    actors=["Qingzhu"]+[f"Yaochi {i}"for i in range(1,7)]
+    pills={name for name in tracks if name.endswith(" | swallow")}
+    if pills!={a+" | swallow"for a in actors}:
+        raise ValueError("There must be seven distinct seeds")
+    windows=intervals(tracks[a+" | swallow"] for a in actors)
+    if not (np.all(windows[:,:2]==0) and windows[0,2]<25.76<windows[0,3] and
+            np.min(windows[1:,2])>windows[0,3] and np.max(windows[1:,3])<26.9):
+        raise ValueError("The six companions must follow their leader")
+    for actor,window in zip(actors,windows,strict=True):
+        flight=origins(tracks[actor+" | flight"])
+        if not (flight[0,2]-flight[212,2]>3.31 and np.ptp(flight[212:456,2])<.001
+                and flight[614,1]-flight[-1,1]>.91):
+            raise ValueError(f"Missing retreat or loss of strength: {actor}")
+        wrist=tracks[actor+" | arm -1 | wrist"]
+        rotation,offset=frames(wrist)
+        bead=tracks[actor+" | swallow"]
+        release=int((window[2]-.17)*24)
+        held=rotation[::2][:release]@np.array(bead["pivot"])+offset[::2][:release]
+        centre=origins(bead)
+        if np.max(np.linalg.norm(held-centre[:release],axis=1))>.00008:
+            raise ValueError(f"Seed is not in the hand: {actor}")
+        mouth=origins(tracks[actor+" | neck"])
+        tick=round(window[2]*24)
+        if not (np.linalg.norm(centre[tick]-mouth[tick])<.179 and
+                np.linalg.norm(centre[tick-39]-mouth[tick-39])>.27):
+            raise ValueError(f"Seed fails to reach the lips: {actor}")
+    blade=origins(tracks["Zhenwu | volley"])
+    elder=origins(tracks["Ziping | returning"])
+    if (np.argmin(blade[:,2])!=228 or np.ptp(elder[215:229],axis=0).max()>.0001
+        or np.linalg.norm( elder[264]-elder[228])<3.):
+        raise ValueError("The strike must precede the recoil")
+    for name in ("Zhenwu | outer circle","Zhenwu | light"):
+        q=np.asarray(tracks[name]["samples"])[265:432,3:]
+        steps=np.minimum(np.linalg.norm(np.diff(q,axis=0),axis=1),np.linalg.norm(q[1:]+q[:-1],axis=1))
+        if steps.min()<.006:
+            raise ValueError("The disciples cannot stop the array")
+    if np.ptp(np.asarray(tracks["Front | exhaustion"]["samples"])[306:421,3])<.13:
+        raise ValueError("The first disciple never weakens")
+    if np.ptp(np.asarray(tracks["Chen | stance"]["samples"]),axis=0).max()>.00001:
+        raise ValueError("The sword demonstration was only contemplated")
+    camera=np.vstack((np.array(doc["replays"][0]["samples"])[:-1],doc["replays"][1]["samples"]))
+    for actor, window in zip(actors[1:], windows[1:], strict=True):
+        mark = origins(tracks[actor + " | swallow"])
+        tick = round((window[2] + .01) * 24)
+        span = slice(tick - 4, tick + 2)
+        if frame_distance(camera[span], mark[span]).max() > .81:
+            raise ValueError(f"Yaochi companion out of frame: {actor}")
+    for label,lo,hi,rise in (("Qingzhu | neck",33,75,.111),("Ziping | neck",207,280,.107),
+                            ("Front | witness",317,352,.111),("Chen | neck",469,497,.111),
+                            ("Qingzhu | swallow",572,620,0.)):
+        target=origins(tracks[label])+[0,rise,0]
+        if frame_distance(camera[lo:hi],target[lo:hi]).max()>.61:
+            raise ValueError(f"Lost intended subject at {lo}..{hi}: {label}")
+
+
+def call_for_help(doc):
+    """The lower heel has a planned scuff, not a sliding walk. Check
+    both ends of the stance and every sample on the supporting side."""
+    tracks={row["name"]:row for row in doc["motion"]["tracks"]}
+    left=origins(tracks["Ziping | sole -1"])
+    right=origins(tracks["Ziping | sole +1"])
+    if (np.ptp(left[168:],axis=0).max()>.00004 or abs(left[-1,2]-left[0,2]-5.1)>.001
+        or np.ptp(right[168:,1])>.00004 or np.ptp(right[168:233],axis=0).max()>.00004
+        or np.ptp(right[351:],axis=0).max()>.00004 or np.linalg.norm(left[-1]-right[-1])>.00004):
+        raise ValueError("Foot drift on the stone causeway")
+    # Pivots are at the original gait origin. Recover the real sole centre
+    # under the boot rather than treating the pivot as a heel.
+    shoe=tracks["Ziping | sole +1"]
+    rot,offset=frames(shoe)
+    base=np.asarray(shoe["pivot"])+[.107,.006,.037]
+    ground=(rot@base+offset)[::2,2]
+    if not (.103<np.ptp(ground[233:351])<.131 and np.abs(np.diff(ground[228:353])).sum()>.571):
+        raise ValueError("The nervous scuff is missing")
+    voice=np.array(doc["expression"]["weights"]).max(axis=1)
+    if voice[:233].any() or voice[353:].any() or np.max(voice[237:261])<.97:
+        raise ValueError("Whisper outside the sound barrier")
+    neck=np.array(tracks["Ziping | neck"]["samples"])
+    if np.ptp(neck[377:445,4])<.27:
+        raise ValueError("The call interrupts him but he never looks up")
+    slots={part.get("track") for part in doc["parts"]
+           if doc["materials"][part["material"]]["journeySurface"]=="nephrite"}
+    if slots!={doc["motion"]["tracks"].index(tracks["Ziping | arm -1 | wrist"])}:
+        raise ValueError("The message slipped out of his hand")
+
+
+def returning_flame(doc):
+    """Follow a single casting from the bank, through the turn, back
+    to the bank. A fast cut or a second projectile cannot satisfy this."""
+    tracks={row['name']:row for row in doc["motion"]["tracks"]}
+    palm=tracks["Fenkong | flame"]
+    p=origins(palm)
+    turn=141
+    away=162
+    hit=222
+    if not (len(p)==481 and np.ptp(p[turn:away+1,0])<.0001
+            and np.max(np.diff(p[:turn+1,0]))<.0001 and np.min(np.diff(p[away:hit+1,0]))>.001
+            and np.max(np.linalg.norm(np.diff(p,axis=0),axis=1))<1.87):
+        raise ValueError("Broken turn at the sword wall")
+    distance=p[0,0]-p[turn,0]
+    if not (distance>64. and (p[hit,0]-p[away,0])/(hit-away) > 2.*distance/(turn-6)):
+        raise ValueError("Return flight too slow")
+    source=origins(tracks["Fenkong | feet"])[0]
+    if not (np.linalg.norm((p[hit]-source)[[0,2]])<.001
+            and 1.01 < p[hit,1]-source[1] < 1.02 and abs(p[hit,0]-p[0,0])<.001):
+        raise ValueError("The fist misses its caster")
+    for key in ("gust","soil"):
+        wave=tracks["Liyuan | "+key]
+        if (np.linalg.norm(np.asarray(wave["pivot"])-source)>.001
+                or wave["appearance"][0]!=hit/24 or wave["appearance"][3]<14.):
+            raise ValueError("Blast must follow, not anticipate, contact")
+    for name,row in tracks.items():
+        if name.startswith("Fenkong | ") and not (row["appearance"][2]==hit/24 and row["appearance"][3]<9.45):
+            raise ValueError("Caster visible after the blast")
+    if np.ptp(origins(tracks["Chen | feet"]),axis=0).max()>.0001:
+        raise ValueError("The sword wall must hold")
+    camera=np.array(doc["replays"][0]["samples"])
+    if np.max(frame_distance(camera,p)[19:hit+1])>.61:
+        raise ValueError("The camera lost the reflected flame")
+
+
+def shenjiang(doc):
+    """Both hands and their carried objects settle together. The only
+    remaining movement on Chen is his blink."""
+    tracks=doc["motion"]["tracks"]
+    for row in tracks:
+        name=row["name"]
+        values=np.array(row["samples"])
+        if "eyelid" in name:
+            continue
+        interval=values[124:] if "| arm " in name else values
+        if np.ptp(interval,axis=0).max()>.00001:
+            raise ValueError(f"Stillness broken at the pass: {name}")
+    for draw in doc["parts"]:
+        if "track" not in draw:
+            continue
+        pigment=doc["materials"][draw["material"]]
+        if max(pigment["emission"])>0 or pigment["journeySurface"] in {"swordTrace","sparks","lightning"}:
+            raise ValueError("A sword without light cannot have an emissive attachment")
+    hands=named(doc["motion"],"Chen | arm ",[f"{s:+} | {key}" for s in (-1,1) for key in ("upper","lower","wrist")])
+    a,b=(origins(hands[f"{s:+} | wrist"]) for s in (-1,1))
+    gap=b[:,0]-a[:,0]
+    if not (gap[0]<.29 and gap[70]>1 and np.max(np.diff(gap[71:124]))<.002):
+        raise ValueError("The sword cannot leave the scabbard")
+    camera=np.array(doc["replays"][0]["samples"])
+    for target,start,end in (([4.317,13.337,-12.917],28,76),([4.311,13.681,-13.313],160,202),
+                             ([0.,33.117,-117.],263,282),([21.37,9.431,-38.71],346,360)):
+        if np.max(frame_distance(camera,target)[start:end])>.43:
+            raise ValueError(f"Lost the blade, swordsman, pass or river at {start}..{end}")
+
+
+def retreating(doc):
+    tracks={a["name"]:a for a in doc["motion"]["tracks"]}
+    sign=tracks["Two fish | turn"]
+    a,b,c,d=sign["appearance"]
+    if (a,b)!=(0,0) or not 3.5<c<d<5.5:
+        raise ValueError("The sign must disappear before the retreat")
+    if np.ptp(origins(tracks["Watcher | feet"]),axis=0).max()>.00001:
+        raise ValueError("The last witness followed the others")
+    for name,start,end,length in (("Pilgrim",166,316,6.314),("Fellow",213,330,5.514)):
+        p=origins(tracks[name+" | stride"])
+        if (np.ptp(p[:start+1],axis=0).max()>.00001 or np.ptp(p[end:],axis=0).max()>.00001 or
+            np.linalg.norm(p[-1]-p[0]-[0,0,length])>.0001 or
+            p[start+11,2]-p[start,2]<.071):
+            raise ValueError(f"{name}: unexpected timing on the walk back")
+    view=np.asarray(doc["replays"][0]["samples"])
+    for mark,i,j in (([6.917,.879,-17.331],31,49),([6.917,.87,-17.317],100,129),
+                     ([3.531,2.97,-12.817],67,75),(origins(tracks["Pilgrim | neck"])+[0,.117,0],176,218),
+                     (origins(tracks["Fellow | sole +1"]),274,286),
+                     (origins(tracks["Fellow | neck"])+[0,.091,0],246,258)):
+        if np.max(frame_distance(view,mark)[i:j])>.81:
+            raise ValueError(f"Lost the departure between frames {i} and {j}")
+
+
+def water_below(doc):
+    """The only turning water-shaped object in this realm is the sign."""
+    kinds={m["journeySurface"] for m in doc["materials"]}
+    if "stillWater" not in kinds or kinds.intersection({"water","lakeDepth","shallowPond","cascade"}):
+        raise ValueError("A current has entered the still pool")
+    wet=[part for part in doc["parts"]
+         if doc["materials"][part["material"]]["journeySurface"]=="stillWater"]
+    if not wet or any("track" in p or "anchor" in p for p in wet):
+        raise ValueError("Time-dependent ripples in the bright space")
+    tracks={t["name"]:t for t in doc["motion"]["tracks"]}
+    elder=origins(tracks["Keeper | feet"])
+    listener=origins(tracks["Chen | feet"])
+    axle=tracks["Two fish | turn"]
+    if (np.ptp(elder,axis=0).max()>.00001 or np.ptp(listener,axis=0).max()>.00001 or
+        np.max(abs(elder-listener-[0,0,-10]))>.0001 or
+        np.max(abs((elder+listener)*.5+[0,3.63,0]-origins(axle)))>.0001):
+        raise ValueError("Keeper, traveller and sign have lost their spacing")
+    q=np.asarray(axle["samples"])[:,3:]
+    if np.max(abs(q[:,[0,2]]))>.00001 or np.any(abs(np.sum(q[:-1]*q[1:],axis=1))>.999999):
+        raise ValueError("The sign has tilted or stopped turning")
+    speech=np.asarray(doc["expression"]["weights"])[:,0]
+    if (speech[:276].any() or max(speech[276:339])<.95 or speech[340:377].any() or
+        max(speech[377:442])<.75 or speech[442:].any()):
+        raise ValueError("The keeper asks twice, with only a short rest between")
+    view=np.asarray(doc["replays"][0]["samples"])
+    for mark,i,j in (([4.937,6.117,-6.717],61,75),([5.357,7.29,-17.111],266,281),
+                     ([4.937,9.743,-11.717],149,162),([5.017,7.617,-16.831],316,348),
+                     ([5.017,7.617,-16.831],395,427)):
+        if np.max(frame_distance(view,mark)[i:j])>.63:
+            raise ValueError(f"Missed the witness, case or keeper at {i}..{j}")
+
+
+def listening(doc):
+    """Two short pulses precede the end of the walk. The visitor is
+    already standing still by the time the third question is heard."""
+    clip=doc["motion"]
+    pulses=named(clip,"Soul light | pulse ",("0","1"))
+    a,b=intervals([pulses["0"],pulses["1"]])
+    if a[0]<5 or a[-1]+.17>b[0] or b[1]>=7.25 or b[-1]>9:
+        raise ValueError("The two pulses no longer precede the approach")
+    tracks={t["name"]:t for t in clip["tracks"]}
+    route=origins(tracks["Ziping | stride"])
+    if not (np.ptp(route[:175],axis=0).max()<.00001 and np.ptp(route[317:],axis=0).max()<.00001 and
+            np.linalg.norm(route[-1]-route[0]-[0,0,-5.387])<.0001):
+        raise ValueError("No pause at the end of the approach")
+    face=np.asarray(tracks["Ziping | neck"]["samples"])[:,3]
+    if not (face[376]>.047 and face[418]<-.063 and face[463]>-.027):
+        raise ValueError("No relief after the third question")
+    view=np.asarray(doc["replays"][0]["samples"])
+    for mark,i,j in (([4.39,2.391,-16.7],42,69),([4.931,2.71,-10.947],146,188),
+                     ([6.917,.879,-17.331],356,376),([6.115,2.981,-12.37],406,443),
+                     (origins(tracks["Trial | flying sword"]),85,98),
+                     (origins(tracks["Ziping | sole +1"]),246,265)):
+        if np.max(frame_distance(view,mark)[i:j])>.61:
+            raise ValueError(f"The trial leaves the frame between {i} and {j}")
+
+
+def unlettered(doc):
+    clip=doc["motion"]
+    times=intervals(list(named(clip,"Nameless | aperture ",("0","1","2")).values()))
+    if times[:,0].min()<6 or times[:,1].max()>8.1 or times[:,2].min()<15 or times[:,3].max()>17.5:
+        raise ValueError("The light does not accompany the upward glances")
+    tracks={t["name"]:t for t in clip["tracks"]}
+    for name,a,b in (("Yuyao",213,344),("Fenye",303,354)):
+        pitch=np.asarray(tracks[name+" | neck"]["samples"])[:,3]
+        if pitch[99] < -.04 or pitch[456]<-.01 or pitch[a:b].max()>-.273 or (name=="Fenye" and pitch[233]<0):
+            raise ValueError(f"Both must read the tablet before looking up in turn: {name}")
+    view=np.asarray(doc["replays"][0]["samples"])
+    for mark,a,b in (([4.117,9.851,-13.131],157,191),([6.11,9.823,-13.143],244,286),
+                     ([5.117,9.26,-12.137],92,126),([5.137,15.073,-9.817],361,391)):
+        if np.max(frame_distance(view,mark)[a:b])>.41:
+            raise ValueError(f"Lost sight of the tablet, reader or skylight at {a}..{b}")
+
+
+def recalled_vow(doc):
+    """A recollection on the screen behind the group. It must never
+    read as someone striking with a blade during the conversation."""
+    clip=doc["motion"]
+    labels=[str(i) for i in range(11)]
+    group=named(clip,"Vow | remembered ",labels)
+    order=[group[label] for label in labels]
+    times=intervals(order)
+    if (times[0,0]<13 or times[-1,-1]>18.5 or
+        np.min(np.diff(times,axis=0))<.11 or times[:,2].min()-times[:,1].max()<1):
+        raise ValueError("Vow is not a cascade after the discussion")
+    view=np.asarray(doc["replays"][0]["samples"])
+    for shade in order:
+        pos=origins(shade)
+        if (np.max(abs(pos[:,2]+19.594))>.001 or np.ptp(pos[:,0])>.0001 or
+            not 0.2<pos[0,1]-pos[-1,1]<.25 or np.any(np.diff(pos[:,1])>.0001) or
+            np.max(frame_distance(view,pos)[371:382])>.95):
+            raise ValueError(f"A sword leaves the memory screen: {shade['name']}")
+    for mark,a,b in (([4.71,18.837,-15.28],37,103),([4.22,18.837,-12.531],144,235),
+                     ([4.71,18.837,-15.28],270,307),([5.117,18.67,-19.59],349,382)):
+        if np.max(frame_distance(view,mark)[a:b])>.51:
+            raise ValueError(f"Missing speaker or panel in the recollection at {a}..{b}")
+    words,smile=np.asarray(doc["expression"]["weights"]).T
+    if (words[:78].max()<.99 or words[118:265].any() or words[271:288].max()<.69 or
+        words[307:].any() or smile[86:102].min()<.63):
+        raise ValueError("Chen fails to smile or interrupts the rescue question")
+
+
 CHECKS = {
+    "zhenwu_array": zhenwu_array,
+    "muted_jade": call_for_help,
+    "returning_flame": returning_flame,
+    "river_pass": shenjiang,
+    "parting_bank": retreating,
+    "inverted_pool": water_below,
+    "soul_lamp": listening,
+    "bare_scroll": unlettered,
+    "bait_plan": recalled_vow,
+    "held_answer": hesitation,
+    "two_skies": inspect_currents,
+    "moon_rescue": dream,
+    "spring_witness": witness,
     "crystal_crossing": transfer,
     "four_patients": bedside,
     "twin_manuals": lessons,

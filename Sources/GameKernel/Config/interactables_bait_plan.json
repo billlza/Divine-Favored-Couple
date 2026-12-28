@@ -1,0 +1,186 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "bait_plan.lotus.inspect",
+      "position": {
+        "x": 0.31,
+        "y": 16.024,
+        "z": 47.717
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿水廊走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bait_plan.lotus"
+    },
+    {
+      "id": "bait_plan.arch.inspect",
+      "position": {
+        "x": -0.13,
+        "y": 17.76,
+        "z": 35.417
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看水面",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bait_plan.arch"
+    },
+    {
+      "id": "bait_plan.divide.inspect",
+      "position": {
+        "x": -2.13,
+        "y": 18.467,
+        "z": 19.371
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "绕过莲池",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bait_plan.divide"
+    },
+    {
+      "id": "bait_plan.meet.inspect",
+      "position": {
+        "x": 0.31,
+        "y": 18.467,
+        "z": 8.17
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向师徒",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bait_plan.meet"
+    },
+    {
+      "id": "bait_plan.boast.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 18.697,
+        "z": -5.731
+      },
+      "radius": 6.171,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看陈怀安",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bait_plan.boast"
+    },
+    {
+      "id": "bait_plan.pride.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 18.697,
+        "z": -8.831
+      },
+      "radius": 6.171,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向天际",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bait_plan.pride"
+    },
+    {
+      "id": "bait_plan.bait.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 18.697,
+        "z": -11.931
+      },
+      "radius": 6.171,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听师徒交谈",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bait_plan.bait"
+    },
+    {
+      "id": "bait_plan.rescue.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 18.697,
+        "z": -15.031
+      },
+      "radius": 6.171,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听下去",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bait_plan.rescue"
+    },
+    {
+      "id": "bait_plan.remember.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 18.697,
+        "z": -18.131
+      },
+      "radius": 6.171,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看剑影",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bait_plan.remember"
+    },
+    {
+      "id": "bait_plan.answer.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 18.697,
+        "z": -21.231
+      },
+      "radius": 6.171,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回看师徒",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bait_plan.answer"
+    },
+    {
+      "id": "bait_plan.out.inspect",
+      "position": {
+        "x": 0.71,
+        "y": 18.467,
+        "z": -37.11
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "出水廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bait_plan.out"
+    },
+    {
+      "id": "bait_plan.jade.inspect",
+      "position": {
+        "x": 0.31,
+        "y": 16.14,
+        "z": -68.317
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "到云门",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bait_plan.jade"
+    }
+  ]
+}

@@ -12,8 +12,14 @@ struct JourneyMorph {
         case inquiry, memory, summons, diagnosis, departure, rising, pursuit, retreat, question, disbelief
         case testimony, demand, inheritance, clench
         case urgentRise, wonder, rebuke, confidence, tidings, tavernNews, askMore, failureReport
-        case care, rounds, quietWalk, doorPull
+        case care, rounds, quietWalk, withdrawal, seeking, doorPull
         case swallow(Int)
+        case defiance
+        case dreaming
+        case reportNews
+        case elderInquiry
+        case quietQuery
+        case summonReinforcements
         case confirmation, report, thanks, insight, decision, objection
 
         static func grip(for route: CangyunWalkRoute.ID?) -> Self? {
@@ -31,6 +37,8 @@ struct JourneyMorph {
             case .danRuins: .prostration
             case .reversedRite: .offering
             case .yaochiGarden: .ascent
+            case .soulLamp, .mutedJade: .seeking
+            case .partingBank: .withdrawal
             case .crystalCrossing: .quietWalk
             case .fourPatients: .rounds
             case .rovingHealers: .departure
@@ -43,6 +51,14 @@ struct JourneyMorph {
 
         static func expression(for route: CangyunWalkRoute.ID?) -> Self? {
             switch route {
+            case .zhenwuArray: .summonReinforcements
+            case .mutedJade: .quietQuery
+            case .invertedPool: .elderInquiry
+            case .baitPlan: .decision
+            case .heldAnswer: .counsel
+            case .moonRescue: .dreaming
+            case .twoSkies: .summons
+            case .springWitness: .defiance
             case .fourPatients: .care
             case .crystalCrossing, .twinManuals: .decision
             case .jadeBoxes: .rebuke
@@ -72,11 +88,12 @@ struct JourneyMorph {
 
         static func companionExpression(for route: CangyunWalkRoute.ID?) -> Self? {
             switch route {
+            case .heldAnswer: .reportNews
             case .twinManuals: .wonder
             case .jadeBoxes: .counsel
             case .twoLamps: .failureReport
             case .closedCity: .askMore
-            case .silentNews: .summons
+            case .springWitness, .silentNews: .summons
             case .hiddenSign: .rebuke
             case .ghostDisc: .inheritance
             case .jadeReport: .testimony
@@ -108,6 +125,8 @@ struct JourneyMorph {
             case .prostration: "Zhou | silk"
             case .offering: "Daliang | silk"
             case .swallow(let index): "Bed \(index + 1) | expression"
+            case .seeking: "Ziping | stride"
+            case .withdrawal: "Pilgrim | stride"
             case .quietWalk: "Chen | stride"
             case .rounds: "Dan Bai | stride"
             case .departure: "Messenger | stride"
@@ -133,6 +152,12 @@ struct JourneyMorph {
             case .askMore: "Sleeper | expression"
             case .failureReport: "Envoy | expression"
             case .care: "Dan Bai | expression"
+            case .defiance: "Zhang | expression"
+            case .dreaming: "Yue | expression"
+            case .reportNews: "Yue | expression"
+            case .elderInquiry: "Keeper | expression"
+            case .quietQuery: "Ziping | expression"
+            case .summonReinforcements: "Qingzhu | expression"
             case .report: "Courier | expression"
             case .objection: "Bidder | expression"
             case .thanks, .decision: "Chen | expression"
@@ -150,9 +175,9 @@ struct JourneyMorph {
             case .doorPull: 0.04...0.08
             case .collapse: 0.01...0.5
             case .prostration, .offering: 0.45...0.61
-            case .ascent, .procession, .departure, .rounds, .quietWalk: 0.06...0.231
+            case .ascent, .procession, .departure, .rounds, .seeking, .withdrawal, .quietWalk: 0.06...0.231
             case .urgentRise, .rising: 0.043...0.79
-            case .testimony, .care, .swallow, .failureReport, .askMore, .tavernNews, .tidings, .confidence, .rebuke, .wonder, .inheritance, .demand,
+            case .testimony, .summonReinforcements, .quietQuery, .elderInquiry, .reportNews, .dreaming, .defiance, .care, .swallow, .failureReport, .askMore, .tavernNews, .tidings, .confidence, .rebuke, .wonder, .inheritance, .demand,
                  .speech, .counsel, .protest, .astonishment, .inquiry, .memory, .summons, .diagnosis,
                  .question, .disbelief, .confirmation, .report, .thanks, .insight, .decision, .objection: 0.003...0.021
             }
@@ -321,6 +346,8 @@ struct JourneyMorph {
             case .doorPull: try validatePull(fps: motion.fps)
             case .prostration: try validateBows(fps: motion.fps)
             case .offering: try validateBows(fps: motion.fps, offering: true)
+            case .seeking: try validateWalk(steps: 12, fps: motion.fps)
+            case .withdrawal: try validateWalk(steps: 14, fps: motion.fps)
             case .quietWalk: try validateWalk(steps: 10, fps: motion.fps)
             case .departure: try validateWalk(steps: 12, fps: motion.fps)
             case .rising, .urgentRise: try validateRise(fps: motion.fps, urgent: purpose == .urgentRise)

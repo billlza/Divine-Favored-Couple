@@ -5,12 +5,13 @@ import numpy as np
 from vision_checks import named, origins
 
 
-def dialogue(doc, participants, pause, finish):
+def dialogue(doc, participants, pause, finish, *, companion_first=False):
     """No overlapping lip channels during the shift to a second speaker."""
     clip = doc["motion"]
     fps = clip["fps"]
     limits = []
-    for field, name in zip(("expression", "companionExpression"), participants, strict=True):
+    fields = ("expression", "companionExpression")
+    for field, name in zip(fields[::-1] if companion_first else fields, participants, strict=True):
         binding = doc[field]
         if clip["tracks"][binding["track"]]["name"] != name + " | expression":
             raise ValueError("Speech was assigned to the wrong portrait")

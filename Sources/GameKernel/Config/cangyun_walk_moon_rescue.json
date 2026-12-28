@@ -1,0 +1,36 @@
+{
+  "version": 4,
+  "id": "moon_rescue",
+  "spawn": {
+    "x": -0.413,
+    "distance": -48.37
+  },
+  "pavingStartsAt": -43.17,
+  "islands": [
+    {
+      "left": 2.13,
+      "right": 7.717,
+      "near": 8.817,
+      "far": 18.913
+    }
+  ],
+  "stations": [
+    {"distance": -53, "left": -3.513, "right": 1.313, "height": 11.417, "district": "小世界 · 月下"},
+    {"distance": -46, "left": -2.204, "right": 1.858, "height": 12.71},
+    {"distance": -38, "left": -1.856, "right": 2.49, "height": 13.47},
+    {"distance": -31, "left": -0.6, "right": 4.034, "height": 14.917, "district": "孤峰 · 林端"},
+    {"distance": -25, "left": -1.658, "right": 3.084, "height": 15.417},
+    {"distance": -16, "left": -3.423, "right": 2.003, "height": 16.171},
+    {"distance": -9, "left": -3.681, "right": 3.061, "height": 16.349, "district": "听泉 · 石上"},
+    {"distance": -3, "left": -6.587, "right": 6.247, "height": 16.349},
+    {"distance": 5, "left": -9.413, "right": 9.413, "height": 16.349, "district": "坐石 · 长夜"},
+    {"distance": 22, "left": -9.413, "right": 9.413, "height": 16.349, "district": "崖头 · 月影"},
+    {"distance": 29, "left": -6.84, "right": 5.42, "height": 16.349},
+    {"distance": 38, "left": -4.734, "right": 2.1, "height": 15.417},
+    {"distance": 45, "left": -2.882, "right": 2.944, "height": 14.371, "district": "出庭 · 望月"},
+    {"distance": 53, "left": -1.94, "right": 3.402, "height": 13.417},
+    {"distance": 64, "left": -2.48, "right": 2.754, "height": 12.313},
+    {"distance": 73, "left": -2.333, "right": 3.153, "height": 13.17, "district": "石上 · 回音"},
+    {"distance": 81, "left": -2.283, "right": 2.063, "height": 14.171}
+  ]
+}

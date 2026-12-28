@@ -71,6 +71,23 @@ def frames(track):
     return rotation, full[:, :3] + pivot - rotation @ pivot
 
 
+def around_island(planes, item, clearance):
+    """Partition one six-plane span without dropping either side or end.
+
+    Camera-independent motion tests retain a rim around the reachable
+    centre line. Distances grow along Blender Y, corresponding to Metal -Z.
+    """
+    near, far = item.near - clearance, item.far + clearance
+    before, sides, after = (planes.copy() for _ in range(3))
+    before[1, 3] = near
+    after[0, 3] = -far
+    sides[0, 3], sides[1, 3] = -near, far
+    left, right = sides.copy(), sides.copy()
+    left[3] = (-1, 0, 0, item.left - clearance)
+    right[2] = (1, 0, 0, -item.right - clearance)
+    yield from (before, left, right, after)
+
+
 def spans(p, *, footing=False):
     """Moving bodies get a generous clearance including the wall itself.
     For terrain use the actual locus of foot centres in CangyunWalkRoute.
@@ -97,7 +114,7 @@ def spans(p, *, footing=False):
             row[axis] = sign
             return row
 
-        yield np.array(
+        planes = np.array(
             (
                 (0, 0, -1, -u),
                 (0, 0, 1, v),
@@ -107,6 +124,11 @@ def spans(p, *, footing=False):
                 strip(z, 1, -1, 1.87),
             )
         )
+        island = getattr(p, "islands", {}).get(i)
+        if island is None:
+            yield planes
+        else:
+            yield from around_island(planes, island, radius if footing else -.09)
 
 
 def inside(vertices, planes):

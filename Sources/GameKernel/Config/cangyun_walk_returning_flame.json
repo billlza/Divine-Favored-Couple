@@ -1,0 +1,33 @@
+{
+  "version": 4,
+  "id": "returning_flame",
+  "spawn": {
+    "x": -0.73,
+    "distance": -57.17
+  },
+  "pavingStartsAt": -53.31,
+  "islands": [
+    {
+      "left": 3.171,
+      "right": 5.131,
+      "near": 11.93,
+      "far": 15.17
+    }
+  ],
+  "stations": [
+    {"distance": -63, "left": -3.501, "right": 0.759, "height": 7.713, "district": "清水潭 · 日暮"},
+    {"distance": -51, "left": -1.287, "right": 3.547, "height": 9.13},
+    {"distance": -43, "left": -1.994, "right": 2.268, "height": 10.13, "district": "岸边 · 观拳"},
+    {"distance": -31, "left": -2.83, "right": 1.404, "height": 11.713},
+    {"distance": -17, "left": -6.547, "right": 0.287, "height": 12.113, "district": "石梁 · 相持"},
+    {"distance": -7, "left": -7.29, "right": 1.056, "height": 12.113},
+    {"distance": -1, "left": -7.63, "right": 3.004, "height": 12.113},
+    {"distance": 5, "left": -8.301, "right": 6.713, "height": 12.113, "district": "剑幕 · 迎击"},
+    {"distance": 23, "left": -8.301, "right": 6.713, "height": 12.113},
+    {"distance": 33, "left": -5.53, "right": 2.704, "height": 12.113, "district": "残林 · 飞尘"},
+    {"distance": 44, "left": -4.023, "right": 3.403, "height": 11.37},
+    {"distance": 55, "left": -1.983, "right": 4.243, "height": 10.11, "district": "堤下 · 回望"},
+    {"distance": 69, "left": -2.414, "right": 3.048, "height": 8.43},
+    {"distance": 83, "left": -3.301, "right": 1.039, "height": 8.117}
+  ]
+}

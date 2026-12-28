@@ -1,0 +1,40 @@
+{
+  "version": 4,
+  "id": "two_skies",
+  "spawn": {
+    "x": 0.531,
+    "distance": -59.7
+  },
+  "pavingStartsAt": -41.27,
+  "islands": [
+    {
+      "left": -5.91,
+      "right": -1.913,
+      "near": 7.63,
+      "far": 16.913
+    }
+  ],
+  "stations": [
+    {"distance": -64, "left": -1.706, "right": 2.568, "height": 15.17, "district": "山腰 · 入林"},
+    {"distance": -56, "left": -1.947, "right": 2.887, "height": 15.93},
+    {"distance": -47, "left": -0.807, "right": 5.027, "height": 17.137},
+    {"distance": -42, "left": -1.567, "right": 3.907, "height": 18.43},
+    {"distance": -34, "left": -3.32, "right": 1.5, "height": 19.51},
+    {"distance": -27, "left": -3.647, "right": 2.213, "height": 20.917, "district": "古松 · 风口"},
+    {"distance": -17, "left": -2.967, "right": 3.307, "height": 21.717},
+    {"distance": -11, "left": -4.343, "right": 4.003, "height": 22.113},
+    {"distance": -4, "left": -5.218, "right": 5.564, "height": 22.113, "district": "林间 · 仰望"},
+    {"distance": 4.0, "left": -8.137, "right": 8.137, "height": 22.113},
+    {"distance": 19, "left": -8.137, "right": 8.137, "height": 22.113, "district": "崖顶 · 莫测"},
+    {"distance": 24, "left": -5.408, "right": 5.266, "height": 21.731},
+    {"distance": 32, "left": -4.24, "right": 4.58, "height": 20.47, "district": "石梁 · 星落"},
+    {"distance": 38, "left": -3.26, "right": 3.68, "height": 19.31},
+    {"distance": 44, "left": -5.05, "right": 2.376, "height": 19.13},
+    {"distance": 53, "left": -5.141, "right": 0.521, "height": 20.417, "district": "鸟道 · 天澜"},
+    {"distance": 60, "left": -3.094, "right": 2.332, "height": 21.743},
+    {"distance": 68, "left": -1.0, "right": 3.62, "height": 23.17},
+    {"distance": 73, "left": -1.8, "right": 2.542, "height": 23.91},
+    {"distance": 81, "left": -2.043, "right": 2.783, "height": 25.137, "district": "绝顶 · 两仪"},
+    {"distance": 87, "left": -1.939, "right": 2.201, "height": 25.031}
+  ]
+}

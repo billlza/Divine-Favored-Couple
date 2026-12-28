@@ -1,6 +1,6 @@
 """Small rigid rigs with Blender keyframes, in metres and radians.
 
-A chapter is one shot at 24 fps. The reference frame is the still arrangement
+A chapter shares one cast clock at 24 fps across its takes. The reference frame is the still arrangement
 in the atlas. The game receives rigid transforms relative to that exact frame,
 including all parent constraints. A hand and anything it holds can therefore
 share a track without changing the static vertex layout.
@@ -43,15 +43,30 @@ def joint(label, pivot, keys, *, parent=None, appearance=None):
         obj["chapter_appearance"] = [float(v) for v in appearance]
     if parent is not None:
         bind(obj, parent)
+    # A long clip can carry a full cast through multiple takes. Preserve
+    # every changing value, but give constant axes just the two end keys.
+    # This also keeps a stationary root editable without hundreds of knots.
+    channels = (("location", 1), ("rotation_euler", 2))
+    animated = {
+        path: tuple(
+            axis for axis in range(3)
+            if any(sample[column][axis] != keys[0][column][axis] for sample in keys)
+        )
+        for path, column in channels
+    }
     start = 0
-    for seconds, displacement, angles in keys:
+    for index, (seconds, displacement, angles) in enumerate(keys):
         frame = 1 + round(seconds * FPS)
         if frame <= start or frame > scene.frame_end:
             raise ValueError(f"Out of sequence key {label} at {seconds}")
         obj.location = Vector(pivot) + Vector(displacement)
         obj.rotation_euler = angles
-        obj.keyframe_insert(data_path="location", frame=frame)
-        obj.keyframe_insert(data_path="rotation_euler", frame=frame)
+        for path, _ in channels:
+            if index in (0, len(keys) - 1) or len(animated[path]) == 3:
+                obj.keyframe_insert(data_path=path, frame=frame)
+            else:
+                for axis in animated[path]:
+                    obj.keyframe_insert(data_path=path, index=axis, frame=frame)
         start = frame
     return obj
 
@@ -109,6 +124,18 @@ def sole_marks(scene, names):
     return result
 
 
+def bounded_timeline(scene):
+    """Two adjoining takes may share a longer cast, with a single hold.
+    A free-running sequence or any one lens is still limited to 20 s.
+    """
+    last = scene.frame_end
+    if last <= 1 + 20 * FPS:
+        return last >= 2
+    spans = sorted(tuple(c["replay_frames"]) for c in scene.objects if "replay_frames" in c)
+    return (len(spans) == 2 and spans[0][0] == 1 and spans[1][1] == last
+            and spans[0][1] == spans[1][0] and all(0 < b-a <= 20*FPS for a,b in spans))
+
+
 def rig(scene):
     """Sample rigid joints and explicitly marked, vertically gathered skirts."""
     names = sorted({controller(obj) for obj in scene.objects if obj.type == "MESH" and not obj.hide_render} - {""})
@@ -118,7 +145,7 @@ def rig(scene):
         return None
     if (
         scene.frame_start != 1
-        or not 2 <= scene.frame_end <= 481
+        or not bounded_timeline(scene)
         or scene.render.fps != FPS
         or scene.render.fps_base != 1
         or len(names) > 64

@@ -1,0 +1,116 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "moon_rescue.released",
+      "lines": [
+        {
+          "id": "moon_rescue.released.note",
+          "speaker": "小世界",
+          "text": "玉瑶真人镇住了岳千池的神魂。陈怀安把她救进了自己的小世界。"
+        }
+      ]
+    },
+    {
+      "id": "moon_rescue.limit",
+      "lines": [
+        {
+          "id": "moon_rescue.limit.note",
+          "speaker": "界限",
+          "text": "玉瑶的力量无法再追到这里。"
+        }
+      ]
+    },
+    {
+      "id": "moon_rescue.sleep",
+      "lines": [
+        {
+          "id": "moon_rescue.sleep.note",
+          "speaker": "神魂",
+          "text": "压制一解，岳千池便渐渐醒来。"
+        }
+      ]
+    },
+    {
+      "id": "moon_rescue.alone",
+      "lines": [
+        {
+          "id": "moon_rescue.alone.note",
+          "speaker": "玄衣",
+          "text": "崖边的剑修披着长发，一人出神。"
+        }
+      ]
+    },
+    {
+      "id": "moon_rescue.lids",
+      "lines": [
+        {
+          "id": "moon_rescue.lids.note",
+          "speaker": "初醒",
+          "text": "岳千池睁开眼。她看见眼前有个背影。"
+        }
+      ]
+    },
+    {
+      "id": "moon_rescue.moon",
+      "lines": [
+        {
+          "id": "moon_rescue.moon.note",
+          "speaker": "明月",
+          "text": "他独自对着天边的明月，像是有些惆怅。"
+        }
+      ]
+    },
+    {
+      "id": "moon_rescue.silver",
+      "lines": [
+        {
+          "id": "moon_rescue.silver.note",
+          "speaker": "苍发",
+          "text": "一身玄衣。苍色长发从肩头披落。"
+        }
+      ]
+    },
+    {
+      "id": "moon_rescue.palm",
+      "lines": [
+        {
+          "id": "moon_rescue.palm.note",
+          "speaker": "恍惚",
+          "text": "认出眼前的人，岳千池愣了好一会儿，忽然抬手拍了自己一下。"
+        }
+      ]
+    },
+    {
+      "id": "moon_rescue.laugh",
+      "lines": [
+        {
+          "id": "moon_rescue.laugh.note",
+          "speaker": "一梦",
+          "text": "她笑自己，竟会梦见那位老祖。"
+        }
+      ]
+    },
+    {
+      "id": "moon_rescue.gaze",
+      "lines": [
+        {
+          "id": "moon_rescue.gaze.note",
+          "speaker": "月下",
+          "text": "从石庭的另一侧回望，月光照在苍发上。"
+        }
+      ]
+    },
+    {
+      "id": "moon_rescue.depart",
+      "lines": [
+        {
+          "id": "moon_rescue.depart.note",
+          "speaker": "来人",
+          "text": "前方是苏祈年和李清然。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "version": 4,
+  "id": "spring_witness",
+  "spawn": {
+    "x": -0.317,
+    "distance": -54.18
+  },
+  "pavingStartsAt": -36.13,
+  "islands": [
+    {
+      "left": -6.43,
+      "right": -2.331,
+      "near": -24.3,
+      "far": -12.71
+    },
+    {
+      "left": 2.17,
+      "right": 6.93,
+      "near": 8.71,
+      "far": 17.31
+    },
+    {
+      "left": -6.37,
+      "right": -1.97,
+      "near": 34.13,
+      "far": 43.21
+    }
+  ],
+  "stations": [
+    {"distance": -59, "left": -2.31, "right": 2.31, "height": 7.17, "district": "林海 · 旧石阶"},
+    {"distance": -55, "left": -2.47, "right": 2.47, "height": 8.11},
+    {"distance": -49, "left": -3.44, "right": 1.82, "height": 10.17},
+    {"distance": -44, "left": -4.55, "right": 0.93, "height": 11.37},
+    {"distance": -38, "left": -3.2, "right": 3.234, "height": 12.731},
+    {"distance": -32, "left": -6.417, "right": 6.417, "height": 13.381, "district": "山路 · 两面来风"},
+    {"distance": -28, "left": -9.317, "right": 9.317, "height": 13.381},
+    {"distance": -9, "left": -9.317, "right": 9.317, "height": 13.381, "district": "花圃 · 长春"},
+    {"distance": -4, "left": -7.817, "right": 7.817, "height": 13.381},
+    {"distance": 0.71, "left": -8.937, "right": 8.937, "height": 13.381, "district": "石坪 · 相见"},
+    {"distance": 6, "left": -9.317, "right": 9.317, "height": 13.381},
+    {"distance": 20, "left": -9.317, "right": 9.317, "height": 13.381, "district": "石台 · 倚剑"},
+    {"distance": 27, "left": -8.17, "right": 8.17, "height": 13.381},
+    {"distance": 31, "left": -8.431, "right": 8.431, "height": 13.381, "district": "石径 · 回听"},
+    {"distance": 46, "left": -8.431, "right": 8.431, "height": 13.381},
+    {"distance": 51, "left": -5.508, "right": 5.234, "height": 13.381, "district": "林梢 · 远岫"},
+    {"distance": 58, "left": -4.78, "right": 0.84, "height": 14.617},
+    {"distance": 64, "left": -3.027, "right": 2.193, "height": 15.991},
+    {"distance": 71, "left": -1.3, "right": 3.642, "height": 17.337},
+    {"distance": 79, "left": -1.86, "right": 2.202, "height": 18.97, "district": "云隙 · 天外"},
+    {"distance": 84, "left": -3.5, "right": 0.84, "height": 19.41}
+  ]
+}

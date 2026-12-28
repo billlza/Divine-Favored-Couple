@@ -1,5 +1,7 @@
 """Check the two real shoe soles and follow all three skinned figures at 48 Hz."""
 
+from math import sqrt
+
 import bpy
 import numpy as np
 from book import BASIS
@@ -11,17 +13,25 @@ from replay_camera import takes
 
 
 def moon_rays(scene, light):
-    sky = Vector(BASIS.T @ np.array(light)).normalized()
-    east = sky.cross(Vector((0.0, 0.0, 1.0))).normalized()
-    vertical = east.cross(sky)
     still = next(k for k in inspections(scene) if k["note"] == "silent_peak.moon")
     take = next(item for item in takes(scene) if item["note"] == "silent_peak.stillness")
     samples = take["samples"]
     views = [(*still["eye"], *still["target"], still["fieldOfView"]), samples[83], samples[-2]]
+    frames = (scene["chapter_still"], 199 + 83, scene.frame_end - 1)
+    inspect_disc(scene, light, views, frames)
+
+
+def inspect_disc(scene, light, views, frames, *, subject="Moon", radius=.0371):
+    # The shader radius is a sine. On the plane perpendicular to
+    # the light direction, the same angular radius uses a tangent.
+    slope = radius / sqrt(1.0 - radius * radius)
+    sky = Vector(BASIS.T @ np.array(light)).normalized()
+    east = sky.cross(Vector((0.0, 0.0, 1.0))).normalized()
+    vertical = east.cross(sky)
     count = 0
     try:
-        for k, sample in enumerate(views):
-            scene.frame_set((scene["chapter_still"], 199 + 83, scene.frame_end - 1)[k])
+        for k, (sample, frame) in enumerate(zip(views, frames, strict=True)):
+            scene.frame_set(frame)
             graph = bpy.context.evaluated_depsgraph_get()
             eye = Vector(BASIS.T @ np.array(sample[:3]))
             aim = Vector(BASIS.T @ np.array(sample[3:6]))
@@ -31,18 +41,18 @@ def moon_rays(scene, light):
             for i in range(17):
                 t = i * np.pi / 8
                 ray = (
-                    sky + (0.0371 if i < 16 else 0.0) * (east * float(np.cos(t)) + vertical * float(np.sin(t)))
+                    sky + (slope if i < 16 else 0.0) * (east * float(np.cos(t)) + vertical * float(np.sin(t)))
                 ).normalized()
                 half_h = ray.dot(forward) * np.tan(np.radians(sample[6] * 0.5))
                 if half_h <= 0.0 or abs(right.dot(ray)) > 1.6 * half_h or abs(up.dot(ray)) > half_h:
-                    raise ValueError(f"Moon out of frame at lens {k}, ray {i}")
+                    raise ValueError(f"{subject} out of frame at lens {k}, ray {i}")
                 hit, xyz, _, _, obj, _ = scene.ray_cast(graph, eye, ray, distance=660.0)
                 if hit:
-                    raise ValueError(f"Moon behind {obj.name} at {xyz} in lens {k}, ray {i}")
+                    raise ValueError(f"{subject} behind {obj.name} at {xyz} in lens {k}, ray {i}")
                 count += 1
     finally:
         scene.frame_set(scene["chapter_still"])
-    print(f"Moon: {len(views)} lenses, {count} unobstructed rays", flush=True)
+    print(f"{subject}: {len(views)} lenses, {count} unobstructed rays", flush=True)
 
 
 def steps(parts, count):

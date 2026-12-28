@@ -82,6 +82,19 @@ INSPECTIONS = {
     "twin_manuals": {"twin_manuals.pass", "twin_manuals.arts", "twin_manuals.accept", "twin_manuals.wave"},
     "four_patients": {"four_patients.first", "four_patients.last", "four_patients.returning", "four_patients.explain"},
     "crystal_crossing": {"crystal_crossing.orb", "crystal_crossing.glass", "crystal_crossing.pocket", "crystal_crossing.again", "crystal_crossing.quiet", "crystal_crossing.shut", "crystal_crossing.waiting"},
+    "spring_witness": {"spring_witness.lean", "spring_witness.look", "spring_witness.quiet", "spring_witness.reply"},
+    "two_skies": {"two_skies.awe", "two_skies.above", "two_skies.stars", "two_skies.cross"},
+    "moon_rescue": {"moon_rescue.lids", "moon_rescue.moon", "moon_rescue.silver", "moon_rescue.palm", "moon_rescue.laugh"},
+    "held_answer": {"held_answer.ask", "held_answer.lift", "held_answer.reply", "held_answer.news", "held_answer.wait", "held_answer.sigh"},
+    "bait_plan": {"bait_plan.boast", "bait_plan.pride", "bait_plan.bait", "bait_plan.rescue", "bait_plan.remember", "bait_plan.answer"},
+    "bare_scroll": {"bare_scroll.tablet", "bare_scroll.surface", "bare_scroll.first", "bare_scroll.second", "bare_scroll.light"},
+    "soul_lamp": {"soul_lamp.trial", "soul_lamp.blade", "soul_lamp.signal", "soul_lamp.footsteps", "soul_lamp.pair", "soul_lamp.third"},
+    "inverted_pool": {"inverted_pool.floor", "inverted_pool.waves", "inverted_pool.fish", "inverted_pool.back", "inverted_pool.box", "inverted_pool.voice", "inverted_pool.again"},
+    "parting_bank": {"parting_bank.vanish", "parting_bank.quiet", "parting_bank.earlier", "parting_bank.follow", "parting_bank.watch"},
+    "river_pass": {"river_pass.sword", "river_pass.draw", "river_pass.level", "river_pass.hair", "river_pass.pass", "river_pass.river", "river_pass.horizon"},
+    "returning_flame": {"returning_flame.fist", "returning_flame.borrow", "returning_flame.answer", "returning_flame.fall", "returning_flame.crest", "returning_flame.wall", "returning_flame.sand", "returning_flame.report"},
+    "muted_jade": {"muted_jade.aside", "muted_jade.step", "muted_jade.seal", "muted_jade.slip", "muted_jade.ask", "muted_jade.sole", "muted_jade.call", "muted_jade.return"},
+    "zhenwu_array": {"zhenwu_array.order", "zhenwu_array.rank", "zhenwu_array.leave", "zhenwu_array.blade", "zhenwu_array.error", "zhenwu_array.recognise", "zhenwu_array.spent", "zhenwu_array.elders", "zhenwu_array.lotus", "zhenwu_array.seed", "zhenwu_array.first", "zhenwu_array.others", "zhenwu_array.roots", "zhenwu_array.fade"},
     "yaochi_cell": {"yaochi_cell.voice", "yaochi_cell.bars", "yaochi_cell.look"},
     "rosy_cliff": {"rosy_cliff.guard", "rosy_cliff.found", "rosy_cliff.wounded"},
     "ruins": {"ruins.cells"},
@@ -180,6 +193,12 @@ ANCHORS = {
     "gate_mirror": {"sequence"},
     "soul_room": {"sequence"},
     "spirit_mine": {"sequence"},
+    "spring_witness": {"sequence"},
+    "two_skies": {"sequence"},
+    "moon_rescue": {"sequence"},
+    "held_answer": {"sequence"},
+    "bait_plan": {"sequence"},
+    "bare_scroll": {"sequence"},
     "clear_pool": {"sequence"},
     "longteng": {"sequence"},
     "lingxi": {"sequence"},
@@ -200,6 +219,13 @@ ANCHORS = {
     "peach_isle": {"sequence"},
     "tiger_sword": {"sequence"},
     "vault": {"sequence"},
+    "soul_lamp": {"sequence"},
+    "inverted_pool": {"sequence"},
+    "parting_bank": {"sequence"},
+    "river_pass": {"sequence"},
+    "returning_flame": {"sequence"},
+    "muted_jade": {"sequence"},
+    "zhenwu_array": {"sequence"},
     "zhenwu": {"sequence"},
     "jiange": {"flyingSword"},
     "pingxi_flight": {"flyingSword", "escort"},
@@ -257,6 +283,19 @@ REQUIRED = {
     "twin_manuals": {"fineHair", "alloy", "polished", "cityPane"},
     "four_patients": {"alloy", "mountain", "irisGlaze", "lantern", "foliage"},
     "crystal_crossing": {"phoneDisplay", "alloy", "irisGlaze", "lantern", "quartz"},
+    "spring_witness": {"fineHair", "alloy", "foliage", "mountain", "lantern"},
+    "two_skies": {"starCurrent", "foliage", "mountain", "fineHair", "alloy"},
+    "moon_rescue": {"fineHair", "mountain", "foliage", "irisGlaze", "lantern"},
+    "held_answer": {"fittedSilk", "fineHair", "mountain", "foliage", "lantern", "alloy"},
+    "bait_plan": {"fineHair", "fittedSilk", "foliage", "mountain", "lantern", "alloy", "water"},
+    "bare_scroll": {"fineHair", "fittedSilk", "irisGlaze", "lantern", "alloy", "polished", "mountain", "nephrite"},
+    "soul_lamp": {"fineHair", "mountain", "foliage", "water", "lantern", "alloy", "fittedSilk", "irisGlaze"},
+    "inverted_pool": {"fineHair", "fittedSilk", "irisGlaze", "alloy", "polished", "stillWater"},
+    "parting_bank": {"fineHair", "mountain", "foliage", "water", "lantern", "alloy", "fittedSilk", "irisGlaze"},
+    "river_pass": {"fineHair", "fittedSilk", "irisGlaze", "alloy", "mountain", "water", "lantern"},
+    "returning_flame": {"fineHair", "fittedSilk", "irisGlaze", "alloy", "mountain", "water", "firePalm", "cinderWake", "flyingEarth", "swordWall"},
+    "muted_jade": {"fineHair", "fittedSilk", "irisGlaze", "alloy", "mountain", "water", "nephrite", "hush"},
+    "zhenwu_array": {"fineHair", "fittedSilk", "irisGlaze", "mountain", "foliage", "alloy", "lantern", "leechRoot", "formationEdge"},
     "yaochi_cell": {"fineHair", "alloy", "lantern", "mountain", "polished", "foliage"},
     "rosy_cliff": {"fineHair", "cloudDeck", "mountain", "foliage", "petals", "alloy"},
     "sect_standoff": {"fineHair", "flags", "alloy", "foliage", "mountain", "vortex"},
@@ -410,8 +449,8 @@ def catalog():
     print(f"{len(ids)} routes cite {len(covered)} of {len(directory)} published reading addresses")
     # Read in publication order. The other 305 and 306 follow chapter
     # 404. They cannot substitute for the first 305 before the trial.
-    count = check_source_run(covered, directory, "7473409974354330174", "7484169329102029336")
-    print(f"From the blockade through the three orders: {count} consecutive chapter sources")
+    count = check_source_run(covered, directory, "7473409974354330174", "7487158934298427966")
+    print(f"From the blockade through the black-scaled sword: {count} consecutive chapter sources")
 
     # Swift and Metal must agree on the integer sent to the shader for every finish.
     shader = (APP / "Rendering/JourneyLighting.metalh").read_text().split("enum class JourneySurface", 1)[1]
@@ -932,6 +971,35 @@ def verify_charts(name, doc, values, indices):
                 f"{name}: mirrored, flipped or folded touchscreen")
 
 
+def verify_unlettered(points):
+    """The obverse and reverse use the same object chart. No other
+    plane (ornament, inscription or emissive decal) is part of the slip."""
+    uv = points[:, 4:6]
+    chart = (points[:, (0, 2)] - [5.117, -12.137]) / [.0866, -.1783]
+    require(np.max(np.abs(uv-chart)) < .00002 and np.allclose(np.ptp(uv, axis=0), 2, atol=.00001),
+            "Jade slip: the material chart leaves the bevel")
+    height = points[:, 1]
+    require(np.min(height) >= 9.241 - .00001 and np.max(height) <= 9.263 + .00001,
+            "Jade slip: expected a 22 mm bevel on the velvet")
+    inside = np.max(np.abs(uv), axis=1) < .93
+    require(inside.any() and set(np.rint(1000 * height[inside])) == {9241, 9263},
+            "Jade slip: expected a plain face on both sides")
+
+
+def verify_current(name, manifest, points, part):
+    uv = points[:,4:6]
+    require(name == "two_skies" and uv.min() >= 0 and uv.max() <= 1
+            and set(np.unique(uv[:,1])) == {0,.5,1} and uv[:,0].min()==0 and uv[:,0].max()==1,
+            f"{name}: incomplete tail, core or edge on sword current")
+    if "track" not in part:
+        return
+    track = manifest["motion"]["tracks"][part["track"]]
+    if track["name"].startswith(("Milky Way | arm ", "Tianlan | arm ")):
+        tip = points[(uv[:,0]==1) & (uv[:,1]==.5),:3]
+        require(len(tip)>0 and np.linalg.norm(tip-track["pivot"],axis=1).max()<.00002,
+                f"{name}: current tip detached from its pivot")
+
+
 def buffers(name, manifest):
     require(
         manifest["bufferEncoding"] == "zlib" and manifest["vertexStride"] == LAYOUT.itemsize,
@@ -979,6 +1047,39 @@ def buffers(name, manifest):
             require("anchor" not in part and not {"texture", "surfaceMap", "cutout"} & material.keys(),
                     f"{name}: talent threads need a stationary untextured chart")
             verify_sight_threads(name, values[np.unique(corners)])
+        elif material["journeySurface"] == "nephrite" and name == "bare_scroll":
+            require("track" not in part, "Jade slip: detached from its support")
+            verify_unlettered(values[np.unique(corners)])
+        elif material["journeySurface"] == "starCurrent":
+            verify_current(name, manifest, values[np.unique(corners)], part)
+        elif material["journeySurface"] == "leechRoot":
+            slot=part.get("track")
+            tracks=manifest["motion"]["tracks"]
+            require(name=="zhenwu_array" and type(slot) is int and 0<=slot<len(tracks),
+                    f"{name}: unbound seed roots")
+            actor=tracks[slot]["name"].split(" | ")[0]
+            seed=next((row for row in tracks if row["name"]==actor+" | swallow"),None)
+            uv=values[corners,4:6]
+            require(seed is not None and np.max(np.abs(uv[:,1]-seed["appearance"][2]-.01))<.0001
+                    and 0<uv[:,0].min()<.017 and .96<uv[:,0].max()<1,
+                    f"{name}: root growth and ingestion do not agree for {actor}")
+        elif material["journeySurface"] in ("cinderWake","flyingEarth"):
+            kind = material["journeySurface"]
+            slot = part.get("track")
+            tracks = manifest.get("motion", {}).get("tracks", [])
+            expected = "Liyuan | gust" if kind=="cinderWake" else "Liyuan | soil"
+            require(name=="returning_flame" and type(slot) is int and 0 <= slot < len(tracks)
+                    and tracks[slot]["name"]==expected, f"{name}: unbound blast surface")
+            positions=values[corners,:3]
+            edge=tracks[slot]["pivot"]
+            require(positions[:,0].min() > 7.29, f"{name}: front extends behind sword wall")
+            if kind=="cinderWake":
+                require(abs(positions[:,1].max()-edge[1]-1000/3)<.002,
+                        f"{name}: pressure crest must be one hundred zhang")
+            else:
+                uv=values[corners,4:6].reshape(-1,3,2)
+                require(uv.min()>=0 and uv.max()<=1 and np.ptp(uv,axis=1).max()<1e-7,
+                        f"{name}: nonuniform debris phase")
         elif material["journeySurface"] == "celestialMap":
             slot = part.get("track")
             tracks = manifest.get("motion", {}).get("tracks", [])
@@ -1044,7 +1145,7 @@ def check_native_take(name, doc):
     unrelated clip or a truncated row cannot silently become a static actor.
     """
     motion = doc.get("motion", {})
-    require(("heroine" in motion) == (name in {"tianquan", "quiet_reply", "array_edge", "silent_peak", "spirit_sight", "crystal_crossing"}), f"{name}: misplaced staged character")
+    require(("heroine" in motion) == (name in {"tianquan", "quiet_reply", "array_edge", "silent_peak", "spirit_sight", "crystal_crossing", "bait_plan", "held_answer"}), f"{name}: misplaced staged character")
     if "heroine" not in motion:
         return
     source = APP / "Resources/LiQingran3D/liqingran.rig.json"
@@ -1055,7 +1156,8 @@ def check_native_take(name, doc):
     title, count = {
         "tianquan": ("gate_recovery", 163), "quiet_reply": ("quiet_reply", 241), "array_edge": ("array_edge", 481),
         "silent_peak": ("silent_peak", 481), "spirit_sight": ("spirit_sight", 481),
-        "crystal_crossing": ("crystal_crossing", 481)
+        "crystal_crossing": ("crystal_crossing", 481), "held_answer": ("held_answer", 481),
+        "bait_plan": ("bait_plan", 481)
     }[name]
     require(("marks" in entry) == (name=="array_edge"), f"{name}: missing or unexpected path")
     require(clip["name"] == title and clip["fps"] == 24 and len(clip["frames"]) == count,
@@ -1068,6 +1170,10 @@ def check_native_take(name, doc):
         validate_silk(source.parent, entry["costume"])
     elif gate:
         placed = -7 <= x <= -4 and -5 <= z <= -3 and abs(y - 2.731) < .003 and 2.1 <= entry["facing"] <= 2.5
+    elif name == "bait_plan":
+        placed = np.linalg.norm(np.array([x,y,z]) - [4.217, 17.241, -12.417]) < .0002 and abs(entry["facing"]) < .0002
+    elif name == "held_answer":
+        placed = np.linalg.norm(np.array([x,y,z]) - [3.73,9.855,-13.417]) < .0002 and abs(entry["facing"]) < .0002
     elif name == "spirit_sight":
         placed = np.linalg.norm(np.array([x,y,z]) - [4.257,19.21,-1.437]) < .0002 and abs(entry["facing"]-np.pi)<.0002
     elif name == "silent_peak":
@@ -1162,6 +1268,7 @@ PAUSE_FRAMES = {
     "closed_city": (240,),
     "broken_illusion": (240,),
     "crystal_crossing": (228,),
+    "zhenwu_array": (432,),
     "soul_visit": (192,), "roving_healers": (174,), "sword_tomb": (177,),
     "council": (198,), "yaochi_elixir": (180,),
 }
@@ -1223,6 +1330,21 @@ def check_soles(name, clip):
         require(len(pairs) == len(marks), f"{name}: repeated sole at player hold")
 
 
+def validate_seams(doc):
+    """A prop may swing freely. A fitted part is already driven by its
+    joint; wind based on each UV island tears the seam on that joint."""
+    garment_joints = {"upper", "lower", "wrist", "chest", "waist", "feet", "stance", "seat", "flight"}
+    for part in doc["parts"]:
+        if "track" not in part:
+            continue
+        material = doc["materials"][part["material"]]
+        if material["journeySurface"] not in {"silk", "flags"}:
+            continue
+        track = doc["motion"]["tracks"][part["track"]]["name"]
+        require(track.rsplit(" | ", 1)[-1] not in garment_joints,
+                f"{doc['route']}: unbound wind on fitted joint {track} / {material['name']}")
+
+
 def check_motion(name, doc, expected):
     require(("motion" in doc) == expected, f"{name}: missing or unexpected keyframes")
     for part in doc["parts"]:
@@ -1251,11 +1373,13 @@ def check_motion(name, doc, expected):
     require(
         data.ndim == 3
         and data.shape[2] == 7
-        and 2 <= data.shape[1] <= 481
+        and 2 <= data.shape[1] <= 961
         and 0 <= clip["still"] < data.shape[1]
         and np.isfinite(data).all(),
         f"{name}: bad motion channels",
     )
+    if data.shape[1] > 481:
+        validate_extended_cast(name, doc, data.shape[1])
     validate_size(name, clip)
     ambient = []
     for location, prefix in (("soul_visit", "Kitchen | "), ("quiet_reply", "Carp | ")):
@@ -1298,7 +1422,7 @@ def check_motion(name, doc, expected):
     if name == "lingxi_storm":
         strike = doc["lighting"]["breach"][3]
         require(strike < (data.shape[1] - 1) / clip["fps"], "The wave never reaches the cloud bank")
-    if name in {"yaochi_garden","yaochi_elixir"}:
+    if name in {"yaochi_garden","yaochi_elixir","soul_lamp","parting_bank","returning_flame","muted_jade"}:
         require("soles" in clip, f"{name}: missing shoes")
     if "soles" in clip:
         check_soles(name, clip)
@@ -1361,6 +1485,19 @@ REPLAY_NOTES = {
     "twin_manuals": ("twin_manuals.pass",),
     "four_patients": ("four_patients.first",),
     "crystal_crossing": ("crystal_crossing.glass", "crystal_crossing.again",),
+    "spring_witness": ("spring_witness.lean",),
+    "two_skies": ("two_skies.awe",),
+    "moon_rescue": ("moon_rescue.lids",),
+    "held_answer": ("held_answer.ask",),
+    "bait_plan": ("bait_plan.boast",),
+    "bare_scroll": ("bare_scroll.tablet",),
+    "soul_lamp": ("soul_lamp.trial",),
+    "inverted_pool": ("inverted_pool.floor",),
+    "parting_bank": ("parting_bank.vanish",),
+    "river_pass": ("river_pass.sword",),
+    "returning_flame": ("returning_flame.fist",),
+    "muted_jade": ("muted_jade.aside",),
+    "zhenwu_array": ("zhenwu_array.order", "zhenwu_array.elders",),
     "yaochi_cell": ("yaochi_cell.look",),
     "yaochi_furnace": ("yaochi_furnace.dust",),
     "dan_ruins": ("dan_ruins.thanks",),
@@ -1368,6 +1505,20 @@ REPLAY_NOTES = {
     "yaochi_garden": ("yaochi_garden.visit",),
     "rosy_cliff": ("rosy_cliff.wounded",),
 }
+
+
+def validate_extended_cast(name,doc,count):
+    """The full cast can continue into a second bounded take. The last
+    sample of the first camera is also the first of the second camera."""
+    parts=replay_lengths(count,PAUSE_FRAMES.get(name,()))
+    lenses=doc.get("replays",[])
+    require(len(parts)==len(lenses)==2 and max(parts)<=481
+            and len(REPLAY_NOTES.get(name,()))==2,
+            f"{name}: an extended performance needs two bounded takes")
+    require(all(isinstance(m,dict) and isinstance(m.get("samples"),list)
+                and len(m["samples"])==limit for m,limit in zip(lenses,parts,strict=True))
+            and lenses[0]["samples"][-1]==lenses[1]["samples"][0],
+            f"{name}: camera cut across the shared hold")
 
 
 def replay_lengths(frames, pauses):
@@ -1548,6 +1699,7 @@ def check(name, kinds):
     lengths = len(doc["parts"])
     assigned = material_assignments(name, doc)
     verify_cultivation(name, doc, assigned)
+    validate_seams(doc)
     cursor = 0
     used = set()
     anchors = set()

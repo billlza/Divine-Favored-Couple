@@ -43,6 +43,8 @@ def standing(
     adornments=None,
     suspension=None,
     hand_fit=None,
+    outward=1.281,
+    turnback=0.,
 ):
     origin = Vector(origin)
     times = tuple(i / FPS for i in range(1 + round(end * FPS)))
@@ -107,7 +109,8 @@ def standing(
             held=prop(s, palm) if prop else None,
             tied=True,
             layered=True,
-            outward=1.281,
+            outward=outward,
+            turnback=turnback,
             setback=0.078,
             phase=0.933 + s,
         )

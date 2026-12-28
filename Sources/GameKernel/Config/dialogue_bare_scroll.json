@@ -1,0 +1,106 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "bare_scroll.find",
+      "lines": [
+        {
+          "id": "bare_scroll.find.note",
+          "speaker": "秘境",
+          "text": "玉瑶和焚业和尚曾一同得到一门神秘的功法。"
+        }
+      ]
+    },
+    {
+      "id": "bare_scroll.name",
+      "lines": [
+        {
+          "id": "bare_scroll.name.note",
+          "speaker": "名字",
+          "text": "它原本没有名字。那听来尊贵的称谓，是两人后来为遮人耳目而取。"
+        }
+      ]
+    },
+    {
+      "id": "bare_scroll.offer",
+      "lines": [
+        {
+          "id": "bare_scroll.offer.note",
+          "speaker": "求剑",
+          "text": "他们也想让张一白修炼。张一白一生只求剑道，谢绝了。"
+        }
+      ]
+    },
+    {
+      "id": "bare_scroll.tablet",
+      "lines": [
+        {
+          "id": "bare_scroll.tablet.note",
+          "speaker": "秘境所获",
+          "text": "无字玉简就在眼前。"
+        }
+      ]
+    },
+    {
+      "id": "bare_scroll.surface",
+      "lines": [
+        {
+          "id": "bare_scroll.surface.note",
+          "speaker": "无字",
+          "text": "从这一面望过去，一行字都没有。只有修炼这门功法的人看得见。"
+        }
+      ]
+    },
+    {
+      "id": "bare_scroll.first",
+      "lines": [
+        {
+          "id": "bare_scroll.first.note",
+          "speaker": "玉瑶",
+          "text": "修炼之前，玉瑶真人见过仙人。"
+        }
+      ]
+    },
+    {
+      "id": "bare_scroll.second",
+      "lines": [
+        {
+          "id": "bare_scroll.second.note",
+          "speaker": "焚业",
+          "text": "焚业和尚也有过一模一样的经历。"
+        }
+      ]
+    },
+    {
+      "id": "bare_scroll.light",
+      "lines": [
+        {
+          "id": "bare_scroll.light.note",
+          "speaker": "所见",
+          "text": "两人所见的，都是真正的仙人。"
+        }
+      ]
+    },
+    {
+      "id": "bare_scroll.back",
+      "lines": [
+        {
+          "id": "bare_scroll.back.note",
+          "speaker": "空白",
+          "text": "离开玉台再看，还是素白一片。"
+        }
+      ]
+    },
+    {
+      "id": "bare_scroll.pool",
+      "lines": [
+        {
+          "id": "bare_scroll.pool.note",
+          "speaker": "清水潭",
+          "text": "往前就是潭边。"
+        }
+      ]
+    }
+  ]
+}

@@ -31,7 +31,7 @@ final class TravelFootingTests: XCTestCase {
             device.makeBuffer(bytes: try XCTUnwrap(storage.baseAddress), length: storage.count)
         })
         let floors: [(CangyunWalkRoute.ID, Float)] = [(.quietReply, 6.37177), (.arrayEdge, 18.67), (.silentPeak, 23.671),
-                                                 (.spiritSight, 19.21)]
+                                                 (.spiritSight, 19.21), (.heldAnswer, 9.855), (.baitPlan, 17.241)]
         for (id, floor) in floors {
             let route = try CangyunWalkRoute.load(id)
             let url = try XCTUnwrap(AppResources.bundle.url(forResource: id.rawValue + ".runtime", withExtension: "json"))

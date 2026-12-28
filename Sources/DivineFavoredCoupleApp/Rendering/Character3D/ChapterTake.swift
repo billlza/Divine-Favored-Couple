@@ -19,9 +19,15 @@ struct ChapterTake: Decodable, Sendable {
         case peak = "silent_peak"
         case warning = "spirit_sight"
         case meditation = "crystal_crossing"
+        case apology = "held_answer"
+        case question = "bait_plan"
 
         func accepts(origin: SIMD3<Float>, facing: Float, count: Int) -> Bool {
             switch self {
+            case .question:
+                count == 481 && simd_distance(origin, [4.217, 17.241, -12.417]) < 0.0002 && abs(facing) < 0.0002
+            case .apology:
+                count == 481 && simd_distance(origin, [3.73, 9.855, -13.417]) < 0.0002 && abs(facing) < 0.0002
             case .meditation:
                 count == 481 && simd_distance(origin, [6.017, 18.998, -106.117]) < 0.0002
                     && abs(facing + Float.pi / 2) < 0.0002
@@ -141,7 +147,7 @@ struct ChapterTake: Decodable, Sendable {
             if performance == .grass && (distance > 0.063 || ((i <= 131 || i >= 292) && distance >= 0.0002)) {
                 throw Failure.invalidAsset
             }
-            if (performance == .reply || performance == .peak || performance == .warning) && distance >= 0.0002 {
+            if [.reply, .peak, .warning, .question, .apology].contains(performance) && distance >= 0.0002 {
                 throw Failure.invalidAsset
             }
             lowest = min(lowest, root.y)

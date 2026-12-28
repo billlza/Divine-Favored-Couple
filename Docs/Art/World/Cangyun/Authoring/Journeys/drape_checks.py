@@ -9,12 +9,15 @@ import numpy as np
 # the displacement limits. Names remain stable across the different visits.
 # A gait tilts each side of the hem in turn. Only the primary
 # walker has a pair of scanned, articulated skirt targets.
-STEPS = {"crystal_crossing": 10, "roving_healers": 12, "yaochi_garden": 18, "yaochi_elixir": 32}
+STEPS = {"muted_jade": 12, "parting_bank": 14, "soul_lamp": 12, "crystal_crossing": 10, "roving_healers": 12, "yaochi_garden": 18, "yaochi_elixir": 32}
 
 COMPANION_DRAPES = {"dragon_lake": ("Elder | current", .181, .491)}
 FLIGHT_WINDOW = [12.61, 13.31, 20., 20.]
 
 DRAPES = {
+    "muted_jade": ("Ziping | stride", .06, .231),
+    "parting_bank": ("Pilgrim | stride", .06, .231),
+    "soul_lamp": ("Ziping | stride", .06, .231),
     "crystal_crossing": ("Chen | stride", .06, .231),
     "four_patients": ("Dan Bai | stride", .06, .231),
     "two_lamps": ("Yuyao | stride", .043, .79),
@@ -62,6 +65,8 @@ def check_pull(weights):
 
 
 RESPONDENTS = {
+    "held_answer": ("Yue | expression", "Resolve"),
+    "spring_witness": ("Yuyao | expression", "Resolve"),
     "twin_manuals": ("Lin | expression", "Resolve"),
     "jade_boxes": ("Su | expression", "Resolve"),
     "two_lamps": ("Envoy | expression", "Resolve"),
@@ -75,6 +80,14 @@ RESPONDENTS = {
 }
 
 SPEAKERS = {
+    "zhenwu_array": ("Qingzhu | expression", "Resolve"),
+    "muted_jade": ("Ziping | expression", "Resolve"),
+    "inverted_pool": ("Keeper | expression", "Resolve"),
+    "bait_plan": ("Chen | expression", "Smile"),
+    "held_answer": ("Su | expression", "Resolve"),
+    "moon_rescue": ("Yue | expression", "Smile"),
+    "two_skies": ("Yuyao | expression", "Resolve"),
+    "spring_witness": ("Zhang | expression", "Smile"),
     "crystal_crossing": ("Chen | expression", "Resolve"),
     "four_patients": ("Dan Bai | expression", "Resolve"),
     "twin_manuals": ("Chen | expression", "Resolve"),

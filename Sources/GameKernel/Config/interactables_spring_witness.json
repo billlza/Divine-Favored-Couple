@@ -1,0 +1,156 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "spring_witness.ridge.inspect",
+      "position": {
+        "x": -1.47,
+        "y": 11.417,
+        "z": 49.3
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "登山道",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spring_witness.ridge"
+    },
+    {
+      "id": "spring_witness.divide.inspect",
+      "position": {
+        "x": -3.17,
+        "y": 14.655,
+        "z": 32.7
+      },
+      "radius": 5.51,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望花圃",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spring_witness.divide"
+    },
+    {
+      "id": "spring_witness.spring.inspect",
+      "position": {
+        "x": -2.33,
+        "y": 14.731,
+        "z": 17.371
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "辨花叶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spring_witness.spring"
+    },
+    {
+      "id": "spring_witness.seal.inspect",
+      "position": {
+        "x": 1.817,
+        "y": 14.731,
+        "z": 4.11
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望见两人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spring_witness.seal"
+    },
+    {
+      "id": "spring_witness.lean.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 14.961,
+        "z": -8.131
+      },
+      "radius": 6.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循枝看去",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spring_witness.lean"
+    },
+    {
+      "id": "spring_witness.look.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 14.961,
+        "z": -11.517
+      },
+      "radius": 6.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看玉瑶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spring_witness.look"
+    },
+    {
+      "id": "spring_witness.quiet.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 14.961,
+        "z": -14.931
+      },
+      "radius": 6.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看丹云",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spring_witness.quiet"
+    },
+    {
+      "id": "spring_witness.reply.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 14.961,
+        "z": -18.17
+      },
+      "radius": 6.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看剑尖",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spring_witness.reply"
+    },
+    {
+      "id": "spring_witness.aside.inspect",
+      "position": {
+        "x": -1.973,
+        "y": 14.731,
+        "z": -37.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿石径",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spring_witness.aside"
+    },
+    {
+      "id": "spring_witness.end.inspect",
+      "position": {
+        "x": 0.71,
+        "y": 19.742,
+        "z": -76.17
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向林海",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spring_witness.end"
+    }
+  ]
+}

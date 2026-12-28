@@ -1,0 +1,201 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "returning_flame.away.inspect",
+      "position": {
+        "x": -0.71,
+        "y": 10.231,
+        "z": 53.11
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "踏入潭边",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returning_flame.away"
+    },
+    {
+      "id": "returning_flame.back.inspect",
+      "position": {
+        "x": 0.137,
+        "y": 11.914,
+        "z": 39.713
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向对岸",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returning_flame.back"
+    },
+    {
+      "id": "returning_flame.blade.inspect",
+      "position": {
+        "x": -2.731,
+        "y": 13.431,
+        "z": 18.13
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望过剑幕",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returning_flame.blade"
+    },
+    {
+      "id": "returning_flame.fist.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -3.817
+      },
+      "radius": 6.713,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看火拳逼近",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returning_flame.fist"
+    },
+    {
+      "id": "returning_flame.borrow.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -6.317
+      },
+      "radius": 6.713,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看沉江",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returning_flame.borrow"
+    },
+    {
+      "id": "returning_flame.answer.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -8.817
+      },
+      "radius": 6.713,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "追随拳路",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returning_flame.answer"
+    },
+    {
+      "id": "returning_flame.fall.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -11.317
+      },
+      "radius": 6.713,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向彼岸",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returning_flame.fall"
+    },
+    {
+      "id": "returning_flame.crest.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -13.817
+      },
+      "radius": 6.713,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "仰视浪尖",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returning_flame.crest"
+    },
+    {
+      "id": "returning_flame.wall.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -16.317
+      },
+      "radius": 6.713,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看剑幕",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returning_flame.wall"
+    },
+    {
+      "id": "returning_flame.sand.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -18.817
+      },
+      "radius": 6.713,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看落尘",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returning_flame.sand"
+    },
+    {
+      "id": "returning_flame.report.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 13.693,
+        "z": -21.317
+      },
+      "radius": 6.713,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "查看当时战报",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returning_flame.report"
+    },
+    {
+      "id": "returning_flame.blank.inspect",
+      "position": {
+        "x": 0.171,
+        "y": 13.008,
+        "z": -39.73
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听一声叹息",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returning_flame.blank"
+    },
+    {
+      "id": "returning_flame.store.inspect",
+      "position": {
+        "x": 0.371,
+        "y": 10.343,
+        "z": -64.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "离开石梁",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returning_flame.store"
+    }
+  ]
+}

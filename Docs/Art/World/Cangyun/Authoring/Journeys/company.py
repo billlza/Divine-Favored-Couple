@@ -297,7 +297,7 @@ def robe(
     footwear,
     boot_cut,
     base,
-    separate_arms,
+    mobile_sides,
     brocade,
     plain,
     adornments,
@@ -391,7 +391,7 @@ def robe(
         else:
             leg.cushion("ink", (x, -0.052 + 0.046 * side, 0.057), (0.054, 0.134, 0.051), yaw=side * 0.133)
             leg.pole("ink", (x, 0.019, 0.048), (x * 0.87, 0.003, 0.393), 0.044, 0.062)
-        if separate_arms:
+        if side in mobile_sides:
             continue
         if gesture == "thanks":
             from clasp import clasp
@@ -474,6 +474,7 @@ def attendant(
     hem=None,
     portrait=None,
     separate_arms=False,
+    free_side=None,
     brocade=False,
     topknot=True,
     asleep=False,
@@ -504,7 +505,10 @@ def attendant(
         raise ValueError(f"{name}: kneeling needs separate anchored legs and an unscaled waist")
     if brocade and (not waist or seated):
         raise ValueError(f"{name}: a woven skirt needs an upright sash and a separate waist joint")
-    if separate_arms and (wrists or gesture or writing or together):
+    if free_side is not None and (type(free_side) is not int or free_side not in (-1, 1) or separate_arms):
+        raise ValueError(f"{name}: expected one independently posed sleeve")
+    mobile_sides = (-1, 1) if separate_arms else (() if free_side is None else (free_side,))
+    if mobile_sides and (wrists or gesture or writing or together):
         raise ValueError(f"{name}: independently rigged arms cannot use a fixed hand pose")
     wrists = wrists or {}
     feet = feet or {}
@@ -544,7 +548,7 @@ def attendant(
         forearms=sleeves,
         footwear=boots,
         boot_cut=boot_cut,
-        separate_arms=separate_arms,
+        mobile_sides=mobile_sides,
         brocade=brocade,
         plain=plain,
         adornments=adornments,

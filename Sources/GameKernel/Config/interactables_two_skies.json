@@ -1,0 +1,141 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "two_skies.ridge.inspect",
+      "position": {
+        "x": 0.31,
+        "y": 17.53,
+        "z": 54.137
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "踏上山径",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_skies.ridge"
+    },
+    {
+      "id": "two_skies.ledge.inspect",
+      "position": {
+        "x": -1.71,
+        "y": 21.831,
+        "z": 29.17
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循石阶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_skies.ledge"
+    },
+    {
+      "id": "two_skies.eyes.inspect",
+      "position": {
+        "x": -2.13,
+        "y": 23.435,
+        "z": 11.431
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向林间",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_skies.eyes"
+    },
+    {
+      "id": "two_skies.awe.inspect",
+      "position": {
+        "x": -1.817,
+        "y": 23.693,
+        "z": -14.117
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看玉瑶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_skies.awe"
+    },
+    {
+      "id": "two_skies.above.inspect",
+      "position": {
+        "x": -1.817,
+        "y": 23.693,
+        "z": -17.517
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "向上看",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_skies.above"
+    },
+    {
+      "id": "two_skies.stars.inspect",
+      "position": {
+        "x": -1.817,
+        "y": 23.551,
+        "z": -20.913
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循星光",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_skies.stars"
+    },
+    {
+      "id": "two_skies.cross.inspect",
+      "position": {
+        "x": -1.817,
+        "y": 23.277,
+        "z": -24.191
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "辨剑意",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_skies.cross"
+    },
+    {
+      "id": "two_skies.back.inspect",
+      "position": {
+        "x": 0.19,
+        "y": 20.566,
+        "z": -41.137
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_skies.back"
+    },
+    {
+      "id": "two_skies.summit.inspect",
+      "position": {
+        "x": 0.71,
+        "y": 26.053,
+        "z": -78.17
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望天际",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_skies.summit"
+    }
+  ]
+}

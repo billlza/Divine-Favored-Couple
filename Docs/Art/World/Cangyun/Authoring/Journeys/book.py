@@ -94,6 +94,10 @@ BRASS = Atmosphere(
 SQUALL = Atmosphere(
     (0.221, 0.287, 0.382), (0.863, 1.016, 1.374), (0.311, 0.416, 0.548), (0.112, 0.154, 0.185), 0.0152, BLUE
 )
+PASS = Atmosphere(
+    (1.271, .73, .46), (3.747, 1.713, .641), (.617,.693,.87), (.517,.364,.263), .0047
+)
+
 DUSK = Atmosphere(
     (0.684, 0.413, 0.294), (2.137, 1.149, 0.713), (0.524, 0.504, 0.526), (0.326, 0.276, 0.219), 0.0136
 )
@@ -185,6 +189,12 @@ SITES = {
     "yaochi_furnace": Site(BRASS, (0, 2, 3), (32, 32, 127), "youdu", (.46, 12.319, 3.64), (-.38, 20.763, 2.873), 73),
     "lingxi": Site(VERDANT,(0,-3,5),(64,54,447),"wanqing",(-2.51,-18.3,9.66),(1,19,5.41),69),
     "longteng": Site(HOUR,(0,-2,3),(38,29,124),"youdu",(-1.31,10.25,6.74),(0.46,25,5.63),75),
+    "spring_witness": Site(DAWN, (0, 4, 13), (89, 69, 244), "jiange", (-.41,9.79,15.127), (4.21,12.73,14.83), 49),
+    "two_skies": Site(MOON, (0, 6, 21), (117, 83, 235), "jiange", (1.81,1.73,24.113), (1.73,24.17,32.171), 62, luminary=(.413,.217,.713)),
+    "moon_rescue": Site(LAKE, (0, 5, 16), (97, 72, 241), "jiange", (1.671,18.417,18.227), (5.11,13.471,18.613), 53, luminary=(.731,-1.,.431)),
+    "held_answer": Site(TERRACE, (0,4,9), (88,81,198), "jiange", (1.319,9.173,11.47), (4.71,13.171,11.091), 53, luminary=(-.697,-.331,.753)),
+    "bait_plan": Site(LUOXIA, (0, 9, 17), (81, 71, 213), "jiange", (1.11,11.31,19.217), (4.97,14.37,18.771), 51, luminary=(.57,-.73,.47)),
+    "bare_scroll": Site(SHRINE, (0, 5, 8), (89, 81, 159), "youdu", (0.573, 8.21,10.517), (4.81,12.713,9.853), 53, luminary=(.53, -.47, .937)),
     "clear_pool": Site(DAWN,(0,-2,4),(58,44,391),"jiange",(-1.76,11.1,3.14),(0.4,23,2.39),69),
     "spirit_mine": Site(BRASS,(0,-3,5),(64,50,280),"cangbo",(-1.15,11.64,6.51),(1,28,6.2),71),
     "pingxi_flight": Site(DAWN,(0,-7,8),(82,62,470),"wanqing",(-11.7,-45,18.77),(2,19,2.37),72),
@@ -198,6 +208,13 @@ SITES = {
     "ascension_desk": Site(SILVER,(0,0,7),(52,41,268),"qingyun",(0.77,12.36,8.19),(-0.34,19.81,7.36),63),
     "century_avenue": Site(SKYLINE,(0,0,7),(86,75,402),"wanqing",(-1.42,-20,3.97),(2,30,11.62),74),
     "shelter": Site(ARCHIVE, (0, -4, 1.76), (25, 22, 85), "youdu", (-0.911, 6.54, 2.191), (0.34, 15.9, 1.821), 68),
+    "soul_lamp": Site(DAWN, (0, 11, 3), (79, 53, 178), "jiange", (1.13, 8.417, 4.917), (5.13,13.731,2.537), 53, luminary=(-.331,-.71,.773)),
+    "inverted_pool": Site(HALO, (0, 12, 6), (101, 63, 189), "jiange", (1.731, 5.713, 8.717), (4.713,13.117,7.373), 51, luminary=(-.417, .61, .673)),
+    "parting_bank": Site(DAWN, (0, 11, 3), (79, 53, 178), "jiange", (8.171, 6.731, 3.971), (5.431,13.111,2.473), 51, luminary=(-.331,-.71,.773)),
+    "river_pass": Site(PASS, (0, 39, 17), (133, 119, 284), "jiange", (6.731, 5.137, 13.917), (4.717, 13.17, 13.71), 48, luminary=(.117,.953,.357)),
+    "returning_flame": Site(PASS, (21, 17, 17), (168, 127, 218), "jiange", (-2.713, 6.773, 15.117), (7.137, 13.31, 14.13), 43),
+    "muted_jade": Site(PASS, (17, 17, 16), (161, 127, 217), "jiange", (1.931, 5.731, 14.517), (4.973, 11.371, 13.471), 39),
+    "zhenwu_array": Site(DAWN, (1, 19, 16), (127, 131, 291), "qingyun", (-1.931, 2.93, 19.731), (5.317, 12.317, 16.97), 47),
     "zhenwu": Site(DAWN, (0, 0, 5), (52, 45, 288), "qingyun", (-1, -1, 7.759), (0.41, 16.2, 6.151), 72),
     "sky_barge": Site(SILVER, (0, 0, 5), (49, 44, 380), "qingyun", (-14, 32, 10.4), (0, 0, 5.49), 72),
     "tiger_spire": Site(VERDANT, (0, 7, 7), (56, 47, 310), "wanqing", (-1.7, -12.4, 5.64), (1, 18, 13.46), 68),
@@ -274,6 +291,48 @@ def checked_stations(name, stations):
     return d, left, right, z
 
 
+@dataclass(frozen=True)
+class Island:
+    """Collision footprint shared with the stonework and the orbit camera."""
+    left: float
+    right: float
+    near: float
+    far: float
+
+    def contains(self, x, y, radius):
+        return self.left - radius < x < self.right + radius and self.near - radius < y < self.far + radius
+
+
+def courtyard_islands(doc, profile):
+    """One level island per interval. Both sides must be walkable."""
+    if doc["version"] == 3 and "islands" not in doc:
+        return {}
+    items = doc.get("islands")
+    if (doc["version"] != 4 or not isinstance(items, list) or not 1 <= len(items) <= 32
+            or "flight" in doc or "terrace" in doc):
+        raise ValueError("Invalid courtyard layout")
+    radius = .34
+    steepest = max(np.max(abs(np.diff(edge) / np.diff(profile.d))) for edge in (profile.left, profile.right))
+    clearance = radius * np.hypot(1., steepest)
+    result = {}
+    previous = -1
+    for item in items:
+        if (not isinstance(item, dict) or set(item) != {"left", "right", "near", "far"}
+                or any(type(value) not in (float, int) or not np.isfinite(value) for value in item.values())):
+            raise ValueError("Malformed courtyard island")
+        q = Island(**item)
+        i = int(np.searchsorted(profile.d, q.near - radius) - 1)
+        if not (q.right - q.left >= radius and q.far - q.near >= radius and previous < i < len(profile.d) - 1
+                and profile.z[i] == profile.z[i + 1]
+                and q.near - profile.d[i] >= 3 * radius and profile.d[i + 1] - q.far >= 3 * radius
+                and q.left - max(profile.left[i:i+2]) >= clearance + 3 * radius
+                and min(profile.right[i:i+2]) - q.right >= clearance + 3 * radius):
+            raise ValueError("Island leaves no continuous bypass")
+        result[i] = q
+        previous = i
+    return result
+
+
 class PathProfile:
     """Both the mesh and the body follow linear station spans, even in a bend."""
 
@@ -281,9 +340,10 @@ class PathProfile:
         self.name = name
         self.site = SITES[name]
         doc = json.loads(route_file(name).read_text())
-        if doc["id"] != name or doc["version"] != 3:
+        if doc["id"] != name:
             raise ValueError(f"Route mismatch for {name}")
         self.d, self.left, self.right, self.z = checked_stations(name, doc["stations"])
+        self.islands = courtyard_islands(doc, self)
         self.flight = doc.get("flight")
 
     def edge(self, y, side):

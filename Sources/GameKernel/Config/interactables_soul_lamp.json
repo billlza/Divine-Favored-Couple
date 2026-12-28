@@ -1,0 +1,186 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "soul_lamp.buzz.inspect",
+      "position": {
+        "x": 0.371,
+        "y": 6.493,
+        "z": 51.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "穿过柳林",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_lamp.buzz"
+    },
+    {
+      "id": "soul_lamp.rice.inspect",
+      "position": {
+        "x": -0.873,
+        "y": 4.12,
+        "z": 31.117
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听客人争论",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_lamp.rice"
+    },
+    {
+      "id": "soul_lamp.shop.inspect",
+      "position": {
+        "x": -0.73,
+        "y": 2.88,
+        "z": 16.171
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "上茶楼",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_lamp.shop"
+    },
+    {
+      "id": "soul_lamp.thought.inspect",
+      "position": {
+        "x": 0.313,
+        "y": 2.781,
+        "z": 1.93
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "远眺潭心",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_lamp.thought"
+    },
+    {
+      "id": "soul_lamp.trial.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 3.011,
+        "z": -6.17
+      },
+      "radius": 6.413,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向潭心",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_lamp.trial"
+    },
+    {
+      "id": "soul_lamp.blade.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 3.011,
+        "z": -9.317
+      },
+      "radius": 6.413,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看飞剑",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_lamp.blade"
+    },
+    {
+      "id": "soul_lamp.signal.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 3.011,
+        "z": -12.417
+      },
+      "radius": 6.413,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回想七日前",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_lamp.signal"
+    },
+    {
+      "id": "soul_lamp.footsteps.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 3.011,
+        "z": -15.517
+      },
+      "radius": 6.413,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循脚步望去",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_lamp.footsteps"
+    },
+    {
+      "id": "soul_lamp.pair.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 3.011,
+        "z": -18.617
+      },
+      "radius": 6.413,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "辨明暗",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_lamp.pair"
+    },
+    {
+      "id": "soul_lamp.third.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 3.011,
+        "z": -21.717
+      },
+      "radius": 6.413,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听第三问",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_lamp.third"
+    },
+    {
+      "id": "soul_lamp.keeper.inspect",
+      "position": {
+        "x": 0.171,
+        "y": 2.781,
+        "z": -31.73
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望茶楼",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_lamp.keeper"
+    },
+    {
+      "id": "soul_lamp.departure.inspect",
+      "position": {
+        "x": 0.431,
+        "y": 3.5,
+        "z": -63.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望水下",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_lamp.departure"
+    }
+  ]
+}

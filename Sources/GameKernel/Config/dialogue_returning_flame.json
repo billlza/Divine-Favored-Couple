@@ -1,0 +1,136 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "returning_flame.away",
+      "lines": [
+        {
+          "id": "returning_flame.away.note",
+          "speaker": "暮色",
+          "text": "陈怀安与焚空和尚对上了。"
+        }
+      ]
+    },
+    {
+      "id": "returning_flame.back",
+      "lines": [
+        {
+          "id": "returning_flame.back.note",
+          "speaker": "来势",
+          "text": "佛怒火拳背后，还有焚空和尚小世界的支撑。"
+        }
+      ]
+    },
+    {
+      "id": "returning_flame.blade",
+      "lines": [
+        {
+          "id": "returning_flame.blade.note",
+          "speaker": "根基",
+          "text": "陈怀安的剑幕与离渊，也以自身的小世界为根基。"
+        }
+      ]
+    },
+    {
+      "id": "returning_flame.fist",
+      "lines": [
+        {
+          "id": "returning_flame.fist.note",
+          "speaker": "佛怒",
+          "text": "一拳当空压来。"
+        }
+      ]
+    },
+    {
+      "id": "returning_flame.borrow",
+      "lines": [
+        {
+          "id": "returning_flame.borrow.note",
+          "speaker": "离渊",
+          "text": "离渊借力，焚空打来的那一拳在剑前改了方向。"
+        }
+      ]
+    },
+    {
+      "id": "returning_flame.answer",
+      "lines": [
+        {
+          "id": "returning_flame.answer.note",
+          "speaker": "折返",
+          "text": "这一去叠上了两个小世界的力量，回拳的速度比来时的两倍还快。"
+        }
+      ]
+    },
+    {
+      "id": "returning_flame.fall",
+      "lines": [
+        {
+          "id": "returning_flame.fall.note",
+          "speaker": "坠地",
+          "text": "火拳砸下，落点正是焚空所在。"
+        }
+      ]
+    },
+    {
+      "id": "returning_flame.crest",
+      "lines": [
+        {
+          "id": "returning_flame.crest.note",
+          "speaker": "百丈",
+          "text": "泥沙和草木一齐被掀起来。气浪直上百丈。"
+        }
+      ]
+    },
+    {
+      "id": "returning_flame.wall",
+      "lines": [
+        {
+          "id": "returning_flame.wall.note",
+          "speaker": "拦截",
+          "text": "冲击波撞上屏障，剑幕依然稳固。"
+        }
+      ]
+    },
+    {
+      "id": "returning_flame.sand",
+      "lines": [
+        {
+          "id": "returning_flame.sand.note",
+          "speaker": "平息",
+          "text": "泥沙从剑幕外侧落下。幕后的陈怀安仍在原处。"
+        }
+      ]
+    },
+    {
+      "id": "returning_flame.report",
+      "lines": [
+        {
+          "id": "returning_flame.report.note",
+          "speaker": "焚空",
+          "text": "焚空已死。正道修士碎片一百份，战利品无。"
+        }
+      ]
+    },
+    {
+      "id": "returning_flame.blank",
+      "lines": [
+        {
+          "id": "returning_flame.blank.note",
+          "speaker": "剑胚",
+          "text": "面对大乘期的对手，陈怀安觉得还是灵宝剑胚更实在。"
+        }
+      ]
+    },
+    {
+      "id": "returning_flame.store",
+      "lines": [
+        {
+          "id": "returning_flame.store.note",
+          "speaker": "阵营商店",
+          "text": "他想起好久没去过魔道阵营商店了，也不知道那里添了什么。"
+        }
+      ]
+    }
+  ]
+}

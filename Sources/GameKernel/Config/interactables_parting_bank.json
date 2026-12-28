@@ -1,0 +1,156 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "parting_bank.ferry.inspect",
+      "position": {
+        "x": 0.417,
+        "y": 6.45,
+        "z": 51.33
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "往水边回望",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "parting_bank.ferry"
+    },
+    {
+      "id": "parting_bank.end.inspect",
+      "position": {
+        "x": -0.137,
+        "y": 3.796,
+        "z": 28.17
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "向潭里看",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "parting_bank.end"
+    },
+    {
+      "id": "parting_bank.talk.inspect",
+      "position": {
+        "x": -0.731,
+        "y": 2.85,
+        "z": 13.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听岸边议论",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "parting_bank.talk"
+    },
+    {
+      "id": "parting_bank.earlier.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 3.011,
+        "z": -13.517
+      },
+      "radius": 6.713,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看离开的人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "parting_bank.earlier"
+    },
+    {
+      "id": "parting_bank.follow.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 3.011,
+        "z": -16.617
+      },
+      "radius": 6.713,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听脚步",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "parting_bank.follow"
+    },
+    {
+      "id": "parting_bank.vanish.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 3.011,
+        "z": -7.317
+      },
+      "radius": 6.713,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向潭心",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "parting_bank.vanish"
+    },
+    {
+      "id": "parting_bank.quiet.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 3.011,
+        "z": -10.417
+      },
+      "radius": 6.713,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "辨水色",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "parting_bank.quiet"
+    },
+    {
+      "id": "parting_bank.watch.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 3.011,
+        "z": -19.717
+      },
+      "radius": 6.713,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回头看",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "parting_bank.watch"
+    },
+    {
+      "id": "parting_bank.two.inspect",
+      "position": {
+        "x": 1.11,
+        "y": 2.781,
+        "z": -32.173
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "眺望木廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "parting_bank.two"
+    },
+    {
+      "id": "parting_bank.pass.inspect",
+      "position": {
+        "x": 0.173,
+        "y": 3.512,
+        "z": -63.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "向山道去",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "parting_bank.pass"
+    }
+  ]
+}

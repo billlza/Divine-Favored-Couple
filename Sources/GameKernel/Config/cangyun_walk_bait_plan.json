@@ -1,0 +1,42 @@
+{
+  "version": 4,
+  "id": "bait_plan",
+  "spawn": {
+    "x": 0.031,
+    "distance": -52.73
+  },
+  "pavingStartsAt": -42.91,
+  "islands": [
+    {
+      "left": -5.81,
+      "right": -1.971,
+      "near": -24.71,
+      "far": -15.71
+    },
+    {
+      "left": 2.13,
+      "right": 8.217,
+      "near": 7.47,
+      "far": 21.13
+    }
+  ],
+  "stations": [
+    {"distance": -57, "left": -1.44, "right": 2.9, "height": 13.417, "district": "荷池 · 水声"},
+    {"distance": -49, "left": -2.448, "right": 1.826, "height": 14.417},
+    {"distance": -43, "left": -3.483, "right": 0.863, "height": 15.617},
+    {"distance": -36, "left": -3.283, "right": 3.057, "height": 16.317, "district": "石堤 · 荷叶"},
+    {"distance": -31, "left": -6.221, "right": 6.561, "height": 17.117},
+    {"distance": -27, "left": -8.37, "right": 8.37, "height": 17.117},
+    {"distance": -13, "left": -8.37, "right": 8.37, "height": 17.117, "district": "莲池 · 风来"},
+    {"distance": -8, "left": -4.539, "right": 4.881, "height": 17.117},
+    {"distance": -3, "left": -6.31, "right": 6.31, "height": 17.117},
+    {"distance": 4, "left": -10.373, "right": 10.373, "height": 17.117, "district": "问心 · 师徒"},
+    {"distance": 25, "left": -10.373, "right": 10.373, "height": 17.117, "district": "屏后 · 往事"},
+    {"distance": 34, "left": -4.441, "right": 5.901, "height": 17.117},
+    {"distance": 42, "left": -2.153, "right": 4.187, "height": 17.117, "district": "荷池 · 桥外"},
+    {"distance": 51, "left": -2.354, "right": 2.588, "height": 16.317},
+    {"distance": 61, "left": -3.901, "right": 1.561, "height": 15.417},
+    {"distance": 69, "left": -1.853, "right": 2.487, "height": 14.731, "district": "去路 · 云门"},
+    {"distance": 78, "left": -1.94, "right": 3.002, "height": 14.831}
+  ]
+}

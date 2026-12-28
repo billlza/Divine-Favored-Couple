@@ -97,6 +97,54 @@ final class ChapterTakeTests: XCTestCase {
         XCTAssertEqual(travel, 7*LegacyLocomotion.walkStride, accuracy: 0.002)
     }
 
+    func testApologyWaitsAfterTheFirstAttemptAndHoldsOnSeeking() throws {
+        let take = try packet("held_answer")
+        try take.validate(expecting: .apology)
+        XCTAssertThrowsError(try take.validate(expecting: .reply))
+        let frames = take.clip.frames
+        XCTAssertEqual(frames.count, 481)
+        let start = try XCTUnwrap(frames.first?.first?.position)
+        for frame in frames {
+            XCTAssertLessThan(simd_distance(try XCTUnwrap(frame.first?.position), start), 0.0002)
+        }
+        let raised = ApologyExpression(at: 4.77)
+        let attempt = ApologyExpression(at: 5.247)
+        XCTAssertLessThan(raised.lids, 0.02)
+        XCTAssertGreaterThan(attempt.weights.y, 0.26)
+        for tick in 141...165 {
+            XCTAssertEqual(ApologyExpression(at: Float(tick) / 24).weights.y, 0)
+        }
+        let dip = ApologyExpression(at: 6.71)
+        let reply = ApologyExpression(at: 7.31)
+        XCTAssertGreaterThan(dip.lids, raised.lids + 0.3)
+        XCTAssertGreaterThan(reply.weights.y, attempt.weights.y)
+        XCTAssertEqual(ApologyExpression(at: 10.173).weights.y, 0)
+        XCTAssertEqual(ApologyExpression(at: 5.247).weights, attempt.weights)
+        let held = try XCTUnwrap(take.sample(at: 6.71))
+        XCTAssertEqual(take.position(for: held), take.origin)
+        XCTAssertEqual(take.sample(at: 6.71)?.frame, held.frame)
+    }
+
+    func testRescueQuestionBreathesBetweenPhrasesAndStopsBeforeTheReply() throws {
+        let take = try packet("bait_plan")
+        try take.validate(expecting: .question)
+        XCTAssertThrowsError(try take.validate(expecting: .apology))
+        let ask = RescueQuestion(at: 6.217)
+        let rescue = RescueQuestion(at: 9.413)
+        XCTAssertGreaterThan(ask.weights.y, 0.5)
+        XCTAssertGreaterThan(rescue.weights.y, 0.5)
+        XCTAssertGreaterThan(RescueQuestion(at: 8.489).lids, 0.97)
+        for tick in 0...960 {
+            let t = Float(tick) / 48
+            let pose = try XCTUnwrap(take.sample(at: t))
+            XCTAssertEqual(take.position(for: pose), take.origin)
+            if t <= 5.18 || (8.41...8.65).contains(t) || t >= 10.81 {
+                XCTAssertEqual(RescueQuestion(at: t).weights.y, 0)
+            }
+        }
+        XCTAssertEqual(RescueQuestion(at: 6.217).weights, ask.weights)
+    }
+
     func testReplyKeepsTheAuthoredStanceWhileOnlyTheFishLoop() throws {
         struct Packet: Decodable { let motion: JourneyMotion }
         let url = try XCTUnwrap(AppResources.bundle.url(forResource: "quiet_reply.runtime", withExtension: "json"))

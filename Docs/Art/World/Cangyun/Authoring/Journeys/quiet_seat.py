@@ -19,7 +19,10 @@ from quiet_portrait import temples
 
 
 class Seated:
-    first = last = Y
+    def __init__(self, x=X, y=Y):
+        self.x = x
+        self.first = self.last = y
+
     steps = 0
     rest = None
 
@@ -27,11 +30,10 @@ class Seated:
     def runs():
         return ()
 
-    @staticmethod
-    def gait(label, elevation, end, *, prelude):
+    def gait(self, label, elevation, end, *, prelude):
         if prelude is None or prelude(0) != prelude(end):
             raise ValueError("A seated visit requires stationary foot and seat contacts")
-        a = Vector((X, Y, elevation(Y) - SOLED + 0.00042))
+        a = Vector((self.x, self.first, elevation(self.first) - SOLED + 0.00042))
         times = [i / FPS for i in range(1 + round(end * FPS))]
         hips = [(t, prelude(t)[0], ZERO) for t in times]
         feet = {s: [(t, ZERO, Euler(ZERO)) for t in times] for s in SIDES}

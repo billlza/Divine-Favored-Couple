@@ -1,0 +1,171 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "moon_rescue.released.inspect",
+      "position": {
+        "x": 0.37,
+        "y": 14.234,
+        "z": 44.17
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "辨气息",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "moon_rescue.released"
+    },
+    {
+      "id": "moon_rescue.limit.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 16.506,
+        "z": 28.13
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望来路",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "moon_rescue.limit"
+    },
+    {
+      "id": "moon_rescue.sleep.inspect",
+      "position": {
+        "x": -0.51,
+        "y": 17.639,
+        "z": 11.371
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看月影",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "moon_rescue.sleep"
+    },
+    {
+      "id": "moon_rescue.alone.inspect",
+      "position": {
+        "x": 1.71,
+        "y": 17.699,
+        "z": -2.317
+      },
+      "radius": 5.313,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向崖边",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "moon_rescue.alone"
+    },
+    {
+      "id": "moon_rescue.lids.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 17.929,
+        "z": -7.713
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听她醒来",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "moon_rescue.lids"
+    },
+    {
+      "id": "moon_rescue.moon.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 17.929,
+        "z": -10.713
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "顺着目光",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "moon_rescue.moon"
+    },
+    {
+      "id": "moon_rescue.silver.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 17.929,
+        "z": -13.713
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看背影",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "moon_rescue.silver"
+    },
+    {
+      "id": "moon_rescue.palm.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 17.929,
+        "z": -16.713
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看抬手",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "moon_rescue.palm"
+    },
+    {
+      "id": "moon_rescue.laugh.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 17.929,
+        "z": -19.713
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听笑声",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "moon_rescue.laugh"
+    },
+    {
+      "id": "moon_rescue.gaze.inspect",
+      "position": {
+        "x": -0.131,
+        "y": 16.853,
+        "z": -37.17
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回身望月",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "moon_rescue.gaze"
+    },
+    {
+      "id": "moon_rescue.depart.inspect",
+      "position": {
+        "x": 0.71,
+        "y": 14.441,
+        "z": -72.17
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿石级走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "moon_rescue.depart"
+    }
+  ]
+}

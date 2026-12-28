@@ -1,0 +1,58 @@
+{
+  "version": 4,
+  "id": "zhenwu_array",
+  "spawn": {
+    "x": -0.731,
+    "distance": -83.17
+  },
+  "pavingStartsAt": -78.31,
+  "islands": [
+    {
+      "left": 2.137,
+      "right": 11.617,
+      "near": 4.31,
+      "far": 22.937
+    }
+  ],
+  "roofs": [
+    {
+      "near": -50.31,
+      "far": -41.71,
+      "height": 16.11
+    },
+    {
+      "near": 69.31,
+      "far": 75.71,
+      "height": 28.71
+    },
+    {
+      "near": 107.31,
+      "far": 136.71,
+      "height": 33.17
+    }
+  ],
+  "stations": [
+    {"distance": -91, "left": -3.588, "right": 1.246, "height": 3.717, "district": "真武 · 山脚"},
+    {"distance": -78, "left": -1.586, "right": 3.048, "height": 4.617},
+    {"distance": -64, "left": -0.686, "right": 6.148, "height": 7.731, "district": "松径 · 山门"},
+    {"distance": -51, "left": -3.828, "right": 2.406, "height": 9.31},
+    {"distance": -41, "left": -3.534, "right": 2.7, "height": 9.31, "district": "山门 · 问讯"},
+    {"distance": -31, "left": -3.83, "right": 3.596, "height": 10.713},
+    {"distance": -21, "left": -4.214, "right": 4.848, "height": 13.417, "district": "石阶 · 剑阵"},
+    {"distance": -11, "left": -6.6, "right": 6.86, "height": 15.17},
+    {"distance": -3, "left": -9.173, "right": 9.173, "height": 15.17},
+    {"distance": 2, "left": -11.187, "right": 13.447, "height": 15.17, "district": "剑坪 · 阵眼"},
+    {"distance": 25, "left": -11.187, "right": 13.447, "height": 15.17},
+    {"distance": 31, "left": -9.717, "right": 9.717, "height": 15.17, "district": "长老席 · 回望"},
+    {"distance": 41, "left": -5.796, "right": 6.03, "height": 15.17},
+    {"distance": 52, "left": -4.43, "right": 4.196, "height": 17.73, "district": "山前 · 玉阶"},
+    {"distance": 67, "left": -3.713, "right": 3.713, "height": 21.317},
+    {"distance": 77, "left": -3.713, "right": 3.713, "height": 21.317, "district": "真武 · 松院"},
+    {"distance": 91, "left": -4.137, "right": 4.137, "height": 21.317},
+    {"distance": 107, "left": -3.717, "right": 3.717, "height": 23.17, "district": "正殿 · 檐下"},
+    {"distance": 137, "left": -3.713, "right": 3.713, "height": 23.17},
+    {"distance": 147, "left": -4.731, "right": 4.731, "height": 23.17},
+    {"distance": 163, "left": -4.113, "right": 4.113, "height": 23.71, "district": "殿后 · 观山"},
+    {"distance": 179, "left": -4.048, "right": 1.414, "height": 25.317}
+  ]
+}

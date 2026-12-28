@@ -1,0 +1,106 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "spring_witness.ridge",
+      "lines": [
+        {
+          "id": "spring_witness.ridge.note",
+          "speaker": "苍云界",
+          "text": "越过山门，风从山坳里吹过来。前面是玉瑶真人、张梦初和丹云。"
+        }
+      ]
+    },
+    {
+      "id": "spring_witness.divide",
+      "lines": [
+        {
+          "id": "spring_witness.divide.note",
+          "speaker": "分岔",
+          "text": "左边贴着外崖，右边绕进林间。两条路都能走到石台。"
+        }
+      ]
+    },
+    {
+      "id": "spring_witness.spring",
+      "lines": [
+        {
+          "id": "spring_witness.spring.note",
+          "speaker": "长春功",
+          "text": "这门功法若是大成，万物都会自然而然地亲近修行之人。"
+        }
+      ]
+    },
+    {
+      "id": "spring_witness.seal",
+      "lines": [
+        {
+          "id": "spring_witness.seal.note",
+          "speaker": "封境",
+          "text": "修士境界越高，受长春功影响越小。张梦初偏偏已经封了自己的境界。"
+        }
+      ]
+    },
+    {
+      "id": "spring_witness.lean",
+      "lines": [
+        {
+          "id": "spring_witness.lean.note",
+          "speaker": "林下",
+          "text": "草木倾向玉瑶。张梦初担心自己会受她影响。"
+        }
+      ]
+    },
+    {
+      "id": "spring_witness.look",
+      "lines": [
+        {
+          "id": "spring_witness.look.note",
+          "speaker": "疑心",
+          "text": "玉瑶怀疑张梦初的剑上淬了毒。"
+        }
+      ]
+    },
+    {
+      "id": "spring_witness.quiet",
+      "lines": [
+        {
+          "id": "spring_witness.quiet.note",
+          "speaker": "误会",
+          "text": "丹云明白，玉瑶把心思放到了剑上，并没怀疑那枚绝品混元补天丹。她无意解释。"
+        }
+      ]
+    },
+    {
+      "id": "spring_witness.reply",
+      "lines": [
+        {
+          "id": "spring_witness.reply.note",
+          "speaker": "笑意",
+          "text": "张梦初倚着剑撑住身体，嘴角还有血。他看着玉瑶，竟然笑了。"
+        }
+      ]
+    },
+    {
+      "id": "spring_witness.aside",
+      "lines": [
+        {
+          "id": "spring_witness.aside.note",
+          "speaker": "风息",
+          "text": "绕到石灯后，台上的人仍在原处。接着朝上走，便能看清林海上空。"
+        }
+      ]
+    },
+    {
+      "id": "spring_witness.end",
+      "lines": [
+        {
+          "id": "spring_witness.end.note",
+          "speaker": "天外",
+          "text": "下一段，玉瑶抬眼望见陈怀安的小世界。"
+        }
+      ]
+    }
+  ]
+}

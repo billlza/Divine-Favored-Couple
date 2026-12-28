@@ -1,0 +1,156 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "bare_scroll.find.inspect",
+      "position": {
+        "x": -0.401,
+        "y": 11.438,
+        "z": 45
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "进石窟",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bare_scroll.find"
+    },
+    {
+      "id": "bare_scroll.name.inspect",
+      "position": {
+        "x": 0.931,
+        "y": 10.41,
+        "z": 33.37
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循着灯火",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bare_scroll.name"
+    },
+    {
+      "id": "bare_scroll.offer.inspect",
+      "position": {
+        "x": -0.37,
+        "y": 9.527,
+        "z": 17.73
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向石廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bare_scroll.offer"
+    },
+    {
+      "id": "bare_scroll.tablet.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 9.697,
+        "z": -6.17
+      },
+      "radius": 6.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走近玉台",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bare_scroll.tablet"
+    },
+    {
+      "id": "bare_scroll.surface.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 9.697,
+        "z": -9.31
+      },
+      "radius": 6.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "细看玉面",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bare_scroll.surface"
+    },
+    {
+      "id": "bare_scroll.first.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 9.697,
+        "z": -12.73
+      },
+      "radius": 6.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看玉瑶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bare_scroll.first"
+    },
+    {
+      "id": "bare_scroll.second.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 9.697,
+        "z": -16.13
+      },
+      "radius": 6.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看焚业",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bare_scroll.second"
+    },
+    {
+      "id": "bare_scroll.light.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 9.697,
+        "z": -19.531
+      },
+      "radius": 6.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "顺着目光",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bare_scroll.light"
+    },
+    {
+      "id": "bare_scroll.back.inspect",
+      "position": {
+        "x": -0.113,
+        "y": 9.467,
+        "z": -27.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回身望石窟",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bare_scroll.back"
+    },
+    {
+      "id": "bare_scroll.pool.inspect",
+      "position": {
+        "x": -1.23,
+        "y": 13.691,
+        "z": -56.171
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "向林外走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "bare_scroll.pool"
+    }
+  ]
+}

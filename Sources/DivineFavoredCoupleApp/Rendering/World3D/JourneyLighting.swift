@@ -112,6 +112,14 @@ struct JourneyLighting: Decodable, Sendable {
         var farColors = matrix_identity_float4x4
         /// Radius, height, density and light surge of the pressure column.
         var ritualColumn = SIMD4<Float>.zero
+        /// Linear radiance and sine of the sunset's apparent radius.
+        var afterglow = SIMD4<Float>.zero
+
+        mutating func riverPass(at time: Float) {
+            stillAir = simd_smoothstep(3.437, 5.137, time)
+            let vision = simd_smoothstep(5.137, 11.731, time)
+            afterglow = [3.13 + 2.17 * vision, 1.97, 0.61, 0.013 + 0.034 * vision]
+        }
 
         /// Chapter 314 has two separate observers. The second disturbance
         /// is weaker and crosses the first direction. There is no return shot.
@@ -255,7 +263,8 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
     case riteCrack, riteSmoke
     case cinderFire, swordScar, splinter, echoCrack, cityPane
     case cinderCore, forgedPlate, carvedBone
-    case roofFan, cityTraffic, beacon, canal, gauze, phoneDisplay, quartz
+    case roofFan, cityTraffic, beacon, canal, gauze, phoneDisplay, quartz, starCurrent, nephrite, stillWater
+    case firePalm, cinderWake, flyingEarth, swordWall, hush, leechRoot, formationEdge
 
     /// The opaque scene supplies depth and fog. Thin strands then blend
     /// in their authored order. A translucent shell occupies the last
@@ -274,6 +283,8 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
     var layer: Layer? {
         switch self {
         case .fineHair: .filaments
+        case .formationEdge, .leechRoot: .translucent
+        case .starCurrent, .stillWater, .firePalm, .cinderWake, .flyingEarth, .swordWall, .hush: .translucent
         case .silkVeil, .gauze, .quartz, .rotorSweep, .shallowPond, .celestialMap, .starCloud, .spiritSight, .riteSmoke, .cinderFire, .splinter, .cinderCore: .translucent
         default: nil
         }
@@ -388,6 +399,16 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
         case .gauze: 102
         case .phoneDisplay: 103
         case .quartz: 104
+        case .starCurrent: 105
+        case .nephrite: 106
+        case .stillWater: 107
+        case .firePalm: 108
+        case .cinderWake: 109
+        case .flyingEarth: 110
+        case .swordWall: 111
+        case .hush: 112
+        case .leechRoot: 113
+        case .formationEdge: 114
         }
     }
 
@@ -410,7 +431,7 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
         case .swallowed: true
         case .condense, .discharge, .divination: true
         case .cascade: true
-        case .worldRing: true
+        case .worldRing, .cinderWake, .flyingEarth: true
         case .roofFan, .cityTraffic, .gauze: true
         case .glider: true
         case .spindrift: true
@@ -428,7 +449,7 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
     var castsShadow: Bool {
         switch self {
         case .matter, .foliage, .snow, .lantern, .silk, .flags, .mountain, .alpine, .basalt, .alloy, .assay: true
-        case .polished, .fittedSilk, .oracleGlass: true
+        case .polished, .nephrite, .fittedSilk, .oracleGlass: true
         case .pelt, .forgedPlate, .carvedBone, .cityPane: true
         case .drift: true
         case .cinnabar: true

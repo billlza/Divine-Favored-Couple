@@ -57,14 +57,16 @@ def walk(t):
     return chest, head
 
 
-def restored(name, role, origin, neck, h):
+def restored(name, role, origin, neck, h, *, timing=None):
     head = Portrait(name, role, origin, h, iris="irisGlaze")
     head.pattern = replace(head.pattern, skin=(0.547, 0.311, 0.209), hair=(0.021, 0.018, 0.017))
     heads.build(head, beard=False, headwear=False)
     lip_colour(head)
     skin(next(obj for obj in head.pieces if obj.name == name + " | visage"), h)
     jasmine(head, neck, formal=True)
-    head.attach(neck, eyes((0.51, 2.18, 4.283, 7.689, 10.913, 13.741, 16.12, 18.817), END))
+    if timing is None:
+        timing = eyes((0.51, 2.18, 4.283, 7.689, 10.913, 13.741, 16.12, 18.817), END)
+    head.attach(neck, timing)
     lashes(head)
 
 

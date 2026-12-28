@@ -1,0 +1,116 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "inverted_pool.light",
+      "lines": [
+        {
+          "id": "inverted_pool.light.note",
+          "speaker": "另一处天地",
+          "text": "潭下明亮清透，自成一方天地。"
+        }
+      ]
+    },
+    {
+      "id": "inverted_pool.still",
+      "lines": [
+        {
+          "id": "inverted_pool.still.note",
+          "speaker": "凝波",
+          "text": "明明置身水波之中，周围却没有一丝水流。"
+        }
+      ]
+    },
+    {
+      "id": "inverted_pool.floor",
+      "lines": [
+        {
+          "id": "inverted_pool.floor.note",
+          "speaker": "潭下",
+          "text": "陈怀安站在水里。四周所见，竟都是虚幻。"
+        }
+      ]
+    },
+    {
+      "id": "inverted_pool.waves",
+      "lines": [
+        {
+          "id": "inverted_pool.waves.note",
+          "speaker": "无流",
+          "text": "人已立定，那些水纹仍停在原来的地方。"
+        }
+      ]
+    },
+    {
+      "id": "inverted_pool.fish",
+      "lines": [
+        {
+          "id": "inverted_pool.fish.note",
+          "speaker": "明暗",
+          "text": "唯有阴阳剑意还在流转。太极图上隐约传来威压。"
+        }
+      ]
+    },
+    {
+      "id": "inverted_pool.back",
+      "lines": [
+        {
+          "id": "inverted_pool.back.note",
+          "speaker": "三丈之外",
+          "text": "前方有个白衣白发的老人，背对着陈怀安。"
+        }
+      ]
+    },
+    {
+      "id": "inverted_pool.box",
+      "lines": [
+        {
+          "id": "inverted_pool.box.note",
+          "speaker": "剑匣",
+          "text": "老人右手正按在身边的剑匣上。"
+        }
+      ]
+    },
+    {
+      "id": "inverted_pool.voice",
+      "lines": [
+        {
+          "id": "inverted_pool.voice.note",
+          "speaker": "来人",
+          "text": "他问来人，可是通过了剑魂的考核。"
+        }
+      ]
+    },
+    {
+      "id": "inverted_pool.again",
+      "lines": [
+        {
+          "id": "inverted_pool.again.note",
+          "speaker": "再问",
+          "text": "陈怀安还没来得及回答，老人又试探着开口了。"
+        }
+      ]
+    },
+    {
+      "id": "inverted_pool.away",
+      "lines": [
+        {
+          "id": "inverted_pool.away.note",
+          "speaker": "静中有动",
+          "text": "从这一侧回望，水波静止，太极仍在缓缓转动。"
+        }
+      ]
+    },
+    {
+      "id": "inverted_pool.surface",
+      "lines": [
+        {
+          "id": "inverted_pool.surface.note",
+          "speaker": "水上",
+          "text": "回到有人的岸边。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import Foundation
+import GameKernel
 import simd
 import XCTest
 @testable import DivineFavoredCoupleApp
@@ -172,6 +173,19 @@ final class JourneyMotionTests: XCTestCase {
         try still.validate(duration: 2, used: [0])
         XCTAssertEqual(still.tracks[0].coverage(at: 2), 1)
         XCTAssertEqual(still.tracks[0].coverage(at: 0), 1)
+    }
+
+    func testALongCastNeedsTwoBoundedTakesAndTheDeclaredDuration() throws {
+        let joined = try decode(samples: .init(repeating: origin, count: 865))
+        let route = try CangyunWalkRoute.load(.zhenwuArray)
+        try joined.validate(duration: 36, used: [0], route: route)
+        XCTAssertThrowsError(try joined.validate(duration: 36, used: [0]))
+        let unsplit = try CangyunWalkRoute.load(.riverPass)
+        XCTAssertThrowsError(try joined.validate(duration: 36, used: [0], route: unsplit))
+        let shorter = try decode(samples: .init(repeating: origin, count: 817))
+        XCTAssertThrowsError(try shorter.validate(duration: 34, used: [0], route: route))
+        let tooLong = try decode(samples: .init(repeating: origin, count: 962))
+        XCTAssertThrowsError(try tooLong.validate(duration: 961.0/24, used: [0], route: route))
     }
 
     func testInvalidFrameReferenceAndUnboundChannelsCannotReachTheEncoder() throws {

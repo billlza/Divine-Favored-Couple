@@ -28,10 +28,13 @@ from verify_journeys import (
     validate_lighting,
     validate_inspections,
     validate_replay,
+    validate_extended_cast,
+    validate_seams,
     replay_lengths,
     material_assignments,
     verify_coat,
     verify_charts,
+    verify_unlettered,
     verify_cultivation,
     verify_star_chart,
     verify_sight_threads,
@@ -73,6 +76,247 @@ class TestimonyTests(unittest.TestCase):
     @staticmethod
     def motion(doc, role):
         return next(row for row in doc["motion"]["tracks"] if row["name"] == role)
+
+    def test_long_cast_has_two_bounded_takes_sharing_one_lens(self):
+        doc = self.load("zhenwu_array")
+        validate_extended_cast("zhenwu_array", doc, 865)
+        with self.assertRaisesRegex(ValueError, "bounded takes"):
+            validate_extended_cast("moon_rescue", doc, 865)
+        with self.assertRaisesRegex(ValueError, "bounded takes"):
+            validate_extended_cast("zhenwu_array", doc, 914)
+        a, b = doc["replays"]
+        self.assertEqual(len(a["samples"]), 433)
+        self.assertEqual(len(b["samples"]), 433)
+        # A focus change alone is still a camera cut.
+        b["samples"][0][3] += .5
+        with self.assertRaisesRegex(ValueError, "camera cut"):
+            validate_extended_cast("zhenwu_array", doc, 865)
+        b["samples"].pop(0)
+        with self.assertRaisesRegex(ValueError, "camera cut"):
+            validate_extended_cast("zhenwu_array", doc, 865)
+
+    def test_the_formation_strikes_the_returning_elder_only_once(self):
+        check = CHECKS["zhenwu_array"]
+        doc = self.load("zhenwu_array")
+        check(doc)
+        self.motion(doc, "Ziping | returning")["samples"][225][2] += .13
+        with self.assertRaisesRegex(ValueError, "strike must precede"):
+            check(doc)
+        doc = self.load("zhenwu_array")
+        ring = self.motion(doc, "Zhenwu | outer circle")["samples"]
+        ring[347] = ring[346]
+        with self.assertRaisesRegex(ValueError, "cannot stop"):
+            check(doc)
+
+    def test_seven_individual_seeds_reach_the_mouth_in_view(self):
+        check = CHECKS["zhenwu_array"]
+        doc = self.load("zhenwu_array")
+        seed = self.motion(doc, "Yaochi 6 | swallow")
+        seed["appearance"] = self.motion(doc, "Qingzhu | swallow")["appearance"]
+        with self.assertRaisesRegex(ValueError, "six companions"):
+            check(doc)
+        doc = self.load("zhenwu_array")
+        self.motion(doc, "Yaochi 1 | swallow")["samples"][611][0] += .011
+        with self.assertRaisesRegex(ValueError, "not in the hand"):
+            check(doc)
+        doc = self.load("zhenwu_array")
+        doc["replays"][1]["samples"][205][3] += 75
+        with self.assertRaisesRegex(ValueError, "companion out of frame"):
+            check(doc)
+
+    def test_sewn_sleeves_and_bound_cords_cannot_use_the_flag_shader(self):
+        for name, label in (("moon_rescue", "Detail_tideWeave"), ("bare_scroll", "Detail_boundBraid")):
+            doc = self.load(name)
+            validate_seams(doc)
+            garment = next(m for m in doc["materials"] if m["name"] == label)
+            garment["journeySurface"] = "silk"
+            with self.assertRaisesRegex(ValueError, "unbound wind"):
+                validate_seams(doc)
+        # Standards are allowed to move freely on the very same set.
+        doc = self.load("zhenwu_array")
+        self.assertTrue(any(m["journeySurface"] == "silk" for m in doc["materials"]))
+        validate_seams(doc)
+
+    def test_spring_keeps_the_root_fixed_and_the_answer_last(self):
+        doc = self.load("spring_witness")
+        check = CHECKS[doc["route"]]
+        check(doc)
+        self.motion(doc, "Long spring | 3")["samples"][3][0] += .01
+        with self.assertRaisesRegex(ValueError, "root"):
+            check(doc)
+        doc = self.load("spring_witness")
+        doc["expression"]["weights"][290][1] = .25
+        with self.assertRaises(ValueError):
+            check(doc)
+
+    def test_the_two_swords_reach_one_point_before_they_twist(self):
+        check = CHECKS["two_skies"]
+        for name, tick in (("Milky Way | arm 3", 270), ("Tianlan | arm 2", 377),
+                           ("Entwined | turn 5", 443)):
+            with self.subTest(track=name):
+                doc = self.load("two_skies")
+                check(doc)
+                self.motion(doc, name)["samples"][tick][2] += .001
+                with self.assertRaises(ValueError):
+                    check(doc)
+        doc = self.load("two_skies")
+        self.motion(doc, "Entwined | turn 0")["appearance"][0] -= .1
+        with self.assertRaisesRegex(ValueError, "before interception"):
+            check(doc)
+
+    def test_yue_has_to_see_chen_before_her_hand_comes_up(self):
+        doc = self.load("moon_rescue")
+        check = CHECKS["moon_rescue"]
+        check(doc)
+        shoulder = self.motion(doc, "Yue | neck")["samples"]
+        lid = self.motion(doc, "Yue | swing Upper eyelid")["samples"]
+        lid[65:73] = shoulder[65:73]
+        with self.assertRaisesRegex(ValueError, "must wake"):
+            check(doc)
+        doc = self.load("moon_rescue")
+        doc["expression"]["weights"][305] = [.1, .31]
+        with self.assertRaisesRegex(ValueError, "laughs"):
+            check(doc)
+
+    def test_su_holds_the_reply_but_returns_to_the_conversation(self):
+        check = CHECKS["held_answer"]
+        doc = self.load("held_answer")
+        check(doc)
+        doc["expression"]["weights"][179] = [.51, 0]
+        with self.assertRaisesRegex(ValueError, "interrupts"):
+            check(doc)
+        doc = self.load("held_answer")
+        doc["replays"][0]["samples"][191][3] += 7
+        with self.assertRaisesRegex(ValueError, "face"):
+            check(doc)
+
+    def test_vow_stays_in_the_past_and_chen_yields_to_the_disciple(self):
+        doc = self.load("bait_plan")
+        check = CHECKS[doc["route"]]
+        check(doc)
+        self.motion(doc, "Vow | remembered 7")["samples"][380][2] += .002
+        with self.assertRaisesRegex(ValueError, "memory screen"):
+            check(doc)
+        doc = self.load("bait_plan")
+        doc["expression"]["weights"][181][0] = .31
+        with self.assertRaisesRegex(ValueError, "interrupts"):
+            check(doc)
+
+    def test_shenjiang_stays_dark_and_the_hair_is_motionless(self):
+        doc = self.load("river_pass")
+        check = CHECKS[doc["route"]]
+        check(doc)
+        self.motion(doc,"Chen | temple fall")["samples"][-2][0] = .013
+        with self.assertRaisesRegex(ValueError, "Stillness"):
+            check(doc)
+        doc = self.load("river_pass")
+        steel = next(m for m in doc["materials"] if m["name"]=="Detail_blade")
+        steel["emission"][0] = .31
+        with self.assertRaisesRegex(ValueError, "emissive"):
+            check(doc)
+
+    def test_urgent_jade_does_not_slide_or_speak_during_the_walk(self):
+        doc = self.load("muted_jade")
+        check = CHECKS[doc["route"]]
+        check(doc)
+        self.motion(doc,"Ziping | sole -1")["samples"][271][2] += .073
+        with self.assertRaisesRegex(ValueError,"Foot drift"):
+            check(doc)
+        doc = self.load("muted_jade")
+        right = self.motion(doc,"Ziping | sole +1")["samples"]
+        right[233:351] = [right[212]] * (351-233)
+        with self.assertRaisesRegex(ValueError,"scuff"):
+            check(doc)
+        doc = self.load("muted_jade")
+        doc["expression"]["weights"][133] = [.71,0]
+        with self.assertRaisesRegex(ValueError,"Whisper"):
+            check(doc)
+        doc = self.load("muted_jade")
+        part = next(p for p in doc["parts"] if doc["materials"][p["material"]]["journeySurface"]=="nephrite")
+        part["track"] = 0
+        with self.assertRaisesRegex(ValueError,"message slipped"):
+            check(doc)
+
+    def test_single_reflected_fist_has_a_target_and_late_shock(self):
+        doc = self.load("returning_flame")
+        check = CHECKS[doc["route"]]
+        check(doc)
+        for name, field, index, error in (
+            ("Fenkong | feet", "pivot", 2, "misses its caster"),
+            ("Liyuan | gust", "appearance", 0, "anticipate"),
+            ("Liyuan | soil", "pivot", 0, "anticipate"),
+            ("Fenkong | neck", "appearance", 2, "visible"),
+        ):
+            with self.subTest(track=name):
+                bad = self.load("returning_flame")
+                self.motion(bad,name)[field][index] -= .21
+                with self.assertRaisesRegex(ValueError,error):
+                    check(bad)
+        self.motion(doc, "Fenkong | flame")["samples"][151][0] += .31
+        with self.assertRaisesRegex(ValueError,"Broken turn"):
+            check(doc)
+
+    def test_departure_is_staggered_and_a_witness_stays(self):
+        doc = self.load("parting_bank")
+        check = CHECKS[doc["route"]]
+        check(doc)
+        self.motion(doc, "Fellow | stride")["samples"][187][2] += .1
+        with self.assertRaisesRegex(ValueError, "timing"):
+            check(doc)
+        doc = self.load("parting_bank")
+        self.motion(doc, "Watcher | feet")["samples"][-1][0] += .1
+        with self.assertRaisesRegex(ValueError, "last witness"):
+            check(doc)
+
+    def test_only_the_sign_turns_in_the_water_below(self):
+        doc = self.load("inverted_pool")
+        check = CHECKS[doc["route"]]
+        check(doc)
+        self.motion(doc, "Keeper | feet")["pivot"][2] += .17
+        with self.assertRaisesRegex(ValueError, "spacing"):
+            check(doc)
+        doc = self.load("inverted_pool")
+        turn = self.motion(doc, "Two fish | turn")["samples"]
+        turn[37] = turn[36]
+        with self.assertRaisesRegex(ValueError, "stopped"):
+            check(doc)
+        doc = self.load("inverted_pool")
+        next(m for m in doc["materials"] if m["journeySurface"]=="stillWater")["journeySurface"] = "water"
+        with self.assertRaisesRegex(ValueError, "current"):
+            check(doc)
+
+    def test_the_lamp_is_a_memory_before_the_third_question(self):
+        doc = self.load("soul_lamp")
+        check = CHECKS[doc["route"]]
+        check(doc)
+        self.motion(doc, "Soul light | pulse 1")["appearance"][-1] = 17.3
+        with self.assertRaisesRegex(ValueError, "pulses"):
+            check(doc)
+        doc = self.load("soul_lamp")
+        self.motion(doc, "Ziping | stride")["samples"][413][0] += .031
+        with self.assertRaisesRegex(ValueError, "pause"):
+            check(doc)
+
+    def test_no_letters_are_revealed_when_the_light_appears(self):
+        doc = self.load("bare_scroll")
+        check = CHECKS[doc["route"]]
+        check(doc)
+        self.motion(doc, "Fenye | neck")["samples"][233][3] = -.21
+        with self.assertRaisesRegex(ValueError, "in turn"):
+            check(doc)
+        vertices = mesh_buffer(doc, "vertex", doc["vertexCount"], LAYOUT)
+        indices = mesh_buffer(doc, "index", doc["indexCount"], "<u4")
+        p, = [p for p in doc["parts"] if doc["materials"][p["material"]]["journeySurface"]=="nephrite"]
+        corners = indices[p["firstIndex"]:p["firstIndex"] + p["indexCount"]]
+        points = vertices["shape"][np.unique(corners)]
+        verify_unlettered(points)
+        peak = np.argmax(points[:, 1])
+        points[peak, 1] += .0003
+        with self.assertRaisesRegex(ValueError, "22 mm"):
+            verify_unlettered(points)
+        points[peak, 4] += .01
+        with self.assertRaisesRegex(ValueError, "chart"):
+            verify_unlettered(points)
 
     def test_crystal_uses_the_screen_and_the_same_palm_after_arrival(self):
         route = "crystal_crossing"
@@ -908,6 +1152,49 @@ class MaterialTableTests(unittest.TestCase):
 
 
 class ClearanceTests(unittest.TestCase):
+    def test_islands_split_continuous_collision_volumes_at_stone_edges(self):
+        from book import courtyard_islands
+        from clearance import spans, standing_volumes, inside
+
+        p = SimpleNamespace(d=np.array([0., 12., 24.]), z=np.ones(3),
+                            left=np.full(3, -8.), right=np.full(3, 8.))
+        a = dict(left=-5., right=-2., near=3., far=8.)
+        b = dict(left=1., right=5., near=16., far=21.)
+        p.islands = courtyard_islands(dict(version=4, islands=[a,b]),p)
+        self.assertEqual(len(list(spans(p))),8)
+        self.assertEqual(len(list(spans(p,footing=True))),8)
+        self.assertEqual(len(list(standing_volumes(p))),16)
+
+        def hit(volumes, x, d):
+            xyz = np.asarray(((x,1.56,-d), (x,1.57,-d-.001), (x+.001,1.56,-d)))
+            return any(inside(list(xyz),planes) for planes in volumes)
+        probes = [list(spans(p)), [planes for _,k,planes in standing_volumes(p) if k=="torso"]]
+        for volumes in probes:
+            self.assertFalse(hit(volumes,-3.,5.))
+            self.assertFalse(hit(volumes,3.,18.))
+            for x,y in [(-5.5,5),(-1.5,5),(-3,2),(-3,9),(.55,18),(5.51,18),(3,14),(3,23)]:
+                self.assertTrue(hit(volumes,x,y),(x,y))
+        self.assertTrue(hit(probes[0],-4.931,5.))
+        self.assertFalse(hit(probes[1],-5.06,5.))
+        self.assertTrue(hit(probes[1],-5.131,5.))
+
+    def test_blocked_or_unpaired_bypasses_fail_at_authoring_time(self):
+        from book import courtyard_islands
+        p = SimpleNamespace(d=np.array([0., 12., 24.]), z=np.ones(3),
+                            left=np.full(3, -8.), right=np.full(3, 8.))
+        a = dict(left=-5., right=-2., near=3., far=8.)
+        self.assertEqual(courtyard_islands(dict(version=3),p),{})
+        for bad in ([],[a,a],[dict(a,near=0.)],[dict(a,left=-7.21)], [dict(a, height=1)],
+                    [dict(a,near=False)], [dict(a,right=float("nan"))], [dict(a,far=12.)]):
+            with self.assertRaises(ValueError):
+                courtyard_islands(dict(version=4,islands=bad),p)
+        for item in (dict(version=4),dict(version=3,islands=[a]),dict(version=4,islands=[a],flight={})):
+            with self.assertRaises(ValueError):
+                courtyard_islands(item,p)
+        p.z[1] = .96
+        with self.assertRaisesRegex(ValueError, "continuous bypass"):
+            courtyard_islands(dict(version=4,islands=[a]),p)
+
     def test_end_labels_and_curve_clearance_match_the_walk_motor(self):
         from book import checked_stations
 

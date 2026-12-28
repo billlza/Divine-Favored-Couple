@@ -93,6 +93,8 @@ def audit(p, directory, spacing):
         z = p.elevation(y)
         left, right = p.edge(y, -1) + inset, p.edge(y, 1) - inset
         for x in np.linspace(left, right, 1 + ceil((right - left) / spacing)):
+            if any(q.contains(x, y, .34) for q in p.islands.values()):
+                continue
             count += 1
             # A foot can bridge a seam between flags but not a missing tile.
             if not ground(x, y, z) and not any(

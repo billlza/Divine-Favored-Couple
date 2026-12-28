@@ -1,0 +1,34 @@
+{
+  "version": 4,
+  "id": "bare_scroll",
+  "spawn": {
+    "x": -0.437,
+    "distance": -49.31
+  },
+  "pavingStartsAt": -45.31,
+  "islands": [
+    {
+      "left": 2.133,
+      "right": 7.931,
+      "near": 7.71,
+      "far": 17.71
+    }
+  ],
+  "stations": [
+    {"distance": -54, "left": -3.441, "right": 0.821, "height": 11.31, "district": "秘境 · 回向"},
+    {"distance": -46, "left": -2.408, "right": 1.934, "height": 10.17},
+    {"distance": -37, "left": -0.887, "right": 3.747, "height": 9.43, "district": "入口 · 灯龛"},
+    {"distance": -26, "left": -1.703, "right": 3.123, "height": 8.31},
+    {"distance": -14, "left": -3.083, "right": 2.343, "height": 8.117, "district": "石廊 · 天光"},
+    {"distance": -7, "left": -4.588, "right": 4.246, "height": 8.117},
+    {"distance": -1, "left": -7.17, "right": 7.17, "height": 8.117},
+    {"distance": 5, "left": -9.713, "right": 9.713, "height": 8.117, "district": "玉台 · 殿前"},
+    {"distance": 21, "left": -9.713, "right": 9.713, "height": 8.117, "district": "两壁 · 香灯"},
+    {"distance": 29, "left": -4.942, "right": 5.684, "height": 8.117},
+    {"distance": 38, "left": -0.818, "right": 4.244, "height": 9.417, "district": "栈道 · 回光"},
+    {"distance": 45, "left": -2.28, "right": 2.554, "height": 11.319},
+    {"distance": 57, "left": -3.987, "right": 1.247, "height": 12.417, "district": "出口 · 临潭"},
+    {"distance": 68, "left": -1.66, "right": 3.08, "height": 11.217},
+    {"distance": 78, "left": -2.34, "right": 2.602, "height": 10.713}
+  ]
+}

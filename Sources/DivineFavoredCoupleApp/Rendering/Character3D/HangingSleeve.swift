@@ -45,7 +45,7 @@ extension ChapterDrape {
             let down = 0.057 * sin(6.941 * (t - 15.541)) * exp(-1.73 * max(0, t - 15.541)) * ease(15.217, 15.541)
             cant = 0.631 + up - down
             weight = 0.781
-        case .grass, .recovery, .meditation: return Draw()
+        case .grass, .recovery, .meditation, .question, .apology: return Draw()
         }
         guard raised > 0 else { return Draw() }
         // The grain runs from wrist to free corner in the bind mesh.

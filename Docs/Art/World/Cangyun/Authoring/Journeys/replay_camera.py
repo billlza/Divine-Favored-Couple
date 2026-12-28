@@ -117,10 +117,14 @@ def takes(scene):
 
     for camera in sorted(cameras, key=span):
         first, last = span(camera)
-        if first != expected or not first < last <= scene.frame_end:
+        if first != expected or not first < last <= scene.frame_end or last - first > 20 * FPS:
             raise ValueError(f"Disjoint camera interval on {camera.name}")
         result.append(read_take(scene, camera, first, last))
         expected = last
+    if scene.frame_end > 1 + 20 * FPS and (
+        len(result) != 2 or result[0]["samples"][-1] != result[1]["samples"][0]
+    ):
+        raise ValueError("Long takes must share a continuous lens at the hold")
     if expected != scene.frame_end:
         raise ValueError("Incomplete coverage of the chapter")
     return result

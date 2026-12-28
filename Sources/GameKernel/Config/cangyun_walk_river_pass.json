@@ -1,0 +1,43 @@
+{
+  "version": 4,
+  "id": "river_pass",
+  "spawn": {
+    "x": -0.713,
+    "distance": -61.31
+  },
+  "pavingStartsAt": -57.11,
+  "islands": [
+    {
+      "left": 2.331,
+      "right": 7.37,
+      "near": 8.417,
+      "far": 18.713
+    }
+  ],
+  "roofs": [
+    {"near": 112.59, "far": 121.41, "height": 32.17}
+  ],
+  "stations": [
+    {"distance": -66, "left": -3.454, "right": 0.82, "height": 7.317, "district": "清水潭 · 落日"},
+    {"distance": -57, "left": -2.423, "right": 2.197, "height": 7.731},
+    {"distance": -48, "left": -1.2, "right": 3.634, "height": 9.731, "district": "岸上 · 沉江"},
+    {"distance": -37, "left": -1.518, "right": 3.744, "height": 10.713},
+    {"distance": -22, "left": -4.03, "right": 1.796, "height": 11.371, "district": "山前 · 长阶"},
+    {"distance": -9, "left": -4.343, "right": 4.003, "height": 12.113},
+    {"distance": 0, "left": -7.113, "right": 7.113, "height": 12.113},
+    {"distance": 6, "left": -9.713, "right": 9.713, "height": 12.113, "district": "关前 · 横剑"},
+    {"distance": 21, "left": -9.713, "right": 9.713, "height": 12.113},
+    {"distance": 29, "left": -5.317, "right": 5.317, "height": 12.113, "district": "大河 · 河曲"},
+    {"distance": 41, "left": -3.371, "right": 3.371, "height": 13.731},
+    {"distance": 57, "left": -3.13, "right": 3.13, "height": 16.317, "district": "关下 · 直道"},
+    {"distance": 73, "left": -3.13, "right": 3.13, "height": 19.317},
+    {"distance": 91, "left": -3.531, "right": 3.531, "height": 22.717, "district": "垛口 · 闻风"},
+    {"distance": 107, "left": -3.713, "right": 3.713, "height": 24.713},
+    {"distance": 117, "left": -3.713, "right": 3.713, "height": 24.713, "district": "剑阁 · 雄关"},
+    {"distance": 127, "left": -3.713, "right": 3.713, "height": 24.713},
+    {"distance": 137, "left": -4.713, "right": 4.713, "height": 25.131},
+    {"distance": 151, "left": -3.713, "right": 3.713, "height": 27.713, "district": "关上 · 落日"},
+    {"distance": 165, "left": -3.371, "right": 3.371, "height": 31.171},
+    {"distance": 181, "left": -3.113, "right": 3.113, "height": 34.117}
+  ]
+}

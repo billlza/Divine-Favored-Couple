@@ -1,0 +1,126 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "held_answer.gallery",
+      "lines": [
+        {
+          "id": "held_answer.gallery.note",
+          "speaker": "剑阁",
+          "text": "苏祈年要李清然听完他的话。"
+        }
+      ]
+    },
+    {
+      "id": "held_answer.live",
+      "lines": [
+        {
+          "id": "held_answer.live.note",
+          "speaker": "师徒",
+          "text": "阁主不信老祖会出事。纵然真有不测，想替师尊报仇的徒弟也得先活下去。"
+        }
+      ]
+    },
+    {
+      "id": "held_answer.train",
+      "lines": [
+        {
+          "id": "held_answer.train.note",
+          "speaker": "期望",
+          "text": "苏祈年还要她好好修炼，别辜负了师尊。"
+        }
+      ]
+    },
+    {
+      "id": "held_answer.divide",
+      "lines": [
+        {
+          "id": "held_answer.divide.note",
+          "speaker": "下庭",
+          "text": "沿石阶两侧都能进内庭。"
+        }
+      ]
+    },
+    {
+      "id": "held_answer.ask",
+      "lines": [
+        {
+          "id": "held_answer.ask.note",
+          "speaker": "苏祈年",
+          "text": "苏祈年皱着眉，催李清然看着自己的眼睛回答。"
+        }
+      ]
+    },
+    {
+      "id": "held_answer.lift",
+      "lines": [
+        {
+          "id": "held_answer.lift.note",
+          "speaker": "迟疑",
+          "text": "李清然动了动唇，想说的话却没能立刻说出口。"
+        }
+      ]
+    },
+    {
+      "id": "held_answer.reply",
+      "lines": [
+        {
+          "id": "held_answer.reply.note",
+          "speaker": "李清然",
+          "text": "她又低下头，向阁主认错。"
+        }
+      ]
+    },
+    {
+      "id": "held_answer.news",
+      "lines": [
+        {
+          "id": "held_answer.news.note",
+          "speaker": "云素心",
+          "text": "提到云素心，岳千池的眼神暗下来。"
+        }
+      ]
+    },
+    {
+      "id": "held_answer.wait",
+      "lines": [
+        {
+          "id": "held_answer.wait.note",
+          "speaker": "云白钰",
+          "text": "她还在等着。岳千池看得出她既盼着听见好消息，又怕听到坏消息。"
+        }
+      ]
+    },
+    {
+      "id": "held_answer.sigh",
+      "lines": [
+        {
+          "id": "held_answer.sigh.note",
+          "speaker": "催问",
+          "text": "师尊催了一声，岳千池瞪了他一眼。她叹了口气，终于开始讲起分别前的事。"
+        }
+      ]
+    },
+    {
+      "id": "held_answer.rear",
+      "lines": [
+        {
+          "id": "held_answer.rear.note",
+          "speaker": "内庭",
+          "text": "回廊绕过竹影，又和来路相接。"
+        }
+      ]
+    },
+    {
+      "id": "held_answer.watch",
+      "lines": [
+        {
+          "id": "held_answer.watch.note",
+          "speaker": "下一刻",
+          "text": "陈怀安还有自己的打算。"
+        }
+      ]
+    }
+  ]
+}

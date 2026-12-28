@@ -8,6 +8,7 @@ from mathutils import Vector
 from felines import rigid
 from fine_hair import strand
 from geometry import Model
+from garment import smooth
 from unbound_hair import crown
 
 
@@ -28,7 +29,7 @@ def flower_clip(clip, centre, scale, side):
     clip.cushion("jade", centre, (scale * 0.216, scale * 0.194, scale * 0.217), loops=8, sides=12)
 
 
-def jasmine(head, neck, *, formal=False):
+def jasmine(head, neck, *, formal=False, tucked=None):
     root = crown(head)
     rng = Random(head.name + " | tied jasmine")
     m = Model(head.name + " | paired plaits")
@@ -96,13 +97,22 @@ def jasmine(head, neck, *, formal=False):
                 t = k / 19
                 w = sin(t * pi / 2)
                 edge = 0.078 + 0.0037 * sin(j * 0.27) + 0.011 * sin(4.941 * t + phase)
+                if side == tucked:
+                    # Sweep the forelock over the ear. The root still shares
+                    # its neighbours' direction and the tip drops behind it.
+                    ear = smooth(.153, .731, t)
+                    edge += .027 * sin(pi * ear) + .011 * ear
+                    back = .161 * ear
+                    rise = .031 * sin(pi*ear)
+                else:
+                    back = rise = 0.
                 points.append(
                     at
                     + Vector(
                         (
                             (side * edge - root_x) * w,
-                            -0.043 * sin(3.071 * t) + 0.009 * sin(t * 6.87) + 0.113 * phase * w,
-                            0.017 * sin(t * pi * 1.117) - limit * t**1.46,
+                            -0.043 * sin(3.071 * t) + 0.009 * sin(t * 6.87) + 0.113 * phase * w + back,
+                            0.017 * sin(t * pi * 1.117) - limit * t**1.46 + rise,
                         )
                     )
                 )

@@ -158,6 +158,8 @@ struct JourneyMotion: Decodable, Sendable {
         }
     }
 
+    var flame: Int? { tracks.firstIndex { $0.name == "Fenkong | flame" } }
+
     var cabin: Int? {
         tracks.firstIndex { $0.name == "Transport | flight" }
     }
@@ -166,11 +168,25 @@ struct JourneyMotion: Decodable, Sendable {
         guard fps == 24, simd_length(focus) < 1_000, (0.1...150).contains(radius),
               (1...64).contains(tracks.count), Set(tracks.map(\.name)).count == tracks.count,
               Set(tracks.indices) == used, let count = tracks.first?.samples.count,
-              (2...481).contains(count), (0..<count).contains(still),
+              (2...961).contains(count), (0..<count).contains(still),
               abs(duration * Float(fps) - Float(count-1)) <= 0.5 else {
             throw CangyunRuntimeScene.LoadError.invalidAsset
         }
-        if route?.id == .yaochiGarden && soles == nil { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        if count > ChapterReplay.maximumTakeSamples {
+            guard let route, let cue = ChapterPerformance.cue(for: route.id),
+                  cue.action == .sequence, cue.duration == duration, !cue.cycles,
+                  cue.intermissions.count == 1 else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+            let acts = try cue.intervals(fps: fps, sampleCount: count)
+            guard acts.count == 2, acts.allSatisfy({ $0.frames.count <= ChapterReplay.maximumTakeSamples })
+            else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        }
+        if let route, [.yaochiGarden, .yaochiElixir, .soulLamp, .partingBank, .returningFlame, .mutedJade].contains(route.id), soles == nil {
+            throw CangyunRuntimeScene.LoadError.invalidAsset
+        }
+        if route?.id == .returningFlame {
+            guard let flame, let window = tracks[flame].appearance, window.z == 9.25,
+                  window.w < 9.45 else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        }
         if route?.id == .arrayEdge { try RidgeCast.check(tracks) }
         try validateCycles(route: route)
         try validateTransfer(route: route, count: count)

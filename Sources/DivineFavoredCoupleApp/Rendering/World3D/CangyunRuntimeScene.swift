@@ -166,6 +166,10 @@ struct CangyunRuntimeScene {
         nearFrame.water = water.uniform
         if route == .silentPeak {
             nearFrame.region.temperMoonlight(at: event?.originAndAge.w ?? 0)
+        } else if route == .riverPass {
+            nearFrame.region.riverPass(at: event?.originAndAge.w ?? 0)
+        } else if route == .moonRescue {
+            nearFrame.region.moonRadius = 0.0371
         }
         if let event {
             nearFrame.region.key.w = Float(event.action.rawValue)
@@ -173,6 +177,14 @@ struct CangyunRuntimeScene {
             nearFrame.region.impactLight = event.impactLight
             nearFrame.region.lightUnderClouds()
             switch route {
+            case .returningFlame:
+                // Follow the live casting including half-frame turns. A replay
+                // seek changes both the visible hand and its spill in one draw.
+                if let actor, let motion = daylight.motion, let index = motion.flame {
+                    let centre = actor.pose[index] * SIMD4(motion.tracks[index].pivot, 1)
+                    let coverage = actor.opacity(for: .sequence, track: index)
+                    nearFrame.region.impactLight = SIMD4(centre.x, centre.y, centre.z, 1.71 * coverage)
+                }
             case .skyTrace: nearFrame.region.traceWind()
             case .dragonLake: nearFrame.region.lightFromSeal()
             case .summitPost:

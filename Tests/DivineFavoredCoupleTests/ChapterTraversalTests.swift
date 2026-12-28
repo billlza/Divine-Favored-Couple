@@ -285,6 +285,28 @@ final class ChapterTraversalTests: XCTestCase {
         XCTAssertEqual(story.age, 15.5)
     }
 
+    func testTheTwoActsAtZhenwuJoinAtOneFrameAndSurviveABacktrack() throws {
+        let plan = try XCTUnwrap(ChapterPerformance.cue(for: .zhenwuArray))
+        let sections = try plan.intervals(fps: 24, sampleCount: 865)
+        XCTAssertEqual(sections.map(\.frames), [0...432, 432...864])
+        var visit = ChapterPerformance(route: .zhenwuArray)
+        visit.advance(distance: -30, seconds: 1.0/24)
+        XCTAssertNil(visit.age)
+        for _ in 0..<840 { visit.advance(distance: 5.913, seconds: 1.0/24) }
+        XCTAssertEqual(visit.age, 18)
+        XCTAssertEqual(visit.phase(reduceMotion: true)?.originAndAge.w, 8.71)
+        visit.advance(distance: 6.117, seconds: 1.0/24)
+        XCTAssertEqual(try XCTUnwrap(visit.age), 18 + 1.0/24, accuracy: 0.0001)
+        visit.advance(distance: 5.71, seconds: 1.0/24)
+        XCTAssertEqual(try XCTUnwrap(visit.age), 18 + 2.0/24, accuracy: 0.0001)
+        var restored = ChapterPerformance(route: .zhenwuArray)
+        restored.advance(distance: 15.3, seconds: 1.0/24)
+        XCTAssertEqual(restored.age, 18)
+        XCTAssertEqual(restored.phase(reduceMotion: true)?.originAndAge.w, 36)
+        for _ in 0..<457 { restored.advance(distance: 15.3, seconds: 1.0/24) }
+        XCTAssertEqual(restored.age, 36)
+    }
+
     func testTheRetreatHoldsForTheVisitorBeforeTheLotusOpens() throws {
         var cue = ChapterPerformance(route: .lotusSea)
         cue.advance(distance: -32, seconds: 0.016)
@@ -467,7 +489,55 @@ final class ChapterTraversalTests: XCTestCase {
             (.returnedGift, [("breath", 2.63), ("consider", 6.771), ("porcelain", 11.531), ("farewell", 16.17)]),
             (.auction, [("cost", 2.371), ("decision", 11.271), ("bidder", 14.23)]),
             (.reversedRite, [("seal", 3.31), ("offer", 11.37), ("bow", 16.311)]),
-            (.fourPatients, [("first", 1.375), ("last", 9.125), ("returning", 11.042), ("explain", 18.971)])
+            (.fourPatients, [("first", 1.375), ("last", 9.125), ("returning", 11.042), ("explain", 18.971)]),
+            (.springWitness, [
+                ("lean", 2.17), ("look", 7.1), ("quiet", 10.07), ("reply", 13.53)
+            ]),
+            (.twoSkies, [
+                ("awe", 1.97), ("above", 3.37), ("stars", 7.17), ("cross", 11.47)
+            ]),
+            (.moonRescue, [
+                ("lids", 2.713), ("moon", 4.37), ("silver", 7.13), ("palm", 11.97), ("laugh", 14.17)
+            ]),
+            (.heldAnswer, [
+                ("ask", 1.17), ("lift", 4.83), ("reply", 7.73), ("news", 10.93), ("wait", 12.31),
+                ("sigh", 15.87)
+            ]),
+            (.baitPlan, [
+                ("boast", 1.31), ("pride", 3.73), ("bait", 6.37), ("rescue", 9.43), ("remember", 14.17),
+                ("answer", 16.73)
+            ]),
+            (.bareScroll, [
+                ("tablet", 1.17), ("surface", 4.13), ("first", 6.47), ("second", 10.317), ("light", 15.37)
+            ]),
+            (.soulLamp, [
+                ("trial", 1.13), ("blade", 3.37), ("signal", 6.173), ("footsteps", 10.33), ("pair", 13.13),
+                ("third", 16.73)
+            ]),
+            (.invertedPool, [
+                ("floor", 1.117), ("waves", 3.137), ("fish", 5.713), ("back", 8.13), ("box", 10.31),
+                ("voice", 12.413), ("again", 16.37)
+            ]),
+            (.partingBank, [
+                ("vanish", 1.317), ("quiet", 4.913), ("earlier", 6.717), ("follow", 9.731), ("watch", 14.31)
+            ]),
+            (.riverPass, [
+                ("sword", 1.317), ("draw", 2.731), ("level", 5.171), ("hair", 7.13), ("pass", 10.71),
+                ("river", 14.13), ("horizon", 17.11)
+            ]),
+            (.returningFlame, [
+                ("fist", 1.77), ("borrow", 5.37), ("answer", 7.137), ("fall", 9.25), ("crest", 11.131),
+                ("wall", 12.471), ("sand", 14.17), ("report", 16.137)
+            ]),
+            (.mutedJade, [
+                ("aside", 0.41), ("step", 3.37), ("seal", 8.73), ("slip", 10.37), ("ask", 11.13),
+                ("sole", 12.371), ("call", 15.37), ("return", 17.31)
+            ]),
+            (.zhenwuArray, [
+                ("order", 0.671), ("rank", 1.31), ("leave", 6.31), ("blade", 8.73), ("error", 10.21),
+                ("recognise", 12.31), ("spent", 15.713), ("elders", 18.417), ("lotus", 20.73), ("seed", 23.37),
+                ("first", 25.71), ("others", 27.31), ("roots", 29.31), ("fade", 33.713)
+            ])
         ]
         var forward = InputFrame(context: .world)
         forward.move = [0, 1]
@@ -483,10 +553,16 @@ final class ChapterTraversalTests: XCTestCase {
                 var longest = [String: Int]()
                 var previous: String?
                 var frames = 0
-                for _ in 0..<(fps * 90) {
+                let until: Float = switch id {
+                case .fourPatients: 49
+                case .returnedGift, .auction, .reversedRite: 18
+                default: 35
+                }
+                let limit = Int(ceil(until - route.spawn.distance)) + 90
+                for _ in 0..<(fps * limit) {
                     let elapsed = stage.performance.age
                     let frame = try stage.advance(forward, frameSeconds: 1 / Double(fps), directive: walking)
-                    if -frame.traveller.position.z > (id == .fourPatients ? 49 : 18) { break }
+                    if -frame.traveller.position.z > until { break }
                     guard case .note(let note) = stage.guide.prompt, let earliest = reveal[note.id.rawValue] else {
                         previous = nil
                         continue

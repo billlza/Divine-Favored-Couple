@@ -5,7 +5,7 @@ from math import ceil, floor
 import numpy as np
 
 from book import BASIS
-from evidence_checks import frame_distance
+from vision_checks import frame_distance
 from medicine_chests import DATES
 from procession_checks import grip_index, touch
 from prop_contact import moving_meshes
