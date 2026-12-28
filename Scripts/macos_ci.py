@@ -12,6 +12,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +28,29 @@ def capacity(label, directory):
     print(f"{label} · {free / (1024 * MIB):.2f} GiB available", flush=True)
 
 
+def archive_app(app, archive):
+    # The compressed game crosses the 32-bit offset boundary on both
+    # runners. Write explicit ZIP64 directory records, including the Unix
+    # executable bits needed after extraction. There are no framework
+    # symlinks in this SwiftPM app; never silently follow a future one.
+    with tempfile.TemporaryDirectory(dir=archive.parent) as scratch:
+        pending = Path(scratch) / archive.name
+        with zipfile.ZipFile(pending, "x", compression=zipfile.ZIP_DEFLATED, allowZip64=True) as package:
+            for path in (app, *sorted(app.rglob("*"))):
+                if path.is_symlink() or not (path.is_file() or path.is_dir()):
+                    raise ValueError(f"Unsupported signed app entry: {path}")
+                package.write(path, path.relative_to(app.parent))
+        subprocess.run(["unzip", "-tq", pending], check=True)
+        # Publish a complete file without replacing an earlier delivery.
+        os.link(pending, archive)
+
+
+def verify_delivery(archive, work):
+    subprocess.run(["unzip", "-q", archive, "-d", work], check=True)
+    subprocess.run(["codesign", "--verify", "--deep", "--strict", work / APP], check=True)
+    capacity("Verified extracted application", work)
+
+
 def release(work, destination):
     output = work / "app"
     env = dict(os.environ, DFC_SWIFT_SCRATCH_PATH=str(work / "build"), DFC_APP_OUTPUT_DIR=str(output))
@@ -34,11 +58,9 @@ def release(work, destination):
     subprocess.run(["codesign", "--verify", "--deep", "--strict", output / APP], check=True)
     capacity("Signed application", work)
     archive = destination / "Divine-Favored-Couple-macOS.zip"
-    if archive.exists() or archive.is_symlink():
-        raise FileExistsError(archive)
-    subprocess.run(["ditto", "-c", "-k", "--keepParent", output / APP, archive], check=True)
-    subprocess.run(["unzip", "-tq", archive], check=True)
+    archive_app(output / APP, archive)
     capacity("Verified archive", work)
+    return archive
 
 
 def clone_resource(source, target, staging):
@@ -129,10 +151,15 @@ def main():
     with tempfile.TemporaryDirectory(prefix=f"mac-{phase}-", dir=cache) as scratch:
         work = Path(scratch)
         if phase == "release":
-            release(work, Path(os.environ["RUNNER_TEMP"]))
+            archive = release(work, Path(os.environ["RUNNER_TEMP"]))
         else:
             game_tests(work, backend)
     capacity(f"After {phase} scratch cleanup", cache)
+    if phase == "release":
+        # Release the compiler graph and original bundle before expanding
+        # the archive to test exactly what players will receive.
+        with tempfile.TemporaryDirectory(prefix="mac-check-", dir=cache) as scratch:
+            verify_delivery(archive, Path(scratch))
 
 
 if __name__ == "__main__":
