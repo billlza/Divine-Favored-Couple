@@ -4,7 +4,8 @@ from math import cos, sin, tau, pi, exp
 from mathutils import Vector
 
 
-def sleeve(body, forearm, coat, trim, joint, elbow, wrist, side, phase, across, *, tied=False, layered=False, cuff_setback=0):
+def sleeve(body, forearm, coat, trim, joint, elbow, wrist, side, phase, across, *, tied=False, layered=False,
+           cuff_setback=0, turnback=0.):
     proximal = (elbow - joint).normalized()
     distal = (wrist - elbow).normalized()
     outward = Vector((1, 0, 0))
@@ -102,7 +103,12 @@ def sleeve(body, forearm, coat, trim, joint, elbow, wrist, side, phase, across, 
             (-0.084, 0.078, 0.039),
             (0, 0.078, 0.043),
         ):
-            lower.append(ring(elbow.lerp(wrist, t), distal, r, w, 0.43 + 0.57 * t))
+            # A setback at the wrist must not also shorten a sleeve that
+            # needs purchase under the upper layer during deep flexion.
+            centre = elbow.lerp(wrist, t)
+            if turnback:
+                centre += distal * (t * turnback)
+            lower.append(ring(centre, distal, r, w, 0.43 + 0.57 * t))
     elif body is forearm:
         upper.append(ring(elbow, bend, 0.093, 0.059, 0.407))
     else:

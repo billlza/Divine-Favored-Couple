@@ -2899,9 +2899,9 @@ public class RenderState: ObservableObject {
         let windDirZ = sin(windDirection)
         renderer.setWind(
             direction: SIMD3<Float>(windDirX, 0, windDirZ),
-            strength: windStrength
+            strength: windStrength * (1 - drape.stillAir)
         )
-        renderer.setWindTurbulence(0.3)
+        renderer.setWindTurbulence(0.3 * (1 - drape.stillAir))
         renderer.update(time: time, seconds: seconds, traveller: traveller, gaze: gaze, drape: drape)
     }
 

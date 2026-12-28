@@ -39,6 +39,26 @@ def roll_wrist(palm, origin):
             palm.points[i] = tuple(origin + Vector((x * taper, y * 0.331, z * taper)))
 
 
+def tuck_tail(palm, wrist, *, role="porter"):
+    """The fitted hand includes an old forearm cut. Roll that part inside
+    the flexible end of the jacket's wrist joint, keeping every fingertip
+    and the support surface on the other side of the wrist unchanged.
+    Source stations increase along the hand. Rigid scaling at each ring
+    keeps their order even as the two wrist bones flex independently.
+    """
+    from company import fittings
+
+    source=fittings(role)["hand"]
+    for i, (point, station) in enumerate(zip(palm.points,source[:,2],strict=True)):
+        after=.022-station
+        if after<=0:
+            continue
+        v=Vector(point)-wrist
+        scale=1.-.781*smooth(.0,.039,after)
+        depth=v.y/(1.+max(0.,v.y)/.0103)
+        palm.points[i]=tuple(wrist+Vector((scale*v.x,depth,scale*v.z)))
+
+
 def rest_surface(obj, offset):
     return BVHTree.FromPolygons(
         [v.co + offset for v in obj.data.vertices], [p.vertices[:] for p in obj.data.polygons]

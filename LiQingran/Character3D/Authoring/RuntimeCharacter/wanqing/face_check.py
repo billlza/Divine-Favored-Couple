@@ -103,6 +103,22 @@ def check_skin_charts(native, rest, charts):
     print(f"Checked {len(jumps)} skin joins, largest roughness step {jumps.max():.5f}")
 
 
+def check_lid_normals(face, rest, source, normals):
+    """The fitted lids should shade along the final fold, not across it."""
+    from .stage_face import field
+
+    triangles = np.array([t.vertices[:] for t in face.data.loop_triangles])
+    fitted = field(rest, triangles)
+    for side in "LR":
+        ids, _ = lid_patch(face, side)
+        edge = np.isin(source, ids)
+        check(len(np.unique(source[edge])) == len(ids), f"Missing lid normals on {side}")
+        dot = np.sum(fitted[source[edge]] * normals[edge], axis=1)
+        # Keep the component along the area normal larger than the
+        # tangential error even at the shared upper and lower margins.
+        check(np.all(dot > np.sqrt(.5)), f"Sideways lid normal on {side}: minimum cosine {dot.min():.4f}")
+
+
 def native_portrait(scene, native, manifest):
     """Recover each split UV and blink vector independently of the writer's vertex cache."""
     vertices, indices = read_mesh(native, manifest)
@@ -130,6 +146,8 @@ def native_portrait(scene, native, manifest):
             check(np.max(abs(offsets[:, :3] - travel[source])) <= 5.1e-7, f"Metal lost the blink on {name}")
             check(np.max(abs(offsets[:, 3] - lift[source, 1])) <= 5.1e-7 and np.max(abs(lift[source][:, [0, 2]])) < 5.e-7,
                   f"Metal lost the lid arc on {name}")
+            if name == eyelids.FACE and slot == 0:
+                check_lid_normals(obj, rest, source, vertices[stream][:, [4, 6, 5]] * (-1, 1, 1))
             if name == eyelids.FACE and slot in (0, 1):
                 charts.append((source, vertices[stream, 12:14]))
             packed[source] = offsets

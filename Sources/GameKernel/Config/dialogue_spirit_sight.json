@@ -1,0 +1,106 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "spirit_sight.start",
+      "lines": [
+        {
+          "id": "spirit_sight.start.note",
+          "speaker": "溙山",
+          "text": "顺着崖道往上，山岩间不时掠过一道光。"
+        }
+      ]
+    },
+    {
+      "id": "spirit_sight.steps",
+      "lines": [
+        {
+          "id": "spirit_sight.steps.note",
+          "speaker": "柱影",
+          "text": "陡坡之上，升仙柱的影子越过石崖，拖到了松树脚下。"
+        }
+      ]
+    },
+    {
+      "id": "spirit_sight.ribbon",
+      "lines": [
+        {
+          "id": "spirit_sight.ribbon.note",
+          "speaker": "得与失",
+          "text": "灌注功力之后，三个人的修为都上去了。隔着山风，已经听不到竞价的声音。"
+        }
+      ]
+    },
+    {
+      "id": "spirit_sight.fist",
+      "lines": [
+        {
+          "id": "spirit_sight.fist.note",
+          "speaker": "轻声示警",
+          "text": "清然皱着眉，手指一点点攥紧。她提醒师尊，升仙柱给人的好处也许另有代价。"
+        }
+      ]
+    },
+    {
+      "id": "spirit_sight.aside",
+      "lines": [
+        {
+          "id": "spirit_sight.aside.note",
+          "speaker": "不同之处",
+          "text": "和服丹药相比，提升功力本身看不出什么副作用。清然担心的是另一件事。"
+        }
+      ]
+    },
+    {
+      "id": "spirit_sight.threads",
+      "lines": [
+        {
+          "id": "spirit_sight.threads.note",
+          "speaker": "灵光",
+          "text": "灵光与灵气是两回事。一个人的天赋能以灵光显现，只有开了天眼的人才能看见。"
+        }
+      ]
+    },
+    {
+      "id": "spirit_sight.nose",
+      "lines": [
+        {
+          "id": "spirit_sight.nose.note",
+          "speaker": "透支",
+          "text": "三人的天赋已经被透支。陈怀安摸了摸鼻子，听懂了清然的意思。"
+        }
+      ]
+    },
+    {
+      "id": "spirit_sight.remember",
+      "lines": [
+        {
+          "id": "spirit_sight.remember.note",
+          "speaker": "遗憾",
+          "text": "眼下的修为涨了，往后的路却可能更难了。"
+        }
+      ]
+    },
+    {
+      "id": "spirit_sight.below",
+      "lines": [
+        {
+          "id": "spirit_sight.below.note",
+          "speaker": "松影",
+          "text": "风穿过回廊，崖道背面的松枝也在摇。"
+        }
+      ]
+    },
+    {
+      "id": "spirit_sight.out",
+      "lines": [
+        {
+          "id": "spirit_sight.out.note",
+          "speaker": "寒潭",
+          "text": "走到潭边，再回头就看不清崖顶的三个人了。"
+        }
+      ]
+    }
+  ]
+}

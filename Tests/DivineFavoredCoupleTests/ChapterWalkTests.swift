@@ -1301,7 +1301,7 @@ final class ChapterWalkTests: XCTestCase {
             let image = raw.transformed(by: transform)
             try recording?.append(image, context: context, color: srgb)
             guard let label else {
-                XCTAssertNotNil(recording)
+                _ = try XCTUnwrap(recording, "A frame without a still label must be part of a recording")
                 return []
             }
             var pixels = [UInt8](repeating: 0, count: 160 * 100 * 4)
@@ -1804,7 +1804,32 @@ final class ChapterWalkTests: XCTestCase {
                     performance: stage.performance)
                 if id.isObserver { XCTAssertTrue(stage.shown.camera.atEyeLevel) }
                 XCTAssertEqual(frame.showsTraveller, !stage.shown.camera.atEyeLevel)
-                XCTAssertEqual(frame.showsHeroine, id.needsHeroine && (!stage.shown.camera.atEyeLevel || id.hasIndependentHeroine))
+                let independent = id.needsHeroine && (!stage.shown.camera.atEyeLevel || id.hasIndependentHeroine)
+                if id == .arrayEdge {
+                    let atRidge = (stage.performance.age ?? 0) >= 12.5
+                    XCTAssertTrue(independent)
+                    XCTAssertEqual(frame.showsHeroine, !atRidge)
+                    let motion = try XCTUnwrap(scene.daylight.motion)
+                    let cast = JourneyActor(motion: motion, morph: scene.morph, frame: frame,
+                                            sun: scene.daylight.direction)
+                    let leaving = ["Chen | waist", "Qingran | carried sheath"]
+                    let entering = ["Lin Hao | feet"] + (0..<4).map { "Approach \($0) | landing" }
+                    for name in leaving + entering + ["Lin | waist"] {
+                        let track = try XCTUnwrap(motion.tracks.firstIndex { $0.name == name })
+                        let expected = name == "Lin | waist" || leaving.contains(name) != atRidge
+                        XCTAssertEqual(cast.opacity(for: .sequence, track: track), expected ? 1 : 0, name)
+                    }
+                    let soles = try XCTUnwrap(motion.soles)
+                    let printed = soles.compactMap { mark -> String? in
+                        guard let id = mark.track, cast.opacity(for: .sequence, track: id) > 0 else { return nil }
+                        return motion.tracks[id].name
+                    }
+                    XCTAssertEqual(printed.count, 4)
+                    XCTAssertEqual(printed.filter { $0.hasPrefix("Chen |") }.count, atRidge ? 0 : 2)
+                    XCTAssertEqual(printed.filter { $0 == "Lin Hao | feet" }.count, atRidge ? 2 : 0)
+                } else {
+                    XCTAssertEqual(frame.showsHeroine, independent)
+                }
                 let visible = try present(frame, label, nil)
                 if frame.showsHeroine {
                     let travelling: Set<CangyunWalkRoute.ID> = [.pingxiFlight, .pingxi, .hunterHouse]
@@ -1861,16 +1886,20 @@ final class ChapterWalkTests: XCTestCase {
         if id == .deadSite {
             try verifySearch(scene: scene, state: state, route: route, present: present)
         }
-        if id == .mountainPatrol {
+        if id == .mountainPatrol || id == .dragonLake || id == .quietReply || id == .spiritSight {
             try verifyRiver(scene: scene, state: state, route: route, present: present)
         } else {
             XCTAssertNil(scene.river)
         }
         if let study {
-            let loaded = [scene.morph?.cloth?.purpose, scene.morph?.expression?.purpose].compactMap { $0 }
+            let loaded = [scene.morph?.cloth?.purpose, scene.morph?.companionCloth?.purpose,
+                          scene.morph?.companionExpression?.purpose,
+                          scene.morph?.expression?.purpose].compactMap { $0 }
             XCTAssertEqual(loaded, study.morphs)
-            if id == .rovingHealers {
-                try verifyConsultation(scene: scene, state: state, route: route, present: present)
+            if id == .dragonLake {
+                try verifyDuelCloth(scene: scene, state: state, route: route, present: present)
+            } else if id == .rovingHealers || id == .intercept || id == .auction {
+                try verifyPairedShapes(scene: scene, state: state, route: route, present: present)
             } else if id == .soulVisit {
                 try verifyKitchen(scene: scene, state: state, route: route, present: present)
             }
@@ -2052,7 +2081,7 @@ final class ChapterWalkTests: XCTestCase {
     /// both boots of each actor to hold at surface height across that join.
     private func verifyProcessionRest(_ scene: CangyunRuntimeScene, route: CangyunWalkRoute) throws {
         let motion = try XCTUnwrap(scene.daylight.motion)
-        let pause = try XCTUnwrap(ChapterPerformance.cue(for: route.id)?.intermission)
+        let pause = try XCTUnwrap(ChapterPerformance.cue(for: route.id)?.intermissions.first)
         let contacts = try XCTUnwrap(motion.soles)
         let time = pause.seconds
         let pose = motion.pose(seconds: time)
@@ -2157,7 +2186,7 @@ final class ChapterWalkTests: XCTestCase {
         func shot(_ time: Float, _ world: CangyunRuntimeScene, reduced: Bool = false) throws -> WorldFrame {
             var event = ChapterPerformance(route: .bloodKiln)
             event.advance(distance: -3.31, seconds: 1.0 / 24)
-            event.advance(distance: -3.31, seconds: time)
+            event.advance(distance: -3.31, seconds: Double(time))
             let phase = try XCTUnwrap(event.phase(reduceMotion: reduced))
             let camera = try XCTUnwrap(world.inspection(
                 page: .encounter(prompt), guide: stage.guide, figure: figure, phase: phase))
@@ -2249,13 +2278,31 @@ final class ChapterWalkTests: XCTestCase {
                 lastAge = elapsed
                 XCTAssertEqual(spectator.walkCheckpoint, entry)
                 XCTAssertEqual(spectator.visit?.stage.performance.age, age)
-                if route.id == .soulVisit {
+                if route.id == .dragonLake {
+                    let pose = ChapterCharacter.Lakeside(at: elapsed)
+                    let actress = try XCTUnwrap(spectator.renderState.character3DRenderer)
+                    XCTAssertTrue(frame.showsHeroine)
+                    XCTAssertEqual(frame.figure.position, pose.position)
+                    XCTAssertEqual(try XCTUnwrap(actress.eyelids),
+                                   try XCTUnwrap(pose.drape(reduced: false).eyelids), accuracy: 0.0001)
+                } else if route.id == .soulVisit {
                     let pose = ChapterCharacter.Visit(at: elapsed)
                     let actress = try XCTUnwrap(spectator.renderState.character3DRenderer)
                     XCTAssertTrue(frame.showsHeroine)
                     XCTAssertEqual(frame.figure.position, pose.position)
                     XCTAssertEqual(try XCTUnwrap(actress.eyelids),
                                    try XCTUnwrap(pose.drape(reduced: false).eyelids), accuracy: 0.0001)
+                } else if route.id == .arrayEdge {
+                    let take = try XCTUnwrap(motion.heroine)
+                    let marks = try XCTUnwrap(take.marks)
+                    let tick = index + expected.lowerBound
+                    XCTAssertEqual(frame.showsHeroine, tick < 300)
+                    XCTAssertEqual(frame.figure.position, marks[tick])
+                    XCTAssertEqual(frame.figure.facing, take.facing, accuracy: 0.0001)
+                    if tick >= 292 {
+                        XCTAssertEqual(frame.figure.position.z - take.origin.z, 8 * LegacyLocomotion.walkStride,
+                                       accuracy: 0.0002)
+                    }
                 } else {
                     XCTAssertEqual(frame.figure.position, still.figure.position)
                 }
@@ -2516,8 +2563,37 @@ final class ChapterWalkTests: XCTestCase {
     private func verifyRiver(scene: CangyunRuntimeScene, state: RenderState,
                              route: CangyunWalkRoute, present: Present) throws {
         let river = try XCTUnwrap(scene.river)
-        let camera = try XCTUnwrap(scene.inspections["mountain_patrol.stream"])
-        let stage = try placed((1.437, 13.47, 1.194, -0.319), on: route)
+        let inspection: String, prefix: String, viewpoint: View, anchor: SIMD4<Float>
+        switch route.id {
+        case .mountainPatrol:
+            inspection = "mountain_patrol.stream"
+            prefix = "River_"
+            viewpoint = (1.437, 13.47, 1.194, -0.319)
+            anchor = [0.13, river.level, -15.301, 1]
+        case .dragonLake:
+            inspection = "dragon_lake.eddy"
+            prefix = "Lake_"
+            viewpoint = (3.187, 44.16, 2.431, -0.267)
+            anchor = [39, river.level, -2, 1]
+            XCTAssertEqual(river.level, 1.1, accuracy: 0.0001)
+        case .spiritSight:
+            inspection = "spirit_sight.out"
+            prefix = "Ravine_"
+            viewpoint = (5.17, 62.41, 1.217, -0.273)
+            anchor = [17.51, river.level, -63.71, 1]
+            XCTAssertEqual(river.level, 10.713, accuracy: 0.0001)
+        case .quietReply:
+            inspection = "quiet_reply.pool"
+            prefix = "Pond_"
+            viewpoint = (0.31, 17.61, 1.491, -0.367)
+            anchor = [4.78, river.level, -17.1, 1]
+            XCTAssertEqual(river.level, 5.913, accuracy: 0.0001)
+        default:
+            return XCTFail("Missing reflection control for \(route.id)")
+        }
+        let camera = try XCTUnwrap(scene.inspections[inspection])
+        let stage = try placed(viewpoint, on: route)
+        if route.id == .dragonLake { XCTAssertEqual(stage.performance.age, 15.5) }
         let control = CangyunRuntimeScene(
             walkway: route, vertices: scene.vertices, indices: scene.indices,
             materials: scene.materials, parts: scene.parts, batches: scene.batches,
@@ -2525,30 +2601,30 @@ final class ChapterWalkTests: XCTestCase {
             inspections: scene.inspections, mirror: scene.mirror, faceGuard: scene.faceGuard, morph: scene.morph, river: nil, lamp: scene.lamp)
         var light = state.godRayState
         light.enabled = false
-        func draw(_ subject: CangyunRuntimeScene, time: Double = 7) -> WorldFrame {
+        func draw(_ subject: CangyunRuntimeScene, time: Double = 7, from eye: CameraPose? = nil) -> WorldFrame {
             WorldFrame(ordinal: 17, interval: 1.0 / 60, ambienceSeconds: 0, ambienceTime: time,
                        figure: stage.prepareCharacter(in: state, scene: scene, time: time, seconds: 0),
-                       camera: camera, projection: .outdoor, scene: subject,
+                       camera: eye ?? camera, projection: .outdoor, scene: subject,
                        godRays: light, reduceMotion: false, performance: stage.performance)
         }
         let frame = draw(scene)
         let view = try frame.viewProjection(aspect: 1.6)
         let (mirror, virtualEye) = river.reflected(view, eye: camera.eye)
         XCTAssertEqual((virtualEye.y + camera.eye.y) / 2, river.level, accuracy: 0.00001)
-        let anchor = SIMD4<Float>(0.13, river.level, -15.301, 1)
         let a = view * anchor, b = mirror * anchor
         let ndc = SIMD2(a.x, a.y) / a.w * RiverReflection.border
         XCTAssertLessThan(simd_distance(ndc, SIMD2(b.x, b.y) / b.w), 0.00001)
-        let sky = try present(draw(control), "River_sky", nil)
-        let water = try present(frame, "River_bridge", nil)
-        let later = try present(draw(scene, time: 8.73), "River_current", nil)
-        let repeatView = try present(frame, "River_return", nil)
-        func different(_ other: [UInt8], rows: Range<Int>) -> Int {
+        let sky = try present(draw(control), prefix + "sky", nil)
+        let water = try present(frame, prefix + "bridge", nil)
+        let later = try present(draw(scene, time: 8.73), prefix + "current", nil)
+        let repeatView = try present(frame, prefix + "return", nil)
+        func different(_ other: [UInt8], reference: [UInt8]? = nil, rows: Range<Int>) -> Int {
+            let image = reference ?? water
             var total = 0
             for row in rows {
                 for column in 3..<157 {
                     let offset = (row * 160 + column) * 4
-                    if abs(Int(water[offset+1]) - Int(other[offset+1])) > 4 { total += 1 }
+                    if abs(Int(image[offset+1]) - Int(other[offset+1])) > 4 { total += 1 }
                 }
             }
             return total
@@ -2556,8 +2632,18 @@ final class ChapterWalkTests: XCTestCase {
         let reflection = different(sky, rows: 73..<99)
         let current = different(later, rows: 73..<99)
         let rest = different(repeatView, rows: 0..<100)
-        let dry = different(sky, rows: 0..<32)
-        print("Mountain stream · reflection", reflection, "· ripple", current, "· repeat", rest, "· dry", dry)
+        let dry: Int
+        if route.id == .quietReply {
+            // The downward view contains only water. Turn the same scene
+            // toward the gallery to measure a truly dry strip above it.
+            let gallery = try XCTUnwrap(scene.inspections["quiet_reply.reply"])
+            let off = try present(draw(control, from: gallery), "Pond_galleryOff", nil)
+            let on = try present(draw(scene, from: gallery), "Pond_galleryOn", nil)
+            dry = different(off, reference: on, rows: 0..<32)
+        } else {
+            dry = different(sky, rows: 0..<32)
+        }
+        print(route.id.rawValue, "· reflection", reflection, "· ripple", current, "· repeat", rest, "· dry", dry)
         XCTAssertGreaterThan(reflection, 300)
         XCTAssertGreaterThan(current, 70)
         XCTAssertLessThan(rest, 10)
@@ -2640,7 +2726,7 @@ final class ChapterWalkTests: XCTestCase {
             }
         }
         let start: Float
-        if let pause = cue.intermission, plan.0.distance >= pause.resumeAt {
+        if let pause = cue.intermissions.last(where: { plan.0.distance >= $0.resumeAt }) {
             start = pause.seconds
         } else {
             start = 0

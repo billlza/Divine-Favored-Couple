@@ -102,6 +102,7 @@ struct CharacterNativePackage: Decodable {
     let materials: [Material]
     let travelCloth: TravelCloth?
     let parts: [Part]
+    let stageFace: StageFace.Record?
 
     enum PackageError: Error, LocalizedError {
         case missing
@@ -118,7 +119,9 @@ struct CharacterNativePackage: Decodable {
         guard let url = AppResources.bundle.url(forResource: "liqingran.native", withExtension: "json") else {
             throw PackageError.missing
         }
-        return try load(manifestURL: url, device: device)
+        let asset = try load(manifestURL: url, device: device)
+        guard asset.stageFace != nil else { throw PackageError.invalid("missing bundled facial performance") }
+        return asset
     }
 
     static func load(manifestURL: URL, device: MTLDevice) throws -> CharacterAsset {
@@ -227,6 +230,9 @@ struct CharacterNativePackage: Decodable {
         try rigData.validate()
         let grouped = try submeshes(vertexData, indexData)
         let soles = try validateGeometry(vertexData, bones: rigData.bones)
+        // Historical stand-alone packs predate the scripted face. The
+        // shipped cast is checked for this capability in loadBundled.
+        let expressions = try stageFace.map { try StageFace($0, package: self, indices: indexData, device: device) }
         guard let vb = device.makeBuffer(bytes: [UInt8](vertexData), length: vertexData.count),
               let ib = device.makeBuffer(bytes: [UInt8](indexData), length: indexData.count) else {
             throw PackageError.invalid("GPU mesh allocation")
@@ -294,7 +300,8 @@ struct CharacterNativePackage: Decodable {
                     sizeBytes: Int64($0.sizeBytes), sha256: $0.sha256)
             }, requiredRuntimeFileCount: files.count, requiredRuntimeBytes: Int64(files.reduce(0) { $0 + $1.sizeBytes }))
         return try CharacterAsset(descriptor: descriptor, manifestURL: manifestURL, assetRoot: root,
-            materialSurfaceById: surfaces, meshLODs: [0: mesh], authoredRig: rigData, authoredMaterials: authored, soles: soles)
+            materialSurfaceById: surfaces, meshLODs: [0: mesh], authoredRig: rigData, authoredMaterials: authored,
+            soles: soles, stageFace: expressions)
     }
 
     /// The byte counts were checked against the manifest before reading either file.

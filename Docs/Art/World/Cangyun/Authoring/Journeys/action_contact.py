@@ -585,6 +585,22 @@ def verify_action(scene, name):
         from herb_gatherers import departure
 
         departure(scene)
+    elif name == "summit_post":
+        from summit_checks import landing
+
+        landing(scene)
+    elif name == "hunt_briefing":
+        from brief_checks import hanging_map
+
+        hanging_map(scene)
+    elif name == "soul_bloom":
+        import orchid_checks
+
+        orchid_checks.bloom(scene)
+    elif name == "dragon_lake":
+        from lake_checks import lake
+
+        lake(scene)
     elif name == "soul_visit":
         from shelter_checks import delivery
 

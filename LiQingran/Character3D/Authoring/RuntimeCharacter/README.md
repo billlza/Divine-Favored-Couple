@@ -23,9 +23,16 @@
 
 两套演出以 `Qingran.usdc`、`QingranFlute.usdc` 和同层的 `textures/` 作为整体分发。[导出程序](wanqing/actor_layers.py)保留 Blender 导出的原始 USDC 与 PNG 字节。同名纹理须逐字节一致。每套表演的文件清单和摘要写入 `PortraitLayers.json`，OpenUSD 逐项校验绑定，SceneKit 在应用包内读取对应的绝对文件路径。更新时应一起替换两份角色场景、纹理目录和清单。旧版角色 USDZ 会触发构建失败，五个独立布景仍使用 USDZ。
 
+## 眼角与表情
+
+[内眼角](wanqing/portrait.py)的褶皱会改变面部法线。改形后先重算法线，再拆分 UV、烘焙和导出。用 [眼睑检查](wanqing/face_check.py)比对两侧的最终法线与网格、闭眼时的眼睑与眼球间隙。行走角色的 [表情导出](wanqing/stage_face.py)按最终顶点顺序写入三套位移与旋转，位移单位为微米，旋转向量单位为万分之一弧度。改变拆点或顶点顺序后需要连同表情重建。
+
+[泪膜](wanqing/dermis.py)沿下眼睑与内眼角取样。[皮肤贴图导出](wanqing/surfaces.py)在 `SkinResponse.png` 的透明通道写入干燥程度，白色表示干燥。[行走材质](../../../../Sources/DivineFavoredCoupleApp/Rendering/Shaders.metal)和[雨夜、溪畔材质](../../../../Sources/DivineFavoredCoupleApp/Rendering/RainStage/RainLights.swift)都用 `1 - alpha` 控制反射。保留四个独立通道，禁止预乘或丢弃透明通道。复拍时对照顺光、逆光和闭眼帧，分别检查反光的位置与眼角的色泽。
+
 ## 眉间发束、鼻翼与河畔宽袖
 
 - [额发](wanqing/forelocks.py)在同一条发冠弧线下分成 28 束。根部按深度分层，短发在接近眉线时才从长束分离。[散发](wanqing/fringe.py)随发束末段转弯，转头和皱眉时要重新检查睫毛与发梢的距离。
+- [眉间留隙](wanqing/contacts.py)在重开模型后检查眉毛、发束与内衬，并沿两种对角线检查表面相交。[行走风场检查](../../../../Docs/Art/World/Cangyun/Authoring/Journeys/arena_clearance.py)读取实际导出的三角形和发梢权重，按风场位移范围检查内衬与额发。它只覆盖指定表面，发束之间的交叠和转头时的亮度变化还需查看游戏回放。
 - [鼻翼](wanqing/planes.py)在头部局部坐标中修形，单位为毫米。鼻孔两角下垂，中央成拱。下缘沿表面法线平滑，各种口型共用同一份位移。[皮肤贴图](wanqing/dermis.py)在原始烘焙坐标中采样。鼻翼背光面的颜色和粗糙度连续变化，鼻孔开口保留几何深度。
 - 河畔演出的右袖由 [Trailing silk R 和 Silk corner R](wanqing/breeze.py) 依次带动。后一个关节只接收相对前一个关节的旋转差。两者的蒙皮权重之和等于这块布原有的受风权重，单个顶点最多受四个关节影响。腰绦沿用前一个关节。行走角色的 60 个关节和原绑定保持不变。
 - [动作曲线](wanqing/silk_motion.py)在 24 秒内闭合，外角比肘下晚四分之一秒转向。修改衣褶后，先在定型的袖片上重新计算权重，再运行 `verify_wanqing.py` 检查 577 帧中的接触、翻面、法线与 USD 回读位置。`WanqingRenderingTests.testTheBrocadeTurnsWithTheBreezeAndClosesTheLoop` 通过游戏内的 SceneKit 骨架确认袖角有相对运动，两节都能回到循环起点。

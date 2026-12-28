@@ -141,13 +141,13 @@ def robe(x, y, z):
 HEAD_PITCH = 1.797
 
 
-def reach_stone(objects):
+def reach_stone(objects, label="Zhou", *, pitch=HEAD_PITCH):
     """Find the spine angle for the actual head topography, including hair."""
-    parts = [p for p in objects if p.type == "MESH" and p.name.startswith("Zhou | ")]
+    parts = [p for p in objects if p.type == "MESH" and p.name.startswith(label + " | ")]
     pts = np.array([v.co[:] for p in parts for v in p.data.vertices])
     if len(pts) < 100:
         raise ValueError("Missing portrait")
-    low = ((pts[:, 1] - NECK.y) * sin(HEAD_PITCH) + (pts[:, 2] - NECK.z) * cos(HEAD_PITCH)).min()
+    low = ((pts[:, 1] - NECK.y) * sin(pitch) + (pts[:, 2] - NECK.z) * cos(pitch)).min()
     pelvis = gesture(3.541).settle.z + PIVOT.z
 
     def margin(angle):

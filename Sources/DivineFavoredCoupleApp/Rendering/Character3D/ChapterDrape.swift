@@ -9,12 +9,23 @@ struct ChapterDrape {
     let reach: Float
     let still: Bool
     var strike: Float = 0
-    var recovery: ChapterTake.Sample?
+    var take: ChapterTake.Sample?
     /// Absolute closure for an authored hold. Other chapters retain the
     /// natural blink driven by the ambient clock.
     var eyelids: Float?
+    /// Fitted brow, speech and expression deltas, evaluated in the neutral mesh.
+    var stageWeights = SIMD3<Float>.zero
     /// Transient light at the moment of the Golden Core breakthrough.
     var awakening: Float = 0
+    /// Local cheek colour follows the reversible chapter clock.
+    var blush: Float = 0
+    /// The same wind envelope drives the loose hair and the mountain pines.
+    /// Unlike shelter, it has no effect on the bind shape at the nape.
+    var stillAir: Float = 0
+
+    static func calm(at time: Float) -> Float {
+        simd_smoothstep(8.317, 10.531, time)
+    }
 
     static let openAir = ChapterDrape(shelter: 0, reach: 0, still: false)
 
@@ -57,12 +68,12 @@ struct ChapterDrape {
     /// Model metres. The leading knee and the trailing shoe set opposite
     /// sides of the skirt. The waistband remains at the animated root.
     func skirt(in world: [simd_float4x4], joints: Joints, height: Float) -> SIMD4<Float> {
-        guard let recovery else { return .zero }
+        guard let take, take.clip.name == ChapterTake.Performance.recovery.rawValue else { return .zero }
         let hip = world[0].columns.3
         let knee = min(world[joints.leftKnee].columns.3.z, world[joints.rightKnee].columns.3.z)
         let ankle = max(world[joints.leftShoe].columns.3.z, world[joints.rightShoe].columns.3.z)
         return SIMD4(max(0, height - hip.y), max(0, hip.z - knee - 0.024), max(0, ankle - hip.z - 0.088), 1)
-            * recovery.influence
+            * take.influence
     }
 
     static let lowerLayers: Set<String> = ["Tailored skirt_0", "Tailored sheer_0",

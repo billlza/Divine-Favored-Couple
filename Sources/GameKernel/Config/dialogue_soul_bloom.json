@@ -1,0 +1,66 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "soul_bloom.garden",
+      "lines": [
+        {
+          "id": "soul_bloom.garden.note",
+          "speaker": "九转灵兰",
+          "text": "露珠从叶尖滑进土里。药圃里，师尊盯着那株九转灵兰，想了个出其不意的法子。"
+        }
+      ]
+    },
+    {
+      "id": "soul_bloom.roots",
+      "lines": [
+        {
+          "id": "soul_bloom.roots.note",
+          "speaker": "猝不及防",
+          "text": "陈怀安捉住几片长叶，猛地把整株灵兰拔了起来。灵兰吓得尖叫，叶子纷纷往下缩，想把露在外面的根藏起来。"
+        }
+      ]
+    },
+    {
+      "id": "soul_bloom.aside",
+      "lines": [
+        {
+          "id": "soul_bloom.aside.note",
+          "speaker": "暂放",
+          "text": "叶子还紧紧护着根。陈怀安把九转灵兰先搁在一旁。"
+        }
+      ]
+    },
+    {
+      "id": "soul_bloom.soul",
+      "lines": [
+        {
+          "id": "soul_bloom.soul.note",
+          "speaker": "龙魂",
+          "text": "虚影一点点凝实。龙气和凶兽的气息相互吸引，连天魔功也自行运转起来。"
+        }
+      ]
+    },
+    {
+      "id": "soul_bloom.cocoon",
+      "lines": [
+        {
+          "id": "soul_bloom.cocoon.note",
+          "speaker": "凝血茧",
+          "text": "暗红的薄膜渐渐把陈怀安裹了起来。龙气与凶兽之气在茧中一前一后旋转，首尾恰好接在一起。"
+        }
+      ]
+    },
+    {
+      "id": "soul_bloom.thread",
+      "lines": [
+        {
+          "id": "soul_bloom.thread.note",
+          "speaker": "天魔功",
+          "text": "天魔功第一卷，凝血茧。借妖魔邪祟的血肉炼体，直至肌肤也坚韧无比。"
+        }
+      ]
+    }
+  ]
+}

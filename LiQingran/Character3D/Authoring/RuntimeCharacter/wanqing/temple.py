@@ -7,7 +7,7 @@ from mathutils.bvhtree import BVHTree
 
 from . import feather, hairline
 from .binding import positions
-from .comb import CRANIUM, temple_uv
+from .comb import CRANIUM, settle_temples, temple_uv
 from .geometry import fibres, unit
 from .hairline import STATIONS, SWEEP_ROWS
 from .loom import smooth
@@ -109,7 +109,7 @@ def follow_crown(grid, crown, binding):
     arc = front[:, None] * smooth(.0, .127, t) * smooth(.73, .45, t)
     for _ in range(4):
         grid[:, 1:-1] += .218 * arc[:, 1:-1, None, None] * (grid[:, :-2] + grid[:, 2:] - 2. * grid[:, 1:-1])
-    return hairline.comb_sweep(grid)
+    return settle_temples(hairline.comb_sweep(grid))
 
 
 def _comb_wisps(paths, dressed, normal, curl, phase, u):

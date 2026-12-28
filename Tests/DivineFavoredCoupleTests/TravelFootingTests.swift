@@ -12,6 +12,76 @@ final class TravelFootingTests: XCTestCase {
         try checkContact(calibrated: true)
     }
 
+    /// The chapter boots are independent of the observer. Compare the
+    /// skinned output (including the two millimetre solver lift) with the
+    /// actual boards of the gallery and the flat top of the rock shelf.
+    func testChapterSolesAtEveryFrameAndHalfFrame() throws {
+        struct Packet: Decodable { let motion: JourneyMotion }
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let asset = try CharacterNativePackage.loadBundled(device: device)
+        let actor = try Character3DRenderer(device: device, asset: asset)
+        let player = try XCTUnwrap(actor.authoredRigPlayer)
+        let mesh = try XCTUnwrap(asset.mesh(forLOD: 0)?.getMesh(.innerRobe))
+        let samples = try soles(in: mesh, bones: player.rig.bones)
+        let pipeline = try probe(device)
+        let queue = try XCTUnwrap(device.makeCommandQueue())
+        let stance = LocomotionAnimator(clips: try LegacyLocomotion.walkOnly())
+        let bytes = samples.count * MemoryLayout<SIMD4<Float>>.stride
+        let input = try XCTUnwrap(samples.withUnsafeBytes { storage in
+            device.makeBuffer(bytes: try XCTUnwrap(storage.baseAddress), length: storage.count)
+        })
+        let floors: [(CangyunWalkRoute.ID, Float)] = [(.quietReply, 6.37177), (.arrayEdge, 18.67), (.silentPeak, 23.671),
+                                                 (.spiritSight, 19.21)]
+        for (id, floor) in floors {
+            let route = try CangyunWalkRoute.load(id)
+            let url = try XCTUnwrap(AppResources.bundle.url(forResource: id.rawValue + ".runtime", withExtension: "json"))
+            let motion = try JSONDecoder().decode(Packet.self, from: Data(contentsOf: url)).motion
+            let take = try XCTUnwrap(motion.heroine)
+            try take.validate(expecting: XCTUnwrap(id.armature))
+            let count = 2 * take.clip.frames.count - 1
+            let output = try XCTUnwrap(device.makeBuffer(length: bytes * count, options: .storageModeShared))
+            let command = try XCTUnwrap(queue.makeCommandBuffer())
+            let encoder = try XCTUnwrap(command.makeComputeCommandEncoder())
+            encoder.setComputePipelineState(pipeline)
+            encoder.setBuffer(input, offset: 0, index: 0)
+            var lowestRaw = Float.infinity
+            for i in 0..<count {
+                let sample = try XCTUnwrap(take.sample(at: Float(i) / 48))
+                let point = take.position(for: sample)
+                var drape = ChapterDrape.openAir
+                drape.take = sample
+                let pose = stance.pose(at: point, facing: take.facing)
+                actor.update(time: Double(i) / 48, seconds: 0, traveller: pose, gaze: .ahead, drape: drape)
+                let feet = try XCTUnwrap(player.footing)
+                var state = CharacterUniforms()
+                state.modelMatrix = CharacterPlacement.model(at: point, facing: take.facing, metreCoordinates: true)
+                state.footing = feet.fit(route.grade(near: -point.z), model: state.modelMatrix)
+                lowestRaw = min(lowestRaw, 0.002 - state.footing.correction.z)
+                encoder.setBytes(&state, length: MemoryLayout<CharacterUniforms>.stride, index: 1)
+                encoder.setBytes(player.buffer.contents(), length: player.buffer.length, index: 2)
+                encoder.setBuffer(output, offset: i * bytes, index: 3)
+                encoder.dispatchThreads(MTLSize(width: samples.count, height: 1, depth: 1),
+                                        threadsPerThreadgroup: MTLSize(width: pipeline.threadExecutionWidth, height: 1, depth: 1))
+            }
+            encoder.endEncoding()
+            command.commit()
+            command.waitUntilCompleted()
+            if let error = command.error { throw error }
+            XCTAssertEqual(command.status, .completed)
+            let result = output.contents().bindMemory(to: SIMD4<Float>.self, capacity: samples.count * count)
+            var range = SIMD2<Float>(.infinity, -.infinity)
+            for tick in 0..<count {
+                var gap = Float.infinity
+                for j in samples.indices { gap = min(gap, result[tick * samples.count + j].y - floor) }
+                XCTAssertEqual(gap, take.origin.y + 0.002 - floor, accuracy: 0.00014, "\(id) at \(tick)/48")
+                range = SIMD2(min(range.x, gap), max(range.y, gap))
+            }
+            print("Metal soles", id, count, "samples, raw low", lowestRaw, "final gap", range)
+            XCTAssertGreaterThan(range.x, 0)
+            XCTAssertLessThan(range.y, 0.0022)
+        }
+    }
+
     private func checkContact(calibrated: Bool) throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let asset = try CharacterNativePackage.loadBundled(device: device)

@@ -24,6 +24,21 @@ from packing import pack
 
 
 ART = {
+    "orchid_house": ("soul_bloom",),
+    "briefing": ("hunt_briefing",),
+    "summit_landing": ("summit_post",),
+    "wisteria": ("quiet_reply",),
+    "array_edge": ("array_edge",),
+    "silent_peak": ("silent_peak",),
+    "intercept": ("intercept",),
+    "golden_lake": ("dragon_lake",),
+    "returned_gift": ("returned_gift",),
+    "star_chart": ("star_chart",),
+    "auction": ("auction",),
+    "spirit_sight": ("spirit_sight",),
+    "reversed_rite": ("reversed_rite",),
+    "ember_arm": ("ember_arm",),
+    "osaka_height": ("osaka_height",),
     "visitation": ("soul_visit",),
     "hearth_memory": ("pepper_memory",),
     "mountain_medicine": ("roving_healers",),

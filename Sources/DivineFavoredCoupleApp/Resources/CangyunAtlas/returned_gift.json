@@ -1,0 +1,88 @@
+{
+  "eye": [
+    1.667,
+    15.38,
+    2.78
+  ],
+  "aim": [
+    4.391,
+    15.032,
+    -0.44
+  ],
+  "lens": 46,
+  "far": 1900,
+  "fog": 154.09836065573768,
+  "sun": [
+    -0.8592200512438343,
+    0.4957699695676923,
+    -0.12630534753284361
+  ],
+  "sunColor": [
+    1.0,
+    0.8996282527881041,
+    0.8438661710037175
+  ],
+  "sunPower": 3.8467,
+  "lamps": [
+    {
+      "position": [
+        4.741000175476074,
+        15.837289810180664,
+        0.7569999694824219
+      ],
+      "color": [
+        1.2100000381469727,
+        0.8709999918937683,
+        0.5709999799728394
+      ],
+      "power": 51.61600112915039
+    },
+    {
+      "position": [
+        4.181000232696533,
+        15.164290428161621,
+        0.3440000116825104
+      ],
+      "color": [
+        0.38999998569488525,
+        0.7310000061988831,
+        1.2899999618530273
+      ],
+      "power": 26.591999053955078
+    }
+  ],
+  "horizon": [
+    0.47,
+    0.562,
+    0.63
+  ],
+  "sky": "returned_gift.sky.png",
+  "tiles": [
+    "Chapter_lamp.png",
+    "brown_mud_leaves_01_diff_2k_28775851a8e9.png",
+    "brown_mud_leaves_01_disp_1k_281ab4c83dbd.png",
+    "chinese_cedar_bark_diff_2k_c1ed657a51d6.png",
+    "chinese_cedar_bark_disp_1k_68e7abfdb0bd.png",
+    "grey_stone_path_diff_2k_8e6a033814cf.png",
+    "grey_stone_path_disp_2k_f4c4bc46f7bf.png",
+    "hessian_380_diff_1k_4b7d3648d1bb.png",
+    "hessian_380_disp_1k_b499de728dce.png",
+    "marble_cliff_04_diff_4k_522c893daf37.png",
+    "marble_cliff_04_disp_2k_ed83d08ede99.png",
+    "rock_01_diff_2k_431369d46637.png",
+    "rock_01_diff_2k_434c5a837f50.png",
+    "rock_01_diff_2k_87f3f21ed5bd.png",
+    "rock_01_diff_2k_911618d8c329.png",
+    "rock_01_disp_1k_082b773cd3b6.png",
+    "rock_01_disp_1k_1b0620646cba.png",
+    "rock_01_disp_1k_3cb0a9ff2a25.png",
+    "rock_01_disp_1k_a62307812c6e.png",
+    "rock_wall_02_diff_2k_071921885276.png",
+    "rock_wall_02_disp_1k_6e8ac9707016.png",
+    "rough_wood_diff_2k_1113ad3beb97.png",
+    "rough_wood_diff_2k_5addc827a106.png",
+    "rough_wood_disp_1k_23c2bd362d3a.png",
+    "rough_wood_disp_1k_3d9e2428073f.png"
+  ],
+  "geometryLayer": "Layers/returned_gift.usdc"
+}

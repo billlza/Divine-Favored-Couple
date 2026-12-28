@@ -13,8 +13,8 @@ SIZE = 1024
 
 # The realtime chart sits on the outer cornea. Allow for the apparent
 # projection of the recessed iris and its wider pupil in shade.
-MAGNIFICATION = .935
-PUPIL_IN_SHADE = 1.24
+MAGNIFICATION = .919
+PUPIL_IN_SHADE = 1.30
 
 
 def stroma(turns, radius, pupil):
@@ -42,14 +42,14 @@ def stroma(turns, radius, pupil):
     ray = periodic(rng, turns - .017 * across, 35)
     grain = (.18 * bundle + .26 * ray + .48 * fibres + .49 * ridges
              - .46 * crypts + .09 * rings + .28 * weave)
-    falloff = 1. - .849 * smooth(.689, .967, radius + .061 * fibres + .048 * bundle)
+    falloff = 1. - .857 * smooth(.664, .969, radius + .078 * fibres + .053 * bundle)
     # A warm band of fibres radiates out from the pupil. Its irregular
     # edge follows the collarette and recedes into the cooler limbus.
     copper = 1. - smooth(.46, .79, radius + .068 * fibres)
-    pigment = np.array([.0561, .0357, .0223]) + grain[..., None] * [.097, .061, .036]
+    pigment = np.array([.0552, .0369, .0246]) + grain[..., None] * [.097, .061, .036]
     pigment += copper[..., None] * [.0023, .00098, -.0029]
     edge = pupil + .003 * bundle + .0036 * roots
-    margin = smooth(edge - .018, edge + .045, radius)
+    margin = smooth(edge - .022, edge + .072, radius)
     return .0019 + np.maximum(pigment, .001) * (falloff * margin)[..., None]
 
 
@@ -93,7 +93,7 @@ def globe(iris_diameter, pupil_diameter):
     cover = smooth(-.0015, .0044, y)
     # Broad falloff towards the folded corners. Preserve the lighter
     # shoulder of the sclera between those folds and the iris.
-    shade = (.852 - .265 * tide) * (1. - .702 * cover) * (1. - .482 * corner)
+    shade = (.834 - .219 * tide) * (1. - .702 * cover) * (1. - .482 * corner)
     # Peripheral conjunctiva at the canthi. The fitted lids occlude
     # the flanks of the globe long before they shade the limbus.
     fold = smooth(.0082, .0129, np.abs(x))
@@ -105,7 +105,7 @@ def globe(iris_diameter, pupil_diameter):
     limbus = r + .017 * periodic(rim, turns, 43) + .013 * periodic(rim, turns, 11)
     # Diffusion broadens the transition under the lid. The lower arc
     # retains a narrow brown edge above the tear film.
-    transition = smooth(.935 - .035 * cover, 1.185 + .09 * cover, limbus)
+    transition = smooth(.940 - .043 * cover, 1.191 + .085 * cover, limbus)
     if transition.shape != iris.shape[:2]:
         raise ValueError("Limbal opacity must be scalar per texel")
     return iris + (white * shade[..., None] - iris) * transition[..., None]

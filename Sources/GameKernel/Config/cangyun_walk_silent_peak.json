@@ -1,0 +1,36 @@
+{
+  "version": 3,
+  "id": "silent_peak",
+  "spawn": {
+    "x": -2.941,
+    "distance": -46.713
+  },
+  "pavingStartsAt": -18.711,
+  "stations": [
+    {"distance": -51, "left": -5.558, "right": -1.124, "height": 14.127, "district": "暮岭 · 归鸟"},
+    {"distance": -46, "left": -5.052, "right": -0.91, "height": 15.141},
+    {"distance": -41, "left": -3.192, "right": 0.57, "height": 16.731},
+    {"distance": -35, "left": 0.054, "right": 3.74, "height": 18.417, "district": "松径 · 初月"},
+    {"distance": -29, "left": 0.269, "right": 4.351, "height": 20.317},
+    {"distance": -23, "left": -2.342, "right": 1.4, "height": 22.331, "district": "山阶 · 晚风"},
+    {"distance": -18, "left": -3.588, "right": -0.046, "height": 23.671},
+    {"distance": -12, "left": -3.188, "right": 0.646, "height": 23.671},
+    {"distance": -7, "left": -1.837, "right": 1.837, "height": 23.671, "district": "月下 · 两步"},
+    {"distance": -3, "left": -1.873, "right": 1.873, "height": 23.671},
+    {"distance": 1, "left": -2.017, "right": 2.017, "height": 23.671},
+    {"distance": 3, "left": -1.817, "right": 1.817, "height": 23.671, "district": "崖口 · 风止"},
+    {"distance": 6, "left": -2.574, "right": 1.172, "height": 23.671},
+    {"distance": 10, "left": -2.992, "right": 0.73, "height": 23.671, "district": "断崖 · 悬空"},
+    {"distance": 14, "left": -1.521, "right": 2.541, "height": 23.671},
+    {"distance": 18, "left": -0.01, "right": 4.272, "height": 23.671, "district": "回望 · 松涛"},
+    {"distance": 25, "left": 1.014, "right": 4.772, "height": 22.861},
+    {"distance": 31, "left": 0.205, "right": 4.077, "height": 21.311},
+    {"distance": 36, "left": -1.803, "right": 2.065, "height": 19.913, "district": "幽谷 · 归路"},
+    {"distance": 41, "left": -3.414, "right": -0.072, "height": 19.317},
+    {"distance": 47, "left": -3.6, "right": 0.366, "height": 18.83},
+    {"distance": 53, "left": -0.65, "right": 3.512, "height": 19.53, "district": "灯影 · 半山"},
+    {"distance": 59, "left": 0.36, "right": 4.902, "height": 20.72},
+    {"distance": 65, "left": -0.637, "right": 3.599, "height": 22.071, "district": "峰回 · 远眺"},
+    {"distance": 72, "left": -1.58, "right": 2.842, "height": 23.213}
+  ]
+}

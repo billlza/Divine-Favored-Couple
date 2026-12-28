@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "id": "ember_arm",
+  "spawn": {
+    "x": 3.717,
+    "distance": -52.517
+  },
+  "pavingStartsAt": -26.31,
+  "stations": [
+    {"distance": -58, "left": 1.531, "right": 5.089, "height": 19.43, "district": "松顶 · 阵后"},
+    {"distance": -53, "left": 1.797, "right": 5.623, "height": 19.87},
+    {"distance": -48, "left": 2.538, "right": 6.284, "height": 20.11},
+    {"distance": -43, "left": 2.54, "right": 6.202, "height": 20.137, "district": "松坡 · 震痕"},
+    {"distance": -38, "left": 1.426, "right": 5.008, "height": 19.919},
+    {"distance": -32, "left": -0.613, "right": 2.847, "height": 19.533},
+    {"distance": -26, "left": -2.4, "right": 0.974, "height": 18.91, "district": "石阶 · 余火"},
+    {"distance": -22, "left": -2.794, "right": 0.64, "height": 18.651},
+    {"distance": -17, "left": -2.401, "right": 0.939, "height": 18.31},
+    {"distance": -13, "left": -2.162, "right": 1.22, "height": 18.31, "district": "警戒线 · 焰起"},
+    {"distance": -8, "left": -1.943, "right": 1.603, "height": 18.31},
+    {"distance": -4, "left": -1.5, "right": 1.734, "height": 18.31},
+    {"distance": -1, "left": -1.613, "right": 1.847, "height": 18.31, "district": "阵前 · 再生"},
+    {"distance": 2, "left": -1.44, "right": 2.062, "height": 18.31},
+    {"distance": 5, "left": -1.239, "right": 2.221, "height": 18.31, "district": "剑痕 · 余劲"},
+    {"distance": 9, "left": -1.546, "right": 1.84, "height": 18.31},
+    {"distance": 13, "left": -2.33, "right": 1.108, "height": 18.31},
+    {"distance": 18, "left": -2.701, "right": 0.919, "height": 18.31, "district": "山壁 · 灰烬"},
+    {"distance": 22, "left": -1.657, "right": 1.803, "height": 18.31},
+    {"distance": 27, "left": -0.183, "right": 3.603, "height": 18.31},
+    {"distance": 31, "left": 0.261, "right": 4.001, "height": 18.31, "district": "坡道 · 冷却"},
+    {"distance": 37, "left": -0.466, "right": 3.3, "height": 17.31},
+    {"distance": 43, "left": -1.242, "right": 2.384, "height": 16.617},
+    {"distance": 48, "left": -2.787, "right": 0.845, "height": 15.313, "district": "栈桥 · 灯火"},
+    {"distance": 54, "left": -5.104, "right": -1.242, "height": 14.303},
+    {"distance": 60, "left": -5.334, "right": -1.5, "height": 13.313},
+    {"distance": 66, "left": -3.143, "right": 0.803, "height": 11.773, "district": "谷底 · 夜风"},
+    {"distance": 71, "left": -1.202, "right": 2.544, "height": 10.731},
+    {"distance": 77, "left": -1.0, "right": 2.874, "height": 9.33}
+  ]
+}

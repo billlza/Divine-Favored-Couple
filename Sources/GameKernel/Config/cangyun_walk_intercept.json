@@ -1,0 +1,43 @@
+{
+  "version": 3,
+  "id": "intercept",
+  "spawn": {
+    "x": -3.371,
+    "distance": -40.181
+  },
+  "pavingStartsAt": -21.716,
+  "roofs": [
+    {
+      "near": -16.9,
+      "far": 17.2,
+      "height": 13.301
+    }
+  ],
+  "stations": [
+    {"distance": -46, "left": -5.407, "right": -1.133, "height": 5.177, "district": "旧街 · 夜灯"},
+    {"distance": -38, "left": -5.54, "right": -1.08, "height": 5.171},
+    {"distance": -33, "left": -4.188, "right": -0.246, "height": 5.223, "district": "外廊 · 灯下"},
+    {"distance": -29, "left": -2.487, "right": 1.253, "height": 5.617},
+    {"distance": -24, "left": -1.417, "right": 2.043, "height": 7.331, "district": "登楼 · 长阶"},
+    {"distance": -16, "left": -1.417, "right": 2.043, "height": 10.137},
+    {"distance": -12, "left": -1.713, "right": 1.713, "height": 10.137, "district": "旧楼 · 印版"},
+    {"distance": -7, "left": -1.637, "right": 1.637, "height": 10.137},
+    {"distance": -5, "left": -1.637, "right": 1.637, "height": 10.137, "district": "隔间 · 消息"},
+    {"distance": -2, "left": -1.427, "right": 1.427, "height": 10.137},
+    {"distance": 1, "left": -1.471, "right": 1.471, "height": 10.137},
+    {"distance": 3, "left": -1.53, "right": 1.53, "height": 10.137, "district": "问讯 · 确认"},
+    {"distance": 6, "left": -1.57, "right": 1.57, "height": 10.137},
+    {"distance": 9, "left": -1.613, "right": 1.613, "height": 10.137, "district": "纸图 · 天府"},
+    {"distance": 13, "left": -1.733, "right": 1.733, "height": 10.137},
+    {"distance": 17, "left": -1.771, "right": 1.771, "height": 10.137},
+    {"distance": 21, "left": -2.823, "right": 0.643, "height": 10.137, "district": "风廊 · 夜色"},
+    {"distance": 27, "left": -4.484, "right": -1.058, "height": 9.837},
+    {"distance": 33, "left": -4.594, "right": -1.132, "height": 9.83},
+    {"distance": 37, "left": -3.592, "right": 0.05, "height": 9.813, "district": "天桥 · 城灯"},
+    {"distance": 43, "left": -0.306, "right": 3.54, "height": 10.117},
+    {"distance": 48, "left": -0.08, "right": 4.354, "height": 10.213},
+    {"distance": 53, "left": -0.366, "right": 4.308, "height": 10.913, "district": "平台 · 未明"},
+    {"distance": 59, "left": -0.969, "right": 3.309, "height": 11.517},
+    {"distance": 62, "left": -1.14, "right": 3.48, "height": 11.517}
+  ]
+}

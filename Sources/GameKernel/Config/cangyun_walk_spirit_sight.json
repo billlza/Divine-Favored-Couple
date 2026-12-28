@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "id": "spirit_sight",
+  "spawn": {
+    "x": -7.619,
+    "distance": -49.31
+  },
+  "pavingStartsAt": -17.61,
+  "stations": [
+    {"distance": -54, "left": -10.24, "right": -6.5, "height": 13.331, "district": "山壁下 · 溙山"},
+    {"distance": -48, "left": -9.109, "right": -5.511, "height": 14.317},
+    {"distance": -43, "left": -6.984, "right": -3.638, "height": 15.33},
+    {"distance": -38, "left": -6.296, "right": -3.27, "height": 16.317, "district": "石磴 · 峡风"},
+    {"distance": -33, "left": -7.52, "right": -4.3, "height": 17.173},
+    {"distance": -28, "left": -5.803, "right": -2.457, "height": 18.378},
+    {"distance": -23, "left": -3.64, "right": -0.18, "height": 18.91, "district": "照壁 · 柱影"},
+    {"distance": -18, "left": -2.094, "right": 1.332, "height": 19.21},
+    {"distance": -14, "left": -1.599, "right": 1.861, "height": 19.21},
+    {"distance": -10, "left": -1.446, "right": 1.792, "height": 19.21, "district": "崖台 · 清然"},
+    {"distance": -6, "left": -1.44, "right": 1.782, "height": 19.21},
+    {"distance": -2, "left": -1.673, "right": 1.673, "height": 19.21},
+    {"distance": 1, "left": -1.673, "right": 1.673, "height": 19.21, "district": "升仙柱前 · 灵光"},
+    {"distance": 5, "left": -1.596, "right": 1.83, "height": 19.21},
+    {"distance": 9, "left": -1.37, "right": 2.104, "height": 19.21, "district": "崖台 · 师徒"},
+    {"distance": 13, "left": -0.683, "right": 2.943, "height": 19.21},
+    {"distance": 17, "left": 0.297, "right": 3.643, "height": 19.21},
+    {"distance": 21, "left": 1.489, "right": 4.851, "height": 19.21, "district": "回廊 · 迟疑"},
+    {"distance": 26, "left": 2.01, "right": 5.41, "height": 19.21},
+    {"distance": 31, "left": 1.019, "right": 4.401, "height": 18.617},
+    {"distance": 37, "left": -1.696, "right": 1.93, "height": 17.377, "district": "壁道 · 听松"},
+    {"distance": 42, "left": -2.684, "right": 0.858, "height": 16.37},
+    {"distance": 47, "left": -2.154, "right": 1.52, "height": 15.71},
+    {"distance": 52, "left": -0.82, "right": 2.762, "height": 15.13, "district": "尽头 · 寒潭"},
+    {"distance": 58, "left": 1.41, "right": 5.216, "height": 14.113},
+    {"distance": 64, "left": 3.717, "right": 7.503, "height": 13.317},
+    {"distance": 71, "left": 4.803, "right": 8.623, "height": 12.61}
+  ]
+}

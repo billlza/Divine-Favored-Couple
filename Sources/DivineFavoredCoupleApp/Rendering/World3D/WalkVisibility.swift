@@ -35,6 +35,29 @@ struct WalkGrove {
     let range: Range<Int>
     let sphere: SIMD4<Float>
 
+    /// A singleton mesh can span a whole valley. Neighbouring triangles
+    /// are already contiguous in the authored index buffer. Keep their
+    /// order (including winding), and bound the very same corner ranges.
+    static func sections(indices: Range<Int>, placement: simd_float4x4, wind: Float, travel: Float,
+                         measure: (Range<Int>) throws -> WalkBounds) throws -> [WalkGrove] {
+        let stride = 3 * 1536
+        guard indices.lowerBound >= 0, indices.lowerBound.isMultiple(of: 3), indices.count.isMultiple(of: 3),
+              travel.isFinite, travel >= 0 else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        guard indices.count >= 2 * stride else { return [] }
+        var result = [WalkGrove]()
+        var start = indices.lowerBound
+        while start < indices.upperBound {
+            let end = start + min(stride, indices.upperBound - start)
+            let range = start..<end
+            var sphere = try measure(range).sphere(placement: placement, wind: wind)
+            sphere.w += travel
+            guard sphere.w.isFinite else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+            result.append(WalkGrove(range: range, sphere: sphere))
+            start = end
+        }
+        return result
+    }
+
     static func partition(_ transforms: inout [simd_float4x4], bounds: WalkBounds, wind: Float) throws -> [WalkGrove] {
         guard !transforms.isEmpty else { throw CangyunRuntimeScene.LoadError.invalidAsset }
         let spheres = try transforms.map { try bounds.sphere(placement: $0, wind: wind) }

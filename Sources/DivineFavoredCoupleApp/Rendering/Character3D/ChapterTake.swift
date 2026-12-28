@@ -9,6 +9,31 @@ struct ChapterTake: Decodable, Sendable {
     let facing: Float
     let rigSHA256: String
     let clip: CharacterRigAnimation.Clip
+    var marks: [SIMD3<Float>]?
+
+    enum Performance: String {
+        case recovery = "gate_recovery"
+        case reply = "quiet_reply"
+        case grass = "array_edge"
+        case peak = "silent_peak"
+        case warning = "spirit_sight"
+
+        func accepts(origin: SIMD3<Float>, facing: Float, count: Int) -> Bool {
+            switch self {
+            case .recovery:
+                count == 163 && (-7 ... -4).contains(origin.x) && abs(origin.y - 2.731) < 0.003
+                    && (-5 ... -3).contains(origin.z) && (2.1...2.5).contains(facing)
+            case .grass:
+                count == 481 && simd_distance(origin, [3.871, 18.67, -0.433]) < 0.0002 && abs(facing - .pi) < 0.0002
+            case .warning:
+                count == 481 && simd_distance(origin, [4.257, 19.21, -1.437]) < 0.0002 && abs(facing - .pi) < 0.0002
+            case .peak:
+                count == 481 && simd_distance(origin, [4.037, 23.671, -1.513]) < 0.0002 && abs(facing - .pi) < 0.0002
+            case .reply:
+                count == 241 && simd_distance(origin, [3.73, 6.37, -6.131]) < 0.0002 && abs(facing) < 0.0002
+            }
+        }
+    }
 
     struct Sample {
         let clip: CharacterRigAnimation.Clip
@@ -20,31 +45,74 @@ struct ChapterTake: Decodable, Sendable {
         // Release the held pose to the breathing clip before her first step.
         let end = Float(clip.frames.count - 1)
         let time = max(0, seconds * clip.fps)
+        // Only the gate hands control back to the travelling pose.
+        if let performance = Performance(rawValue: clip.name), performance != .recovery {
+            return Sample(clip: clip, frame: min(time, end), influence: 1)
+        }
         guard time < end else { return nil }
         let t = min(1, (end - time) / 16)
         return Sample(clip: clip, frame: time, influence: t*t*(3 - 2*t))
     }
 
-    func validate() throws {
-        guard let url = AppResources.bundle.url(forResource: "liqingran.rig", withExtension: "json")
-        else { throw CangyunRuntimeScene.LoadError.invalidAsset }
-        try validate(rigData: Data(contentsOf: url))
+    /// Walk independently of the visitor. Root translation stays in
+    /// metres local to the armature, including the rise and fall of the hips.
+    func position(for sample: Sample?) -> SIMD3<Float> {
+        guard let marks, let sample else { return origin }
+        let i = Int(sample.frame)
+        let next = min(i + 1, marks.count - 1)
+        return marks[i] + (marks[next] - marks[i]) * (sample.frame - Float(i))
     }
 
-    func validate(rigData: Data) throws {
+    private func validatePath(_ performance: Performance) throws {
+        typealias Failure = CangyunRuntimeScene.LoadError
+        guard performance == .grass else {
+            guard marks == nil else { throw Failure.invalidAsset }
+            return
+        }
+        guard let marks, marks.count == clip.frames.count else { throw Failure.invalidAsset }
+        // Eight full strides on the level shelf, then remain beyond the
+        // formation during the siege. Both soles stay out of the footpath.
+        let journey = 8 * LegacyLocomotion.walkStride
+        for (i, mark) in marks.enumerated() {
+            let delta = mark - origin
+            guard abs(delta.x) < 0.0002, abs(delta.y) < 0.0002, delta.z.isFinite,
+                  i > 131 || abs(delta.z) < 0.0002,
+                  i < 292 || abs(delta.z - journey) < 0.0002
+            else { throw Failure.invalidAsset }
+            if i > 0 {
+                let step = mark.z - marks[i-1].z
+                guard (-0.00001...0.061).contains(step),
+                      i < 142 || i > 282 || step > 0.048
+                else { throw Failure.invalidAsset }
+            }
+        }
+    }
+
+    func validate(expecting performance: Performance) throws {
+        guard let url = AppResources.bundle.url(forResource: "liqingran.rig", withExtension: "json")
+        else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        try validate(rigData: Data(contentsOf: url), expecting: performance)
+    }
+
+    func validate(rigData: Data, expecting performance: Performance) throws {
         typealias Failure = CangyunRuntimeScene.LoadError
         guard CharacterNativePackage.File.hash(rigData) == rigSHA256,
-              clip.name == "gate_recovery", clip.fps == 24, clip.frames.count == 163,
-              (-7 ... -4).contains(origin.x), abs(origin.y - 2.731) < 0.003,
-              (-5 ... -3).contains(origin.z), (2.1...2.5).contains(facing) else { throw Failure.invalidAsset }
+              clip.name == performance.rawValue, clip.fps == 24,
+              performance.accepts(origin: origin, facing: facing, count: clip.frames.count)
+        else { throw Failure.invalidAsset }
         let rig = try JSONDecoder().decode(CharacterRigAnimation.self, from: rigData)
         try rig.validate()
+        try validatePath(performance)
+        let grip = performance == .warning ? try GripPivots(rig: rig) : nil
         var lowest = Float.infinity
         for (i, frame) in clip.frames.enumerated() {
             guard frame.count == rig.bones.count else { throw Failure.invalidAsset }
             for (index, local) in frame.enumerated() {
                 guard local.isValid else { throw Failure.invalidAsset }
-                if index != 0, simd_distance(local.position, rig.bones[index].rest.position) > 0.0002 {
+                let rest = rig.bones[index].rest
+                let origin = try grip?.origin(index: index, rest: rest, pose: local, frame: i,
+                                              last: clip.frames.count - 1) ?? rest.position
+                if index != 0, simd_distance(local.position, origin) > 0.0002 {
                     throw Failure.invalidAsset
                 }
                 if i > 0 {
@@ -57,9 +125,16 @@ struct ChapterTake: Decodable, Sendable {
             let root = frame[0].position
             guard abs(root.x) < 0.08, (0.52...1.04).contains(root.y), abs(root.z) < 0.51
             else { throw Failure.invalidAsset }
+            let distance = simd_distance(root, rig.bones[0].rest.position)
+            if performance == .grass && (distance > 0.063 || ((i <= 131 || i >= 292) && distance >= 0.0002)) {
+                throw Failure.invalidAsset
+            }
+            if (performance == .reply || performance == .peak || performance == .warning) && distance >= 0.0002 {
+                throw Failure.invalidAsset
+            }
             lowest = min(lowest, root.y)
         }
-        guard lowest < 0.55, let last = clip.frames.last?.first,
+        guard performance != .recovery || lowest < 0.55, let last = clip.frames.last?.first,
               simd_distance(last.position, rig.bones[0].rest.position) < 0.0002 else {
             throw Failure.invalidAsset
         }

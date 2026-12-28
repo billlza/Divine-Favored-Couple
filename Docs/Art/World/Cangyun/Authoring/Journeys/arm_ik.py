@@ -92,6 +92,7 @@ def sleeve_pair(
     wrist=None,
     layered=False,
     twist=None,
+    turnback=0.,
 ):
     """A hanging elbow fold that covers both links, with piping at the cuff."""
     shoulder = Vector((side * 0.179, 0, 1.325))
@@ -116,6 +117,8 @@ def sleeve_pair(
     bend = folds[0][0]
     if not 0 <= setback < 0.132:
         raise ValueError("Cuff setback must leave room for the elbow")
+    if not 0 <= turnback <= setback or (turnback and not layered):
+        raise ValueError("A turnback needs a layered sleeve with a gathered wrist")
     cuff = positions[0]
     if setback:
         axis = (cuff - bend).normalized()
@@ -127,21 +130,26 @@ def sleeve_pair(
             raise ValueError("Missing hand pigment at the exposed wrist")
         wrist_surface(arm, wrist, cuff, axis, positions[0])
         rigid(arm, base, 0, 1, lower)
-    sleeve(m, end, coat, edge, shoulder, bend, cuff, side, phase, Vector((side, 0, 0)), tied=tied, layered=layered)
+    sleeve(m, end, coat, edge, shoulder, bend, cuff, side, phase, Vector((side, 0, 0)),
+           tied=tied, layered=layered, turnback=turnback)
     return rigid(m, base, 0, 1, top), rigid(end, base, 0, 1, lower)
 
 
-def grip(name, base, side, samples, prop, role="porter", *, coat="indigo", edge="teal", phase=0.754, parent=None):
+def grip(name, base, side, samples, prop, role="porter", *, coat="indigo", edge="teal", phase=0.754,
+         parent=None, tied=False, palm=None):
     pivot, frame = samples[0]
     pose = carried(name + " | grip", base, samples, parent=parent)
-    m = Model(name + " | fingers")
-    hand(m, role, GRIP_WRIST, FORWARD, UP, side, gesture="brace")
+    m = palm
+    if m is None:
+        m = Model(name + " | fingers")
+        hand(m, role, GRIP_WRIST, FORWARD, UP, side, gesture="brace")
     # Build the hand against its shaft in a common canonical frame.
     for mesh in (m, prop):
         mesh.points = [tuple(pivot + frame @ Vector(point)) for point in mesh.points]
         rigid(mesh, base, 0, 1, pose)
     wrists = [point + rotation @ GRIP_WRIST for point, rotation in samples]
-    sleeve_pair(name, base, side, wrists, coat, edge, phase, parent=parent)
+    sleeve_pair(name, base, side, wrists, coat, edge, phase, parent=parent, tied=tied,
+                setback=0.072 if tied else 0, wrist="tanned" if role == "porter" else "skin", layered=tied)
 
 
 def free_hand(
@@ -163,6 +171,7 @@ def free_hand(
     setback=0.0,
     layered=False,
     twist=None,
+    turnback=0.,
 ):
     """A free wrist driven by a separate arm joint, sharing the sleeve end."""
     if palm is None:
@@ -197,4 +206,5 @@ def free_hand(
         wrist=wrist,
         layered=layered,
         twist=twist,
+        turnback=turnback,
     )

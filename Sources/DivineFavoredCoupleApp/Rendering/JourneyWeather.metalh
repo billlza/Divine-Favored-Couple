@@ -167,7 +167,7 @@ inline float3 passageLight(JourneySurface kind, float3 surface, float3 p, float3
     if (kind == JourneySurface::spindrift) {
         float2 flow = p.xz*3.638 + p.y*4.11 - float2(.39,4.63)*t;
         float foam = journeyNoise(flow) + .41*journeyNoise(flow*3.72);
-        if (foam < .341) discard_fragment();
+        if (foam < .341) return discardJourneyFragment();
         return surface*.371 + float3(.628,.851,.916)*(.347 + foam*.629);
     }
     if (kind == JourneySurface::stormSea) {
@@ -192,14 +192,14 @@ inline float3 passageLight(JourneySurface kind, float3 surface, float3 p, float3
     if (kind == JourneySurface::squall) {
         float edge = fract(uv.x + t*(.913+.426*uv.y));
         float weight = smoothstep(.03,.19,edge)*(1.-smoothstep(.93,1.,edge));
-        if (weight < .042) discard_fragment();
+        if (weight < .042) return discardJourneyFragment();
         return mix(lights.air.rgb, float3(.327,.426,.516),weight);
     }
     if (kind == JourneySurface::sprayFoam) return float3(.643,.753,.793)*(.62+.413*uv.y);
     if (kind == JourneySurface::bulwark) {
         float age = lights.event.w;
         float on = smoothstep(.01,1.661,age)*(1.-smoothstep(5.14,6.671,age));
-        if (on < .019) discard_fragment();
+        if (on < .019) return discardJourneyFragment();
         float pulse = .541+.32*cos(4.13*age-.73*p.y+.141*p.z);
         return surface*.14+on*pulse*float3(.163,1.731,2.961);
     }

@@ -338,6 +338,29 @@ class FringeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "lining"):
             comb.lining_uv(1, 24)
 
+    def test_temple_fans_return_to_the_comb_as_a_whole_section(self):
+        angle = np.linspace(.1, 1.31, 16)
+        centre = comb.CRANIUM + np.column_stack((.093 * np.cos(angle), np.zeros(16), .097 * np.sin(angle)))
+        fan = centre[:, None] + np.asarray([[0., -.004, 0.], [0., 0., 0.], [0., .004, 0.]])
+        mirror = np.array([-1., 1., 1.])
+        source = np.stack((fan, fan * mirror))
+        seated = comb.settle_temples(source)
+        np.testing.assert_array_equal(seated[:, :6], source[:, :6])
+        np.testing.assert_array_equal(seated[:, -1], source[:, -1])
+        np.testing.assert_allclose(seated[1], seated[0] * mirror)
+        np.testing.assert_allclose(np.diff(seated, axis=2), np.diff(source, axis=2), atol=1.e-12)
+        travel = np.linalg.norm(seated - source, axis=-1)
+        self.assertGreater(travel[:, 10].min(), .002)
+        self.assertLess(travel.max(), .0025)
+        for bad in (source[:0], source[:, :4], source[:, :, :2], source + np.nan):
+            with self.assertRaisesRegex(ValueError, "Invalid return"):
+                comb.settle_temples(bad)
+
+    def test_forelock_lining_releases_after_the_last_dense_course(self):
+        uv = comb.lining_uv(6, 24).reshape(5, 24, 4, 2)
+        self.assertGreater(uv[-1, :, 0, 1].min(), .34)
+        self.assertLess(uv[-1, :, 1, 1].max(), .035)
+
     def test_temple_fan_keeps_its_endpoints_and_comb_direction(self):
         t = np.linspace(0., 1., 21)
         for side in (-1, 1):
@@ -489,14 +512,17 @@ class FringeTests(unittest.TestCase):
         # either adjacent tier. Both ends must still meet the fitted pose.
         t = np.linspace(0., 1., 21)
         tiers = np.array([forelocks.depth_tier(i) for i in range(len(forelocks.BROW_COMB))])
-        offset = np.stack([forelocks.tier_offset(i, t) for i in range(len(tiers))])
-        for tier in np.unique(tiers):
-            group = offset[tiers == tier]
-            np.testing.assert_allclose(group[:, [0, -1]], .0068 * tier, atol=1.e-12)
-            self.assertGreater(np.abs(np.diff(group[:, 6:12], axis=0)).min(), .006)
-            if tier < max(tiers):
-                gap = offset[tiers == tier + 1].min(axis=0) - group.max(axis=0)
-                self.assertGreater(gap.min(), .005)
+        # Sample both sides of the part and include an arc that crosses
+        # the full transition as the temple locks fan out from the crown.
+        for x in (0., -.012, .038, .065, .064 * t, -.064 * t):
+            offset = np.stack([forelocks.tier_offset(i, t, x) for i in range(len(tiers))])
+            for tier in np.unique(tiers):
+                group = offset[tiers == tier]
+                np.testing.assert_allclose(group[:, [0, -1]], .0068 * tier, atol=1.e-12)
+                self.assertGreater(np.abs(np.diff(group[:, 6:12], axis=0)).min(), .006)
+                if tier < max(tiers):
+                    gap = offset[tiers == tier + 1].min(axis=0) - group.max(axis=0)
+                    self.assertGreater(gap.min(), .005)
 
     def test_fringe_roots_emerge_in_order_without_moving_the_brow(self):
         grid = np.zeros((21, 5, 3))

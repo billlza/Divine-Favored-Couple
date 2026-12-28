@@ -253,6 +253,7 @@ def hand(m, role, wrist, axis, across, side, *, gesture=None):
         curls, gather = {
             "clap": ((-0.11, -0.134, -0.131, -0.143, -0.189), 0.761),
             "indicate": ((0.644, -0.311, 1.047, 1.169, 1.237), 0.317),
+            "reflect": ((0.317, -0.311, 1.247, 1.311, 1.371), 0.491),
             "play": ((0.233, 0.083, 0.029, -0.374, -0.22), 0.27),
             "tap": ((0.287, 0.011, -0.39, -0.371, -0.311), 0.39),
             "mirror": ((0.53, 1.205, 1.17, 1.105, 0.855), 0.631),
@@ -298,6 +299,7 @@ def robe(
     separate_arms,
     brocade,
     plain,
+    adornments,
 ):
     man = role == "porter"
     scale = 1.055 if man else 0.98
@@ -372,7 +374,7 @@ def robe(
     if not plain:
         base.cushion("bronze", (0, -0.124, 0.985), (0.054, 0.017, 0.037), loops=5)
         base.cushion("jade", (0, -0.138, 0.986), (0.024, 0.009, 0.022), loops=5, sides=8)
-    if ranked:
+    if ranked and adornments is None:
         m.cable("gold", [(0.122, -0.097, 0.962), (0.166, -0.118, 0.873), (0.163, -0.141, 0.76)], 0.004)
         m.rim("jade", (0.163, -0.141, 0.742), 0.033, 0.009, sides=14)
         m.pole(trim, (0.163, -0.141, 0.729), (0.188, -0.158, 0.557), 0.006, 0.019)
@@ -541,6 +543,7 @@ def attendant(
         separate_arms=separate_arms,
         brocade=brocade,
         plain=plain,
+        adornments=adornments,
         base=base,
         gesture=gesture,
         seated=seated,

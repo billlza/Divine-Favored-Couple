@@ -69,11 +69,16 @@ final class AtlasLandscape {
         placeCamera()
         daylight(lens, arm: arm, street: id == "pingxi")
         addLamps(dusk: id == "youdu" || id == "yueying")
-        if id == "youdu" { try reflectWater(named: "Blue_hour_water_with_broken_lantern_reflections") }
-        if id == "yueying" { try reflectWater(named: "Deep_jade_pond_with_soft_ripples") }
+        switch id {
+        case "youdu": try reflectWater(.lanternCanal, lens: lens)
+        case "yueying": try reflectWater(.jadePond, lens: lens)
+        case "dragon_lake": try reflectWater(.coldSpring, lens: lens)
+        default: break
+        }
     }
 
-    private func reflectWater(named name: String) throws {
+    private func reflectWater(_ kind: AtlasWater, lens: SCNCamera) throws {
+        let name = kind.surface
         guard let entry = meshes.first(where: { $0.node.name == name }),
               let water = entry.surface.firstMaterial else { throw StageAssetError.missing(name) }
         let (lo, hi) = entry.surface.boundingBox
@@ -84,13 +89,7 @@ final class AtlasLandscape {
         mirror.position = SCNVector3((hi.x+lo.x)*0.5, lo.y-0.025, (hi.z+lo.z)*0.5)
         entry.node.addChildNode(mirror)
         waterReflection = mirror
-        water.writesToDepthBuffer = false
-        water.shaderModifiers = [.fragment: """
-            #pragma transparent
-            #pragma body
-            float facing = abs(dot(normalize(_surface.normal), normalize(_surface.view)));
-            _output.color.a = 0.16 + 0.36 * facing;
-            """]
+        kind.configure(floor, water: water, scene: scene, lens: lens)
         entry.node.renderingOrder = 3
     }
 

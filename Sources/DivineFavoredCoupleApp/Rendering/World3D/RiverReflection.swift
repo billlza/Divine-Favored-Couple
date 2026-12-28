@@ -27,12 +27,19 @@ final class RiverReflection {
     private let depth: MTLTexture
     private let extent: WalkBounds
 
-    init(bounds: WalkBounds, device: MTLDevice, format: MTLPixelFormat) throws {
+    init(bounds: WalkBounds, device: MTLDevice, format: MTLPixelFormat, displaced: Bool = false) throws {
         try Task.checkCancellation()
         let span = bounds.high - bounds.low
         guard span.y >= 0, span.y < 0.25, span.x > 1, span.z > 1, abs(bounds.high.y) < 1000
         else { throw Failure.invalidAsset }
-        extent = bounds
+        // Reflect at the still plane. The exposed crest and the centre of
+        // the depression must remain visible even if that plane is offscreen.
+        var visible = bounds
+        if displaced {
+            visible.include(bounds.low - [0, 2.8, 0])
+            visible.include(bounds.high + [0, 0.8, 0])
+        }
+        extent = visible
         level = bounds.high.y
         func target(_ type: MTLPixelFormat, sampled: Bool) throws -> MTLTexture {
             let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: type, width: 768, height: 480,

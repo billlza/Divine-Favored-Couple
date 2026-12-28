@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "id": "osaka_height",
+  "spawn": {
+    "x": -4.613,
+    "distance": -49.31
+  },
+  "pavingStartsAt": -33.31,
+  "stations": [
+    {"distance": -54, "left": -7.008, "right": -3.626, "height": 68.71, "district": "大阪 · 高处"},
+    {"distance": -49, "left": -6.304, "right": -2.958, "height": 69.017},
+    {"distance": -44, "left": -5.442, "right": -2.02, "height": 69.731, "district": "检修道 · 夜风"},
+    {"distance": -39, "left": -5.194, "right": -1.632, "height": 70.817},
+    {"distance": -34, "left": -3.954, "right": -0.28, "height": 72.11},
+    {"distance": -29, "left": -2.947, "right": 0.687, "height": 73.41, "district": "风道 · 回声"},
+    {"distance": -24, "left": -2.878, "right": 0.796, "height": 74.13},
+    {"distance": -20, "left": -2.534, "right": 1.1, "height": 74.13},
+    {"distance": -15, "left": -1.519, "right": 1.941, "height": 74.13, "district": "天台 · 裂痕"},
+    {"distance": -10, "left": -1.52, "right": 1.866, "height": 74.13},
+    {"distance": -6, "left": -1.574, "right": 1.808, "height": 74.13},
+    {"distance": -2, "left": -1.718, "right": 1.744, "height": 74.13, "district": "楼顶 · 本体"},
+    {"distance": 2, "left": -1.614, "right": 1.848, "height": 74.13},
+    {"distance": 6, "left": -1.414, "right": 2.048, "height": 74.13},
+    {"distance": 10, "left": -1.338, "right": 2.084, "height": 74.13, "district": "楼群 · 华区"},
+    {"distance": 14, "left": -1.739, "right": 1.881, "height": 74.13},
+    {"distance": 19, "left": -3.064, "right": 0.802, "height": 74.13},
+    {"distance": 24, "left": -3.454, "right": 0.228, "height": 74.13, "district": "灯阵 · 塔架"},
+    {"distance": 30, "left": -2.248, "right": 1.214, "height": 74.13},
+    {"distance": 35, "left": -0.494, "right": 2.848, "height": 74.13},
+    {"distance": 40, "left": 0.39, "right": 3.972, "height": 74.13, "district": "连廊 · 城河"},
+    {"distance": 46, "left": 0.694, "right": 4.388, "height": 74.13},
+    {"distance": 52, "left": 0.839, "right": 4.581, "height": 74.13},
+    {"distance": 57, "left": 1.187, "right": 4.647, "height": 74.13, "district": "隔空 · 风声"},
+    {"distance": 62, "left": 1.207, "right": 4.667, "height": 74.13},
+    {"distance": 66, "left": 0.573, "right": 4.047, "height": 74.13},
+    {"distance": 71, "left": -0.9, "right": 2.934, "height": 74.13}
+  ]
+}

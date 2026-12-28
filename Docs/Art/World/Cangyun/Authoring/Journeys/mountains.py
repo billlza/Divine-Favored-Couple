@@ -33,6 +33,7 @@ def watershed(
     columns=354,
     rows=33,
     fill=True,
+    sculpt=None,
 ):
     """Loft overlapping ranges instead of camera-aligned backdrops.
 
@@ -80,6 +81,8 @@ def watershed(
         reach += window * open_side
         u = reach * np.sin(shift) + centre[0]
         v = reach * np.cos(shift) + centre[1]
+        if sculpt is not None:
+            u, v, z = sculpt(u, v, z, layer)
         prev = None
         for k in range(rows):
             ring = [hills.point(pt) for pt in zip(u[k], v[k], z[k])]
@@ -89,7 +92,7 @@ def watershed(
             prev = ring
     if fill:
         hills.box(surface, (*centre, base - heights[0] - 0.263), (radii[0] * 2.25, radii[0] * 2.25, 0.42))
-    hills.build()
+    return hills.build()
 
 
 def mesa(m, xyz, axes, rng, *, key="ridge", floating=False, resolution=32):

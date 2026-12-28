@@ -1,0 +1,86 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "array_edge.path",
+      "lines": [
+        {
+          "id": "array_edge.path.note",
+          "speaker": "登崖",
+          "text": "到了坡顶，脚下的石路变平了。阵法就在前面。"
+        }
+      ]
+    },
+    {
+      "id": "array_edge.trail",
+      "lines": [
+        {
+          "id": "array_edge.trail.note",
+          "speaker": "阵外",
+          "text": "草穗拂过膝盖，再往前，草长到了半人高。"
+        }
+      ]
+    },
+    {
+      "id": "array_edge.hilt",
+      "lines": [
+        {
+          "id": "array_edge.hilt.note",
+          "speaker": "剑柄",
+          "text": "清然说话的声调听不出异样，手指却一直在剑柄上摩挲。她眼里像是蒙了一层雾。"
+        }
+      ]
+    },
+    {
+      "id": "array_edge.stubble",
+      "lines": [
+        {
+          "id": "array_edge.stubble.note",
+          "speaker": "剑未出鞘",
+          "text": "一圈高草齐齐倒下，只剩贴地的草茬。林灵零指着自己，在师徒二人之间看了个来回。"
+        }
+      ]
+    },
+    {
+      "id": "array_edge.pursuit",
+      "lines": [
+        {
+          "id": "array_edge.pursuit.note",
+          "speaker": "一刻钟后",
+          "text": "陈怀安已经走远。林昊又等了十五分钟，才示意手下动手。"
+        }
+      ]
+    },
+    {
+      "id": "array_edge.siege",
+      "lines": [
+        {
+          "id": "array_edge.siege.note",
+          "speaker": "五个方向",
+          "text": "从这里能看清林昊和那四个人是如何围住这座悬崖的。"
+        }
+      ]
+    },
+    {
+      "id": "array_edge.valley",
+      "lines": [
+        {
+          "id": "array_edge.valley.note",
+          "speaker": "远山",
+          "text": "走过石梁回头看，山风吹动阵外的高草，阵前只剩一圈草茬。"
+        }
+      ]
+    },
+    {
+      "id": "array_edge.cloud",
+      "lines": [
+        {
+          "id": "array_edge.cloud.note",
+          "speaker": "山脊",
+          "text": "隔着云海，山径在另一道山脊上重现。"
+        }
+      ]
+    }
+  ]
+}

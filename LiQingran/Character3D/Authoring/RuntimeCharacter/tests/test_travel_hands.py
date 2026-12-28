@@ -4,7 +4,35 @@ import unittest
 from types import SimpleNamespace
 
 import numpy as np
-from wanqing.travel_hands import _chart
+from wanqing.travel_hands import _chart, isolate_fingertips
+
+
+class FingerWeightTests(unittest.TestCase):
+    def setUp(self):
+        self.names = [name + "_" + side for side in "LR" for name in
+                      ("forearm", "hand", "thumb_1", "thumb_2", "index_2", "middle_2", "ring_2", "pinky_2")]
+        self.rows = np.zeros((4, len(self.names)))
+        self.rows[0, :2] = (.6, .4)
+        self.rows[1, 8:12] = (.013, 0, .429, .558)
+        self.rows[2, :4] = (.009, .13, .8, .061)
+        self.rows[3, 1:3] = (.47, .53)
+
+    def test_only_distal_forearm_leakage_moves_on_both_hands(self):
+        original = self.rows.copy()
+        result = isolate_fingertips(self.rows, self.names)
+        np.testing.assert_array_equal(self.rows, original)
+        np.testing.assert_array_equal(result[[0, 3]], original[[0, 3]])
+        np.testing.assert_allclose(result.sum(axis=1), 1.)
+        for row, arm in ((1, 8), (2, 0)):
+            self.assertEqual(result[row, arm], 0.)
+            keep = np.arange(len(self.names)) != arm
+            np.testing.assert_allclose(result[row, keep], original[row, keep] / (1 - original[row, arm]))
+
+    def test_reject_invalid_weights_and_incompatible_binding(self):
+        for share in (-.001, np.nan, .4):
+            self.rows[1, 8:12] = (share, 0., .4, .6 - share)
+            with self.assertRaises(ValueError):
+                isolate_fingertips(self.rows, self.names)
 
 
 class WristChartTests(unittest.TestCase):

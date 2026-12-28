@@ -1,0 +1,106 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "reversed_rite.start",
+      "lines": [
+        {
+          "id": "reversed_rite.start.note",
+          "speaker": "狭谷",
+          "text": "谷中有异响，越往前走，脚下震得越厉害。"
+        }
+      ]
+    },
+    {
+      "id": "reversed_rite.drain",
+      "lines": [
+        {
+          "id": "reversed_rite.drain.note",
+          "speaker": "震动",
+          "text": "岩缝一路延伸到了石坪。"
+        }
+      ]
+    },
+    {
+      "id": "reversed_rite.warning",
+      "lines": [
+        {
+          "id": "reversed_rite.warning.note",
+          "speaker": "德川大良",
+          "text": "掐诀的人正是德川大良。灵压越聚越重，已经快到极限了。"
+        }
+      ]
+    },
+    {
+      "id": "reversed_rite.seal",
+      "lines": [
+        {
+          "id": "reversed_rite.seal.note",
+          "speaker": "灵压",
+          "text": "最后一道指诀落定，石坪寸寸开裂。连围住他的斩妖师也站不住了。"
+        }
+      ]
+    },
+    {
+      "id": "reversed_rite.flee",
+      "lines": [
+        {
+          "id": "reversed_rite.flee.note",
+          "speaker": "退让",
+          "text": "斩妖师被逼得往后退，阵心反而空了出来。"
+        }
+      ]
+    },
+    {
+      "id": "reversed_rite.offer",
+      "lines": [
+        {
+          "id": "reversed_rite.offer.note",
+          "speaker": "猩红妖气",
+          "text": "红气从灵压最重的地方冲起。德川大良猛地睁开眼，双手将刀托起。"
+        }
+      ]
+    },
+    {
+      "id": "reversed_rite.bow",
+      "lines": [
+        {
+          "id": "reversed_rite.bow.note",
+          "speaker": "逆转术式",
+          "text": "德川大良跪下叩首。这一式是德川家族的禁忌。"
+        }
+      ]
+    },
+    {
+      "id": "reversed_rite.watch",
+      "lines": [
+        {
+          "id": "reversed_rite.watch.note",
+          "speaker": "三种手段",
+          "text": "阴阳师对付妖邪，有抹杀、封印、流放三种手段。"
+        }
+      ]
+    },
+    {
+      "id": "reversed_rite.cost",
+      "lines": [
+        {
+          "id": "reversed_rite.cost.note",
+          "speaker": "流放",
+          "text": "强敌难胜时才会用到流放。施术的人往往也要付出性命。"
+        }
+      ]
+    },
+    {
+      "id": "reversed_rite.out",
+      "lines": [
+        {
+          "id": "reversed_rite.out.note",
+          "speaker": "余波",
+          "text": "那道猩红色的妖气，还留在众人眼底。"
+        }
+      ]
+    }
+  ]
+}

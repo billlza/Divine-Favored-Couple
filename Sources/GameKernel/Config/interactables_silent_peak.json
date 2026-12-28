@@ -1,0 +1,141 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "silent_peak.needles.inspect",
+      "position": {
+        "x": 1.917,
+        "y": 21.503,
+        "z": 29.517
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看月下松枝",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "silent_peak.needles"
+    },
+    {
+      "id": "silent_peak.slope.inspect",
+      "position": {
+        "x": -0.451,
+        "y": 25.021,
+        "z": 14.931
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿山阶登高",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "silent_peak.slope"
+    },
+    {
+      "id": "silent_peak.eyelash.inspect",
+      "position": {
+        "x": 0.137,
+        "y": 25.021,
+        "z": 5.917
+      },
+      "radius": 5.771,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听清然说话",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "silent_peak.eyelash"
+    },
+    {
+      "id": "silent_peak.pause.inspect",
+      "position": {
+        "x": 0.19,
+        "y": 25.021,
+        "z": 0.731
+      },
+      "radius": 4.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看陈怀安停步",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "silent_peak.pause"
+    },
+    {
+      "id": "silent_peak.stillness.inspect",
+      "position": {
+        "x": 0.113,
+        "y": 25.021,
+        "z": -6.631
+      },
+      "radius": 6.937,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看风停时的山崖",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "silent_peak.stillness"
+    },
+    {
+      "id": "silent_peak.moon.inspect",
+      "position": {
+        "x": -0.21,
+        "y": 25.021,
+        "z": -12.337
+      },
+      "radius": 5.37,
+      "viewHalfAngleDegrees": 159,
+      "priority": 0.75,
+      "verb": "循目光看去",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "silent_peak.moon"
+    },
+    {
+      "id": "silent_peak.lookout.inspect",
+      "position": {
+        "x": 2.373,
+        "y": 24.77,
+        "z": -20.171
+      },
+      "radius": 5.71,
+      "viewHalfAngleDegrees": 177,
+      "priority": 0.75,
+      "verb": "回望来路",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "silent_peak.lookout"
+    },
+    {
+      "id": "silent_peak.lamps.inspect",
+      "position": {
+        "x": -1.091,
+        "y": 20.572,
+        "z": -42.17
+      },
+      "radius": 4.711,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "眺望山灯",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "silent_peak.lamps"
+    },
+    {
+      "id": "silent_peak.haze.inspect",
+      "position": {
+        "x": 1.941,
+        "y": 23.054,
+        "z": -63.371
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "遥望天际",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "silent_peak.haze"
+    }
+  ]
+}

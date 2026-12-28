@@ -83,6 +83,7 @@ public struct CharacterUniforms: Sendable {
     var forelockRange = SIMD2<UInt32>.zero
     var lidOverride: Float = -1
     var wearingFaceGuard: UInt32 = 0
+    var stageWeights = SIMD3<Float>.zero
     
     public init() {
         self.modelMatrix = matrix_identity_float4x4
@@ -103,6 +104,7 @@ public struct LightingUniforms: Sendable {
     public var activeLightCount: Int32
     public var courtLight: Float
     var awakening: Float = 0
+    var blush: Float = 0
     
     public init() {
         let defaultLight = LightUniforms(Light())
@@ -247,7 +249,9 @@ public final class Character3DRenderer {
     /// 动画时间: the seconds of ambience her shaders follow, as of the latest update.
     private var time: Float = 0
     private(set) var eyelids: Float?
+    private(set) var stageWeights = SIMD3<Float>.zero
     private(set) var awakening: Float = 0
+    private(set) var blush: Float = 0
     private(set) var forelockWind: ForelockWind?
     
     // MARK: - Initialization
@@ -373,8 +377,10 @@ public final class Character3DRenderer {
         precondition(time.isFinite, "the ambience's time is a number of seconds")
         self.time = Float(time)
         eyelids = drape.eyelids
-        if awakening != drape.awakening {
+        stageWeights = drape.stageWeights
+        if awakening != drape.awakening || blush != drape.blush {
             awakening = drape.awakening
+            blush = drape.blush
             updateLightingBuffer()
         }
         authoredRigPlayer?.show(time: time, traveller: traveller, gaze: gaze, swords: swordMoments,
@@ -417,6 +423,7 @@ public final class Character3DRenderer {
         var lighting = LightingUniforms()
         lighting.ambientColor = ambientColor
         lighting.awakening = awakening
+        lighting.blush = blush
         lighting.rimLightIntensity = rimLightIntensity
         lighting.activeLightCount = Int32(min(lights.count, 4))
         
@@ -482,6 +489,16 @@ public final class Character3DRenderer {
         uniforms.time = time
         uniforms.lidOverride = eyelids ?? -1
         uniforms.wearingFaceGuard = faceGuard == nil ? 0 : 1
+        if let face = characterAsset.stageFace {
+            uniforms.stageWeights = stageWeights
+            encoder.setVertexBuffer(face.slots, offset: 0, index: 7)
+            encoder.setVertexBuffer(face.targets, offset: 0, index: 8)
+        } else {
+            // Non-performing legacy previews have no face stream.
+            var neutral = SIMD8<UInt32>.zero
+            encoder.setVertexBytes(&neutral, length: MemoryLayout<SIMD8<UInt32>>.stride, index: 7)
+            encoder.setVertexBytes(&neutral, length: MemoryLayout<SIMD8<UInt32>>.stride, index: 8)
+        }
         uniforms.groundContact = defeatSeconds == nil ? 0 : 1
         if case let .color(width, height, depth, _) = pass {
             precondition(width > 0 && height > 0)
@@ -540,14 +557,15 @@ public final class Character3DRenderer {
                 // The guard has a local index range, independent of the hair mesh.
                 var attachment = uniforms
                 attachment.forelockRange = .zero
+                attachment.stageWeights = .zero
                 encoder.setVertexBytes(&attachment, length: MemoryLayout<CharacterUniforms>.stride, index: 1)
                 var head = player.headSkin
-                var collar = SIMD4<Float>.zero
+                var collar = ChapterDrape.Draw()
                 var finish = CharacterSurfaceUniforms(silverMask: faceGuard)
                 var slot = Int32(materials.getMaterialIndex(for: .ornaments))
                 encoder.setVertexBuffer(faceGuard.vertices, offset: 0, index: 0)
                 encoder.setVertexBytes(&head, length: MemoryLayout<simd_float4x4>.stride, index: 2)
-                encoder.setVertexBytes(&collar, length: MemoryLayout<SIMD4<Float>>.stride, index: 6)
+                encoder.setVertexBytes(&collar, length: MemoryLayout<ChapterDrape.Draw>.stride, index: 6)
                 encoder.setFragmentBytes(&finish, length: MemoryLayout<CharacterSurfaceUniforms>.stride, index: 4)
                 encoder.setFragmentBytes(&slot, length: MemoryLayout<Int32>.stride, index: 2)
                 for index in 0...1 { encoder.setFragmentTexture(whiteTexture, index: index) }
@@ -600,15 +618,16 @@ public final class Character3DRenderer {
         // 绑定顶点缓冲区
         encoder.setVertexBuffer(meshData.vertices, offset: 0, index: 0)
         
-        var boundDrape: SIMD4<Float>?
+        var boundDrape: ChapterDrape.Draw?
         var readingDepth = false
         for submesh in meshData.submeshes {
             if let player = authoredRigPlayer {
                 let follows = group == .hair && player.nape.z > 0 && HairLayers.followsCollar(submesh.id)
-                var drape = follows ? player.nape : SIMD4<Float>.zero
-                if player.skirt.w > 0, ChapterDrape.lowerLayers.contains(submesh.id) { drape = player.skirt }
+                var drape = ChapterDrape.Draw(shape: follows ? player.nape : .zero)
+                if player.skirt.w > 0, ChapterDrape.lowerLayers.contains(submesh.id) { drape.shape = player.skirt }
+                if player.sleeve.wrist.w > 0, ChapterDrape.rightSleeve.contains(submesh.id) { drape = player.sleeve }
                 if drape != boundDrape {
-                    encoder.setVertexBytes(&drape, length: MemoryLayout<SIMD4<Float>>.stride, index: 6)
+                    encoder.setVertexBytes(&drape, length: MemoryLayout<ChapterDrape.Draw>.stride, index: 6)
                     boundDrape = drape
                 }
             }

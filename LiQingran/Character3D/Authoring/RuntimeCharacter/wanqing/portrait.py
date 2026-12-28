@@ -77,6 +77,7 @@ def face(source, collection, binding, materials, neutral, poses):
     # Transfer one fitted contour to the rest shape and every morph.
     # Recompute the normals below after all offsets have been applied.
     relief += likeness.contour(seated + relief)
+    relief += planes.roll_alar_margin(seated + relief)
     # Measure the common sculpt before opening the smile. Otherwise a change in
     # the bow of the upper lip would alter the fit against the flute as well.
     smiled = lips.smile(seated, targets["Speak"], mouth) + lips.corner_lift(seated, mouth)
@@ -104,9 +105,11 @@ def face(source, collection, binding, materials, neutral, poses):
     for name, points in targets.items():
         if name != "Blink":
             points += gaze
-    change = averaged_normals(mesh, rest) - averaged_normals(mesh, mesh.points)
     for points in (rest, *targets.values()):
         points[:] = planes.lacrimal_fold(points)
+    # Transport the split normals to the final lid surface. The inner
+    # pad and the wet groove have opposite slopes after the last roll.
+    change = averaged_normals(mesh, rest) - averaged_normals(mesh, mesh.points)
 
     # The closed travelling sleeves cover the underarm fold and upper arm.
     # End the skin inside the tube, 66 mm above the elbows in the source pose.
@@ -147,7 +150,8 @@ def face(source, collection, binding, materials, neutral, poses):
             lower, = np.flatnonzero(head_vertex[used] == ict.LANDMARKS_68[57])
             obj["lip_lower"] = int(lower)
         weights = geometry.subset(source.weights["figure"], used)
-        binding.attach(obj, "body", converted(mesh.points[used], weights, source.rig, binding.names))
+        packed = converted(mesh.points[used], weights, source.rig, binding.names, hands=name == "Forearms")
+        binding.attach(obj, "body", packed)
         normal = mesh.normal[subset.ravel()] + change[used][loop_vertices]
         obj.data.normals_split_custom_set(geometry.unit(normal).tolist())
 

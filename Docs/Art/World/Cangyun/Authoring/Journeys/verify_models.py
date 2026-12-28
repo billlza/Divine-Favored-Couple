@@ -18,7 +18,7 @@ from book import MODELS, SITES, WALK, route_file
 from hashlib import sha256
 from movement import rig
 from action_contact import verify_action
-from drape_checks import DRAPES, SPEAKERS
+from drape_checks import COMPANION_DRAPES, DRAPES, RESPONDENTS, SPEAKERS
 from board_contact import verify_hand
 from inspections import inspections
 from replay_camera import takes
@@ -61,6 +61,8 @@ def verify(name):
                 or not compare(a["forward"], b["forward"])
             ):
                 raise ValueError(f"{name}: detached foot shadow")
+        if baked.get("regrowth") != clip.get("regrowth"):
+            raise ValueError(f"{name}: stale regrowth chain")
         if baked.get("ambientTracks") != clip.get("ambientTracks"):
             raise ValueError(f"{name}: changed ambient animation set")
         for a, b in zip(baked["tracks"], clip["tracks"], strict=True):
@@ -72,7 +74,7 @@ def verify(name):
                 or not compare(a["samples"], b["samples"])
             ):
                 raise ValueError(f"{name}: stale joint poses in {a['name']}")
-    if name == "tianquan":
+    if name in {"tianquan", "quiet_reply", "array_edge", "silent_peak", "spirit_sight"}:
         from native_performance import native_take
         from native_contact import NativeSkin, recovery, supports
 
@@ -95,10 +97,29 @@ def verify(name):
                 ):
                     raise ValueError("Changed native bone pose")
         actor = NativeSkin(saved)
-        recovery(actor)
-        supports(scene, actor)
+        if name == "tianquan":
+            recovery(actor)
+            supports(scene, actor)
+        elif name == "spirit_sight":
+            from sight_checks import check_sight
+            check_sight(scene, actor, clip)
+        elif name == "silent_peak":
+            from moon_checks import check_peak
+            check_peak(scene,actor,clip,manifest["lighting"]["sun"])
+        elif name == "array_edge":
+            from array_checks import check_edge
+            if not compare(take["marks"],saved["marks"]):
+                raise ValueError("Changed exit from the cliff")
+            check_edge(scene,actor,take)
+        else:
+            from quiet_checks import check_reply
+            check_reply(scene, actor)
     if ("cloth" in manifest) != (name in DRAPES):
         raise ValueError(f"{name}: unexpected or missing cloth data")
+    if ("companionCloth" in manifest) != (name in COMPANION_DRAPES):
+        raise ValueError(f"{name}: unexpected or missing companion garment")
+    if ("companionExpression" in manifest) != (name in RESPONDENTS):
+        raise ValueError(f"{name}: unexpected or missing second speaker")
     if ("expression" in manifest) != (name in SPEAKERS):
         raise ValueError(f"{name}: unexpected or missing expression data")
     if name in DRAPES or name in SPEAKERS:
@@ -118,6 +139,30 @@ def verify(name):
                 raise ValueError(f"{name}: stale {field} binding or curve")
             if not compare(vectors(actual), vectors(expected)):
                 raise ValueError(f"{name}: exported {field} shapes differ from Blender")
+    if name in ("ember_arm","osaka_height"):
+        from oni_checks import check_visitor
+
+        check_visitor(scene, clip)
+    if name == "reversed_rite":
+        from rite_checks import check_rite
+
+        check_rite(scene, clip)
+    if name == "auction":
+        from auction_checks import verify_auction
+
+        verify_auction(scene, clip)
+    if name == "star_chart":
+        from star_checks import check_chart
+
+        check_chart(scene, clip)
+    if name == "returned_gift":
+        from gift_checks import verify_gift
+
+        verify_gift(scene, clip, manifest['replays'][-1])
+    if name == "intercept":
+        from intercept_checks import check_report
+
+        check_report(scene, clip)
     if name == "arena_final":
         from silver_mask import check
 

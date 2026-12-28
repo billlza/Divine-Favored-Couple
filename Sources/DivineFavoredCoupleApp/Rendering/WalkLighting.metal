@@ -29,7 +29,7 @@ struct WalkFrame {
     float4 springImpact;
     JourneyLight region;
     float4 escort, escortGround;
-    float4 cloth, expression; // first vertex, count, two shape weights
+    float4 primary, secondary; // first vertex, count, two shape weights
     float4 backGround;
     float4 water; // level, border scale, unused, -1 capture / 1 sample
     uint soleCount;
@@ -109,9 +109,14 @@ inline void journeyActorPose(thread float3& p, thread float3& n, constant WalkFr
     p += f.anchor.xyz;
 }
 
+inline float armContour(float2 uv, float coverage) {
+    return coverage - uv.x;
+}
+
 // Clip the forming figure and its actual shadow against exactly the same
 // irregular edge. The other actors have a positive distance at every vertex.
-inline float walkContour(float3 p, constant WalkFrame& f) {
+inline float walkContour(float3 p, float2 field, constant WalkFrame& f) {
+    if (f.anchor.w < -2.5) return armContour(field, f.escort.w);
     if (f.anchor.w < -1.5) {
         // Evaluate a stable world-space fade for both shadow and view.
         return f.escort.w - journeyHash(p.xz*23.31 + p.y*31.17);
@@ -128,14 +133,14 @@ struct WalkMorphPoint {
 inline void applyMorph(thread float3& p, thread float3& n, constant WalkFrame& frame,
                         device const WalkMorphPoint* points, uint vertexID) {
     // Global vertex ranges are disjoint. Targets are packed contiguously,
-    // cloth first, regardless of the order of the two meshes in the scene.
-    float4 morph = frame.cloth;
+    // primary first, regardless of the order of the two meshes in the scene.
+    float4 morph = frame.primary;
     uint index = vertexID - uint(morph.x);
     if (index >= uint(morph.y)) {
-        morph = frame.expression;
+        morph = frame.secondary;
         index = vertexID - uint(morph.x);
         if (index >= uint(morph.y)) return;
-        index += uint(frame.cloth.y);
+        index += uint(frame.primary.y);
     }
     device const WalkMorphPoint& key = points[index];
     p += key.firstOffset.xyz * morph.z + key.secondOffset.xyz * morph.w;
@@ -150,7 +155,7 @@ vertex ActorDepth walkActorDepth(WalkPoint v [[stage_in]], constant WalkFrame& f
     applyMorph(p, n, f, points, index);
     p = (models[id]*float4(p,1)).xyz;
     journeyActorPose(p,n,f);
-    return {f.projection*float4(p,1),walkContour(p,f)};
+    return {f.projection*float4(p,1),walkContour(p,v.tint.xy,f)};
 }
 
 // Fine hair keeps its authored three-dimensional spine, with the two
@@ -174,7 +179,7 @@ vertex WalkVertex walkFilamentVertex(WalkPoint v [[stage_in]], constant WalkFram
     float offset = copysign(reach, v.uv.x);
     float3 p = center + axis * offset;
     return {f.projection * float4(p,1.), center, n, float2(offset,radius),
-            float4(0.,0.,0.,v.tint.a), v.ambientOcclusion, walkContour(center,f)};
+            float4(0.,0.,0.,v.tint.a), v.ambientOcclusion, walkContour(center,v.tint.xy,f)};
 }
 
 inline float hairCoverage(float2 metric, float dx, float dy) {
@@ -231,18 +236,25 @@ vertex WalkVertex walkSurfaceVertex(WalkPoint v [[stage_in]], constant WalkFrame
         if (f.region.windFront.w > 0.) {
             drift = mix(drift, f.region.windFront.xy * length(drift), traceShade(p, f.region));
         }
-        p.xz += drift * wind * mat.response.z;
+        p.xz += drift * wind * mat.response.z * (1. - f.region.stillAir);
     }
     if (mat.emission.w > 0.) {
         JourneySurface kind = JourneySurface(uint(mat.emission.w));
-        p = journeyMotion(kind, p, v.uv, f.eyeTime.w, f.region.event);
+        float2 motion = kind == JourneySurface::riteCrack ? ruptureCentre(tint.xy, f.region.event) : v.uv;
+        p = journeyMotion(kind, p, motion, f.eyeTime.w, f.region.event, f.region.stillAir);
+        if (kind == JourneySurface::roofFan && f.region.stillAir < .5) n.xz = fanTurn(n.xz, f.eyeTime.w);
         passageMotion(kind, p, n, v.uv, f.eyeTime.w, f.region);
     }
-    float contour = walkContour(p,f);
+    float contour = walkContour(p,v.tint.xy,f);
     if (f.water.w < 0.) {
         // Preserve signed distances across large bank triangles.
         float level = p.y - f.water.x;
         contour = f.anchor.w < -.5 ? min(contour, level) : level;
+    }
+    if (mat.emission.w == float(JourneySurface::ascentRay)) {
+        // The water plane and the advancing tip can both cut a shaft.
+        // Keep the more restrictive distance in the reflection pass.
+        contour = min(contour, columnDistance(v.uv, f.region.event.w));
     }
     return {f.projection * float4(p,1), p, n, v.uv, tint, occlusion, contour};
 }
@@ -262,6 +274,48 @@ static float daylightVisible(float3 p, constant WalkShadow& s, depth2d<float> ma
         for (int x = -1; x <= 1; x++)
             sum += map.sample_compare(pc, uv + float2(x,y) * s.texel, reference);
     return mix(1.0, sum / 9, s.strength);
+}
+
+// Orthographic sunlight. In a wide valley adjacent shadow texels can
+// differ in depth by more than the receiver bias even on level ground.
+// Reconstruct the receiver plane from the triangle, never the relief map.
+// Four gathers cover the sixteen texels of a bilinear 3x3 PCF kernel.
+static float terrainVisibility(float3 p, float3 dx, float3 dy,
+                               constant WalkShadow& s, depth2d<float> map) {
+    if (s.strength <= 0.) return 1.;
+    float3 q = (s.projection * float4(p, 1.)).xyz;
+    float2 uv = .5 + float2(.5, -.5) * q.xy;
+    if (any(uv <= 0.) || any(uv >= 1.) || q.z <= 0. || q.z >= 1.) return 1.;
+
+    float3 a = (s.projection * float4(dx, 0.)).xyz;
+    float3 b = (s.projection * float4(dy, 0.)).xyz;
+    float3 plane = cross(a, b);
+    // A light-parallel face has no well-defined depth gradient. Bound
+    // extrapolation near grazing angles and leave collapsed faces flat.
+    float limit = max(1.e-24, .063 * length(plane.xy));
+    float2 slope = -plane.xy / copysign(max(abs(plane.z), limit), plane.z);
+    slope *= float2(2., -2.) * s.texel;
+
+    float2 texel = uv / s.texel - .5;
+    float2 base = floor(texel);
+    float2 fraction = texel - base;
+    float2 last = float2(map.get_width(), map.get_height()) - 1.;
+    constexpr sampler fetch(address::clamp_to_edge, filter::nearest);
+    float result = 0.;
+    for (int y = 0; y < 2; ++y) {
+        for (int x = 0; x < 2; ++x) {
+            float2 origin = base + float2(2*x - 1, 2*y - 1);
+            float4 depth = map.gather(fetch, (origin + 1.) * s.texel);
+            // Gather order is lower left, lower right, upper right, upper left.
+            float4 du = clamp(origin.x + float4(0,1,1,0), 0., last.x) - texel.x;
+            float4 dv = clamp(origin.y + float4(1,1,0,0), 0., last.y) - texel.y;
+            float4 test = min(1., q.z - s.bias + du*slope.x + dv*slope.y);
+            float2 wx = x ? float2(1., fraction.x) : float2(1. - fraction.x, 1.);
+            float2 wy = y ? float2(1., fraction.y) : float2(1. - fraction.y, 1.);
+            result += dot(step(test, depth), wx.xyyx * wy.yyxx);
+        }
+    }
+    return mix(1., result / 9., s.strength);
 }
 
 // Share a receiver between the two projections. Outside the transition
@@ -322,6 +376,26 @@ static float3 riverNormal(float2 p, float footprint, float t) {
     float2 wave = float2(sin(11.27*q.x+4.32*q.y+curl*4.1),cos(5.74*q.x-14.41*q.y+curl*5.3));
     float2 slope = .014*wave*(1.-smoothstep(.1,.41,footprint)) + .053*float2(along,crosswave)*visible;
     return normalize(float3(slope.x,1,slope.y));
+}
+
+// Two crossing ripples concentrate light along curved lines on the
+// shoal and on the scales. Project in world space so a fish passes
+// through the pattern. Fade the fine term before it aliases.
+static float3 pondLight(float3 p, float3 n, float time, float footprint, float3 incident) {
+    float2 q = p.xz + float2(.32,-.21)*p.y;
+    float phase = time*.831;
+    float2 waves = float2(.19*sin(4.31*q.x+3.84*q.y+phase),
+                          .23*cos(1.88*q.x-5.31*q.y-phase*.72));
+    float2 flow = q + waves + .056*sin(q.yx*18.42+phase);
+    float3 crest = float3(8.1*flow.x+5.4*flow.y, 7.7*flow.y-4.7*flow.x, 12.8*flow.y+10.4*flow.x);
+    float3 pulse = cos(crest + phase*float3(.69,-1.21,1.33));
+    float field = dot(pulse,float3(.78,.67,.35));
+    float blur = saturate(footprint*13.);
+    float net = exp(-abs(field)*mix(9.3,2.1,blur)) * (1. - blur);
+    float canopy = .37 + .63 * journeyNoise(q*.893 + .033*time);
+    float sun = canopy * (.21+.79*saturate(n.y));
+    float3 filtered = incident * float3(.64,.91,1.013) + float3(.004,.024,.022);
+    return filtered*(.92+.83*net*sun) + (.263*net*sun)*float3(.64,1.,.77);
 }
 
 static float3 reflectedRiver(float3 p, float3 v, float3 n, float3 base, float3 light,
@@ -606,9 +680,20 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
     float2 uvDx = dfdx(v.uv), uvDy = dfdy(v.uv);
     float3 base = mat.color.rgb;
     WalkSurface finish = WalkSurface(mat.maps.x);
+    // Settle the coverage mask after computing screen gradients, before
+    // the shadow samples. A gap in the moving sheet exposes the rock
+    // underneath and must not write either colour or depth.
+    if (finish == WalkSurface::fall) {
+        float flight = v.uv.y - f.eyeTime.w;
+        float spread = smoothstep(.02, 1.48, v.uv.y);
+        float fringe = fieldPatch(float2(v.uv.x * 8.1, flight * 10.));
+        float split = fieldPatch(float2(v.uv.x * 12.4 + .82 * fringe, flight * 2.1));
+        float thin = smoothstep(.47, .86, split) * spread;
+        if (v.tint.r < .04 + .16 * fringe + .52 * thin) { discard_fragment(); return float4(0.); }
+    }
     if (finish == WalkSurface::albedo || finish == WalkSurface::silt || finish == WalkSurface::hillside || finish == WalkSurface::plaster) {
         float4 sample = albedo.sample(tiles, v.uv);
-        if (mat.maps.z != 0 && sample.a < .24) discard_fragment();
+        if (mat.maps.z != 0 && sample.a < .24) { discard_fragment(); return float4(0.); }
         float3 photo = sample.rgb;
         base *= mix(float3(dot(photo,float3(.2126,.7152,.0722))),photo,mat.response.y);
     }
@@ -617,6 +702,7 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         base *= mix(.81,1.21,v.tint.w);
     } else if (mat.response.w > .5) { base = mix(base, v.tint.rgb, saturate(v.tint.a)); }
     else { n = normalize(cross(dy,dx)); base *= mix(float3(1),v.tint.rgb,.2); }
+    if (mat.emission.w == float(JourneySurface::silkVeil) && dot(n, V) <= 0.) { discard_fragment(); return float4(0.); }
     n = faceforward(n, -V, n);
     if (finish == WalkSurface::cliff) base = exposedCliff(v.world, n, dx, dy);
     if (finish == WalkSurface::plaster) base = plasterPatina(base, v.world);
@@ -645,11 +731,28 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
     }
     JourneySurface kind = JourneySurface(uint(mat.emission.w));
     if (kind == JourneySurface::mountain || kind == JourneySurface::alpine || kind == JourneySurface::basalt) {
-        base = journeyRidge(kind, v.world, n, base);
+        float3 colour = journeyRidge(kind, v.world, n, base);
+        if (kind == JourneySurface::mountain) {
+            // Continue the cliff material up the lower outcrops. As beds of
+            // stone become smaller than a pixel, resolve them into the wider
+            // strata. Erode the steep faces without darkening tree cover.
+            float3 local = n;
+            float3 veins = exposedCliff(v.world, local, dx, dy);
+            float coverage = (1. - smoothstep(.12, .68, max(length(dx), length(dy)))) *
+                             (1. - smoothstep(.39, .83, n.y));
+            n = normalize(mix(n, local, .61 * coverage));
+            colour = mix(colour, veins * float3(1.63,1.77,1.97), .73 * coverage);
+        }
+        base = colour;
     }
     float footprint = max(length(dx.xz), length(dy.xz));
-    bool stream = kind == JourneySurface::water && f.water.w > 0.;
-    if (kind == JourneySurface::water) {
+    bool lake = kind == JourneySurface::lakeDepth;
+    bool pool = kind == JourneySurface::shallowPond;
+    bool stream = (kind == JourneySurface::water || lake || pool) && f.water.w > 0.;
+    if (lake) {
+        n = basinNormal(v.world.xz - f.region.event.xz, f.region.event.w, f.eyeTime.w, footprint);
+    }
+    if (kind == JourneySurface::water || pool) {
         n = stream ? riverNormal(v.world.xz, footprint, f.eyeTime.w) : rippleNormal(v.world.xz, f.eyeTime.w);
     }
     bool water = finish == WalkSurface::water && n.y > .9;
@@ -664,6 +767,21 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         n = walkReliefNormal(n, dx, dy, uvDx, uvDy, slope);
         if (mat.maps.y == 1) rough = mix(rough, data.b, exposure);
     }
+    float4 wear = float4(0.);
+    if (kind == JourneySurface::forgedPlate) {
+        wear = workedMetal(v.uv, max(length(uvDx),length(uvDy)));
+        rough = clamp(rough + .119*wear.y - .073*wear.x - .053*wear.w, .193, .69);
+        float2 tilt = float2(.017*(wear.y-.5),.019*(wear.z-.5) + .031*wear.w);
+        n = walkReliefNormal(n, dx, dy, uvDx, uvDy, tilt);
+    } else if (kind == JourneySurface::carvedBone) {
+        float2 uv = v.uv;
+        float grain = journeyNoise(uv*float2(317.17,33.71));
+        float fine = 1.-smoothstep(.0009,.0047,max(length(uvDx),length(uvDy)));
+        float shade = journeyFractal(uv*37.13);
+        float relief = mix(.5,grain,fine);
+        base *= .391 + .63*shade + .34*relief;
+        n = walkReliefNormal(n,dx,dy,uvDx,uvDy,float2(.11*(relief-.5),.09*(shade-.5)));
+    }
     WalkAtmosphere air = WalkAtmosphere(mat.maps.w);
     bool court = air == WalkAtmosphere::court;
     bool regional = air == WalkAtmosphere::regional;
@@ -671,12 +789,12 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
     float skyWeight = saturate(n.y * .48 + .52);
     float3 hemi = mix(float3(.25,.215,.17),float3(.66,.76,.87),skyWeight);
     hemi *= 1 - .93 * v.ambientOcclusion;
-    float visible = daylightVisible(v.world + n*.018, terrain, staticDepth);
+    float visible = terrainVisibility(v.world, dx, dy, terrain, staticDepth);
     if (air == WalkAtmosphere::valley && hills.strength > 0.) {
         float3 local = (terrain.projection * float4(v.world,1.)).xyz;
         float edge = max(max(abs(local.x),abs(local.y)),abs(2.*local.z-1.));
         if (edge > .85) {
-            float beyond = daylightVisible(v.world + n*.071, hills, hillDepth);
+            float beyond = terrainVisibility(v.world, dx, dy, hills, hillDepth);
             visible = mix(visible,beyond,smoothstep(.85,.993,edge));
         }
     }
@@ -715,12 +833,6 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
     float grazing = pow(1-saturate(dot(n,V)),5);
     float3 radiance;
     if (finish == WalkSurface::fall) {
-        float flight = v.uv.y - f.eyeTime.w;
-        float spread = smoothstep(.02, 1.48, v.uv.y);
-        float fringe = fieldPatch(float2(v.uv.x * 8.1, flight * 10.));
-        float split = fieldPatch(float2(v.uv.x * 12.4 + .82 * fringe, flight * 2.1));
-        float thin = smoothstep(.47, .86, split) * spread;
-        if (v.tint.r < .04 + .16 * fringe + .52 * thin) discard_fragment();
         radiance = fallingWater(v.uv, f.eyeTime.w, sky.sample(panorama,dawnUV(reflection),level(4)).rgb,visible);
     } else if (finish == WalkSurface::pool) {
         radiance = plungePool(v.uv, f.eyeTime.w, sky.sample(panorama,dawnUV(reflection),level(2)).rgb,grazing);
@@ -736,7 +848,8 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         if (finish == WalkSurface::cornea) radiance += cornealLight(reflection, reflected);
     }
     if (regional) {
-        radiance = journeyRadiance(kind, radiance, mat.emission.rgb, v.world, v.uv, n, V, f.eyeTime.w, f.region.event);
+        float2 response = kind == JourneySurface::riteCrack ? ruptureCentre(v.tint.xy, f.region.event) : v.uv;
+        radiance = journeyRadiance(kind, radiance, mat.emission.rgb, v.world, response, n, V, f.eyeTime.w, f.region.event);
         radiance = passageLight(kind, radiance, v.world, n, V, L, v.uv, f.eyeTime.w, f.region);
         if (kind == JourneySurface::livingGlass || kind == JourneySurface::portraitGlass ||
             kind == JourneySurface::handsetGlass || kind == JourneySurface::bronzeGlass) {
@@ -790,6 +903,9 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
             float vertical = .43+.57*smoothstep(-.12,.27,reflection.y);
             radiance = radiance*.49 + reflectance*vertical*environment*f.region.sky.xyz;
         }
+        if (kind == JourneySurface::submerged) {
+            radiance = pondLight(v.world,n,f.eyeTime.w,footprint,radiance);
+        }
         if (kind == JourneySurface::irisGlaze) {
             float3 rx = dfdx(reflection), ry = dfdy(reflection);
             float cone = (dot(rx, rx) + dot(ry, ry)) / 24.;
@@ -798,17 +914,36 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         if (kind == JourneySurface::polished) {
             radiance += journeyPolish(v.world, n, V, rough, f.region) * (1. - v.ambientOcclusion);
         }
+        if (kind == JourneySurface::cityPane) {
+            radiance = eveningWindow(radiance, v.uv, V, max(length(uvDx), length(uvDy)));
+        }
+        if (kind == JourneySurface::beacon) {
+            float signal = beaconPower(f.region.stillAir < .5 ? f.eyeTime.w : 0.);
+            radiance = .337*radiance + signal*float3(4.73,.091,.021);
+        }
+        if (kind == JourneySurface::canal) {
+            radiance = canalLight(v.uv, radiance, f.region.stillAir < .5 ? f.eyeTime.w : 0.);
+        }
+        if (kind == JourneySurface::cityTraffic) {
+            float bulb = smoothstep(.791,.817,v.tint.r);
+            radiance += v.tint.rgb*(bulb*5.37);
+        }
+        if (kind == JourneySurface::forgedPlate) {
+            float3 env = sky.sample(panorama,dawnUV(reflection),level(rough*6.)).rgb;
+            radiance = lacquerLight(base,n,V,L,light,env*f.region.sky.xyz,visible,gloss,wear);
+        }
         if (kind == JourneySurface::alloy) {
             float3 environment = sky.sample(panorama,dawnUV(reflection),level(3)).rgb;
             radiance = journeyAlloy(base,v.world,n,V,light,L,environment*f.region.sky.xyz,visible,rough);
         }
-        if (kind == JourneySurface::water) {
+        if (kind == JourneySurface::water || lake || pool) {
             if (stream) {
                 radiance = reflectedRiver(v.world, V, n, base, light, footprint, visible*gloss, f, albedo);
             } else {
                 float3 environment = sky.sample(panorama,dawnUV(reflection),level(3)).rgb;
                 radiance = journeyWater(v.world,V,n,base,environment,f.eyeTime.w,f.region);
             }
+            if (lake) radiance += basinLight(v.world.xz - f.region.event.xz, f.region.event.w, footprint);
         }
     }
     // Each footprint is evaluated against the actual receiving surface.
@@ -880,10 +1015,63 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
     if (regional) {
         // This opaque intermediate carries fog transmission in alpha to the
         // depth composite. The final picture is opaque again after SSAO.
+        float opacity = 1.;
+        if (kind == JourneySurface::celestialMap) {
+            float4 projectionLight = reliefLight(v.uv, n, V, v.world - f.region.event.xyz,
+                                                 f.region.event.w, max(abs(uvDx.x), abs(uvDy.x)));
+            opacity = projectionLight.a;
+            radiance = projectionLight.rgb;
+        }
+        if (kind == JourneySurface::cinderCore) {
+            float4 front = cinderFront(v.uv, v.world, n, V, f.region.event.w);
+            opacity = front.w;
+            radiance = front.rgb;
+        }
+        if (kind == JourneySurface::cinderFire) {
+            float4 flame = cinderLight(v.uv, v.world, f.region.event.w);
+            opacity = flame.w;
+            radiance = flame.rgb;
+        }
+        if (kind == JourneySurface::splinter) {
+            float4 flake = flyingShards(v.uv, f.region.event.w, radiance);
+            opacity = flake.w;
+            radiance = flake.rgb;
+        }
+        if (kind == JourneySurface::riteSmoke) {
+            float4 smoke = scarletPlume(v.uv, v.world, f.region.event);
+            opacity = smoke.w;
+            radiance = smoke.rgb;
+        }
+        if (kind == JourneySurface::spiritSight) {
+            float4 threadLight = witnessLight(v.uv, f.region.event.w);
+            opacity = threadLight.a;
+            radiance = threadLight.rgb;
+        }
+        if (kind == JourneySurface::starCloud) {
+            opacity = .41 + .381 * starSpread(f.region.event.w);
+        }
+        if (kind == JourneySurface::silkVeil) {
+            float4 film = cultivationShell(v.world - f.region.event.xyz, n, V, f.region.event.w);
+            opacity = film.a;
+            radiance = .16 * radiance + film.rgb;
+        }
         float4 air = journeyAir(radiance,v.world,f.eyeTime,L,f.region);
         float3 scene = shieldedSea(air.rgb, f.eyeTime.xyz, v.world-f.eyeTime.xyz, f.region);
+        if (kind == JourneySurface::silkVeil || kind == JourneySurface::celestialMap
+            || kind == JourneySurface::starCloud || kind == JourneySurface::spiritSight
+            || kind == JourneySurface::cinderCore || kind == JourneySurface::cinderFire || kind == JourneySurface::splinter
+            || kind == JourneySurface::riteSmoke) return float4(walkDisplay(scene), opacity);
+        if (pool) {
+            // See the moving carp through the surface looking down.
+            // Reflection takes over at a shallow grazing angle.
+            float rim = 1. - saturate(dot(V,n));
+            return float4(walkDisplay(scene), mix(.32, .96, rim*rim));
+        }
+        if (kind == JourneySurface::rotorSweep) {
+            return float4(walkDisplay(scene), rotorExposure(v.uv, f.region.event.w));
+        }
         if (kind == JourneySurface::fineHair) {
-            float opacity = hairCoverage(v.uv, uvDx.x, uvDy.x) * v.tint.w;
+            opacity = hairCoverage(v.uv, uvDx.x, uvDy.x) * v.tint.w;
             return float4(walkDisplay(scene), opacity);
         }
         return float4(walkDisplay(scene), air.a);

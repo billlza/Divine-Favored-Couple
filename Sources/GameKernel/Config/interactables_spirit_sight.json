@@ -1,0 +1,156 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "spirit_sight.start.inspect",
+      "position": {
+        "x": -7.23,
+        "y": 15.722,
+        "z": 47.73
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "登临崖道",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spirit_sight.start"
+    },
+    {
+      "id": "spirit_sight.steps.inspect",
+      "position": {
+        "x": -5.117,
+        "y": 18.332,
+        "z": 34.113
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走过石磴",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spirit_sight.steps"
+    },
+    {
+      "id": "spirit_sight.ribbon.inspect",
+      "position": {
+        "x": 0.01,
+        "y": 20.444,
+        "z": 21.313
+      },
+      "radius": 5.517,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看柱影",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spirit_sight.ribbon"
+    },
+    {
+      "id": "spirit_sight.fist.inspect",
+      "position": {
+        "x": 1.13,
+        "y": 20.8,
+        "z": 9.117
+      },
+      "radius": 6.711,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看清然",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spirit_sight.fist"
+    },
+    {
+      "id": "spirit_sight.aside.inspect",
+      "position": {
+        "x": 1.07,
+        "y": 20.68,
+        "z": 4.517
+      },
+      "radius": 3.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听她说",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spirit_sight.aside"
+    },
+    {
+      "id": "spirit_sight.threads.inspect",
+      "position": {
+        "x": 1.311,
+        "y": 20.827,
+        "z": -2.417
+      },
+      "radius": 6.531,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "以天眼察看",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spirit_sight.threads"
+    },
+    {
+      "id": "spirit_sight.nose.inspect",
+      "position": {
+        "x": 1.313,
+        "y": 20.797,
+        "z": -9.733
+      },
+      "radius": 6.871,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看师尊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spirit_sight.nose"
+    },
+    {
+      "id": "spirit_sight.remember.inspect",
+      "position": {
+        "x": 2.137,
+        "y": 20.56,
+        "z": -18.031
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望三人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spirit_sight.remember"
+    },
+    {
+      "id": "spirit_sight.below.inspect",
+      "position": {
+        "x": 0.411,
+        "y": 18.658,
+        "z": -38.937
+      },
+      "radius": 6.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望崖台",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spirit_sight.below"
+    },
+    {
+      "id": "spirit_sight.out.inspect",
+      "position": {
+        "x": 5.47,
+        "y": 14.838,
+        "z": -62.713
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "下山",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "spirit_sight.out"
+    }
+  ]
+}

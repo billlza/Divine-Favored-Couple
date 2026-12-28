@@ -1,0 +1,44 @@
+{
+  "version": 3,
+  "id": "summit_post",
+  "spawn": {
+    "x": -10.381,
+    "distance": -74.43
+  },
+  "pavingStartsAt": -27.17,
+  "roofs": [
+    {
+      "near": 7.66,
+      "far": 20.71,
+      "height": 36.441
+    }
+  ],
+  "stations": [
+    {"distance": -81, "left": -12.828, "right": -8.006, "height": 19.73, "district": "溙山 · 松涧"},
+    {"distance": -71, "left": -13.007, "right": -7.227, "height": 22.71},
+    {"distance": -59, "left": -7.658, "right": -3.024, "height": 25.81},
+    {"distance": -47, "left": -9.41, "right": -5.028, "height": 28.927, "district": "山腰 · 空谷"},
+    {"distance": -39, "left": -11.238, "right": -6.204, "height": 31.417},
+    {"distance": -31, "left": -9.748, "right": -4.514, "height": 33.07},
+    {"distance": -24, "left": -8.232, "right": -2.29, "height": 33.07},
+    {"distance": -16, "left": -6.388, "right": -0.554, "height": 33.07, "district": "C 省山头 · 来机"},
+    {"distance": -11, "left": -4.978, "right": -0.284, "height": 33.07},
+    {"distance": -6, "left": -3.754, "right": 0.12, "height": 33.07},
+    {"distance": -1, "left": -2.622, "right": 1.16, "height": 33.07, "district": "草甸 · 旗影"},
+    {"distance": 4, "left": -1.663, "right": 1.757, "height": 33.07},
+    {"distance": 7, "left": -1.438, "right": 1.904, "height": 33.07},
+    {"distance": 10, "left": -1.277, "right": 1.951, "height": 33.07, "district": "茅屋 · 门槛"},
+    {"distance": 13, "left": -1.173, "right": 2.255, "height": 33.07},
+    {"distance": 16, "left": -1.283, "right": 1.911, "height": 33.07, "district": "茅屋 · 空室"},
+    {"distance": 19, "left": -1.028, "right": 1.654, "height": 33.07},
+    {"distance": 22, "left": -1.47, "right": 1.818, "height": 33.07},
+    {"distance": 26, "left": -2.601, "right": 1.661, "height": 33.07, "district": "屋后 · 山风"},
+    {"distance": 31, "left": -4.651, "right": 0.031, "height": 33.07},
+    {"distance": 37, "left": -8.189, "right": -3.351, "height": 32.413},
+    {"distance": 44, "left": -10.068, "right": -6.194, "height": 30.771, "district": "后山 · 归途"},
+    {"distance": 53, "left": -8.705, "right": -3.923, "height": 28.371},
+    {"distance": 61, "left": -4.908, "right": 0.566, "height": 27.369},
+    {"distance": 70, "left": -2.728, "right": 2.094, "height": 25.81},
+    {"distance": 81, "left": -0.107, "right": 4.927, "height": 22.43}
+  ]
+}

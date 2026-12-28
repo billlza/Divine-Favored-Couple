@@ -22,16 +22,20 @@ from verify_journeys import (
     validate_lighting,
     validate_inspections,
     validate_replay,
+    replay_lengths,
     material_assignments,
     verify_coat,
+    verify_cultivation,
+    verify_star_chart,
+    verify_sight_threads,
     verify_aperture,
     verify_lamp,
 )
 from arena_reflection import pyramid, validate_reflection
-from arena_clearance import lock_tips, require_clear, wind_envelope
+from arena_clearance import lock_layout, require_clear, wind_envelope
 from clearance import check_blade_support, check_static, check_terrain, frames, sweep
-from filaments import pack_strips, share_normals, verify_strips
-from drape_checks import check_bows, check_poses, check_rise, check_steps
+from filaments import pack_strips, share_normals, strand_scale, verify_strips
+from drape_checks import check_bows, check_flight, check_poses, check_rise, check_steps
 from swatches import draw_ranges, palette, verify_drift
 from sightlines import moving_foreground, visible_sample_count
 
@@ -46,6 +50,42 @@ def scene():
         parts=[dict(track=0, anchor="sequence", firstIndex=0, indexCount=3)],
         motion=dict(fps=24, radius=4.0, focus=[0.0, 1.0, -2.0], still=0, tracks=[track]),
     )
+
+
+class ReliefTests(unittest.TestCase):
+    def test_sight_threads_keep_all_recipients_and_dim_at_the_tips(self):
+        strands = np.zeros((3, 23, 49, 5, 6), dtype="f")
+        for i, (x, z) in enumerate(((7.17, 2.317), (6.317, .077), (7.33, -2.133))):
+            strands[i, ..., 0] = x
+            strands[i, ..., 2] = z
+        strands[..., 4] = np.linspace(0, 1, 5)
+        strands[..., 5] = np.linspace(0, 1, 49)[:, None]
+        strands[..., 1] = 20 + 2 * strands[..., 5]
+        points = strands.reshape(-1, 6)
+        verify_sight_threads("spirit_sight", points)
+        with self.assertRaisesRegex(ValueError, "missing threads"):
+            verify_sight_threads("spirit_sight", points[1:])
+        strands[2, ..., 5] = 1 - strands[2, ..., 5]
+        with self.assertRaisesRegex(ValueError, "reversed"):
+            verify_sight_threads("spirit_sight", points)
+        strands[1, ..., 4] = 0.5
+        with self.assertRaisesRegex(ValueError, "cross section"):
+            verify_sight_threads("spirit_sight", points)
+
+    def test_water_stays_below_the_peaks(self):
+        track = {"name": "Hologram | range", "pivot": [4., 25.7, -.1]}
+        mesh = np.zeros((5, 8), dtype="f")
+        mesh[:, 4] = [.017, .017, .1, .49, 1.03]
+        mesh[:, 1] = mesh[:, 4] + track["pivot"][1]
+        mesh[:, 5] = [1., .91, .39, .0, .0]
+        verify_star_chart("star_chart", track, mesh)
+        mesh[:, 5] = 1 - mesh[:, 5]
+        with self.assertRaisesRegex(ValueError, "water coverage"):
+            verify_star_chart("star_chart", track, mesh)
+        mesh[:, 5] = 1 - mesh[:, 5]
+        mesh[1, 4] += .03
+        with self.assertRaisesRegex(ValueError, "relief heights"):
+            verify_star_chart("star_chart", track, mesh)
 
 
 class ArenaReflectionTests(unittest.TestCase):
@@ -120,10 +160,34 @@ class HeadFittingTests(unittest.TestCase):
         points[:, 1] = [1.56, 1.58, 1.57, 1.56, 1.48, 1.53, 1.52]
         points[1, 13] = .99
         cells = np.array([[2, 1, 0], [4, 6, 5], [2, 0, 3]])
-        tips = lock_tips(points, cells, False)
+        tips, lining = lock_layout(points, cells, False)
+        np.testing.assert_array_equal(lining, [False, True, False])
         np.testing.assert_array_equal(tips[:4], 1.56)
         self.assertTrue(np.isnan(tips[4:]).all())
-        np.testing.assert_array_equal(lock_tips(points, cells, True)[4:], 1.48)
+        fine, veil = lock_layout(points, cells, True)
+        np.testing.assert_array_equal(fine[4:], 1.48)
+        self.assertFalse(veil.any())
+
+    def test_short_temple_fan_is_not_part_of_the_inner_veil(self):
+        points = np.zeros((6, 24))
+        points[:, 1] = 1.56
+        points[:, 2] = -0.09
+        # The fan starts below the part. Neither component has a wind
+        # guide, but only the cropped lane belongs to the lining.
+        points[:, 13] = [0.72, 0.015, 0.007, 0.72, 0.015, 0.95]
+        tips, lining = lock_layout(points, np.array([[5, 3, 4], [0, 2, 1]]), False)
+        self.assertTrue(np.isnan(tips).all())
+        np.testing.assert_array_equal(lining, [False, True])
+
+    def test_uncovered_locks_need_the_whole_gust_clearance(self):
+        points = self.rim[0] + [0., 1.56, -0.09]
+        tips = np.full(3, 1.56)
+        fixed = self.rim + [0.007, 1.56, -0.09]
+        center, bounds = wind_envelope(points, tips, np.zeros(3))
+        require_clear(fixed, center[None], "silver", bounds[None])
+        center, bounds = wind_envelope(points, tips, np.zeros(3), silver=False)
+        with self.assertRaisesRegex(ValueError, "Brow fitting: gust, lining triangle 0"):
+            require_clear(fixed, center[None], "gust", bounds[None], surface="Brow fitting", obstacle="lining")
 
 
 class WeatherTests(unittest.TestCase):
@@ -168,6 +232,26 @@ class FilamentTests(unittest.TestCase):
         self.guide[:, 5] = [0, 0, 1, 1]
         self.guide[:, 8] = 1
         self.guide[:, 12] = [0.9, 0.9, 0.37, 0.37]
+
+    def test_scaled_character_preserves_signed_radius_in_world_metres(self):
+        rotation = np.array([[0.,-1.,0.], [1.,0.,0.], [0.,0.,1.]])
+        self.assertEqual(strand_scale(rotation), 1)
+        linear = .791 * rotation
+        points = self.guide.copy()
+        points[:, :3] = points[:, :3] @ linear.T
+        points[:, 6:9] = points[:, 6:9] @ np.linalg.inv(linear)
+        with self.assertRaisesRegex(ValueError, "authored hair width"):
+            pack_strips(points, self.triangles)
+        points[:, 4] *= strand_scale(linear)
+        packed = pack_strips(points, self.triangles)
+        centres = packed[:, :3] - packed[:, 4:5] * packed[:, 6:9]
+        np.testing.assert_allclose(centres[::2], centres[1::2], atol=1e-8)
+        np.testing.assert_allclose(packed[:, 4], .791 * self.guide[:, 4])
+        np.testing.assert_array_equal(packed[:, 5], self.guide[:, 5])
+        for bad in (np.diag([1, .8, 1]), np.diag([-1, 1, 1]), np.zeros((3, 3)),
+                    np.array([[1., .04, 0.], [0.,1.,0.], [0.,0.,1.]])):
+            with self.assertRaises(ValueError):
+                strand_scale(bad)
 
     def test_export_keeps_atlas_and_each_center(self):
         original = self.guide.copy()
@@ -297,6 +381,26 @@ class MaterialTableTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"assignments"):
             palette(self.first for _ in range(12001))
 
+    def test_cocoon_requires_a_unique_shell_and_paired_currents_on_their_own_joints(self):
+        parts = [{"anchor": "sequence", "track": t} for t in (0, 1, 1)]
+        joints = [{"name": "Cocoon | " + suffix} for suffix in ("rise", "tail to head")]
+        doc = {"motion": {"tracks": joints}, "parts": parts}
+        shell = {"journeySurface": "silkVeil", "emission": [0, 0, 0]}
+        gold = {"journeySurface": "dragonThread", "emission": [2, .8, .2]}
+        red = dict(gold, emission=[1, .1, .03])
+        verify_cultivation("soul_bloom", doc, [shell, gold, red])
+        with self.assertRaisesRegex(ValueError, "misplaced"):
+            verify_cultivation("dragon_lake", doc, [shell, gold, red])
+        with self.assertRaisesRegex(ValueError, "distinct"):
+            verify_cultivation("soul_bloom", doc, [shell, gold, gold])
+        for invalid in [dict(shell, texture="wood.png"), dict(shell, wind=1)]:
+            with self.assertRaisesRegex(ValueError, "binding"):
+                verify_cultivation("soul_bloom", doc, [invalid, gold, red])
+        for wrong in (0, -1, 3, None):
+            parts[2]["track"] = wrong
+            with self.assertRaisesRegex(ValueError, "binding"):
+                verify_cultivation("soul_bloom", doc, [shell, gold, red])
+
     def test_palette_rejects_missing_reordered_extra_and_duplicate_materials(self):
         entries=[(1,self.first),(1,self.second),(2,self.first),(2,self.second)]
         first=self.record(entries)
@@ -325,6 +429,26 @@ class MaterialTableTests(unittest.TestCase):
 
 
 class ClearanceTests(unittest.TestCase):
+    def test_end_labels_and_curve_clearance_match_the_walk_motor(self):
+        from book import checked_stations
+
+        start = {"distance": -5., "left": -1., "right": 1., "height": 0.}
+        end = dict(start, distance=10.)
+        penultimate = dict(start, district="North bank", distance=9.61)
+        length, *_ = checked_stations("walk", [start, penultimate, end])
+        np.testing.assert_array_equal(length, [-5., 9.61, 10.])
+        for middle in (
+            dict(penultimate, distance=9.79),
+            dict(penultimate, district="  "),
+            dict(penultimate, height=.21),
+            dict(penultimate, left=.13, right=2.13),
+            dict(penultimate, distance=10.),
+        ):
+            with self.subTest(middle=middle), self.assertRaises(ValueError):
+                checked_stations("walk", [start, middle, end])
+        with self.assertRaisesRegex(ValueError, "unreachable district"):
+            checked_stations("walk", [start, dict(end, district="Beyond the last step")])
+
     def setUp(self):
         self.profile = SimpleNamespace(name="walk", d=[0.0, 4.0], left=[-1.0, -1.0], right=[1.0, 1.0], z=[0.0, 0.0])
         self.triangle = np.array([[-2.1, 0.43, -2.0], [-1.9, 0.47, -2.0], [-2.0, 1.43, -2.0]])
@@ -406,6 +530,27 @@ class ClearanceTests(unittest.TestCase):
             broken["motion"]["tracks"][0][key]=value
             with self.assertRaises(ValueError):
                 verify_aperture("blood_kiln",broken,points,ix)
+
+    def test_airborne_folds_follow_two_distinct_actors_and_settle_after_the_stroke(self):
+        clock = np.arange(481)
+        for trailing, peaks in ((False, (378, 406, 424)), (True, (386, 413, 430))):
+            a, b, c = peaks
+            def pulse(at):
+                return np.maximum(0, 1 - np.abs(clock - at) / 8)
+
+            curve = np.stack((pulse(a) + .2 * pulse(c), pulse(b)), axis=1)
+            check_flight(curve, 24, trailing=trailing)
+            # Copy only the opponent's first impulse so the rest window
+            # is still valid and cannot hide an exchanged pair of actors.
+            wrong = curve.copy()
+            wrong[:, 0] = pulse(378 if trailing else 386) + .2 * pulse(c)
+            with self.assertRaisesRegex(ValueError, "advances"):
+                check_flight(wrong, 24, trailing=trailing)
+            for tick, value in ((c, [0, 0]), (a, [1, .15]), (b-2, [0, .08]), (479, [.04, 0])):
+                broken = curve.copy()
+                broken[tick] = value
+                with self.assertRaises(ValueError):
+                    check_flight(broken, 24, trailing=trailing)
 
     def test_departure_and_fee_use_disjoint_tracks_and_independent_weights(self):
         record, targets = self.folded()
@@ -542,6 +687,10 @@ class ClearanceTests(unittest.TestCase):
                 pose.extend(np.linspace(low, up, 16))
             return np.array([*pose,*np.linspace(high, start, 15)])
         check_bows(curve(), 24)
+        check_bows(curve(1)[:-15], 24, offering=True)
+        for invalid in (curve(1), curve(2)[:-15], curve(1, hold=1)[:-15], curve(1)[:-15:3]):
+            with self.assertRaises(ValueError):
+                check_bows(invalid, 24, offering=True)
         for bad in (curve(2), curve(4), curve(hold=1), curve(recover=False), curve()[:-4], curve()[::4]):
             with self.assertRaises(ValueError):
                 check_bows(bad, 24)
@@ -709,6 +858,13 @@ class PresentationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"ungrounded shoe"):
             check_soles("sole", clip)
 
+
+    def test_every_replay_waits_on_a_unique_shared_sample(self):
+        self.assertEqual(replay_lengths(481, (108, 246, 372)), (109, 139, 127, 109))
+        self.assertEqual(replay_lengths(19, ()), (19,))
+        for pauses in ((0,), (480,), (481,), (-1,), (2, 2), (3, 2), (1.1,), (True,)):
+            with self.subTest(pauses=pauses), self.assertRaises(ValueError):
+                replay_lengths(481, pauses)
 
     def test_every_sole_is_down_across_the_intermission(self):
         profile = SimpleNamespace(d=np.array([-1, 2]), z=np.array([0, 0]))

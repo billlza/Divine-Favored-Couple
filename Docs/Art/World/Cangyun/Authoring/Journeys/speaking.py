@@ -177,7 +177,9 @@ def stain_lips(face, level, depth):
             sample.color = (r * (1 - 0.917 * amount), g * (1 - 0.983 * amount), b * (1 - 0.934 * amount), a)
 
 
-def act(head, neck, end, label, phrases, arches, *, smile=False, astonished=False):
+def act(head, neck, end, label, phrases, arches, *, smile=False, astonished=False, mouth=None):
+    if mouth is not None and not astonished:
+        raise ValueError("A custom mouth fit requires the open-jaw rig")
     face = next(m for m in head.pieces if m.name.endswith(" | visage"))
     eyebrows = next(m for m in head.pieces if m.name.endswith(" | Eyebrows"))
     brow = joint(
@@ -192,7 +194,7 @@ def act(head, neck, end, label, phrases, arches, *, smile=False, astonished=Fals
         bind(mesh, binding)
     level = head.h
     if astonished:
-        fit = MOUTHS[head.pattern.role]
+        fit = MOUTHS[head.pattern.role] if mouth is None else mouth
         level += fit.height
         stain_lips(face, level, fit.depth)
         rims = lip_rims(face.data, head.h, fit)

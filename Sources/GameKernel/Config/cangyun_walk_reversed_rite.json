@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "id": "reversed_rite",
+  "spawn": {
+    "x": -5.311,
+    "distance": -49.77
+  },
+  "pavingStartsAt": -28.41,
+  "stations": [
+    {"distance": -55, "left": -9.843, "right": -6.017, "height": 11.371, "district": "狭谷 · 异动"},
+    {"distance": -50, "left": -7.411, "right": -3.731, "height": 11.717},
+    {"distance": -45, "left": -5.447, "right": -1.813, "height": 12.311},
+    {"distance": -40, "left": -4.608, "right": -1.174, "height": 12.371, "district": "溪床 · 巨砾"},
+    {"distance": -35, "left": -5.063, "right": -1.677, "height": 12.837},
+    {"distance": -30, "left": -4.493, "right": -1.047, "height": 13.19},
+    {"distance": -25, "left": -3.161, "right": 0.301, "height": 13.977, "district": "石渠 · 岩缝"},
+    {"distance": -20, "left": -2.087, "right": 1.253, "height": 14.673},
+    {"distance": -16, "left": -1.787, "right": 1.447, "height": 15.13},
+    {"distance": -12, "left": -1.517, "right": 1.777, "height": 15.13, "district": "外场 · 灵压"},
+    {"distance": -8, "left": -1.263, "right": 2.003, "height": 15.13},
+    {"distance": -5, "left": -1.54, "right": 1.88, "height": 15.13},
+    {"distance": -2, "left": -1.739, "right": 1.801, "height": 15.13, "district": "石坪 · 印诀"},
+    {"distance": 1, "left": -1.603, "right": 1.743, "height": 15.13},
+    {"distance": 5, "left": -1.799, "right": 1.821, "height": 15.13, "district": "阵心 · 妖气"},
+    {"distance": 9, "left": -2.05, "right": 1.416, "height": 15.13},
+    {"distance": 13, "left": -1.81, "right": 1.576, "height": 15.13},
+    {"distance": 18, "left": -0.7, "right": 2.934, "height": 15.13, "district": "阵后 · 余震"},
+    {"distance": 23, "left": 1.2, "right": 5.026, "height": 15.13},
+    {"distance": 28, "left": 3.0, "right": 6.426, "height": 15.13},
+    {"distance": 33, "left": 2.33, "right": 6.01, "height": 15.317, "district": "石阶 · 禁忌"},
+    {"distance": 38, "left": 0.696, "right": 4.53, "height": 15.917},
+    {"distance": 43, "left": -1.494, "right": 2.128, "height": 16.713},
+    {"distance": 49, "left": -2.923, "right": 0.663, "height": 17.77, "district": "山口 · 寒风"},
+    {"distance": 55, "left": -3.283, "right": 0.143, "height": 18.617},
+    {"distance": 61, "left": -1.86, "right": 1.6, "height": 18.917},
+    {"distance": 67, "left": 0.88, "right": 4.54, "height": 19.13, "district": "松顶 · 残光"},
+    {"distance": 72, "left": 1.607, "right": 5.147, "height": 19.43},
+    {"distance": 77, "left": 1.797, "right": 5.623, "height": 19.87}
+  ]
+}

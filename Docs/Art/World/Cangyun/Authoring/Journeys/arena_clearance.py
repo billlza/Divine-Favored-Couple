@@ -96,7 +96,7 @@ def unresolved(fixed, moving, bounds):
     return ~separate.any(axis=1)
 
 
-def require_clear(fixed, moving, label, bounds=None):
+def require_clear(fixed, moving, label, bounds=None, *, surface="Silver fitting", obstacle="mask"):
     if not len(fixed) or not len(moving) or not np.isfinite(fixed).all() or not np.isfinite(moving).all():
         raise ValueError(f"Missing or nonfinite fitting geometry: {label}")
     limits = np.zeros_like(moving) if bounds is None else bounds
@@ -106,10 +106,10 @@ def require_clear(fixed, moving, label, bounds=None):
         blocked = unresolved(fixed[i], moving[j], limits[j])
         if blocked.any():
             k = np.flatnonzero(blocked)[0]
-            raise ValueError(f"Silver fitting: {label}, mask triangle {i[k]}, actor triangle {j[k]}")
+            raise ValueError(f"{surface}: {label}, {obstacle} triangle {i[k]}, actor triangle {j[k]}")
 
 
-def lock_tips(vertices, triangles, fine):
+def lock_layout(vertices, triangles, fine):
     """Connected components and clipped-atlas rule from ForelockWind."""
     parents = {}
 
@@ -125,13 +125,19 @@ def lock_tips(vertices, triangles, fine):
     for idx in np.unique(triangles):
         groups.setdefault(root(int(idx)), []).append(idx)
     tips = np.full(len(vertices), np.nan)
+    lining = np.zeros(len(vertices), dtype=bool)
     for ids in groups.values():
         if fine or ((vertices[ids, 13] > 0.90) & (vertices[ids, 2] > -0.045)).any():
             tips[ids] = vertices[ids, 1].min()
-    return tips
+        elif vertices[ids, 13].max() <= 0.74:
+            # The inner veil and short temple returns use cropped lanes.
+            # The exposed arches reach the same V at their tips but
+            # extend to a full length chart at the root.
+            lining[ids] = True
+    return tips, lining[triangles].all(axis=1)
 
 
-def wind_envelope(points, tip, strand):
+def wind_envelope(points, tip, strand, *, silver=True):
     """Enclose forelockBend, cheekCurl and fitUnderSilver for any tip within 8 mm."""
     y = points[:, 1]
 
@@ -140,7 +146,7 @@ def wind_envelope(points, tip, strand):
         return t * t * (3 - 2 * t)
 
     pressure = smooth(1.474, 1.516, y) * (1 - smooth(1.590, 1.617, y))
-    free = 1 - 0.90 * pressure
+    free = 1 - 0.90 * pressure if silver else np.ones_like(y)
     loose = (1 - smooth(1.519, 1.534, tip)) * (1 - 0.88 * smooth(-0.024, 0.024, points[:, 0]))
     u = np.clip((y - tip) / np.maximum(0.06, 1.616 - tip), 0, 1)
     curl = free * strand * loose * (0.017 + 0.00175 * np.sin(790 * tip)) * (4 * u * (1 - u)) ** 2
@@ -174,13 +180,25 @@ def check_fitting(data, root):
 
 def check_wind(mask, head):
     for name, faces in head.locks.items():
-        tips = lock_tips(head.vertices, faces, name == "Loose bangs_0")
+        tips, lining = lock_layout(head.vertices, faces, name == "Loose bangs_0")
         mobile = np.isfinite(tips[faces]).all(axis=1)
         if not mobile.any():
             raise ValueError(f"No wind guides for {name}")
         ids, local = np.unique(faces[mobile], return_inverse=True)
-        centered, bounds = wind_envelope(
-            head.vertices[ids, :3].astype(float), tips[ids], head.vertices[ids, 7] != 0
-        )
+        points = head.vertices[ids, :3].astype(float)
+        fine = head.vertices[ids, 7] != 0
+        centered, bounds = wind_envelope(points, tips[ids], fine)
         local = local.reshape(-1, 3)
         require_clear(mask, centered[local], name, bounds[local])
+        if name == "Swept forelocks_0":
+            # Also test full travel without the silver headpiece. A static
+            # veil may clear the fringe in the rest pose but cut through
+            # the moving side locks as the unrestrained tips swing.
+            # A short return alone cannot stand in for the whole veil.
+            if not lining.any() or head.vertices[faces[lining], 13].max() < 0.70 or fine.any():
+                raise ValueError("Incomplete brow lining or unexpected strand geometry")
+            veil = head.vertices[faces[lining], :3].astype(float)
+            whole, span = wind_envelope(points, tips[ids], fine, silver=False)
+            require_clear(
+                veil, whole[local], name, span[local], surface="Brow fitting", obstacle="lining"
+            )

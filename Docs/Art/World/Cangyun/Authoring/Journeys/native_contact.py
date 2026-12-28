@@ -69,6 +69,21 @@ class NativeSkin:
     def place(self, xyz):
         return xyz @ self.axes + self.origin
 
+    def level_footing(self):
+        """TravelFooting.fit on a level chapter mark, after CharacterPlacement.
+        Only use this for unrolled soles, not a bent knee, hand, or blade.
+        """
+        floor = self.package["bounds"][0][1]
+        samples = self.points[:,1] < floor + .0001
+        feet = (self.index["foot_L"],self.index["foot_R"])
+        joints = self.joints[samples,0]
+        if set(joints)!=set(feet) or not np.all(self.weights[samples,0]==1):
+            raise ValueError("Unbound sole sample")
+        points = self.points[samples]
+        up = self.skin[:,joints,1,:]
+        lowest = (np.einsum("ijk,jk->ij",up[:,:,:3],points)+up[:,:,3]).min(1)
+        return .002 - METRES*lowest
+
     def gather(self, indices, points, tick):
         """Match gatherSkirt() and ChapterDrape.skirt(in:)."""
         w = self.world[tick]

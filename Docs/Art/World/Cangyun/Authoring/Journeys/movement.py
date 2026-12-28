@@ -176,6 +176,9 @@ def rig(scene):
     ambient = [i for i, name in enumerate(names) if scene.objects[name].get("ambient_cycle")]
     if ambient:
         data["ambientTracks"] = ambient
+    if scene.get("district") == "ember_arm":
+        chain=("upper -1","lower -1","palm -1","digit -1 1.0","digit -1 1.1","digit -1 1.2")
+        data["regrowth"]=[names.index("Oni | "+bone) for bone in chain]
     if marks := sole_marks(scene, names):
         data["soles"] = marks
     return data

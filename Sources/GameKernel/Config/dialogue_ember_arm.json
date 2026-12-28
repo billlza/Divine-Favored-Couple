@@ -1,0 +1,116 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "ember_arm.start",
+      "lines": [
+        {
+          "id": "ember_arm.start.note",
+          "speaker": "山上",
+          "text": "抬眼望去，松林之外还有一团火。"
+        }
+      ]
+    },
+    {
+      "id": "ember_arm.track",
+      "lines": [
+        {
+          "id": "ember_arm.track.note",
+          "speaker": "余震",
+          "text": "林间的碎石滚到了路上，枝条被一股力量压弯。"
+        }
+      ]
+    },
+    {
+      "id": "ember_arm.smoke",
+      "lines": [
+        {
+          "id": "ember_arm.smoke.note",
+          "speaker": "低处",
+          "text": "透过烟尘，能看到一个单膝跪地的身影。"
+        }
+      ]
+    },
+    {
+      "id": "ember_arm.knee",
+      "lines": [
+        {
+          "id": "ember_arm.knee.note",
+          "speaker": "化身",
+          "text": "茨木童子的化身跪在地上。一条手臂已经断去，那团烈火正是从这里烧起来的。"
+        }
+      ]
+    },
+    {
+      "id": "ember_arm.ashes",
+      "lines": [
+        {
+          "id": "ember_arm.ashes.note",
+          "speaker": "再生",
+          "text": "火焰在臂上翻涌。先是轮廓，再是手腕和指节，新的手臂在火里长了出来。"
+        }
+      ]
+    },
+    {
+      "id": "ember_arm.still",
+      "lines": [
+        {
+          "id": "ember_arm.still.note",
+          "speaker": "双痕",
+          "text": "火势一点点收敛，胸前的两道剑痕却还在。"
+        }
+      ]
+    },
+    {
+      "id": "ember_arm.scars",
+      "lines": [
+        {
+          "id": "ember_arm.scars.note",
+          "speaker": "剑气",
+          "text": "两道剑痕交叉在胸前，残存的剑气还在往里侵蚀。它没有倒下，气息反倒愈发狂躁。"
+        }
+      ]
+    },
+    {
+      "id": "ember_arm.roar",
+      "lines": [
+        {
+          "id": "ember_arm.roar.note",
+          "speaker": "断臂之恨",
+          "text": "手臂虽已长回，失去它的愤怒却还没有平息。"
+        }
+      ]
+    },
+    {
+      "id": "ember_arm.blow",
+      "lines": [
+        {
+          "id": "ember_arm.blow.note",
+          "speaker": "一击",
+          "text": "两道剑气没能击败它。击碎这具化身的，是华区一名斩妖师的一拳。"
+        }
+      ]
+    },
+    {
+      "id": "ember_arm.dust",
+      "lines": [
+        {
+          "id": "ember_arm.dust.note",
+          "speaker": "化身已破",
+          "text": "化身消散了。至于本体，这座山上已经看不到了。"
+        }
+      ]
+    },
+    {
+      "id": "ember_arm.out",
+      "lines": [
+        {
+          "id": "ember_arm.out.note",
+          "speaker": "灰烬",
+          "text": "风顺着山谷向下，石缝里还剩一点火星。"
+        }
+      ]
+    }
+  ]
+}

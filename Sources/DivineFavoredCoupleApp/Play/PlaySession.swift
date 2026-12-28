@@ -205,10 +205,11 @@ final class PlaySession: ObservableObject {
         let machine = mode
         let directive = machine.directive
         let input = hub.advance(by: Float(interval))
-        let ambienceSeconds = Float(ambience.advance(by: interval, running: directive.ambienceRuns))
+        let elapsed = ambience.advance(by: interval, running: directive.ambienceRuns)
+        let ambienceSeconds = Float(elapsed)
         let shot: Shot?
         if visit != nil {
-            shot = walk(input, interval: interval, ambienceSeconds: ambienceSeconds, directive: directive)
+            shot = walk(input, interval: interval, elapsed: elapsed, directive: directive)
         } else if machine.scene == .arena {
             shot = playArena(input, ambienceSeconds: ambienceSeconds, directive: directive, aspect: aspect)
         } else {
@@ -320,7 +321,8 @@ final class PlaySession: ObservableObject {
 
     /// One frame of the road: the simulation and the feet that land in it, the exits, the weather, and the
     /// traveller's pose.
-    private func walk(_ input: InputFrame, interval: Double, ambienceSeconds: Float, directive: PlayDirective) -> Shot? {
+    private func walk(_ input: InputFrame, interval: Double, elapsed: Double, directive: PlayDirective) -> Shot? {
+        let ambienceSeconds = Float(elapsed)
         guard var visit else { return nil }
         // In a conversation she looks where it directs her; otherwise ahead.
         visit.stage.glance = directive.inputContext == .dialogue ? conversationGlance : .zero
@@ -346,7 +348,7 @@ final class PlaySession: ObservableObject {
                 closeReplay()
             } else if directive.ambienceRuns, interval <= FixedStepClock.longestInterval {
                 let previous = replay.performance
-                replay.performance.advance(distance: replay.plan.startDistance, seconds: ambienceSeconds)
+                replay.performance.advance(distance: replay.plan.startDistance, seconds: elapsed)
                 for effect in replay.performance.sounds(since: previous) { sounds.sound(effect) }
             }
         }

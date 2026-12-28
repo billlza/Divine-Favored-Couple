@@ -1,0 +1,46 @@
+{
+  "version": 3,
+  "id": "dragon_lake",
+  "spawn": {
+    "x": 5.9,
+    "distance": -87
+  },
+  "pavingStartsAt": -57,
+  "roofs": [
+    {
+      "near": -6.5,
+      "far": 5.7,
+      "height": 17.73
+    }
+  ],
+  "stations": [
+    {"distance": -92, "left": 3.07, "right": 8.67, "height": 26.41, "district": "溙山 · 松径"},
+    {"distance": -81, "left": 2.59, "right": 7.61, "height": 24.34},
+    {"distance": -70, "left": 6.97, "right": 11.25, "height": 21.47},
+    {"distance": -59, "left": 5.53, "right": 11.93, "height": 18.62, "district": "溙山 · 四崖"},
+    {"distance": -52, "left": 3.039, "right": 7.581, "height": 17.37},
+    {"distance": -44, "left": -1.626, "right": 3.206, "height": 15.73},
+    {"distance": -38, "left": -5.85, "right": 1.11, "height": 14.41},
+    {"distance": -32, "left": -8.73, "right": -2.73, "height": 13.37, "district": "溙山 · 地支金锁"},
+    {"distance": -27, "left": -10.484, "right": -5.856, "height": 12.31},
+    {"distance": -22, "left": -12.9, "right": -8.52, "height": 12.31},
+    {"distance": -16, "left": -14.07, "right": -9.25, "height": 12.31, "district": "溙山 · 金盘映夜"},
+    {"distance": -10, "left": -14.55, "right": -10.19, "height": 12.31},
+    {"distance": -7, "left": -15.59, "right": -11.87, "height": 12.15},
+    {"distance": -4, "left": -16.032, "right": -12.168, "height": 11.71, "district": "溙山 · 入洞"},
+    {"distance": 1, "left": -16.07, "right": -12.61, "height": 11.14},
+    {"distance": 6, "left": -15.66, "right": -12.34, "height": 10.61},
+    {"distance": 11, "left": -14.256, "right": -9.884, "height": 10.47},
+    {"distance": 15, "left": -13.22, "right": -8.62, "height": 10.47, "district": "溙山 · 祖令"},
+    {"distance": 20, "left": -13.093, "right": -8.167, "height": 10.47},
+    {"distance": 26, "left": -10.9, "right": -6.56, "height": 11.24},
+    {"distance": 32, "left": -8.8, "right": -3.826, "height": 12.791},
+    {"distance": 38, "left": -4.22, "right": 2.0, "height": 14.45},
+    {"distance": 44, "left": -0.456, "right": 6.844, "height": 15.4, "district": "溙山 · 湖心"},
+    {"distance": 51, "left": 6.612, "right": 10.874, "height": 16.14},
+    {"distance": 58, "left": 10.18, "right": 14.56, "height": 17.897},
+    {"distance": 67, "left": 11.743, "right": 17.483, "height": 19.813},
+    {"distance": 76, "left": 15.934, "right": 22.328, "height": 21.381, "district": "溙山 · 余威"},
+    {"distance": 87, "left": 16.21, "right": 24.55, "height": 23.431}
+  ]
+}

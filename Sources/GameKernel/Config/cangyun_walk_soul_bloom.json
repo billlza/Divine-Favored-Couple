@@ -1,0 +1,50 @@
+{
+  "version": 3,
+  "id": "soul_bloom",
+  "spawn": {
+    "x": 7.314,
+    "distance": -52.261
+  },
+  "pavingStartsAt": -26,
+  "roofs": [
+    {
+      "near": 0.26,
+      "far": 1.57,
+      "height": 9.417
+    },
+    {
+      "near": 9.71,
+      "far": 11.9,
+      "height": 9.317
+    },
+    {
+      "near": 18.51,
+      "far": 45.3,
+      "height": 13.33
+    }
+  ],
+  "stations": [
+    {"distance": -57, "left": 4.386, "right": 9.968, "height": 13.914, "district": "林外 · 露水"},
+    {"distance": -46, "left": 5.097, "right": 10.445, "height": 11.216},
+    {"distance": -36, "left": 3.014, "right": 7.848, "height": 8.731},
+    {"distance": -28, "left": -0.758, "right": 3.704, "height": 7.064, "district": "药圃 · 前篱"},
+    {"distance": -23, "left": -3.016, "right": 1.27, "height": 6.137},
+    {"distance": -18, "left": -3.232, "right": 1.006, "height": 5.64},
+    {"distance": -12, "left": -2.524, "right": 2.752, "height": 5.64},
+    {"distance": -8, "left": -2.301, "right": 2.933, "height": 5.64, "district": "药圃 · 九转灵兰"},
+    {"distance": -3, "left": -1.648, "right": 2.59, "height": 5.64},
+    {"distance": 1, "left": -1.433, "right": 1.461, "height": 5.64},
+    {"distance": 6, "left": -4.023, "right": 0.257, "height": 5.64, "district": "药圃 · 花窗"},
+    {"distance": 11, "left": -3.6, "right": -0.634, "height": 5.64},
+    {"distance": 15, "left": -3.641, "right": -0.101, "height": 5.84},
+    {"distance": 19, "left": -2.96, "right": 0.688, "height": 6.1, "district": "静室 · 残魂"},
+    {"distance": 24, "left": -3.007, "right": 1.645, "height": 6.1},
+    {"distance": 29, "left": -1.854, "right": 2.766, "height": 6.1},
+    {"distance": 34, "left": -2.106, "right": 2.828, "height": 6.1, "district": "静室 · 凝血茧"},
+    {"distance": 39, "left": -1.994, "right": 2.248, "height": 6.1},
+    {"distance": 44, "left": -2.462, "right": 0.82, "height": 6.1},
+    {"distance": 49, "left": -3.548, "right": 0.914, "height": 6.317, "district": "山阴 · 余息"},
+    {"distance": 57, "left": -1.546, "right": 4.288, "height": 7.97},
+    {"distance": 67, "left": 1.507, "right": 7.327, "height": 9.73}
+  ]
+}

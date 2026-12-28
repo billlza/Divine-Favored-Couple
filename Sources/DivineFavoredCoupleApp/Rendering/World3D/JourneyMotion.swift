@@ -78,12 +78,17 @@ struct JourneyMotion: Decodable, Sendable {
     /// Prop and wrist tracks on the same ambient cycle share a sample.
     /// They must be rigid, closed and independent of the chapter clock.
     let ambientTracks: [Int]?
+    let regrowth: [Int]?
 
     private func validateCycles(route: CangyunWalkRoute?) throws {
-        let channels = tracks.indices.filter { tracks[$0].name.hasPrefix("Kitchen | ") }
-        if let route, (route.id == .soulVisit) != !channels.isEmpty {
-            throw CangyunRuntimeScene.LoadError.invalidAsset
+        let kitchen = tracks.indices.filter { tracks[$0].name.hasPrefix("Kitchen | ") }
+        let pond = tracks.indices.filter { tracks[$0].name.hasPrefix("Carp | ") }
+        guard kitchen.isEmpty || pond.isEmpty else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        if let route {
+            guard (route.id == .soulVisit) == !kitchen.isEmpty, (route.id == .quietReply) == !pond.isEmpty
+            else { throw CangyunRuntimeScene.LoadError.invalidAsset }
         }
+        let channels = kitchen + pond
         guard !channels.isEmpty else {
             guard ambientTracks == nil else { throw CangyunRuntimeScene.LoadError.invalidAsset }
             return
@@ -103,6 +108,10 @@ struct JourneyMotion: Decodable, Sendable {
         }
     }
 
+    var cabin: Int? {
+        tracks.firstIndex { $0.name == "Transport | flight" }
+    }
+
     func validate(duration: Float, used: Set<Int>, route: CangyunWalkRoute? = nil) throws {
         guard fps == 24, simd_length(focus) < 1_000, (0.1...150).contains(radius),
               (1...64).contains(tracks.count), Set(tracks.map(\.name)).count == tracks.count,
@@ -112,7 +121,9 @@ struct JourneyMotion: Decodable, Sendable {
             throw CangyunRuntimeScene.LoadError.invalidAsset
         }
         if route?.id == .yaochiGarden && soles == nil { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        if route?.id == .arrayEdge { try RidgeCast.check(tracks) }
         try validateCycles(route: route)
+        try validateRegrowth(for: route)
         if let soles { try ChapterFooting.validate(soles, tracks: tracks, route: route) }
         for track in tracks {
             guard (1...128).contains(track.name.utf8.count), simd_length(track.pivot) <= 1_000,

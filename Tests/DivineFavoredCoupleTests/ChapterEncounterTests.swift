@@ -190,7 +190,7 @@ final class ChapterEncounterTests: XCTestCase {
             var heard = [Int]()
             for step in 1...(hz * 14) {
                 let before = scene
-                scene.advance(distance: 15, seconds: 1 / Float(hz))
+                scene.advance(distance: 15, seconds: 1 / Double(hz))
                 for effect in scene.sounds(since: before) {
                     XCTAssertEqual(effect, .summons)
                     heard.append(step)

@@ -1,0 +1,156 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "auction.camp.inspect",
+      "position": {
+        "x": -4.313,
+        "y": 15.95,
+        "z": 50.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望营灯",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "auction.camp"
+    },
+    {
+      "id": "auction.truck.inspect",
+      "position": {
+        "x": -1.371,
+        "y": 17.784,
+        "z": 35.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看山口",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "auction.truck"
+    },
+    {
+      "id": "auction.case.inspect",
+      "position": {
+        "x": 0.813,
+        "y": 18.619,
+        "z": 19.417
+      },
+      "radius": 5.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看药匣",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "auction.case"
+    },
+    {
+      "id": "auction.cost.inspect",
+      "position": {
+        "x": 1.237,
+        "y": 18.943,
+        "z": 8.61
+      },
+      "radius": 6.13,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看众人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "auction.cost"
+    },
+    {
+      "id": "auction.glance.inspect",
+      "position": {
+        "x": 1.041,
+        "y": 18.781,
+        "z": 2.917
+      },
+      "radius": 4.331,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向前排",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "auction.glance"
+    },
+    {
+      "id": "auction.decision.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 18.98,
+        "z": -3.213
+      },
+      "radius": 6.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看陈怀安",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "auction.decision"
+    },
+    {
+      "id": "auction.bidder.inspect",
+      "position": {
+        "x": 1.719,
+        "y": 18.987,
+        "z": -8.113
+      },
+      "radius": 6.137,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看前排",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "auction.bidder"
+    },
+    {
+      "id": "auction.name.inspect",
+      "position": {
+        "x": 1.717,
+        "y": 18.72,
+        "z": -16.313
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "记下人选",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "auction.name"
+    },
+    {
+      "id": "auction.trail.inspect",
+      "position": {
+        "x": -1.61,
+        "y": 17.199,
+        "z": -38.091
+      },
+      "radius": 5.617,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望灯火",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "auction.trail"
+    },
+    {
+      "id": "auction.out.inspect",
+      "position": {
+        "x": 3.41,
+        "y": 14.357,
+        "z": -61.313
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循灯下山",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "auction.out"
+    }
+  ]
+}

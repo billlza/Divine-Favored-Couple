@@ -4,7 +4,7 @@ import argparse
 import itertools
 import json
 import sys
-from math import asin, atan2, cos, sin
+from math import asin, atan2, cos, radians, sin, tan
 from pathlib import Path
 
 from mathutils import Vector
@@ -94,9 +94,34 @@ def foreground(tree, materials, position, target, yaw, pitch, zoom):
     return hits
 
 
+def check_home(name, tree, materials, shot):
+    """Match the 20 initial landscape probes on macOS, without a reflector.
+
+    The interactive orbit sweep rejects walls near the lens. A completely
+    clear orbit can still crop out all but two surfaces at the home position.
+    """
+    eye = Vector(shot["eye"])
+    front = (Vector(shot["aim"]) - eye).normalized()
+    right = front.cross(Vector((0, 1, 0))).normalized()
+    up = right.cross(front)
+    slope = tan(radians(shot["lens"]) * 0.5)
+    surfaces = set()
+    depths = []
+    for v in (-0.82, -0.46, -0.06, 0.35):
+        for u in (-0.81, -0.42, 0, 0.43, 0.80):
+            ray = front + slope * (u * right + v * 0.58 * up)
+            position, _, index, _ = tree.ray_cast(eye, ray, shot["far"] * ray.length)
+            if index is not None:
+                surfaces.add(materials[index])
+                depths.append((position - eye).dot(front))
+    if len(surfaces) < 3 or min(depths) <= 0 or max(depths) <= 1.4 * min(depths):
+        raise ValueError(f"{name}: shallow home view, surfaces {sorted(surfaces)}, depths {depths}")
+
+
 def verify(name, directory):
     shot = json.loads((directory / (name + ".json")).read_bytes())
     tree, materials = scene_geometry(name)
+    check_home(name, tree, materials, shot)
     eye, aim = Vector(shot["eye"]), Vector(shot["aim"])
     failures = []
     for angles in ANGLES:

@@ -85,6 +85,59 @@ final class JourneyMotionTests: XCTestCase {
         XCTAssertThrowsError(try decode(samples: [origin, leap]).validatePlayback())
     }
 
+    func testRegrowthFollowsTheMovingWristAndVanishesWithTheBody() throws {
+        struct Take: Decodable {
+            let motion: JourneyMotion
+            let lighting: JourneyLighting
+        }
+        let url = try XCTUnwrap(AppResources.bundle.url(forResource: "ember_arm.runtime", withExtension: "json"))
+        let data = try Data(contentsOf: url)
+        let take = try JSONDecoder().decode(Take.self, from: data)
+        let clip = take.motion
+        try clip.validateRegrowth(for: nil)
+        let chain = try XCTUnwrap(clip.regrowth)
+        let lower = clip.tracks[chain[1]]
+        let age = try XCTUnwrap(lower.appearance).y
+        let pose = clip.pose(seconds: age)
+        let wrist = pose[chain[2]] * SIMD4(clip.tracks[chain[2]].pivot, 1)
+        var lights = take.lighting.uniforms(eye: .zero)
+        let backup = lights.near[1]
+        lights.event.w = age
+        clip.followFlame(&lights, pose: pose)
+        XCTAssertEqual(lights.near[1], backup)
+        XCTAssertTrue(clip.revealsAlongArm(at: age))
+        XCTAssertFalse(clip.revealsAlongArm(at: 16.7))
+        // There is a short overlap between the forearm and the palm.
+        // Its front must still be within one hand of the moving wrist.
+        let offset = lights.near[0] - wrist - [0, 0.139, 0, 0]
+        XCTAssertLessThan(simd_length(SIMD3(offset.x, offset.y, offset.z)), 0.03)
+        XCTAssertGreaterThan(lights.near[0].w, 0)
+        for time: Float in [-1, 0, 7.5, 13.75, 18.5] {
+            var idle = take.lighting.uniforms(eye: .zero)
+            idle.event.w = time
+            clip.followFlame(&idle, pose: clip.pose(seconds: time))
+            XCTAssertEqual(idle.near[0].w, 0)
+        }
+        let marks = try XCTUnwrap(clip.soles)
+        let foot = try XCTUnwrap(marks.first { record in
+            record.track.map { clip.tracks[$0].name == "Oni | station" } == true
+        })
+        let root = clip.tracks[try XCTUnwrap(foot.track)]
+        let pressure = root.coverage(at: 16.7)
+        XCTAssertGreaterThan(pressure, 0)
+        XCTAssertLessThan(pressure, 1)
+        let contact = foot.contact(pose: pose, coverage: pressure)
+        XCTAssertEqual(contact.sole.w, 0.57 * pressure)
+        XCTAssertEqual(foot.contact(pose: pose, coverage: root.coverage(at: 18)).sole.w, 0)
+        let doc = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        var edited = try XCTUnwrap(doc["motion"] as? [String: Any])
+        for bad in [Array(chain.dropLast()), Array(chain.reversed()), [chain.count + clip.tracks.count] + Array(chain.dropFirst())] {
+            edited["regrowth"] = bad
+            let corrupt = try JSONDecoder().decode(JourneyMotion.self, from: JSONSerialization.data(withJSONObject: edited))
+            XCTAssertThrowsError(try corrupt.validateRegrowth(for: nil))
+        }
+    }
+
     func testInterpolationKeepsTheGripAtItsPivotAndRetainsLength() throws {
         let clip = try decode(samples: [origin, turn])
         try clip.validate(duration: 1 / 24, used: [0])

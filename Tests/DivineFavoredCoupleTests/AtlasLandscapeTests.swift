@@ -42,6 +42,29 @@ final class AtlasLandscapeTests: XCTestCase {
         XCTAssertLessThan(loss.filter { $0 > 42 }.count, loss.count / 100)
     }
 
+    func testLakeReflectionChangesPixelsAndLeavesTheClayView() async throws {
+        let landscape = try await AtlasLandscapeLoader.shared.load("dragon_lake")
+        let root = landscape.scene.rootNode
+        let mirrors = root.childNodes { node, _ in node.geometry is SCNFloor }
+        XCTAssertEqual(mirrors.count, 1)
+        let mirror = try XCTUnwrap(mirrors.first)
+        XCTAssertEqual(mirror.parent?.name, "Detail_drownedSilver")
+        let renderer = SCNRenderer(device: try XCTUnwrap(MTLCreateSystemDefaultDevice()), options: nil)
+        renderer.scene = landscape.scene
+        renderer.pointOfView = landscape.camera
+        let water = try frame(renderer, stop: "dragon_lake", label: "reflected")
+        mirror.isHidden = true
+        let matte = try frame(renderer, stop: "dragon_lake", label: "without-reflection")
+        XCTAssertGreaterThan(pixelChange(water, matte), 1)
+        mirror.isHidden = false
+        landscape.setClay(true)
+        XCTAssertTrue(mirror.isHidden)
+        landscape.setClay(false)
+        XCTAssertFalse(mirror.isHidden)
+        let restored = try frame(renderer, stop: "dragon_lake", label: "restored")
+        XCTAssertLessThan(pixelChange(water, restored), 1)
+    }
+
     func testEveryCatalogueStopRendersGeometryAtMultipleDepthsFromTwoCameras() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         for stop in CangyunJourney.stops {

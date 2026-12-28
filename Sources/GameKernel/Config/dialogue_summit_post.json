@@ -1,0 +1,66 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "summit_post.ridge",
+      "lines": [
+        {
+          "id": "summit_post.ridge.note",
+          "speaker": "猎妖大会",
+          "text": "这次猎妖大会，C 省斩妖司分到了一座单独的山头。"
+        }
+      ]
+    },
+    {
+      "id": "summit_post.flight",
+      "lines": [
+        {
+          "id": "summit_post.flight.note",
+          "speaker": "十二点过后",
+          "text": "十二点一过，林灵零带着陈怀安乘直升机来到了这里。"
+        }
+      ]
+    },
+    {
+      "id": "summit_post.colour",
+      "lines": [
+        {
+          "id": "summit_post.colour.note",
+          "speaker": "一面旗",
+          "text": "山头插着一面旗，旁边就是一间破茅屋。"
+        }
+      ]
+    },
+    {
+      "id": "summit_post.entrance",
+      "lines": [
+        {
+          "id": "summit_post.entrance.note",
+          "speaker": "住处",
+          "text": "看着眼前这间简陋的茅屋，陈怀安忍不住怀疑，隐世宗门办的大会怎么这样节省。"
+        }
+      ]
+    },
+    {
+      "id": "summit_post.nothing",
+      "lines": [
+        {
+          "id": "summit_post.nothing.note",
+          "speaker": "空空荡荡",
+          "text": "陈怀安走进茅屋，里面连一件家具都找不到。"
+        }
+      ]
+    },
+    {
+      "id": "summit_post.back",
+      "lines": [
+        {
+          "id": "summit_post.back.note",
+          "speaker": "屋后",
+          "text": "从屋后回望，檐边的茅草被风吹得忽高忽低。"
+        }
+      ]
+    }
+  ]
+}

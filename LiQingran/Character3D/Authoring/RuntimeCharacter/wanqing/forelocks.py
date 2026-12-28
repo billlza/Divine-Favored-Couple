@@ -13,9 +13,9 @@ from .loom import smooth
 BROW_COMB = (
     (-67, -68, -2, .80), (-64, -65, -6, .64), (-60, -61, 14, .74), (-56, -59, 21, .66),
     (-51, -51, 28, .79), (-46, -49, 33, .77), (-41, -46, 36, .56), (-37, -45, 30, .46),
-    (-31, -42.6, 30.2, .63), (-25, -37.8, 31.8, .76), (-19, -34.7, 36.2, .49), (-15, -29.4, 33.3, .54),
-    (-10, -26.7, 28.4, .76), (-5, -20.9, 34.1, .55), (0, -8.3, 32.4, .66), (6, -5.1, 28.4, .86),
-    (11, -3.8, 31.1, .52), (16, .9, 36.9, .46), (22, 6.4, 29.6, .74), (27, 10.7, 34.8, .57),
+    (-31, -42.6, 30.2, .63), (-25, -36.4, 28.9, .78), (-19, -34.0, 33.9, .55), (-15, -29.8, 31.7, .58),
+    (-10, -25.9, 23.9, .81), (-5, -20.6, 32.7, .55), (0, -11.5, 27.79, .71), (6, -4.57, 26.59, .94),
+    (11, -4.3, 29.37, .65), (16, .57, 35.31, .49), (22, 6.79, 26.83, .76), (27, 10.3, 30.17, .63),
     (34, 38.6, 33.2, .51), (41, 41.4, 26.8, .76), (46, 48, 24, .62), (51, 55, 19, .86),
     (55, 64, 8, .73), (60, 64, -6, .49), (64, 68, -3, .58), (67, 69, 6, .85),
 )
@@ -29,17 +29,19 @@ def depth_tier(index):
     return index * 3 % TIERS - TIERS // 2
 
 
-def tier_offset(index, t):
+def tier_offset(index, t, x):
     """Separate the overlapping locks through the bend above the forehead.
 
     Five locks share one cycle of depth. At the crown even neighbours
     a full cycle apart overlap. Alternate their heights by a quarter
-    interval, then return to the fitted depths at the brow and the part.
+    interval near the temple and a third near the denser middle, then return to the fitted depths at the brow and the part.
     Values are fractions of the local radius in the crown envelope.
     """
     arch = smooth(.05, .24, t) * smooth(.735, .601, t)
     spacing = .0068 + .010 * arch
-    stagger = .25 if (index // TIERS) % 2 == 0 else -.25
+    stagger = .25 + smooth(.049, .025, np.abs(x)) / 12.
+    if (index // TIERS) % 2:
+        stagger = -stagger
     return spacing * (depth_tier(index) + stagger * arch)
 
 
@@ -84,7 +86,16 @@ def _brow_fall(t, arc, end, comb_x):
     outward = smooth(-8., 18., end)
     start = .737 + .036 * outward
     arch = np.sin(np.pi * smooth(start, 1., t))
-    return x + lean * arch
+    # Fall from the part in two unequal arcs. The left-hand opening
+    # begins higher. The heavier lock over the bridge turns back at the
+    # free end while the finer strokes follow the first bend.
+    shoulder = np.interp(end, (-37., -25., -10., -5., 0., 6., 11., 16., 22., 27., 34., 41.),
+                           (0., -.61, -1.72, -3.28, -2.41, -3.14, -1.81, -1.73, -1.59, -.84, -1.73, .1))
+    drop = np.interp(end, (-37., -25., -10., -5., 0., 6., 11., 16., 22., 27., 34., 41.),
+                       (0., .71, .27, -.13, -.11, .19, .17, .17, .27, .13, -.917, -.47))
+    bend = smooth(.691, .797, t) * smooth(.92, .756, t)
+    tip = smooth(.843, .977, t)
+    return x + lean * arch + bend * shoulder + tip * drop
 
 
 def _frontal_arc(t, index, end, comb_x, curve, inner_left, jitter):
@@ -219,6 +230,15 @@ def _half_width(t, end, width, taper, inner_left):
     start = .741 + .031 * smooth(-4., 23., end)
     half *= 1. - gather * smooth(start, .866, t) * smooth(1., .89, t)
     half *= 1. - .11 * (1. - forehead) * smooth(.86, 1., t)
+    # The open part travels farther up than the free cut. Narrow only
+    # the shoulder. At the lower end, the main locks regain their full
+    # section, separated by finer strands across both brow lines.
+    split = np.interp(end, (-51., -32., -13., -5., 0., 8., 16., 25., 35., 47., 55.),
+                            (0., .134, .143, .269, .183, .081, .107, .166, .237, .107, 0.))
+    opening = smooth(.737, .814, t) * smooth(.902, .819, t)
+    half *= 1. - split * opening
+    body = smooth(.83, .961, t) * smooth(27., 13., abs(end - 8.))
+    half *= 1. + .39 * primary * body
     return half
 
 
@@ -306,8 +326,29 @@ def trailing_hairs(line, width, index, count, rng):
         inward = np.maximum(0., abs(line[:, 0]) - abs(strand[:, 0]))
         strand[:, 1] -= 1.46 * inward * smooth(.033, .057, abs(line[:, 0])) * smooth(.10, .06, line[:, 2])
         strand[:, 2] += along * loose
-        for _ in range(3):
-            strand[1:-1] += .23 * (strand[2:] + strand[:-2] - 2. * strand[1:-1])
+        # The spring at the tie and the exposed arch have different
+        # lengths. A few fine shafts cross neighbouring locks before the
+        # turn. The outer fan has a longer silhouette in cross light.
+        seed = np.cos(index * 1.83 + j)
+        start = .008 + .023 * (1. + seed)
+        end = .736 + .093 * np.sin(index * 2.11 - phase)
+        reach = np.clip((t - start) / (end - start), 0., 1.)
+        spring = np.sin(np.pi * reach) ** 2
+        outward = strand - np.array([0., -.005, .057])
+        outward /= np.linalg.norm(outward, axis=1)[:, None]
+        outside_brow = smooth(.037, .068, abs(line[-1, 0]))
+        bounce = .0047 + .0037 * outside + .0014 * np.cos(phase)
+        bow = spring * (1. - .279 * outside_brow)
+        strand += outward * (bounce * bow)[:, None]
+        direction = .0067 * lean + .0052 * np.sin(phase * 1.21)
+        strand[:, 0] += (direction + .0021 * np.sin(4.7 * reach + phase)) * spring
+        strand[:, 1] -= .0019 * spring * np.sin(4.2 * reach + phase)
+        # Keep the anchored knot and the cut tips fixed. The accelerated
+        # turn across the part needs a wider fairing kernel than the ends.
+        fair = smooth(.689, .48, t[1:-1, None])
+        for i in range(15):
+            weight = 1. if i < 3 else fair
+            strand[1:-1] += .23 * weight * (strand[2:] + strand[:-2] - 2. * strand[1:-1])
         # The projected area varies continuously through the bend. A long
         # guard tapers later than the soft, shorter hairs over the part.
         radius = rng.uniform(.000055, .000119) * (1. - .992 * t ** (4.2 + .94 * np.sin(phase + index)))

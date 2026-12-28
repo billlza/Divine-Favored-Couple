@@ -63,6 +63,12 @@ struct JourneyLighting: Decodable, Sendable {
     struct Uniforms {
         var key: SIMD4<Float> = .zero
         var fill: SIMD4<Float> = .zero
+        // xyz is the diffuse sky colour. The remaining lane, zero for
+        // other scenes, holds the radius of the cultivation field in metres.
+        var cocoonRadius: Float {
+            get { fill.w }
+            set { fill.w = newValue }
+        }
         var air: SIMD4<Float> = .zero
         var sky: SIMD4<Float> = .zero
         var glow: SIMD4<Float> = .zero
@@ -81,10 +87,23 @@ struct JourneyLighting: Decodable, Sendable {
         /// front past the mountain platform, and its pressure envelope.
         /// Sky, foliage and pool must agree even during a replay scrub.
         var windFront: SIMD4<Float> = .zero
+        /// Sine of the apparent angular radius. Zero retains the ordinary sky.
+        var moonRadius: Float = 0
+        var stillAir: Float = 0
+        /// Height band in metres from full valley fog to open sky.
+        var mistCeiling = SIMD2<Float>.zero
+
+        mutating func temperMoonlight(at time: Float) {
+            moonRadius = 0.0371
+            stillAir = ChapterDrape.calm(at: time)
+            mistCeiling = [26.17, 34.27]
+        }
         var near = matrix_identity_float4x4
         var far = matrix_identity_float4x4
         var nearColors = matrix_identity_float4x4
         var farColors = matrix_identity_float4x4
+        /// Radius, height, density and light surge of the pressure column.
+        var ritualColumn = SIMD4<Float>.zero
 
         /// Chapter 314 has two separate observers. The second disturbance
         /// is weaker and crosses the first direction. There is no return shot.
@@ -103,6 +122,32 @@ struct JourneyLighting: Decodable, Sendable {
             windFront = SIMD4(direction.x, direction.y, delta * (first ? 4.5 : 3.25), pressure)
         }
 
+        /// The dial throws a warm bounce on the cliff and a stronger rim
+        /// as the columns meet. Scrubbing and reduce motion use the same age.
+        mutating func lightFromSeal() {
+            let age = event.w
+            let strike = simd_smoothstep(1.74, 2.16, age) * (1 - simd_smoothstep(2.16, 3.67, age))
+            let wheel = simd_smoothstep(5.14, 8.73, age)
+            let flash = simd_smoothstep(6.12, 6.64, age) * (1 - simd_smoothstep(6.64, 8.31, age))
+            let source = wheel + flash * 0.73 + strike * 0.53
+            fill += source * [0.193, 0.091, 0.019, 0]
+            key += source * [0.613, 0.342, 0.079, 0]
+            air += source * [0.012, 0.007, 0.001, 0]
+        }
+
+        /// Slot zero is the only permanent light on the ritual floor.
+        /// It rises with the column after the last standing guard yields.
+        mutating func lightFromRite() {
+            let age = event.w
+            let flash = simd_smoothstep(4.83, 5.59, age) * (1 - simd_smoothstep(6.63, 9.71, age))
+            let rise = simd_smoothstep(4.83, 7.39, age)
+            let body = rise * (1 - 0.83 * simd_smoothstep(11.37, 19.81, age))
+            near[0].w *= 0.73 * flash + 0.47 * body
+            near[0].y += 1.71 * rise
+            ritualColumn = SIMD4(3.73, 23.41, 0.61 * body + 0.53 * flash, flash)
+            fill += (flash + 0.71 * body) * [0.179, 0.011, 0.004, 0]
+        }
+
         /// Keep the red bounce and the brief cold reflection on the same
         /// clock as the moving cloud ranks, including during a replay.
         mutating func lightUnderClouds() {
@@ -118,7 +163,7 @@ struct JourneyLighting: Decodable, Sendable {
     }
 
     func uniforms(eye: SIMD3<Float>) -> Uniforms {
-        var frame = Uniforms(key: SIMD4(light, 0), fill: SIMD4(fill, 1),
+        var frame = Uniforms(key: SIMD4(light, 0), fill: SIMD4(fill, 0),
                              air: SIMD4(air, extinction), sky: SIMD4(sky, swell ?? 0), mistBank: mistBank ?? .zero,
                              breach: breach ?? .zero)
         // Select by proximity to the lens so rotating in place never changes
@@ -196,6 +241,36 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
     var isMirror: Bool { self == .livingGlass || self == .portraitGlass || self == .handsetGlass || self == .bronzeGlass }
 
     case riverMist, movingGlass, cloudSteel, fineHair, ghostHem, swordTrace, bronzeGlass, irisGlaze, fittedSilk, oracleGlass
+    case lakeDepth, sealGold, ascentRay
+    case silkVeil, dragonThread, ridgeGrass, rotorSweep, shallowPond, submerged, soulLight, celestialMap, starCloud, spiritSight
+    case riteCrack, riteSmoke
+    case cinderFire, swordScar, splinter, echoCrack, cityPane
+    case cinderCore, forgedPlate, carvedBone
+    case roofFan, cityTraffic, beacon, canal
+
+    /// The opaque scene supplies depth and fog. Thin strands then blend
+    /// in their authored order. A translucent shell occupies the last
+    /// pass so the person and hair inside it are visible through the film.
+    enum Layer: Int, CaseIterable {
+        case filaments, translucent
+
+        var vertex: String {
+            switch self {
+            case .filaments: "walkFilamentVertex"
+            case .translucent: "walkSurfaceVertex"
+            }
+        }
+    }
+
+    var layer: Layer? {
+        switch self {
+        case .fineHair: .filaments
+        case .silkVeil, .rotorSweep, .shallowPond, .celestialMap, .starCloud, .spiritSight, .riteSmoke, .cinderFire, .splinter, .cinderCore: .translucent
+        default: nil
+        }
+    }
+
+    var isWater: Bool { self == .water || self == .lakeDepth || self == .shallowPond }
 
     var index: Float {
         switch self {
@@ -274,6 +349,45 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
         case .irisGlaze: 72
         case .fittedSilk: 73
         case .oracleGlass: 74
+        case .lakeDepth: 75
+        case .sealGold: 76
+        case .ascentRay: 77
+        case .silkVeil: 78
+        case .dragonThread: 79
+        case .ridgeGrass: 80
+        case .rotorSweep: 81
+        case .shallowPond: 82
+        case .submerged: 83
+        case .soulLight: 84
+        case .celestialMap: 85
+        case .starCloud: 86
+        case .spiritSight: 87
+        case .riteCrack: 88
+        case .riteSmoke: 89
+        case .cinderFire: 90
+        case .swordScar: 91
+        case .splinter: 92
+        case .echoCrack: 93
+        case .cityPane: 94
+        case .cinderCore: 95
+        case .forgedPlate: 96
+        case .carvedBone: 97
+        case .roofFan: 98
+        case .cityTraffic: 99
+        case .beacon: 100
+        case .canal: 101
+        }
+    }
+
+    /// Additional displacement after the per-material breeze. Only
+    /// surfaces with a known world-space envelope can be subdivided.
+    /// journeyMotion uses a unit-length direction and two waves (1 + 0.46).
+    var sectionTravel: Float? {
+        switch self {
+        case .matter, .mountain, .alpine, .basalt: 0
+        case .foliage: 0.043 * 1.46
+        case .flags: 0.224 * 1.46
+        default: nil
         }
     }
 
@@ -285,11 +399,12 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
         case .condense, .discharge, .divination: true
         case .cascade: true
         case .worldRing: true
+        case .roofFan, .cityTraffic: true
         case .glider: true
         case .spindrift: true
         case .cheer, .fingerLight: true
         case .karmaSea, .karmaFlame: true
-        case .riverMist, .ghostHem: true
+        case .riverMist, .ghostHem, .lakeDepth, .sealGold, .ridgeGrass, .celestialMap, .starCloud, .riteCrack, .riteSmoke, .cinderFire, .splinter: true
         default: false
         }
     }
@@ -302,11 +417,11 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
         switch self {
         case .matter, .foliage, .snow, .lantern, .silk, .flags, .mountain, .alpine, .basalt, .alloy, .assay: true
         case .polished, .fittedSilk, .oracleGlass: true
-        case .pelt: true
+        case .pelt, .forgedPlate, .carvedBone, .cityPane: true
         case .drift: true
         case .cinnabar: true
         case .carminePetal: true
-        case .movingGlass, .cloudSteel: true
+        case .movingGlass, .cloudSteel, .soulLight: true
         default: false
         }
     }

@@ -6,7 +6,7 @@ remains the rest shape, so the static USD and the real-time mesh agree there.
 
 from math import exp, sin, cos
 import numpy as np
-from drape_checks import DRAPES, SPEAKERS
+from drape_checks import COMPANION_DRAPES, DRAPES, RESPONDENTS, SPEAKERS
 
 
 def sculpt(mesh, deform, weight, last_frame, *, names=("Gather", "Settle")):
@@ -148,9 +148,18 @@ def packet(scene, sections, tracks):
     required = {}
     if route in DRAPES:
         required[DRAPES[route][0]] = ("cloth", ("Gather", "Settle"))
+    if route in COMPANION_DRAPES:
+        if route not in DRAPES or route in SPEAKERS:
+            raise ValueError("Companion needs both shape slots")
+        required[COMPANION_DRAPES[route][0]] = ("companionCloth", ("Gather", "Settle"))
     if route in SPEAKERS:
         joint, second = SPEAKERS[route]
         required[joint] = ("expression", ("Speak", second))
+    if route in RESPONDENTS:
+        joint, second = RESPONDENTS[route]
+        if route not in SPEAKERS or route in DRAPES or joint in required:
+            raise ValueError("A dialogue requires two distinct facial tracks")
+        required[joint] = ("companionExpression", ("Speak",second))
     shapes = {}
     for obj in scene.objects:
         if obj.type != "MESH" or obj.hide_render or not is_drape(obj):

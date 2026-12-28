@@ -745,12 +745,12 @@ struct CharacterVertexIn {
 };
 
 // Vertex output and fragment input share all varyings. The authored material
-// requests its UVs at explicit positions within the pixel.
-template<typename UV>
+// requests UVs and the smooth normal at positions within the same pixel.
+template<typename UV, typename Normal>
 struct CharacterVaryings {
     float4 position [[position]];
     float3 worldPosition;
-    float3 worldNormal;
+    Normal worldNormal;
     float3 worldTangent;
     float3 worldBitangent;
     UV uv;
@@ -758,12 +758,14 @@ struct CharacterVaryings {
     float occlusion;
     float strandScale;
     float restX;
+    float cheek;
     float freeLock;
 };
 
-using CharacterVertexOut = CharacterVaryings<float2>;
+using CharacterVertexOut = CharacterVaryings<float2, float3>;
 using CharacterUV = interpolant<float2, interpolation::perspective>;
-using CharacterFragmentIn = CharacterVaryings<CharacterUV>;
+using CharacterNormal = interpolant<float3, interpolation::perspective>;
+using CharacterFragmentIn = CharacterVaryings<CharacterUV, CharacterNormal>;
 
 /// 头发顶点输入
 struct HairVertexIn {
@@ -815,6 +817,7 @@ struct CharacterUniforms {
     uint2 forelockRange; // first and past-last wind slot in the skinned vertex stream
     float lidOverride; // negative selects the automatic blink
     uint wearingFaceGuard;
+    float3 stageWeights; // brow tension, speech and composure on the same authored clock
 };
 
 /// 光源结构
@@ -835,6 +838,7 @@ struct LightingUniforms {
     int activeLightCount;
     float courtLight;
     float awakening;
+    float blush;
 };
 
 /// 材质统一变量
@@ -1210,6 +1214,82 @@ inline void gatherSkirt(float3 rest, float4 shape, thread float4& p, thread floa
     n = float3x3(cross(j,k), cross(k,i), cross(i,j))*n;
 }
 
+// The face and shadow passes use the same bent cloth. The arc is
+// measured from the wrist in skinned metres. Inside the cuff neither
+// coordinates nor frames change. Beyond the arc the folds run straight.
+struct ChapterCloth {
+    float4 shape;
+    float4 wrist; // xyz pivot, w total angle in radians
+    float4 grain;
+    float4 fall;
+};
+
+inline void hangSleeve(constant ChapterCloth& cloth, thread float4& p,
+                       thread float3& n, thread float3& tangent) {
+    float3 u = cloth.grain.xyz, v = cloth.fall.xyz;
+    float3 d = p.xyz - cloth.wrist.xyz;
+    float t = dot(d, u) - .116;
+    if (t <= 0. || cloth.wrist.w <= 0.) return;
+    // Limit the radial thickness smoothly. The inside pleats cannot
+    // collapse onto the axis, even at the peak of the recoil.
+    constexpr float span = .238;
+    float offset = dot(d, v) - .016;
+    float inv = rsqrt(1. + (offset/.087)*(offset/.087));
+    float thickness = offset * inv;
+    float rate = inv*inv*inv;
+    float k = cloth.wrist.w / span;
+    float arc = min(t, span), loose = t - arc;
+    float angle = k * arc;
+    float s = sin(angle), c = cos(angle);
+    // Stable displacements at the first and final subframes.
+    float sinc = angle > .001 ? s/angle : 1. - angle*angle/6.;
+    float sag = s/(1. + c);
+    float radiusSin = arc*sinc - thickness*s;
+    p.xyz += u*(radiusSin + loose*c - t) + v*(radiusSin*sag + loose*s);
+
+    // Jacobian expressed in (grain, fall, binormal). Transform tangent
+    // by J and normal by its cofactor to retain the weave and highlights.
+    float scale = t < span ? 1. - thickness*k : 1.;
+    float xx = scale*c, yx = scale*s, xy = -rate*s, yy = 1.-rate*(1.-c);
+    float det = xx*yy - xy*yx;
+    float tx = dot(tangent,u), ty = dot(tangent,v);
+    tangent += u*((xx-1.)*tx + xy*ty) + v*(yx*tx + (yy-1.)*ty);
+    float nx = dot(n,u), ny = dot(n,v);
+    n = det*n + u*((yy-det)*nx - yx*ny) + v*((xx-det)*ny - xy*nx);
+}
+
+// A bind-space delta and change of tangent frame for each fitted key.
+// The original normals already include fine creases and UV seams.
+struct FaceKey {
+    short4 browTravel;
+    short4 browTurn;
+    short4 mouthTravel;
+    short4 mouthTurn;
+    short4 composedTravel;
+    short4 composedTurn;
+};
+
+inline float3 turnFacialVector(float3 value, float3 rotation) {
+    float squared = dot(rotation, rotation);
+    if (squared < 1.e-12) return value;
+    float angle = sqrt(squared);
+    float3 axis = rotation / angle;
+    float c;
+    float s = sincos(angle, c);
+    return c * value + s * cross(axis, value) + (1. - c) * axis * dot(axis, value);
+}
+
+inline void performFace(FaceKey key, float3 weights, thread float3& position,
+                        thread float3& normal, thread float3& tangent) {
+    float3 displacement = weights.x * float3(key.browTravel.xyz) +
+                          weights.y * float3(key.mouthTravel.xyz) + weights.z * float3(key.composedTravel.xyz);
+    float3 turn = weights.x * float3(key.browTurn.xyz) +
+                  weights.y * float3(key.mouthTurn.xyz) + weights.z * float3(key.composedTurn.xyz);
+    position += displacement * 1.e-6;
+    normal = turnFacialVector(normal, turn * 1.e-4);
+    tangent = turnFacialVector(tangent, turn * 1.e-4);
+}
+
 // DCC-authored meshes share CharacterVertex for every surface. Rest/inverse
 // bind transforms and four normalised weights come from the exported armature.
 vertex CharacterVertexOut authoredCharacterVertexShader(
@@ -1219,8 +1299,11 @@ vertex CharacterVertexOut authoredCharacterVertexShader(
     CharacterVertexIn in [[stage_in]],
     constant CharacterUniforms& uniforms [[buffer(1)]],
     device const float4x4* bones [[buffer(2)]],
-    constant float4& collar [[buffer(6)]]
+    constant ChapterCloth& cloth [[buffer(6)]],
+    device const ushort* faceSlots [[buffer(7)]],
+    device const FaceKey* faceKeys [[buffer(8)]]
 ) {
+    float4 collar = cloth.shape;
     float4x4 skin = bones[in.boneIndices.x] * in.boneWeights.x
                   + bones[in.boneIndices.y] * in.boneWeights.y
                   + bones[in.boneIndices.z] * in.boneWeights.z
@@ -1236,7 +1319,14 @@ vertex CharacterVertexOut authoredCharacterVertexShader(
     float phase = fmod(uniforms.time, 4.65);
     float cycle = smoothstep(2.52, 2.61, phase) * (1.0 - smoothstep(2.64, 2.80, phase));
     float blink = uniforms.lidOverride < 0. ? cycle : saturate(uniforms.lidOverride);
-    float4 posed = skin * float4(in.position + lidDisplacement(in.lidMicrometres, blink), 1);
+    float3 rest = in.position + lidDisplacement(in.lidMicrometres, blink);
+    float3 axisNormal = in.normal;
+    float3 axisTangent = in.tangent.xyz;
+    if (any(uniforms.stageWeights > 0.)) {
+        ushort slot = faceSlots[vid];
+        if (slot != 0) performFace(faceKeys[slot], uniforms.stageWeights, rest, axisNormal, axisTangent);
+    }
+    float4 posed = skin * float4(rest, 1);
     if (uniforms.groundContact > 0.5) posed.y = max(posed.y, .008);
     float3 slope = 0.;
     uint guide = 0;
@@ -1255,11 +1345,12 @@ vertex CharacterVertexOut authoredCharacterVertexShader(
     }
     // Transform the tangent by the bend Jacobian and the normal by its
     // inverse transpose. Both passes use the same pose and wind sample.
-    float3 bentNormal = in.normal;
-    bentNormal.y -= dot(slope, in.normal) / (1. + slope.y);
+    float3 bentNormal = axisNormal;
+    bentNormal.y -= dot(slope, axisNormal) / (1. + slope.y);
     float3 normal = (skin * float4(bentNormal, 0)).xyz;
-    float3 tangent = (skin * float4(in.tangent.xyz + slope * in.tangent.y, 0)).xyz;
+    float3 tangent = (skin * float4(axisTangent + slope * axisTangent.y, 0)).xyz;
     if (collar.w > 0.) gatherSkirt(in.position, collar, posed, normal, tangent);
+    if (cloth.wrist.w > 0.) hangSleeve(cloth, posed, normal, tangent);
     float4 world = fitToStreet(posed, normal, tangent, uniforms);
     normal = normalize(normal);
     tangent = normalize(tangent);
@@ -1273,6 +1364,10 @@ vertex CharacterVertexOut authoredCharacterVertexShader(
     out.occlusion = in.occlusion;
     out.strandScale = 1;
     out.restX = in.position.x;
+    // Attach the vascular field to the unposed malar pads. Both lobes
+    // fade before the lower eyelid, lips and side hair.
+    float2 pad = (float2(abs(in.position.x), in.position.y) - float2(.039, 1.527)) / float2(.021, .015);
+    out.cheek = exp(-dot(pad,pad)) * smoothstep(.053,.09,-in.position.z);
     out.freeLock = guide != 0 ? 1. : 0.;
     if (in.strandOffset != 0 && uniforms.viewportSize.x > 0) {
         float3 side = cross(in.tangent.xyz, in.normal) * in.strandOffset;
@@ -1346,6 +1441,17 @@ struct CharacterFootprint {
     gradient2d gradients;
     float acrossFibres;
 };
+
+// Estimate slope variance on this triangle, including at a silhouette
+// where adjacent lanes may be shading another primitive. A half-pixel
+// span about the pixel centre gives a symmetric normal derivative.
+inline float normalSpread(CharacterNormal field) {
+    float3 dx = normalize(field.interpolate_at_offset(float2(.75, .5)))
+              - normalize(field.interpolate_at_offset(float2(.25, .5)));
+    float3 dy = normalize(field.interpolate_at_offset(float2(.5, .75)))
+              - normalize(field.interpolate_at_offset(float2(.5, .25)));
+    return 4. * (dot(dx, dx) + dot(dy, dy));
+}
 
 inline CharacterFootprint characterFootprint(CharacterUV chart) {
     // Metal's offsets start at the top left. These symmetric half-pixel
@@ -1422,7 +1528,7 @@ inline float3 combHighlight(float3 strand, float3 halfway, float roughness) {
     float2 lobe = width * inverseWidth * exp(-offset * offset);
     // A narrow surface return sits above a softer, warmer reflection
     // inside the bundle. Preserve both when the individual hairs merge.
-    float3 primary = float3(.066, .061, .066) + float3(.282, .271, .286) * polish * polish;
+    float3 primary = float3(.059, .062, .067) + float3(.263, .27, .297) * polish * polish;
     return (1.0 - roughness) * (primary * lobe.x + float3(.021, .013, .009) * lobe.y);
 }
 
@@ -1549,16 +1655,16 @@ inline float tearReflection(float3 ray, float3 light) {
     // Directly overhead, the horizontal component vanishes.
     across *= rsqrt(.015 + dot(across, across));
     float3 vertical = cross(light, across);
-    float3 opening = normalize(light + .058 * across - .104 * vertical);
+    float3 opening = normalize(light + .041 * across - .155 * vertical);
     float3 opposite = normalize(light + .331 * across - .087 * vertical);
     float3 delta = ray - opening;
     float3 broad = delta - .218 * dot(delta, across) * across;
-    float main = cornealGleam(broad, float3(0), .0058);
+    float main = cornealGleam(broad, float3(0), .00567);
     float edge = cornealGleam(ray, opposite, .0077);
     float sky = cornealGleam(broad, -.12 * across + .118 * vertical, .135);
     // A smaller sharp core and a much wider, dim return keep the
     // upper iris readable as the pupil passes under the window.
-    return .29 * main + .028 * edge + .0052 * sky;
+    return .671 * main + .031 * edge + .00353 * sky;
 }
 
 // Measure the reflection's footprint in radians so it survives a change of panorama resolution.
@@ -1660,6 +1766,11 @@ fragment float4 authoredCharacterFragmentShader(
         coverage = surface.finish == CharacterFinish::cloth ? sampleColor.a : hairCoverage(surface, sampleColor.a);
     }
     float3 albedo = surface.color * sampleColor.rgb;
+    if (surface.hasSkinResponse && lighting.blush > 0.) {
+        // Change the diffuse absorption only. The moist highlights, pore
+        // normals, occlusion and cornea remain responsive to illumination.
+        albedo *= 1. + float3(.104,-.343,-.271) * (in.cheek * lighting.blush);
+    }
     if (surface.ceremonialDye.w > 0.) albedo = marriageSilk(albedo, point.centre, surface.ceremonialDye);
     if (surface.finish == CharacterFinish::eye) {
         float cover = smoothstep(.026, .599, in.occlusion);
@@ -1674,9 +1785,9 @@ fragment float4 authoredCharacterFragmentShader(
         float recess = smoothstep(.17, .41, abs(distance));
         float lake = smoothstep(.247, .358, distance) * (1. - smoothstep(.11, .29, abs(point.centre.y - .415)));
         float3 surround = mix(float3(1.), float3(.89, .83, .80), recess * cover);
-        albedo *= mix(float3(.569, .504, .441), float3(.725, .77, .83), white);
-        albedo *= mix(float3(1.), float3(.80, .683, .656), cover);
-        albedo *= surround * mix(float3(1.), float3(.375, .194, .163), lake);
+        albedo *= mix(float3(.602, .522, .438), float3(.624, .687, .774), white);
+        albedo *= mix(float3(1.), float3(.806, .748, .757), cover);
+        albedo *= surround * mix(float3(1.), float3(.499, .307, .242), lake);
     } else if (surface.finish == CharacterFinish::skin) {
         // Separate the less yellow lower vermilion from the cheek.
         // Use the pigment ratio so the response follows lip deformation.
@@ -1686,7 +1797,7 @@ fragment float4 authoredCharacterFragmentShader(
     bool tissueSurface = surface.finish == CharacterFinish::skin || surface.finish == CharacterFinish::mouth;
     // Keep the smooth outward normals across the curved silhouette of the skin.
     // Flipping an interpolated normal at a grazing angle creates isolated bright pixels.
-    float3 normal = normalize(in.worldNormal);
+    float3 normal = normalize(in.worldNormal.interpolate_at_center());
     float3 N = tissueSurface ? normal : faceforward(normal, -V, normal);
     float roughness = clamp(surface.roughness,.18,.95);
     float2 slopeDetail = 0.;
@@ -1720,13 +1831,25 @@ fragment float4 authoredCharacterFragmentShader(
     // daylight reflection and the direct lobes. Coverage still comes from
     // the original atlas, including the roots visible between the bangs.
     float variance = surface.fibreVariance;
+    if (surface.finish == CharacterFinish::hair && surface.hasDetail && variance == 0.) {
+        // Dense bundles break up the reflected light. Along the temples
+        // the lifted hairs cross those running back over the ears.
+        float fall = smoothstep(.037, .074, abs(in.restX));
+        float bed = smoothstep(.23, .91, sampleColor.a);
+        // Successive strips divide over the part even before they
+        // turn over the temples. The dense core integrates more fibre
+        // directions than a tapered, translucent edge.
+        float spread = mix(.018, .061, bed);
+        float crossing = surface.isForelock ? (.0003 + .005 * fall) : mix(spread, .318, fall * fall);
+        variance = crossing * (.72 + .28 * bed);
+    }
     if (surface.isForelock) {
         // The layered turn into the sideburn spans several directions.
         // At grazing angles integrate the fan, without muting the thin
         // strands and their separate highlights in front of the cheek.
         float aboveEar = smoothstep(.045, .070, abs(in.restX));
         float grazing = 1. - smoothstep(.24, .90, abs(dot(normal, V)));
-        variance += .046 * aboveEar * (1. - in.freeLock) * (.36 + .64 * grazing);
+        variance += .163 * aboveEar * (1. - in.freeLock) * (.36 + .64 * grazing);
     }
     if (variance > 0.) roughness = sqrt(saturate(roughness * roughness + variance));
     // Use a broader reflection for the boundary between air and living skin. Preserve
@@ -1734,11 +1857,13 @@ fragment float4 authoredCharacterFragmentShader(
     // The untextured response of the body meets the portrait along
     // the neck. Use the median curvature on that cut. Only the local
     // coefficients depend on the mask, never the lighting model.
+    float meniscus = 0.;
     float translucency = 0, curvature = surface.finish == CharacterFinish::skin ? 12. / 255. : 0., poreLight = 1;
     if (surface.hasSkinResponse) {
         // At 12 mm reach a small thickness value means light can pass through.
         // The albedo already contains fold colour. Cavity only attenuates the glancing reflection.
-        float3 tissue = responseMap.sample(imageSampler, point.centre, point.gradients).rgb;
+        float4 tissue = responseMap.sample(imageSampler, point.centre, point.gradients);
+        meniscus = 1. - tissue.a;
         translucency = 1 - smoothstep(.06, .92, tissue.r);
         curvature = tissue.g;
         poreLight = mix(.12, 1., smoothstep(.24, .82, tissue.b));
@@ -1778,8 +1903,7 @@ fragment float4 authoredCharacterFragmentShader(
         // The normal can turn through a large angle within a single pixel
         // at a rolled eyelid or the rim of a nostril. Integrate the spread
         // of the smooth normal into the GGX slope variance before lighting.
-        float3 dx = dfdx(normal), dy = dfdy(normal);
-        float variance = min(.115, (dot(dx, dx) + dot(dy, dy)) / 6.);
+        float variance = min(.115, normalSpread(in.worldNormal) / 6.);
         float slope = roughness * roughness;
         roughness = sqrt(sqrt(slope * slope + variance));
     }
@@ -1861,7 +1985,8 @@ fragment float4 authoredCharacterFragmentShader(
             float footprint = point.acrossFibres * albedoMap.get_width();
             float grain = 1. - smoothstep(1., 6., footprint);
             float temple = smoothstep(.048, .075, abs(in.restX)) * (1. - in.freeLock);
-            float strength = surface.isForelock ? mix(.38, 1.31, grain) : mix(2.48, 2.02, temple);
+            float peak = mix(2.48, 2.02, temple);
+            float strength = surface.isForelock ? mix(.38, 1.31, grain) : mix(1.41, peak, grain);
             filamentGain *= mix(.45, .96, fill) * mix(.65, 1., exposed) * (1. + strength * variation);
         }
         if (surface.hasStrandCoverage) {
@@ -1956,7 +2081,7 @@ fragment float4 authoredCharacterFragmentShader(
         openSky = mix(openSky, 1., .285 + .147 * scatter);
         // Keep the lower iris luminous without turning the opaque
         // sclera into a bright outline at the edge of the cornea.
-        color += albedo * (float3(.373, .238, .197) + float3(.024, .126, .139) * scatter);
+        color += albedo * (float3(.326, .253, .226) + float3(.054, .136, .149) * scatter);
     }
     if (surface.finish == CharacterFinish::skin) {
         // At a folded lid and beneath the fringe the local sky aperture
@@ -2112,7 +2237,7 @@ fragment float4 authoredCharacterFragmentShader(
                     // The broad lobe follows cartilage. Microrelief breaks up
                     // only the narrow reflection on the surface film.
                     float film = saturate(dot(N, H));
-                    float lobe = .042 * pow(alignment, 25.) + .183 * pow(film, 172.);
+                    float lobe = .038 * pow(alignment, 36.) + .391 * pow(film, 158.);
                     specular += float3(1.,.962,.913) * (ridgeGloss * lobe);
                 }
             }
@@ -2136,6 +2261,15 @@ fragment float4 authoredCharacterFragmentShader(
                 // The diffuse lobe retains the softer geometric orientation.
                 float gleam = pow(saturate(dot(N, H)), 94.);
                 specular += float3(.022, .019, .017) * (gleam * relief * horizon * openSky * oil);
+                if (meniscus > 0.) {
+                    // The tear film spanning the lower margin smooths
+                    // out the pore slopes. Keep the broader reflection
+                    // of the sky separate from the small light source.
+                    float3 filmNormal = normalize(mix(normal, N, .32));
+                    float alignment = saturate(dot(filmNormal, H));
+                    float reflection = .092 * pow(alignment, 13.) + .482 * pow(alignment, 124.);
+                    specular += reflection * meniscus * horizon;
+                }
             }
         }
         // On the face a tight box filter reproduces the hard contour of
@@ -2246,6 +2380,7 @@ vertex CharacterVertexOut skinVertexShader(
     out.occlusion = 0;
     out.strandScale = 1;
     out.restX = in.position.x;
+    out.cheek = 0.;
     out.freeLock = 0.;
     
     return out;

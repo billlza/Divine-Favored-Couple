@@ -37,7 +37,13 @@ struct WorldFrame {
     var performance: ChapterPerformance? = nil
 
     var showsTraveller: Bool { !camera.atEyeLevel && scene?.route?.isObserver != true }
-    var showsHeroine: Bool { showsTraveller || scene?.route?.hasIndependentHeroine == true }
+    var showsHeroine: Bool {
+        if scene?.route == .arrayEdge {
+            let age = performance?.phase(reduceMotion: reduceMotion)?.originAndAge.w ?? 0
+            return age < RidgeCast.change
+        }
+        return showsTraveller || scene?.route?.hasIndependentHeroine == true
+    }
 
     /// World to clip space for a picture `aspect` times as wide as it is high.
     func viewProjection(aspect: Float) throws(CameraFault) -> simd_float4x4 {

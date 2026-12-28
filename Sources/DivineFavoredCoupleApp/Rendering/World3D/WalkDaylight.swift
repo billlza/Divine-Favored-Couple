@@ -21,8 +21,8 @@ final class WalkDaylight {
     let valleyShadow: ShadowUniforms
     private let dummyShadow: ShadowUniforms
     let geometry: MTLRenderPipelineState
-    /// Allocated only when the scene contains thin, alpha-composited locks.
-    let fineHair: (pipeline: MTLRenderPipelineState, depth: MTLDepthStencilState)?
+    typealias BlendPass = (pipeline: MTLRenderPipelineState, depth: MTLDepthStencilState)
+    let blend: [JourneySurface.Layer: BlendPass]
     let depth: MTLDepthStencilState
     let tiles: MTLSamplerState
     private let skyPipeline: MTLRenderPipelineState
@@ -80,7 +80,7 @@ final class WalkDaylight {
             if blend {
                 guard let color = pass.colorAttachments[0] else { throw Failure.invalidAsset }
                 // The opaque pass stores fog transmission in alpha for the
-                // depth composite. Blend the strand colour only.
+                // depth composite. Blend the translucent colour only.
                 color.writeMask = [.red, .green, .blue]
                 color.isBlendingEnabled = true
                 color.sourceRGBBlendFactor = .sourceAlpha
@@ -123,13 +123,16 @@ final class WalkDaylight {
         guard let depth = device.makeDepthStencilState(descriptor: descriptor) else { throw Failure.allocationFailed }
         self.depth = depth
         descriptor.isDepthWriteEnabled = false
-        if materials.contains(where: { $0.journeySurface == .fineHair }) {
+        var passes: [JourneySurface.Layer: BlendPass] = [:]
+        let layers = Set(materials.compactMap { $0.journeySurface.layer })
+        if !layers.isEmpty {
             guard let readOnly = device.makeDepthStencilState(descriptor: descriptor)
             else { throw Failure.allocationFailed }
-            fineHair = (try pipeline("walkFilamentVertex", "walkSurfaceFragment", mesh: true, blend: true), readOnly)
-        } else {
-            fineHair = nil
+            for layer in JourneySurface.Layer.allCases where layers.contains(layer) {
+                passes[layer] = (try pipeline(layer.vertex, "walkSurfaceFragment", mesh: true, blend: true), readOnly)
+            }
         }
+        blend = passes
         descriptor.depthCompareFunction = .always
         guard let skyDepth = device.makeDepthStencilState(descriptor: descriptor) else { throw Failure.allocationFailed }
         self.skyDepth = skyDepth

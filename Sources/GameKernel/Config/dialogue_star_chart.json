@@ -1,0 +1,106 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "star_chart.approach",
+      "lines": [
+        {
+          "id": "star_chart.approach.note",
+          "speaker": "溙山",
+          "text": "林隙间又有光亮起来。这一回，是有人要借阵盘推演天机。"
+        }
+      ]
+    },
+    {
+      "id": "star_chart.track",
+      "lines": [
+        {
+          "id": "star_chart.track.note",
+          "speaker": "山路",
+          "text": "山坳里听不见方才的龙吟。崖边几个人都抬头望着同一处。"
+        }
+      ]
+    },
+    {
+      "id": "star_chart.relief",
+      "lines": [
+        {
+          "id": "star_chart.relief.note",
+          "speaker": "两座阵盘",
+          "text": "先前在湖边见到的是困龙阵盘。王守一眼前这座用鎏金制成，盘上能见星月银河。"
+        }
+      ]
+    },
+    {
+      "id": "star_chart.vault",
+      "lines": [
+        {
+          "id": "star_chart.vault.note",
+          "speaker": "星月流转",
+          "text": "尊上双手托起阵盘，法力灌入。盘中银河一转，脚下的溙山也隐隐震颤起来。"
+        }
+      ]
+    },
+    {
+      "id": "star_chart.taishan",
+      "lines": [
+        {
+          "id": "star_chart.taishan.note",
+          "speaker": "盘中溙山",
+          "text": "流光里有山脉，有湖，有江河入海。王守一再细看，才发现下方的溙山也在其中。"
+        }
+      ]
+    },
+    {
+      "id": "star_chart.palm",
+      "lines": [
+        {
+          "id": "star_chart.palm.note",
+          "speaker": "忽有所悟",
+          "text": "王守一眯眼，一拳击在掌心。照他自己的想法，下一步该去 C 省斩妖司。推演并没有直接给出这个地点。"
+        }
+      ]
+    },
+    {
+      "id": "star_chart.question",
+      "lines": [
+        {
+          "id": "star_chart.question.note",
+          "speaker": "看门弟子",
+          "text": "王守一把自己当作尊上的看门弟子。旁人未必懂得的暗示，他偏要琢磨个明白。"
+        }
+      ]
+    },
+    {
+      "id": "star_chart.reward",
+      "lines": [
+        {
+          "id": "star_chart.reward.note",
+          "speaker": "意外的要求",
+          "text": "李清然想要的奖励出乎陈怀安意料，竟是他的内裤尺码。他猜她打算亲手补做一件，随口应下。"
+        }
+      ]
+    },
+    {
+      "id": "star_chart.ridge",
+      "lines": [
+        {
+          "id": "star_chart.ridge.note",
+          "speaker": "浮光",
+          "text": "山雾涌来时，石台已经落在身后。回头仍可辨出依山而筑的台阶。"
+        }
+      ]
+    },
+    {
+      "id": "star_chart.after",
+      "lines": [
+        {
+          "id": "star_chart.after.note",
+          "speaker": "山色",
+          "text": "从高处看，夜里一重重山脊只剩轮廓。刚才映在空中的山河，连曲折处也历历分明。"
+        }
+      ]
+    }
+  ]
+}

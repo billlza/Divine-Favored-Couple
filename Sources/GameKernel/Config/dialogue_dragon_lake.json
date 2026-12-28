@@ -1,0 +1,56 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "dragon_lake.chain",
+      "lines": [
+        {
+          "id": "dragon_lake.chain.note",
+          "speaker": "十二地支",
+          "text": "四面崖上站着十二个人，各把一条金链握在手里。链尾沉在水下。湖面静得出奇，忽然又是一震。"
+        }
+      ]
+    },
+    {
+      "id": "dragon_lake.seal",
+      "lines": [
+        {
+          "id": "dragon_lake.seal.note",
+          "speaker": "洞口",
+          "text": "师徒二人往最近的洞窟赶。十二道灵光升空，一座金色阵盘在头顶逐渐铺开。师尊脱口而出的阵名，倒像是早就想好了。"
+        }
+      ]
+    },
+    {
+      "id": "dragon_lake.remains",
+      "lines": [
+        {
+          "id": "dragon_lake.remains.note",
+          "speaker": "一件小事",
+          "text": "天魔功一开，连身量都变了。师尊匆忙换好衣物，还要郑重其事地叮嘱徒儿，方才的事只当没瞧见。"
+        }
+      ]
+    },
+    {
+      "id": "dragon_lake.order",
+      "lines": [
+        {
+          "id": "dragon_lake.order.note",
+          "speaker": "破阵",
+          "text": "陈怀安指向洞窟，嘱咐弟子击碎阵盘，先护好自己。甄鹤的藏剑贵在威力，徐岸的剑重势。段锋呢？剑鸣还未散，人已不在原地。"
+        }
+      ]
+    },
+    {
+      "id": "dragon_lake.eddy",
+      "lines": [
+        {
+          "id": "dragon_lake.eddy.note",
+          "speaker": "湖底",
+          "text": "涡心越来越深，金光时隐时现。湖面上的争斗为之一顿。被徐岸压制的老者忽然变了脸色，他说，蛟龙献祭了。"
+        }
+      ]
+    }
+  ]
+}

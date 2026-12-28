@@ -104,4 +104,4 @@ def solve(rest, t):
 
 
 def heroine():
-    return author(ORIGIN, FACING, DURATION, solve)
+    return author(ORIGIN, FACING, DURATION, solve, name="gate_recovery")

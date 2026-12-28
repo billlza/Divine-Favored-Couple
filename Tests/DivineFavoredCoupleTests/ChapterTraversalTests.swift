@@ -330,7 +330,7 @@ final class ChapterTraversalTests: XCTestCase {
                                    clips: clips, settings: .init())
         let idle = InputFrame(context: .world)
         let cue = try XCTUnwrap(ChapterPerformance.cue(for: .arenaFinal))
-        let pause = try XCTUnwrap(cue.intermission)
+        let pause = try XCTUnwrap(cue.intermissions.first)
         let mark = try XCTUnwrap(stage.character).figure
         let visitor = stage.shown.traveller
         XCTAssertTrue(route.id.isObserver && route.id.hasIndependentHeroine)
@@ -387,11 +387,11 @@ final class ChapterTraversalTests: XCTestCase {
     func testEarlyBoutsHoldUntilTheNorthernStandAndDoNotRestartOnBacktracking() throws {
         var show = ChapterPerformance(route: .coliseum)
         let cue = try XCTUnwrap(ChapterPerformance.cue(for: .coliseum))
-        let pause = try XCTUnwrap(cue.intermission)
+        let pause = try XCTUnwrap(cue.intermissions.first)
         XCTAssertNil(show.age)
         for _ in 0..<3_600 { show.advance(distance: 5.4, seconds: 1.0/30) }
         XCTAssertEqual(show.age, pause.seconds)
-        XCTAssertEqual(show.phase(reduceMotion: true)?.originAndAge.w, pause.firstStill)
+        XCTAssertEqual(show.phase(reduceMotion: true)?.originAndAge.w, pause.still)
         show.advance(distance: pause.resumeAt, seconds: 0.25)
         show.advance(distance: 5, seconds: 0.25)
         XCTAssertEqual(show.age, pause.seconds + 0.5)
@@ -432,6 +432,53 @@ final class ChapterTraversalTests: XCTestCase {
         }
         XCTAssertLessThan(motor.position.x, -1)
         XCTAssertGreaterThan(-motor.position.z, 6)
+    }
+
+    /// Moving at the route's normal pace must leave time to read the action
+    /// label and press it. Measure the longest run, never a sum of flashes.
+    func testRevealsStayReachableBeforeTheNextLandmarkTakesFocus() throws {
+        let encounters: [(CangyunWalkRoute.ID, [(String, Float)])] = [
+            (.returnedGift, [("breath", 2.63), ("consider", 6.771), ("porcelain", 11.531), ("farewell", 16.17)]),
+            (.auction, [("cost", 2.371), ("decision", 11.271), ("bidder", 14.23)]),
+            (.reversedRite, [("seal", 3.31), ("offer", 11.37), ("bow", 16.311)])
+        ]
+        var forward = InputFrame(context: .world)
+        forward.move = [0, 1]
+        forward.down = [.moveForward]
+        for (id, actions) in encounters {
+            let route = try CangyunWalkRoute.load(id)
+            let names = actions.map { id.rawValue + "." + $0.0 }
+            let reveal = Dictionary(uniqueKeysWithValues: zip(names, actions.map(\.1)))
+            for fps in [24, 60] {
+                var stage = try WorldStage(route: route, checkpoint: nil, clips: LegacyLocomotion.walkOnly(),
+                                           settings: .init())
+                var seen = [String]()
+                var longest = [String: Int]()
+                var previous: String?
+                var frames = 0
+                for _ in 0..<(fps * 90) {
+                    let elapsed = stage.performance.age
+                    let frame = try stage.advance(forward, frameSeconds: 1 / Double(fps), directive: walking)
+                    if -frame.traveller.position.z > 18 { break }
+                    guard case .note(let note) = stage.guide.prompt, let earliest = reveal[note.id.rawValue] else {
+                        previous = nil
+                        continue
+                    }
+                    let key = note.id.rawValue
+                    frames = previous == key ? frames + 1 : 1
+                    previous = key
+                    if longest[key] == nil {
+                        seen.append(key)
+                        XCTAssertGreaterThanOrEqual(try XCTUnwrap(elapsed), earliest, key)
+                    }
+                    longest[key] = max(longest[key] ?? 0, frames)
+                }
+                XCTAssertEqual(seen, names, "\(id) at \(fps) Hz")
+                for name in names {
+                    XCTAssertGreaterThanOrEqual(longest[name] ?? 0, fps * 5 / 4, "\(name) at \(fps) Hz")
+                }
+            }
+        }
     }
 
     /// No positional teleports between the first and last step. Walk with the

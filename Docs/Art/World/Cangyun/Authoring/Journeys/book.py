@@ -32,6 +32,10 @@ class Atmosphere:
 TERRACE = Atmosphere((.93,.976,1.06), (2.83,2.29,1.613), (.624,.746,.917), (.371,.467,.54), .0064)
 DAWN = Atmosphere((1.0, 0.99, 0.925), (2.64, 2.12, 1.46), (0.77, 0.79, 0.85), (0.49, 0.56, 0.61), 0.0083)
 MOON = Atmosphere((0.45, 0.54, 0.69), (0.51, 0.78, 1.14), (0.32, 0.42, 0.63), (0.129, 0.181, 0.283), 0.011)
+LAKE = Atmosphere(
+    (0.149, 0.261, 0.476), (0.394, 0.813, 1.134), (0.127, 0.199, 0.317),
+    (0.013, 0.039, 0.087), 0.0067,
+)
 HOUR = Atmosphere((0.26, 0.29, 0.51), (0.281, 0.392, 0.59), (0.287, 0.345, 0.518), (0.071, 0.113, 0.191), 0.0091)
 FOG = Atmosphere((0.76, 0.81, 0.875), (1.43, 1.64, 1.78), (0.59, 0.69, 0.746), (0.265, 0.341, 0.418), 0.0038, BLUE)
 GLACIER = Atmosphere((1.1, 1.12, 1.2), (2.69, 2.42, 2.27), (0.68, 0.87, 0.98), (0.47, 0.562, 0.63), 0.0061)
@@ -64,6 +68,8 @@ class Site:
     eye: tuple = ()
     aim: tuple = ()
     lens: float = 60.0
+    # Z-up vector from the ground to the centre of a visible celestial body.
+    luminary: tuple = ()
 
     def source(self, key):
         return self.sky_from or key
@@ -116,6 +122,21 @@ HALO = Atmosphere(
 )
 
 SITES = {
+    "soul_bloom": Site(DAWN, (0, 4, 8), (65, 47, 210), "qingyun", (-0.731, -11.314, 7.041), (4.247, -8.113, 6.817), 47),
+    "hunt_briefing": Site(SKYLINE, (0, 7, 8), (63, 44, 162), "north_gate", (-.37, 2.71, 6.937), (4.377, 10.914, 6.683), 48),
+    "summit_post": Site(FOG, (0, 6, 34), (174, 106, 311), "qingyun", (-2.991, -10.341, 34.741), (5.193, -3.117, 34.437), 55),
+    "quiet_reply": Site(TERRACE, (1, 7, 7), (93, 72, 211), "qingyun", (1.391, 2.176, 8.313), (3.817, 6.56, 7.67), 41),
+    "array_edge": Site(VERDANT, (3, -2, 18), (89, 95, 238), "jiange", (-1.231, -7.717, 20.93), (4.317, -1.414, 19.79), 57),
+    "silent_peak": Site(LAKE, (5, 1, 24), (91, 109, 247), "youdu", (1.187, -4.647, 26.379), (4.427, 1.017, 25.07), 54, luminary=(1., .164, .437)),
+    "intercept": Site(HOUR, (1.4, 3, 11), (98, 117, 214), "youdu", (-.863, -3.473, 12.371), (3.337, 1.257, 11.571), 49, luminary=(-1., .163, .131)),
+    "dragon_lake": Site(LAKE, (24, 7, 11), (192, 117, 320), "north_gate", (-5.313, -35.14, 17.31), (26.71, 1.317, 15.61), 59),
+    "returned_gift": Site(GLACIER, (4, 2, 14), (136, 91, 253), "jiange", (1.667, -2.78, 15.38), (4.391, .44, 15.032), 46, luminary=(-1., .147, .577)),
+    "star_chart": Site(LAKE, (5, 0, 24), (113, 91, 219), "north_gate", (1.13, -3.711, 27.713), (4.771, 1.727, 26.27), 56, luminary=(-.531, -.473, .761)),
+    "auction": Site(HOUR, (4, 0, 17), (112, 127, 271), "north_gate", (-1.713, -3.713, 19.783), (4.53, .117, 18.717), 53, luminary=(-.97, .117, .611)),
+    "spirit_sight": Site(LAKE, (3, 0, 19), (109, 121, 239), "north_gate", (1.317, -.73, 21.113), (4.37, .113, 20.653), 46, luminary=(-.731, -.411, .677)),
+    "reversed_rite": Site(LAKE, (4, 0, 15), (103, 113, 237), "north_gate", (1.217, -1.131, 16.797), (5.213, .771, 16.063), 51, luminary=(-.71, -.317, .611)),
+    "ember_arm": Site(LAKE, (4, 0, 18), (113, 129, 237), "north_gate", (1.41, -.091, 19.731), (5.57, .713, 19.661), 53, luminary=(-.71, -.317, .611)),
+    "osaka_height": Site(HOUR, (4, 0, 74), (157, 151, 299), "north_gate", (1.711, -.611, 76.137), (4.713, .11, 75.871), 51, luminary=(-.417, -.611, .637)),
     "soul_visit": Site(DAWN, (0, 0, 2), (28, 32, 96), "qingyun", (1.371, 11.848, 2.471), (4.33, 15.107, 1.834), 59),
     "pepper_memory": Site(DUSK, (0, 0, 7), (58, 53, 370), "jiange", (0.158, -12.316, 8.346), (3.317, -8.441, 7.535), 67),
     "roving_healers": Site(VERDANT, (0, -3, 6), (73, 62, 384), "wanqing", (0.81, 12.653, 9.317), (3.046, 21.647, 8.49), 68),
@@ -212,6 +233,29 @@ def route_file(name):
     return CONFIG / ("cangyun_walk_" + name + ".json")
 
 
+def checked_stations(name, stations):
+    """Use the playing character's clearance on every segment of the route."""
+    if not 2 <= len(stations) <= 256:
+        raise ValueError(f"{name}: expected 2 to 256 stations")
+    rows = np.array([[s[k] for k in ("distance", "left", "right", "height")] for s in stations])
+    d, left, right, z = rows.T
+    if not np.all(np.isfinite(rows)) or np.any(np.diff(d) <= 0):
+        raise ValueError(name)
+    # The walk motor stops one body radius before the last station.
+    # Keep chapter labels reachable and reserve lateral room on bends.
+    distance = np.diff(d)
+    if np.max(np.abs(np.diff(z)) / distance) > .42:
+        raise ValueError(f"{name}: grade exceeds the walkable slope")
+    slope = np.max(np.maximum(np.abs(np.diff(left)), np.abs(np.diff(right))) / distance)
+    radius = .34  # CangyunWalkRoute.bodyRadius in metres
+    if d[-1]-d[0] <= 2*radius or np.any(right-left <= 2*radius*np.hypot(1., slope)):
+        raise ValueError(f"{name}: insufficient clearance in the walking corridor")
+    for row in stations:
+        if row.get("district") is not None and (not row["district"].strip() or row["distance"] > d[-1]-radius):
+            raise ValueError(f"{name}: empty or unreachable district at {row['distance']}")
+    return d, left, right, z
+
+
 class PathProfile:
     """Both the mesh and the body follow linear station spans, even in a bend."""
 
@@ -221,11 +265,8 @@ class PathProfile:
         doc = json.loads(route_file(name).read_text())
         if doc["id"] != name or doc["version"] != 3:
             raise ValueError(f"Route mismatch for {name}")
-        rows = np.array([[s[k] for k in ("distance", "left", "right", "height")] for s in doc["stations"]])
-        self.d, self.left, self.right, self.z = rows.T
+        self.d, self.left, self.right, self.z = checked_stations(name, doc["stations"])
         self.flight = doc.get("flight")
-        if not np.all(np.isfinite(rows)) or np.any(np.diff(self.d) <= 0):
-            raise ValueError(name)
 
     def edge(self, y, side):
         return float(np.interp(y, self.d, self.left if side < 0 else self.right))

@@ -15,6 +15,7 @@ struct JourneyActor {
     let pose: [simd_float4x4]
     let weights: JourneyMorph.Uniforms
     private let coverage: [Float]
+    private let regrowing: Bool
 
     /// Only a shared flight has two independently transformed anchors. The
     /// leader keeps walking when the blade vanishes. Depth and colour use
@@ -80,6 +81,7 @@ struct JourneyActor {
         pose = []
         weights = .init()
         coverage = []
+        regrowing = false
         shadow = Self.light(focus: focus, span: span, sun: sun)
         detailShadow = nil
     }
@@ -94,13 +96,18 @@ struct JourneyActor {
         // explicitly with it so that invisible parts never cast a shadow.
         step = forming ? phase?.originAndAge ?? SIMD4(motion.focus, -1) : .zero
         let seconds = phase?.originAndAge.w ?? 0
+        regrowing = motion.revealsAlongArm(at: seconds)
         let sample = motion.sampleFrame(seconds: seconds)
         pose = motion.pose(seconds: seconds, ambience: frame.reduceMotion ? 0 : frame.ambienceTime)
         weights = morph?.uniform(at: sample) ?? .init()
         let shadowAxis = morph?.contact(in: pose)
         contact = shadowAxis?.foot ?? .zero
         back = shadowAxis?.back ?? .zero
-        coverage = motion.tracks.map { $0.coverage(at: max(0, seconds)) }
+        if frame.scene?.route == .arrayEdge {
+            coverage = motion.tracks.map { RidgeCast.present($0.name, at: seconds) ? 1 : 0 }
+        } else {
+            coverage = motion.tracks.map { $0.coverage(at: max(0, seconds)) }
+        }
         shadow = Self.light(focus: motion.focus, span: motion.radius, sun: sun)
         detailShadow = JourneyShadowDetail.local(wide: shadow, radius: motion.radius, camera: frame.camera)
     }
@@ -147,7 +154,7 @@ struct JourneyActor {
         result.backGround = back
         result.morph = weights
         if opacity < 1 {
-            result.anchor.w = -2
+            result.anchor.w = regrowing ? -3 : -2
             result.escort.w = opacity
         }
         return result

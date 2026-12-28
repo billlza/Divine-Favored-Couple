@@ -54,7 +54,13 @@ extension CangyunRuntimeScene {
             camera.eye = moved(camera.eye)
             camera.target = moved(camera.target)
         }
-        if note.id.rawValue == "tianquan.gate", let figure, let take = daylight.motion?.heroine {
+        if note.id.rawValue == "array_edge.hilt", let phase, phase.originAndAge.w >= RidgeCast.change {
+            // The pair has already left. The replay button still opens
+            // the hand study. The current inspection shows its aftermath.
+            return inspections["array_edge.stubble"]
+        }
+        if note.id.rawValue == "tianquan.gate" || note.id.rawValue == "array_edge.hilt",
+           let figure, let take = daylight.motion?.heroine {
             let offset = figure.position - take.origin
             camera.eye += offset
             camera.target += offset

@@ -1,0 +1,66 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "hunt_briefing.agency",
+      "lines": [
+        {
+          "id": "hunt_briefing.agency.note",
+          "speaker": "C 省斩妖司",
+          "text": "猎妖大会的消息送到斩妖司，林灵零已经在会议厅里忙开了。"
+        }
+      ]
+    },
+    {
+      "id": "hunt_briefing.seats",
+      "lines": [
+        {
+          "id": "hunt_briefing.seats.note",
+          "speaker": "旁听",
+          "text": "只要没有任务在身，斩妖师们都过来了。有人想一睹总督的风采，也有人想多长点见识。"
+        }
+      ]
+    },
+    {
+      "id": "hunt_briefing.delegate",
+      "lines": [
+        {
+          "id": "hunt_briefing.delegate.note",
+          "speaker": "一位参赛者",
+          "text": "会议厅里人不少。真正要代表 C 省斩妖司参加猎妖大会的，只有陈怀安。"
+        }
+      ]
+    },
+    {
+      "id": "hunt_briefing.chart",
+      "lines": [
+        {
+          "id": "hunt_briefing.chart.note",
+          "speaker": "溙山",
+          "text": "林灵零把地图挂上小白板，右手提着教鞭，神情格外严肃。她自称总督的小助理，个头还不到白板的一半。"
+        }
+      ]
+    },
+    {
+      "id": "hunt_briefing.needle",
+      "lines": [
+        {
+          "id": "hunt_briefing.needle.note",
+          "speaker": "飞针与纸牌",
+          "text": "过去有人露一手飞针、飞镖、飞纸牌的功夫，引得有缘人登门。那是隐世宗派暗中招收弟子的办法。"
+        }
+      ]
+    },
+    {
+      "id": "hunt_briefing.hunt",
+      "lines": [
+        {
+          "id": "hunt_briefing.hunt.note",
+          "speaker": "猎妖大会",
+          "text": "灵气复苏，隐世宗派也陆续走到人前。当年入门的弟子，终于有机会在这场大会上施展所学。"
+        }
+      ]
+    }
+  ]
+}

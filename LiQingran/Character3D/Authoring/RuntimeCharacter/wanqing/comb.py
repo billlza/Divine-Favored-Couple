@@ -236,8 +236,29 @@ def lining_uv(stations, strips):
     span = (column + .5) / strips
     openings = np.interp(span, (.19, .32, .405, .50, .56, .656, .711, .82),
                         (0., .41, .89, .13, .19, 1., .91, 0.))
-    v = .74 - fall * t ** (1.72 - .37 * openings)
+    # The inner locks turn towards the skull before the visible ends.
+    # Keep the insides dense a little longer and release the tips on
+    # alternating courses. The loose strands retain their own cutoff.
+    v = .74 - fall * t ** (3.441 - .527 * openings)
     return np.stack((u, v), axis=-1)
+
+
+def settle_temples(grid):
+    """Tuck both temple fans into the comb before their transparent tips.
+
+    At the top of the head the sweep crosses the fringe. Shorten the
+    radius of the whole cross section on the approach, leaving the fine
+    wisps, the tied ends and the embedded parts over the ears in place.
+    """
+    if (grid.ndim != 4 or grid.shape[2:] != (3, 3) or grid.shape[1] < 6
+            or not np.isfinite(grid).all() or not len(grid)):
+        raise ValueError("Invalid return to the crown")
+    t = np.linspace(0., 1., grid.shape[1])
+    guide = grid[:, :, 1] - CRANIUM
+    normal = hair_frames.direction(guide)
+    turn = smooth(.371, .657, t) * smooth(1., .706, t)
+    high = smooth(.033, .054, guide[..., 2])
+    return grid - (.0023 * high * turn)[..., None, None] * normal[:, :, None, :]
 
 
 def temple_uv(count, rows):
@@ -330,6 +351,25 @@ def _lock(rng, colour):
     flick = np.sin(19.6 * t + 1.7 * phase)
     u += turn * (.095 * flick + .057 * np.sin(31.4 * strand + 4. * phase))
     u += turn * (.052 * np.cos(9.8 * t + 45. * strand) + .012 * np.sin(957. * strand))
+    # A smaller wave runs across each bunch before the larger group
+    # opens. Let a few lifted fibres cross the roll of the comb.
+    lifted = np.sin(21.7 * strand + phase * .73)
+    swing = np.sin(4.9 * t + 5.42 * strand + 1.2 * phase)
+    fan = smooth(.118, .537, t) * smooth(.884, .701, t)
+    u += fan * (.031 * lifted * swing + .013 * np.sin(123.3 * strand + 7.27 * t + phase))
+    # The upper fibres brush across one another before the free ends.
+    # A shared deflection keeps neighbours together, broken by longer
+    # independently springing hairs. Their pigment follows the same path.
+    arc = smooth(.04, .32, t) * smooth(.74, .49, t)
+    lifted_tip = np.sin(17.21 * strand + phase) + .72 * np.cos(53.1 * strand + 3.46 * t)
+    u += arc * (.027 * lifted_tip + .026 * np.sin(7.4 * t - 1.29 * phase))
+    # A few longer filaments rise out of each bunch and cross the next
+    # one. Carry them through the whole depth field so the darker hairs
+    # also displace the highlight and the gap left in the underlying lock.
+    upper = smooth(.112, .373, t) * smooth(.817, .589, t)
+    escape = smooth(.631, .954, np.sin(441.31 * strand + 1.117 * phase))
+    crossing = np.sin(7.31 * t + 3.71 * phase + 39.7 * strand)
+    u += upper * (.023 * escape * crossing + .007 * np.sin(6.3 * t + phase))
     # Only the exposed ends can separate. Preserve the denser upper curtain.
     u += smooth(.755, .964, t) * (.082 * np.sin(phase + 13. * t) + .071 * short * np.cos(phase))
     # Linear splatting followed by a small transverse kernel approximates the projected fibre diameter.
@@ -344,7 +384,16 @@ def _lock(rng, colour):
     grade = colour.uniform(-.7, .7, groups)[cluster]
     twist = colour.uniform(-np.pi, np.pi, groups)[cluster]
     polish = .26 * np.sin(8. * t + twist) + .13 * np.sin(13. * t + 2. * phase)
-    pigment = fleck + grade + polish
+    # A tiny highlight distinguishes emerging bundles in the root.
+    # The same shafts carry pigment, relief and changing roughness.
+    shaft = np.sin(119.3 * strand + 1.14 * phase)
+    polish += (.54 * shaft + .39 * lifted + .22 * swing) * fan
+    # A few exposed shafts catch the key. Their bright strokes taper
+    # in and out independently rather than striping an entire clump.
+    polished = smooth(.41, .97, fleck) * arc
+    polish += polished * (1.82 + .95 * np.cos(11.3 * t + 13.1 * fleck + 2.1 * twist))
+    pigment = fleck + .66 * grade + polish
+    pigment += .93 * upper * escape * np.cos(8.13 * t + phase + 3.17 * strand)
     mass = np.zeros((rows, width), dtype=np.float32)
     dye = np.zeros_like(mass)
     row = np.arange(rows)[:, None] * width
@@ -357,7 +406,7 @@ def _lock(rng, colour):
     depth = _spread(mass)
     edge = np.abs((np.arange(width) + .5) * (2 / width) - 1)
     # Shorter fibres fill the dark inner layer and stop before the finest tips.
-    core = 3.66 * smooth(.035, .148, t) * smooth(.783, .623, t)
+    core = 3.66 * smooth(.035, .148, t) * smooth(.739, .549, t)
     # Part the outer third of each lock into uneven runs of fine hair.
     # The low-frequency gaps continue down the same bent filament paths.
     tapered = smooth(.609, .788, t) * smooth(.987, .932, t)
@@ -376,8 +425,12 @@ def _lock(rng, colour):
     # Part sparse, outer filaments before the final taper. Weight by the
     # underlying fibre density so the breaks follow each combed curve;
     # a purely transverse falloff cuts a straight notch into every lock.
-    opening = smooth(.736, .82, t) * smooth(.918, .834, t)
-    transmission *= 1. - .57 * opening * smooth(4.2, 1.25, depth)
+    opening = smooth(.671, .765, t) * smooth(.887, .803, t)
+    transmission *= 1. - .677 * opening * smooth(4.2, 1.25, depth)
+    # Tighten the centre of the final locks, leaving airy sides. The
+    # sparsely occupied tips still taper all the way to zero coverage.
+    cut = smooth(.812, .89, t) * smooth(.991, .953, t)
+    transmission *= 1. + .79 * cut * smooth(.791, .149, edge) * smooth(.47, 2.17, depth)
     optical_depth = thickness * (1. - (1. - sparse) * tapered) * envelope * transmission + core
     opacity = -np.expm1(-optical_depth) * smooth(1., .633 + .125 * np.cos(6.1 * t), edge)
 
@@ -393,10 +446,22 @@ def _lock(rng, colour):
     across = (np.arange(width, dtype=np.float32) + .5) / width
     group = np.sin(28. * across + 1.76 * t + .36 * signal) * np.cos(11. * across - 2.2 * t)
     lightness = (1. + .89 * signal + .44 * grain + .182 * body + .236 * group) * (1 - .28 * edge ** 2 - .24 * root)
-    lightness = np.clip(lightness, .164, 2.82)
+    lightness *= 1. + fan * np.clip(.45 * signal + .36 * grain, -.47, .88)
+    # Preserve the shadow line along the part and let the thinner
+    # strands flare where the tip crosses the ridge of the comb.
+    lightness *= 1. + arc * np.clip(.916 * signal + .32 * grain - .431, -.77, 1.62)
+    lightness = np.clip(lightness, .092, 6.43)
     relief = (.183 * grain + .156 * signal + .103 * body + .153 * group) * smooth(.992, .89, edge)
     relief *= smooth(.002, .052, t) * smooth(.998, .937, t) * (1. - .42 * feather)
-    roughness = np.clip(.448 + .145 * root + .096 * feather - .099 * signal - .056 * grain - .076 * group, .272, .79)
+    roughness = np.clip(.448 + .145 * root + .096 * feather - .099 * signal - .056 * grain - .076 * group - .042 * fan * (1. + signal), .236, .79)
+    # Treat the exposed and sheltered shafts as a single registered
+    # surface across the three maps, including the brightest ridges.
+    underlying = np.clip((lightness - 1.) * .058, -.067, .267)
+    roughness += .41 * arc * (np.clip(.46 - underlying, .22, .68) - roughness)
+    relief += .52 * arc * underlying
+    roll = np.tanh((.73 * signal + .41 * grain) * 1.27)
+    relief += .047 * upper * roll
+    roughness = np.clip(roughness - .034 * upper * roll, .229, .819)
     return Atlas(opacity, lightness, relief, roughness)
 
 

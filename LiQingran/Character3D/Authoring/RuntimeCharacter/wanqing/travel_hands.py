@@ -10,6 +10,30 @@ import numpy as np
 from .loom import smooth
 
 
+def isolate_fingertips(weights, names):
+    """Keep the wrist blend but isolate the fingertips from forearm twist.
+
+    The body fit can put a trace of forearm directly on the distal pad,
+    across both the wrist and the knuckle. When the palm rotates the
+    stretched face can fold through its neighbour. Redistribute just
+    that share across the remaining influences before the bind solve.
+    """
+    if (weights.ndim != 2 or weights.shape[1] != len(names)
+            or len(set(names)) != len(names) or np.any(weights < 0)
+            or not np.isfinite(weights).all() or not np.allclose(weights.sum(1), 1., atol=1.e-7, rtol=0)):
+        raise ValueError("Invalid hand influences")
+    result = weights.copy()
+    for side in ("L", "R"):
+        arm = names.index("forearm_" + side)
+        tips = [names.index(f"{finger}_2_{side}") for finger in ("thumb", "index", "middle", "ring", "pinky")]
+        affected = (weights[:, arm] > 0) & (weights[:, tips] > 0).any(axis=1)
+        if np.any(weights[affected, arm] >= .05):
+            raise ValueError("A fingertip has a substantial direct forearm influence")
+        result[affected, arm] = 0.
+        result[affected] /= result[affected].sum(axis=1, keepdims=True)
+    return result
+
+
 def _plates(points, fingers, colour, height, roughness):
     """Lay the bed, cuticle and free edge into the smoother back of each fingertip."""
     from hand_surface import nail_surface

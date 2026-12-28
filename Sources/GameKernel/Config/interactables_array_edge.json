@@ -1,0 +1,126 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "array_edge.path.inspect",
+      "position": {
+        "x": -4.69,
+        "y": 16.146,
+        "z": 34.117
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看山路尽头",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "array_edge.path"
+    },
+    {
+      "id": "array_edge.trail.inspect",
+      "position": {
+        "x": -0.469,
+        "y": 20.02,
+        "z": 15.61
+      },
+      "radius": 4.91,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听风过草叶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "array_edge.trail"
+    },
+    {
+      "id": "array_edge.hilt.inspect",
+      "position": {
+        "x": 0.241,
+        "y": 20.02,
+        "z": 6.317
+      },
+      "radius": 6.21,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "留意清然的手",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "array_edge.hilt"
+    },
+    {
+      "id": "array_edge.stubble.inspect",
+      "position": {
+        "x": 0.319,
+        "y": 20.02,
+        "z": -0.373
+      },
+      "radius": 4.831,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看断草",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "array_edge.stubble"
+    },
+    {
+      "id": "array_edge.pursuit.inspect",
+      "position": {
+        "x": -0.847,
+        "y": 20.02,
+        "z": -5.431
+      },
+      "radius": 4.611,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "等到一刻钟后",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "array_edge.pursuit"
+    },
+    {
+      "id": "array_edge.siege.inspect",
+      "position": {
+        "x": -2.176,
+        "y": 20.02,
+        "z": -10.831
+      },
+      "radius": 6.77,
+      "viewHalfAngleDegrees": 176,
+      "priority": 0.75,
+      "verb": "回望崖顶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "array_edge.siege"
+    },
+    {
+      "id": "array_edge.valley.inspect",
+      "position": {
+        "x": 1.377,
+        "y": 20.239,
+        "z": -28.017
+      },
+      "radius": 5.37,
+      "viewHalfAngleDegrees": 176,
+      "priority": 0.75,
+      "verb": "远望群山",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "array_edge.valley"
+    },
+    {
+      "id": "array_edge.cloud.inspect",
+      "position": {
+        "x": 1.971,
+        "y": 25.588,
+        "z": -55.617
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循石径下山",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "array_edge.cloud"
+    }
+  ]
+}

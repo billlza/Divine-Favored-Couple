@@ -11,6 +11,23 @@ MIN_RADIUS = 0.00001
 MAX_RADIUS = 0.004
 
 
+def strand_scale(linear):
+    """The first UV channel holds a signed length, not a texture
+    coordinate. Convert this length along with the authored cross section.
+    A shear would require a separate scale per cross section.
+    """
+    linear = np.asarray(linear, dtype=np.float64)
+    if linear.shape != (3, 3) or not np.isfinite(linear).all() or np.linalg.det(linear) <= 1e-6:
+        raise ValueError("Invalid strand transform")
+    metric = linear.T @ linear
+    scale = np.sqrt(np.trace(metric) / 3)
+    if not np.allclose(metric / (scale * scale), np.eye(3), rtol=0, atol=2e-6):
+        raise ValueError("Non-uniform strand transform")
+    # A unit joint rotation rounded to Blender floats must not perturb
+    # the signed width or the vertex identity shared by adjacent faces.
+    return 1.0 if abs(scale - 1) < 1e-6 else scale
+
+
 def share_normals(corners):
     """A curved strip's last quad can give the same smooth vertex two
     slightly different Blender loop normals. Weld only exactly matching

@@ -98,7 +98,35 @@ def paths(guides, scalp):
         yield crown_sweep(line, scalp, part, tier), width
 
 
-def undercomb(combed):
+def brow_part(points):
+    """Move the fan's emergence forward from the bun, on the ellipsoid.
+
+    The short fringe shares a part with the swept back hair. Compress
+    its upper arc, gathering before it crosses the brow, and preserve the
+    bends of the free ends. Use the same warp for the supporting veil.
+    """
+    axis, radius = comb.CrownEnvelope.decompose(points)
+    x, y, z = np.moveaxis(axis, -1, 0)
+    pitch = np.arctan2(-y, z)
+    side = np.arcsin(x)
+    # The fringe arches out at the first bend. Both fans run towards
+    # one recessed line, below and slightly to the side of the knot.
+    t = 0.796
+    shoulder = smooth(.29, t, pitch) * smooth(1.374, t, pitch)
+    arc = shoulder * smooth(.713, .20, np.abs(side))
+    dx = side + .042
+    wound = side - 0.75 * arc * dx + 0.04 * (pitch - t) * arc
+    bend = np.tanh(5.14 * (dx-.053))
+    turn = pitch + 0.015 * arc * bend
+    horizontal = np.cos(wound)
+    direction = np.stack((np.sin(wound), -horizontal * np.sin(turn),
+                          horizontal * np.cos(turn)), axis=-1)
+    r2 = ((wound + .042) / .18) ** 2 + ((turn - t) / .229) ** 2
+    change = (.071 * r2 - 0.054) * np.exp(-r2) * shoulder
+    return CRANIUM + (radius + change)[..., None] * direction * comb.RADII
+
+
+def undercomb(combed, field):
     """Connect the inner roots from temple to temple. Stop behind the tips at the brow."""
     stations, span = LINING_STATIONS, LINING_SPAN
     arcs = np.array([path for path, _ in combed])
@@ -123,15 +151,22 @@ def undercomb(combed):
     # Ease the short cuts into the longer lining at the temples.
     x = points[-1, :, 0] * 1000.
     edge = np.interp(x, (-68, -51, -39, -29, -17, -6, 2, 10, 22, 33, 45, 56, 68),
-                        (24, 42, 47, 41, 49, 42, 45, 44, 48, 44, 47, 39, 24))
+                        (24, 47, 54, 47, 51, 45, 45, 47, 50, 51, 54, 44, 24))
     offset = (.001 * edge - points[-1, :, 2]) * smooth(67., 49., abs(x))
-    points[:, :, 2] += smooth(.54, .92, cut[:, None]) * offset
+    # The cheek-length locks travel through the largest arc in wind.
+    # End the backing before that arc, while the outer fan is still dense.
+    offset += .019 * smooth(32., 60., abs(x))
+    points[:, :, 2] += smooth(.498, .904, cut[:, None]) * offset
     for _ in range(2):
         points[:, 1:-1] = .5 * points[:, 1:-1] + .25 * (points[:, :-2] + points[:, 2:])
+    # The lifted windows change the pitch of the entire backing. Fit
+    # it to the same ellipsoid as the exposed locks, behind the lowest
+    # of their five depth tiers.
+    points = field.dress(points, -.054, 1.)
     require(np.all(np.diff(points[:, :, 2], axis=0) < 0), "The fringe lining doubles back on itself")
     index = np.arange(span * stations).reshape(stations, span)[:-1, :-1].ravel()
     faces = index[:, None] + [0, span, span + 1, 1]
-    return points.reshape(-1, 3), comb.lining_uv(stations, span - 1), faces
+    return brow_part(points).reshape(-1, 3), comb.lining_uv(stations, span - 1), faces
 
 
 def temple_curls(combed, scalp):
@@ -211,7 +246,7 @@ def lock_grid(line, width, index, columns, lift, field, *, arch=False):
         # Keep the same envelope across all overlapping tiers, including
         # the outer strokes between the brow and the temple.
         free = smooth(.012, .267, t) * smooth(.992, .743, t)
-        offset = .043 * smooth(.64, .30, t) + forelocks.tier_offset(index, t)
+        offset = .043 * smooth(.64, .30, t) + forelocks.tier_offset(index, t, line[:, 0])
         offset -= .031 * smooth(.575, .19, t)
         offset += .014 * smooth(.036, .061, np.abs(line[:, 0])) * smooth(.737, .462, t)
         # Ease the outermost strokes under the temple arcs before they
@@ -220,7 +255,7 @@ def lock_grid(line, width, index, columns, lift, field, *, arch=False):
         offset -= .016 * temple * smooth(.29, .485, t) * smooth(.72, .57, t)
         grid = field.sweep(grid, offset, free)
         layer = forelocks.depth_tier(index)
-        grid = comb.lift_roots(grid, lane, layer)
+        grid = brow_part(comb.lift_roots(grid, lane, layer))
         # Lift one corner of each cut. The sections fan past the brow
         # on a slight diagonal, so groups of hairs end at different heights.
         angle = lane * 2.39 + .94 * layer
@@ -254,7 +289,7 @@ def lock_grid(line, width, index, columns, lift, field, *, arch=False):
 def locks(collection, binding, material, finer, guides, scalp):
     combed = tuple(paths(guides, scalp))
     field = comb.CrownEnvelope(combed)
-    layers = [undercomb(combed)]
+    layers = [undercomb(combed, field)]
 
     # Draw the inner veil first, then the five tiers of overlapping locks from
     # skin to lens, finally the small arches over the temple.

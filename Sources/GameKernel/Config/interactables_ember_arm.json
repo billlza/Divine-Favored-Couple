@@ -1,0 +1,171 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "ember_arm.start.inspect",
+      "position": {
+        "x": 3.733,
+        "y": 21.253,
+        "z": 52.317
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循着火光",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ember_arm.start"
+    },
+    {
+      "id": "ember_arm.track.inspect",
+      "position": {
+        "x": 3.613,
+        "y": 21.276,
+        "z": 38.171
+      },
+      "radius": 5.713,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看倒伏的枝叶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ember_arm.track"
+    },
+    {
+      "id": "ember_arm.smoke.inspect",
+      "position": {
+        "x": -0.313,
+        "y": 20.113,
+        "z": 23.73
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "穿过烟尘",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ember_arm.smoke"
+    },
+    {
+      "id": "ember_arm.knee.inspect",
+      "position": {
+        "x": 0.411,
+        "y": 19.66,
+        "z": 14.63
+      },
+      "radius": 5.717,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向阵中",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ember_arm.knee"
+    },
+    {
+      "id": "ember_arm.ashes.inspect",
+      "position": {
+        "x": 1.037,
+        "y": 19.901,
+        "z": 7.371
+      },
+      "radius": 6.937,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "观察烈火",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ember_arm.ashes"
+    },
+    {
+      "id": "ember_arm.still.inspect",
+      "position": {
+        "x": 0.723,
+        "y": 19.66,
+        "z": 3.57
+      },
+      "radius": 3.717,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "停步",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ember_arm.still"
+    },
+    {
+      "id": "ember_arm.scars.inspect",
+      "position": {
+        "x": 1.471,
+        "y": 19.701,
+        "z": -1.771
+      },
+      "radius": 6.817,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "辨认剑痕",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ember_arm.scars"
+    },
+    {
+      "id": "ember_arm.roar.inspect",
+      "position": {
+        "x": 1.411,
+        "y": 19.66,
+        "z": -4.971
+      },
+      "radius": 4.11,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听它发怒",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ember_arm.roar"
+    },
+    {
+      "id": "ember_arm.blow.inspect",
+      "position": {
+        "x": 1.13,
+        "y": 19.881,
+        "z": -9.313
+      },
+      "radius": 7.113,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看拳势",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ember_arm.blow"
+    },
+    {
+      "id": "ember_arm.dust.inspect",
+      "position": {
+        "x": -0.177,
+        "y": 19.527,
+        "z": -17.371
+      },
+      "radius": 6.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回看阵心",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ember_arm.dust"
+    },
+    {
+      "id": "ember_arm.out.inspect",
+      "position": {
+        "x": -2.337,
+        "y": 13.967,
+        "z": -62.713
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循路下山",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ember_arm.out"
+    }
+  ]
+}

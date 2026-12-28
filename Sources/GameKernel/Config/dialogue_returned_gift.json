@@ -1,0 +1,106 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "returned_gift.path",
+      "lines": [
+        {
+          "id": "returned_gift.path.note",
+          "speaker": "远壑",
+          "text": "桥头还在树梢之下。过了这段悬空的栈道，石坪上便传来衣袂破风的声音。"
+        }
+      ]
+    },
+    {
+      "id": "returned_gift.bridge",
+      "lines": [
+        {
+          "id": "returned_gift.bridge.note",
+          "speaker": "深壑",
+          "text": "从桥栏往下，崖石间的树顶远在脚下。对岸山路折向山坳。"
+        }
+      ]
+    },
+    {
+      "id": "returned_gift.world",
+      "lines": [
+        {
+          "id": "returned_gift.world.note",
+          "speaker": "两界之间",
+          "text": "原本在剑阁的苏祈年，这一回落脚的地方却是现实世界。"
+        }
+      ]
+    },
+    {
+      "id": "returned_gift.breath",
+      "lines": [
+        {
+          "id": "returned_gift.breath.note",
+          "speaker": "初至",
+          "text": "鼻尖一吸，苏祈年便察觉这里空气不佳，灵气竟比剑阁还稀薄。抬眼看去，面前的人全身发亮，气息却熟悉得很。"
+        }
+      ]
+    },
+    {
+      "id": "returned_gift.consider",
+      "lines": [
+        {
+          "id": "returned_gift.consider.note",
+          "speaker": "沉吟",
+          "text": "陈怀安摸着下巴，心里盘算起来。这个道理听来有趣，换作清然，她又会怎样想？"
+        }
+      ]
+    },
+    {
+      "id": "returned_gift.porcelain",
+      "lines": [
+        {
+          "id": "returned_gift.porcelain.note",
+          "speaker": "洗髓丹",
+          "text": "陈怀安低头端详。按他的眼力，瓶中丹药的成色，约等于苍云界的中品洗髓丹。"
+        }
+      ]
+    },
+    {
+      "id": "returned_gift.farewell",
+      "lines": [
+        {
+          "id": "returned_gift.farewell.note",
+          "speaker": "却礼",
+          "text": "王守一舍得拿洗髓丹还人情，眼里却藏不住心疼。陈怀安心领了这份好意，将瓷瓶退了回去。"
+        }
+      ]
+    },
+    {
+      "id": "returned_gift.ridge",
+      "lines": [
+        {
+          "id": "returned_gift.ridge.note",
+          "speaker": "归路",
+          "text": "山路从松根下折回。隔着几层树影，仍能瞧见下方石坪。"
+        }
+      ]
+    },
+    {
+      "id": "returned_gift.ledge",
+      "lines": [
+        {
+          "id": "returned_gift.ledge.note",
+          "speaker": "山风",
+          "text": "石阶越过风口，背阴处只剩几丛附在岩壁上的草。"
+        }
+      ]
+    },
+    {
+      "id": "returned_gift.overlook",
+      "lines": [
+        {
+          "id": "returned_gift.overlook.note",
+          "speaker": "人间",
+          "text": "越过最后一道山脊，远处屋宇、道路和山间的薄雾一并映入眼帘。"
+        }
+      ]
+    }
+  ]
+}

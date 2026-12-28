@@ -387,6 +387,8 @@ def verify_native(folder, master):
         verify_file(folder, file)
     verify_buffers(folder, data)
     verify_materials(folder, data)
+    from .stage_face import verify
+    verify(data, np.fromfile(folder / data["indices"]["path"], dtype="<u4"))
     return verify_motion(folder, data)
 
 

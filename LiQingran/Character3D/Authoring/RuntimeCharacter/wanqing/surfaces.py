@@ -130,17 +130,19 @@ def skin_maps(folder, source):
     micro = read_data(maps[bake.FILES["micro"]])[:, :, :3]
     masks = np.stack([read_data(maps[f"head_{name}.png"])[:, :, 0]
                       for name in ("thickness", "curvature", "cavity")], axis=2)
-    write_data(folder / "SkinResponse.png", masks)
     for label, region in (("Porcelain", "head"), ("Nape", "body")):
         repeats = description["sets"][region]["micro_normal_repeat"]
         normal = pore_normals(read_data(maps[region + "_normal.png"])[:, :, :3], micro, repeats)
         tile = skinatlas.HEAD_SET if region == "head" else skinatlas.BODY_SET
         field = (read_data(maps["head_roughness.png"])[:, :, 0] if region == "head"
                  else np.full(normal.shape[:2], .43, dtype=np.float32))
-        detail = dermis.atlas(source, tile, field)
+        detail, film = dermis.atlas(source, tile, field)
         normal = dermis.emboss(normal, detail[:, :, 4])
         roughness = np.clip(field + detail[:, :, 3], 0., 1.)
         if region == "head":
+            # Independent data channels. Opaque alpha denotes dry tissue,
+            # including all of the original three-channel portraits.
+            write_data(folder / "SkinResponse.png", np.dstack((masks, 1. - film)))
             colour = complexion(maps, masks[:, :, 2], detail)
         else:
             colour = read_data(maps["body_base_color.png"])[:, :, :3]

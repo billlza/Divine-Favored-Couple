@@ -7,7 +7,10 @@ using namespace metal;
 struct JourneyLight {
     float4 key, fill, air, sky, glow, event, mistBank, plumeRadii;
     float4 beamSource, beamAxis, impactLight, breach, windFront;
+    float moonRadius, stillAir;
+    float2 mistCeiling;
     float4x4 nearLamps, farLamps, nearColors, farColors;
+    float4 ritualColumn;
 };
 enum class JourneySurface : uint {
     matter, water, stillFall, snow, foliage, lantern, silk, vortex, lava,
@@ -27,7 +30,13 @@ enum class JourneySurface : uint {
     watchWard,
     carminePetal, karmaSea, karmaFlame,
     portraitGlass,
-    riverMist, movingGlass, cloudSteel, handsetGlass, fineHair, ghostHem, swordTrace, bronzeGlass, irisGlaze, fittedSilk, oracleGlass
+    riverMist, movingGlass, cloudSteel, handsetGlass, fineHair, ghostHem, swordTrace, bronzeGlass, irisGlaze, fittedSilk, oracleGlass,
+    lakeDepth, sealGold, ascentRay,
+    silkVeil, dragonThread, ridgeGrass, rotorSweep, shallowPond, submerged, soulLight, celestialMap, starCloud, spiritSight,
+    riteCrack, riteSmoke,
+    cinderFire, swordScar, splinter, echoCrack, cityPane,
+    cinderCore, forgedPlate, carvedBone,
+    roofFan, cityTraffic, beacon, canal
 };
 
 inline float journeyHash(float2 p) {
@@ -82,6 +91,29 @@ inline float3 traceSky(float3 rgb, float3 ray, constant JourneyLight& lights) {
     return mix(rgb, gathered, lights.windFront.w*smoothstep(-.014,.136,ray.y));
 }
 
+// A disc in direction space stays at infinity during the dolly.
+// Use the very same axis that lights the rim of the robes and pines.
+inline float3 moonLight(float3 sky, float3 view, float3 axis, float radius, float cloud) {
+    float beam = dot(view,axis);
+    if (beam < .81) return sky;
+    float3 pole = abs(axis.y) > .999 ? float3(0,0,1) : float3(0,1,0);
+    float3 east = normalize(cross(axis,pole));
+    float3 north = cross(east,axis);
+    float2 uv = float2(dot(view,east),dot(view,north))/radius;
+    float r = length(uv);
+    float halo = .26*exp(-1.47*r) + .064*exp(-.41*r);
+    float3 lit = sky + float3(.59,.81,1.)*halo*(1. + cloud*.47);
+    if (r > 1.07) return lit;
+    float z = sqrt(saturate(1.-r*r));
+    float2 face = uv / (1.37 + .58*z);
+    float mare = journeyFractal(face*5.1 + float2(8.13,19.7));
+    float crater = journeyFractal(face*27.17 + 4.1*mare);
+    float stone = .67 + .33*smoothstep(.31,.69,mare) + .23*(crater-.53);
+    float rim = 1.-smoothstep(.971,1.029,r);
+    float3 disc = float3(1.267,1.433,1.573) * stone*(.67+.33*z);
+    return mix(lit, disc, rim*(1.-.49*cloud));
+}
+
 inline float3 journeySky(float3 view, float3 sun, float3 plate, float time, constant JourneyLight& layer) {
     // The original panorama sets the colour of the air. A second, wind-driven
     // cloud deck in direction space preserves detail during a turn or a zoom.
@@ -104,13 +136,18 @@ inline float3 journeySky(float3 view, float3 sun, float3 plate, float time, cons
     float3 colour=mix(clear,milk,volume)+edge*layer.key.xyz*(.063+.099*beam);
     float disc=smoothstep(.999934,.99998,beam);
     float sunspot=pow(beam,276.);
-    colour+=layer.key.xyz*(1.-.81*volume)*(.051*pow(beam,8.)+.156*sunspot+.771*disc);
+    if (layer.moonRadius <= 0.) colour+=layer.key.xyz*(1.-.81*volume)*(.051*pow(beam,8.)+.156*sunspot+.771*disc);
     if (day<.5) {
-        float2 sky=view.xz*367.+view.y*41.;
-        float2 cell=fract(sky)-.5;
-        float star=smoothstep(.982,1.,journeyHash(floor(sky)))*exp(-127.*dot(cell,cell));
+        // Sample the spherical shell in three dimensions. Projecting it
+        // onto XZ stretches each star into a streak at grazing angles.
+        float3 sky=view*321.;
+        float3 cell=fract(sky)-.5;
+        float3 tile=floor(sky);
+        float spark=journeyHash(tile.xy + tile.z*float2(13.73,41.41));
+        float star=smoothstep(.946,1.,spark)*exp(-94.*dot(cell,cell));
         colour+=float3(.727,.859,1.)*star*(1.-volume);
     }
+    if (layer.moonRadius > 0.) colour=moonLight(colour, view, sun, layer.moonRadius, volume);
     return traceSky(mix(layer.air.xyz,colour,smoothstep(-.021,.164,view.y)),view,layer);
 }
 
@@ -145,8 +182,379 @@ inline float journeyBloom(float3 p,float4 event) {
     return (event.w-1.117)*.945-(p.y-event.y)+ripple;
 }
 
-inline float3 journeyMotion(JourneySurface kind, float3 p, float2 uv, float t, float4 event) {
+// The pull reaches the submerged chain before the first outgoing wave.
+// This is the signed height relative to the authored reflection plane.
+// Its extrema stay inside [-2.8, 0.8] m even across the held poses.
+inline float basinPull(float age) {
+    return smoothstep(15.69, 18.97, age);
+}
+
+inline float basinHeight(float2 q, float age) {
+    float r = length(q);
+    float front = r - 5.8 - 12.3 * (age - 1.93);
+    float wake = .31 * exp(-.034 * front * front) * cos(1.73 * front);
+    float whirl = basinPull(age);
+    float2 spin = q / max(.61, r);
+    float angle = 1.37 * r + 4.7 * age;
+    float crest = dot(spin, float2(sin(angle), cos(angle)));
+    float well = -2.31 * exp(-.032 * r * r) + .391 * exp(-.117 * (r - 8.) * (r - 8.));
+    return smoothstep(1.87, 2.08, age) * (1. - smoothstep(3.91, 4.46, age)) * wake
+        + whirl * (well + .13 * crest * (1. - smoothstep(4.5, 19., r)));
+}
+
+// Sample the same displaced surface as the vertex pass. Detail normals
+// fade on the far bank as the pixel footprint grows.
+inline float3 basinNormal(float2 q, float age, float t, float footprint) {
+    float2 d = float2(.104, 0.);
+    float2 slope = float2(basinHeight(q - d, age) - basinHeight(q + d, age),
+                          basinHeight(q - d.yx, age) - basinHeight(q + d.yx, age)) / (2. * d.x);
+    float ripple = journeyNoise(.817 * q + float2(0., .163 * t));
+    float2 wind = float2(sin(2.37 * q.x + 3.49 * q.y - 1.91 * t + ripple),
+                         cos(4.46 * q.x - 2.48 * q.y + 1.37 * t + ripple));
+    slope += .053 * wind * (1. - smoothstep(.36, .946, footprint));
+    return normalize(float3(slope.x, 1., slope.y));
+}
+
+inline float3 basinLight(float2 q, float age, float footprint) {
+    float r = length(q);
+    float2 direction = q / max(.4, r);
+    float spin = basinPull(age);
+    // Advect a sheet of foam around the actual depression. Angular
+    // velocity falls with radius and breaks the circular symmetry.
+    float bend = (age - 15.6) * 18. / (3.7 + r) + 1.737 * log(1. + r);
+    float2 sheet = float2x2(float2(cos(bend),sin(bend)),float2(-sin(bend),cos(bend))) * q;
+    float eddies = journeyNoise(q * .467 + float2(.731,-.183) * age);
+    float shreds = journeyFractal(.417 * sheet + .84 * eddies);
+    float foam = smoothstep(.51, .805, shreds) * (1. - smoothstep(11., 17., r))
+               * smoothstep(1.1, 4.8, r);
+    float spark = .51 * sin(5.6 * age + .27 * r + 1.7 * eddies) + .48;
+    float pulse = (.157 + 2.94 * pow(saturate(spark), 3.)) * exp(-.027 * r * r);
+    float3 gold = float3(2.97, 1.21, .113) * pulse * (.41 + .79 * shreds);
+    float3 white = float3(.283, .554, .79) * foam * (1. - smoothstep(.23, .93, footprint));
+    // Carry the shock away from the twelve points of contact. The
+    // troughs go dark between individual bright wavelets.
+    float front = r - 5.8 - 12.3 * (age - 1.93);
+    float pressure = smoothstep(1.87, 2.08, age) * (1. - smoothstep(3.91, 4.46, age));
+    float ripple = .5 + .5 * cos(1.71 * front - eddies * 1.74);
+    float rib = pow(abs(dot(direction,float2(.71,.704))),4.);
+    float wake = exp(-.026 * front * front) * pressure * ripple * ripple;
+    return spin * (gold + white) + float3(.179, .41, .631) * wake * (.29 + .731 * rib + shreds);
+}
+
+// Both families grow about the same axis. Use a uniform scale so the
+// displaced relief and the normals of its survey mesh agree at every age.
+inline float starSpread(float age) {
+    return smoothstep(2.81, 5.637, age) * (1. - smoothstep(9.37, 11.073, age));
+}
+
+inline float4 reliefLight(float2 uv, float3 n, float3 view, float3 offset, float age,
+                          float footprint) {
+    float water = smoothstep(.19, .79, uv.y);
+    float altitude = max(0., uv.x);
+    // The spacing of contour lines is in metres of the original relief.
+    // Filter the interval before grazing rays turn curves into flicker.
+    float band = altitude * 14.7;
+    float width = max(.019, footprint * 14.7);
+    float distance = abs(fract(band + .5) - .5);
+    float line = (1. - smoothstep(width * .43, width * 1.37, distance))
+                 * (1. - smoothstep(.137, .71, width));
+    float crest = smoothstep(.331, .927, altitude);
+    float shade = saturate(dot(n, normalize(float3(-.7, .49, .51))));
+    float silhouette = 1. - saturate(abs(dot(view,n)));
+    float3 gold = float3(1.167, .601, .101);
+    float3 coast = float3(.027, .329, .377);
+    float3 face = mix(coast, gold, crest) * (.319 + .77 * shade);
+    face += (.131 + .937 * crest + .527 * silhouette) * line * gold;
+    float caustic = .19 + .31 * sin(11.9 * length(offset.xz) - 4.93 * age);
+    float3 basin = float3(.023, .47, .797) * (.83 + caustic);
+    float radius = length(offset.xz);
+    float crestLight = exp(-10.71 * abs(radius - 1.13 * (age - 5.017)));
+    float3 light = mix(face, basin, water) + (.11 + crestLight) * gold;
+    float alpha = saturate(.271 + .377 * crest + .271 * line + .271 * water
+                           + .217 * silhouette * silhouette);
+    return float4(light, alpha);
+}
+
+// Sight lasts only while the observers turn. UV.x crosses the thread,
+// UV.y measures its length from the body. The tips disappear first.
+// Keeping this on the chapter clock lets a held camera inspect the loss.
+inline float4 witnessLight(float2 uv, float age) {
+    float near = smoothstep(7.59, 8.57, age);
+    float far = 1. - smoothstep(12.91, 13.69, age);
+    float loss = smoothstep(9.17, 12.27, age);
+    float d = abs(uv.x * 2. - 1.);
+    float pulse = .71 + .29 * sin(6.13 * age - 13.71 * uv.y);
+    float width = (1. - smoothstep(.0, .97, d)) * (.37 + .49 * exp(-11.17 * d * d));
+    float tip = 1. - smoothstep(.79 - .41 * loss, 1. - .31 * loss, uv.y);
+    float opacity = width * tip * near * far * smoothstep(0., .119, uv.y);
+    float3 hot = mix(float3(1.23, 3.17, 3.63), float3(2.913, 2.43, 1.43), pulse);
+    return float4(mix(hot, float3(.39, .59, .77), loss), opacity * (1. - .59 * loss));
+}
+
+// A rigid slab shrinks about a shared horizontal centre encoded in
+// UV. Its inner edges lift before the plume reaches the same radius.
+inline float2 ruptureCentre(float2 pigment, float4 event) {
+    return event.xz + 8. * (pigment - .5);
+}
+
+inline float ruptureStart(float2 centre, float4 event) {
+    return 3.09 + .27 * (length(centre - event.xz) - 1.) + .17 * journeyHash(centre);
+}
+
+inline float3 rupturePosition(float3 p, float2 centre, float4 event) {
+    float age = event.w - ruptureStart(centre, event);
+    if (age <= 0.) return p;
+    float shard = journeyHash(centre * 9.17);
+    float force = smoothstep(0., .37, age);
+    float swing = force * (1. - smoothstep(.37, 1.33, age));
+    float2 local = p.xz - centre;
+    p.xz -= local * (.157 * force + .051 * swing);
+    p.y += (.011 + .041 * shard) * force + .137 * shard * swing;
+    // Each plate tilts independently. Adjacent cells split at the
+    // shared edge without stretching their vertices along the arc.
+    p.y += dot(local,float2(.33*shard-.16, .273*shard-.091)) * force;
+    return p;
+}
+
+inline float4 scarletPlume(float2 uv, float3 p, float4 event) {
+    float age = event.w;
+    float h = p.y - event.y;
+    float wake = age - 4.83 - .143 * max(0., h);
+    float live = smoothstep(0., .77, wake) * (1. - .71 * smoothstep(11.37, 19.81, age));
+    if (live <= 0.) return 0.;
+    float2 q = float2(p.x+.71*p.z, .731*h-2.37*age);
+    float band = journeyFractal(.77*q + float2(.241*age, 0.));
+    float fume = journeyFractal(q*float2(1.97,.76) + 2.171*band);
+    float x = uv.x + .29 * (fume - .47);
+    float profile = 1. - smoothstep(.013,.53,abs(x-.5));
+    float ends = (1. - smoothstep(.61,1.,uv.y)) * smoothstep(0., .117, uv.y);
+    float density = smoothstep(.23,.673,.64*fume + .36*band);
+    float hot = smoothstep(.47, .91, fume) * (1. - smoothstep(1.,9.,h));
+    float3 colour = mix(float3(.197,.003,.024),float3(2.379,.017,.061),density);
+    colour += hot * float3(2.113,.313,.043);
+    return float4(colour, .141 * live * profile * ends * (.07 + .93*density));
+}
+
+// Cinders keep their 3D roots on the posed arm. U stores the local
+// ignition time in seconds. Height is independent of the limb rotation.
+inline float3 cinderLift(float3 p, float2 uv, float age) {
+    float t = age - uv.x, h = uv.y;
+    float seed = 41.73*uv.x;
+    float weight = smoothstep(.0, .49, t) * (1. - smoothstep(.671, 1.67, t));
+    float phase = 13.37*t + seed - 3.71*h;
+    p.y += h*weight*(.221 + .093*sin(phase) + .127*sin(seed)*sin(seed));
+    float sway = h*h*weight;
+    p.xz += sway*float2(.071*sin(phase) + .071, .093*cos(phase*.71+seed));
+    return p;
+}
+
+inline float4 cinderLight(float2 uv, float3 p, float age) {
+    float t = age - uv.x, h = uv.y;
+    float shape = smoothstep(0., .37, t) * (1. - smoothstep(.713, 1.537, t));
+    float2 q = float2(5.71*(p.x+.847*p.z), 3.71*p.y - 2.13*t);
+    float cloud = .691*journeyNoise(q) + .309*journeyNoise(q*2.47 + 3.1*h);
+    float heat = saturate(.391 + cloud - .837*h);
+    float edge = smoothstep(.0,.117,h) * (1. - smoothstep(.413, .991, h));
+    float opacity = .49 * shape * edge * smoothstep(.131, .673, heat);
+    float3 spectrum = mix(float3(1.71,.057,.003), float3(4.41,1.417,.217), heat*heat*heat);
+    return float4(spectrum, opacity);
+}
+
+// Each shard has one launch vector shared across its bevels. Clip the
+// ballistic path when it meets the ground. Replays use the chapter clock.
+inline float shardFlight(float2 uv, float age) {
+    return age - 16.417 - uv.y*.301;
+}
+inline float3 shardPath(float3 p, float2 uv, float age) {
+    float t = clamp(shardFlight(uv, age), 0., 2.);
+    float angle = 6.2831853*uv.x;
+    float speed = 1.13 + 3.47 * journeyHash(uv.yx);
+    float3 v = float3(cos(angle)*speed, .79 + 3.13*journeyHash(uv), -sin(angle)*speed);
+    p += t * v;
+    p.y = max(18.321, p.y - 4.905*t*t);
+    return p;
+}
+
+inline float4 flyingShards(float2 uv, float age, float3 surface) {
+    float t = shardFlight(uv, age);
+    float heat = exp(-3.9 * max(0., t));
+    float opacity = smoothstep(0.,.071,t) * (1. - smoothstep(.931, 1.78, t));
+    float3 colour = surface + float3(1.937, .47, .091)*heat;
+    return float4(colour, opacity);
+}
+
+inline float3 eveningWindow(float3 surface, float2 uv, float3 v, float pixel) {
+    // Tenants often share an entire floor. Leave a service wall between
+    // two suites and move the inner frame with the view into the room.
+    float2 cell = floor(uv), q = fract(uv);
+    float2 suite = float2(floor(uv.x*.317),cell.y);
+    float level = journeyHash(suite);
+    float occupant = journeyHash(cell);
+    float night = journeyHash(floor(suite*float2(.39,.17)));
+    float source = smoothstep(.639,.831,.381*occupant+.619*level) * (.47+.87*night);
+    float den = abs(fract(uv.x*.333333)-.5);
+    float2 edge = min(q,1.-q);
+    float width = smoothstep(.027,.057 + pixel*.319,edge.x);
+    float sill = smoothstep(.143,.191 + pixel*.17,q.y)*(1.-smoothstep(.873,.943,q.y));
+    float panel = width*sill;
+    float glass = .191+.317*journeyNoise((uv + .23*v.xz)*.191);
+    float2 inside = q + v.xz*.27;
+    float corner = abs(fract(inside.x) - .5);
+    float blind = .711 + .271 * sin(67.3*inside.y + 19.1*level) * (1.-smoothstep(.021,.11,pixel));
+    float room = journeyNoise((cell+inside)*3.13);
+    float casing = .27 + .73 * smoothstep(.013,.127,corner);
+    float partition = mix(.431,1.,smoothstep(.041,.073,den));
+    float3 warm = float3(1.63,.713,.231);
+    float3 cool = float3(.29,.537,.93);
+    float3 hue = mix(cool,warm,smoothstep(.21,.79,level*.377+.623*journeyHash(suite*.79)));
+    float3 glow = source*hue*panel*partition*(.173+room)*blind*casing;
+    float3 nightGlass = surface*(.371+.27*night) + float3(.009,.017,.041)*glass;
+    float3 light = glow + nightGlass*(.61 + .39*panel) + .027*width*glass;
+    return mix(light,nightGlass + float3(.083,.069,.053),smoothstep(.51,1.41,pixel));
+}
+
+// Erosion lives in the projected chart of each plate. Keep the broader
+// lacquer wear at a distance, but remove the grooves once a pixel spans
+// more than one line. The same chart is valid on both versions of the rig.
+inline float4 workedMetal(float2 uv, float footprint) {
+    float2 q = uv + .0047*journeyNoise(uv*27.3);
+    float exposed = journeyFractal(q*23.71);
+    float wear = smoothstep(.471,.851, exposed);
+    float engraved = sin(233.71*q.x + 13.31*sin(q.y*77.1));
+    float res = 1. - smoothstep(.0017,.0091, footprint);
+    float groove = smoothstep(.63,.79,abs(engraved)) * res;
+    float2 direction = float2(.931,-.365);
+    float2 p = float2(dot(q,direction),dot(q,direction.yx*float2(-1.,1.)));
+    float fine = 1.-smoothstep(.0007,.0037,footprint);
+    float abrasion = journeyNoise(p*float2(41.13,571.1));
+    float hammer = journeyNoise(uv*141.73);
+    float pits = smoothstep(.57, .79, hammer) * res;
+    float edge = .273 * fine * smoothstep(.687,.919,abrasion) * (.31 + .69*wear);
+    return float4(wear, pits, groove, edge);
+}
+
+inline float3 lacquerLight(float3 base, float3 n, float3 v, float3 l, float3 lighting,
+                            float3 env, float visible, float gloss, float4 pattern) {
+    float metal = saturate(.071 + pattern.x*.713 + .171*pattern.z + .73*pattern.w);
+    float polished = (1.-.477*pattern.y)*(.673 + .327*metal);
+    float grazing = pow(1.-saturate(dot(n,v)),4.31);
+    float3 under = float3(.183,.149,.109);
+    float3 pigment = mix(base, under, .237*metal+.133*pattern.w);
+    pigment *= (.813+.41*pattern.x-.21*pattern.z)*(1.-.47*pattern.y);
+    float3 f0 = mix(float3(.035), pigment, .711*metal);
+    float3 reflection = mix(f0, float3(.873,.821,.727),grazing);
+    float3 diffuse = pigment*lighting*(.797-.281*metal);
+    float3 sheen = reflection*(visible*gloss*1.371 + (.29 + .113*n.y)*env);
+    float3 rim = float3(.11,.139,.173) * grazing * (1. - .63 * saturate(dot(n,l)));
+    return diffuse + polished*sheen + rim + .113*pattern.w*lighting;
+}
+
+inline float4 cinderFront(float2 window, float3 p, float3 n, float3 view, float age) {
+    float start = smoothstep(window.x-.419,window.x-.147,age);
+    float end = 1. - smoothstep(window.y,window.y+.273,age);
+    float2 uv = float2(p.x-.471*p.z,p.y-.33*p.x);
+    float marble = journeyNoise(43.1*uv + float2(.79,-1.73)*age);
+    float heat = .59 + .41*marble;
+    float centre = saturate(abs(dot(n, view)));
+    float glow = .973 + 1.71*centre*centre;
+    return float4(float3(2.73,.63*heat,.061*heat)*glow, start*end);
+}
+
+inline float2 fanTurn(float2 arm, float t) {
+    float c;
+    float s = sincos(t * 4.731, c);
+    return arm * c + float2(-arm.y, arm.x) * s;
+}
+
+// Express the shift in terms of one station per car, never per vertex.
+// One reset happens well beyond the lit section of the quay.
+inline float trafficShift(float2 uv, float t) {
+    float x = uv.x + (uv.y > 0. ? 8.71 : -7.43) * t;
+    return fract(x / 195. + .5) * 195. - 97.5 - uv.x;
+}
+
+inline float3 canalLight(float2 uv, float3 surface, float t) {
+    float bank = min(uv.y - 33., 53. - uv.y);
+    float side = smoothstep(42.,44.,uv.y);
+    float2 p = uv*float2(.79,3.171);
+    float wake = journeyNoise(p + t*.537) + .37*journeyNoise(2.13*p - .411*t);
+    float band = uv.x + .73*wake + .37*sin(.713*uv.y - .471*t);
+    float strip = abs(fract(band/10.11+.5)-.5);
+    float glare = exp(-8.71*strip)*exp(-.191*bank);
+    float3 warm = mix(float3(1.53,.671,.113),float3(.49,.771,.97),side);
+    float bridge = exp(-.331*min(abs(uv.x+43.17),abs(uv.x-51.3)));
+    return surface*.73+float3(.031,.047,.097)*wake +
+           warm*(1.713*glare+.39*bridge)*smoothstep(.31,1.13,wake);
+}
+
+inline float beaconPower(float t) {
+    float lamp = .5+.5*cos(3.131*t);
+    return .031+smoothstep(.713,.97,lamp);
+}
+
+inline float3 journeyMotion(JourneySurface kind, float3 p, float2 uv, float t, float4 event, float stillAir = 0.) {
     if (kind == JourneySurface::matter || kind == JourneySurface::water) return p;
+    if (kind == JourneySurface::cityTraffic) {
+        if (stillAir < .5) p.x += trafficShift(uv, t);
+        return p;
+    }
+    if (kind == JourneySurface::roofFan) {
+        if (stillAir < .5) p.xz += fanTurn(uv, t) - uv;
+        return p;
+    }
+    if (kind == JourneySurface::cinderFire) return cinderLift(p, uv, event.w);
+    if (kind == JourneySurface::splinter) return shardPath(p, uv, event.w);
+    if (kind == JourneySurface::riteCrack) return rupturePosition(p, uv, event);
+    if (kind == JourneySurface::riteSmoke) {
+        float h = p.y - event.y;
+        float since = event.w - 4.83;
+        float a = .37 * since - .173 * h;
+        float rise = smoothstep(.13, 2.61, h);
+        float2 delta = p.xz - event.xz;
+        float c;
+        float s = sincos(a * rise, c);
+        p.xz = event.xz + c * delta + s * float2(-delta.y, delta.x);
+        p.xz += rise * float2(.27 * sin(since*1.13 - h*.41), .39 * sin(since*.73 - h*.31));
+        return p;
+    }
+    if (kind == JourneySurface::celestialMap || kind == JourneySurface::starCloud) {
+        float3 origin = event.xyz + float3(0., .131, 0.);
+        float extent = .073 + .927 * starSpread(event.w);
+        return origin + (p - origin) * extent;
+    }
+    if (kind == JourneySurface::ridgeGrass) {
+        // The frame supplies the actual cabin's world-space floor pivot.
+        // Bend the free length, never the root. The wake is weak while
+        // hovering high over the field and dies down as the rotor idles.
+        float age = event.w;
+        float2 radius = p.xz - event.xz;
+        float r2 = dot(radius, radius);
+        float2 out = radius * rsqrt(max(.017, r2));
+        float lift = max(0., event.y - p.y);
+        float strength = smoothstep(.03, 2.73, age) * (1. - smoothstep(7.1, 19.71, age));
+        float wash = strength * exp(-.032 * r2 - .137 * lift * lift) * smoothstep(.04, 1.41, r2);
+        float wave = .82 + .13 * sin(7.11 * age - 2.731 * sqrt(r2) + uv.y);
+        float2 bend = .083 * float2(sin(2.71*t + p.z + uv.y), cos(t*2.313 - p.x)) +
+                      wash * wave * (out + .31*float2(-out.y, out.x));
+        float free = clamp(uv.x, 0., .37);
+        p.xz += bend * free * .73;
+        p.y -= free * .271 * dot(bend,bend);
+        return p;
+    }
+    if (kind == JourneySurface::lakeDepth) {
+        p.y += basinHeight(p.xz - event.xz, event.w);
+        return p;
+    }
+    if (kind == JourneySurface::sealGold) {
+        // Keep the grip and first links rigid at every cliff top.
+        float age = event.w;
+        float r = length(p.xz - event.xz);
+        float freeEnd = 1. - smoothstep(2.2, 8.5, p.y - event.y);
+        float shock = age - 1.79 - .017 * r;
+        float pulse = smoothstep(0., .167, shock) * exp(-2.43 * max(0., shock));
+        p.y += freeEnd * (.42 * pulse * sin(18.1 * shock) - .69 * basinPull(age));
+        return p;
+    }
     if (kind == JourneySurface::ghostHem) {
         float free = smoothstep(.24,.94,uv.y);
         float billow = sin(4.1*p.y + p.x*1.7 + p.z*2.1 + 1.7*event.w);
@@ -164,7 +572,7 @@ inline float3 journeyMotion(JourneySurface kind, float3 p, float2 uv, float t, f
     if (kind == JourneySurface::foliage || kind == JourneySurface::flags || kind == JourneySurface::silk) {
         float sway = sin(1.57*t + .36*p.x - .25*p.z) + .46*sin(3.7*t+.95*p.y+.74*p.z);
         float bend = kind == JourneySurface::foliage ? .043 : .224 * saturate(uv.x);
-        p += float3(.79, .11, .58) * (bend * sway);
+        p += float3(.79, .11, .58) * (bend * sway * (1. - stillAir));
     } else if (kind == JourneySurface::flakes || kind == JourneySurface::petals || kind == JourneySurface::sparks) {
         bool rising = kind == JourneySurface::sparks;
         float age = fract(uv.y + t * (.071 + .071 * uv.x));
@@ -461,9 +869,113 @@ inline float3 oracleReflection(float3 metal, float2 uv, float age) {
     return base+edge*light;
 }
 
+// The gauze is a single convex layer. Use only the near face, blending
+// its RGB over the character without a second copy from the far wall.
+// Coordinates are relative to the seated figure, so there is no UV seam
+// through the interwoven fibres when the camera crosses a meridian.
+// Signed turn is already in the geometry. The remaining exposed arc
+// contracts at exactly the deceleration used on both Blender shafts.
+inline float rotorExposure(float2 uv, float age) {
+    float fraction = 1. - .842 * saturate((age - 7.) / 13.);
+    float trail = 1. - smoothstep(0., fraction, uv.x);
+    float span = smoothstep(.18,.33,uv.y) * (1. - smoothstep(.91,1.,uv.y));
+    return smoothstep(0.,.11,age) * trail * span * (.29 - .129*uv.y);
+}
+
+inline float4 cultivationShell(float3 offset, float3 normal, float3 view, float age) {
+    float2 arc = float2(dot(offset.xz, float2(.783, .618)), offset.y);
+    float loose = journeyNoise(5.1 * arc + .97 * offset.zx);
+    float2 crossing = float2(offset.x + offset.y * .71, offset.z - .881 * offset.y);
+    float weft = journeyFractal(7.63 * crossing + 1.57 * loose);
+    float current = cos(age * 2.01 - offset.y * 4.61 + 2.37 * weft);
+    float threadA = abs(sin(113. * dot(crossing, float2(.51, .473)) + 4.7 * weft));
+    float footprint = .43 * loose + .27 * weft;
+    float seam = 1. - smoothstep(.017, .49 + .19 * footprint, threadA);
+    float rim = pow(saturate(1. - dot(normal, view)), 2.);
+    float raised = offset.y - .231 * loose + .197 * weft;
+    float full = smoothstep(12.23, 14.713, age - raised);
+    float binding = abs(sin(39.41 * (crossing.y + .34 * crossing.x) - 5.74 * weft + .74 * offset.z));
+    float capillary = 1. - smoothstep(.041, .213, binding);
+    float amount = saturate(.137 + .197 * weft + .153 * seam + .29 * rim + .191 * capillary) * full;
+    float3 blood = mix(float3(.091, .004, .013), float3(.493, .034, .052), .39 + .27 * current);
+    return float4(blood * (.61 + .63 * weft + .57 * seam - .46 * capillary)
+                  + float3(.341, .086, .039) * rim, amount);
+}
+
+// Signed axial distance to the rising front, in column lengths.
+// The vertex pass clips once for the scene and its reflected view.
+inline float columnDistance(float2 uv, float age) {
+    return (age - uv.x) * .87 - uv.y;
+}
+
+// Discard controls coverage, it does not return from a shading function.
+// End the rejected path here. Continuing into the fog and lighting code
+// left intermittent bright blocks over the still-hidden seals and spray.
+inline float3 discardJourneyFragment() {
+    discard_fragment();
+    return float3(0.);
+}
+
 inline float3 journeyRadiance(JourneySurface kind, float3 surface, float3 emit, float3 p,
                               float2 uv, float3 n, float3 v, float t, float4 event) {
     float age=event.w;
+    if (kind == JourneySurface::swordScar) {
+        float depth = abs(uv.x-.5);
+        float broken = journeyNoise(float2(uv.y*97.13, uv.x*3.73));
+        float edge = exp(-depth*(13.31+7.41*broken));
+        float phase = sin(13.31*age - 39.7*uv.y + 3.71*n.z);
+        float pulse = .719 + .79*smoothstep(6.77,7.9,age) + 2.13*smoothstep(16.38,16.7,age);
+        float force = (.71 + .29 * phase) * pulse * (edge+.061*broken);
+        float3 soot = .147 * surface * (.31 + broken);
+        return soot + float3(.29, .831, 1.379)*force;
+    }
+    if (kind == JourneySurface::echoCrack) {
+        float trace = .61 + .39 * sin(13.7*p.y - 4.13*age + 17.1*p.x - 7.31*p.z);
+        float heat = .241 + .917*(1. - smoothstep(6.13, 12.1, age));
+        return surface*.591 + float3(1.931, .317, .091)*trace*heat;
+    }
+    if (kind == JourneySurface::starCloud) {
+        float3 d = p - event.xyz;
+        float glow = sin(7.3 * age - 5.73 * length(d.xz) + 4.71 * d.y);
+        float glitter = sin(9.7 * age + 5.43 * d.x + 21. * d.y - 3.77 * d.z);
+        float spark = .27 + .57 * pow(.5 + .5 * glow, 3.) + .29 * glitter * glitter;
+        return emit * spark + surface * .17;
+    }
+    if (kind == JourneySurface::riteCrack) {
+        float d = age - ruptureStart(uv, event);
+        float heat = smoothstep(.019, .437, d) * (1. - smoothstep(6.77, 15.31, d));
+        float edge = 1. - smoothstep(.17,.77,abs(n.y));
+        float sediment = journeyNoise(11.31*p.xz) + .47*journeyNoise(33.17*p.xz);
+        float height = p.y - event.y;
+        float lava = (1. - smoothstep(.001,.063,height)) * (.17 + .53*sediment);
+        return surface * (.53 + .691*sediment) + heat * edge * lava * float3(.83,.039,.013);
+    }
+    if (kind == JourneySurface::soulLight) {
+        // Decay from the silhouette inwards. A quiet wave of light travels
+        // up the actual folds; it follows the same clock on pause and seek.
+        float edge = pow(1. - saturate(abs(dot(n, v))), 2.9);
+        float phase = max(0., age) * 3.31 - (p.y - event.y) * 7.7 + .43 * sin(11.7 * uv.y);
+        float crest = pow(.5 + .5 * cos(phase), 4.);
+        return surface + emit * (.129 + .14 * crest + edge * (.88 + .77 * crest));
+    }
+    if (kind == JourneySurface::dragonThread) {
+        float ripple = sin(age * 4.731 - 13.73 * uv.x + 6.283 * uv.y);
+        float crest = pow(.5 + .5 * sin(age * 6.41 - 5.371 * uv.x), 5.);
+        float rim = 1. - saturate(dot(n,v));
+        return .17 * surface + emit * (.243 + .169 * ripple + .327 * rim + .913 * crest);
+    }
+    if (kind == JourneySurface::ascentRay) {
+        float hot = exp(-18. * abs(columnDistance(uv, age)));
+        float filament = .89 + .11 * sin(41.63 * uv.y - 6.57 * age);
+        return .13 * surface + emit * (filament + 1.91 * hot);
+    }
+    if (kind == JourneySurface::sealGold) {
+        float r = length(p.xz - event.xz);
+        float tension = age - 1.79 - .017 * r;
+        float ray = .274 + 1.37 * exp(-11. * abs(tension));
+        float edge = pow(saturate(1. - abs(dot(n,v))), 2.);
+        return surface + emit * (ray + .38 * edge + .19 * basinPull(age));
+    }
     if (kind == JourneySurface::oracleGlass) return oracleReflection(surface, uv, age);
     if (kind == JourneySurface::cloudSteel) {
         float flash = .23+.811*pow(saturate(dot(v,normalize(float3(-.71,-.63,.31)))),9.);
@@ -512,7 +1024,7 @@ inline float3 journeyRadiance(JourneySurface kind, float3 surface, float3 emit, 
         float filament = journeyFractal(grain+journeyNoise(grain*.71+uv.y));
         float turbulence = journeyNoise(grain*float2(3.41,1.63)+2.79*filament);
         float curl = .69*filament+.31*turbulence;
-        if (curl < .174+.523*h) discard_fragment();
+        if (curl < .174+.523*h) return discardJourneyFragment();
         float energy = smoothstep(2.54,3.43,age);
         float core = saturate((curl-h*.63)*1.731);
         float edge = smoothstep(.1,.61,abs(dot(n,v)));
@@ -532,12 +1044,12 @@ inline float3 journeyRadiance(JourneySurface kind, float3 surface, float3 emit, 
         float strike = age - 15.279;
         float head = strike*17.61;
         float trail = smoothstep(uv.x-.071,uv.x+.066,head)*(1.-smoothstep(.061,.316,strike));
-        if (trail <= .001) discard_fragment();
+        if (trail <= .001) return discardJourneyFragment();
         return trail*(surface + emit*(.383+1.431*exp(-pow(abs(head-uv.x)*5.2,2.))));
     }
     if (kind==JourneySurface::worldRing) {
         float phase=age-uv.x;
-        if (phase<=0. || age>=14.677) discard_fragment();
+        if (phase<=0. || age>=14.677) return discardJourneyFragment();
         float energy=smoothstep(0.,.413,phase)*(1.-smoothstep(13.71,14.677,age));
         return energy*(surface+emit*(.593+.321*sin(7.23*phase+uv.y)+.91*exp(-2.3*phase)));
     }
@@ -567,23 +1079,23 @@ inline float3 journeyRadiance(JourneySurface kind, float3 surface, float3 emit, 
     }
     if (kind==JourneySurface::condense) {
         float path=(age-1.117)*.945-uv.y;
-        if (age<.031 || path>.197) discard_fragment();
+        if (age<.031 || path>.197) return discardJourneyFragment();
         return surface + emit*(.283+.683*smoothstep(-.951,0.,path));
     }
     if (kind==JourneySurface::discharge) {
         float release=age-.451-uv.y*.579;
-        if (release>.91) discard_fragment();
+        if (release>.91) return discardJourneyFragment();
         float broken=smoothstep(.08,.83,release);
         float pulse=.16+.84*pow(.5+.5*sin(43.41*age+uv.y*11.644+uv.x*2.14),5.);
         return (surface+emit*(pulse+3.*smoothstep(.01,.13,release)))*(1.-broken);
     }
     if (kind==JourneySurface::divination) {
-        if (age<.43 || age>3.381) discard_fragment();
+        if (age<.43 || age>3.381) return discardJourneyFragment();
         return (surface+emit)*smoothstep(.43,.693,age)*(1.-smoothstep(2.894,3.381,age));
     }
     if (kind==JourneySurface::swallowed) {
         float pull = smoothstep(uv.x,uv.x+1.247,age);
-        if (pull>.996) discard_fragment();
+        if (pull>.996) return discardJourneyFragment();
         return surface + emit + float3(.486,.057,.007)*pull*pull;
     }
     if (kind==JourneySurface::pelt) {
@@ -598,7 +1110,7 @@ inline float3 journeyRadiance(JourneySurface kind, float3 surface, float3 emit, 
         return surface*(.844+.291*clump+.49*lod*(wisp-.5)) + (.031+.043*wisp)*rim;
     }
     if (kind==JourneySurface::seal || kind==JourneySurface::trace) {
-        if (age<=0.) discard_fragment();
+        if (age<=0.) return discardJourneyFragment();
         float glow = smoothstep(.05,1.77,age);
         float edge=.63+.37*sin(.837*p.x+.523*p.y+age*2.738);
         return surface*.37+emit*(.057+glow*(.68+.46*edge));
@@ -628,7 +1140,7 @@ inline float3 journeyRadiance(JourneySurface kind, float3 surface, float3 emit, 
         return surface*(.59+.43*filament)+emit*(.25+.54*core+.37*filament);
     }
     if (kind==JourneySurface::canopy) {
-        if (age<.31 || age>3.941) discard_fragment();
+        if (age<.31 || age>3.941) return discardJourneyFragment();
         float power=smoothstep(.31,.87,age)*(1.-smoothstep(1.86,3.941,age));
         return power*(emit+.368*surface)*(.65+.29*cos(.46*p.x-.34*p.z-3.7*age));
     }
@@ -640,20 +1152,20 @@ inline float3 journeyRadiance(JourneySurface kind, float3 surface, float3 emit, 
     }
     if (kind==JourneySurface::flame) {
         float heat=journeyFractal(p.xz*6.67+p.y*2.26-t*2.541);
-        if (uv.x>.384 && heat<.641*uv.x-.157) discard_fragment();
+        if (uv.x>.384 && heat<.641*uv.x-.157) return discardJourneyFragment();
         float inner=(1.-smoothstep(.16,.91,uv.x))*(.63+heat);
         return emit*float3(1.,.29+.86*inner,.812)*(.42+heat)+float3(.72,.48,.11)*inner;
     }
     if (kind==JourneySurface::spray) {
         float span=fract(.113*t+.311*abs(uv.y)+.13)-.151-.177*uv.x;
-        if (span<0. || span>.392) discard_fragment();
+        if (span<0. || span>.392) return discardJourneyFragment();
         return emit*(.226+1.214*(1.-smoothstep(.023,.329,span)));
     }
     if (kind==JourneySurface::eruption) {
         float k=journeyFractal(p.xz*1.7+.071*p.y+.931*t);
         float f=journeyNoise(float2(p.x-p.z,p.y*.351-2.37*t));
         float heat=pow(saturate(k*.73+.733*f-.193),2.23);
-        if (uv.x>.413 && k<.147+.687*(uv.x-.413)) discard_fragment();
+        if (uv.x>.413 && k<.147+.687*(uv.x-.413)) return discardJourneyFragment();
         return mix(float3(.167,.003,.091),emit,heat)+float3(.96,.776,.227)*pow(heat,3.);
     }
     if (kind == JourneySurface::lava) {
@@ -710,12 +1222,12 @@ inline float3 journeyRadiance(JourneySurface kind, float3 surface, float3 emit, 
     }
     if (kind == JourneySurface::swordTrace) {
         float elapsed = age - uv.x;
-        if (elapsed < -.002 || elapsed > .18) discard_fragment();
+        if (elapsed < -.002 || elapsed > .18) return discardJourneyFragment();
         float twist = journeyNoise(float2(uv.x*98.1,uv.y*21.3));
         float strength = 1.-smoothstep(.033,.181,elapsed);
         float edge = 1.-smoothstep(.02,.91,uv.y+.136*twist);
         float weight = strength * edge;
-        if (weight < .149+.189*twist) discard_fragment();
+        if (weight < .149+.189*twist) return discardJourneyFragment();
         return surface*.14 + emit*(weight*weight)*(.51+.417*twist);
     }
     if (kind == JourneySurface::ghostHem) {
@@ -724,7 +1236,7 @@ inline float3 journeyRadiance(JourneySurface kind, float3 surface, float3 emit, 
         float curls = journeyNoise(4.611*q+.671*ribbons-.117*event.w);
         float trailing = smoothstep(.09,.91,uv.y);
         float border = trailing - (.331*ribbons+.211*curls);
-        if (border>.451) discard_fragment();
+        if (border>.451) return discardJourneyFragment();
         float3 ash = mix(float3(.013,.001,.009),float3(.316,.041,.033),ribbons*ribbons);
         return mix(surface*.416,ash,.21+.739*trailing) + emit*curls*trailing;
     }
@@ -770,6 +1282,32 @@ inline float journeyRamp(float d, float width) {
     return width*u*u*u*(1.-.5*u) + max(0.,d-width);
 }
 
+// Integrate the overlap of the horizontal bank and the height ramp.
+// Clip the ray before quadrature so a long ray into the sky cannot
+// miss a near bank or sweep the distant mist over the moon.
+inline float valleyCoverage(float3 eye, float3 ray, float4 bank, float2 top) {
+    float a = 0., b = 1.;
+    if (min(eye.y, eye.y + ray.y) >= top.y) return 0.;
+    if (abs(ray.z) > .0001) {
+        float2 ends = (-eye.z - bank.xy) / ray.z;
+        a = max(a, min(ends.x, ends.y));
+        b = min(b, max(ends.x, ends.y));
+    }
+    if (ray.y > .0001) b = min(b, (top.y-eye.y)/ray.y);
+    if (ray.y < -.0001) a = max(a, (top.y-eye.y)/ray.y);
+    if (b <= a) return 0.;
+    float sum = 0.;
+    constexpr int samples = 12;
+    for (int i = 0; i < samples; ++i) {
+        float u = mix(a, b, (float(i)+.5)/float(samples));
+        float h = eye.y + u*ray.y;
+        float d = -eye.z - u*ray.z;
+        float ridge = smoothstep(bank.x,bank.x+bank.z,d) - smoothstep(bank.y-bank.z,bank.y,d);
+        sum += ridge * (1.-smoothstep(top.x,top.y,h));
+    }
+    return sum * (b-a)/float(samples);
+}
+
 inline float4 journeyMist(float3 rgb, float3 eye, float3 ray, float time, constant JourneyLight& lights) {
     float4 bank = lights.mistBank;
     if (bank.w == 0.) return float4(rgb, 1.);
@@ -778,7 +1316,10 @@ inline float4 journeyMist(float3 rgb, float3 eye, float3 ray, float time, consta
     float span = bank.y-bank.x-bank.z;
     if (min(near,far)>=span+bank.z || max(near,far)<=0.) return float4(rgb, 1.);
     float coverage;
-    if (abs(ray.z)<.01) {
+    if (lights.mistCeiling.y > lights.mistCeiling.x && max(eye.y,eye.y+ray.y) > lights.mistCeiling.x) {
+        coverage = valleyCoverage(eye,ray,bank,lights.mistCeiling);
+        if (coverage<=0.) return float4(rgb,1.);
+    } else if (abs(ray.z)<.01) {
         coverage=smoothstep(0.,bank.z,near)-smoothstep(span,span+bank.z,near);
     } else {
         float a=journeyRamp(near,bank.z)-journeyRamp(near-span,bank.z);
@@ -862,11 +1403,84 @@ inline float4 journeyBloodCloud(float4 air, float3 eye, float3 ray, constant Jou
     return float4(scatter + transmission*air.rgb, air.a*transmission);
 }
 
+// Clip in metres to a finite cylinder before integrating. A projected
+// silhouette need not be in front of the actor: every opaque surface
+// and the sky supply their own visible ray length. Nearly vertical
+// views have no horizontal roots and enter through the end planes.
+inline float4 ritualColumn(float4 air, float3 eye, float3 ray, constant JourneyLight& lights) {
+    float4 bounds = lights.ritualColumn;
+    float age = lights.event.w;
+    float distance = length(ray);
+    if (bounds.z <= 0. || distance < .001) return air;
+    float3 v = ray / distance;
+    float3 r = eye - lights.event.xyz;
+    float near = 0., far = distance;
+    float lateral = dot(v.xz, v.xz);
+    float radius2 = bounds.x * bounds.x;
+    if (lateral > 1.e-8) {
+        float enter = -dot(r.xz, v.xz) / lateral;
+        float2 closest = r.xz + enter * v.xz;
+        float chord2 = (radius2 - dot(closest, closest)) / lateral;
+        if (chord2 <= 0.) return air;
+        float chord = sqrt(chord2);
+        near = max(near, enter - chord);
+        far = min(far, enter + chord);
+    } else if (dot(r.xz, r.xz) >= radius2) return air;
+    if (abs(v.y) > .00001) {
+        float a = -r.y / v.y, b = (bounds.y - r.y) / v.y;
+        near = max(near, min(a,b));
+        far = min(far, max(a,b));
+    } else if (r.y < 0. || r.y >= bounds.y) return air;
+    if (far <= near) return air;
+
+    float step = (far - near) / 16.;
+    float transmittance = 1.;
+    float3 scatter = 0.;
+    float phase = age - 4.83;
+    for (uint i = 0; i < 16; i++) {
+        float3 q = r + (near + (float(i) + .5) * step) * v;
+        float height = q.y;
+        float high = smoothstep(1.47, 5.13, height);
+        float2 shift = float2(.41*sin(.77*phase-.71*height), .37*cos(.59*phase-.83*height));
+        float2 d = q.xz - high * shift;
+        float g = length(d);
+        float theta = -.61*phase + .497*height + .213*g;
+        float c;
+        float s = sincos(theta,c);
+        float2 swirl = d*c + s*float2(-d.y, d.x);
+        float z = height - phase*2.77;
+        float broad = journeyNoise(.83*swirl + float2(.213*z,-.591*z));
+        float curl = journeyNoise(1.73*swirl + float2(.271*z,.731*z) + 2.13*broad);
+        float eddy = journeyNoise(swirl*4.19 + float2(1.17*z,-1.57*z) + 2.41*curl);
+        float depth = .431*broad + .371*curl + .198*eddy;
+        float outer = min(bounds.x-.27, 1.761+.061*height);
+        float shell = 1. - smoothstep(.61*outer,outer,g+.69*(.47-depth));
+        // The lower throat has an opening for the two hands.
+        float inner = mix(smoothstep(.81,1.37,g), 1., high);
+        float billow = smoothstep(.29,.757,depth);
+        float tips = smoothstep(.09,1.97,phase*7.13-height+3.31*(depth-.5));
+        float fall = 1. - smoothstep(bounds.y*.73, bounds.y, height);
+        // Near the column the lens can lie in the outer eddies. Retain
+        // their depth at the subject but taper the nearest half metre.
+        float approach = smoothstep(.17, .93, near + (float(i)+.5) * step);
+        float density = bounds.z * approach * tips * fall * inner * shell * (.031 + 1.313*billow);
+        float opacity = 1. - exp(-density * step);
+        float heat = smoothstep(.37, .831, depth) * (1. - .71*smoothstep(.19,16.31,height));
+        float3 colour = mix(float3(.119,.0027,.017), float3(1.59,.027,.037), heat);
+        colour += float3(.747,.064,.037)*heat*heat*bounds.w;
+        scatter += transmittance * opacity * colour;
+        transmittance *= 1. - opacity;
+    }
+    return float4(air.rgb*transmittance + scatter, air.a*transmittance);
+}
+
 // Integrate the expelled mist only over the part of a view segment that
 // reaches the platform. No full-screen tint on the actor, gate or clouds.
 inline float4 journeyPlume(float4 air, float3 eye, float3 ray, float time, constant JourneyLight& lights) {
+    if (lights.ritualColumn.z > 0.) return ritualColumn(air, eye, ray, lights);
     if (lights.breach.w > 0.) return journeyBloodCloud(air,eye,ray,lights);
-    float radius = max(max(lights.plumeRadii.x,lights.plumeRadii.y),max(lights.plumeRadii.z,lights.plumeRadii.w));
+    float radius = max(lights.fill.w, max(max(lights.plumeRadii.x, lights.plumeRadii.y),
+                                          max(lights.plumeRadii.z, lights.plumeRadii.w)));
     if (radius <= 0.) return air;
     float lengthToSurface = length(ray);
     if (lengthToSurface <= .01) return air;
@@ -880,6 +1494,30 @@ inline float4 journeyPlume(float4 air, float3 eye, float3 ray, float time, const
     float far = min(lengthToSurface, centre + chord);
     if (near >= far) return air;
     float age = lights.event.w;
+    if (lights.fill.w > 0.) {
+        // Swirling dark vapour around the seated figure. Accumulate optical
+        // depth over the *visible* part of the column. The hollow core keeps
+        // the closer shot of the two currents clear of a near-camera layer.
+        float amount = smoothstep(9.72, 12.21, age);
+        if (amount <= 0.) return air;
+        float step = (far - near) / 13.;
+        float depth = 0.;
+        for (int i = 0; i < 13; ++i) {
+            float3 q = origin + v * (near + (float(i) + .5) * step);
+            float d = length(q.xz);
+            float angle = .31 * age - d * .27;
+            float2 spin = float2(cos(angle), sin(angle));
+            float2 flow = float2(dot(q.xz, spin), dot(q.zx, float2(spin.x, -spin.y)));
+            float eddy = journeyNoise(.51 * flow + q.y * .43 - float2(0., .517 * age));
+            float offset = q.y + .74 - .223 * d + .913 * (eddy - .53);
+            float filament = journeyNoise(1.11 * flow + 1.67 * offset + 1.53 * eddy);
+            float bank = smoothstep(.87, 1.87, d) * (1. - smoothstep(.73 * radius, radius, length(q)));
+            float sweep = exp(-offset * offset * .937);
+            depth += step * bank * sweep * (.11 + 1.27 * smoothstep(.43, .78, .67 * eddy + .33 * filament));
+        }
+        float through = exp(-amount * .429 * depth);
+        return float4(mix(float3(.012, .008, .019), air.rgb, through), air.a * through);
+    }
     if (lights.plumeRadii.w > 0.) {
         // Black vapour occupies a very thin layer in front of the eyes.
         // The reverse view starts in it. Integrate only as far as the

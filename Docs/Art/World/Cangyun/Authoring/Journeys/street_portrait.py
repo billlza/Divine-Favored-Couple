@@ -67,10 +67,15 @@ def cropped(m, h, reverse):
         m.cable("hair", line, rng.uniform(0.00134, 0.00354), end_radius=0.00029, sides=5)
 
 
-def contemporary(name, base, eye_height, *, spectacles=False):
-    head = Portrait(name, "porter", base, eye_height)
+def untrimmed(name, base, eye_height, *, spectacles, iris):
+    head = Portrait(name, "porter", base, eye_height, iris=iris)
     head.pattern = replace(head.pattern, skin=(0.44, 0.235, 0.141) if spectacles else (0.547, 0.30, 0.187))
     heads.build(head, beard=False, headwear=False)
+    return head
+
+
+def contemporary(name, base, eye_height, *, spectacles=False, iris="eyeStone"):
+    head = untrimmed(name, base, eye_height, spectacles=spectacles, iris=iris)
     m = Model(name + " | fringe")
     cropped(m, eye_height, spectacles)
     if spectacles:

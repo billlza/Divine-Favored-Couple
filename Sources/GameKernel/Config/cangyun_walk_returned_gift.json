@@ -1,0 +1,41 @@
+{
+  "version": 3,
+  "id": "returned_gift",
+  "spawn": {
+    "x": -4.17,
+    "distance": -56.37
+  },
+  "pavingStartsAt": -11.931,
+  "stations": [
+    {"distance": -61, "left": -5.48, "right": -1.94, "height": 10.31, "district": "山道 · 听风"},
+    {"distance": -55, "left": -5.901, "right": -2.719, "height": 10.91},
+    {"distance": -49, "left": -5.376, "right": -2.45, "height": 11.917},
+    {"distance": -45, "left": -4.543, "right": -1.683, "height": 12.693, "district": "栈桥 · 深壑"},
+    {"distance": -39, "left": -4.077, "right": -1.343, "height": 12.413},
+    {"distance": -32, "left": -2.871, "right": -0.149, "height": 12.471},
+    {"distance": -25, "left": -2.6, "right": 0.26, "height": 12.731},
+    {"distance": -21, "left": -1.4, "right": 2.02, "height": 13.191, "district": "栈桥 · 出林"},
+    {"distance": -16, "left": -0.596, "right": 2.83, "height": 13.471},
+    {"distance": -12, "left": -1.3, "right": 2.042, "height": 13.73, "district": "山坳 · 异客"},
+    {"distance": -9, "left": -1.61, "right": 1.61, "height": 13.73},
+    {"distance": -6, "left": -1.571, "right": 1.571, "height": 13.73},
+    {"distance": -3, "left": -1.62, "right": 1.62, "height": 13.73},
+    {"distance": 0, "left": -1.713, "right": 1.713, "height": 13.73, "district": "崖坪 · 寻思"},
+    {"distance": 3, "left": -1.633, "right": 1.633, "height": 13.73},
+    {"distance": 5, "left": -1.543, "right": 1.777, "height": 13.73, "district": "崖坪 · 却礼"},
+    {"distance": 9, "left": -1.39, "right": 2.152, "height": 13.73},
+    {"distance": 12, "left": -0.631, "right": 2.891, "height": 13.73},
+    {"distance": 17, "left": -0.156, "right": 3.378, "height": 14.293},
+    {"distance": 23, "left": 1.5, "right": 4.682, "height": 15.83, "district": "山径 · 云松"},
+    {"distance": 27, "left": 4.249, "right": 7.171, "height": 16.893},
+    {"distance": 32, "left": 4.459, "right": 7.801, "height": 18.07},
+    {"distance": 38, "left": 1.728, "right": 5.154, "height": 18.373},
+    {"distance": 41, "left": -0.206, "right": 2.828, "height": 18.617},
+    {"distance": 46, "left": -2.603, "right": 0.377, "height": 19.313, "district": "石壁 · 远灯"},
+    {"distance": 51, "left": -1.91, "right": 1.552, "height": 19.913},
+    {"distance": 57, "left": 1.086, "right": 5.148, "height": 20.793},
+    {"distance": 62, "left": 2.321, "right": 6.941, "height": 21.171, "district": "峰头 · 人间"},
+    {"distance": 67, "left": 1.409, "right": 6.931, "height": 21.337},
+    {"distance": 71, "left": 0.686, "right": 6.148, "height": 21.373}
+  ]
+}

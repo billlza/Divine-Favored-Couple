@@ -28,7 +28,7 @@ enum HairLayers {
     /// single lock. Spread the reflection on that layer only. The outer locks
     /// use the same detail map and retain the narrower, moving highlights.
     static func fibreVariance(part: String) -> Float {
-        part == nativeCap ? 0.12 : 0
+        part == nativeCap ? 0.543 : 0
     }
 
     static func readsDepthOnly(part: String, material: CharacterSurfaceMaterial) -> Bool {

@@ -1,0 +1,96 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "hunt_briefing.agency.inspect",
+      "position": {
+        "x": 0.453,
+        "y": 6.46,
+        "z": 28.931
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "去会议厅",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hunt_briefing.agency"
+    },
+    {
+      "id": "hunt_briefing.seats.inspect",
+      "position": {
+        "x": -0.481,
+        "y": 6.46,
+        "z": 9.713
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看看来听会的人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hunt_briefing.seats"
+    },
+    {
+      "id": "hunt_briefing.delegate.inspect",
+      "position": {
+        "x": -0.279,
+        "y": 6.46,
+        "z": 0.871
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看坐在前排的陈怀安",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hunt_briefing.delegate"
+    },
+    {
+      "id": "hunt_briefing.chart.inspect",
+      "position": {
+        "x": 0.379,
+        "y": 6.46,
+        "z": -7.941
+      },
+      "radius": 5.383,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看林灵零挂地图",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hunt_briefing.chart"
+    },
+    {
+      "id": "hunt_briefing.needle.inspect",
+      "position": {
+        "x": -1.011,
+        "y": 6.46,
+        "z": -20.337
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听听隐世宗派的旧事",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hunt_briefing.needle"
+    },
+    {
+      "id": "hunt_briefing.hunt.inspect",
+      "position": {
+        "x": 1.723,
+        "y": 6.46,
+        "z": -34.114
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "想想大会的来历",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hunt_briefing.hunt"
+    }
+  ]
+}

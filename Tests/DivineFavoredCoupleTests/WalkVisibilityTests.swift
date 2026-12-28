@@ -4,6 +4,31 @@ import simd
 @testable import DivineFavoredCoupleApp
 
 final class WalkVisibilityTests: XCTestCase {
+    func testTriangleRangesIncludeBothSourcesOfWindAndMergeAdjacentDraws() throws {
+        let indices = 12..<(12 + 4 * 1536 * 3 + 9)
+        let travel = try XCTUnwrap(JourneySurface.flags.sectionTravel)
+        let groups = try WalkGrove.sections(indices: indices, placement: matrix_identity_float4x4, wind: 1, travel: travel) {
+            let i = ($0.lowerBound - 12) / (1536 * 3)
+            var box = WalkBounds()
+            let x: Float = [4, 0, 1.396, -8, 0][i]
+            box.include([x, 0, 0.5])
+            return box
+        }
+        let lens = WalkFrustum(matrix_identity_float4x4)
+        XCTAssertEqual(groups.count, 5)
+        XCTAssertEqual(groups.flatMap(\.range), Array(indices))
+        var visible: [Range<Int>] = []
+        lens.visible(groups) { visible.append($0) }
+        XCTAssertEqual(visible, [(12 + 1536*3)..<(12 + 1536*9), (indices.upperBound-9)..<indices.upperBound])
+        XCTAssertNil(JourneySurface.ridgeGrass.sectionTravel)
+        XCTAssertNil(JourneySurface.lakeDepth.sectionTravel)
+        XCTAssertNil(JourneySurface.fineHair.sectionTravel)
+        for bad in [1..<12001, 0..<12001, -3..<12003] {
+            XCTAssertThrowsError(try WalkGrove.sections(indices: bad, placement: matrix_identity_float4x4,
+                                                        wind: 0, travel: travel) { _ in WalkBounds() })
+        }
+    }
+
     func testGrazingTheFrustumAndCrossingMetalDepthLimits() throws {
         let view = WalkFrustum(matrix_identity_float4x4)
         for axis in [0, 1] {

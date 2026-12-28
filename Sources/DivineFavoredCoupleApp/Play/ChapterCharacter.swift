@@ -2,10 +2,26 @@ import GameKernel
 import simd
 
 extension CangyunWalkRoute.ID {
+    var armature: ChapterTake.Performance? {
+        switch self {
+        case .tianquan: .recovery
+        case .quietReply: .reply
+        case .arrayEdge: .grass
+        case .silentPeak: .peak
+        case .spiritSight: .warning
+        default: nil
+        }
+    }
+
     /// A first-person witness can still see Qingran in the scene.
-    var hasIndependentHeroine: Bool { self == .gale || self == .arenaFinal || self == .tianquan || usesChapterPose }
+    var hasIndependentHeroine: Bool { self == .gale || self == .arenaFinal || armature != nil || usesChapterPose }
     /// The same unbroken clock drives the native body and the moving lens.
-    var usesChapterPose: Bool { self == .council || self == .soulVisit }
+    var usesChapterPose: Bool {
+        switch self {
+        case .council, .soulVisit, .dragonLake, .quietReply, .arrayEdge, .silentPeak, .spiritSight: true
+        default: false
+        }
+    }
     var needsHeroine: Bool { !isObserver || hasIndependentHeroine || self == .gateMirror || self == .ascensionDesk }
 }
 
@@ -61,6 +77,56 @@ struct ChapterCharacter {
                 distance = speed * (elapsed - 0.5*ramp)
             }
             step = min(1, min(remaining, elapsed) / ramp)
+        }
+    }
+
+    /// The narrow shelf runs beside the visitor path. The last planted
+    /// step turns towards the nearer rim of the formation before she
+    /// follows the light up, then back down to the water.
+    struct Lakeside {
+        let position: SIMD3<Float>
+        let facing: Float
+        let focus: SIMD3<Float>
+        private let time: Float
+        private let crossing: Crossing
+
+        init(at age: Float) {
+            let t = max(0, age)
+            time = t
+            let walk = Crossing(t, start: 4.68, duration: 3.74, ramp: 0.36, cycles: 5)
+            crossing = walk
+            let tilt: Float = -0.101
+            let radius: Float = 0.942
+            let arc = max(0, walk.distance - walk.length + radius * 1.027)
+            let straight = walk.distance - arc
+            let facingDuringStep = tilt + arc / radius
+            facing = facingDuringStep + 0.183 * simd_smoothstep(8.33, 9.72, t)
+            let x = -7.671 + straight * sin(tilt) + radius * (cos(tilt) - cos(facingDuringStep))
+            let y = -20.813 + straight * cos(tilt) + radius * (sin(facingDuringStep) - sin(tilt))
+            position = [x, 12.31, -y]
+            let rush = simd_smoothstep(4.21, 4.88, t)
+            let entrance = position + SIMD3<Float>(-1.8, 1.39, -6.81)
+            let watch = simd_mix(position + [6.34, 0.361, -4.63], entrance, SIMD3(repeating: rush))
+            let lift = simd_smoothstep(7.31, 8.69, t)
+            let high = simd_mix(watch, [18.76, 37.4, -1.3], SIMD3(repeating: lift))
+            focus = simd_mix(high, [39, 1.1, -2], SIMD3(repeating: simd_smoothstep(15.97, 17.51, t)))
+        }
+
+        func character(standing: LocomotionAnimator) -> ChapterCharacter {
+            let traveller = standing.stagedPose(at: position, facing: facing, distance: crossing.distance,
+                                                pace: crossing.speed, travelWeight: crossing.step)
+            let gaze = GazeSolver.solve(eye: position + [0, 1.55, 0], facing: facing, target: focus)
+            return ChapterCharacter(traveller: traveller, ground: position.y, gaze: gaze ?? .ahead, motion: nil)
+        }
+
+        func drape(reduced: Bool) -> ChapterDrape {
+            func close(_ t: Float) -> Float {
+                simd_smoothstep(t, t + 0.076, time) * (1 - simd_smoothstep(t + 0.107, t + 0.231, time))
+            }
+            let blink = max(close(2.04), close(4.35), close(7.425), close(12.571), close(16.617))
+            let guardHand = simd_smoothstep(1.93, 2.74, time) * (1 - simd_smoothstep(4.11, 4.86, time))
+            return ChapterDrape(shelter: 0.91 - 0.45 * crossing.step, reach: 0.478 * guardHand, still: reduced,
+                                eyelids: reduced ? 0 : blink)
         }
     }
 
@@ -240,6 +306,8 @@ extension WorldStage {
 
     private func character(at performanceTime: Float) -> ChapterCharacter? {
         switch route.id {
+        case .dragonLake:
+            return ChapterCharacter.Lakeside(at: performanceTime).character(standing: standing)
         case .soulVisit:
             return ChapterCharacter.Visit(at: performanceTime).character(standing: standing)
         case .council:
@@ -272,6 +340,40 @@ extension WorldStage {
             return u*u*(3-2*u)
         }
         switch route.id {
+        case .spiritSight:
+            let face = WarningExpression(at: performanceTime)
+            return ChapterDrape(shelter: 0.63, reach: 0, still: settings.reduceMotion,
+                                eyelids: face.lids, stageWeights: face.weights)
+        case .silentPeak:
+            let time = performanceTime
+            func blink(_ start: Float, _ span: Float) -> Float {
+                ease(start, start + 0.076, time) * (1 - ease(start + 0.086, start + span, time))
+            }
+            let squint = ease(0.73, 1.413, time) * (1 - ease(3.83, 4.917, time))
+            let flutter = max(blink(0.391, 0.219), blink(1.371, 0.301), blink(1.837, 0.239))
+            let look = max(blink(4.671, 0.241), blink(7.37, 0.21), blink(8.913, 0.183))
+            return ChapterDrape(shelter: 0.72, reach: 0, still: settings.reduceMotion,
+                                eyelids: max(0.19 * squint, flutter, look, blink(14.183, 0.247)),
+                                stillAir: ChapterDrape.calm(at: time))
+        case .arrayEdge:
+            let towardsGrip = ease(0.317, 1.39, performanceTime) * (1 - ease(4.113, 5.217, performanceTime))
+            let blink = ease(3.711, 3.794, performanceTime) * (1 - ease(3.794, 3.947, performanceTime))
+            let downcast = performanceTime > 5.217 ? nil : max(0.176 * towardsGrip, blink)
+            return ChapterDrape(shelter: 0, reach: 0, still: settings.reduceMotion, eyelids: downcast)
+        case .quietReply:
+            func blink(_ middle: Float, width: Float) -> Float {
+                let offset = performanceTime - middle
+                return ease(-width, 0, offset) * (1 - ease(0, 1.49*width, offset))
+            }
+            let eyesDown = ease(0.97, 1.79, performanceTime) * (1 - ease(3.161, 3.973, performanceTime))
+            let shut = max(blink(0.811, width: 0.08), blink(1.781, width: 0.073),
+                           blink(4.291, width: 0.061), blink(6.897, width: 0.091), blink(8.547, width: 0.078))
+            let warmth = 0.38 * ease(0.937, 2.513, performanceTime) + 0.62 * ease(3.976, 5.793, performanceTime)
+            return ChapterDrape(shelter: 0.79, reach: 0, still: settings.reduceMotion,
+                                eyelids: max(0.38 * eyesDown, shut),
+                                blush: warmth * (1 - 0.67 * ease(7.471, 10, performanceTime)))
+        case .dragonLake:
+            return ChapterCharacter.Lakeside(at: performanceTime).drape(reduced: settings.reduceMotion)
         case .soulVisit:
             return ChapterCharacter.Visit(at: performanceTime).drape(reduced: settings.reduceMotion)
         case .council:
@@ -305,8 +407,14 @@ extension WorldStage {
         var costume = drape(at: performanceTime)
         let character: ChapterCharacter
         if let take = scene.daylight.motion?.heroine {
-            costume.recovery = take.sample(at: performanceTime)
-            character = .leavingGate(take, at: performanceTime, standing: standing)
+            costume.take = take.sample(at: performanceTime)
+            if route.id.armature == .recovery {
+                character = .leavingGate(take, at: performanceTime, standing: standing)
+            } else {
+                let onPath = take.position(for: costume.take)
+                character = ChapterCharacter(traveller: standing.pose(at: onPath, facing: take.facing),
+                                             ground: onPath.y, gaze: .ahead, motion: nil)
+            }
         } else if let active = self.character(at: performanceTime) {
             character = active
         } else {

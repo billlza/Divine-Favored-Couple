@@ -67,7 +67,7 @@ def create_armature(origin, facing, records, rest):
     return actor
 
 
-def author(origin, facing, seconds, solve):
+def author(origin, facing, seconds, solve, *, name, articulate=None):
     """The solver returns new bind-to-world rotations at selected joints.
     Untouched fingers, hair and cloth keep their exact parent-relative pose.
     """
@@ -75,24 +75,34 @@ def author(origin, facing, seconds, solve):
     rest = rest_pose(records)
     actor = create_armature(origin, facing, records, rest)
     actor["ticks"] = 1 + round(seconds * FPS)
-    actor["take"] = "gate_recovery"
+    actor["take"] = name
     original = {q["name"]: matrix(q["rest"]) for q in records}
     prior = {}
+    # A local fold is expressed about the skin crease in bind space.
+    # Conjugate by the original rest transform, so the parent carries it
+    # without changing the bind palette or any existing character clip.
+    inverse = {key: m.inverted() for key,m in rest.items()} if articulate else {}
     for i in range(actor["ticks"]):
         poses = solve(rest, i / FPS)
+        bends = articulate(i / FPS) if articulate else {}
+        if set(bends) - rest.keys() or bends.keys() & (poses.keys() | {'root'}):
+            raise ValueError('An articulated joint must have one driver')
         world = {}
         for row in records:
             name = row["name"]
             parent = row["parent"]
             root = world[records[parent]["name"]] if parent is not None else Matrix.Identity(4)
             base = root @ original[name]
+            if name in bends:
+                q, delta = bends[name]
+                base = base @ inverse[name] @ Matrix.LocRotScale(delta, q, None) @ rest[name]
             if name in poses:
                 aim = poses[name] @ rest[name].to_quaternion()
                 base = Matrix.LocRotScale(base.translation, aim, None)
             if name == "root":
                 base.translation += poses["offset"]
             world[name] = base
-            if name not in poses and name != "root":
+            if name not in poses and name not in bends and name != "root":
                 continue
             bone = actor.pose.bones[name]
             delta = (root @ original[name]).inverted() @ base
@@ -103,7 +113,7 @@ def author(origin, facing, seconds, solve):
             bone.rotation_mode = "QUATERNION"
             bone.rotation_quaternion = q
             bone.keyframe_insert("rotation_quaternion", frame=i + 1)
-            if name == "root":
+            if name == "root" or name in bends:
                 bone.location = delta.translation
                 bone.keyframe_insert("location", frame=i + 1)
     return actor
@@ -118,11 +128,16 @@ def native_take(scene):
     digest = hashlib.sha256(RIG.read_bytes()).hexdigest()
     if actor["rig_sha256"] != digest or actor.type != "ARMATURE" or actor.parent or actor.constraints:
         raise ValueError("Stale or unbound native armature")
+    travels = actor["take"] == "array_edge"
     if actor.animation_data and actor.animation_data.action:
         for layer in actor.animation_data.action.layers:
             for strip in layer.strips:
-                if any(not f.data_path.startswith("pose.bones[") for bag in strip.channelbags for f in bag.fcurves):
-                    raise ValueError("Move the root bone, not the armature object")
+                for bag in strip.channelbags:
+                    for curve in bag.fcurves:
+                        if travels and curve.data_path == "location":
+                            continue
+                        if not curve.data_path.startswith("pose.bones["):
+                            raise ValueError("Only the recorded path may move the armature object")
     if len(actor.pose.bones) != len(records) or any(abs(x - METRES) > 1e-6 for x in actor.scale):
         raise ValueError("Wrong native armature or character scale")
     if abs(actor.rotation_euler.x) + abs(actor.rotation_euler.y) > 1e-6:
@@ -138,9 +153,11 @@ def native_take(scene):
         if (bone.parent.name if bone.parent else None) != (records[source]["name"] if source is not None else None):
             raise ValueError(f"Reparented {name}")
     frames = []
+    marks = []
     try:
         for tick in range(1, actor["ticks"] + 1):
             scene.frame_set(tick)
+            marks.append(list(Y_UP.to_3x3() @ actor.location))
             frame = []
             for row in records:
                 bone = actor.pose.bones[row["name"]]
@@ -159,7 +176,8 @@ def native_take(scene):
     finally:
         scene.frame_set(scene["chapter_still"])
     return dict(
-        origin=list(Y_UP.to_3x3() @ actor.location),
+        origin=marks[0],
+        **({"marks": marks} if travels else {}),
         facing=-actor.rotation_euler.z,
         rigSHA256=digest,
         clip=dict(name=actor["take"], fps=FPS, frames=frames),

@@ -374,6 +374,55 @@ final class CangyunRuntimeTests: XCTestCase {
     }
 
     @MainActor
+    func testMountainSectionsCullOnlyInvisibleTriangles() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let view = try CangyunRuntimeScene.load(.silentPeak, device: device)
+        let all = view.batches.map { batch -> CangyunRuntimeScene.Batch in
+            let draws = batch.draws.map { draw in
+                CangyunRuntimeScene.Batch.Draw(part: draw.part, placements: draw.placements, visibility: .whole)
+            }
+            return .init(part: batch.part, matrices: batch.matrices, draws: draws)
+        }
+        let complete = CangyunRuntimeScene(walkway: view.walkway, vertices: view.vertices, indices: view.indices,
+                                          materials: view.materials, parts: view.parts, batches: all,
+                                          hasTrainingDummy: view.hasTrainingDummy, daylight: view.daylight,
+                                          inspections: view.inspections, mirror: view.mirror, faceGuard: view.faceGuard,
+                                          morph: view.morph, river: view.river, lamp: view.lamp)
+        let groups = view.batches.flatMap(\.draws).flatMap { draw -> [WalkGrove] in
+            guard case .indices(let sections) = draw.visibility else { return [] }
+            let part = view.parts[draw.part]
+            XCTAssertNil(part.anchor)
+            XCTAssertNil(part.glance)
+            XCTAssertEqual(draw.placements.count, 1)
+            var first = part.start
+            for section in sections {
+                XCTAssertEqual(section.range.lowerBound, first)
+                XCTAssertTrue(section.range.count.isMultiple(of: 3))
+                first = section.range.upperBound
+            }
+            XCTAssertEqual(first, part.start + part.count)
+            return sections
+        }
+        XCTAssertFalse(groups.isEmpty)
+        let views: [(SIMD3<Float>, SIMD3<Float>)] = [
+            ([0,25.1,1.2], [4.3,25.4,-1.1]), ([2.31,22.2,29.1], [4.91,21.971,29.61]),
+            ([1.13,25.3,-14], [-0.731,24.6,-7.7]), ([-1.37,20.8,-41], [0.17,20.2,-51])
+        ]
+        for (i, frame) in views.enumerated() {
+            let (eye, target) = frame
+            let lens = WalkFrustum(projection(eye: eye, target: target, aspect: 1104.0 / 621.0))
+            XCTAssertTrue(groups.contains { !lens.intersects($0.sphere) })
+            let position = eye - SIMD3(0, 1.65, 0)
+            let time = Float(i) * 1.47
+            let reference = try render(complete, device: device, position: position, name: "Ridge_full_\(i)",
+                                       focus: target, time: time)
+            let clipped = try render(view, device: device, position: position, name: "Ridge_sections_\(i)",
+                                     focus: target, time: time)
+            XCTAssertTrue(reference.elementsEqual(clipped), "Visible section changed at \(eye)")
+        }
+    }
+
+    @MainActor
     func testCulledAndUnculledTreesGiveTheSameImageInBothDirections() throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let view = try CangyunRuntimeScene.load(.pingxi, device: device)
@@ -386,7 +435,7 @@ final class CangyunRuntimeTests: XCTestCase {
                 let matrices = try XCTUnwrap(device.makeBuffer(bytes: source, length: draw.placements.count * stride,
                                                                options: .storageModeShared))
                 return .init(part: draw.part, matrices: matrices,
-                             draws: [.init(part: draw.part, placements: 0..<draw.placements.count, groves: [])])
+                             draws: [.init(part: draw.part, placements: 0..<draw.placements.count, visibility: .whole)])
             }
         }
         XCTAssertEqual(direct.count, view.parts.count)
@@ -410,7 +459,10 @@ final class CangyunRuntimeTests: XCTestCase {
                                           materials: view.materials, parts: view.parts, batches: direct,
                                           hasTrainingDummy: view.hasTrainingDummy, daylight: view.daylight, inspections: view.inspections,
                                             mirror: view.mirror, faceGuard: view.faceGuard, morph: view.morph, river: view.river, lamp: view.lamp)
-        let groups = view.batches.flatMap(\.draws).flatMap(\.groves)
+        let groups = view.batches.flatMap(\.draws).flatMap { draw -> [WalkGrove] in
+            guard case .instances(let ranges) = draw.visibility else { return [] }
+            return ranges
+        }
         XCTAssertFalse(groups.isEmpty)
         let eye: SIMD3<Float> = [0, 1.42, -6.3]
         let targets: [SIMD3<Float>] = [[0, 1, -21], [-2, 1.56, 4], [1.7, 2.5, -7.4]]
@@ -428,6 +480,12 @@ final class CangyunRuntimeTests: XCTestCase {
             let all = try render(complete, device: device, position: spot, name: "Unbatched_\(index)", time: 1.4)
             let grouped = try render(view, device: device, position: spot, name: "Grouped_\(index)", time: 1.4)
             XCTAssertTrue(all.elementsEqual(grouped), "Placement mismatch at \(spot)")
+            // Pingxi has an opaque sky and only opaque draw colours.
+            // Even between falling strands the back wall must be visible.
+            for image in [all, grouped] {
+                let hole = stride(from: 3, to: image.count, by: 4).first { image[$0] != 255 }
+                XCTAssertNil(hole, "Transparent hole behind water at \(spot)")
+            }
         }
     }
 

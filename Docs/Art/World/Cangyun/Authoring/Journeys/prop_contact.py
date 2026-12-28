@@ -24,21 +24,21 @@ class MotionSurface:
         self.targets = None
         self.step(0)
 
-    def bind_hem(self, mesh, weights):
+    def bind_pair(self, mesh, weights, names):
         """Use the same two joint-local shape keys and half-frame weights
-        as the real-time garment. Do not alter the reference mesh."""
+        as the real-time garment or face. Preserve the reference mesh."""
         if mesh.name != self.name or self.motion is None or not mesh.data.shape_keys:
             raise ValueError(f"Missing shape rig on {self.name}")
-        basis, gathered, settled = mesh.data.shape_keys.key_blocks
-        if (gathered.name, settled.name) != ("Gather", "Settle"):
-            raise ValueError("Expected two cloth targets")
+        basis, first, second = mesh.data.shape_keys.key_blocks
+        if (first.name, second.name) != names:
+            raise ValueError(f"Expected {names} on {self.name}")
         if weights.shape != (len(self.motion[0]), 2):
             raise ValueError("Weight and joint sample counts differ")
         linear = np.array(mesh.matrix_world)[:3, :3]
         rest = np.array([v.co for v in basis.data])
         def delta(target):
             return (np.array([v.co for v in target.data]) - rest) @ linear.T @ BASIS.T
-        self.targets = (weights, delta(gathered), delta(settled))
+        self.targets = (weights, delta(first), delta(second))
         self.step(0)
 
     def step(self, i):
@@ -70,29 +70,42 @@ class MotionSurface:
 
 
 def cloth_poses(scene, mesh, count):
+    return shape_poses(scene, mesh, count, ("Gather", "Settle"))
+
+
+def shape_poses(scene, mesh, count, names):
     """Use the runtime's linear interpolation between authored poses."""
-    cloth = scene.objects[mesh.name]
-    blocks = cloth.data.shape_keys.key_blocks
+    obj = scene.objects[mesh.name]
+    blocks = obj.data.shape_keys.key_blocks
     weights = []
     try:
         for tick in range(scene.frame_start, scene.frame_end + 1):
             scene.frame_set(tick)
-            weights.append([blocks[k].value for k in ("Gather", "Settle")])
+            weights.append([blocks[k].value for k in names])
     finally:
         scene.frame_set(scene["chapter_still"])
     w = np.array(weights)
     dense = np.empty((count, 2))
     dense[::2] = w
     dense[1::2] = 0.5 * (w[:-1] + w[1:])
-    mesh.bind_hem(cloth, dense)
+    mesh.bind_pair(obj, dense, names)
     return dense
 
 
-def moving_meshes(scene, match):
-    motion = rig(scene)
+def moving_meshes(scene, match, *, motion=None):
+    if motion is None:
+        motion = rig(scene)
     poses = {track["name"]: frames(track) for track in motion["tracks"]}
     meshes = {o.name: MotionSurface(o, poses) for o in scene.objects if o.type == "MESH" and match(o.name)}
     return meshes, (scene.frame_end - scene.frame_start) * 2 + 1
+
+
+def seat(sole,surface,role):
+    bottom=sole[sole[:,2].argmin()]
+    hit=surface.geometry.ray_cast(bottom+[0,0,.073],(0,0,-1),.08)[0]
+    if hit is None or not .00002 < bottom[2]-hit.z < .00241:
+        raise ValueError(f"{role}: sole at {bottom} unsupported on {hit}")
+    return bottom
 
 
 def draw_contact(scene):

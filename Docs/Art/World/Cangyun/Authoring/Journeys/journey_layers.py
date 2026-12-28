@@ -8,6 +8,18 @@ as authored; the walking scene and the orbital view share triangle counts.
 from pxr import Sdf
 
 FACADES = {
+    "ember_arm": ("ridge", "pine", "spruce", "bark", "shale", "reed", "iron", "concrete", "shingle"),
+    "osaka_height": ("iron", "windowBay", "concrete", "slateGlass", "cement"),
+    "reversed_rite": ("ridge", "pine", "spruce", "bark", "shale", "reed"),
+    "spirit_sight": ("pine", "spruce", "ridge", "moss"),
+    "auction": ("pine", "ridge", "shale", "bark", "spruce", "pineNeedle", "iron", "tyre", "concrete"),
+    "star_chart": ("pine", "ridge", "shale", "bark", "spruce", "pineNeedle"),
+    "returned_gift": ("ridge", "pine", "bark", "spruce", "avenueGlass", "slateGlass"),
+    "intercept": ("ink", "concrete", "avenueGlass", "slateGlass", "blueglass", "cement", "iron", "tyre"),
+    "silent_peak": ("pine", "spruce", "ridge", "bark", "shale", "moss", "pineNeedle"),
+    "array_edge": ("pine", "spruce", "ridge", "bark", "shale", "moss"),
+    "quiet_reply": ("culm", "culmNode", "bark", "willow", "spruce", "pine", "reed", "ridge"),
+    "dragon_lake": ("shale", "bark", "ridge", "pine", "spruce", "sunLink", "drownedSilver"),
     "tianquan": (
         "skin", "tanned", "hair", "deepBand", "linen", "moonFlax", "sandFlax", "teal", "peacockCloth", "indigo",
     ),

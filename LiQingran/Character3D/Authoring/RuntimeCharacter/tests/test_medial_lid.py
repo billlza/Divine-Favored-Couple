@@ -7,6 +7,28 @@ from wanqing import dermis, lid_arc, planes
 
 
 class MedialLidTests(unittest.TestCase):
+    def test_tear_film_tracks_the_two_margins_and_stops_before_the_lash_roots(self):
+        samples = np.array([
+            [19.8, -96., 24., 1.4, .5],
+            [31., -99., 21., 2.1, 0.],
+            [31., -99., 31., 2.1, 1.],
+            [31., -99., 20., 3., 0.],
+            [31., -99., 18., 4., 0.],
+            [31., -99., 11., 10., .5],
+        ])
+        wet = dermis.tear_film(samples)
+        pool, lower, upper, roots, fold, cheek = wet
+        self.assertGreater(pool, lower)
+        self.assertGreater(lower, .8)
+        self.assertTrue(roots < upper < .5)
+        self.assertTrue(0 < roots < .25)
+        self.assertEqual((fold, cheek), (0., 0.))
+        samples[:, 0] *= -1
+        np.testing.assert_allclose(dermis.tear_film(samples), wet)
+        samples[0, 4] = 1.1
+        with self.assertRaisesRegex(ValueError, "tear film"):
+            dermis.tear_film(samples)
+
     def test_inner_fold_does_not_snap_during_closure(self):
         # Two adjacent rings of the H fit, in local millimetres before
         # the closure correction. The first triangle borders the lining

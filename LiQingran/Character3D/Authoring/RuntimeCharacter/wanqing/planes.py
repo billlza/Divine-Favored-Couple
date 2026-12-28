@@ -307,6 +307,24 @@ def alar_curve(points):
     return np.column_stack((-np.sign(x) * narrow, push, -lower)) * .001
 
 
+def roll_alar_margin(points):
+    """Lift the outer lip of each nasal opening and retain the inner floor.
+
+    Evaluate once on the fitted rest mesh, after the frontal projection.
+    The contact on the flute, septum and bridge are outside both lobes.
+    """
+    x, depth, z = np.moveaxis(points * 1000., -1, 0)
+    width = np.abs(x)
+    arch = smooth(2.8, 6.2, width) * smooth(14.8, 10.4, width)
+    arch *= smooth(-23., -16., z) * smooth(-4., -10., z)
+    apex = falloff(width - 7.92, 3.73)
+    rim = smooth(-109.1, -115.7, depth) * falloff(z + 14.6, 5.7)
+    lining = smooth(-97.7, -105.2, depth) * smooth(-112.3, -107.4, depth)
+    lift = arch * (.71*apex + .29*apex**.51) * (1.19 * rim - .237 * lining)
+    turn = arch * apex * (.27 * rim - .183 * lining)
+    return np.stack((np.zeros_like(x), turn, lift), axis=-1) * .001
+
+
 def polish(points, triangles):
     """Relax the change of direction below the cheekbone without shifting the mouth.
 

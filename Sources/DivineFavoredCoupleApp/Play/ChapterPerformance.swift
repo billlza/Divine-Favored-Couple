@@ -20,12 +20,17 @@ struct ChapterPerformance: Sendable {
         }
     }
 
-    /// A second scene on the same route must wait for the visitor.
+    /// Each performance pauses until the visitor reaches the next landmark.
     /// Distance is in road metres, times are on the shared Blender timeline.
     struct Intermission: Sendable, Equatable {
         let seconds: Float
         let resumeAt: Float
-        let firstStill: Float
+        let still: Float
+    }
+
+    struct Interval: Sendable, Equatable {
+        let distance: Float
+        let frames: ClosedRange<Int>
     }
 
     struct Cue: Sendable, Equatable {
@@ -33,9 +38,37 @@ struct ChapterPerformance: Sendable {
         let range: ClosedRange<Float>
         let duration: Float
         let origin: SIMD3<Float>
-        var intermission: Intermission? = nil
+        var intermissions: [Intermission] = []
         var cycles = false
         var contacts: [Contact] = []
+
+        /// Boundaries are absolute on the authored timeline. A shared sample
+        /// is both the last pose of a stop and the first pose on resuming.
+        /// A cut between samples would give the replay a different start.
+        func intervals(fps: Int, sampleCount: Int) throws -> [Interval] {
+            guard fps > 0, sampleCount > 1, duration.isFinite, duration > 0,
+                  range.lowerBound.isFinite, range.upperBound.isFinite,
+                  abs(duration * Float(fps) - Float(sampleCount - 1)) <= 0.5,
+                  !cycles || intermissions.isEmpty else {
+                throw CangyunRuntimeScene.LoadError.invalidAsset
+            }
+            var result = [Interval]()
+            var first = 0
+            var station = range.lowerBound
+            for pause in intermissions {
+                guard let last = Int(exactly: pause.seconds * Float(fps)),
+                      last > first, last < sampleCount - 1,
+                      pause.resumeAt > station, range.contains(pause.resumeAt),
+                      (Float(first) / Float(fps)...pause.seconds).contains(pause.still) else {
+                    throw CangyunRuntimeScene.LoadError.invalidAsset
+                }
+                result.append(Interval(distance: station, frames: first...last))
+                first = last
+                station = pause.resumeAt
+            }
+            result.append(Interval(distance: station, frames: first...(sampleCount - 1)))
+            return result
+        }
     }
 
     static func cue(for id: CangyunWalkRoute.ID) -> Cue? {
@@ -62,11 +95,11 @@ struct ChapterPerformance: Sendable {
         case .heavenGate: Cue(action: .sequence, range: -2.74...29, duration: 12, origin: [-3.713, 11.81, -3.177])
         case .coliseum:
             Cue(action: .sequence, range: -1.71...27, duration: 16, origin: [5.711, 2.11, -21.79],
-                intermission: Intermission(seconds: 8.5, resumeAt: 13.1, firstStill: 1.62))
+                intermissions: [.init(seconds: 8.5, resumeAt: 13.1, still: 1.62)])
         case .hunterHouse: Cue(action: .sequence, range: 10.6...15.99, duration: 6.5, origin: [0.227, 2.097, -17.083])
         case .lingxi:
             Cue(action: .sequence, range: -33.71...34.91, duration: 12.5, origin: [0.12, 8.746, 11.1],
-                intermission: Intermission(seconds: 6.0, resumeAt: -14.9, firstStill: 4.16))
+                intermissions: [.init(seconds: 6.0, resumeAt: -14.9, still: 4.16)])
         case .longteng: Cue(action: .sequence, range: 15.31...25.69, duration: 6, origin: [0.17, 5.551, -27.92])
         case .clearPool: Cue(action: .sequence, range: 13.13...20.91, duration: 6.75, origin: [0, 2.383, -24.21])
         case .spiritMine: Cue(action: .sequence, range: 16.69...25.93, duration: 7, origin: [0.031, 4.951, -28.172])
@@ -75,30 +108,30 @@ struct ChapterPerformance: Sendable {
         case .executionDais: Cue(action: .sequence, range: 8.11...17.89, duration: 8.25, origin: [0, 16.65, -67.19])
         case .arenaFinal:
             Cue(action: .sequence, range: -9.31...19.83, duration: 19.75, origin: [-0.836, 2.561, -24.794],
-                intermission: Intermission(seconds: 1.0, resumeAt: -1.75, firstStill: 0.93))
+                intermissions: [.init(seconds: 1.0, resumeAt: -1.75, still: 0.93)])
         case .nightCamp:
             Cue(action: .sequence, range: -10.33...26.91, duration: 15.5, origin: [-0.134, 8.14, -1.73],
-                intermission: Intermission(seconds: 4.75, resumeAt: 2.03, firstStill: 2.73))
+                intermissions: [.init(seconds: 4.75, resumeAt: 2.03, still: 2.73)])
         case .lotusSea:
             Cue(action: .sequence, range: -27.143...19.0, duration: 10.5, origin: [0, 11.93, -49.267],
-                intermission: Intermission(seconds: 2.375, resumeAt: -4.73, firstStill: 2.25))
+                intermissions: [.init(seconds: 2.375, resumeAt: -4.73, still: 2.25)])
         case .ascensionDesk:
             Cue(action: .sequence, range: -4.468...19.0, duration: 8.75, origin: [0.147, 7.064, -20.657],
-                intermission: Intermission(seconds: 2.0, resumeAt: 6.837, firstStill: 1.69),
+                intermissions: [.init(seconds: 2.0, resumeAt: 6.837, still: 1.69)],
                 contacts: [Self.bell])
         case .centuryAvenue: Cue(action: .sequence, range: -49...34, duration: 10, origin: [-6.31, 45.66, -191.11], cycles: true)
         case .mountainPatrol: Cue(action: .sequence, range: -27.3...0.31, duration: 15.5, origin: [0, 8.371, 9.477])
         case .qingyunDuel: Cue(action: .sequence, range: -4.17...10.4, duration: 7.25, origin: [-0.411, 10.77, -14.379])
         case .tianquan:
             Cue(action: .sequence, range: -4.83...24, duration: 19.75, origin: [0, 4.231, -11.51],
-                intermission: Intermission(seconds: 12.875, resumeAt: 11.741, firstStill: 2.39))
+                intermissions: [.init(seconds: 12.875, resumeAt: 11.741, still: 2.39)])
         case .ascendantLodge: Cue(action: .sequence, range: 6.637...18.79, duration: 9.25, origin: [-0.284, 7.612, -21.61])
         case .deadSite:
             Cue(action: .sequence, range: -14.641...25, duration: 17.25, origin: [0.137, 2.106, -27.276],
-                intermission: Intermission(seconds: 7.625, resumeAt: 9.73, firstStill: 4.16))
+                intermissions: [.init(seconds: 7.625, resumeAt: 9.73, still: 4.16)])
         case .linchuan:
             Cue(action: .sequence, range: -5.991...19, duration: 17.5, origin: [-4.969, 8.241, -5.019],
-                intermission: Intermission(seconds: 9.25, resumeAt: 8.59, firstStill: 4.96),
+                intermissions: [.init(seconds: 9.25, resumeAt: 8.59, still: 4.96)],
                 contacts: [Self.claw])
         case .bloodKiln: Cue(action: .sequence, range: -8.261...15, duration: 12.75, origin: [4.087, 2.61, -3.677])
         case .sectSendoff: Cue(action: .sequence, range: 9.083...23, duration: 12.25, origin: [0, 6.61, -25.361])
@@ -107,17 +140,69 @@ struct ChapterPerformance: Sendable {
         case .rosyCliff: Cue(action: .sequence, range: 8.187...22, duration: 13.25, origin: [0.239, 12.21, -25.947])
         case .yaochiCell: Cue(action: .sequence, range: 9.741...20, duration: 13.75, origin: [-0.161, 2.556, -22.137],
             contacts: [Contact(233, .summons), Contact(249, .summons)])
+        case .soulBloom:
+            Cue(action: .sequence, range: -17.31...45, duration: 20, origin: [5.317, 7.313, -31.047],
+                intermissions: [.init(seconds: 9.25, resumeAt: 15.41, still: 4.211)])
+        case .huntBriefing:
+            Cue(action: .sequence, range: -12.3...26.4, duration: 15, origin: [4.377, 6.73, -10.87])
+        case .summitPost:
+            Cue(action: .sequence, range: -24.53...36.5, duration: 20, origin: [4.797, 33.07, 3.61],
+                intermissions: [.init(seconds: 8, resumeAt: -5.731, still: 6.7)])
+        case .quietReply:
+            Cue(action: .sequence, range: -8.117...26.37, duration: 10, origin: [3.819, 7.681, -6.502])
+        case .arrayEdge:
+            Cue(action: .sequence, range: -14.317...74, duration: 20, origin: [5.133, 18.67, 1.487],
+                intermissions: [.init(seconds: RidgeCast.change, resumeAt: 3.861, still: 4.31)])
+        case .silentPeak:
+            Cue(action: .sequence, range: -11.31...72, duration: 20, origin: [4.137, 25.183, -1.17],
+                intermissions: [.init(seconds: 8.25, resumeAt: 3.791, still: 3.917)])
+        case .intercept:
+            Cue(action: .sequence, range: -10.1...62, duration: 15, origin: [3.731, 11.673, -1.047],
+                intermissions: [.init(seconds: 7.5, resumeAt: 2.891, still: 5.631)])
+        case .dragonLake:
+            Cue(action: .sequence, range: -48...70, duration: 20, origin: [39, 1.1, -2],
+                intermissions: [
+                    .init(seconds: 4.5, resumeAt: -25.4, still: 2.75),
+                    .init(seconds: 10.25, resumeAt: 7.3, still: 8.3),
+                    .init(seconds: 15.5, resumeAt: 33.1, still: 14.2)
+                ])
+        case .returnedGift:
+            Cue(action: .sequence, range: -15.31...71, duration: 20, origin: [4.33, 15.113, -0.429],
+                intermissions: [
+                    .init(seconds: 5.5, resumeAt: -6.17, still: 4.31),
+                    .init(seconds: 9.5, resumeAt: 0.47, still: 7.29)
+                ])
+        case .starChart:
+            Cue(action: .sequence, range: -13.1...68, duration: 20, origin: [4.327, 25.597, -0.379],
+                intermissions: [.init(seconds: 13, resumeAt: 3.271, still: 8.5)])
+        case .auction:
+            Cue(action: .sequence, range: -18.11...67, duration: 20, origin: [4.72, 18.761, -0.113],
+                intermissions: [.init(seconds: 7.5, resumeAt: -5.71, still: 4.37)])
+        case .spiritSight:
+            Cue(action: .sequence, range: -16.13...71, duration: 20, origin: [4.513, 20.643, 0.013],
+                intermissions: [.init(seconds: 7.25, resumeAt: -1.813, still: 3.93),
+                                .init(seconds: 13.75, resumeAt: 6.317, still: 11.31)])
+        case .reversedRite:
+            Cue(action: .sequence, range: -19.317...77, duration: 20, origin: [5.213, 15.13, -0.771],
+                intermissions: [.init(seconds: 8.5, resumeAt: -5.87, still: 7.17)])
+        case .emberArm:
+            Cue(action: .sequence, range: -17.41...77, duration: 20, origin: [5.653, 19.641, -0.713],
+                intermissions: [.init(seconds: 7, resumeAt: -1.57, still: 4.13),
+                                .init(seconds: 13.75, resumeAt: 5.913, still: 10.11)])
+        case .osakaHeight:
+            Cue(action: .sequence, range: -18.11...71, duration: 17.5, origin: [4.713, 75.71, -0.11],
+                intermissions: [.init(seconds: 9.5, resumeAt: 1.73, still: 5.717)])
         case .soulVisit:
             Cue(action: .sequence, range: -8.765...25.61, duration: 17.25,
                 origin: [3.847, 1.731, -11.124],
-                intermission: Intermission(seconds: 8, resumeAt: 7.171, firstStill: 5.25))
+                intermissions: [.init(seconds: 8, resumeAt: 7.171, still: 5.25)])
         case .pepperMemory:
             Cue(action: .sequence, range: -18.41 ... -1.025, duration: 11.5,
                 origin: [3.551, 7.57, 8.437])
         case .rovingHealers:
             Cue(action: .sequence, range: -30.083...34.1, duration: 18.5,
                 origin: [3.617, 8.515, -19.712],
-                intermission: Intermission(seconds: 7.25, resumeAt: 8.071, firstStill: 3.75))
+                intermissions: [.init(seconds: 7.25, resumeAt: 8.071, still: 3.75)])
         case .hiddenErrand:
             Cue(action: .sequence, range: -0.341...27.3, duration: 13.5,
                 origin: [4.177, 7.294, -12.956])
@@ -139,17 +224,17 @@ struct ChapterPerformance: Sendable {
         case .yaochiFurnace: Cue(action: .sequence, range: 8.616...19, duration: 11.75, origin: [-0.317, 2.371, -22.753])
         case .swordTomb:
             Cue(action: .sequence, range: -32.271...25, duration: 20, origin: [-0.33, 4.091, -1.33],
-                intermission: Intermission(seconds: 7.375, resumeAt: 7.61, firstStill: 5.625))
+                intermissions: [.init(seconds: 7.375, resumeAt: 7.61, still: 5.625)])
         case .council:
             Cue(action: .sequence, range: -9.71...25.4, duration: 18.75,
                 origin: ChapterCharacter.councilMark + [0, 1, 0],
-                intermission: Intermission(seconds: 8.25, resumeAt: 10.81, firstStill: 7.625))
+                intermissions: [.init(seconds: 8.25, resumeAt: 10.81, still: 7.625)])
         case .danRuins: Cue(action: .sequence, range: 15.481...29, duration: 14.75, origin: [-3.33, 10.149, -23.51])
         case .lingxiStorm: Cue(action: .sequence, range: -8.91...23.99, duration: 15.5, origin: [1.873, 12.291, -11.157])
         case .yaochiGarden: Cue(action: .sequence, range: -30.94 ... -8.71, duration: 15.75, origin: [4.077, 10.392, 17.233])
         case .yaochiElixir:
             Cue(action: .sequence, range: -13.17...26.94, duration: 19.75, origin: [4.26, 14.43, -6.319],
-                intermission: Intermission(seconds: 7.5, resumeAt: 7.43, firstStill: 4.0))
+                intermissions: [.init(seconds: 7.5, resumeAt: 7.43, still: 4.0)])
         case .daluo: Cue(action: .assay, range: 34.3...36, duration: 3.8, origin: [0, 8.02, -37.061])
         default: nil
         }
@@ -161,7 +246,14 @@ struct ChapterPerformance: Sendable {
     // Float sum reaches both contacts one step after the hands meet.
     private var elapsedSeconds: Double?
     var age: Float? { elapsedSeconds.map(Float.init) }
-    private var resumed = false
+    /// Highest station reached on this visit. Walking back to an earlier
+    /// point does not rewind the cast, even when the player is sprinting.
+    private var section = 0
+
+    private var nextStop: Intermission? {
+        guard let cue, section < cue.intermissions.count else { return nil }
+        return cue.intermissions[section]
+    }
 
     init(route: CangyunWalkRoute.ID) {
         self.route = route
@@ -214,6 +306,55 @@ struct ChapterPerformance: Sendable {
         case "yaochi_furnace.dust": (age ?? -1) >= 3.63
         case "sword_tomb.promise": (age ?? -1) >= 4.37
         case "sword_tomb.startle": (age ?? -1) >= 14.23
+        case "soul_bloom.roots": (age ?? -1) >= 3.51
+        case "soul_bloom.aside": (age ?? -1) >= 7.95
+        case "soul_bloom.soul": (age ?? -1) >= 11.61
+        case "soul_bloom.cocoon": (age ?? -1) >= 15.87
+        case "soul_bloom.thread": (age ?? -1) >= 16.79
+        case "hunt_briefing.chart": (age ?? -1) >= 5.641
+        case "hunt_briefing.delegate": (age ?? -1) >= 1.37
+        case "summit_post.flight": (age ?? -1) >= 3.441
+        case "summit_post.entrance": (age ?? -1) >= 14.717
+        case "summit_post.nothing": (age ?? -1) >= 17.671
+        case "quiet_reply.reply": (age ?? -1) >= 1.937
+        case "quiet_reply.palm": (age ?? -1) >= 5.671
+        case "array_edge.hilt": (age ?? -1) >= 1.253
+        case "array_edge.stubble": (age ?? -1) >= 3.871
+        case "array_edge.pursuit": (age ?? -1) >= 12.437
+        case "array_edge.siege": (age ?? -1) >= 15.561
+        case "silent_peak.eyelash": (age ?? -1) >= 0.713
+        case "silent_peak.pause": (age ?? -1) >= 3.581
+        case "silent_peak.stillness": (age ?? -1) >= 10.531
+        case "silent_peak.moon": (age ?? -1) >= 10.917
+        case "intercept.news": (age ?? -1) >= 1.313
+        case "intercept.smile": (age ?? -1) >= 9.841
+        case "intercept.map": (age ?? -1) >= 11.991
+        case "dragon_lake.chain": (age ?? -1) >= 2.5
+        case "dragon_lake.seal": (age ?? -1) >= 8.5
+        case "dragon_lake.remains": (age ?? -1) >= 10.25
+        case "dragon_lake.order": (age ?? -1) >= 14.25
+        case "dragon_lake.eddy": (age ?? -1) >= 18.5
+        case "returned_gift.breath": (age ?? -1) >= 2.63
+        case "returned_gift.consider": (age ?? -1) >= 6.771
+        case "returned_gift.porcelain": (age ?? -1) >= 11.531
+        case "returned_gift.farewell": (age ?? -1) >= 16.17
+        case "star_chart.vault": (age ?? -1) >= 2.873
+        case "star_chart.taishan": (age ?? -1) >= 6.487
+        case "star_chart.palm": (age ?? -1) >= 15.43
+        case "auction.cost": (age ?? -1) >= 2.371
+        case "auction.decision": (age ?? -1) >= 11.271
+        case "auction.bidder": (age ?? -1) >= 14.23
+        case "spirit_sight.fist": (age ?? -1) >= 2.341
+        case "spirit_sight.threads": (age ?? -1) >= 8.31
+        case "spirit_sight.nose": (age ?? -1) >= 15.93
+        case "reversed_rite.seal": (age ?? -1) >= 3.31
+        case "reversed_rite.offer": (age ?? -1) >= 11.37
+        case "reversed_rite.bow": (age ?? -1) >= 16.311
+        case "ember_arm.ashes": (age ?? -1) >= 2.79
+        case "ember_arm.scars": (age ?? -1) >= 8.89
+        case "ember_arm.blow": (age ?? -1) >= 15.177
+        case "osaka_height.cracks": (age ?? -1) >= 2.61
+        case "osaka_height.outlook": (age ?? -1) >= 11.417
         case "soul_visit.walk": (age ?? -1) >= 4.25
         case "soul_visit.parting": (age ?? -1) >= 14.375
         case "pepper_memory.taste": (age ?? -1) >= 4.75
@@ -269,25 +410,37 @@ struct ChapterPerformance: Sendable {
         return cue.contacts.compactMap { before < $0.time && $0.time <= now ? $0.effect : nil }
     }
 
-    mutating func advance(distance: Float, seconds: Float) {
+    /// Preserve the host interval while accumulating. Converting 1/24 to Float
+    /// here shifts later shots off their authored tick during a 24 Hz replay.
+    mutating func advance(distance: Float, seconds: Double) {
         guard let cue, distance.isFinite, seconds.isFinite, seconds > 0 else { return }
         if distance < cue.range.lowerBound - 7 || distance > cue.range.upperBound + 7 {
             elapsedSeconds = nil
-            resumed = false
+            section = 0
             return
         }
         guard age != nil || cue.range.contains(distance) else { return }
-        if let cut = cue.intermission, distance >= cut.resumeAt { resumed = true }
+        while let pause = nextStop, distance >= pause.resumeAt {
+            section += 1
+        }
         if let elapsedSeconds {
-            let end = Double(resumed ? cue.duration : cue.intermission?.seconds ?? cue.duration)
-            let elapsed = elapsedSeconds + Double(seconds)
+            let end = Double(nextStop?.seconds ?? cue.duration)
+            let elapsed = elapsedSeconds + seconds
             self.elapsedSeconds = cue.cycles ? elapsed.truncatingRemainder(dividingBy: end) : min(end, elapsed)
         } else {
-            // A save placed in the second part starts there. Walking back a
-            // few steps never reverses a fight or awards anything again.
-            if resumed, let cut = cue.intermission { elapsedSeconds = Double(cut.seconds) }
-            else { elapsedSeconds = 0 }
+            // Restore to this stretch's opening pose. Do not synthesize
+            // sounds or rewards for events that preceded the checkpoint.
+            elapsedSeconds = section == 0 ? 0 : Double(cue.intermissions[section - 1].seconds)
         }
+    }
+
+    static func chartLight(at seconds: Float) -> Float {
+        func rise(from start: Float, through end: Float) -> Float {
+            let a = min(1, max(0, (seconds - start) / (end - start)))
+            return a * a * (3 - 2 * a)
+        }
+        let envelope = rise(from: 2.81, through: 4.13) * (1 - rise(from: 10.17, through: 11.073))
+        return envelope * (0.259 + 0.067 * sin(seconds * 4.37))
     }
 
     /// A negative age denotes the rest state before a spatial cue.
@@ -299,13 +452,21 @@ struct ChapterPerformance: Sendable {
             case .impact: elapsed = -1
             case .shatter: elapsed = 1.12
             case .sequence:
-                elapsed = resumed ? cue.duration : cue.intermission?.firstStill ?? cue.duration
+                elapsed = nextStop?.still ?? cue.duration
             case .convergence, .restoration, .assay: elapsed = cue.duration
             }
         } else {
             elapsed = age ?? -1
         }
         var phase = Phase(action: cue.action, originAndAge: SIMD4(cue.origin, elapsed))
+        if route == .starChart {
+            // Hold the plate still for the low-motion view. Its light and
+            // the mapped relief stay on the same clock when seeking.
+            let power = Self.chartLight(at: elapsed)
+            if power > 0 {
+                phase.impactLight = SIMD4(cue.origin + [0, 0.271, 0], power)
+            }
+        }
         if route == .council && !reduceMotion {
             let pulse = ChapterCharacter.Awakening(at: elapsed).pressure
             if pulse > 0 { phase.impactLight = SIMD4(cue.origin - [0, 0.55, 0], 2.7 * pulse) }

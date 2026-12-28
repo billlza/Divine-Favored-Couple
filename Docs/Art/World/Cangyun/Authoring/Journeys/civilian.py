@@ -303,7 +303,10 @@ def person(
     eased=False,
     hood=False,
     look=None,
+    seated_fit=None,
 ):
+    if seated_fit is not None and look is None:
+        raise ValueError(f"{label}: seated portrait without a look direction")
     m, portrait = Model(label), Model(label + " | face")
     drop = 0.409 if seated else 0.0
     crown = Model(label + " | hair") if neck else m
@@ -318,7 +321,8 @@ def person(
 
         if neck or role != "porter" or not seated or height != 1.69:
             raise ValueError("Invalid seated portrait")
-        seated_head(label, xyz, yaw, drop, look, glazed=not hood)
+        fit = seated_fit or seated_head
+        fit(label, xyz, yaw, drop, look, glazed=not hood)
     cut(m, role, coat, trim, drop, eased=eased, hood=hood)
     soles = []
     for side in (-1, 1):

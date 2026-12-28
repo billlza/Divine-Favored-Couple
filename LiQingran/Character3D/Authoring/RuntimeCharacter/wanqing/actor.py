@@ -129,6 +129,8 @@ def native(collection, binding, maps, resources, output, source):
     travel_costume(manifest, maps, output)
     skin_response(manifest, maps, output)
     bind_motion_bank(resources, output, manifest)
+    from .stage_face import pack
+    manifest["stageFace"] = pack(meshes, output, manifest)
     manifest["source"]["license"] = "LIQINGRAN_BODY_LICENSE.md, ICT-FaceKit-LICENSE.txt"
     write_manifest(output, manifest)
     return manifest

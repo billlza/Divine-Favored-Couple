@@ -1,0 +1,141 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "intercept.side.inspect",
+      "position": {
+        "x": -3.271,
+        "y": 6.53,
+        "z": 37.137
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿路灯看旧街",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "intercept.side"
+    },
+    {
+      "id": "intercept.stair.inspect",
+      "position": {
+        "x": 0.113,
+        "y": 9.132,
+        "z": 22.713
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "登楼",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "intercept.stair"
+    },
+    {
+      "id": "intercept.letterpress.inspect",
+      "position": {
+        "x": 0.331,
+        "y": 11.487,
+        "z": 12.41
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "细看印刷机",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "intercept.letterpress"
+    },
+    {
+      "id": "intercept.news.inspect",
+      "position": {
+        "x": 0.167,
+        "y": 11.487,
+        "z": 5.973
+      },
+      "radius": 5.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听隔间里说话",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "intercept.news"
+    },
+    {
+      "id": "intercept.smile.inspect",
+      "position": {
+        "x": 0.181,
+        "y": 11.487,
+        "z": -6.493
+      },
+      "radius": 6.93,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看德川大良的神情",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "intercept.smile"
+    },
+    {
+      "id": "intercept.map.inspect",
+      "position": {
+        "x": 0.337,
+        "y": 11.487,
+        "z": -11.237
+      },
+      "radius": 5.817,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回想他们的打算",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "intercept.map"
+    },
+    {
+      "id": "intercept.walkway.inspect",
+      "position": {
+        "x": -0.731,
+        "y": 11.487,
+        "z": -19.91
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "离开隔间",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "intercept.walkway"
+    },
+    {
+      "id": "intercept.roof.inspect",
+      "position": {
+        "x": -0.471,
+        "y": 11.306,
+        "z": -39.813
+      },
+      "radius": 5.19,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "眺望旧街",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "intercept.roof"
+    },
+    {
+      "id": "intercept.distance.inspect",
+      "position": {
+        "x": 1.93,
+        "y": 12.28,
+        "z": -53.171
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "去前面看看",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "intercept.distance"
+    }
+  ]
+}

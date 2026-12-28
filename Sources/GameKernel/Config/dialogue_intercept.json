@@ -1,0 +1,96 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "intercept.side",
+      "lines": [
+        {
+          "id": "intercept.side.note",
+          "speaker": "夜路",
+          "text": "街口人影稀疏，楼上一扇窗还亮着。"
+        }
+      ]
+    },
+    {
+      "id": "intercept.stair",
+      "lines": [
+        {
+          "id": "intercept.stair.note",
+          "speaker": "台阶",
+          "text": "石阶通向长廊，廊里堆着旧纸。"
+        }
+      ]
+    },
+    {
+      "id": "intercept.letterpress",
+      "lines": [
+        {
+          "id": "intercept.letterpress.note",
+          "speaker": "印版",
+          "text": "一台旧印刷机停在廊边。隔间里隐约传来说话声。"
+        }
+      ]
+    },
+    {
+      "id": "intercept.news",
+      "lines": [
+        {
+          "id": "intercept.news.note",
+          "speaker": "北上",
+          "text": "来人说，C 省斩妖司总督北上参加猎妖大会去了。德川大良又确认了一遍。"
+        }
+      ]
+    },
+    {
+      "id": "intercept.smile",
+      "lines": [
+        {
+          "id": "intercept.smile.note",
+          "speaker": "追问",
+          "text": "来人一再保证消息可靠。德川大良眯起眼，胡须下面露出一点笑意。"
+        }
+      ]
+    },
+    {
+      "id": "intercept.map",
+      "lines": [
+        {
+          "id": "intercept.map.note",
+          "speaker": "投妖",
+          "text": "他们早有往天府区及周边投放妖怪的打算，先前还担心引不走守在收容中心的总督。"
+        }
+      ]
+    },
+    {
+      "id": "intercept.walkway",
+      "lines": [
+        {
+          "id": "intercept.walkway.note",
+          "speaker": "风廊",
+          "text": "越过风廊，印刷楼渐渐隐在背后。"
+        }
+      ]
+    },
+    {
+      "id": "intercept.roof",
+      "lines": [
+        {
+          "id": "intercept.roof.note",
+          "speaker": "夜色",
+          "text": "往下看，几扇窗还亮着，消息却已传进了那间小屋。"
+        }
+      ]
+    },
+    {
+      "id": "intercept.distance",
+      "lines": [
+        {
+          "id": "intercept.distance.note",
+          "speaker": "将明",
+          "text": "楼顶的风渐渐大了，窗外透出一点微光。"
+        }
+      ]
+    }
+  ]
+}

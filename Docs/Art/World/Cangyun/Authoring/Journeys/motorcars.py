@@ -154,10 +154,7 @@ def shell(m, x, y, s, colour, high):
         m.box("ink", at(0, 2.237, 0.537 + j * 0.022), (0.654 - j * 0.043, 0.021, 0.016))
 
 
-def wheels(label, x, y, offset, parent, direction):
-    at_y = y + direction * offset
-    centre = (x, at_y, DECK + TYRE)
-    group = Model(label + " | hubs")
+def axle(group, x, at_y):
     for side in (-1, 1):
 
         def point(depth, u=0, v=0):
@@ -181,6 +178,13 @@ def wheels(label, x, y, offset, parent, direction):
                     sides=5,
                 )
         group.pole("tyre", point(0.963, 0.084, 0), point(0.967, 0.195, 0), 0.008, sides=6)
+
+
+def wheels(label, x, y, offset, parent, direction):
+    at_y = y + direction * offset
+    centre = (x, at_y, DECK + TYRE)
+    group = Model(label + " | hubs")
+    axle(group, x, at_y)
     # Wheel turns at exactly distance / radius, including halfway between
     # samples in the client's shortest-arc quaternion interpolation.
     steps = SECONDS * FPS

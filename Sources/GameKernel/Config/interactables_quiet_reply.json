@@ -1,0 +1,96 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "quiet_reply.way.inspect",
+      "position": {
+        "x": -4.17,
+        "y": 6.705,
+        "z": 31.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循花香入廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "quiet_reply.way"
+    },
+    {
+      "id": "quiet_reply.vine.inspect",
+      "position": {
+        "x": -0.127,
+        "y": 7.72,
+        "z": 9.761
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看花串下的倒影",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "quiet_reply.vine"
+    },
+    {
+      "id": "quiet_reply.reply.inspect",
+      "position": {
+        "x": 0.343,
+        "y": 7.72,
+        "z": -3.117
+      },
+      "radius": 5.23,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听墨书梅追问",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "quiet_reply.reply"
+    },
+    {
+      "id": "quiet_reply.palm.inspect",
+      "position": {
+        "x": 0.973,
+        "y": 7.72,
+        "z": -10.071
+      },
+      "radius": 4.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看清然抬手",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "quiet_reply.palm"
+    },
+    {
+      "id": "quiet_reply.pool.inspect",
+      "position": {
+        "x": 0.131,
+        "y": 7.72,
+        "z": -18.211
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看廊桥底下的鱼",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "quiet_reply.pool"
+    },
+    {
+      "id": "quiet_reply.return.inspect",
+      "position": {
+        "x": -4.191,
+        "y": 7.72,
+        "z": -34.711
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望花廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "quiet_reply.return"
+    }
+  ]
+}

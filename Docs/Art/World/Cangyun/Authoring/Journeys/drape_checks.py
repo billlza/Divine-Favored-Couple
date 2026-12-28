@@ -11,7 +11,11 @@ import numpy as np
 # walker has a pair of scanned, articulated skirt targets.
 STEPS = {"roving_healers": 12, "yaochi_garden": 18, "yaochi_elixir": 32}
 
+COMPANION_DRAPES = {"dragon_lake": ("Elder | current", .181, .491)}
+FLIGHT_WINDOW = [12.61, 13.31, 20., 20.]
+
 DRAPES = {
+    "dragon_lake": ("Xu An | current", .181, .491),
     "phoenix_litter": ("Yuyao | stride", .043, .79),
     "roving_healers": ("Messenger | stride", .06, .231),
     "yaochi_garden": ("Zhang | stride", .06, .231),
@@ -20,13 +24,25 @@ DRAPES = {
     # From an upright mark to a .479 m knee drop and a further .108 m
     # transfer towards the heels. The two targets are both load-bearing.
     "dan_ruins": ("Zhou | silk", 0.45, 0.61),
+    "reversed_rite": ("Daliang | silk", 0.45, 0.61),
+}
+
+RESPONDENTS = {
+    "intercept": ("Courier | expression", "Resolve"),
+    "auction": ("Bidder | expression", "Resolve"),
 }
 
 SPEAKERS = {
+    "auction": ("Chen | expression", "Smile"),
+    "star_chart": ("Wang | expression", "Smile"),
+    "returned_gift": ("Chen | expression", "Smile"),
+    "intercept": ("Daliang | expression", "Smile"),
+    "silent_peak": ("Luo | expression", "Smile"),
     "hidden_errand": ("Dan pupil | expression", "Resolve"),
     "strange_ingredient": ("Danyun | expression", "Resolve"),
     "jiange_assembly": ("Su | expression", "Resolve"),
     "pepper_memory": ("Su | expression", "Resolve"),
+    "quiet_reply": ("Mei | expression", "Resolve"),
     "lost_disciple": ("Taoist | expression", "Resolve"),
     "phoenix_litter": ("Yuyao | expression", "Resolve"),
     "roving_healers": ("Healer | expression", "Resolve"),
@@ -86,15 +102,16 @@ def check_rise(weights, fps):
         raise ValueError("Walking folds outside the exit")
 
 
-def check_bows(weights, fps):
+def check_bows(weights, fps, *, offering=False):
     """Count distinct supported bows. Each must reach the stone, hold
     briefly and return to a fully upright kneel before the next begins."""
-    if not np.all(weights[[0, -1]] == 0):
-        raise ValueError("Zhou must enter and leave standing")
+    expected = 1 if offering else 3
+    if fps != 24 or np.any(weights[0]) or not np.array_equal(weights[-1], [int(offering), 0]):
+        raise ValueError("Incorrect stance before or after the bows")
     low = np.flatnonzero(weights[:, 1] >= .997)
     rests = np.split(low, np.flatnonzero(np.diff(low) > 1) + 1)
-    if len(rests) != 3 or any(len(group) < fps * .20 for group in rests):
-        raise ValueError("Expected three held bows")
+    if len(rests) != expected or any(len(group) < fps * .20 for group in rests):
+        raise ValueError(f"Expected {expected} held bows")
     bounds = [0, *[group[-1] for group in rests]]
     stops = [*[group[0] for group in rests], len(weights)]
     for a, b in zip(bounds, stops, strict=True):
@@ -104,10 +121,27 @@ def check_bows(weights, fps):
         raise ValueError("A discontinuous transfer of weight")
 
 
+def check_flight(weights, fps, *, trailing):
+    """The two accelerations carry the coats at different times. The
+    smaller rebound outlasts both the checked blade and the gaze.
+    """
+    first, second, rebound, end = (386, 413, 430, 441) if trailing else (378, 406, 424, 434)
+    if fps != 24 or weights.shape != (481, 2):
+        raise ValueError("Wrong clock for the airborne exchange")
+    if (np.any(weights[:344]) or np.any(weights[end:]) or np.any(np.min(weights, axis=1) > 0)
+            or np.max(np.abs(np.diff(weights, axis=0))) > .151):
+        raise ValueError("Discontinuous flight folds or a moving rest")
+    if (tuple(np.argmax(weights, axis=0)) != (first, second)
+            or min(weights[first, 0], weights[second, 1]) < .99
+            or not .159 < weights[rebound, 0] < .251):
+        raise ValueError("Lost the two advances or the delayed recovery")
+
+
 def read_pair(doc, indices, field):
     """All vertices on the dedicated track, and only those vertices, must
     access this dense table. Validate before the walk can be sampled."""
-    expression = field == "expression"
+    expression = field in ("expression","companionExpression")
+    faces = RESPONDENTS if field == "companionExpression" else SPEAKERS
     value = doc[field]
     motion = doc["motion"]
     track, first, count = (value[k] for k in ("track", "firstVertex", "vertexCount"))
@@ -119,15 +153,25 @@ def read_pair(doc, indices, field):
     ):
         raise ValueError("Morph range is out of bounds")
     bone = motion["tracks"][track]
-    if expression and doc.get("route") not in SPEAKERS:
+    if expression and doc.get("route") not in faces:
         raise ValueError("Unexpected speaker in this chapter")
     if expression:
-        joint, lower, upper = SPEAKERS[doc["route"]][0], 0.003, 0.021
-    elif doc.get("route") in DRAPES:
+        joint, lower, upper = faces[doc["route"]][0], 0.003, 0.021
+    elif field == "companionCloth" and doc.get("route") in COMPANION_DRAPES:
+        joint, lower, upper = COMPANION_DRAPES[doc["route"]]
+    elif field == "cloth" and doc.get("route") in DRAPES:
         joint, lower, upper = DRAPES[doc["route"]]
     else:
         raise ValueError("Unexpected drape in this chapter")
-    if bone["name"] != joint or {"hemScale", "appearance"} & bone.keys():
+    if bone["name"] != joint or "hemScale" in bone:
+        raise ValueError("Incompatible morph bone")
+    if doc["route"] == "dragon_lake":
+        if bone.get("appearance") != FLIGHT_WINDOW:
+            raise ValueError("Flight cloth separated from the airborne cast")
+    elif doc["route"]=="silent_peak":
+        if bone.get("appearance")!=[8.25,8.667,20.,20.]:
+            raise ValueError("Expression must arrive with Luo")
+    elif "appearance" in bone:
         raise ValueError("Incompatible morph bone")
     seen = np.zeros(count, dtype=bool)
     for part in doc["parts"]:
@@ -153,8 +197,10 @@ def read_pair(doc, indices, field):
         and np.all(w.max(0) > 0.97)
     ):
         raise ValueError("Invalid morph curve")
-    if not expression and doc["route"] == "dan_ruins":
-        check_bows(w, motion["fps"])
+    if doc["route"] == "dragon_lake":
+        check_flight(w, motion["fps"], trailing=field == "companionCloth")
+    elif not expression and doc["route"] in {"dan_ruins", "reversed_rite"}:
+        check_bows(w, motion["fps"], offering=doc["route"] == "reversed_rite")
     elif not expression and doc["route"] == "phoenix_litter":
         check_rise(w, motion["fps"])
     elif not expression and doc["route"] in STEPS:
@@ -185,10 +231,14 @@ def check_poses(doc, indices, vertices):
     displacement envelope per joint. A partial pair is not a valid walk.
     """
     name = doc.get("route")
-    if ("cloth" in doc) != (name in DRAPES) or ("expression" in doc) != (name in SPEAKERS):
+    if (("cloth" in doc) != (name in DRAPES) or ("expression" in doc) != (name in SPEAKERS)
+            or ("companionCloth" in doc) != (name in COMPANION_DRAPES)
+            or ("companionExpression" in doc) != (name in RESPONDENTS)
+            or ("companionCloth" in doc and ("expression" in doc or "cloth" not in doc))
+            or ("companionExpression" in doc and ("cloth" in doc or "expression" not in doc))):
         raise ValueError("Missing or unexpected shape bindings")
     channels = {}
-    for key in ("cloth", "expression"):
+    for key in ("cloth", "companionCloth", "expression","companionExpression"):
         if key in doc:
             pair = check_shape(doc, indices, vertices, key)
             if pair.track in channels:

@@ -92,14 +92,16 @@ enum RainLights {
 
     private static let skinFolds = """
         constexpr sampler skinSampler(filter::linear, mip_filter::linear, address::clamp_to_edge);
-        float3 tissue = skinResponse.sample(skinSampler, _surface.diffuseTexcoord).rgb;
+        float4 tissue = skinResponse.sample(skinSampler, _surface.diffuseTexcoord);
+        float meniscus = 1. - tissue.a;
         float openness = smoothstep(.104, .61, tissue.b);
         _output.color.rgb *= mix(float3(.423, .346, .341), float3(1.), openness);
         // Use the same thickness and curvature channels as the native portrait.
         // The fill direction is in view space, so the glow follows the turn
         // of the head and the position of the source, not the camera.
         float3 fillView = (scn_frame.viewTransform * float4(fillPosition, 1.)).xyz;
-        float incident = dot(normalize(fillView - _surface.position), normalize(_surface.geometryNormal));
+        float3 fill = normalize(fillView - _surface.position);
+        float incident = dot(fill, normalize(_surface.geometryNormal));
         float transmission = 1. - smoothstep(.06, .92, tissue.r);
         float convexity = smoothstep(.042, .29, tissue.g);
         float scatter = transmission * (.45 + .55 * convexity) + .12 * convexity;
@@ -107,6 +109,16 @@ enum RainLights {
         float path = 1. - .84 * smoothstep(.08, .78, facing);
         float returnLight = path * (1. - smoothstep(-.86, .49, incident)) * scatter * openness;
         _output.color.rgb += pigment * float3(.16, .079, .055) * returnLight;
+        // Use the moving chapter fill, with the same two angular widths
+        // as the travel portrait. Alpha here is a material channel.
+        if (meniscus > 0.) {
+            float3 filmNormal = normalize(mix(normalize(_surface.geometryNormal), normalize(_surface.normal), .32));
+            float3 halfway = fill + normalize(_surface.view);
+            halfway *= rsqrt(max(.00001, dot(halfway, halfway)));
+            float alignment = saturate(dot(filmNormal, halfway));
+            float reflection = .092 * pow(alignment, 13.) + .482 * pow(alignment, 124.);
+            _output.color.rgb += float3(.92, .951, 1.) * (meniscus * reflection * saturate(incident));
+        }
         """
 
     /// Broad daylight reflected from the water fills the underside of the brow and chin.

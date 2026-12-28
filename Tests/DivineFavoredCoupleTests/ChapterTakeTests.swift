@@ -6,25 +6,56 @@ import simd
 
 @MainActor
 final class ChapterTakeTests: XCTestCase {
-    private func packet() throws -> ChapterTake {
+    private func packet(_ district: String = "tianquan") throws -> ChapterTake {
         struct Motion: Decodable { let heroine: ChapterTake }
         struct Packet: Decodable { let motion: Motion }
-        let url = try XCTUnwrap(AppResources.bundle.url(forResource: "tianquan.runtime", withExtension: "json"))
+        let url = try XCTUnwrap(AppResources.bundle.url(forResource: district + ".runtime", withExtension: "json"))
         return try JSONDecoder().decode(Packet.self, from: Data(contentsOf: url)).motion.heroine
+    }
+
+    func testFistKeepsTheMeasuredCreasesAndDoesNotRelaxTheOtherBones() throws {
+        let take = try packet("spirit_sight")
+        let url = try XCTUnwrap(AppResources.bundle.url(forResource: "liqingran.rig", withExtension: "json"))
+        let skeleton = try Data(contentsOf: url)
+        let rig = try JSONDecoder().decode(CharacterRigAnimation.self, from: skeleton)
+        try take.validate(rigData: skeleton, expecting: .warning)
+        let index = try XCTUnwrap(rig.bones.firstIndex { $0.name == "index_1_R" })
+        let rest = rig.bones[index].rest
+        let curled = take.clip.frames[88][index]
+        XCTAssertGreaterThan(simd_distance(curled.position, rest.position), 0.001)
+        for frame in [0, 480] {
+            XCTAssertLessThan(simd_distance(take.clip.frames[frame][index].position, rest.position), 0.0002)
+        }
+        func reject(_ slot: Int, at frame: Int, replacing: CharacterRigAnimation.Transform) {
+            var frames = take.clip.frames
+            frames[frame][slot] = replacing
+            let edit = ChapterTake(origin: take.origin, facing: take.facing, rigSHA256: take.rigSHA256,
+                clip: .init(name: take.clip.name, fps: take.clip.fps, frames: frames))
+            XCTAssertThrowsError(try edit.validate(rigData: skeleton, expecting: .warning))
+        }
+        reject(index, at: 88, replacing: rest)
+        reject(index, at: 88, replacing: .init(translation: rest.translation, rotation: curled.rotation))
+        reject(index, at: 0, replacing: curled)
+        let other = try XCTUnwrap(rig.bones.firstIndex { $0.name == "index_1_L" })
+        let left = take.clip.frames[88][other]
+        var shifted = left.translation
+        shifted[0] += 0.001
+        reject(other, at: 88, replacing: .init(translation: shifted, rotation: left.rotation))
     }
 
     func testBindPoseWrongSlotLengthsAndDiscontinuousFramesAreRejected() throws {
         let take = try packet()
         let url = try XCTUnwrap(AppResources.bundle.url(forResource: "liqingran.rig", withExtension: "json"))
         let skeleton = try Data(contentsOf: url)
-        try take.validate(rigData: skeleton)
-        XCTAssertThrowsError(try take.validate(rigData: skeleton + Data([10])))
+        try take.validate(rigData: skeleton, expecting: .recovery)
+        XCTAssertThrowsError(try take.validate(rigData: skeleton, expecting: .reply))
+        XCTAssertThrowsError(try take.validate(rigData: skeleton + Data([10]), expecting: .recovery))
         func check(_ transform: (inout [[CharacterRigAnimation.Transform]]) -> Void) {
             var frames = take.clip.frames
             transform(&frames)
             let invalid = ChapterTake(origin: take.origin, facing: take.facing, rigSHA256: take.rigSHA256,
                 clip: .init(name: take.clip.name, fps: take.clip.fps, frames: frames))
-            XCTAssertThrowsError(try invalid.validate(rigData: skeleton))
+            XCTAssertThrowsError(try invalid.validate(rigData: skeleton, expecting: .recovery))
         }
         check { $0[13].removeLast() }
         check { $0[29] = $0[0] }
@@ -64,6 +95,151 @@ final class ChapterTakeTests: XCTestCase {
         print("Tianquan gate · least centre distance", nearest)
         XCTAssertGreaterThan(nearest, 0.91)
         XCTAssertEqual(travel, 7*LegacyLocomotion.walkStride, accuracy: 0.002)
+    }
+
+    func testReplyKeepsTheAuthoredStanceWhileOnlyTheFishLoop() throws {
+        struct Packet: Decodable { let motion: JourneyMotion }
+        let url = try XCTUnwrap(AppResources.bundle.url(forResource: "quiet_reply.runtime", withExtension: "json"))
+        let motion = try JSONDecoder().decode(Packet.self, from: Data(contentsOf: url)).motion
+        let take = try XCTUnwrap(motion.heroine)
+        try take.validate(expecting: .reply)
+        XCTAssertThrowsError(try take.validate(expecting: .recovery))
+        let shifted = ChapterTake(origin: take.origin + [0, 0, 0.001], facing: take.facing,
+                                  rigSHA256: take.rigSHA256, clip: take.clip)
+        XCTAssertThrowsError(try shifted.validate(expecting: .reply))
+        let end = try XCTUnwrap(take.sample(at: 12))
+        XCTAssertEqual(end.frame, 240)
+        XCTAssertEqual(end.influence, 1)
+        let channels = try XCTUnwrap(motion.ambientTracks)
+        XCTAssertEqual(channels.count, 20)
+        let pose = motion.pose(seconds: 5.75, ambience: 0)
+        let drift = motion.pose(seconds: 5.75, ambience: 1.31)
+        let loop = motion.pose(seconds: 5.75, ambience: 10)
+        for i in pose.indices {
+            XCTAssertTrue(simd_equal(pose[i], loop[i]))
+            let swims = channels.contains(i)
+            XCTAssertEqual(swims, motion.tracks[i].name.hasPrefix("Carp | "))
+            XCTAssertEqual(simd_equal(pose[i], drift[i]), !swims)
+        }
+    }
+
+    func testMountainExitRetainsTheCorrectCastAndContinuousMarks() throws {
+        struct Packet: Decodable { let motion: JourneyMotion }
+        let url = try XCTUnwrap(AppResources.bundle.url(forResource: "array_edge.runtime", withExtension: "json"))
+        let motion = try JSONDecoder().decode(Packet.self, from: Data(contentsOf: url)).motion
+        let take = try XCTUnwrap(motion.heroine)
+        try take.validate(expecting: .grass)
+        let marks = try XCTUnwrap(take.marks)
+        XCTAssertEqual(marks.count, 481)
+        let half = try XCTUnwrap(take.sample(at: 209.5 / 24))
+        XCTAssertLessThan(simd_distance(take.position(for: half), (marks[209] + marks[210]) * 0.5), 0.00001)
+        for bad in [nil, Array(marks.dropLast()), [SIMD3<Float>](repeating: take.origin, count: marks.count)] {
+            var changed = take
+            changed.marks = bad
+            XCTAssertThrowsError(try changed.validate(expecting: .grass))
+        }
+        var shifted = take
+        shifted.marks?[176].z += 0.19
+        XCTAssertThrowsError(try shifted.validate(expecting: .grass))
+        var unrelated = try packet()
+        unrelated.marks = marks
+        XCTAssertThrowsError(try unrelated.validate(expecting: .recovery))
+
+        var clock = ChapterPerformance(route: .arrayEdge)
+        clock.advance(distance: -7, seconds: 1)
+        for tick in 0...300 {
+            let age = try XCTUnwrap(clock.age)
+            XCTAssertEqual(age, Float(tick) / 24)
+            XCTAssertEqual(RidgeCast.present("Qingran | carried sheath", at: age), tick < 300)
+            XCTAssertEqual(RidgeCast.present("Lin Hao | feet", at: age), tick >= 300)
+            clock.advance(distance: -2, seconds: 1.0 / 24)
+        }
+        XCTAssertEqual(clock.age, 12.5)
+        clock.advance(distance: 7, seconds: 10)
+        for position: Float in [51, 72, 3, -13] {
+            clock.advance(distance: position, seconds: 1)
+            XCTAssertEqual(clock.age, 20)
+        }
+        clock.advance(distance: -36, seconds: 1)
+        XCTAssertNil(clock.age)
+    }
+
+    func testTwoFootfallsStopBeforeTheMoonlitArrival() throws {
+        struct Packet: Decodable { let motion: JourneyMotion }
+        let url = try XCTUnwrap(AppResources.bundle.url(forResource: "silent_peak.runtime", withExtension: "json"))
+        let motion = try JSONDecoder().decode(Packet.self, from: Data(contentsOf: url)).motion
+        let take = try XCTUnwrap(motion.heroine)
+        try take.validate(expecting: .peak)
+        XCTAssertThrowsError(try take.validate(expecting: .grass))
+        var misplaced = take
+        misplaced.marks = [take.origin]
+        XCTAssertThrowsError(try misplaced.validate(expecting: .peak))
+        XCTAssertEqual(take.sample(at: 21)?.frame, 480)
+        let feet = try XCTUnwrap(motion.soles)
+        XCTAssertEqual(feet.count, 2)
+        var airborne = [Set<Int>]()
+        for foot in feet {
+            let track = motion.tracks[try XCTUnwrap(foot.track)]
+            let points = (0...960).map { tick in
+                track.matrix(at: Float(tick) * 0.5) * SIMD4(foot.centre, 1)
+            }
+            let flight = Set(points.indices.filter { points[$0].y > 23.672 })
+            let start = try XCTUnwrap(flight.min())
+            let end = try XCTUnwrap(flight.max())
+            XCTAssertEqual(flight, Set(start...end))
+            XCTAssertTrue((65...119).contains(start))
+            XCTAssertLessThanOrEqual(end, 119)
+            XCTAssertTrue(points[120...].allSatisfy { simd_distance($0, points[120]) < 0.0001 })
+            XCTAssertEqual(points[0].z - points[120].z, start < 90 ? 0.4685 : 0.937, accuracy: 0.0001)
+            airborne.append(flight)
+        }
+        XCTAssertTrue(try XCTUnwrap(airborne.first).isDisjoint(with: XCTUnwrap(airborne.last)))
+
+        var clock = ChapterPerformance(route: .silentPeak)
+        clock.advance(distance: -2, seconds: 0.2)
+        clock.advance(distance: -2, seconds: 17)
+        XCTAssertEqual(clock.age, 8.25)
+        let pause = try XCTUnwrap(clock.age)
+        let arrival = motion.tracks.filter { $0.name.hasPrefix("Luo | ") }
+        XCTAssertFalse(arrival.isEmpty)
+        XCTAssertTrue(arrival.allSatisfy { $0.coverage(at: pause) == 0 })
+        XCTAssertEqual(ChapterDrape.calm(at: pause), 0)
+        clock.advance(distance: 5, seconds: 3.5)
+        let still = try XCTUnwrap(clock.age)
+        XCTAssertTrue(arrival.allSatisfy { $0.coverage(at: still) == 1 })
+        XCTAssertEqual(ChapterDrape.calm(at: still), 1)
+        let witness = try XCTUnwrap(motion.tracks.first { $0.name == "Luo | feet" })
+        let point = witness.matrix(at: 24 * still) * SIMD4(witness.pivot, 1)
+        XCTAssertGreaterThan(point.x - take.origin.x, 15)
+        XCTAssertGreaterThan(point.y - take.origin.y, 6)
+        clock.advance(distance: -25, seconds: 1)
+        XCTAssertNil(clock.age)
+    }
+
+    func testPausingAtTheAnswerHoldsTheBlushAndDowncastEyes() throws {
+        let route = try CangyunWalkRoute.load(.quietReply)
+        let entry = CangyunWalkCheckpoint(route: .quietReply, point: .init(x: 0.43, distance: 3.63), facing: 0.49)
+        var visit = try WorldStage(route: route, checkpoint: entry, clips: LegacyLocomotion.walkOnly(), settings: .init())
+        let walk = PlayModeMachine(scene: .world, activity: .roaming, overlay: .none, host: .active).directive
+        let read = PlayModeMachine(scene: .world, activity: .roaming, overlay: .translucent, host: .active).directive
+        let station = visit.checkpoint
+        for _ in 0..<69 {
+            _ = try visit.advance(.init(context: .world), frameSeconds: 1.0/30, directive: walk)
+        }
+        let lowered = visit.drape
+        XCTAssertGreaterThan(try XCTUnwrap(lowered.eyelids), 0.3)
+        XCTAssertGreaterThan(lowered.blush, 0.29)
+        for _ in 0..<41 {
+            _ = try visit.advance(.init(context: .world), frameSeconds: 1.0/30, directive: read)
+        }
+        XCTAssertEqual(visit.drape.blush, lowered.blush)
+        XCTAssertEqual(visit.drape.eyelids, lowered.eyelids)
+        for _ in 0..<115 {
+            _ = try visit.advance(.init(context: .world), frameSeconds: 1.0/30, directive: walk)
+        }
+        XCTAssertEqual(visit.drape.blush, 1)
+        XCTAssertEqual(visit.drape.eyelids, 0)
+        XCTAssertEqual(visit.checkpoint, station)
     }
 
     func testTwoPartsPauseAndReducedMotionDoNotMoveTheVisitor() throws {

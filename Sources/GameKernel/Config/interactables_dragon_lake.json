@@ -1,0 +1,81 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "dragon_lake.chain.inspect",
+      "position": {
+        "x": -3.19,
+        "y": 15.649,
+        "z": 37.36
+      },
+      "radius": 5.49,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循金链望向湖心",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "dragon_lake.chain"
+    },
+    {
+      "id": "dragon_lake.seal.inspect",
+      "position": {
+        "x": -11.419,
+        "y": 13.66,
+        "z": 15.731
+      },
+      "radius": 5.031,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "抬头看阵盘",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "dragon_lake.seal"
+    },
+    {
+      "id": "dragon_lake.remains.inspect",
+      "position": {
+        "x": -14.1,
+        "y": 12.534,
+        "z": -0.611
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回想师尊换装时的叮嘱",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "dragon_lake.remains"
+    },
+    {
+      "id": "dragon_lake.order.inspect",
+      "position": {
+        "x": -10.927,
+        "y": 11.82,
+        "z": -17.613
+      },
+      "radius": 4.95,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看段锋按剑",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "dragon_lake.order"
+    },
+    {
+      "id": "dragon_lake.eddy.inspect",
+      "position": {
+        "x": 3.181,
+        "y": 16.768,
+        "z": -44.173
+      },
+      "radius": 5.91,
+      "viewHalfAngleDegrees": 155,
+      "priority": 0.75,
+      "verb": "回望水面",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "dragon_lake.eddy"
+    }
+  ]
+}

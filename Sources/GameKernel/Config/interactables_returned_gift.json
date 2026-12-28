@@ -1,0 +1,156 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "returned_gift.path.inspect",
+      "position": {
+        "x": -3.931,
+        "y": 12.477,
+        "z": 53.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿山路",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returned_gift.path"
+    },
+    {
+      "id": "returned_gift.bridge.inspect",
+      "position": {
+        "x": -2.961,
+        "y": 13.782,
+        "z": 36.71
+      },
+      "radius": 5.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看栈桥",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returned_gift.bridge"
+    },
+    {
+      "id": "returned_gift.world.inspect",
+      "position": {
+        "x": 1.113,
+        "y": 14.744,
+        "z": 17.371
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "到崖前",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returned_gift.world"
+    },
+    {
+      "id": "returned_gift.breath.inspect",
+      "position": {
+        "x": 1.303,
+        "y": 15.46,
+        "z": 6.71
+      },
+      "radius": 5.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看苏祈年",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returned_gift.breath"
+    },
+    {
+      "id": "returned_gift.consider.inspect",
+      "position": {
+        "x": 1.173,
+        "y": 15.24,
+        "z": -0.217
+      },
+      "radius": 4.811,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看陈怀安",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returned_gift.consider"
+    },
+    {
+      "id": "returned_gift.porcelain.inspect",
+      "position": {
+        "x": 1.341,
+        "y": 14.99,
+        "z": -5.473
+      },
+      "radius": 5.771,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看瓷瓶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returned_gift.porcelain"
+    },
+    {
+      "id": "returned_gift.farewell.inspect",
+      "position": {
+        "x": 1.57,
+        "y": 15.069,
+        "z": -11.17
+      },
+      "radius": 5.633,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他还礼",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returned_gift.farewell"
+    },
+    {
+      "id": "returned_gift.ridge.inspect",
+      "position": {
+        "x": 4.661,
+        "y": 18.209,
+        "z": -26.871
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望山腰",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returned_gift.ridge"
+    },
+    {
+      "id": "returned_gift.ledge.inspect",
+      "position": {
+        "x": -0.431,
+        "y": 20.799,
+        "z": -47.136
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循石阶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returned_gift.ledge"
+    },
+    {
+      "id": "returned_gift.overlook.inspect",
+      "position": {
+        "x": 4.317,
+        "y": 22.871,
+        "z": -64.711
+      },
+      "radius": 5.37,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "眺望远处",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "returned_gift.overlook"
+    }
+  ]
+}

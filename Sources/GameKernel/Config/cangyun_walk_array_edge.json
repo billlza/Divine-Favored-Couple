@@ -1,0 +1,36 @@
+{
+  "version": 3,
+  "id": "array_edge",
+  "spawn": {
+    "x": -6.413,
+    "distance": -53.311
+  },
+  "pavingStartsAt": -20.01,
+  "stations": [
+    {"distance": -58, "left": -9.281, "right": -4.659, "height": 8.71, "district": "崖下 · 翠微"},
+    {"distance": -51, "left": -8.171, "right": -4.089, "height": 9.83},
+    {"distance": -46, "left": -5.39, "right": -1.552, "height": 11.411},
+    {"distance": -41, "left": -5.507, "right": -1.767, "height": 13.19, "district": "登高 · 松径"},
+    {"distance": -37, "left": -7.536, "right": -3.218, "height": 14.167},
+    {"distance": -31, "left": -7.054, "right": -3.172, "height": 15.477},
+    {"distance": -25, "left": -4.824, "right": -0.802, "height": 17.291, "district": "山坳 · 古道"},
+    {"distance": -20, "left": -3.367, "right": 0.613, "height": 18.67},
+    {"distance": -15, "left": -2.167, "right": 1.345, "height": 18.67},
+    {"distance": -9, "left": -1.717, "right": 1.717, "height": 18.67, "district": "阵下 · 草径"},
+    {"distance": -5, "left": -1.638, "right": 1.638, "height": 18.67},
+    {"distance": 0, "left": -1.731, "right": 1.731, "height": 18.67, "district": "阵前 · 无形"},
+    {"distance": 3, "left": -1.771, "right": 1.771, "height": 18.67},
+    {"distance": 5, "left": -2.482, "right": 1.26, "height": 18.67, "district": "崖上 · 一刻钟后"},
+    {"distance": 10, "left": -4.597, "right": -1.097, "height": 18.67},
+    {"distance": 14, "left": -5.773, "right": -1.853, "height": 18.67, "district": "山脊 · 五方"},
+    {"distance": 20, "left": -4.428, "right": -0.194, "height": 18.67},
+    {"distance": 26, "left": -0.59, "right": 3.292, "height": 18.67, "district": "石梁 · 望崖"},
+    {"distance": 33, "left": 1.002, "right": 4.48, "height": 19.431},
+    {"distance": 39, "left": 0.674, "right": 4.668, "height": 20.781},
+    {"distance": 45, "left": -1.114, "right": 2.548, "height": 22.447, "district": "云径 · 去路"},
+    {"distance": 52, "left": -1.048, "right": 2.448, "height": 23.731},
+    {"distance": 59, "left": 1.121, "right": 5.061, "height": 24.713},
+    {"distance": 66, "left": 1.66, "right": 5.882, "height": 23.41, "district": "云海 · 远峰"},
+    {"distance": 74, "left": -1.464, "right": 2.804, "height": 21.881}
+  ]
+}

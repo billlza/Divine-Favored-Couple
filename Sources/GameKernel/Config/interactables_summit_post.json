@@ -1,0 +1,96 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "summit_post.ridge.inspect",
+      "position": {
+        "x": -7.161,
+        "y": 30.398,
+        "z": 46.611
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "登上这座山头",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "summit_post.ridge"
+    },
+    {
+      "id": "summit_post.flight.inspect",
+      "position": {
+        "x": -3.361,
+        "y": 34.42,
+        "z": 15.681
+      },
+      "radius": 6.27,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向飞来的直升机",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "summit_post.flight"
+    },
+    {
+      "id": "summit_post.colour.inspect",
+      "position": {
+        "x": -1.211,
+        "y": 34.42,
+        "z": 3.361
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "找找山头上的旗帜",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "summit_post.colour"
+    },
+    {
+      "id": "summit_post.entrance.inspect",
+      "position": {
+        "x": 0.131,
+        "y": 34.42,
+        "z": -6.131
+      },
+      "radius": 5.311,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "跟陈怀安走向茅屋",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "summit_post.entrance"
+    },
+    {
+      "id": "summit_post.nothing.inspect",
+      "position": {
+        "x": 0.441,
+        "y": 34.42,
+        "z": -14.181
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "打量屋里的四壁",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "summit_post.nothing"
+    },
+    {
+      "id": "summit_post.back.inspect",
+      "position": {
+        "x": -1.817,
+        "y": 34.42,
+        "z": -30.047
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "再看看风里的茅草",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "summit_post.back"
+    }
+  ]
+}

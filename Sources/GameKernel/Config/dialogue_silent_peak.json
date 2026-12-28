@@ -1,0 +1,96 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "silent_peak.needles",
+      "lines": [
+        {
+          "id": "silent_peak.needles.note",
+          "speaker": "夜色",
+          "text": "月色落进针叶，最外层的枝梢还在摇。"
+        }
+      ]
+    },
+    {
+      "id": "silent_peak.slope",
+      "lines": [
+        {
+          "id": "silent_peak.slope.note",
+          "speaker": "石阶",
+          "text": "松林尽头是一片开阔地。陈怀安与清然站在崖边。"
+        }
+      ]
+    },
+    {
+      "id": "silent_peak.eyelash",
+      "lines": [
+        {
+          "id": "silent_peak.eyelash.note",
+          "speaker": "飞虫",
+          "text": "清然说眼里进了只小飞虫。陈怀安往她面前走了两步。"
+        }
+      ]
+    },
+    {
+      "id": "silent_peak.pause",
+      "lines": [
+        {
+          "id": "silent_peak.pause.note",
+          "speaker": "午饭",
+          "text": "他突然停住，竟是在想中午吃了什么，嘴里会不会有味道。"
+        }
+      ]
+    },
+    {
+      "id": "silent_peak.stillness",
+      "lines": [
+        {
+          "id": "silent_peak.stillness.note",
+          "speaker": "风止",
+          "text": "虫声歇了，风也停了。两人一齐看向崖外。"
+        }
+      ]
+    },
+    {
+      "id": "silent_peak.moon",
+      "lines": [
+        {
+          "id": "silent_peak.moon.note",
+          "speaker": "月下",
+          "text": "罗云在十五米开外的空中停住。此刻，清然与师尊的心意已经相通。"
+        }
+      ]
+    },
+    {
+      "id": "silent_peak.lookout",
+      "lines": [
+        {
+          "id": "silent_peak.lookout.note",
+          "speaker": "山路",
+          "text": "回头望，松梢的影子印在石坡上。两人仍站在那片月光里。"
+        }
+      ]
+    },
+    {
+      "id": "silent_peak.lamps",
+      "lines": [
+        {
+          "id": "silent_peak.lamps.note",
+          "speaker": "谷口",
+          "text": "山间有了灯火，绕过前面的弯道就能看见谷口。"
+        }
+      ]
+    },
+    {
+      "id": "silent_peak.haze",
+      "lines": [
+        {
+          "id": "silent_peak.haze.note",
+          "speaker": "月华",
+          "text": "夜雾漫过谷底，只露出一重重山脊。"
+        }
+      ]
+    }
+  ]
+}

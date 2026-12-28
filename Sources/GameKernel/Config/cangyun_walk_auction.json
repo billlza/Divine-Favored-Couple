@@ -1,0 +1,38 @@
+{
+  "version": 3,
+  "id": "auction",
+  "spawn": {
+    "x": -4.313,
+    "distance": -53.117
+  },
+  "pavingStartsAt": -17.31,
+  "stations": [
+    {"distance": -57, "left": -7.171, "right": -3.049, "height": 14.173, "district": "山道 · 夜营"},
+    {"distance": -51, "left": -5.842, "right": -2.3, "height": 14.537},
+    {"distance": -44, "left": -3.903, "right": -0.443, "height": 15.173},
+    {"distance": -38, "left": -3.161, "right": 0.421, "height": 16.113, "district": "车场 · 山口"},
+    {"distance": -33, "left": -2.73, "right": 0.696, "height": 16.71},
+    {"distance": -26, "left": -3.804, "right": -0.422, "height": 17.117},
+    {"distance": -22, "left": -3.049, "right": 0.229, "height": 17.311, "district": "外场 · 随身行囊"},
+    {"distance": -18, "left": -2.183, "right": 1.443, "height": 17.37},
+    {"distance": -14, "left": -1.54, "right": 1.686, "height": 17.37},
+    {"distance": -10, "left": -1.661, "right": 1.661, "height": 17.37, "district": "帐边 · 所求"},
+    {"distance": -6, "left": -1.671, "right": 1.671, "height": 17.37},
+    {"distance": -2, "left": -1.83, "right": 1.596, "height": 17.37},
+    {"distance": 1, "left": -1.717, "right": 1.717, "height": 17.37, "district": "席前 · 竞价"},
+    {"distance": 5, "left": -1.54, "right": 1.802, "height": 17.37},
+    {"distance": 8, "left": -1.587, "right": 1.847, "height": 17.37, "district": "席前 · 叫价未定"},
+    {"distance": 12, "left": -1.054, "right": 2.488, "height": 17.37},
+    {"distance": 17, "left": -0.46, "right": 2.922, "height": 17.37},
+    {"distance": 22, "left": 0.204, "right": 3.63, "height": 17.37, "district": "山腰 · 余声"},
+    {"distance": 27, "left": 0.394, "right": 3.748, "height": 17.37},
+    {"distance": 34, "left": -1.12, "right": 2.154, "height": 16.713},
+    {"distance": 39, "left": -3.427, "right": -0.007, "height": 15.313, "district": "归道 · 萤火"},
+    {"distance": 45, "left": -4.051, "right": -0.689, "height": 14.11},
+    {"distance": 49, "left": -3.701, "right": -0.241, "height": 13.637},
+    {"distance": 54, "left": -1.513, "right": 2.147, "height": 13.37, "district": "下坡 · 远灯"},
+    {"distance": 59, "left": 0.571, "right": 4.711, "height": 13.163},
+    {"distance": 63, "left": 1.784, "right": 6.05, "height": 12.893},
+    {"distance": 67, "left": 2.5, "right": 6.926, "height": 12.611}
+  ]
+}

@@ -5,7 +5,7 @@ than hiding a rigid lower body inside the hem.
 
 from math import atan2
 from mathutils import Euler, Vector, Quaternion
-from arm_ik import UP, FORWARD, GRIP_WRIST, elbow, carried
+from arm_ik import UP, FORWARD, GRIP_WRIST, elbow, carried, wrist_surface
 from palm_fit import roll_wrist
 from civilian import laced_shoe, shoe, tube, cut, head_study
 from company import hand
@@ -18,14 +18,15 @@ ZERO = (0, 0, 0)
 HIP = Vector((0, 0, 0.883))
 
 
-def samples(name, base, end, steps):
+def samples(name, base, end, steps, *, staggered=False):
     """A list of non-overlapping advances along +Y, with settled holds."""
     foot = {s: [] for s in (-1, 1)}
     hip = []
     last = Vector(base)
-    for delay, stop, length, count in steps:
+    for index, (delay, stop, length, count) in enumerate(steps):
+        halt = staggered and index == len(steps)-1
         target = last + Vector((0, length, 0))
-        root, contacts, _ = footfalls(name, last, target, delay, stop, count, heave=0.009, lift=0.067)
+        root, contacts, _ = footfalls(name, last, target, delay, stop, count, heave=0.009, lift=0.067, gather=not halt)
         offset = last - Vector(base)
         for i, (t, translation, angles) in enumerate(root):
             tick = round(t * FPS)
@@ -40,9 +41,10 @@ def samples(name, base, end, steps):
                 foot[s].append(offset + Vector(contacts[s][i][1]))
         last = target
     while len(hip) < round(end * FPS) + 1:
-        hip.append((last - Vector(base), Euler(ZERO)))
+        mark = last - Vector(base)
+        hip.append((hip[-1][0] if staggered and hip else mark, Euler(ZERO)))
         for s in foot:
-            foot[s].append(last - Vector(base))
+            foot[s].append(foot[s][-1] if staggered and foot[s] else mark)
     return hip, foot
 
 
@@ -81,13 +83,12 @@ def link(name, base, parent, start, end, key, sections, *, ribbed=False, transpo
             u = 0.681 + j * 0.0146
             m.pole(key, start[0] + bind * u, start[0] + bind * (u + 0.0041), 0.0487 - 0.0013 * j, sides=27)
         skin = Model(name + " | wrist skin")
-        skin.pole("tanned", start[0] + bind * 0.711, end[0], 0.0327, 0.0249, sides=24)
-        skin.cushion("tanned", end[0], (0.0251, 0.0251, 0.0251), sides=18, loops=9)
+        wrist_surface(skin, "tanned", start[0] + bind * 0.739, bind.normalized(), end[0])
         rigid(skin, base, 0, 1, bone)
     rigid(m, base, 0, 1, bone)
 
 
-def trousers(name, base, side, poses, strides, *, laced=False, station=None, turns=None):
+def trousers(name, base, side, poses, strides, *, laced=False, station=None, turns=None, fabric="vinyl"):
     shoe_centre = Vector((side * 0.131, 0.031, 0.102))
     # A curved walk rotates a foot only during its own swing. Rotate its
     # offset about the same origin as the sole before solving the knee.
@@ -105,7 +106,7 @@ def trousers(name, base, side, poses, strides, *, laced=False, station=None, tur
         station,
         hips,
         knees,
-        "vinyl",
+        fabric,
         [
             (-0.052, 0.088),
             (0.13, 0.104),
@@ -122,7 +123,7 @@ def trousers(name, base, side, poses, strides, *, laced=False, station=None, tur
         station,
         knees,
         heels,
-        "vinyl",
+        fabric,
         [
             (-0.124, 0.039),
             (-0.029, 0.077),
@@ -207,39 +208,42 @@ def radial_grip(pivot, orientation, side, pole):
     return pivot, fitted
 
 
-def fist(name, base, side, axis, role, parent, coat, tool, *, poles=None, ribbed=False):
+def fist(name, base, side, axis, role, parent, coat, tool, *, poles=None, ribbed=False, palm=None):
     """The grip, blade and cuff share a wrist frame."""
     if poles is None:
         poles = [arm_pole(side)] * len(axis)
     axis = [radial_grip(p, q, side, pole) for (p, q), pole in zip(axis, poles, strict=True)]
-    fist = Model(name + " | grip")
-    hand(fist, role, GRIP_WRIST, FORWARD, UP, side, gesture="brace")
-    if ribbed:
-        roll_wrist(fist, GRIP_WRIST)
+    if palm is None:
+        palm = Model(name + " | grip")
+        hand(palm, role, GRIP_WRIST, FORWARD, UP, side, gesture="brace")
+        if ribbed:
+            roll_wrist(palm, GRIP_WRIST)
     pivot, pose = axis[0]
     held = carried(name + " | hold", base, axis, parent=parent)
-    for m in (fist, tool):
+    # A separately mounted tool can be set down or released. Only
+    # permanently attached items share the entire animation track.
+    for m in ((palm, tool) if tool is not None else (palm,)):
         m.points = [tuple(pivot + pose @ Vector(v)) for v in m.points]
         rigid(m, base, 0, 1, held)
     jacket_arm(name, base, side, [p + q @ GRIP_WRIST for p, q in axis], parent, coat, poles=poles, ribbed=ribbed)
 
 
-def gesture(name, base, side, wrist, role, parent, coat, *, ribbed=False):
+def gesture(name, base, side, wrist, role, parent, coat, *, ribbed=False, poles=None, pose="rest"):
     targets = [p for p, _ in wrist]
     palm = Model(name + " | fingers")
-    hand(palm, role, Vector(), FORWARD, UP, side, gesture="rest")
+    hand(palm, role, Vector(), FORWARD, UP, side, gesture=pose)
     if ribbed:
         roll_wrist(palm, Vector())
     hinge = carried(name + " | wrist", base, wrist, parent=parent)
     palm.points = [tuple(targets[0] + wrist[0][1] @ Vector(v)) for v in palm.points]
     rigid(palm, base, 0, 1, hinge)
-    jacket_arm(name, base, side, targets, parent, coat, ribbed=ribbed)
+    jacket_arm(name, base, side, targets, parent, coat, ribbed=ribbed, poles=poles)
 
 
-def head_and_torso(name, base, posture, looks, rng, role, coat, trim, *, portrait_fit=None):
+def head_and_torso(name, base, posture, looks, rng, role, coat, trim, *, portrait_fit=None, hood=True):
     waist = joint(name + " | waist", base + HIP, [(i / FPS, p, angle) for i, (p, angle) in enumerate(posture)])
     m = Model(name + " | chest")
-    cut(m, role, coat, trim, 0, eased=True, hood=True, neck_tube=portrait_fit is None)
+    cut(m, role, coat, trim, 0, eased=True, hood=hood, neck_tube=portrait_fit is None)
     rigid(m, base, 0, 1, waist)
     gaze = joint(
         name + " | looking",

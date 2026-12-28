@@ -1,0 +1,96 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "soul_bloom.garden.inspect",
+      "position": {
+        "x": -0.831,
+        "y": 7.48,
+        "z": 22.931
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看药畦里的露珠",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_bloom.garden"
+    },
+    {
+      "id": "soul_bloom.roots.inspect",
+      "position": {
+        "x": 0.531,
+        "y": 6.99,
+        "z": 11.314
+      },
+      "radius": 5.641,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看清灵兰的根",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_bloom.roots"
+    },
+    {
+      "id": "soul_bloom.aside.inspect",
+      "position": {
+        "x": 0.189,
+        "y": 6.99,
+        "z": 2.294
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看被放到一旁的灵兰",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_bloom.aside"
+    },
+    {
+      "id": "soul_bloom.soul.inspect",
+      "position": {
+        "x": -0.926,
+        "y": 7.45,
+        "z": -21.736
+      },
+      "radius": 4.817,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循龙气看去",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_bloom.soul"
+    },
+    {
+      "id": "soul_bloom.cocoon.inspect",
+      "position": {
+        "x": 0.434,
+        "y": 7.45,
+        "z": -30.663
+      },
+      "radius": 5.413,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看血茧里的流光",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_bloom.cocoon"
+    },
+    {
+      "id": "soul_bloom.thread.inspect",
+      "position": {
+        "x": 0.277,
+        "y": 7.45,
+        "z": -39.61
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "追索茧上的黑纹",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_bloom.thread"
+    }
+  ]
+}

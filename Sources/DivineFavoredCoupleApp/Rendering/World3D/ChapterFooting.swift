@@ -29,8 +29,13 @@ struct ChapterFooting: Decodable, Sendable {
             guard simd_length(record.centre) < 1000, (0.77...1.3).contains(simd_length(record.forward))
             else { throw CangyunRuntimeScene.LoadError.invalidAsset }
             if let id = record.track {
-                guard tracks.indices.contains(id), tracks[id].hemScale == nil, tracks[id].appearance == nil
-                else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+                guard tracks.indices.contains(id), tracks[id].hemScale == nil else {
+                    throw CangyunRuntimeScene.LoadError.invalidAsset
+                }
+                if let window = tracks[id].appearance {
+                    guard route?.id == .emberArm, tracks[id].name == "Oni | station",
+                          window == JourneyMotion.breakup else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+                }
                 if let route, route.id == .yaochiGarden {
                     try record.validateGrade(track: tracks[id], route: route)
                     continue
@@ -76,14 +81,14 @@ struct ChapterFooting: Decodable, Sendable {
         var axis: SIMD4<Float>
     }
 
-    func contact(pose: [simd_float4x4]) -> Contact {
+    func contact(pose: [simd_float4x4], coverage: Float = 1) -> Contact {
         let motion = track.map { pose[$0] } ?? matrix_identity_float4x4
         let p = motion * SIMD4(centre, 1)
         let vector = motion * SIMD4(forward.x, 0, forward.y, 0)
         let scale = simd_length(forward)
         let run = simd_length(SIMD2(vector.x, vector.z))
         let direction = SIMD2(vector.x, vector.z) / run
-        return Contact(sole: [p.x, p.y, p.z, 0.57], axis: [direction.x, direction.y, 1 / scale, vector.y / run])
+        return Contact(sole: [p.x, p.y, p.z, 0.57 * coverage], axis: [direction.x, direction.y, 1 / scale, vector.y / run])
     }
 
     /// Supply a valid binding even for an empty list. The fragment shader

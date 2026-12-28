@@ -83,7 +83,7 @@ struct WorldStage: Sendable {
         simulation = next
         if directive.ambienceRuns, directive.simulationRuns, frameSeconds <= FixedStepClock.longestInterval {
             performance.advance(distance: -frame.traveller.position.z,
-                                seconds: Float(min(frameSeconds, AmbienceClock.longestStep)))
+                                seconds: min(frameSeconds, AmbienceClock.longestStep))
         }
         shown = route.carried(frame)
         return shown

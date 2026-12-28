@@ -19,6 +19,9 @@ class Orbit:
 # views, choose an unobstructed arc around a nearer landmark. Keep the source
 # camera in the .blend so that a change in framing need not alter the mesh.
 ORBIT_VIEWS = {
+    "array_edge": Orbit((-0.531, -3.77, 21.83), (4.317, -1.414, 19.79), 57),
+    # Look past the western crossing with one chain in the foreground.
+    "dragon_lake": Orbit((8, -25, 17.4), (24, 2, 12), 71),
     "yaochi_elixir": Orbit((0.321, 7.773, 15.373), (3.807, 10.637, 14.617), 65),
     "council": Orbit((0.161, 2.812, 10.316), (4.421, 11.368, 9.826), 64),
     "abyss": Orbit((0.21, -27.0, 6.2865), (0.0, 10.0, 7.14), 62),

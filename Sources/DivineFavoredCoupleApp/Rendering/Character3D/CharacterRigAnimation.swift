@@ -104,6 +104,7 @@ final class CharacterRigPlayer {
     /// long-hair batches of the colour and character shadow passes.
     private(set) var nape = SIMD4<Float>.zero
     private(set) var skirt = SIMD4<Float>.zero
+    private(set) var sleeve = ChapterDrape.Draw()
     private(set) var headSkin = matrix_identity_float4x4
     private(set) var handSkin = matrix_identity_float4x4
     private var headPivot = SIMD4<Float>(0, 0, 0, 1)
@@ -162,7 +163,7 @@ final class CharacterRigPlayer {
         var local = travelWeight > 0
             ? zip(stood, Self.sample(walking, at: walkingFrame)).map { Pose.mix($0, $1, travelWeight) }
             : stood
-        if let take = drape.recovery {
+        if let take = drape.take {
             let staged = Self.sample(take.clip, at: take.frame)
             local = zip(local, staged).map { Pose.mix($0, $1, take.influence) }
         }
@@ -187,7 +188,7 @@ final class CharacterRigPlayer {
                      head: Self.looking(toHead) * Self.looking(toNeck).inverse]
         var offset = drape.apply(lengths, gaze: toHead, time: time, gait: gaitPhase,
                                  weight: travelWeight, to: &turns)
-        if let take = drape.recovery {
+        if let take = drape.take {
             // The chapter armature already carries its own gaze and locks.
             let neutral = simd_quatf(angle: 0, axis: SIMD3(0, 1, 0))
             turns = turns.mapValues { simd_slerp($0, neutral, take.influence) }
@@ -212,6 +213,7 @@ final class CharacterRigPlayer {
         // The bind mesh faces -Z. The skin transform carries its +Z axis to
         // the nape, independent of the author's local bone axis convention.
         skirt = drape.skirt(in: world, joints: lengths, height: rig.bones[0].rest.position.y)
+        sleeve = drape.hangingSleeve(forearm: skin[lengths.forearm], wrist: rolled * world[lengths.wrist].columns.3)
         headPivot = rolled * world[head].columns.3
         headSkin = skin[head]
         backOfHead = headSkin.columns.2

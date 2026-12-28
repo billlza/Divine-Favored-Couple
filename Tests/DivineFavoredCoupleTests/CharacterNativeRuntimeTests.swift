@@ -35,6 +35,89 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         return Array(UnsafeBufferPointer(start: data, count: count))
     }
 
+    func testRaisedSleeveFollowsTheExportedCornerThroughTheReachAndRelease() throws {
+        struct Packet: Decodable { let motion: JourneyMotion }
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let url = try XCTUnwrap(AppResources.bundle.url(forResource: "quiet_reply.runtime", withExtension: "json"))
+        let motion = try JSONDecoder().decode(Packet.self, from: Data(contentsOf: url)).motion
+        let take = try XCTUnwrap(motion.heroine)
+        let rig = try JSONDecoder().decode(CharacterRigAnimation.self,
+                                            from: Data(contentsOf: package.appendingPathComponent("liqingran.rig.json")))
+        let arm = try XCTUnwrap(rig.bones.firstIndex { $0.name == "forearm_R" })
+        let player = try CharacterRigPlayer(rig: rig, device: device)
+        // The lowest sewn corner in the rest mesh is fully assigned to
+        // forearm_R. These are independently evaluated 48 Hz DCC targets.
+        let corner = SIMD4<Float>(0.54056817, 0.7055487, 0.10330294, 1)
+        let references: [(Int, SIMD3<Float>)] = [
+            (201, [0.537019, 0.701858, 0.098478]), (231, [0.631357, 0.821251, -0.310489]),
+            (245, [0.538186, 1.183882, -0.592765]), (253, [0.513963, 1.242668, -0.626282]),
+            (297, [0.556653, 1.266087, -0.647748]), (336, [0.557675, 1.262501, -0.642601]),
+            (375, [0.571125, 1.227001, -0.565445]), (397, [0.576736, 0.878343, -0.462298]),
+            (421, [0.480886, 0.713804, -0.339308]), (446, [0.542629, 0.672385, -0.061016])
+        ]
+        var cloth: [ChapterDrape.Draw] = []
+        var skin: [SIMD4<Float>] = []
+        let stance = try traveller(phase: 0, travelWeight: 0)
+        for (frame, _) in references {
+            var drape = ChapterDrape.openAir
+            drape.take = try XCTUnwrap(take.sample(at: Float(frame) / 48))
+            player.show(time: 1, traveller: stance, gaze: .ahead, drape: drape)
+            cloth.append(player.sleeve)
+            let bones = player.buffer.contents().assumingMemoryBound(to: simd_float4x4.self)
+            skin.append(bones[arm] * corner)
+        }
+        XCTAssertEqual(cloth.first, ChapterDrape.Draw())
+        XCTAssertEqual(cloth.last, ChapterDrape.Draw())
+        player.show(time: 7, traveller: stance, gaze: .ahead)
+        XCTAssertEqual(player.sleeve, ChapterDrape.Draw())
+        let shader = package.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Rendering/Shaders.metal")
+        let source = try MetalLibraryLoader.shaderSource([shader]) + """
+        kernel void checkSleeve(constant ChapterCloth *cloth [[buffer(0)]],
+                                constant float4 *skin [[buffer(1)]], device float4 *out [[buffer(2)]],
+                                uint i [[thread_position_in_grid]]) {
+            float4 p = skin[i];
+            float3 n = normalize(float3(.31,.93,.14)), t = normalize(cross(n, float3(0,0,1)));
+            float4 inside = p + float4(t * .0002, 0);
+            float3 n2 = n, t2 = t;
+            hangSleeve(cloth[i], p, n, t);
+            hangSleeve(cloth[i], inside, n2, t2);
+            float3 chord = (inside.xyz-p.xyz)/.0002;
+            out[2*i] = float4(p.xyz, abs(dot(normalize(n),normalize(t))));
+            out[2*i+1] = float4(length(t-chord), length(n), length(t), sizeof(ChapterCloth));
+        }
+        """
+        let library = try device.makeLibrary(source: source, options: nil)
+        let kernel = try XCTUnwrap(library.makeFunction(name: "checkSleeve"))
+        let pipeline = try device.makeComputePipelineState(function: kernel)
+        let queue = try XCTUnwrap(device.makeCommandQueue())
+        let command = try XCTUnwrap(queue.makeCommandBuffer())
+        let encoder = try XCTUnwrap(command.makeComputeCommandEncoder())
+        let count = references.count
+        let bytes = MemoryLayout<SIMD4<Float>>.stride * count
+        let result = try XCTUnwrap(device.makeBuffer(length: 2 * bytes, options: .storageModeShared))
+        encoder.setComputePipelineState(pipeline)
+        encoder.setBytes(cloth, length: count * MemoryLayout<ChapterDrape.Draw>.stride, index: 0)
+        encoder.setBytes(skin, length: bytes, index: 1)
+        encoder.setBuffer(result, offset: 0, index: 2)
+        encoder.dispatchThreads(MTLSize(width: count, height: 1, depth: 1),
+                                threadsPerThreadgroup: MTLSize(width: count, height: 1, depth: 1))
+        encoder.endEncoding()
+        command.commit()
+        command.waitUntilCompleted()
+        if let error = command.error { throw error }
+        XCTAssertEqual(command.status, .completed)
+        let samples = result.contents().bindMemory(to: SIMD4<Float>.self, capacity: 2 * count)
+        for (i, point) in references.enumerated() {
+            let v = samples[2 * i], tangent = samples[2 * i + 1]
+            let error = simd_distance(SIMD3(v.x, v.y, v.z), point.1)
+            XCTAssertLessThan(error, 0.00015, "48 Hz sample \(point.0)")
+            XCTAssertLessThan(v.w, 0.0001)
+            XCTAssertLessThan(tangent.x, 0.006)
+            XCTAssertGreaterThan(min(tangent.y, tangent.z), 0.1)
+            XCTAssertEqual(tangent.w, Float(MemoryLayout<ChapterDrape.Draw>.stride))
+        }
+    }
+
     func testIrisRefractionStaysContinuousAcrossTheCorneaAndStopsAtTheSclera() throws {
         let count = 65
         let samples = try sampleSurface("inspectCornea", count: count, kernelSource: """
@@ -378,6 +461,50 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         XCTAssertTrue(opaque.isSuperset(of: ["Combed crown_0", "HairCards_LOD0_crown_0", "Swept forelocks_0", "Falling sidelocks_0"]))
     }
 
+    /// Sample the inner corner, lower rim and dry fold on the skin chart at
+    /// the loader's bottom-left origin. Premultiplying would darken the three
+    /// tissue channels as the fourth approaches zero at the tear duct.
+    private func checkLidMap(_ texture: MTLTexture) throws {
+        guard texture.width == 2048, texture.height == 2048,
+              [.rgba8Unorm, .bgra8Unorm].contains(texture.pixelFormat) else {
+            XCTFail("Expected the full linear skin response chart")
+            return
+        }
+        let width = 640, height = 64
+        let stride = width * 4
+        let buffer = try XCTUnwrap(texture.device.makeBuffer(length: stride * height, options: .storageModeShared))
+        let queue = try XCTUnwrap(texture.device.makeCommandQueue())
+        let command = try XCTUnwrap(queue.makeCommandBuffer())
+        let blit = try XCTUnwrap(command.makeBlitCommandEncoder())
+        let origin = MTLOrigin(x: 704, y: 1408, z: 0)
+        blit.copy(from: texture, sourceSlice: 0, sourceLevel: 0, sourceOrigin: origin,
+                  sourceSize: MTLSize(width: width, height: height, depth: 1),
+                  to: buffer, destinationOffset: 0, destinationBytesPerRow: stride, destinationBytesPerImage: buffer.length)
+        blit.endEncoding()
+        command.commit()
+        command.waitUntilCompleted()
+        guard command.status == .completed else {
+            XCTFail("Skin response read failed: \(String(describing: command.error))")
+            return
+        }
+
+        let data = buffer.contents().assumingMemoryBound(to: UInt8.self)
+        let red = texture.pixelFormat == .rgba8Unorm ? 0 : 2
+        for (x, y) in [(797, 580), (735, 595)] {
+            for u in [x, texture.width - x - 1] {
+                let pixel = texture.height - 1 - y - origin.y
+                let index = pixel * stride + (u - origin.x) * 4
+                XCTAssertGreaterThan(data[index + red], 86)
+                XCTAssertGreaterThan(data[index + 1], 198)
+                XCTAssertGreaterThan(data[index + 2 - red], 172)
+                XCTAssertLessThan(data[index + 3], 90)
+            }
+        }
+        for x in [742, 1305] {
+            XCTAssertEqual(data[(texture.height - 1 - 618 - origin.y) * stride + (x - origin.x) * 4 + 3], 255)
+        }
+    }
+
     @MainActor
     func testBundledHumanRendersFromBothSidesAndWalksInTheActualWorld() throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
@@ -443,6 +570,7 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         XCTAssertEqual(response.width, detail.width)
         XCTAssertEqual(response.height, detail.height)
         XCTAssertTrue([MTLPixelFormat.rgba8Unorm, .bgra8Unorm].contains(response.pixelFormat))
+        try checkLidMap(response)
         XCTAssertNil(body.skinResponse)
         XCTAssertEqual(CharacterSurfaceUniforms(skin).hasSkinResponse, 1)
         XCTAssertEqual(CharacterSurfaceUniforms(body).hasSkinResponse, 0)
@@ -502,6 +630,24 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         XCTAssertLessThan(zip(open, again).filter { abs(Int($0) - Int($1)) > 8 }.count, closedChange / 10)
         paused.update(time: 2.625, seconds: 0, traveller: pose, gaze: .ahead)
         XCTAssertNil(paused.eyelids)
+        // Replay the same instant with only the cheek absorption changed.
+        // Pixel order here is BGRA8 before the PNG conversion.
+        hold.blush = 1
+        paused.update(time: 6.625, seconds: 0, traveller: pose, gaze: .ahead, drape: hold)
+        let cheeks = try capture(paused, device: device, eye: SIMD3(0.12,1.64,-0.72), target: SIMD3(0,1.55,0),
+                                 name: "LiQingran_cheeks")
+        var warmer = 0
+        for i in stride(from: 0, to: cheeks.count, by: 4) {
+            if Int(again[i+1]) - Int(cheeks[i+1]) > 6 && cheeks[i+2] >= again[i+2] { warmer += 1 }
+        }
+        XCTAssertGreaterThan(warmer, 500)
+        XCTAssertLessThan(warmer, cheeks.count / 16)
+        hold.blush = 0
+        paused.update(time: 6.625, seconds: 0, traveller: pose, gaze: .ahead, drape: hold)
+        XCTAssertEqual(paused.blush, 0)
+        let recovered = try capture(paused, device: device, eye: SIMD3(0.12,1.64,-0.72), target: SIMD3(0,1.55,0),
+                                    name: "LiQingran_colour_restored")
+        XCTAssertTrue(again == recovered, "The portrait retained a previous shot's colour")
         hold.awakening = 1
         paused.update(time: 6.625, seconds: 0, traveller: pose, gaze: .ahead, drape: hold)
         let radiant = try capture(paused, device: device, eye: SIMD3(0.12,1.64,-0.72), target: SIMD3(0,1.55,0),

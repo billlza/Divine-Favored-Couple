@@ -1,0 +1,156 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "reversed_rite.start.inspect",
+      "position": {
+        "x": -5.317,
+        "y": 13.099,
+        "z": 49.73
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循声",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "reversed_rite.start"
+    },
+    {
+      "id": "reversed_rite.drain.inspect",
+      "position": {
+        "x": -1.317,
+        "y": 15.34,
+        "z": 24.91
+      },
+      "radius": 5.313,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "俯看水渠",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "reversed_rite.drain"
+    },
+    {
+      "id": "reversed_rite.warning.inspect",
+      "position": {
+        "x": -0.11,
+        "y": 16.464,
+        "z": 16.137
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "止步",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "reversed_rite.warning"
+    },
+    {
+      "id": "reversed_rite.seal.inspect",
+      "position": {
+        "x": 1.03,
+        "y": 16.711,
+        "z": 8.17
+      },
+      "radius": 6.719,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他掐诀",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "reversed_rite.seal"
+    },
+    {
+      "id": "reversed_rite.flee.inspect",
+      "position": {
+        "x": 1.137,
+        "y": 16.48,
+        "z": 3.71
+      },
+      "radius": 4.93,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "避开裂缝",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "reversed_rite.flee"
+    },
+    {
+      "id": "reversed_rite.offer.inspect",
+      "position": {
+        "x": 1.113,
+        "y": 16.747,
+        "z": -3.911
+      },
+      "radius": 6.713,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他托刀",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "reversed_rite.offer"
+    },
+    {
+      "id": "reversed_rite.bow.inspect",
+      "position": {
+        "x": 1.013,
+        "y": 16.363,
+        "z": -8.371
+      },
+      "radius": 6.637,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他叩拜",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "reversed_rite.bow"
+    },
+    {
+      "id": "reversed_rite.watch.inspect",
+      "position": {
+        "x": 1.711,
+        "y": 16.48,
+        "z": -18.151
+      },
+      "radius": 6.91,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望石坪",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "reversed_rite.watch"
+    },
+    {
+      "id": "reversed_rite.cost.inspect",
+      "position": {
+        "x": 4.313,
+        "y": 16.711,
+        "z": -33.37
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "翻阅手记",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "reversed_rite.cost"
+    },
+    {
+      "id": "reversed_rite.out.inspect",
+      "position": {
+        "x": 1.731,
+        "y": 20.414,
+        "z": -65.137
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "再望山下",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "reversed_rite.out"
+    }
+  ]
+}

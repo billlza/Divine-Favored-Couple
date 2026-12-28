@@ -1,0 +1,48 @@
+{
+  "version": 3,
+  "id": "hunt_briefing",
+  "spawn": {
+    "x": 3.81,
+    "distance": -44.617
+  },
+  "pavingStartsAt": -34,
+  "roofs": [
+    {
+      "near": -29.6,
+      "far": -13.307,
+      "height": 8.817
+    },
+    {
+      "near": -13.3,
+      "far": 17.173,
+      "height": 10.814
+    },
+    {
+      "near": 17.18,
+      "far": 39.417,
+      "height": 8.991
+    }
+  ],
+  "stations": [
+    {"distance": -49, "left": 1.253, "right": 7.087, "height": 2.91, "district": "斩妖司 · 门庭"},
+    {"distance": -39, "left": 1.087, "right": 5.707, "height": 3.91},
+    {"distance": -33, "left": 0.02, "right": 4.36, "height": 5.11},
+    {"distance": -29, "left": -1.499, "right": 2.421, "height": 5.11, "district": "斩妖司 · 门厅"},
+    {"distance": -22, "left": -2.821, "right": 0.919, "height": 5.11},
+    {"distance": -15, "left": -2.691, "right": 0.729, "height": 5.11},
+    {"distance": -11, "left": -2.263, "right": 0.917, "height": 5.11, "district": "会议厅 · 后排"},
+    {"distance": -5, "left": -2.037, "right": 1.183, "height": 5.11},
+    {"distance": 1, "left": -2.0, "right": 1.54, "height": 5.11},
+    {"distance": 5, "left": -1.787, "right": 1.841, "height": 5.11, "district": "会议厅 · 溙山图"},
+    {"distance": 9, "left": -2.061, "right": 1.693, "height": 5.11},
+    {"distance": 13, "left": -2.433, "right": 1.001, "height": 5.11},
+    {"distance": 16, "left": -2.534, "right": 0.498, "height": 5.11, "district": "会议厅 · 侧门"},
+    {"distance": 21, "left": -2.484, "right": 0.342, "height": 5.11},
+    {"distance": 26, "left": -1.101, "right": 2.335, "height": 5.11, "district": "天桥 · 旧事"},
+    {"distance": 33, "left": -0.223, "right": 3.637, "height": 5.11},
+    {"distance": 39, "left": 0.398, "right": 3.864, "height": 5.11},
+    {"distance": 44, "left": 0.811, "right": 4.443, "height": 5.11, "district": "廊外 · 出发"},
+    {"distance": 49, "left": -0.287, "right": 4.653, "height": 5.11},
+    {"distance": 56, "left": -0.976, "right": 4.318, "height": 5.11}
+  ]
+}

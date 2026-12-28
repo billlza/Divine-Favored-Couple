@@ -101,6 +101,11 @@ final class JourneyClothTests: XCTestCase {
         XCTAssertEqual(JourneyMorph.Purpose.garment(for: .arenaFinal), .collapse)
         XCTAssertNil(JourneyMorph.Purpose.garment(for: .swordTomb))
         try clip().validateBows(fps: 24)
+        XCTAssertEqual(JourneyMorph.Purpose.garment(for: .reversedRite), .offering)
+        try clip(bows: 1, rise: false).validateBows(fps: 24, offering: true)
+        for invalid in [clip(bows: 1), clip(bows: 2, rise: false), clip(bows: 1, hold: 0, rise: false)] {
+            XCTAssertThrowsError(try invalid.validateBows(fps: 24, offering: true))
+        }
         for invalid in [clip(bows: 2), clip(bows: 4), clip(hold: 1), clip(rise: false)] {
             XCTAssertThrowsError(try invalid.validateBows(fps: 24))
         }

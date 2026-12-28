@@ -1,0 +1,106 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "auction.camp",
+      "lines": [
+        {
+          "id": "auction.camp.note",
+          "speaker": "山路",
+          "text": "顺着路旁的照明灯再走一程，就能看见在山间聚拢的人群。"
+        }
+      ]
+    },
+    {
+      "id": "auction.truck",
+      "lines": [
+        {
+          "id": "auction.truck.note",
+          "speaker": "人间路",
+          "text": "车辙沿石坡而上。山口停着车，营地的人都往帐边去了。"
+        }
+      ]
+    },
+    {
+      "id": "auction.case",
+      "lines": [
+        {
+          "id": "auction.case.note",
+          "speaker": "修行资源",
+          "text": "几名升仙者连随身家当都拿了出来。平日里修行资源多半要拿东西来换，再多的钱也未必买得到。"
+        }
+      ]
+    },
+    {
+      "id": "auction.cost",
+      "lines": [
+        {
+          "id": "auction.cost.note",
+          "speaker": "开价",
+          "text": "陈怀安要的是钱。几名升仙者一时没转过弯来，世家和斩妖司的人倒是喜出望外。"
+        }
+      ]
+    },
+    {
+      "id": "auction.glance",
+      "lines": [
+        {
+          "id": "auction.glance.note",
+          "speaker": "两难",
+          "text": "升仙者用钱的地方，大多是添置日用品。算起手头的钱来，反倒犯了难。"
+        }
+      ]
+    },
+    {
+      "id": "auction.decision",
+      "lines": [
+        {
+          "id": "auction.decision.note",
+          "speaker": "心意已决",
+          "text": "陈怀安抹了抹眼角，抬手点向王德彪。灌注功力的机会，他打算卖给这个人。"
+        }
+      ]
+    },
+    {
+      "id": "auction.bidder",
+      "lines": [
+        {
+          "id": "auction.bidder.note",
+          "speaker": "还想加价",
+          "text": "做人工智能生意的那位急了。他原本还想加价，眼前却已经定了人选。"
+        }
+      ]
+    },
+    {
+      "id": "auction.name",
+      "lines": [
+        {
+          "id": "auction.name.note",
+          "speaker": "王德彪",
+          "text": "王德彪得到了灌注功力的机会。至于升仙柱究竟会给人带来什么，眼下还看不出来。"
+        }
+      ]
+    },
+    {
+      "id": "auction.trail",
+      "lines": [
+        {
+          "id": "auction.trail.note",
+          "speaker": "余声",
+          "text": "从坡上的弯道回望，车灯还能照见帐篷的外沿。"
+        }
+      ]
+    },
+    {
+      "id": "auction.out",
+      "lines": [
+        {
+          "id": "auction.out.note",
+          "speaker": "下山",
+          "text": "帐中的声音小了，隔一段山路才见一盏灯。"
+        }
+      ]
+    }
+  ]
+}

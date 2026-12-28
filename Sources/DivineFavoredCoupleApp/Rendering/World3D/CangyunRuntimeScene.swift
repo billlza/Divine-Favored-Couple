@@ -75,10 +75,16 @@ struct CangyunRuntimeScene {
     /// A binding batch shares one material, one matrix buffer and one object
     /// state. Its meshes keep their own triangle ranges and visibility trees.
     struct Batch {
+        enum Visibility {
+            case whole
+            case instances([WalkGrove])
+            case indices([WalkGrove])
+        }
+
         struct Draw {
             let part: Int
             let placements: Range<Int>
-            let groves: [WalkGrove]
+            let visibility: Visibility
         }
         let part: Int
         let matrices: MTLBuffer
@@ -94,13 +100,28 @@ struct CangyunRuntimeScene {
             }
             for draw in draws {
                 let mesh = parts[draw.part]
-                func submit(_ range: Range<Int>) {
-                    encoder.drawIndexedPrimitives(type: .triangle, indexCount: mesh.count, indexType: .uint32,
-                        indexBuffer: indices, indexBufferOffset: mesh.start * MemoryLayout<UInt32>.stride,
-                        instanceCount: range.count, baseVertex: 0, baseInstance: draw.placements.lowerBound + range.lowerBound)
+                let entire = mesh.start..<(mesh.start + mesh.count)
+                func submit(_ selection: Range<Int>, _ instances: Range<Int>) {
+                    encoder.drawIndexedPrimitives(type: .triangle, indexCount: selection.count, indexType: .uint32,
+                        indexBuffer: indices, indexBufferOffset: selection.lowerBound * MemoryLayout<UInt32>.stride,
+                        instanceCount: instances.count, baseVertex: 0, baseInstance: instances.lowerBound)
                 }
-                if let frustum, !draw.groves.isEmpty { frustum.visible(draw.groves, draw: submit) }
-                else { submit(0..<draw.placements.count) }
+                // The sun depth pass has no camera frustum. Off-screen
+                // branches and roofs continue to cast complete shadows.
+                guard let frustum else {
+                    submit(entire, draw.placements)
+                    continue
+                }
+                switch draw.visibility {
+                case .whole: submit(entire, draw.placements)
+                case .instances(let groups):
+                    frustum.visible(groups) { visible in
+                        let start = draw.placements.lowerBound + visible.lowerBound
+                        submit(entire, start..<(start + visible.count))
+                    }
+                case .indices(let groups):
+                    frustum.visible(groups) { submit($0, draw.placements) }
+                }
             }
         }
     }
@@ -139,6 +160,9 @@ struct CangyunRuntimeScene {
                 dummyPosition: SIMD3<Float>? = nil, swordLamps: SwordLamps = .init()) {
         var nearFrame = daylight.frame(projection: viewProjection, eye: eye, time: time)
         nearFrame.water = water.uniform
+        if route == .silentPeak {
+            nearFrame.region.temperMoonlight(at: event?.originAndAge.w ?? 0)
+        }
         if let event {
             nearFrame.region.key.w = Float(event.action.rawValue)
             nearFrame.region.event = event.originAndAge
@@ -146,6 +170,13 @@ struct CangyunRuntimeScene {
             nearFrame.region.lightUnderClouds()
             switch route {
             case .skyTrace: nearFrame.region.traceWind()
+            case .dragonLake: nearFrame.region.lightFromSeal()
+            case .summitPost:
+                if let actor, let rotor = daylight.motion?.cabin {
+                    let floor = actor.pose[rotor] * SIMD4(event.originAndAge.x, event.originAndAge.y, event.originAndAge.z, 1)
+                    nearFrame.region.event = [floor.x, floor.y, floor.z, event.originAndAge.w]
+                }
+            case .soulBloom: nearFrame.region.cocoonRadius = 10  // Three zhang at the scale of the courtyard.
             case .executionDais: nearFrame.region.plumeRadii.x = 30.17
             case .lotusSea: nearFrame.region.plumeRadii.y = 86
             case .centuryAvenue: nearFrame.region.plumeRadii.z = 53.7
@@ -153,7 +184,10 @@ struct CangyunRuntimeScene {
             default: break
             }
         }
+        // The fixed source is dormant before entering the chapter as well.
+        if route == .reversedRite { nearFrame.region.lightFromRite() }
         if let actor {
+            daylight.motion?.followFlame(&nearFrame.region, pose: actor.pose)
             nearFrame.escortGround = actor.contact
             nearFrame.backGround = actor.back
             if let lamp {
@@ -162,7 +196,11 @@ struct CangyunRuntimeScene {
         }
         let contacts: [ChapterFooting.Contact]
         if let marks = daylight.motion?.soles, let actor {
-            contacts = marks.map { $0.contact(pose: actor.pose) }
+            contacts = marks.compactMap { mark in
+                let coverage = actor.opacity(for: .sequence, track: mark.track)
+                guard coverage > 0 else { return nil }
+                return mark.contact(pose: actor.pose, coverage: coverage)
+            }
         } else {
             contacts = []
         }
@@ -190,16 +228,16 @@ struct CangyunRuntimeScene {
             let position = renderer.modelMatrix.columns.3
             return SIMD3(position.x, position.y, position.z)
         }
-        var drawingHair = false
+        var layer: JourneySurface.Layer?
         for batch in batches {
             let part = parts[batch.part], material = materials[part.material]
-            if !drawingHair, material.journeySurface == .fineHair, let pass = daylight.fineHair {
+            if let next = material.journeySurface.layer, layer != next, let pass = daylight.blend[next] {
                 encoder.setRenderPipelineState(pass.pipeline)
                 encoder.setDepthStencilState(pass.depth)
-                drawingHair = true
+                layer = next
             }
             let diffuse: MTLTexture
-            if material.journeySurface == .water {
+            if material.journeySurface.isWater {
                 switch water {
                 case .reflected: continue
                 case .surface(let channel): diffuse = channel.image
@@ -249,7 +287,7 @@ struct CangyunRuntimeScene {
             batch.encode(encoder, parts: parts, indices: indices,
                          frustum: material.journeySurface.movesBeyondBounds ? nil : frustum, pose: actor?.pose ?? [])
         }
-        if drawingHair {
+        if layer != nil {
             encoder.setRenderPipelineState(daylight.geometry)
             encoder.setDepthStencilState(daylight.depth)
         }
@@ -319,6 +357,8 @@ struct CangyunRuntimeScene {
         let faceGuard: ArenaFaceGuard.Fitting?
         let cloth: JourneyMorph.Binding?
         let expression: JourneyMorph.Binding?
+        let companionCloth: JourneyMorph.Binding?
+        let companionExpression: JourneyMorph.Binding?
         let sourceRouteSHA256: String?
         let shaded: Bool?
         let vertexStride: Int
@@ -388,8 +428,17 @@ struct CangyunRuntimeScene {
         guard regional == (route != nil && route != .pingxi) else { throw LoadError.invalidAsset }
         if let lighting = manifest.lighting {
             try lighting.validate()
+            if route == .emberArm {
+                guard lighting.landmarkCount == 1, let lamp = lighting.lamps.first, abs(lamp.w - 1.913) < 0.001
+                else { throw LoadError.invalidAsset }
+            }
+            if route == .reversedRite {
+                guard lighting.landmarkCount == 1, let source = lighting.lamps.first,
+                      simd_distance(source, [5.86, 16.003, -0.942, 4.317]) < 0.001
+                else { throw LoadError.invalidAsset }
+            }
             let requiresMist = switch route {
-            case .swordMist, .pingxiFlight, .lingxi, .lingxiStorm, .danRuins, .yaochiGarden, .yaochiElixir: true
+            case .swordMist, .pingxiFlight, .lingxi, .lingxiStorm, .danRuins, .yaochiGarden, .yaochiElixir, .silentPeak: true
             default: false
             }
             guard let walkway, manifest.sourceRouteSHA256 == walkway.sourceDigest,
@@ -501,13 +550,25 @@ struct CangyunRuntimeScene {
         }
         let cue = route.flatMap { ChapterPerformance.cue(for: $0) }
         let tracks = Set(manifest.parts.compactMap(\.track))
-        guard (route == .tianquan) == (manifest.motion?.heroine != nil) else { throw LoadError.invalidAsset }
+        guard (route?.armature != nil) == (manifest.motion?.heroine != nil) else { throw LoadError.invalidAsset }
         try manifest.validateIndexedPalette()
         if let motion = manifest.motion {
-            try motion.heroine?.validate()
+            if let required = route?.armature, let take = motion.heroine {
+                try take.validate(expecting: required)
+            }
             guard let cue, cue.action == .sequence, manifest.version == 3 else { throw LoadError.invalidAsset }
             try motion.validate(duration: cue.duration, used: tracks, route: walkway)
             try motion.validatePlayback()
+            if route == .summitPost {
+                guard let cabin = motion.cabin,
+                      simd_distance(motion.tracks[cabin].pivot, cue.origin) < 0.001,
+                      materials.contains(where: { $0.journeySurface == .ridgeGrass })
+                else { throw LoadError.invalidAsset }
+            }
+            if !cue.intermissions.isEmpty {
+                guard let samples = motion.tracks.first?.samples else { throw LoadError.invalidAsset }
+                _ = try cue.intervals(fps: motion.fps, sampleCount: samples.count)
+            }
             if let breach = manifest.lighting?.breach {
                 guard breach.w < cue.duration, simd_distance(motion.focus, cue.origin) < 0.001 else {
                     throw LoadError.invalidAsset
@@ -539,6 +600,22 @@ struct CangyunRuntimeScene {
             if manifest.cloth != nil && part.anchor == .sequence && material.journeySurface.hasWindWeights {
                 throw LoadError.invalidAsset
             }
+            if material.journeySurface == .silkVeil || material.journeySurface == .dragonThread {
+                guard route == .soulBloom, part.anchor == .sequence, material.texture == nil,
+                      material.detail == nil, material.reflection == nil, material.response.z == 0
+                else { throw LoadError.invalidAsset }
+            }
+            if material.journeySurface == .rotorSweep {
+                guard route == .summitPost, part.anchor == .sequence, material.texture == nil,
+                      let track = part.track, let tracks = manifest.motion?.tracks, tracks.indices.contains(track),
+                      ["Lift rotor | shaft", "Tail rotor | shaft"].contains(tracks[track].name),
+                      material.detail == nil, material.reflection == nil, material.response.z == 0
+                else { throw LoadError.invalidAsset }
+            }
+            if material.journeySurface == .ridgeGrass {
+                guard route == .summitPost, part.anchor == nil,
+                      material.texture == nil, material.response.z == 0 else { throw LoadError.invalidAsset }
+            }
             if material.journeySurface == .fineHair {
                 let range = part.firstIndex..<(part.firstIndex + part.indexCount)
                 guard part.anchor == .sequence, material.texture == nil, material.detail == nil,
@@ -560,7 +637,22 @@ struct CangyunRuntimeScene {
             return Part(anchor: part.anchor, track: part.track, glance: glance, blink: blink, start: part.firstIndex,
                         count: part.indexCount, material: part.material)
         }
-        let morph = try JourneyMorph(cloth: manifest.cloth, expression: manifest.expression, route: route,
+        if route == .soulBloom {
+            guard let joints = manifest.motion?.tracks else { throw LoadError.invalidAsset }
+            let cocoon = parts.filter { materials[$0.material].journeySurface == .silkVeil }
+            let currents = parts.filter { materials[$0.material].journeySurface == .dragonThread }
+            guard cocoon.count == 1, currents.count == 2,
+                  let film = cocoon.first, let axis = film.track, joints.indices.contains(axis),
+                  joints[axis].name == "Cocoon | rise", materials[film.material].emission == .zero,
+                  let spin = currents.first?.track, joints.indices.contains(spin),
+                  joints[spin].name == "Cocoon | tail to head",
+                  currents.allSatisfy({ $0.track == spin && simd_reduce_min(materials[$0.material].emission) > 0 }),
+                  Set(currents.map { materials[$0.material].emission }).count == 2
+            else { throw LoadError.invalidAsset }
+        }
+        let morph = try JourneyMorph(cloth: manifest.cloth, expression: manifest.expression,
+                                     companionCloth: manifest.companionCloth,
+                                     companionExpression: manifest.companionExpression, route: route,
                                      motion: manifest.motion, parts: parts, vertices: data, indices: indexData,
                                      device: device)
         guard parts.contains(where: { $0.anchor == .flyingSword }) == (walkway?.flight != nil) else {
@@ -678,17 +770,25 @@ struct CangyunRuntimeScene {
             throw LoadError.invalidAsset
         }
         var river: RiverReflection?
-        if route == .mountainPatrol {
-            let water = parts.indices.filter { materials[parts[$0].material].journeySurface == .water }
+        let channelSurface: JourneySurface? = switch route {
+        case .mountainPatrol, .spiritSight: .water
+        case .dragonLake: .lakeDepth
+        case .quietReply: .shallowPond
+        default: nil
+        }
+        if let channelSurface {
+            let water = parts.indices.filter { materials[parts[$0].material].journeySurface.isWater }
             guard water.count == 1, let id = water.first, parts[id].anchor == nil,
                   let placements = grouped[id], placements.count == 1, let channel = placements.first,
                   simd_equal(channel.matrix, matrix_identity_float4x4) else { throw LoadError.invalidAsset }
             let part = parts[id]
             let surface = materials[part.material]
-            guard surface.texture == nil, surface.reflection == nil, surface.detail == nil
+            guard surface.journeySurface == channelSurface,
+                  surface.texture == nil, surface.reflection == nil, surface.detail == nil
             else { throw LoadError.invalidAsset }
             let bounds = try layout.bounds(vertices: data, indices: indexData, range: part.start..<(part.start+part.count))
-            river = try RiverReflection(bounds: bounds, device: device, format: colorFormat)
+            river = try RiverReflection(bounds: bounds, device: device, format: colorFormat,
+                                        displaced: surface.journeySurface == .lakeDepth)
         }
         var springImpact: SIMD3<Float>?
         for (id, part) in parts.enumerated() where materials[part.material].surface == .pool {
@@ -705,14 +805,13 @@ struct CangyunRuntimeScene {
         // Only static, repeated props can share bindings. Keep the authored
         // order of singletons, moving anchors, portraits and probe surfaces.
         var bins: [[Int]] = []
-        var fineHair: [[Int]] = []
+        var translucent = Array(repeating: [[Int]](), count: JourneySurface.Layer.allCases.count)
         var binsByMaterial: [Int: Int] = [:]
         for (id, instances) in grouped.sorted(by: { $0.key < $1.key }) {
             let part = parts[id]
-            // Thin locks blend against the completed opaque image. Keep
-            // their authoring order stable and their depth writes off.
-            if materials[part.material].journeySurface == .fineHair {
-                fineHair.append([id])
+            // Keep each composited surface as an independent, ordered draw.
+            if let layer = materials[part.material].journeySurface.layer {
+                translucent[layer.rawValue].append([id])
                 continue
             }
             let shared = layout == .painted && instances.count > 1 && part.anchor == nil
@@ -724,7 +823,7 @@ struct CangyunRuntimeScene {
                 bins.append([id])
             }
         }
-        let batches = try (bins + fineHair).map { ids in
+        let batches = try (bins + translucent.flatMap { $0 }).map { ids in
             var models: [simd_float4x4] = []
             var draws: [Batch.Draw] = []
             for id in ids {
@@ -736,15 +835,23 @@ struct CangyunRuntimeScene {
                         throw LoadError.invalidAsset
                     }
                 }
-                var groves: [WalkGrove] = []
+                var visibility = Batch.Visibility.whole
+                let range = mesh.start..<(mesh.start + mesh.count)
                 if layout == .painted && transforms.count > 1 {
-                    let range = mesh.start..<(mesh.start + mesh.count)
                     let bounds = try layout.bounds(vertices: data, indices: indexData, range: range)
-                    groves = try WalkGrove.partition(&transforms, bounds: bounds, wind: material.response.z)
+                    visibility = .instances(try WalkGrove.partition(&transforms, bounds: bounds, wind: material.response.z))
+                } else if regional, layout == .painted, let placement = transforms.first,
+                          mesh.anchor == nil, mesh.glance == nil, mesh.blink == nil,
+                          !material.horizon, material.reflection == nil, let travel = material.journeySurface.sectionTravel {
+                    let groups = try WalkGrove.sections(indices: range, placement: placement, wind: material.response.z,
+                                                        travel: travel) {
+                        try layout.bounds(vertices: data, indices: indexData, range: $0)
+                    }
+                    if !groups.isEmpty { visibility = .indices(groups) }
                 }
                 let start = models.count
                 models.append(contentsOf: transforms)
-                draws.append(.init(part: id, placements: start..<models.count, groves: groves))
+                draws.append(.init(part: id, placements: start..<models.count, visibility: visibility))
             }
             let buffer = models.withUnsafeBytes { values -> MTLBuffer? in
                 guard let base = values.baseAddress else { return nil }

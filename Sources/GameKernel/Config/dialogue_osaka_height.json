@@ -1,0 +1,106 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "osaka_height.start",
+      "lines": [
+        {
+          "id": "osaka_height.start.note",
+          "speaker": "大阪",
+          "text": "远离华区，目光转向大阪的一处大厦顶端。"
+        }
+      ]
+    },
+    {
+      "id": "osaka_height.duct",
+      "lines": [
+        {
+          "id": "osaka_height.duct.note",
+          "speaker": "机房外",
+          "text": "风声在检修道上回旋，遮过了底下城市的喧闹。"
+        }
+      ]
+    },
+    {
+      "id": "osaka_height.roof",
+      "lines": [
+        {
+          "id": "osaka_height.roof.note",
+          "speaker": "高楼",
+          "text": "大厦之巅，茨木童子的本体还在。"
+        }
+      ]
+    },
+    {
+      "id": "osaka_height.cracks",
+      "lines": [
+        {
+          "id": "osaka_height.cracks.note",
+          "speaker": "裂纹",
+          "text": "茨木童子低头看着自己身上的裂痕，脸色难看。"
+        }
+      ]
+    },
+    {
+      "id": "osaka_height.hand",
+      "lines": [
+        {
+          "id": "osaka_height.hand.note",
+          "speaker": "化身",
+          "text": "华区那一拳击碎了它的化身，连这里也留下了痕迹。"
+        }
+      ]
+    },
+    {
+      "id": "osaka_height.outlook",
+      "lines": [
+        {
+          "id": "osaka_height.outlook.note",
+          "speaker": "轻敌",
+          "text": "它过去轻看了华区的修行者。击碎化身的，竟只是当地斩妖师中的一员。"
+        }
+      ]
+    },
+    {
+      "id": "osaka_height.return",
+      "lines": [
+        {
+          "id": "osaka_height.return.note",
+          "speaker": "复苏",
+          "text": "这次交手让它意识到，华区灵气复苏的背后，还有漫长的历史和庞大的神系。"
+        }
+      ]
+    },
+    {
+      "id": "osaka_height.spire",
+      "lines": [
+        {
+          "id": "osaka_height.spire.note",
+          "speaker": "塔架",
+          "text": "红灯亮起又熄灭，风从塔架之间穿过。"
+        }
+      ]
+    },
+    {
+      "id": "osaka_height.bridge",
+      "lines": [
+        {
+          "id": "osaka_height.bridge.note",
+          "speaker": "连廊",
+          "text": "高处车声已经很远，河道两边的光一盏接着一盏。"
+        }
+      ]
+    },
+    {
+      "id": "osaka_height.out",
+      "lines": [
+        {
+          "id": "osaka_height.out.note",
+          "speaker": "彼岸",
+          "text": "回望大厦，夜风里只剩下那道身影。"
+        }
+      ]
+    }
+  ]
+}

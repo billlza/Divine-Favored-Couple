@@ -13,13 +13,17 @@ from movement import FPS
 from garment import smooth
 
 
+def shot_limit(scene):
+    return {"dragon_lake": 4, "returned_gift": 3, "spirit_sight": 3, "ember_arm": 3}.get(scene["district"], 2)
+
+
 def dolly(note, pose, *, span=None):
     scene = bpy.context.scene
     key = scene["district"] + "." + note
     if not any(obj.get("note") == key for obj in scene.objects):
         raise ValueError(f"No field note for {key}")
     existing = [c["replay"] for c in scene.objects if "replay" in c]
-    if key in existing or len(existing) >= 2:
+    if key in existing or len(existing) >= shot_limit(scene):
         raise ValueError(f"Repeated or excess replay lens: {key}")
     first, last = scene.frame_start, scene.frame_end
     if span is not None:
@@ -102,7 +106,8 @@ def takes(scene):
     cameras = [c for c in scene.objects if "replay" in c]
     if not cameras:
         return []
-    if len(cameras) > 2 or len({c["replay"] for c in cameras}) != len(cameras):
+    limit = shot_limit(scene)
+    if len(cameras) > limit or len({c["replay"] for c in cameras}) != len(cameras):
         raise ValueError("Repeated or excess replay camera")
     result = []
     expected = scene.frame_start

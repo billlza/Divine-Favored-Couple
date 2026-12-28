@@ -77,85 +77,169 @@ struct ChapterReplay: Sendable {
     private let fps: Float
     private let firstTick: Int
 
-    /// Fixed inspections and the moving lens share the validated chapter
-    /// clock. A route with an intermission can be read independently on
-    /// either side of the pass without moving the player between notes.
+    private struct Shot {
+        let id: String
+        let title: String
+        let fixed: Bool
+
+        init(_ id: String, _ title: String, fixed: Bool = false) {
+            self.id = id
+            self.title = title
+            self.fixed = fixed
+        }
+    }
+
+    private static func shots(for route: CangyunWalkRoute.ID) -> [Shot] {
+        switch route {
+        case .bloodKiln: [.init("blood_kiln.camera", "观看直播", fixed: true)]
+        case .sectSendoff: [.init("sect_sendoff.words", "回看殿前叮嘱", fixed: true)]
+        case .ruins: [.init("ruins.cells", "回看牢门开启")]
+        case .sectStandoff: [.init("sect_standoff.return", "回看宗主归来")]
+        case .yaochiCell: [.init("yaochi_cell.look", "回看隔栏对质")]
+        case .yaochiFurnace: [.init("yaochi_furnace.dust", "回看试丹")]
+        case .danRuins: [.init("dan_ruins.thanks", "回看三叩首")]
+        case .soulBloom: [
+            .init("soul_bloom.roots", "回看灵兰护根"),
+            .init("soul_bloom.cocoon", "回看龙气入茧")
+        ]
+        case .huntBriefing: [
+            .init("hunt_briefing.chart", "回看白板挂图")
+        ]
+        case .summitPost: [
+            .init("summit_post.flight", "回看直升机降落"),
+            .init("summit_post.entrance", "回看走进茅屋")
+        ]
+        case .quietReply: [
+            .init("quiet_reply.reply", "回看清然的回答")
+        ]
+        case .arrayEdge: [
+            .init("array_edge.hilt", "回看清然摩挲剑柄"),
+            .init("array_edge.siege", "回看崖顶合围")
+        ]
+        case .silentPeak: [
+            .init("silent_peak.eyelash", "回看近两步"),
+            .init("silent_peak.stillness", "回看月下风停")
+        ]
+        case .intercept: [
+            .init("intercept.news", "回看隔窗密报"),
+            .init("intercept.smile", "回看须下微笑")
+        ]
+        case .dragonLake: [
+            .init("dragon_lake.chain", "回看锁链骤震"),
+            .init("dragon_lake.seal", "回看金盘映夜"),
+            .init("dragon_lake.order", "回看洞口传令"),
+            .init("dragon_lake.eddy", "回看暗涡止战")
+        ]
+        case .returnedGift: [
+            .init("returned_gift.breath", "回看异界初至"),
+            .init("returned_gift.consider", "回看托腮沉吟"),
+            .init("returned_gift.porcelain", "回看却礼还丹")
+        ]
+        case .starChart: [
+            .init("star_chart.vault", "回看星河入盘"),
+            .init("star_chart.palm", "回看以拳击掌")
+        ]
+        case .auction: [
+            .init("auction.cost", "回看只收钱"),
+            .init("auction.decision", "回看点名王德彪")
+        ]
+        case .spiritSight: [
+            .init("spirit_sight.fist", "回看蹙眉示警"),
+            .init("spirit_sight.threads", "回看天眼灵光"),
+            .init("spirit_sight.nose", "回看一摸鼻尖")
+        ]
+        case .reversedRite: [
+            .init("reversed_rite.seal", "回看掐诀地裂"),
+            .init("reversed_rite.offer", "回看双手托刀")
+        ]
+        case .emberArm: [
+            .init("ember_arm.ashes", "回看残火生臂"),
+            .init("ember_arm.scars", "回看双痕噬甲"),
+            .init("ember_arm.blow", "回看一拳破身")
+        ]
+        case .osakaHeight: [
+            .init("osaka_height.cracks", "回看楼顶裂痕"),
+            .init("osaka_height.outlook", "回看夜望华区")
+        ]
+        case .soulVisit: [
+            .init("soul_visit.walk", "回看廊下同行"),
+            .init("soul_visit.parting", "回看神游将尽")
+        ]
+        case .pepperMemory: [.init("pepper_memory.taste", "回看一口故味")]
+        case .rovingHealers: [
+            .init("roving_healers.journey", "回看弟子出谷"),
+            .init("roving_healers.fee", "回看诊后拱手")
+        ]
+        case .hiddenErrand: [.init("hidden_errand.question", "回看问过来意")]
+        case .strangeIngredient: [.init("strange_ingredient.parcel", "回看丹室辨物")]
+        case .jiangeAssembly: [.init("jiange_assembly.welcome", "回看大会开场")]
+        case .lostDisciple: [.init("lost_disciple.choice", "回看谷中追问")]
+        case .skyTrace: [.init("sky_trace.restraint", "回看两道天机")]
+        case .phoenixLitter: [.init("phoenix_litter.curtain", "回看玉瑶掀帘")]
+        case .lingxiStorm: [.init("lingxi_storm.flute", "回看一剑破境")]
+        case .yaochiGarden: [.init("yaochi_garden.visit", "回看雾中相逢")]
+        case .rosyCliff: [.init("rosy_cliff.wounded", "回看崖边探望")]
+        case .yaochiElixir: [
+            .init("yaochi_elixir.procession", "回看白衣托炉"),
+            .init("yaochi_elixir.scent", "回看揭盖辨丹")
+        ]
+        case .council: [
+            .init("council.bottle", "回看堂前议事"),
+            .init("council.awakening", "回看清然破境")
+        ]
+        case .swordTomb: [
+            .init("sword_tomb.request", "回看堂前请命"),
+            .init("sword_tomb.startle", "回看剑冢相遇")
+        ]
+        default: []
+        }
+    }
+
+    /// Every stop uses the same interval for live playback, restoring at
+    /// a checkpoint and replaying the note. The camera stays at the note
+    /// only for fixed inspections. Moving lenses are in timeline order.
     static func plans(scene: CangyunRuntimeScene, takes: [Take]?) throws -> [Self] {
         guard let route = scene.route else {
             guard takes == nil else { throw CangyunRuntimeScene.LoadError.invalidAsset }
             return []
         }
-        let shot: (note: String, title: String, moving: Bool)
-        let opening: (note: String, title: String)?
-        switch route {
-        case .soulVisit: opening = ("soul_visit.walk", "回看廊下同行")
-        case .rovingHealers: opening = ("roving_healers.journey", "回看弟子出谷")
-        case .swordTomb: opening = ("sword_tomb.request", "回看堂前请命")
-        case .yaochiElixir: opening = ("yaochi_elixir.procession", "回看白衣托炉")
-        case .council: opening = ("council.bottle", "回看堂前议事")
-        default: opening = nil
-        }
-        switch route {
-        case .bloodKiln:
+        if route == .bloodKiln {
             guard case .handset = scene.mirror?.source else { throw CangyunRuntimeScene.LoadError.invalidAsset }
-            shot = ("blood_kiln.camera", "观看直播", false)
-        case .sectSendoff: shot = ("sect_sendoff.words", "回看殿前叮嘱", false)
-        case .ruins: shot = ("ruins.cells", "回看牢门开启", true)
-        case .sectStandoff: shot = ("sect_standoff.return", "回看宗主归来", true)
-        case .yaochiCell: shot = ("yaochi_cell.look", "回看隔栏对质", true)
-        case .yaochiFurnace: shot = ("yaochi_furnace.dust", "回看试丹", true)
-        case .danRuins: shot = ("dan_ruins.thanks", "回看三叩首", true)
-        case .soulVisit: shot = ("soul_visit.parting", "回看神游将尽", true)
-        case .pepperMemory: shot = ("pepper_memory.taste", "回看一口故味", true)
-        case .rovingHealers: shot = ("roving_healers.fee", "回看诊后拱手", true)
-        case .hiddenErrand: shot = ("hidden_errand.question", "回看问过来意", true)
-        case .strangeIngredient: shot = ("strange_ingredient.parcel", "回看丹室辨物", true)
-        case .jiangeAssembly: shot = ("jiange_assembly.welcome", "回看大会开场", true)
-        case .lostDisciple: shot = ("lost_disciple.choice", "回看谷中追问", true)
-        case .skyTrace: shot = ("sky_trace.restraint", "回看两道天机", true)
-        case .phoenixLitter: shot = ("phoenix_litter.curtain", "回看玉瑶掀帘", true)
-        case .lingxiStorm: shot = ("lingxi_storm.flute", "回看一剑破境", true)
-        case .yaochiGarden: shot = ("yaochi_garden.visit", "回看雾中相逢", true)
-        case .rosyCliff: shot = ("rosy_cliff.wounded", "回看崖边探望", true)
-        case .yaochiElixir: shot = ("yaochi_elixir.scent", "回看揭盖辨丹", true)
-        case .council: shot = ("council.awakening", "回看清然破境", true)
-        case .swordTomb: shot = ("sword_tomb.startle", "回看剑冢相遇", true)
-        default:
+        }
+        let shots = shots(for: route)
+        guard !shots.isEmpty else {
             guard takes == nil else { throw CangyunRuntimeScene.LoadError.invalidAsset }
             return []
         }
-        let expected: Int? = opening != nil ? 2 : (shot.moving ? 1 : nil)
+        let moving = shots.filter { !$0.fixed }.count
         guard let cue = ChapterPerformance.cue(for: route), cue.action == .sequence, !cue.cycles,
               let motion = scene.daylight.motion, let track = motion.tracks.first,
-              route.hasIndependentHeroine == route.usesChapterPose, motion.heroine == nil,
-              (cue.intermission != nil) == (opening != nil), takes?.count == expected,
-              let walkway = scene.walkway
-        else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+              route.hasIndependentHeroine == route.usesChapterPose,
+              (route.armature != nil) == (motion.heroine != nil),
+              Set(shots.map(\.id)).count == shots.count,
+              moving == 0 ? takes == nil : takes?.count == moving,
+              let walkway = scene.walkway else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+
+        let intervals = try cue.intervals(fps: motion.fps, sampleCount: track.samples.count)
+        guard intervals.count == shots.count else { throw CangyunRuntimeScene.LoadError.invalidAsset }
         let guide = try JourneyGuide(route: walkway)
-        let last = track.samples.count - 1
-        func plan(_ id: String, _ title: String, distance: Float, lens: Take?, frames: ClosedRange<Int>) throws -> Self {
-            guard scene.inspections[id] != nil, cue.range.contains(distance),
-                  let note = guide.notes.first(where: { $0.id.rawValue == id })
+        var lenses = (takes ?? []).makeIterator()
+        return try zip(shots, intervals).map { shot, interval in
+            guard scene.inspections[shot.id] != nil,
+                  let note = guide.notes.first(where: { $0.id.rawValue == shot.id })
             else { throw CangyunRuntimeScene.LoadError.invalidAsset }
-            try lens?.validate(noteID: id, length: frames.count,
+            let lens: Take?
+            if shot.fixed {
+                lens = nil
+            } else {
+                guard let take = lenses.next() else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+                lens = take
+            }
+            try lens?.validate(noteID: shot.id, length: interval.frames.count,
                                station: note.item.position, reach: note.item.radius + 6)
-            return Self(route: route, noteID: id, title: title, startDistance: distance,
-                        take: lens, fps: Float(motion.fps), firstTick: frames.lowerBound)
+            return Self(route: route, noteID: shot.id, title: shot.title, startDistance: interval.distance,
+                        take: lens, fps: Float(motion.fps), firstTick: interval.frames.lowerBound)
         }
-        if let opening {
-            guard let pause = cue.intermission, pause.resumeAt > cue.range.lowerBound,
-                  let first = takes?.first, let second = takes?.last
-            else { throw CangyunRuntimeScene.LoadError.invalidAsset }
-            let held = pause.seconds * Float(motion.fps)
-            guard let split = Int(exactly: held), split > 0, split < last
-            else { throw CangyunRuntimeScene.LoadError.invalidAsset }
-            return [
-                try plan(opening.note, opening.title, distance: cue.range.lowerBound,
-                         lens: first, frames: 0...split),
-                try plan(shot.note, shot.title, distance: pause.resumeAt, lens: second, frames: split...last)
-            ]
-        }
-        return [try plan(shot.note, shot.title, distance: cue.range.lowerBound, lens: takes?.first, frames: 0...last)]
     }
 
     func camera(at seconds: Float, inspection: CameraPose) -> CameraPose {

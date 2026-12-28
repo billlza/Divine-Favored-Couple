@@ -49,7 +49,7 @@ def skirt_weights(points, names, drop):
     return result
 
 
-def converted(points, influences, skeleton, names):
+def converted(points, influences, skeleton, names, *, hands=False):
     source = influences.dense(len(skeleton.names))
     weights = np.zeros((len(points), len(names)))
     skirt = np.zeros(len(points))
@@ -61,6 +61,9 @@ def converted(points, influences, skeleton, names):
             weights[:, names.index(target_bone(name))] += source[:, i]
     if skirt.any():
         weights += skirt_weights(points, names, skirt)
+    if hands:
+        from .travel_hands import isolate_fingertips
+        weights = isolate_fingertips(weights, names)
     require(np.allclose(weights.sum(axis=1), 1, atol=1e-7), "Bone remapping dropped influences")
     return skinning.Influences.strongest(weights)
 

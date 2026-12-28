@@ -1,0 +1,66 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "quiet_reply.way",
+      "lines": [
+        {
+          "id": "quiet_reply.way.note",
+          "speaker": "河岸",
+          "text": "沿着花影望去，廊桥一直伸到水榭里。"
+        }
+      ]
+    },
+    {
+      "id": "quiet_reply.vine",
+      "lines": [
+        {
+          "id": "quiet_reply.vine.note",
+          "speaker": "藤影",
+          "text": "垂下来的花串晃了晃。廊那头传来墨书梅的声音。"
+        }
+      ]
+    },
+    {
+      "id": "quiet_reply.reply",
+      "lines": [
+        {
+          "id": "quiet_reply.reply.note",
+          "speaker": "点头",
+          "text": "墨书梅一再确认清然说的师尊是不是剑阁老祖。清然低下头，下巴轻轻点了两下。"
+        }
+      ]
+    },
+    {
+      "id": "quiet_reply.palm",
+      "lines": [
+        {
+          "id": "quiet_reply.palm.note",
+          "speaker": "半句话",
+          "text": "墨书梅吃惊地指着她，话还没说完，清然已经红着脸捂住了她的嘴。"
+        }
+      ]
+    },
+    {
+      "id": "quiet_reply.pool",
+      "lines": [
+        {
+          "id": "quiet_reply.pool.note",
+          "speaker": "水纹",
+          "text": "水纹掠过廊桥的影子，鱼尾在花影下闪了一下。"
+        }
+      ]
+    },
+    {
+      "id": "quiet_reply.return",
+      "lines": [
+        {
+          "id": "quiet_reply.return.note",
+          "speaker": "北岸",
+          "text": "回过头看，水榭藏在藤花和竹叶之间。"
+        }
+      ]
+    }
+  ]
+}

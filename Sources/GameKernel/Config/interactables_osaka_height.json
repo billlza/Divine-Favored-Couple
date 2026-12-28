@@ -1,0 +1,156 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "osaka_height.start.inspect",
+      "position": {
+        "x": -4.717,
+        "y": 70.359,
+        "z": 49.133
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走上大厦",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "osaka_height.start"
+    },
+    {
+      "id": "osaka_height.duct.inspect",
+      "position": {
+        "x": -2.117,
+        "y": 73.52,
+        "z": 33.771
+      },
+      "radius": 5.817,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循风往上",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "osaka_height.duct"
+    },
+    {
+      "id": "osaka_height.roof.inspect",
+      "position": {
+        "x": -0.891,
+        "y": 75.48,
+        "z": 21.713
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "抬头看",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "osaka_height.roof"
+    },
+    {
+      "id": "osaka_height.cracks.inspect",
+      "position": {
+        "x": 1.217,
+        "y": 75.687,
+        "z": 7.91
+      },
+      "radius": 7.137,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "察看本体",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "osaka_height.cracks"
+    },
+    {
+      "id": "osaka_height.hand.inspect",
+      "position": {
+        "x": 0.971,
+        "y": 75.48,
+        "z": 2.41
+      },
+      "radius": 3.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看它低头",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "osaka_height.hand"
+    },
+    {
+      "id": "osaka_height.outlook.inspect",
+      "position": {
+        "x": 1.137,
+        "y": 75.743,
+        "z": -5.437
+      },
+      "radius": 6.871,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向远处",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "osaka_height.outlook"
+    },
+    {
+      "id": "osaka_height.return.inspect",
+      "position": {
+        "x": 0.117,
+        "y": 75.48,
+        "z": -13.311
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "再望楼顶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "osaka_height.return"
+    },
+    {
+      "id": "osaka_height.spire.inspect",
+      "position": {
+        "x": -1.117,
+        "y": 75.48,
+        "z": -24.173
+      },
+      "radius": 5.617,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望塔灯",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "osaka_height.spire"
+    },
+    {
+      "id": "osaka_height.bridge.inspect",
+      "position": {
+        "x": 2.373,
+        "y": 75.48,
+        "z": -45.17
+      },
+      "radius": 6.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "俯瞰城河",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "osaka_height.bridge"
+    },
+    {
+      "id": "osaka_height.out.inspect",
+      "position": {
+        "x": 2.271,
+        "y": 75.48,
+        "z": -65.137
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "离开高处",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "osaka_height.out"
+    }
+  ]
+}

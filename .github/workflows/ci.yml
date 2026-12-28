@@ -58,6 +58,19 @@ jobs:
       cancel-in-progress: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@v7.0.1
+        # The scene-assets job above checks the complete authoring tree.
+        # Both macOS builds consume the full shipped resources and the
+        # checked-in Li Qingran contract, without fetching Docs/Art twice.
+        with:
+          sparse-checkout-cone-mode: true
+          sparse-checkout: |
+            .github
+            Docs/Narrative
+            Engine
+            LiQingran
+            Scripts
+            Sources
+            Tests
       - name: Record toolchain and graphics device
         run: |
           sw_vers

@@ -19,7 +19,7 @@ from surfaces import PALETTE, SCANS
 from movement import rig, controller
 from swatches import DRIFTING, draw_ranges, palette, verify_drift, verify_fitted_cloth
 from drape_checks import DRAPES
-from filaments import pack_strips, share_normals
+from filaments import pack_strips, share_normals, strand_scale
 from garment import fold_corners, is_drape, packet
 from woodland import branches, split_crown
 
@@ -182,6 +182,8 @@ def attachments(scene, tracks):
         for key, block in evaluated_parts(obj, lambda mat: mat.name, overlay=OVERLAY):
             if bone and scene["district"] in DRAPES:
                 verify_fitted_cloth(f"{bone}/{key}", PALETTE[key].finish)
+            if PALETTE[key].finish == "fineHair":
+                block[:, 4] *= strand_scale(linear)
             if PALETTE[key].finish in DRIFTING:
                 verify_drift(f"{obj.name}/{key}", block[:, 4:6].reshape(-1, 3, 2))
             if is_drape(obj):
@@ -293,8 +295,8 @@ def bake(sections, profile):
 def lighting(profile, scene):
     site = profile.site
     source = json.loads((ATLAS / (site.source(profile.name) + ".json")).read_text())
-    sun = np.array(source["sun"])
-    if abs(sun[1]) <= 0.04 or abs(sun[1]) >= 0.999:
+    sun = BASIS @ np.array(site.luminary) if site.luminary else np.array(source["sun"])
+    if not np.isfinite(sun).all() or not .04 < sun[1] / max(float(np.linalg.norm(sun)), 1e-7) < .999:
         raise ValueError("Unsuitable sun inclination")
     lamps = []
     if not site.sky_from:

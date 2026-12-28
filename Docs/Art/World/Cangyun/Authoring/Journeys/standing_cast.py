@@ -39,11 +39,15 @@ def standing(
     prop=None,
     belt="deepBand",
     support=None,
+    pointing=None,
+    adornments=None,
+    suspension=None,
+    hand_fit=None,
 ):
     origin = Vector(origin)
     times = tuple(i / FPS for i in range(1 + round(end * FPS)))
     station = joint(
-        name + " | feet", origin, [(t, ZERO, (0, 0, yaw)) for t in (0, end)]
+        name + " | feet", origin, [(t, ZERO, (0, 0, yaw)) for t in (0, end)], parent=suspension
     )
     rotations = [(t, *pose(t)) for t in times]
     torso = joint(
@@ -70,6 +74,7 @@ def standing(
         trim=edge,
         belt=belt,
         ranked=True,
+        adornments=adornments,
         brocade=True,
         portrait=likeness,
         neck=neck,
@@ -81,9 +86,14 @@ def standing(
     )
     for s in (-1, 1):
         boot = next(o for o in pieces if o.name == f"{name} | boot {s}")
-        boot["sole_marks"] = (0.107 * s, -0.052 + 0.046 * s, 0.006, 0.133 * s)
+        # Suspended figures receive no contact shadow on the valley floor.
+        if suspension is None:
+            boot["sole_marks"] = (0.107 * s, -0.052 + 0.046 * s, 0.006, 0.133 * s)
         label = f"{name} | arm {s:+}"
-        palm = glove(label, s, role=role, gesture="clap" if s == support else "rest")
+        gesture = "indicate" if s == pointing else ("clap" if s == support else "rest")
+        if hand_fit is not None and gesture != "rest":
+            raise ValueError("Custom hand and anatomical gesture are mutually exclusive")
+        palm = hand_fit(label, s, role) if hand_fit else glove(label, s, role=role, gesture=gesture)
         free_hand(
             label,
             origin,
@@ -113,6 +123,7 @@ def close_face(
     formal=False,
     smile=False,
     open_mouth=False,
+    hairstyle=None,
 ):
     def build(name, role, base, neck, height):
         head = Portrait(name, role, base, height, iris="irisGlaze")
@@ -122,7 +133,10 @@ def close_face(
             tied_knot(head, neck)
         else:
             lip_colour(head)
-            jasmine(head, neck, formal=formal)
+            if hairstyle:
+                hairstyle(head, neck)
+            else:
+                jasmine(head, neck, formal=formal)
         if words:
             act(head, neck, end, name, words, brows, smile=smile, astonished=open_mouth)
         head.attach(neck, eyes(blinks, end))

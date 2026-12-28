@@ -32,6 +32,21 @@ public struct CangyunWalkRoute: Sendable {
         case deadSite = "dead_site", linchuan, bloodKiln = "blood_kiln"
         case sectSendoff = "sect_sendoff", zhongzhou, ruins, wilds, sectStandoff = "sect_standoff"
         case rosyCliff = "rosy_cliff", yaochiCell = "yaochi_cell", swordTomb = "sword_tomb"
+        case soulBloom = "soul_bloom"
+        case huntBriefing = "hunt_briefing"
+        case summitPost = "summit_post"
+        case quietReply = "quiet_reply"
+        case arrayEdge = "array_edge"
+        case silentPeak = "silent_peak"
+        case intercept = "intercept"
+        case dragonLake = "dragon_lake"
+        case returnedGift = "returned_gift"
+        case starChart = "star_chart"
+        case auction = "auction"
+        case spiritSight = "spirit_sight"
+        case reversedRite = "reversed_rite"
+        case emberArm = "ember_arm"
+        case osakaHeight = "osaka_height"
         case soulVisit = "soul_visit", pepperMemory = "pepper_memory", rovingHealers = "roving_healers"
         case hiddenErrand = "hidden_errand", strangeIngredient = "strange_ingredient"
         case jiangeAssembly = "jiange_assembly", yaochiFurnace = "yaochi_furnace", lingxiStorm = "lingxi_storm"
@@ -57,7 +72,7 @@ public struct CangyunWalkRoute: Sendable {
             switch self {
             case .mountainPatrol, .qingyunDuel, .tianquan, .ascendantLodge, .wetland, .longteng,
                  .deadSite, .linchuan, .bloodKiln, .sectSendoff, .wilds, .sectStandoff, .rosyCliff,
-                 .yaochiCell, .swordTomb, .soulVisit, .pepperMemory, .rovingHealers, .hiddenErrand,
+                 .yaochiCell, .swordTomb, .soulBloom, .huntBriefing, .summitPost, .quietReply, .arrayEdge, .silentPeak, .intercept, .dragonLake, .returnedGift, .starChart, .auction, .spiritSight, .reversedRite, .emberArm, .osakaHeight, .soulVisit, .pepperMemory, .rovingHealers, .hiddenErrand,
                  .strangeIngredient, .jiangeAssembly, .yaochiFurnace, .lingxiStorm, .lostDisciple,
                  .danRuins, .skyTrace, .phoenixLitter, .council,
                  .yaochiGarden, .yaochiElixir, .shelter, .clearPool, .zhenwu, .tigerSpire, .thunderBasin,

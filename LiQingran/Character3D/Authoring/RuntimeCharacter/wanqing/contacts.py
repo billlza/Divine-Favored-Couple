@@ -585,6 +585,40 @@ def forelock_layers(locks):
     require(first == len(mesh.polygons) and covered == 4, "Unexpected temple fan layout")
     _check_lock_depth(locks, inner, strip)
 
+    # Include the short tips in the backing check. The root and side
+    # overlap tests above compare individual tiers and omit this veil.
+    lining_faces = polygons < lining
+    brow_faces = polygons < lining + len(BROW_COMB) * (COLUMNS - 1) * (ROWS - 1)
+    _check_lock_depth(locks, brow_faces, lining_faces.astype(np.int32))
+
+
+def dressed_guards(mesh):
+    """Recheck the decimated guide axes after the fitted scalp and part.
+
+    The first group of Loose bangs follows the brow comb. Each sample
+    has two padded edges. Their midpoint recovers the moving fibre axis.
+    The longer cheek arcs have a separate section count.
+    """
+    from . import hair_frames
+    from .forelocks import BROW_COMB
+    from .fringe import GUARDS_PER_LOCK, ROWS
+
+    count = GUARDS_PER_LOCK * len(BROW_COMB)
+    samples = len(hair_frames.fringe_samples(ROWS))
+    total = count * samples * 2
+    edges = np.asarray([v.co[:] for v in mesh.data.vertices[:total]])
+    require(len(edges) == total, "Incomplete fitted brow guides")
+    axes = edges.reshape(count, samples, 2, 3).mean(axis=2)
+    segments = np.diff(axes, axis=1)
+    lengths = np.linalg.norm(segments, axis=2)
+    require(lengths.min() > .002, "Collapsed segment on dressed brow guide")
+    tangent = segments / lengths[:, :, None]
+    cosine = (tangent[:, 1:] * tangent[:, :-1]).sum(axis=2)
+    worst = np.unravel_index(cosine.argmin(), cosine.shape)
+    angle = np.degrees(np.arccos(np.clip(cosine[worst], -1., 1.)))
+    require(angle < 30., f"Kink on fitted brow fibre {worst[0]}, joint {worst[1]+1}: {angle:.2f} degrees")
+    print(f"Fitted fringe: {count} guards, tightest turn {angle:.2f} degrees")
+
 
 def fringe(stage):
     """Check both layers of the new fringe over the moving eyelids, with neutral and furrowed brows."""
@@ -607,6 +641,7 @@ def fringe(stage):
         layers = {name: BVHTree.FromObject(stage.objects[name], graph)
                   for name in ("Swept forelocks", "Loose bangs", "Silhouette Locks")}
         forelock_layers(stage.objects["Swept forelocks"].evaluated_get(graph))
+        dressed_guards(stage.objects["Loose bangs"].evaluated_get(graph))
         ears(stage, graph)
         temples = tuple(temple_roots(stage, graph))
         # Only the two root rows enter the scalp where the hair grows out
