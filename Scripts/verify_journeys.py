@@ -16,12 +16,17 @@ from arena_clearance import check_fitting
 from arena_reflection import validate_reflection
 from book import ATLAS, MODELS, SITES, route_file, PathProfile
 from clearance import check_blade_support, check_static, check_terrain, frames, sweep
-from drape_checks import COMPANION_DRAPES, DRAPES, RESPONDENTS, SPEAKERS
+from drape_checks import COMPANION_DRAPES, DRAPES, GRIPS, RESPONDENTS, SPEAKERS
 from filaments import verify_strips
 from swatches import DRIFTING, PLACEMENTS, SLOTS, signature, verify_drift, verify_fitted_cloth
 from sightlines import check_procession_views, check_studies
 from orbit import atlas_shot
+from evidence_checks import CHECKS
+from occlusion_probes import verify_rug
+from hearing_checks import hearing, heirloom
+from vision_checks import check_edge, check_flow
 from journey_layers import FACADES, layer_file
+from transfer_checks import validate_breath, validate_shells, validate_silk, validate_size
 from verify_atlas import SHOTS, check_mesh
 
 APP = ROOT / "Sources/DivineFavoredCoupleApp"
@@ -59,6 +64,24 @@ INSPECTIONS = {
     "dan_ruins": {"dan_ruins.trail", "dan_ruins.ashes", "dan_ruins.thanks"},
     "sword_tomb": {"sword_tomb.request", "sword_tomb.promise", "sword_tomb.startle"},
     "yaochi_furnace": {"yaochi_furnace.again", "yaochi_furnace.kiln", "yaochi_furnace.dust"},
+    "soul_edge": {"soul_edge.recoil", "soul_edge.knot", "soul_edge.missing"},
+    "dragon_breath": {"dragon_breath.tablet", "dragon_breath.spirit", "dragon_breath.meridian"},
+    "jade_report": {"jade_report.question", "jade_report.answer"},
+    "ghost_disc": {"ghost_disc.request", "ghost_disc.refusal", "ghost_disc.disc", "ghost_disc.heir"},
+    "vacant_court": {"vacant_court.owner", "vacant_court.marks"},
+    "wall_strike": {"wall_strike.strike", "wall_strike.breach", "wall_strike.fingers"},
+    "yang_mirror": {"yang_mirror.guard", "yang_mirror.give", "yang_mirror.mirror", "yang_mirror.returning"},
+    "hidden_sign": {"hidden_sign.listen", "hidden_sign.offer", "hidden_sign.rebuke", "hidden_sign.conceal"},
+    "immortal_array": {"immortal_array.smile", "immortal_array.below", "immortal_array.seal"},
+    "silent_news": {"silent_news.tidings", "silent_news.awake", "silent_news.fear"},
+    "closed_city": {"closed_city.tale", "closed_city.listener", "closed_city.cry", "closed_city.vault"},
+    "broken_illusion": {"broken_illusion.name", "broken_illusion.stand", "broken_illusion.cut", "broken_illusion.look", "broken_illusion.search"},
+    "two_lamps": {"two_lamps.kneel", "two_lamps.lamps", "two_lamps.rise", "two_lamps.answer"},
+    "jade_boxes": {"jade_boxes.open", "jade_boxes.reply", "jade_boxes.retort", "jade_boxes.herbs"},
+    "one_use": {"one_use.reward", "one_use.think", "one_use.exit", "one_use.offer"},
+    "twin_manuals": {"twin_manuals.pass", "twin_manuals.arts", "twin_manuals.accept", "twin_manuals.wave"},
+    "four_patients": {"four_patients.first", "four_patients.last", "four_patients.returning", "four_patients.explain"},
+    "crystal_crossing": {"crystal_crossing.orb", "crystal_crossing.glass", "crystal_crossing.pocket", "crystal_crossing.again", "crystal_crossing.quiet", "crystal_crossing.shut", "crystal_crossing.waiting"},
     "yaochi_cell": {"yaochi_cell.voice", "yaochi_cell.bars", "yaochi_cell.look"},
     "rosy_cliff": {"rosy_cliff.guard", "rosy_cliff.found", "rosy_cliff.wounded"},
     "ruins": {"ruins.cells"},
@@ -118,6 +141,24 @@ ANCHORS = {
     "dan_ruins": {"sequence"},
     "sword_tomb": {"sequence"},
     "yaochi_furnace": {"sequence"},
+    "soul_edge": {"sequence"},
+    "dragon_breath": {"sequence"},
+    "jade_report": {"sequence"},
+    "ghost_disc": {"sequence"},
+    "vacant_court": {"sequence"},
+    "wall_strike": {"sequence"},
+    "yang_mirror": {"sequence"},
+    "hidden_sign": {"sequence"},
+    "immortal_array": {"sequence"},
+    "silent_news": {"sequence"},
+    "closed_city": {"sequence"},
+    "broken_illusion": {"sequence"},
+    "two_lamps": {"sequence"},
+    "jade_boxes": {"sequence"},
+    "one_use": {"sequence"},
+    "twin_manuals": {"sequence"},
+    "four_patients": {"sequence"},
+    "crystal_crossing": {"sequence"},
     "yaochi_cell": {"sequence"},
     "rosy_cliff": {"sequence"},
     "ruins": {"sequence"},
@@ -198,6 +239,24 @@ REQUIRED = {
     "dan_ruins": {"mountain", "sparks", "fineHair", "lantern", "cinnabar", "alloy"},
     "sword_tomb": {"alloy", "fineHair", "cloudSteel", "mountain", "flags", "foliage", "petals"},
     "yaochi_furnace": {"alloy", "fineHair", "lantern", "polished", "foliage", "flame"},
+    "soul_edge": {"alloy", "rune", "mountain", "foliage", "lantern"},
+    "dragon_breath": {"alloy", "rune", "mountain", "foliage", "lantern", "polished"},
+    "jade_report": {"fineHair", "alloy", "foliage", "mountain", "lantern"},
+    "ghost_disc": {"fineHair", "alloy", "lantern", "cityPane", "polished"},
+    "vacant_court": {"fineHair", "alloy", "foliage", "polished"},
+    "wall_strike": {"fineHair", "alloy", "polished", "cityPane"},
+    "yang_mirror": {"alloy", "polished", "fineHair", "mountain", "foliage"},
+    "hidden_sign": {"fineHair", "alloy", "mountain", "foliage", "lantern"},
+    "immortal_array": {"fineHair", "rune", "mountain", "cloudDeck", "foliage", "alloy"},
+    "silent_news": {"fineHair", "lantern", "mountain", "foliage", "alloy"},
+    "closed_city": {"fineHair", "rune", "mountain", "alloy", "lantern", "foliage"},
+    "broken_illusion": {"fineHair", "alloy", "rune", "mountain", "lantern", "foliage"},
+    "two_lamps": {"gauze", "fineHair", "lantern", "mountain", "foliage", "alloy"},
+    "jade_boxes": {"alloy", "mountain", "irisGlaze", "lantern", "foliage"},
+    "one_use": {"alloy", "lantern", "phoneDisplay", "irisGlaze"},
+    "twin_manuals": {"fineHair", "alloy", "polished", "cityPane"},
+    "four_patients": {"alloy", "mountain", "irisGlaze", "lantern", "foliage"},
+    "crystal_crossing": {"phoneDisplay", "alloy", "irisGlaze", "lantern", "quartz"},
     "yaochi_cell": {"fineHair", "alloy", "lantern", "mountain", "polished", "foliage"},
     "rosy_cliff": {"fineHair", "cloudDeck", "mountain", "foliage", "petals", "alloy"},
     "sect_standoff": {"fineHair", "flags", "alloy", "foliage", "mountain", "vortex"},
@@ -351,8 +410,8 @@ def catalog():
     print(f"{len(ids)} routes cite {len(covered)} of {len(directory)} published reading addresses")
     # Read in publication order. The other 305 and 306 follow chapter
     # 404. They cannot substitute for the first 305 before the trial.
-    count = check_source_run(covered, directory, "7477168291815883288", "7484169329102029336")
-    print(f"From the orchid through the three orders: {count} consecutive chapter sources")
+    count = check_source_run(covered, directory, "7473409974354330174", "7484169329102029336")
+    print(f"From the blockade through the three orders: {count} consecutive chapter sources")
 
     # Swift and Metal must agree on the integer sent to the shader for every finish.
     shader = (APP / "Rendering/JourneyLighting.metalh").read_text().split("enum class JourneySurface", 1)[1]
@@ -796,6 +855,83 @@ def verify_star_chart(name, track, points):
             and np.mean(water[shore]) > .58, f"{name}: inverted relief water coverage")
 
 
+def settled_rubble(old, positions, indices, current):
+    """Match the fallen shards vertex by vertex in the second visit.
+    Use the last shipped pose of the original encounter, not its rig script.
+    """
+    tracks = old["motion"]["tracks"]
+    pieces = {t["name"]: i for i, t in enumerate(tracks) if t["name"].startswith("Practice | blow ")}
+    require(set(pieces) == {f"Practice | blow {i}" for i in range(9)}, "Missing broken wall")
+    checked = 0
+    for key, i in pieces.items():
+        sections = [p for p in old["parts"] if p.get("track") == i]
+        require(bool(sections), f"{key}: missing original piece")
+        spans = [indices[p["firstIndex"]:p["firstIndex"] + p["indexCount"]] for p in sections]
+        original = np.unique(positions[np.unique(np.concatenate(spans)), :3], axis=0)
+        rotation, offset = frames(tracks[i])
+        final = original @ rotation[-1].T + offset[-1]
+        lo, hi = final.min(0) - .0001, final.max(0) + .0001
+        subset = current[(current[:, 1] >= lo[1]) & (current[:, 1] <= hi[1])]
+        subset = subset[(subset[:, 0] >= lo[0]) & (subset[:, 0] <= hi[0])
+                        & (subset[:, 2] >= lo[2]) & (subset[:, 2] <= hi[2])]
+        require(len(final) >= 6 and all(np.any(np.linalg.norm(subset - point, axis=1) < .0001)
+                                        for point in final), f"{key}: displaced rubble")
+        checked += len(final)
+    return checked
+
+
+def verify_wall_return(doc, values, indices):
+    old = read(WALK / "wall_strike.runtime.json")
+    prior = mesh_buffer(old, "vertex", old["vertexCount"], LAYOUT)["shape"]
+    route = mesh_buffer(old, "index", old["indexCount"], "<u4")
+    stationary = [indices[p["firstIndex"]:p["firstIndex"] + p["indexCount"]]
+                  for p in doc["parts"] if "anchor" not in p]
+    count = settled_rubble(old, prior, route, values[np.unique(np.concatenate(stationary)), :3])
+    print(f"Practice | {count} terminal fracture vertices present on the return")
+
+
+def verify_charts(name, doc, values, indices):
+    """Check the finished GPU chart, after the Blender-to-game V flip.
+    Each region has one static surface. Never accept a second one behind it.
+    """
+    expected = {"gauze": {"two_lamps"}, "phoneDisplay": {"one_use", "crystal_crossing"}}
+    records = {key: [] for key in expected}
+    for part in doc["parts"]:
+        material=doc["materials"][part["material"]]
+        finish = material["journeySurface"]
+        if finish in records:
+            require("track" not in part and "anchor" not in part
+                    and not {"texture", "surfaceMap", "cutout", "atlasTile"} & material.keys(),
+                    f"{name}: unexpected rig or replacement texture for {finish}")
+            start = part["firstIndex"]
+            records[finish].append(indices[start:start+part["indexCount"]])
+    for key, routes in expected.items():
+        require(len(records[key]) == int(name in routes), f"{name}: wrong number of {key} surfaces")
+    if records["gauze"]:
+        cloth = values[np.unique(records["gauze"][0])]
+        uv = cloth[:,4:6]
+        low, high = cloth[:,1].min(), cloth[:,1].max()
+        header, hem = uv[:,1] == 0, uv[:,1] == 1
+        require(uv.min() >= 0 and uv.max() <= 1 and high-low > 3.11
+                and header.sum() == hem.sum() >= 129
+                and np.min(cloth[header,1]) > high-.0001
+                and np.max(cloth[hem,1]) < low+.213
+                and np.max(abs(uv[:,1]-(high-cloth[:,1])/(high-low)))<.061,
+                f"{name}: the pinned curtain edge must be the top rail")
+    if records["phoneDisplay"]:
+        use=records["phoneDisplay"][0]
+        phone=values[np.unique(use)]
+        uv=phone[:,4:6]
+        require(len(use)==6 and len(phone)==4 and set(map(tuple,uv))=={(0,0),(0,1),(1,0),(1,1)},
+                f"{name}: a phone needs a complete screen")
+        corner=phone[np.lexsort((uv[:,0],uv[:,1])),:3]
+        offset = np.array([[0,0,0],[-.09,0,0],[0,0,-.18],[-.09,0,-.18]])
+        area=np.cross(values[use[1::3],:3]-values[use[::3],:3],values[use[2::3],:3]-values[use[::3],:3])
+        require(np.allclose(corner-corner[0],offset,rtol=0,atol=.0001)
+                and np.all(area[:,1]>.0159) and np.ptp(phone[:,1])<.0001,
+                f"{name}: mirrored, flipped or folded touchscreen")
+
+
 def buffers(name, manifest):
     require(
         manifest["bufferEncoding"] == "zlib" and manifest["vertexStride"] == LAYOUT.itemsize,
@@ -819,6 +955,10 @@ def buffers(name, manifest):
         and indices.max() < count,
         f"{name}: invalid vertex or index",
     )
+    verify_charts(name, manifest, values, indices)
+    validate_shells(name, manifest, values, indices)
+    if name == 'twin_manuals':
+        verify_wall_return(manifest, values, indices)
     if name == "osaka_height":
         verify_roof(manifest, values, indices, tint)
     if name == "ember_arm":
@@ -866,6 +1006,13 @@ def buffers(name, manifest):
                     and not {"texture", "surfaceMap", "cutout"} & material.keys(),
                     f"{name}: a hair guide needs an untextured joint")
             verify_strips(values, tint, corners)
+    if name in {"silent_news", "two_lamps"}:
+        pile = [p for p in manifest["parts"] if not p.get("anchor")
+                and manifest["materials"][p["material"]]["name"] == "Detail_lotusPile"]
+        require(len(pile)==1, f"{name}: missing carpet surface")
+        start = pile[0]["firstIndex"]
+        ends = start + pile[0]["indexCount"]
+        verify_rug(values[np.unique(indices[start:ends])])
     verify_coat(name, manifest, tint, indices)
     verify_aperture(name, manifest, values, indices)
     verify_lamp(name, manifest, values, indices)
@@ -897,7 +1044,7 @@ def check_native_take(name, doc):
     unrelated clip or a truncated row cannot silently become a static actor.
     """
     motion = doc.get("motion", {})
-    require(("heroine" in motion) == (name in {"tianquan", "quiet_reply", "array_edge", "silent_peak", "spirit_sight"}), f"{name}: misplaced staged character")
+    require(("heroine" in motion) == (name in {"tianquan", "quiet_reply", "array_edge", "silent_peak", "spirit_sight", "crystal_crossing"}), f"{name}: misplaced staged character")
     if "heroine" not in motion:
         return
     source = APP / "Resources/LiQingran3D/liqingran.rig.json"
@@ -907,13 +1054,19 @@ def check_native_take(name, doc):
     gate = name == "tianquan"
     title, count = {
         "tianquan": ("gate_recovery", 163), "quiet_reply": ("quiet_reply", 241), "array_edge": ("array_edge", 481),
-        "silent_peak": ("silent_peak", 481), "spirit_sight": ("spirit_sight", 481)
+        "silent_peak": ("silent_peak", 481), "spirit_sight": ("spirit_sight", 481),
+        "crystal_crossing": ("crystal_crossing", 481)
     }[name]
     require(("marks" in entry) == (name=="array_edge"), f"{name}: missing or unexpected path")
     require(clip["name"] == title and clip["fps"] == 24 and len(clip["frames"]) == count,
             f"{name}: missing or truncated armature clip")
+    seated = name == "crystal_crossing"
+    require(("costume" in entry) == seated, f"{name}: missing or unexpected seated garment")
     x,y,z = entry["origin"]
-    if gate:
+    if seated:
+        placed = np.linalg.norm(np.array([x,y,z]) - [6.017,18.998,-106.117]) < .0002 and abs(entry["facing"]+np.pi/2)<.0002
+        validate_silk(source.parent, entry["costume"])
+    elif gate:
         placed = -7 <= x <= -4 and -5 <= z <= -3 and abs(y - 2.731) < .003 and 2.1 <= entry["facing"] <= 2.5
     elif name == "spirit_sight":
         placed = np.linalg.norm(np.array([x,y,z]) - [4.257,19.21,-1.437]) < .0002 and abs(entry["facing"]-np.pi)<.0002
@@ -947,11 +1100,13 @@ def check_native_take(name, doc):
     else:
         expected = np.broadcast_to(rest, offset.shape)
     require(np.linalg.norm(offset[:,1:] - expected[:,1:],axis=2).max() < .0002
-            and np.linalg.norm(offset[-1,0] - rest[0]) < .0002
+            and np.linalg.norm(offset[-1,0] - ([0,.301,0] if seated else rest[0])) < .0002
             and np.max(np.abs(offset[:,0,0])) < .08
             and np.max(np.abs(offset[:,0,2])) < .51,
             f"{name}: changed bone lengths or displaced root")
-    if gate:
+    if seated:
+        validate_breath(rot, offset)
+    elif gate:
         require(.52 <= offset[:,0,1].min() < .55 and offset[:,0,1].max() <= 1.04, f"{name}: missing fall")
     elif name == "array_edge":
         distance = np.linalg.norm(offset[:,0]-rest[0],axis=1)
@@ -1000,6 +1155,13 @@ PAUSE_FRAMES = {
     "reversed_rite": (204,),
     "ember_arm": (168, 330,),
     "osaka_height": (228,),
+    "soul_edge": (216,),
+    "dragon_breath": (168,),
+    "ghost_disc": (228,),
+    "hidden_sign": (288,),
+    "closed_city": (240,),
+    "broken_illusion": (240,),
+    "crystal_crossing": (228,),
     "soul_visit": (192,), "roving_healers": (174,), "sword_tomb": (177,),
     "council": (198,), "yaochi_elixir": (180,),
 }
@@ -1094,6 +1256,7 @@ def check_motion(name, doc, expected):
         and np.isfinite(data).all(),
         f"{name}: bad motion channels",
     )
+    validate_size(name, clip)
     ambient = []
     for location, prefix in (("soul_visit", "Kitchen | "), ("quiet_reply", "Carp | ")):
         group = [i for i, track in enumerate(tracks) if track["name"].startswith(prefix)]
@@ -1180,6 +1343,24 @@ REPLAY_NOTES = {
     "sword_tomb": ("sword_tomb.request", "sword_tomb.startle"),
     "sect_standoff": ("sect_standoff.return",),
     "ruins": ("ruins.cells",),
+    "soul_edge": ("soul_edge.recoil", "soul_edge.missing",),
+    "dragon_breath": ("dragon_breath.tablet", "dragon_breath.spirit",),
+    "jade_report": ("jade_report.question",),
+    "ghost_disc": ("ghost_disc.request", "ghost_disc.disc",),
+    "vacant_court": ("vacant_court.owner",),
+    "wall_strike": ("wall_strike.strike",),
+    "yang_mirror": ("yang_mirror.mirror",),
+    "hidden_sign": ("hidden_sign.offer", "hidden_sign.conceal",),
+    "immortal_array": ("immortal_array.below",),
+    "silent_news": ("silent_news.awake",),
+    "closed_city": ("closed_city.tale", "closed_city.cry",),
+    "broken_illusion": ("broken_illusion.cut", "broken_illusion.search",),
+    "two_lamps": ("two_lamps.rise",),
+    "jade_boxes": ("jade_boxes.open",),
+    "one_use": ("one_use.exit",),
+    "twin_manuals": ("twin_manuals.pass",),
+    "four_patients": ("four_patients.first",),
+    "crystal_crossing": ("crystal_crossing.glass", "crystal_crossing.again",),
     "yaochi_cell": ("yaochi_cell.look",),
     "yaochi_furnace": ("yaochi_furnace.dust",),
     "dan_ruins": ("dan_ruins.thanks",),
@@ -1292,9 +1473,14 @@ def validate_lighting(name, rig):
     if "swell" in rig:
         require(0.01 <= rig["swell"] <= 1.0, f"{name}: invalid swell")
     require(
-        ("mistBank" in rig) == (name in {"sword_mist", "pingxi_flight", "lingxi", "dan_ruins", "yaochi_garden", "lingxi_storm", "yaochi_elixir", "silent_peak"}),
+        ("mistBank" in rig) == (name in {"sword_mist", "pingxi_flight", "lingxi", "dan_ruins", "yaochi_garden", "lingxi_storm", "yaochi_elixir", "silent_peak", "immortal_array"}),
         f"{name}: inconsistent mist volume",
     )
+    require(("mistCeiling" in rig) == (name == "immortal_array"), f"{name}: inconsistent mist ceiling")
+    if "mistCeiling" in rig:
+        low, high = rig["mistCeiling"]
+        require("mistBank" in rig and -1000 <= low < high <= 1000 and high - low >= 0.1,
+                f"{name}: invalid height ramp")
     if "mistBank" in rig:
         near, far, edge, extinction = rig["mistBank"]
         require(
@@ -1332,6 +1518,16 @@ def check(name, kinds):
     require(doc["sky"] == name + ".sky.png", f"{name}: wrong panorama")
     tile(ATLAS, doc["sky"])
     check_motion(name, doc, "sequence" in ANCHORS.get(name, set()))
+    if name == "soul_edge":
+        check_edge(doc["motion"])
+    elif name == "dragon_breath":
+        check_flow(doc["motion"])
+    elif name == "jade_report":
+        hearing(doc)
+    elif name == "ghost_disc":
+        heirloom(doc)
+    elif name in CHECKS:
+        CHECKS[name](doc)
     rig = doc["lighting"]
     validate_lighting(name, rig)
     if "inspections" in doc or name in INSPECTIONS or "replays" in doc or "replay" in doc or name in REPLAY_NOTES:
@@ -1339,6 +1535,7 @@ def check(name, kinds):
         validate_inspections(name, doc.get("inspections"), items)
         validate_replay(name, doc, items)
     check_native_take(name, doc)
+    require(("grip" in doc) == (name in GRIPS), f"{name}: missing or unexpected hand closure")
     require(("cloth" in doc) == (name in DRAPES), f"{name}: missing or unexpected drape")
     require(("companionCloth" in doc) == (name in COMPANION_DRAPES), f"{name}: wrong companion garment")
     require(("companionExpression" in doc) == (name in RESPONDENTS), f"{name}: missing or unexpected second speaker")

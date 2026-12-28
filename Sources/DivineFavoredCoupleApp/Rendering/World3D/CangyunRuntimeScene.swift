@@ -41,6 +41,7 @@ struct CangyunRuntimeScene {
                 case .pool: return .pool
                 }
             }
+            if journeySurface == .phoneDisplay { return .solid }
             if cornea { return .cornea }
             if reflection != nil { return .water }
             if silt { return .silt }
@@ -153,11 +154,14 @@ struct CangyunRuntimeScene {
     /// Must match WalkAtmosphere in WalkLighting.metal.
     private enum Atmosphere: UInt32 { case open, valley, court, regional }
 
+    /// Return this draw's resolved sources, including the time-varying
+    /// hand lamp. A reflected room and the main camera have distinct packets.
+    @discardableResult
     func encode(_ encoder: MTLRenderCommandEncoder, viewProjection: simd_float4x4,
                 eye: SIMD3<Float>, time: Float, event: ChapterPerformance.Phase? = nil,
                 actor: JourneyActor? = nil, water: RiverReflection.Pass = .off, sampleLiveSurfaces: Bool = true,
                 character: Character3DRenderer? = nil, horizonOrigin: SIMD3<Float>? = nil,
-                dummyPosition: SIMD3<Float>? = nil, swordLamps: SwordLamps = .init()) {
+                dummyPosition: SIMD3<Float>? = nil, swordLamps: SwordLamps = .init()) -> JourneyLighting.Uniforms {
         var nearFrame = daylight.frame(projection: viewProjection, eye: eye, time: time)
         nearFrame.water = water.uniform
         if route == .silentPeak {
@@ -291,6 +295,7 @@ struct CangyunRuntimeScene {
             encoder.setRenderPipelineState(daylight.geometry)
             encoder.setDepthStencilState(daylight.depth)
         }
+        return nearFrame.region
     }
 
     enum LoadError: LocalizedError {
@@ -355,10 +360,12 @@ struct CangyunRuntimeScene {
         let inspections: [JourneyInspection]?
         let replays: [ChapterReplay.Take]?
         let faceGuard: ArenaFaceGuard.Fitting?
+        let grip: JourneyMorph.Binding?
         let cloth: JourneyMorph.Binding?
         let expression: JourneyMorph.Binding?
         let companionCloth: JourneyMorph.Binding?
         let companionExpression: JourneyMorph.Binding?
+        let responses: JourneyMorph.Responses?
         let sourceRouteSHA256: String?
         let shaded: Bool?
         let vertexStride: Int
@@ -438,11 +445,13 @@ struct CangyunRuntimeScene {
                 else { throw LoadError.invalidAsset }
             }
             let requiresMist = switch route {
-            case .swordMist, .pingxiFlight, .lingxi, .lingxiStorm, .danRuins, .yaochiGarden, .yaochiElixir, .silentPeak: true
+            case .swordMist, .pingxiFlight, .lingxi, .lingxiStorm, .danRuins, .yaochiGarden,
+                 .yaochiElixir, .silentPeak, .immortalArray: true
             default: false
             }
             guard let walkway, manifest.sourceRouteSHA256 == walkway.sourceDigest,
                   (lighting.mistBank != nil) == requiresMist,
+                  (lighting.mistCeiling != nil) == (route == .immortalArray),
                   (lighting.breach != nil) == (route == .lingxiStorm),
                   (lighting.swell != nil) == (route == .gale),
                   manifest.version == 3, manifest.bufferEncoding == .zlib, manifest.shaded == true,
@@ -497,6 +506,13 @@ struct CangyunRuntimeScene {
         } else {
             throw LoadError.missingAsset
         }
+        let screen: JourneyPhone? = switch route {
+        case .oneUse: .reward
+        case .crystalCrossing: .pocket
+        default: nil
+        }
+        let displayCount = manifest.materials.filter { $0.journeySurface == .phoneDisplay }.count
+        guard displayCount == (screen == nil ? 0 : 1) else { throw LoadError.invalidAsset }
         let materials = try manifest.materials.map { material in
             let rough = material.roughness ?? 0.8, saturation = material.saturation ?? 1
             let motion = material.leafMotion ?? 0
@@ -518,7 +534,16 @@ struct CangyunRuntimeScene {
                   manifest.version == 1 || (material.roughness != nil && (material.texture == nil || material.surfaceMap != nil || material.cutout == true || atlasTile))
             else { throw LoadError.invalidAsset }
             let folder = atlasTile ? tiles : nil
-            let texture = try material.texture.map { try image(file($0, in: folder), color: true) }
+            let texture: MTLTexture?
+            if material.journeySurface == .phoneDisplay {
+                guard let screen, material.texture == nil, material.surfaceMap == nil,
+                      material.reflection == nil, material.horizon != true, emission == .zero else {
+                    throw LoadError.invalidAsset
+                }
+                texture = try screen.texture(loader: textureLoader)
+            } else {
+                texture = try material.texture.map { try image(file($0, in: folder), color: true) }
+            }
             let detail = try material.surfaceMap.map { try image(file($0, in: folder), color: false) }
             let reflection = try material.reflection.map { try image(file($0), color: true) }
             if let reflection {
@@ -616,6 +641,12 @@ struct CangyunRuntimeScene {
                 guard route == .summitPost, part.anchor == nil,
                       material.texture == nil, material.response.z == 0 else { throw LoadError.invalidAsset }
             }
+            if material.journeySurface == .phoneDisplay {
+                let range = part.firstIndex..<(part.firstIndex + part.indexCount)
+                guard part.anchor == nil, part.track == nil, glance == nil, part.blink == nil,
+                      layout.validPhone(vertices: data, indices: indexData, range: range)
+                else { throw LoadError.invalidAsset }
+            }
             if material.journeySurface == .fineHair {
                 let range = part.firstIndex..<(part.firstIndex + part.indexCount)
                 guard part.anchor == .sequence, material.texture == nil, material.detail == nil,
@@ -637,6 +668,16 @@ struct CangyunRuntimeScene {
             return Part(anchor: part.anchor, track: part.track, glance: glance, blink: blink, start: part.firstIndex,
                         count: part.indexCount, material: part.material)
         }
+        let displays = parts.filter { materials[$0.material].journeySurface == .phoneDisplay }
+        guard displays.count == displayCount else { throw LoadError.invalidAsset }
+        let crystals = parts.filter { materials[$0.material].journeySurface == .quartz }
+        if route == .crystalCrossing {
+            guard let tracks = manifest.motion?.tracks, crystals.count == 2,
+                  Set(crystals.compactMap(\.track)) == Set(tracks.indices.filter { tracks[$0].uniformScale != nil })
+            else { throw LoadError.invalidAsset }
+        } else if !crystals.isEmpty {
+            throw LoadError.invalidAsset
+        }
         if route == .soulBloom {
             guard let joints = manifest.motion?.tracks else { throw LoadError.invalidAsset }
             let cocoon = parts.filter { materials[$0.material].journeySurface == .silkVeil }
@@ -650,9 +691,11 @@ struct CangyunRuntimeScene {
                   Set(currents.map { materials[$0.material].emission }).count == 2
             else { throw LoadError.invalidAsset }
         }
-        let morph = try JourneyMorph(cloth: manifest.cloth, expression: manifest.expression,
+        let morph = try JourneyMorph(grip: manifest.grip, cloth: manifest.cloth,
+                                     expression: manifest.expression,
                                      companionCloth: manifest.companionCloth,
-                                     companionExpression: manifest.companionExpression, route: route,
+                                     companionExpression: manifest.companionExpression,
+                                     responses: manifest.responses, route: route,
                                      motion: manifest.motion, parts: parts, vertices: data, indices: indexData,
                                      device: device)
         guard parts.contains(where: { $0.anchor == .flyingSword }) == (walkway?.flight != nil) else {

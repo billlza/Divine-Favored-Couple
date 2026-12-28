@@ -1,0 +1,146 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "closed_city.alley",
+      "lines": [
+        {
+          "id": "closed_city.alley.note",
+          "speaker": "人间",
+          "text": "苍云界的变故，消息已经传到凡人住的城里。"
+        }
+      ]
+    },
+    {
+      "id": "closed_city.sign",
+      "lines": [
+        {
+          "id": "closed_city.sign.note",
+          "speaker": "酒馆",
+          "text": "过了街口，酒馆里有人说起中洲秘境。"
+        }
+      ]
+    },
+    {
+      "id": "closed_city.tavern",
+      "lines": [
+        {
+          "id": "closed_city.tavern.note",
+          "speaker": "变天",
+          "text": "堂里有两个人在说话。一个问近来有什么新鲜事，一个谈起各宗的损失。"
+        }
+      ]
+    },
+    {
+      "id": "closed_city.tale",
+      "lines": [
+        {
+          "id": "closed_city.tale.note",
+          "speaker": "真武圣地",
+          "text": "小秘境里，各宗失去不少精英弟子，连另外两大圣地也折损不轻。张真人战死，真武还要面对一笔巨额赔偿。"
+        }
+      ]
+    },
+    {
+      "id": "closed_city.listener",
+      "lines": [
+        {
+          "id": "closed_city.listener.note",
+          "speaker": "误了时辰",
+          "text": "听话的人睡过了头，没赶上中洲秘境，如今缠着对方细讲。"
+        }
+      ]
+    },
+    {
+      "id": "closed_city.rumour",
+      "lines": [
+        {
+          "id": "closed_city.rumour.note",
+          "speaker": "街谈",
+          "text": "酒馆里还传，剑阁出了个包庇魔修的老祖。这是旁人的说法。"
+        }
+      ]
+    },
+    {
+      "id": "closed_city.road",
+      "lines": [
+        {
+          "id": "closed_city.road.note",
+          "speaker": "凡人与散修",
+          "text": "街上的凡人还在做自己的事。散修却已经嗅到了危险。"
+        }
+      ]
+    },
+    {
+      "id": "closed_city.cry",
+      "lines": [
+        {
+          "id": "closed_city.cry.note",
+          "speaker": "困杀阵",
+          "text": "阵法已将整座城与外界隔绝。先认出来的人变了脸色，这是困杀阵。"
+        }
+      ]
+    },
+    {
+      "id": "closed_city.vault",
+      "lines": [
+        {
+          "id": "closed_city.vault.note",
+          "speaker": "封城",
+          "text": "若只为找人，困阵就够了。瑶池两名洞虚修士为何还要动用杀阵？"
+        }
+      ]
+    },
+    {
+      "id": "closed_city.walker",
+      "lines": [
+        {
+          "id": "closed_city.walker.note",
+          "speaker": "不知情",
+          "text": "同在一条街上，过路的凡人还没有察觉自己要面对什么。"
+        }
+      ]
+    },
+    {
+      "id": "closed_city.guess",
+      "lines": [
+        {
+          "id": "closed_city.guess.note",
+          "speaker": "猜测",
+          "text": "有人猜，难道连被通缉的人也是洞虚境？这是散修的疑问。"
+        }
+      ]
+    },
+    {
+      "id": "closed_city.silence",
+      "lines": [
+        {
+          "id": "closed_city.silence.note",
+          "speaker": "隔绝",
+          "text": "凡人和散修都被困在了这一城之内。"
+        }
+      ]
+    },
+    {
+      "id": "closed_city.gates",
+      "lines": [
+        {
+          "id": "closed_city.gates.note",
+          "speaker": "来人",
+          "text": "有人能穿过困杀阵。瑶池的两位真人都没料到会遇上他。"
+        }
+      ]
+    },
+    {
+      "id": "closed_city.name",
+      "lines": [
+        {
+          "id": "closed_city.name.note",
+          "speaker": "剑阁老祖",
+          "text": "接下来，两位真人将听到陈怀安的名字。"
+        }
+      ]
+    }
+  ]
+}

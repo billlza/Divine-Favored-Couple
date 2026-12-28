@@ -8,6 +8,7 @@ from pathlib import Path
 import bpy
 import numpy as np
 from blender_occlusion import occlusion
+from occlusion_probes import RAY_OFFSET, cells
 from geometry import OVERLAY
 from export_pingxi import digest, evaluated_parts, street_vertices
 from mathutils.bvhtree import BVHTree
@@ -19,7 +20,7 @@ from surfaces import PALETTE, SCANS
 from movement import rig, controller
 from swatches import DRIFTING, draw_ranges, palette, verify_drift, verify_fitted_cloth
 from drape_checks import DRAPES
-from filaments import pack_strips, share_normals, strand_scale
+from filaments import pack_strips, quantize_strips, share_normals, strand_scale
 from garment import fold_corners, is_drape, packet
 from woodland import branches, split_crown
 
@@ -184,6 +185,8 @@ def attachments(scene, tracks):
                 verify_fitted_cloth(f"{bone}/{key}", PALETTE[key].finish)
             if PALETTE[key].finish == "fineHair":
                 block[:, 4] *= strand_scale(linear)
+                # Keep the exact transformed edges until they can be rounded together.
+                block = block.astype(np.float64)
             if PALETTE[key].finish in DRIFTING:
                 verify_drift(f"{obj.name}/{key}", block[:, 4:6].reshape(-1, 3, 2))
             if is_drape(obj):
@@ -227,8 +230,11 @@ def attachments(scene, tracks):
         if swatch.finish=="fineHair":
             share_normals(corners)
         vertices, lookup = np.unique(corners, axis=0, return_inverse=True)
+        triangles = lookup.astype("<u4").reshape(-1, 3)
+        if swatch.finish == "fineHair":
+            vertices = quantize_strips(vertices, triangles)
         yield Section(
-            data, vertices[:, :13], lookup.astype("<u4").reshape(-1, 3), anchor or None,
+            data, vertices[:, :13], triangles, anchor or None,
             track if track >= 0 else None,
             vertices[:, 13:] if vertices.shape[1] > 13 else None,
         )
@@ -281,10 +287,10 @@ def bake(sections, profile):
     surface, ids = np.unique(np.concatenate(batches), axis=0, return_inverse=True)
     tree = BVHTree.FromPolygons(surface.tolist(), ids.reshape(-1, 3).tolist(), all_triangles=True)
     probes = np.concatenate(probes)
-    bins = np.rint(probes * [16, 22, 16, 3, 3, 3]).astype("i")
+    bins = cells(probes)
     _, first, inverse = np.unique(bins, axis=0, return_index=True, return_inverse=True)
     print(f"Shading {len(first):,} of {len(probes):,} nearby samples", flush=True)
-    ao = occlusion(tree, probes[first, :3], probes[first, 3:], radius=1.17, offset=0.007, count=16)
+    ao = occlusion(tree, probes[first, :3], probes[first, 3:], radius=1.17, offset=RAY_OFFSET, count=16)
     local = ao[inverse.ravel()]
     i = 0
     for block, indices in entries:
@@ -338,6 +344,10 @@ def lighting(profile, scene):
         rig["breach"] = [x,z,-y,time]
     if "mist_bank" in scene:
         rig["mistBank"] = list(scene["mist_bank"])
+    if "mist_ceiling" in scene:
+        if "mist_bank" not in scene:
+            raise ValueError(f"{profile.name}: a mist ceiling requires a bank")
+        rig["mistCeiling"] = list(scene["mist_ceiling"])
     return rig
 
 
@@ -414,6 +424,10 @@ def pack(profile, source, output, *, quick=False):
         from native_performance import native_take
 
         if take := native_take(scene):
+            if profile.name == "crystal_crossing":
+                from seated_fitting import costume
+
+                take["costume"] = costume(take)
             motion["heroine"] = take
         doc["motion"] = motion
     if close_views := inspections(scene):

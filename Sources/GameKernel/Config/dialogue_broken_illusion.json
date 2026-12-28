@@ -1,0 +1,146 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "broken_illusion.ward",
+      "lines": [
+        {
+          "id": "broken_illusion.ward.note",
+          "speaker": "城中",
+          "text": "困杀阵隔绝了整座城，没能挡住陈怀安。"
+        }
+      ]
+    },
+    {
+      "id": "broken_illusion.arrival",
+      "lines": [
+        {
+          "id": "broken_illusion.arrival.note",
+          "speaker": "意料之外",
+          "text": "瑶池的两位真人原本就怕真武来人。另一位她们万万不愿遇见的，便是剑阁老祖。"
+        }
+      ]
+    },
+    {
+      "id": "broken_illusion.friend",
+      "lines": [
+        {
+          "id": "broken_illusion.friend.note",
+          "speaker": "张一白",
+          "text": "丹白与已死的张一白有些关系。两位真人担心真武圣地的长老找上门来。"
+        }
+      ]
+    },
+    {
+      "id": "broken_illusion.recall",
+      "lines": [
+        {
+          "id": "broken_illusion.recall.note",
+          "speaker": "回忆",
+          "text": "丹白记得当时站在她身前的那道身影。穿过前院，能看到她记住的那一剑。"
+        }
+      ]
+    },
+    {
+      "id": "broken_illusion.name",
+      "lines": [
+        {
+          "id": "broken_illusion.name.note",
+          "speaker": "灵玉与灵泉",
+          "text": "听到剑阁老祖陈怀安的名字，灵玉、灵泉都变了脸色。她们查过丹白，没想到陈怀安会出现。"
+        }
+      ]
+    },
+    {
+      "id": "broken_illusion.stand",
+      "lines": [
+        {
+          "id": "broken_illusion.stand.note",
+          "speaker": "挡在身前",
+          "text": "在丹白心里，一个纯粹的剑修就该是这副冷厉洒脱的模样。"
+        }
+      ]
+    },
+    {
+      "id": "broken_illusion.cut",
+      "lines": [
+        {
+          "id": "broken_illusion.cut.note",
+          "speaker": "一剑",
+          "text": "记忆里，剑阁老祖挥剑斩碎幻境，取了玉灵真人的性命。"
+        }
+      ]
+    },
+    {
+      "id": "broken_illusion.screen",
+      "lines": [
+        {
+          "id": "broken_illusion.screen.note",
+          "speaker": "回到眼前",
+          "text": "丹白再看陈怀安，想象中的剑修风度已经荡然无存。"
+        }
+      ]
+    },
+    {
+      "id": "broken_illusion.look",
+      "lines": [
+        {
+          "id": "broken_illusion.look.note",
+          "speaker": "两副模样",
+          "text": "方才那位冷厉的剑修，如今竟带着笑，俯下身去翻找东西。"
+        }
+      ]
+    },
+    {
+      "id": "broken_illusion.search",
+      "lines": [
+        {
+          "id": "broken_illusion.search.note",
+          "speaker": "查验",
+          "text": "陈怀安在玉灵、玉泉两位真人身上翻找。他在搜寻她们留下的物件。"
+        }
+      ]
+    },
+    {
+      "id": "broken_illusion.difference",
+      "lines": [
+        {
+          "id": "broken_illusion.difference.note",
+          "speaker": "驻颜",
+          "text": "玉灵真人已显老态，玉泉真人平日驻颜有术，看起来依旧年轻。"
+        }
+      ]
+    },
+    {
+      "id": "broken_illusion.loss",
+      "lines": [
+        {
+          "id": "broken_illusion.loss.note",
+          "speaker": "死讯",
+          "text": "这两名瑶池真人已死。另一边，瑶池也将收到消息。"
+        }
+      ]
+    },
+    {
+      "id": "broken_illusion.returning",
+      "lines": [
+        {
+          "id": "broken_illusion.returning.note",
+          "speaker": "山中",
+          "text": "留在瑶池的魂灯已经熄灭。"
+        }
+      ]
+    },
+    {
+      "id": "broken_illusion.silk",
+      "lines": [
+        {
+          "id": "broken_illusion.silk.note",
+          "speaker": "纱帐",
+          "text": "回到玉瑶养伤的静室。此番跪着前来报信的是一位长老。"
+        }
+      ]
+    }
+  ]
+}

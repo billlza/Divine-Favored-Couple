@@ -1,0 +1,171 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "wall_strike.entry.inspect",
+      "position": {
+        "x": -1.41,
+        "y": 6.254,
+        "z": 49.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看连桥",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wall_strike.entry"
+    },
+    {
+      "id": "wall_strike.path.inspect",
+      "position": {
+        "x": 1.93,
+        "y": 6.46,
+        "z": 35.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "进练习廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wall_strike.path"
+    },
+    {
+      "id": "wall_strike.sill.inspect",
+      "position": {
+        "x": -1.71,
+        "y": 6.46,
+        "z": 22.117
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看场内",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wall_strike.sill"
+    },
+    {
+      "id": "wall_strike.wall.inspect",
+      "position": {
+        "x": -0.63,
+        "y": 6.46,
+        "z": 7.677
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看前方",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wall_strike.wall"
+    },
+    {
+      "id": "wall_strike.strike.inspect",
+      "position": {
+        "x": 1.173,
+        "y": 6.46,
+        "z": -1.377
+      },
+      "radius": 5.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看出拳",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wall_strike.strike"
+    },
+    {
+      "id": "wall_strike.breach.inspect",
+      "position": {
+        "x": 1.171,
+        "y": 6.46,
+        "z": -6.471
+      },
+      "radius": 5.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看墙洞",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wall_strike.breach"
+    },
+    {
+      "id": "wall_strike.fingers.inspect",
+      "position": {
+        "x": 0.771,
+        "y": 6.46,
+        "z": -11.613
+      },
+      "radius": 5.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看赵英",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wall_strike.fingers"
+    },
+    {
+      "id": "wall_strike.compare.inspect",
+      "position": {
+        "x": 0.631,
+        "y": 6.46,
+        "z": -20.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听赵英说",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wall_strike.compare"
+    },
+    {
+      "id": "wall_strike.odds.inspect",
+      "position": {
+        "x": 2.417,
+        "y": 6.46,
+        "z": -29.131
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听她比较",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wall_strike.odds"
+    },
+    {
+      "id": "wall_strike.exit.inspect",
+      "position": {
+        "x": -2.073,
+        "y": 6.46,
+        "z": -44.171
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "出楼",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wall_strike.exit"
+    },
+    {
+      "id": "wall_strike.other.inspect",
+      "position": {
+        "x": 0.513,
+        "y": 6.144,
+        "z": -55.171
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "往前走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "wall_strike.other"
+    }
+  ]
+}

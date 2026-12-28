@@ -83,7 +83,13 @@ class Portrait(forms.Figure):
                     contour.append(idx)
                 model.join("hair", ring, contour)
                 ring = contour
-            model.face("hair", *ring)
+            # The final whorl is nonplanar and less than a millimetre
+            # across. A polygon fan from one point on the rim forms
+            # nearly collinear ears after Float world-space conversion.
+            pole = model.point(np.mean([model.points[j] for j in ring],axis=0))
+            model.paint[pole] = np.mean([model.paint[j] for j in ring],axis=0)
+            for j, point in enumerate(ring):
+                model.face("hair", pole, ring[j-1], point)
         if smooth_faces:
             model.smooth = range(len(model.faces))
         piece = model.build()

@@ -1,0 +1,32 @@
+{
+  "version": 3,
+  "id": "jade_report",
+  "spawn": {
+    "x": -3.317,
+    "distance": -53.31
+  },
+  "pavingStartsAt": -42.01,
+  "stations": [
+    {"distance": -57, "left": -5.894, "right": -2.34, "height": 9.37, "district": "山坞 · 瑶池"},
+    {"distance": -51, "left": -4.53, "right": -0.704, "height": 10.31},
+    {"distance": -45, "left": -2.013, "right": 2.013, "height": 11.31},
+    {"distance": -40, "left": -0.159, "right": 3.701, "height": 12.13, "district": "水廊 · 玉阶"},
+    {"distance": -33, "left": 0.547, "right": 4.273, "height": 12.713},
+    {"distance": -27, "left": -1.616, "right": 1.85, "height": 13.07},
+    {"distance": -21, "left": -4.153, "right": -0.473, "height": 13.07},
+    {"distance": -15, "left": -5.058, "right": -1.176, "height": 13.07, "district": "池畔 · 出关"},
+    {"distance": -9, "left": -3.704, "right": 0.242, "height": 13.07},
+    {"distance": -3, "left": -1.87, "right": 1.87, "height": 13.07, "district": "偏殿 · 问讯"},
+    {"distance": 4, "left": -1.91, "right": 1.91, "height": 13.07},
+    {"distance": 11, "left": -2.073, "right": 2.073, "height": 13.07},
+    {"distance": 18, "left": -2.073, "right": 2.073, "height": 13.07},
+    {"distance": 23, "left": -1.877, "right": 1.877, "height": 13.07, "district": "长窗 · 回望"},
+    {"distance": 28, "left": -0.326, "right": 3.02, "height": 13.07},
+    {"distance": 33, "left": 0.996, "right": 4.43, "height": 13.07},
+    {"distance": 39, "left": 0.136, "right": 3.698, "height": 12.93},
+    {"distance": 44, "left": -1.734, "right": 1.708, "height": 12.37, "district": "香径 · 桃花"},
+    {"distance": 51, "left": -4.34, "right": -1.12, "height": 11.411},
+    {"distance": 57, "left": -4.65, "right": -1.092, "height": 10.833},
+    {"distance": 63, "left": -2.842, "right": 0.58, "height": 10.347}
+  ]
+}

@@ -156,6 +156,20 @@ def rig(scene):
                 if any(abs(delta[i][j] - float(i == j)) > 1e-5 for i in range(3) for j in range(3)):
                     raise ValueError(f"Non-vertical cloth transformation on {name} at {frame}")
                 tracks[name].setdefault("hemScale", []).append(round(h, 7))
+            if scene.objects[name].get("crystal_scale"):
+                if (name not in {"Crystal | departure", "Crystal | return"}
+                        or scene.get("district") != "crystal_crossing" or "hemScale" in tracks[name]):
+                    raise ValueError(f"Unexpected crystal transform on {name}")
+                size = delta.col[0].length
+                if not 0.067 <= size <= 1.00001:
+                    raise ValueError(f"Collapsed or oversized crystal at {frame}")
+                delta *= 1 / size
+                # Test orthogonality as well as the determinant. Otherwise
+                # a sheared parent can silently distort the child's pose.
+                gram = delta.transposed() @ delta
+                if any(abs(gram[i][j] - float(i == j)) > 1e-5 for i in range(3) for j in range(3)):
+                    raise ValueError(f"Distorted crystal on {name} at {frame}")
+                tracks[name].setdefault("uniformScale", []).append(round(size, 7))
             scale = delta.to_scale()
             if abs(delta.determinant() - 1) > 0.0001 or any(abs(s - 1) > 0.0001 for s in scale):
                 raise ValueError(f"Non-rigid transform on {name} at {frame}")

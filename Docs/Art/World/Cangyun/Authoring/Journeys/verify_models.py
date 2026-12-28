@@ -18,7 +18,7 @@ from book import MODELS, SITES, WALK, route_file
 from hashlib import sha256
 from movement import rig
 from action_contact import verify_action
-from drape_checks import COMPANION_DRAPES, DRAPES, RESPONDENTS, SPEAKERS
+from drape_checks import COMPANION_DRAPES, DRAPES, GRIPS, RESPONDENTS, SPEAKERS, responses
 from board_contact import verify_hand
 from inspections import inspections
 from replay_camera import takes
@@ -33,6 +33,11 @@ def verify(name):
     if not scene.camera or not any(ob.type == "MESH" for ob in scene.objects):
         raise ValueError(f"Missing authoring camera or geometry in {source}")
     manifest = json.loads((WALK / (name + ".runtime.json")).read_bytes())
+    for authored, stored in (("mist_bank","mistBank"), ("mist_ceiling","mistCeiling")):
+        if (authored in scene) != (stored in manifest["lighting"]) or (
+            authored in scene and not np.allclose(scene[authored],manifest["lighting"][stored],rtol=0,atol=1e-5)
+        ):
+            raise ValueError(f"{name}: changed {stored} since export")
     for a, b in zip(manifest.get("inspections", []), inspections(scene), strict=True):
         if a["note"] != b["note"] or any(
             not np.allclose(a[k], b[k], atol=1.0e-5, rtol=1.0e-6) for k in ("eye", "target", "fieldOfView")
@@ -70,11 +75,12 @@ def verify(name):
                 a["name"] != b["name"]
                 or a.get("appearance") != b.get("appearance")
                 or a.get("hemScale") != b.get("hemScale")
+                or a.get("uniformScale") != b.get("uniformScale")
                 or not compare(a["pivot"], b["pivot"])
                 or not compare(a["samples"], b["samples"])
             ):
                 raise ValueError(f"{name}: stale joint poses in {a['name']}")
-    if name in {"tianquan", "quiet_reply", "array_edge", "silent_peak", "spirit_sight"}:
+    if name in {"tianquan", "quiet_reply", "array_edge", "silent_peak", "spirit_sight", "crystal_crossing"}:
         from native_performance import native_take
         from native_contact import NativeSkin, recovery, supports
 
@@ -97,7 +103,10 @@ def verify(name):
                 ):
                     raise ValueError("Changed native bone pose")
         actor = NativeSkin(saved)
-        if name == "tianquan":
+        if name == "crystal_crossing":
+            from seated_checks import verify_seat
+            verify_seat(scene, actor, saved["costume"])
+        elif name == "tianquan":
             recovery(actor)
             supports(scene, actor)
         elif name == "spirit_sight":
@@ -122,7 +131,9 @@ def verify(name):
         raise ValueError(f"{name}: unexpected or missing second speaker")
     if ("expression" in manifest) != (name in SPEAKERS):
         raise ValueError(f"{name}: unexpected or missing expression data")
-    if name in DRAPES or name in SPEAKERS:
+    if ("grip" in manifest) != (name in GRIPS):
+        raise ValueError(f"{name}: unexpected or missing hand closure")
+    if name in DRAPES or name in SPEAKERS or name in GRIPS:
         from packing import attachments
         from garment import packet
 
@@ -133,16 +144,97 @@ def verify(name):
         def vectors(fabric):
             return np.frombuffer(base64.b64decode(fabric["targets"], validate=True), dtype="<f4")
 
-        for field, expected in packet(scene, list(attachments(scene, tracks)), tracks).items():
-            actual = manifest[field]
+        def check_binding(field, expected, actual):
             if any(expected[k] != actual[k] for k in ("track", "firstVertex", "vertexCount", "weights")):
                 raise ValueError(f"{name}: stale {field} binding or curve")
             if not compare(vectors(actual), vectors(expected)):
                 raise ValueError(f"{name}: exported {field} shapes differ from Blender")
+
+        compiled = packet(scene, list(attachments(scene, tracks)), tracks)
+        for (joint, actual), expected in zip(responses(manifest), compiled.pop("responses", ()), strict=True):
+            check_binding(joint, expected, actual)
+        for field, expected in compiled.items():
+            check_binding(field, expected, manifest[field])
     if name in ("ember_arm","osaka_height"):
         from oni_checks import check_visitor
 
         check_visitor(scene, clip)
+    if name in {"soul_edge", "dragon_breath"}:
+        import stand_checks
+
+        if name == "soul_edge":
+            stand_checks.check_blade(scene, clip)
+        else:
+            stand_checks.check_cabinet(scene, clip)
+            stand_checks.eye_line(scene,clip,manifest["replays"][-1])
+    if name == "crystal_crossing":
+        from pull_checks import inspect_transfer
+
+        inspect_transfer(scene, clip, manifest)
+    if name == "four_patients":
+        from ward_checks import bedside_checks
+
+        bedside_checks(scene, clip)
+    if name == "twin_manuals":
+        from manual_checks import transfer, watch_reply
+
+        transfer(scene, clip)
+        watch_reply(scene, clip, manifest["replays"][0])
+    if name == "one_use":
+        from desk_checks import inspect_exit
+
+        inspect_exit(scene,manifest,clip)
+    if name == "jade_boxes":
+        from chest_checks import fittings
+        from lens_checks import near_field
+
+        fittings(scene, clip, manifest["replays"][0])
+        for fixed in ("Pharmacy | cabinets and eaves", "Pharmacy | herbs", "Medicine chest | bench",
+                      "Pharmacy | scales and dried bundles"):
+            near_field(scene, fixed, manifest["replays"][0])
+    if name == "broken_illusion":
+        import mirage_checks
+
+        mirage_checks.verify(scene,manifest,clip)
+    if name == "closed_city":
+        from market_checks import inspect_market
+
+        inspect_market(scene, manifest, clip)
+    if name in {"silent_news","two_lamps"}:
+        from lens_checks import near_field
+        from recovery_checks import seated_visit
+
+        near_field(scene, "Inner court | screens and medicine shelves", manifest["replays"][0])
+        if name == "two_lamps":
+            near_field(scene, "Inner court | veil supports", manifest["replays"][0])
+        seated_visit(scene, clip)
+    if name == "immortal_array":
+        from lens_checks import near_field
+
+        for element in ("Cloud gap | ridge", "Cloud gap | lateral ranges"):
+            near_field(scene, element, manifest["replays"][0])
+    if name == "hidden_sign":
+        from lens_checks import near_field, verify_bow
+
+        near_field(scene,"Lower court | bamboo and flowering branches",manifest["replays"][1])
+        verify_bow(scene,clip)
+    if name == "yang_mirror":
+        from mirror_checks import check_exchange
+
+        check_exchange(scene,clip)
+    if name == "wall_strike":
+        from practice_checks import check_impact
+
+        check_impact(scene,clip)
+    if name == "jade_report":
+        from stand_checks import check_train
+
+        check_train(scene, clip, "Yuning")
+    if name == "ghost_disc":
+        from stand_checks import check_shards, check_table
+
+        check_shards(scene, clip)
+        check_table(scene, clip)
     if name == "reversed_rite":
         from rite_checks import check_rite
 

@@ -1,0 +1,96 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "jade_report.gate",
+      "lines": [
+        {
+          "id": "jade_report.gate.note",
+          "speaker": "瑶池圣地",
+          "text": "离开剑阁的山道，换到瑶池一边。玉瑶刚刚出关。"
+        }
+      ]
+    },
+    {
+      "id": "jade_report.pool",
+      "lines": [
+        {
+          "id": "jade_report.pool.note",
+          "speaker": "来人",
+          "text": "前来禀报的是玉凝真人。两人道号同辈，玉凝却得跪在她跟前。"
+        }
+      ]
+    },
+    {
+      "id": "jade_report.hall",
+      "lines": [
+        {
+          "id": "jade_report.hall.note",
+          "speaker": "等候",
+          "text": "人已经跪下了。沿廊绕过去，能看见她正对着谁。"
+        }
+      ]
+    },
+    {
+      "id": "jade_report.news",
+      "lines": [
+        {
+          "id": "jade_report.news.note",
+          "speaker": "道场",
+          "text": "玉凝带来的是道场被一剑劈开的消息。眼前这座敞厅里，没有交手的动静。"
+        }
+      ]
+    },
+    {
+      "id": "jade_report.question",
+      "lines": [
+        {
+          "id": "jade_report.question.note",
+          "speaker": "追问",
+          "text": "四名洞虚境长老和瑶池圣女，都死在剑阁老祖手里。玉瑶冷笑，追问玉凝是不是在说笑。"
+        }
+      ]
+    },
+    {
+      "id": "jade_report.answer",
+      "lines": [
+        {
+          "id": "jade_report.answer.note",
+          "speaker": "答话",
+          "text": "玉凝不敢起身，发着抖重申自己说的每一句都是真的。"
+        }
+      ]
+    },
+    {
+      "id": "jade_report.rank",
+      "lines": [
+        {
+          "id": "jade_report.rank.note",
+          "speaker": "同辈",
+          "text": "隔在两人之间的几步，跪着的人一步也不敢向前。"
+        }
+      ]
+    },
+    {
+      "id": "jade_report.flowers",
+      "lines": [
+        {
+          "id": "jade_report.flowers.note",
+          "speaker": "山路",
+          "text": "从偏殿出来，石径一路下山。"
+        }
+      ]
+    },
+    {
+      "id": "jade_report.end",
+      "lines": [
+        {
+          "id": "jade_report.end.note",
+          "speaker": "地星",
+          "text": "下一段回到地星。有人正向斩妖司要一只恶鬼。"
+        }
+      ]
+    }
+  ]
+}

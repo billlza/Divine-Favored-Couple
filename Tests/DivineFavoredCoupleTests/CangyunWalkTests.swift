@@ -120,8 +120,8 @@ final class CangyunWalkTests: XCTestCase {
         XCTAssertEqual(CangyunJourney.stops.map(\.id), [
             "wanqing", "mountain_patrol", "qingyun", "qingyun_duel", "tianquan", "ascendant_lodge",
             "jiange", "wetland", "lingxi", "longteng", "dead_site", "linchuan", "blood_kiln",
-            "sect_sendoff", "zhongzhou", "ruins", "wilds", "sect_standoff", "rosy_cliff", "yaochi_cell",
-            "sword_tomb", "soul_bloom", "hunt_briefing", "summit_post", "quiet_reply", "array_edge", "silent_peak", "intercept", "dragon_lake", "returned_gift", "star_chart", "auction", "spirit_sight", "reversed_rite", "ember_arm", "osaka_height", "soul_visit", "pepper_memory", "roving_healers", "hidden_errand",
+            "sect_sendoff", "zhongzhou", "ruins", "wilds", "sect_standoff", "rosy_cliff",
+            "soul_edge", "dragon_breath", "jade_report", "ghost_disc", "vacant_court", "wall_strike", "yang_mirror", "hidden_sign", "immortal_array", "silent_news", "closed_city", "broken_illusion", "two_lamps", "jade_boxes", "one_use", "twin_manuals", "four_patients", "crystal_crossing", "yaochi_cell", "sword_tomb", "soul_bloom", "hunt_briefing", "summit_post", "quiet_reply", "array_edge", "silent_peak", "intercept", "dragon_lake", "returned_gift", "star_chart", "auction", "spirit_sight", "reversed_rite", "ember_arm", "osaka_height", "soul_visit", "pepper_memory", "roving_healers", "hidden_errand",
             "strange_ingredient", "jiange_assembly", "yaochi_furnace", "lingxi_storm", "lost_disciple",
             "dan_ruins", "sky_trace", "phoenix_litter", "council", "yaochi_garden",
             "yaochi_elixir", "shelter", "clear_pool", "zhenwu", "sky_barge", "tiger_spire",

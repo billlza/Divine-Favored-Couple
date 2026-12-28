@@ -80,14 +80,10 @@ def flute(ms, count):
     )
 
 
-def sword(ms, count):
-    from wind_cut import NAME, READY
-    from piper import FLOOR
-    from spectral_host import CENTRE, LAUNCH
-    from movement import FPS
-
+def held_blade(ms, count, label, floor):
+    """Reconstruct both complete arm chains before measuring the blade tip."""
     def mesh(s):
-        return ms[NAME + " | " + s]
+        return ms[label + " | " + s]
 
     blade, grip, face, chest, hand = map(mesh, ["sword", "grip", "visage", "chest", "supporting | fingers"])
     arms = [
@@ -100,7 +96,7 @@ def sword(ms, count):
     for tick in range(count):
         for part in pieces:
             part.step(tick)
-        if blade.bound[0][2] < FLOOR + 0.05:
+        if blade.bound[0][2] < floor + 0.05:
             raise ValueError(f"Blade on the ground at {tick}/48")
         for obj in (face, chest, hand, *legs, *arms[0], *arms[1]):
             expect(blade, obj, tick)
@@ -123,7 +119,16 @@ def sword(ms, count):
             for b in (hand, *arms[1]):
                 expect(a, b, tick)
         tip.append(blade.points[-10:].mean(0))
-    tip = np.asarray(tip)
+    return np.asarray(tip)
+
+
+def sword(ms, count):
+    from wind_cut import NAME, READY
+    from piper import FLOOR
+    from spectral_host import CENTRE, LAUNCH
+    from movement import FPS
+
+    tip = held_blade(ms, count, NAME, FLOOR)
     rest = np.linalg.norm(tip[: int((READY - 0.4) * 48)] - tip[0], axis=1).max()
     if rest > 0.0001:
         raise ValueError(f"Chen moved the blade {rest:.6f} m before his reply")

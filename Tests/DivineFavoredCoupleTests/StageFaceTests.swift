@@ -27,17 +27,46 @@ final class StageFaceTests: XCTestCase {
         try rejected(record.sections, String(repeating: "0", count: 64))
         for start in [-1, 1, Int.max] {
             try rejected([.init(id: face.id, firstVertex: start, vertexCount: face.vertexCount,
-                                sha256: face.sha256, data: face.data)] + other, hash)
+                                sha256: face.sha256, data: face.data, closure: face.closure)] + other, hash)
         }
         var corrupt = face.data
         corrupt[0] ^= 1
         try rejected([.init(id: face.id, firstVertex: face.firstVertex, vertexCount: face.vertexCount,
-                            sha256: face.sha256, data: corrupt)] + other, hash)
+                            sha256: face.sha256, data: corrupt, closure: face.closure)] + other, hash)
         corrupt.withUnsafeMutableBytes { bytes in
             bytes.storeBytes(of: Int16.max, toByteOffset: 16, as: Int16.self)
         }
         try rejected([.init(id: face.id, firstVertex: face.firstVertex, vertexCount: face.vertexCount,
-                            sha256: CharacterNativePackage.File.hash(corrupt), data: corrupt)] + other, hash)
+                            sha256: CharacterNativePackage.File.hash(corrupt), data: corrupt, closure: face.closure)] + other, hash)
+    }
+
+    func testLidFramesRejectMissingMisdirectedTruncatedAndInvalidRows() throws {
+        let (model, _) = try packet()
+        let record = try XCTUnwrap(model.stageFace)
+        let skin = try XCTUnwrap(record.sections.first { $0.id == "Qingran complexion_0" })
+        let teeth = try XCTUnwrap(record.sections.first { $0.id == "Teeth_0" })
+        let frames = try XCTUnwrap(skin.closure)
+        func withLids(_ section: StageFace.Section, _ lids: StageFace.LidFrames?) -> StageFace.Section {
+            .init(id: section.id, firstVertex: section.firstVertex, vertexCount: section.vertexCount,
+                  sha256: section.sha256, data: section.data, closure: lids)
+        }
+        XCTAssertNoThrow(try skin.validate())
+        XCTAssertThrowsError(try withLids(skin, nil).validate())
+        XCTAssertThrowsError(try withLids(teeth, frames).validate())
+        func reject(_ data: Data, hash: String? = nil) {
+            let sample = StageFace.LidFrames(sha256: hash ?? CharacterNativePackage.File.hash(data), data: data)
+            XCTAssertThrowsError(try withLids(skin, sample).validate())
+        }
+        reject(frames.data, hash: String(repeating: "0", count: 64))
+        reject(frames.data.dropLast())
+        reject(Data(count: frames.data.count))
+        for (offset, value) in [(0, Int16.max), (6, Int16.min), (14, 10_001)] {
+            var data = frames.data
+            data.withUnsafeMutableBytes {
+                $0.storeBytes(of: value, toByteOffset: offset, as: Int16.self)
+            }
+            reject(data)
+        }
     }
 
     func testWarningCanBeScrubbedWithoutSpeakingThroughThePause() {
@@ -56,28 +85,20 @@ final class StageFaceTests: XCTestCase {
         XCTAssertEqual(WarningExpression(at: 0).weights, .zero)
     }
 
-    func testMetalMovesTheActualMouthAndBothBrowsWithTheirTangentFrames() throws {
-        let (model, indices) = try packet()
+    private func probe(_ model: CharacterNativePackage, _ indices: Data, _ record: StageFace.Record,
+                       outputs: Int, kernel: String) throws -> MTLBuffer {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
-        let record = try XCTUnwrap(model.stageFace)
         let face = try StageFace(record, package: model, indices: indices, device: device)
+        let vertexCount = record.sections.reduce(1) { $0 + $1.vertexCount }
+        XCTAssertEqual(face.targets.length, vertexCount * StageFace.targetStride)
         let shader = try XCTUnwrap(AppResources.bundle.url(forResource: "Shaders", withExtension: "metal"))
-        let source = try MetalLibraryLoader.shaderSource([shader]) + """
-        kernel void measureActing(device const ushort *slots [[buffer(0)]],
-                                  device const FaceKey *samples [[buffer(1)]],
-                                  device float4 *out [[buffer(2)]], uint i [[thread_position_in_grid]]) {
-            float3 p = 0., n = float3(0,0,-1), t = float3(1,0,0);
-            float3 base = n;
-            if (slots[i]) performFace(samples[slots[i]], float3(.807,.611,1.), p, n, t);
-            out[i] = float4(length(p), length(n-base), abs(dot(n,t)), abs(length(n)-1.)+abs(length(t)-1.));
-        }
-        """
+        let source = try MetalLibraryLoader.shaderSource([shader]) + kernel
         let library = try device.makeLibrary(source: source, options: nil)
         let pipeline = try device.makeComputePipelineState(function: XCTUnwrap(library.makeFunction(name: "measureActing")))
         let queue = try XCTUnwrap(device.makeCommandQueue())
         let command = try XCTUnwrap(queue.makeCommandBuffer())
         let encoder = try XCTUnwrap(command.makeComputeCommandEncoder())
-        let size = model.vertexCount * MemoryLayout<SIMD4<Float>>.stride
+        let size = model.vertexCount * outputs * MemoryLayout<SIMD4<Float>>.stride
         let buffer = try XCTUnwrap(device.makeBuffer(length: size, options: .storageModeShared))
         encoder.setComputePipelineState(pipeline)
         encoder.setBuffer(face.slots, offset: 0, index: 0)
@@ -90,6 +111,22 @@ final class StageFaceTests: XCTestCase {
         command.waitUntilCompleted()
         if let error = command.error { throw error }
         XCTAssertEqual(command.status, .completed)
+        return buffer
+    }
+
+    func testMetalMovesTheActualMouthAndBothBrowsWithTheirTangentFrames() throws {
+        let (model, indices) = try packet()
+        let record = try XCTUnwrap(model.stageFace)
+        let buffer = try probe(model, indices, record, outputs: 1, kernel: """
+        kernel void measureActing(device const ushort *slots [[buffer(0)]],
+                                  device const FaceKey *samples [[buffer(1)]],
+                                  device float4 *out [[buffer(2)]], uint i [[thread_position_in_grid]]) {
+            float3 p = 0., n = float3(0,0,-1), t = float3(1,0,0);
+            float3 base = n;
+            if (slots[i]) performFace(samples[slots[i]], float3(.807,.611,1.), p, n, t);
+            out[i] = float4(length(p), length(n-base), abs(dot(n,t)), abs(length(n)-1.)+abs(length(t)-1.));
+        }
+        """)
         let p = buffer.contents().assumingMemoryBound(to: SIMD4<Float>.self)
         var seen = Set<Int>()
         for part in record.sections {
@@ -116,5 +153,52 @@ final class StageFaceTests: XCTestCase {
         }
         let unrelated = (0..<model.vertexCount).first { !seen.contains($0) && p[$0] != .zero }
         XCTAssertNil(unrelated)
+    }
+
+    func testMetalTurnsBothLidFramesAndPreservesContactShadeBetweenKeys() throws {
+        let (model, indices) = try packet()
+        let record = try XCTUnwrap(model.stageFace)
+        let buffer = try probe(model, indices, record, outputs: 10, kernel: """
+        kernel void measureActing(device const ushort *slots [[buffer(0)]],
+                                  device const FaceKey *samples [[buffer(1)]],
+                                  device float4 *out [[buffer(2)]], uint i [[thread_position_in_grid]]) {
+            for (uint j = 0; j <= 4; ++j) {
+                float3 n = float3(0,0,-1), t = float3(1,0,0);
+                float occlusion = .43;
+                if (slots[i]) followLid(samples[slots[i]], .25 * j, n, t, occlusion);
+                out[10*i + 2*j] = float4(n, occlusion);
+                out[10*i + 2*j + 1] = float4(t, dot(n,t));
+            }
+        }
+        """)
+        let value = buffer.contents().assumingMemoryBound(to: SIMD4<Float>.self)
+        for section in record.sections {
+            var deviation: Float = 0
+            let data = section.closure?.data ?? Data()
+            data.withUnsafeBytes { rows in
+                for i in 0..<section.vertexCount {
+                    func frame(_ j: Int) -> SIMD4<Float> {
+                        guard !rows.isEmpty else { return .zero }
+                        let key = rows.loadUnaligned(fromByteOffset: i * 16 + j * 8, as: SIMD4<Int16>.self)
+                        return SIMD4<Float>(key) * 1e-4
+                    }
+                    let mid = frame(0), end = frame(1)
+                    let poses: [SIMD4<Float>] = [.zero, mid * 0.5, mid, (mid + end) * 0.5, end]
+                    for (j, pose) in poses.enumerated() {
+                        let swing = SIMD3<Float>(pose.x, pose.y, pose.z)
+                        let angle = simd_length(swing)
+                        let rotation = simd_quatf(angle: angle, axis: angle > 0 ? swing / angle : SIMD3(1, 0, 0))
+                        let n = rotation.act(SIMD3<Float>(0, 0, -1))
+                        let t = rotation.act(SIMD3<Float>(1, 0, 0))
+                        let shade = min(1, max(0, 0.43 + pose.w))
+                        let index = 10 * (section.firstVertex + i) + 2 * j
+                        let ne = simd_length(value[index] - SIMD4(n, shade))
+                        let te = simd_length(value[index + 1] - SIMD4(t, 0))
+                        deviation = max(deviation, ne, te)
+                    }
+                }
+            }
+            XCTAssertLessThan(deviation, 0.00001, section.id)
+        }
     }
 }

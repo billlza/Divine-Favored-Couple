@@ -1,0 +1,34 @@
+{
+  "version": 3,
+  "id": "broken_illusion",
+  "spawn": {
+    "x": 1.017,
+    "distance": -58.71
+  },
+  "pavingStartsAt": -41.71,
+  "stations": [
+    {"distance": -63, "left": -1.76, "right": 2.1, "height": 4.37, "district": "东坊 · 凡间"},
+    {"distance": -57, "left": -0.474, "right": 3.308, "height": 4.37},
+    {"distance": -51, "left": -0.202, "right": 3.624, "height": 4.37},
+    {"distance": -45, "left": -1.758, "right": 2.104, "height": 4.37, "district": "城中 · 破阵人"},
+    {"distance": -39, "left": -2.984, "right": 0.642, "height": 4.37},
+    {"distance": -33, "left": -2.548, "right": 1.314, "height": 4.37, "district": "坊门 · 瑶池"},
+    {"distance": -27, "left": -1.606, "right": 2.228, "height": 4.37},
+    {"distance": -21, "left": -1.877, "right": 1.877, "height": 4.37, "district": "前院 · 丹白的回忆"},
+    {"distance": -15, "left": -1.873, "right": 1.873, "height": 4.37},
+    {"distance": -9, "left": -1.91, "right": 1.91, "height": 4.37, "district": "幻境 · 一剑"},
+    {"distance": -3, "left": -2.828, "right": 0.994, "height": 4.37},
+    {"distance": 3, "left": -4.608, "right": -0.854, "height": 4.37, "district": "屏门 · 转廊"},
+    {"distance": 9, "left": -2.224, "right": 1.402, "height": 4.37},
+    {"distance": 15, "left": -1.847, "right": 1.847, "height": 4.37, "district": "东院 · 眼前"},
+    {"distance": 21, "left": -1.893, "right": 1.893, "height": 4.37},
+    {"distance": 27, "left": -1.607, "right": 2.227, "height": 4.37, "district": "战后 · 遗物"},
+    {"distance": 33, "left": 0.117, "right": 3.703, "height": 4.37},
+    {"distance": 39, "left": 0.68, "right": 4.554, "height": 4.37},
+    {"distance": 45, "left": -0.7, "right": 2.934, "height": 4.37, "district": "街边 · 魂灯"},
+    {"distance": 51, "left": -3.217, "right": 0.477, "height": 4.37},
+    {"distance": 57, "left": -3.283, "right": 0.343, "height": 4.37},
+    {"distance": 63, "left": -1.16, "right": 2.582, "height": 4.37, "district": "归山 · 瑶池"},
+    {"distance": 69, "left": -0.476, "right": 3.35, "height": 4.37}
+  ]
+}

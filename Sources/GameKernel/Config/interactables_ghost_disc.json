@@ -1,0 +1,171 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "ghost_disc.window.inspect",
+      "position": {
+        "x": -1.37,
+        "y": 6.335,
+        "z": 48.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看楼外",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ghost_disc.window"
+    },
+    {
+      "id": "ghost_disc.case.inspect",
+      "position": {
+        "x": 2.373,
+        "y": 6.46,
+        "z": 34.617
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "翻记录",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ghost_disc.case"
+    },
+    {
+      "id": "ghost_disc.value.inspect",
+      "position": {
+        "x": 0.241,
+        "y": 6.46,
+        "z": 22.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看访客",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ghost_disc.value"
+    },
+    {
+      "id": "ghost_disc.request.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 6.46,
+        "z": 12.73
+      },
+      "radius": 5.87,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看交涉",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ghost_disc.request"
+    },
+    {
+      "id": "ghost_disc.refusal.inspect",
+      "position": {
+        "x": 1.117,
+        "y": 6.46,
+        "z": 6.719
+      },
+      "radius": 5.771,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看两人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ghost_disc.refusal"
+    },
+    {
+      "id": "ghost_disc.record.inspect",
+      "position": {
+        "x": -2.27,
+        "y": 6.46,
+        "z": -5.741
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "换一份记录",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ghost_disc.record"
+    },
+    {
+      "id": "ghost_disc.disc.inspect",
+      "position": {
+        "x": 1.117,
+        "y": 6.46,
+        "z": -19.731
+      },
+      "radius": 5.613,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "俯看残片",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ghost_disc.disc"
+    },
+    {
+      "id": "ghost_disc.heir.inspect",
+      "position": {
+        "x": 1.27,
+        "y": 6.46,
+        "z": -25.471
+      },
+      "radius": 5.911,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看德川",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ghost_disc.heir"
+    },
+    {
+      "id": "ghost_disc.city.inspect",
+      "position": {
+        "x": -1.41,
+        "y": 6.46,
+        "z": -37.37
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "读家史",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ghost_disc.city"
+    },
+    {
+      "id": "ghost_disc.origin.inspect",
+      "position": {
+        "x": -1.041,
+        "y": 6.39,
+        "z": -50.41
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "追溯",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ghost_disc.origin"
+    },
+    {
+      "id": "ghost_disc.exit.inspect",
+      "position": {
+        "x": 2.71,
+        "y": 5.917,
+        "z": -60.37
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "出门",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "ghost_disc.exit"
+    }
+  ]
+}

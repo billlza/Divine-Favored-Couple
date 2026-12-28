@@ -1,0 +1,116 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "wall_strike.entry",
+      "lines": [
+        {
+          "id": "wall_strike.entry.note",
+          "speaker": "地星",
+          "text": "从王家大院出来，跟着林灵零试试洗髓丹的效力。"
+        }
+      ]
+    },
+    {
+      "id": "wall_strike.path",
+      "lines": [
+        {
+          "id": "wall_strike.path.note",
+          "speaker": "变化",
+          "text": "身体究竟发生了什么变化，眼下还没有人说得清。"
+        }
+      ]
+    },
+    {
+      "id": "wall_strike.sill",
+      "lines": [
+        {
+          "id": "wall_strike.sill.note",
+          "speaker": "林灵零",
+          "text": "要出手的是林灵零，赵英也在。"
+        }
+      ]
+    },
+    {
+      "id": "wall_strike.wall",
+      "lines": [
+        {
+          "id": "wall_strike.wall.note",
+          "speaker": "试力",
+          "text": "正前方是一面混凝土墙。靠近些，看她出拳。"
+        }
+      ]
+    },
+    {
+      "id": "wall_strike.strike",
+      "lines": [
+        {
+          "id": "wall_strike.strike.note",
+          "speaker": "一拳",
+          "text": "林灵零的拳已经打穿了混凝土墙。"
+        }
+      ]
+    },
+    {
+      "id": "wall_strike.breach",
+      "lines": [
+        {
+          "id": "wall_strike.breach.note",
+          "speaker": "吃惊",
+          "text": "林灵零望着拳头留下的洞。洗髓丹的力量，连她自己也没料到。"
+        }
+      ]
+    },
+    {
+      "id": "wall_strike.fingers",
+      "lines": [
+        {
+          "id": "wall_strike.fingers.note",
+          "speaker": "筋骨",
+          "text": "赵英捏了捏拳，骨骼和肌肉发出声响。她也感觉到了这副身体里蕴藏的力量。"
+        }
+      ]
+    },
+    {
+      "id": "wall_strike.compare",
+      "lines": [
+        {
+          "id": "wall_strike.compare.note",
+          "speaker": "美区",
+          "text": "赵英想起美区一种珍贵的注射药剂。他们把它叫作超人基因。"
+        }
+      ]
+    },
+    {
+      "id": "wall_strike.odds",
+      "lines": [
+        {
+          "id": "wall_strike.odds.note",
+          "speaker": "差距",
+          "text": "照赵英的说法，普通人注射后只有百分之一的机会觉醒。洗髓丹的效果让她感叹。"
+        }
+      ]
+    },
+    {
+      "id": "wall_strike.exit",
+      "lines": [
+        {
+          "id": "wall_strike.exit.note",
+          "speaker": "变化之后",
+          "text": "离开练习廊。往回看，那面墙上的破洞还在。"
+        }
+      ]
+    },
+    {
+      "id": "wall_strike.other",
+      "lines": [
+        {
+          "id": "wall_strike.other.note",
+          "speaker": "剑阁",
+          "text": "另一边，陈怀安再上线时，先要找云白钰。"
+        }
+      ]
+    }
+  ]
+}

@@ -40,7 +40,7 @@ def share_normals(corners):
     corners[:, 6:9] = normals
 
 
-def pack_strips(points, triangles):
+def cross_sections(points, triangles):
     uv = points[:, 4:6]
     u, v = uv.T
     if (
@@ -67,6 +67,49 @@ def pack_strips(points, triangles):
     length = np.linalg.norm(delta, axis=1)
     if not np.allclose(length, 2 * u[pos], atol=0.000005, rtol=0.007):
         raise ValueError("Radius differs from the authored hair width")
+    return neg, pos
+
+
+def quantize_strips(points, triangles):
+    """At 100 m one float32 step is 7.6 micrometres. Independent rounding
+    may move opposite edges away from each other by a whole step. Check
+    the authored pair *before* any rounding, then choose the closest two
+    enclosing-grid corners that also preserve the wire width. No radius,
+    topology, UV or tolerance changes. Fail if the grid cannot fit it.
+    """
+    neg, pos = cross_sections(points, triangles)
+    rounded = points.astype("<f4")
+    target = rounded[pos, 4] * 2
+    widths = np.linalg.norm(rounded[pos, :3] - rounded[neg, :3], axis=1)
+    bad = np.flatnonzero(~np.isclose(widths, target, atol=0.000005, rtol=0.007))
+    if not len(bad):
+        return rounded
+    # Each component may take either of the two float32 values bracketing
+    # the exact point. Search at most 8 x 8 pairs, only for affected rows.
+    masks = (np.arange(8)[:, None] & (1 << np.arange(3))) != 0
+    for k in bad:
+        pair = [neg[k], pos[k]]
+        exact = points[pair, :3]
+        near = rounded[pair, :3]
+        direction = np.sign(exact - near).astype("<f4")
+        toward = np.where(direction == 0, near, np.copysign(np.float32(np.inf), direction))
+        other = np.nextafter(near, toward)
+        choices = np.where(masks[None], other[:, None], near[:, None])
+        width = np.linalg.norm(choices[1][None, :] - choices[0][:, None], axis=2)
+        error = np.sum((choices - exact[:, None]) ** 2, axis=2)
+        cost = error[0][:, None] + error[1][None, :]
+        valid = np.isclose(width, target[k], atol=0.000005, rtol=0.007)
+        if not valid.any():
+            raise ValueError("World grid cannot represent the authored hair width")
+        i, j = np.unravel_index(np.argmin(np.where(valid, cost, np.inf)), cost.shape)
+        rounded[pair, :3] = choices[0, i], choices[1, j]
+    return rounded
+
+
+def pack_strips(points, triangles):
+    neg, pos = cross_sections(points, triangles)
+    delta = points[pos, :3] - points[neg, :3]
+    length = np.linalg.norm(delta, axis=1)
     side = delta / length[:, None]
     n = points[neg, 6:9] + points[pos, 6:9]
     along = np.cross(n, side)

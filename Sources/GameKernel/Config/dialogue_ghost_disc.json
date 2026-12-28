@@ -1,0 +1,116 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "ghost_disc.window",
+      "lines": [
+        {
+          "id": "ghost_disc.window.note",
+          "speaker": "地星",
+          "text": "这里要说的，是 C 省斩妖司收容骨瓷女之后的事。"
+        }
+      ]
+    },
+    {
+      "id": "ghost_disc.case",
+      "lines": [
+        {
+          "id": "ghost_disc.case.note",
+          "speaker": "收容",
+          "text": "KSC-01 和 KSC-02 都参加了此前的战斗。能把骨瓷女收起来，少不了它们出力。"
+        }
+      ]
+    },
+    {
+      "id": "ghost_disc.value",
+      "lines": [
+        {
+          "id": "ghost_disc.value.note",
+          "speaker": "来意",
+          "text": "老人看中骨瓷女的研究价值，也拿她失控的危险向赵英施压。"
+        }
+      ]
+    },
+    {
+      "id": "ghost_disc.request",
+      "lines": [
+        {
+          "id": "ghost_disc.request.note",
+          "speaker": "索要",
+          "text": "来人说得和气，想把骨瓷女要走。话里话外，还担心斩妖司应付不了。"
+        }
+      ]
+    },
+    {
+      "id": "ghost_disc.refusal",
+      "lines": [
+        {
+          "id": "ghost_disc.refusal.note",
+          "speaker": "难看的脸色",
+          "text": "赵英和向小园都看着他。她们的人刚刚拼命收容了骨瓷女，就有人打起了她的主意。"
+        }
+      ]
+    },
+    {
+      "id": "ghost_disc.record",
+      "lines": [
+        {
+          "id": "ghost_disc.record.note",
+          "speaker": "另一段见闻",
+          "text": "下面这份记录与德川家有关。走廊在这里连接两次回看。"
+        }
+      ]
+    },
+    {
+      "id": "ghost_disc.disc",
+      "lines": [
+        {
+          "id": "ghost_disc.disc.note",
+          "speaker": "镇鬼盘",
+          "text": "阵盘碎了。德川和野认得那是自家的镇鬼盘。"
+        }
+      ]
+    },
+    {
+      "id": "ghost_disc.heir",
+      "lines": [
+        {
+          "id": "ghost_disc.heir.note",
+          "speaker": "意外",
+          "text": "灵气复苏以来，德川家镇过许多鬼，德川和野却从没见过这样的事。"
+        }
+      ]
+    },
+    {
+      "id": "ghost_disc.city",
+      "lines": [
+        {
+          "id": "ghost_disc.city.note",
+          "speaker": "大阪",
+          "text": "大阪百鬼夜行，德川家是对抗恶鬼的一支重要力量。"
+        }
+      ]
+    },
+    {
+      "id": "ghost_disc.origin",
+      "lines": [
+        {
+          "id": "ghost_disc.origin.note",
+          "speaker": "来源",
+          "text": "这件法器是从一处神秘祖祠请来的。"
+        }
+      ]
+    },
+    {
+      "id": "ghost_disc.exit",
+      "lines": [
+        {
+          "id": "ghost_disc.exit.note",
+          "speaker": "下一页",
+          "text": "离开斩妖司的记录，去看王瑞留在大院的最后一天。"
+        }
+      ]
+    }
+  ]
+}

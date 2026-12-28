@@ -1,0 +1,126 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "silent_news.night",
+      "lines": [
+        {
+          "id": "silent_news.night.note",
+          "speaker": "山中",
+          "text": "绝仙阵那边还没有交战的消息传来。瑶池里，玉瑶真人正闭目调息。"
+        }
+      ]
+    },
+    {
+      "id": "silent_news.road",
+      "lines": [
+        {
+          "id": "silent_news.road.note",
+          "speaker": "前路",
+          "text": "沿着一排灯走上水廊，前头就是瑶池弟子来报讯的地方。"
+        }
+      ]
+    },
+    {
+      "id": "silent_news.messenger",
+      "lines": [
+        {
+          "id": "silent_news.messenger.note",
+          "speaker": "来人",
+          "text": "来的是一名瑶池弟子。带来的消息关乎玉瑶的一名心腹。"
+        }
+      ]
+    },
+    {
+      "id": "silent_news.rank",
+      "lines": [
+        {
+          "id": "silent_news.rank.note",
+          "speaker": "玉凝",
+          "text": "刚才在阵外俯视剑阁老祖的玉凝，是洞虚四境的长老。"
+        }
+      ]
+    },
+    {
+      "id": "silent_news.quiet",
+      "lines": [
+        {
+          "id": "silent_news.quiet.note",
+          "speaker": "静坐",
+          "text": "玉瑶还没有睁眼。跟前的弟子开口了。"
+        }
+      ]
+    },
+    {
+      "id": "silent_news.tidings",
+      "lines": [
+        {
+          "id": "silent_news.tidings.note",
+          "speaker": "死讯",
+          "text": "弟子禀报，玉凝已经死了。"
+        }
+      ]
+    },
+    {
+      "id": "silent_news.awake",
+      "lines": [
+        {
+          "id": "silent_news.awake.note",
+          "speaker": "睁眼",
+          "text": "玉瑶的神情终于有了变化。她睁眼看向弟子，问到为剑阁老祖布下的那座绝仙大阵。"
+        }
+      ]
+    },
+    {
+      "id": "silent_news.fear",
+      "lines": [
+        {
+          "id": "silent_news.fear.note",
+          "speaker": "胆寒",
+          "text": "玉瑶追问死因。一个洞虚四境，怎么会死得这样悄无声息？弟子望着她，心里却一阵发寒。"
+        }
+      ]
+    },
+    {
+      "id": "silent_news.heart",
+      "lines": [
+        {
+          "id": "silent_news.heart.note",
+          "speaker": "心腹",
+          "text": "玉凝原是玉瑶的心腹。弟子没在玉瑶脸上看到自己以为会有的悲色。"
+        }
+      ]
+    },
+    {
+      "id": "silent_news.outer",
+      "lines": [
+        {
+          "id": "silent_news.outer.note",
+          "speaker": "回廊",
+          "text": "离开静室，身后的问话声渐渐远了。"
+        }
+      ]
+    },
+    {
+      "id": "silent_news.mortal",
+      "lines": [
+        {
+          "id": "silent_news.mortal.note",
+          "speaker": "凡间",
+          "text": "山下的酒馆里，有人谈起中洲秘境一事。"
+        }
+      ]
+    },
+    {
+      "id": "silent_news.wind",
+      "lines": [
+        {
+          "id": "silent_news.wind.note",
+          "speaker": "闲谈",
+          "text": "凡人和散修在同一座城里，能察觉到的动静却不一样。"
+        }
+      ]
+    }
+  ]
+}

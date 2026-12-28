@@ -1,0 +1,146 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "jade_boxes.path",
+      "lines": [
+        {
+          "id": "jade_boxes.path.note",
+          "speaker": "谷口",
+          "text": "上次丹白见到陈怀安，他还在翻找那两位真人的遗物。"
+        }
+      ]
+    },
+    {
+      "id": "jade_boxes.elders",
+      "lines": [
+        {
+          "id": "jade_boxes.elders.note",
+          "speaker": "丹白",
+          "text": "玉瑶没能抓到丹白。此刻，丹白和剑阁众人在一处。"
+        }
+      ]
+    },
+    {
+      "id": "jade_boxes.stores",
+      "lines": [
+        {
+          "id": "jade_boxes.stores.note",
+          "speaker": "用药",
+          "text": "这回送来的药材能用来炼混元补天丹。"
+        }
+      ]
+    },
+    {
+      "id": "jade_boxes.rows",
+      "lines": [
+        {
+          "id": "jade_boxes.rows.note",
+          "speaker": "玉盒",
+          "text": "收在玉盒里的材料多得让人意外。"
+        }
+      ]
+    },
+    {
+      "id": "jade_boxes.greet",
+      "lines": [
+        {
+          "id": "jade_boxes.greet.note",
+          "speaker": "来人",
+          "text": "陈怀安就在前面。柳长老当着他的面开始拆玉盒。"
+        }
+      ]
+    },
+    {
+      "id": "jade_boxes.open",
+      "lines": [
+        {
+          "id": "jade_boxes.open.note",
+          "speaker": "拆看",
+          "text": "柳长老打开一只玉盒，又打开一只。他的神色也跟着变了。"
+        }
+      ]
+    },
+    {
+      "id": "jade_boxes.reply",
+      "lines": [
+        {
+          "id": "jade_boxes.reply.note",
+          "speaker": "来路",
+          "text": "柳长老问老祖，上哪儿弄来这么多材料。陈怀安一时还真没想好该怎么答。"
+        }
+      ]
+    },
+    {
+      "id": "jade_boxes.retort",
+      "lines": [
+        {
+          "id": "jade_boxes.retort.note",
+          "speaker": "插话",
+          "text": "苏祈年拿鸡吃米下蛋的事打了个比方，堵住了柳长老的嘴。"
+        }
+      ]
+    },
+    {
+      "id": "jade_boxes.herbs",
+      "lines": [
+        {
+          "id": "jade_boxes.herbs.note",
+          "speaker": "翻看",
+          "text": "柳长老收起了好奇心。众人说话的时候，丹白也没闲着，她正翻看送来的材料。"
+        }
+      ]
+    },
+    {
+      "id": "jade_boxes.suppose",
+      "lines": [
+        {
+          "id": "jade_boxes.suppose.note",
+          "speaker": "猜想",
+          "text": "就算真是从别的宗门抢来的，以后再补偿就是了。柳长老自己这么一想，索性不问了。"
+        }
+      ]
+    },
+    {
+      "id": "jade_boxes.rear",
+      "lines": [
+        {
+          "id": "jade_boxes.rear.note",
+          "speaker": "另一头",
+          "text": "玉盒还在身后的案上。后院静得多。"
+        }
+      ]
+    },
+    {
+      "id": "jade_boxes.turn",
+      "lines": [
+        {
+          "id": "jade_boxes.turn.note",
+          "speaker": "下回",
+          "text": "陈怀安又碰到一件让他费解的东西。"
+        }
+      ]
+    },
+    {
+      "id": "jade_boxes.reward",
+      "lines": [
+        {
+          "id": "jade_boxes.reward.note",
+          "speaker": "奖励",
+          "text": "这回的奖励是件只能用一次的体感雨衣。"
+        }
+      ]
+    },
+    {
+      "id": "jade_boxes.gloves",
+      "lines": [
+        {
+          "id": "jade_boxes.gloves.note",
+          "speaker": "前例",
+          "text": "之前那副手套，能让陈怀安在现实里的手暂时出现在苍云界。"
+        }
+      ]
+    }
+  ]
+}

@@ -4,6 +4,27 @@ import XCTest
 @testable import DivineFavoredCoupleApp
 
 final class JourneyClothTests: XCTestCase {
+    func testResponsesStaySeparateDuringSubframeInterpolation() throws {
+        typealias W = SIMD2<Float>
+        let open = W(1, 0)
+        var cast = Array(repeating: [W](repeating: .zero, count: 9), count: 4)
+        for bed in 0..<4 { cast[bed][2 * bed + 1] = open }
+        let schedule = try JourneyMorph.Responses.schedule(cast, count: 9)
+        XCTAssertEqual(schedule, [0, 0, 1, 1, 2, 2, 3, 3, nil])
+        XCTAssertEqual(MemoryLayout<JourneyMorph.Uniforms>.stride, 4 * MemoryLayout<SIMD4<Float>>.stride)
+        XCTAssertEqual(JourneyMorph.Purpose.swallow(2).joint, "Bed 3 | expression")
+        XCTAssertEqual(JourneyMorph.Purpose.garment(for: .fourPatients), .rounds)
+        XCTAssertEqual(JourneyMorph.Purpose.expression(for: .fourPatients), .care)
+        XCTAssertThrowsError(try JourneyMorph.Responses.schedule(Array(cast.dropLast()), count: 9))
+        XCTAssertThrowsError(try JourneyMorph.Responses.schedule(cast, count: 8))
+        XCTAssertThrowsError(try JourneyMorph.Responses.schedule(cast, count: 482))
+        // Separate at the keyframes but overlapping halfway from tick 1 to 2.
+        cast[1][2] = open
+        XCTAssertThrowsError(try JourneyMorph.Responses.schedule(cast, count: 9))
+        cast[1][1] = open
+        XCTAssertThrowsError(try JourneyMorph.Responses.schedule(cast, count: 9))
+    }
+
     private let curve: [SIMD2<Float>] = [.zero, [1, 0], [0, 1]]
     private let sample: [Float] = [0.12, 0, 0, 0, 0, 0, 1, 0, 0, 0.21, 0, 0, 0, 0, 1, 0]
 
@@ -24,6 +45,35 @@ final class JourneyClothTests: XCTestCase {
         let vertices = Data(count: WalkVertexLayout.painted.byteCount * 4)
         let indices = corners.withUnsafeBytes { Data($0) }
         try binding.validate(for: purpose, motion: motion, parts: parts, vertices: vertices, indices: indices)
+    }
+
+    func testFingerClosureTraversesTheKnucklesBeforeAndAfterContact() throws {
+        typealias Weights = SIMD2<Float>
+        func verify(_ poses: [Weights], fps: Int = 24) throws {
+            let binding = JourneyMorph.Binding(track: 0, firstVertex: 0, vertexCount: 3,
+                                               targets: Data(), weights: poses)
+            try binding.validateGrip(fps: fps)
+        }
+        let first = (0...10).map { Weights(Float($0) / 10, 0) }
+        let second = (1...10).map { step in
+            let t = Float(step) / 10
+            return Weights(1 - t, t)
+        }
+        let closing = first + second
+        let complete = closing + closing.reversed()
+        XCTAssertNoThrow(try verify(complete))
+        XCTAssertThrowsError(try verify(complete, fps: 30))
+        XCTAssertThrowsError(try verify(closing + [.zero]))
+        XCTAssertThrowsError(try verify(Array(complete.dropFirst())))
+        XCTAssertThrowsError(try verify(first + first.reversed()))
+        XCTAssertThrowsError(try verify(complete + complete))
+        var missing = complete
+        missing[14] = Weights(0.51, 0.4)
+        XCTAssertThrowsError(try verify(missing))
+        missing[14] = Weights(.nan, 0)
+        XCTAssertThrowsError(try verify(missing))
+        XCTAssertEqual(JourneyMorph.Purpose.grip(for: .wallStrike), .clench)
+        XCTAssertNil(JourneyMorph.Purpose.grip(for: .ghostDisc))
     }
 
     func testWalkingFoldsAlternateAcrossTheWholeAscentAndProcession() throws {
@@ -53,6 +103,29 @@ final class JourneyClothTests: XCTestCase {
         var cut = pair
         cut.remove(at: 2)
         XCTAssertThrowsError(try verify(2, cut))
+    }
+
+    func testSharpRiseLeavesRoomForExactlyTwoSteps() throws {
+        typealias Weight = SIMD2<Float>
+        func validate(_ weights: [Weight]) throws {
+            let rig = JourneyMorph.Binding(track: 0, firstVertex: 0, vertexCount: 3, targets: Data(), weights: weights)
+            try rig.validateRise(fps: 24, urgent: true)
+        }
+        var poses = [Weight](repeating: .zero, count: 361)
+        for i in 0..<182 { poses[i].x = min(1, Float(182 - i) / 20) }
+        for frame in [195, 205] {
+            for d in -4...4 { poses[frame + d].y = 1 - Float(abs(d)) / 4 }
+        }
+        XCTAssertEqual(JourneyMorph.Purpose.garment(for: .twoLamps), .urgentRise)
+        XCTAssertEqual(JourneyMorph.Purpose.expression(for: .twoLamps), .summons)
+        XCTAssertEqual(JourneyMorph.Purpose.companionExpression(for: .twoLamps), .failureReport)
+        try validate(poses)
+        for index in [0, 158, 172, 185, 195, 205, 215, 292] {
+            var changed = poses
+            if index < 185 { changed[index].x -= 0.12 } else { changed[index].y = 0.17 }
+            XCTAssertThrowsError(try validate(changed))
+        }
+        XCTAssertThrowsError(try validate(Array(poses.dropLast())))
     }
 
     func testSeatAndDoorStopMustLeadToTwoCompleteWalks() throws {

@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "id": "dragon_breath",
+  "spawn": {
+    "x": -2.811,
+    "distance": -53.17
+  },
+  "pavingStartsAt": -38,
+  "stations": [
+    {"distance": -57, "left": -5.97, "right": -2.23, "height": 8.271, "district": "剑阁 · 凭栏"},
+    {"distance": -51, "left": -4.13, "right": -0.504, "height": 8.93},
+    {"distance": -46, "left": -2.031, "right": 1.689, "height": 9.37},
+    {"distance": -40, "left": -0.54, "right": 3.28, "height": 9.37, "district": "书院 · 落木"},
+    {"distance": -35, "left": 0.98, "right": 4.44, "height": 9.37},
+    {"distance": -30, "left": 0.518, "right": 4.156, "height": 9.37},
+    {"distance": -24, "left": -1.2, "right": 2.342, "height": 9.37, "district": "藏书廊 · 宗门令"},
+    {"distance": -20, "left": -1.731, "right": 1.731, "height": 9.37},
+    {"distance": -14, "left": -1.731, "right": 1.731, "height": 9.37},
+    {"distance": -9, "left": -1.731, "right": 1.731, "height": 9.37},
+    {"distance": -5, "left": -2.151, "right": 1.269, "height": 9.37},
+    {"distance": -1, "left": -3.691, "right": -0.131, "height": 9.37, "district": "连廊 · 再启"},
+    {"distance": 4, "left": -5.164, "right": -1.27, "height": 9.37},
+    {"distance": 9, "left": -4.883, "right": -1.057, "height": 9.37},
+    {"distance": 13, "left": -3.254, "right": 0.428, "height": 9.37, "district": "小院 · 龙息"},
+    {"distance": 17, "left": -1.917, "right": 1.917, "height": 9.37},
+    {"distance": 23, "left": -1.917, "right": 1.917, "height": 9.37},
+    {"distance": 30, "left": -1.917, "right": 1.917, "height": 9.37},
+    {"distance": 35, "left": -0.51, "right": 3.11, "height": 9.37, "district": "内视 · 周天"},
+    {"distance": 41, "left": 1.348, "right": 5.074, "height": 9.37},
+    {"distance": 48, "left": -0.062, "right": 3.5, "height": 9.37},
+    {"distance": 55, "left": -2.71, "right": 0.876, "height": 9.37, "district": "西门 · 云栈"},
+    {"distance": 62, "left": -4.48, "right": -1.2, "height": 8.671},
+    {"distance": 66, "left": -4.468, "right": -1.194, "height": 8.381}
+  ]
+}

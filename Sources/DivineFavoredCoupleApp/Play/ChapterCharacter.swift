@@ -4,6 +4,7 @@ import simd
 extension CangyunWalkRoute.ID {
     var armature: ChapterTake.Performance? {
         switch self {
+        case .crystalCrossing: .meditation
         case .tianquan: .recovery
         case .quietReply: .reply
         case .arrayEdge: .grass
@@ -18,7 +19,7 @@ extension CangyunWalkRoute.ID {
     /// The same unbroken clock drives the native body and the moving lens.
     var usesChapterPose: Bool {
         switch self {
-        case .council, .soulVisit, .dragonLake, .quietReply, .arrayEdge, .silentPeak, .spiritSight: true
+        case .council, .soulVisit, .dragonLake, .crystalCrossing, .quietReply, .arrayEdge, .silentPeak, .spiritSight: true
         default: false
         }
     }
@@ -340,6 +341,8 @@ extension WorldStage {
             return u*u*(3-2*u)
         }
         switch route.id {
+        case .crystalCrossing:
+            return ChapterDrape(shelter: 0, reach: 0, still: settings.reduceMotion, eyelids: 1, stillAir: 0.94)
         case .spiritSight:
             let face = WarningExpression(at: performanceTime)
             return ChapterDrape(shelter: 0.63, reach: 0, still: settings.reduceMotion,

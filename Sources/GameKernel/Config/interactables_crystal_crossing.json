@@ -1,0 +1,336 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "crystal_crossing.street.inspect",
+      "position": {
+        "x": -1.117,
+        "y": 6.504,
+        "z": 51.311
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回到地星",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.street"
+    },
+    {
+      "id": "crystal_crossing.puzzle.inspect",
+      "position": {
+        "x": 1.271,
+        "y": 9.735,
+        "z": 38.137
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿街走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.puzzle"
+    },
+    {
+      "id": "crystal_crossing.memory.inspect",
+      "position": {
+        "x": 0.771,
+        "y": 12.551,
+        "z": 26.317
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走近书桌",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.memory"
+    },
+    {
+      "id": "crystal_crossing.inside.inspect",
+      "position": {
+        "x": -1.113,
+        "y": 14.479,
+        "z": 14.117
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走到窗前",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.inside"
+    },
+    {
+      "id": "crystal_crossing.desk.inspect",
+      "position": {
+        "x": 0.17,
+        "y": 14.487,
+        "z": 5.171
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看桌前",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.desk"
+    },
+    {
+      "id": "crystal_crossing.orb.inspect",
+      "position": {
+        "x": 0.97,
+        "y": 14.487,
+        "z": -1.831
+      },
+      "radius": 5.113,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "细看水晶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.orb"
+    },
+    {
+      "id": "crystal_crossing.glass.inspect",
+      "position": {
+        "x": 1.091,
+        "y": 14.487,
+        "z": -6.417
+      },
+      "radius": 5.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看水晶入屏",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.glass"
+    },
+    {
+      "id": "crystal_crossing.pocket.inspect",
+      "position": {
+        "x": 1.013,
+        "y": 14.487,
+        "z": -12.311
+      },
+      "radius": 5.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看玩家背包",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.pocket"
+    },
+    {
+      "id": "crystal_crossing.leave.inspect",
+      "position": {
+        "x": -0.713,
+        "y": 14.487,
+        "z": -23.137
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走出屋子",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.leave"
+    },
+    {
+      "id": "crystal_crossing.lamps.inspect",
+      "position": {
+        "x": 0.773,
+        "y": 14.487,
+        "z": -34.13
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看城灯",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.lamps"
+    },
+    {
+      "id": "crystal_crossing.roof.inspect",
+      "position": {
+        "x": 1.071,
+        "y": 14.487,
+        "z": -45.831
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿楼台走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.roof"
+    },
+    {
+      "id": "crystal_crossing.road.inspect",
+      "position": {
+        "x": -1.617,
+        "y": 14.042,
+        "z": -58.13
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走过天桥",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.road"
+    },
+    {
+      "id": "crystal_crossing.threshold.inspect",
+      "position": {
+        "x": 1.13,
+        "y": 11.626,
+        "z": -71.471
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走进长廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.threshold"
+    },
+    {
+      "id": "crystal_crossing.mist.inspect",
+      "position": {
+        "x": -0.713,
+        "y": 14.785,
+        "z": -80.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "往山中去",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.mist"
+    },
+    {
+      "id": "crystal_crossing.waking.inspect",
+      "position": {
+        "x": -0.971,
+        "y": 17.919,
+        "z": -88.13
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向前方",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.waking"
+    },
+    {
+      "id": "crystal_crossing.again.inspect",
+      "position": {
+        "x": 1.071,
+        "y": 20.267,
+        "z": -99.431
+      },
+      "radius": 6.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他取物",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.again"
+    },
+    {
+      "id": "crystal_crossing.quiet.inspect",
+      "position": {
+        "x": 1.13,
+        "y": 20.267,
+        "z": -104.113
+      },
+      "radius": 6.137,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向室内",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.quiet"
+    },
+    {
+      "id": "crystal_crossing.shut.inspect",
+      "position": {
+        "x": 1.071,
+        "y": 20.267,
+        "z": -109.37
+      },
+      "radius": 6.417,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他掩门",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.shut"
+    },
+    {
+      "id": "crystal_crossing.waiting.inspect",
+      "position": {
+        "x": 0.931,
+        "y": 20.267,
+        "z": -113.151
+      },
+      "radius": 6.817,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向丹白",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.waiting"
+    },
+    {
+      "id": "crystal_crossing.later.inspect",
+      "position": {
+        "x": -0.113,
+        "y": 20.267,
+        "z": -121.73
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走到檐下",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.later"
+    },
+    {
+      "id": "crystal_crossing.clouds.inspect",
+      "position": {
+        "x": -0.571,
+        "y": 19.241,
+        "z": -131.13
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回身望去",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.clouds"
+    },
+    {
+      "id": "crystal_crossing.jade.inspect",
+      "position": {
+        "x": -1.217,
+        "y": 17.662,
+        "z": -141.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "往下走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "crystal_crossing.jade"
+    }
+  ]
+}

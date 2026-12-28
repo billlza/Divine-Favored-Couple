@@ -1,0 +1,96 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "soul_edge.wind",
+      "lines": [
+        {
+          "id": "soul_edge.wind.note",
+          "speaker": "落霞峰",
+          "text": "刚才崖边躺着三名伤重的亲传弟子。沿路两处幻景，一处演示魂渊如何反噬，一处推想瑶池还缺什么。"
+        }
+      ]
+    },
+    {
+      "id": "soul_edge.domain",
+      "lines": [
+        {
+          "id": "soul_edge.domain.note",
+          "speaker": "刀域",
+          "text": "持刀者能以怨魂伤敌。若只有金丹修为，却强行展开刀域，这股力量便可能反过来控制他。"
+        }
+      ]
+    },
+    {
+      "id": "soul_edge.recoil",
+      "lines": [
+        {
+          "id": "soul_edge.recoil.note",
+          "speaker": "反噬",
+          "text": "黑气从刀刃绕回刀柄。反噬时，刀中的怨魂会暂时夺去持刀人的身体。它们吸来的煞气还能壮大魂渊。"
+        }
+      ]
+    },
+    {
+      "id": "soul_edge.knot",
+      "lines": [
+        {
+          "id": "soul_edge.knot.note",
+          "speaker": "傀儡",
+          "text": "若是刀压过了人，往后挥刀的是谁的意志，便难说了。"
+        }
+      ]
+    },
+    {
+      "id": "soul_edge.gap",
+      "lines": [
+        {
+          "id": "soul_edge.gap.note",
+          "speaker": "短暂的安稳",
+          "text": "交谈过后，众人终于能判断岳千池眼下的处境。要看清其中缘故，还得算一算瑶池已有的灵根。"
+        }
+      ]
+    },
+    {
+      "id": "soul_edge.missing",
+      "lines": [
+        {
+          "id": "soul_edge.missing.note",
+          "speaker": "玄水",
+          "text": "瑶池已有四种变异单灵根。五座中空下的那一处表示还缺的玄水。"
+        }
+      ]
+    },
+    {
+      "id": "soul_edge.break",
+      "lines": [
+        {
+          "id": "soul_edge.break.note",
+          "speaker": "金丹",
+          "text": "清然突破金丹时，灵根变成了玄水。往后或许还有旁人，眼下他们只知道她一个。"
+        }
+      ]
+    },
+    {
+      "id": "soul_edge.leave",
+      "lines": [
+        {
+          "id": "soul_edge.leave.note",
+          "speaker": "岳千池",
+          "text": "照眼下的情形，岳千池暂时还算安全。可清然呢？"
+        }
+      ]
+    },
+    {
+      "id": "soul_edge.return",
+      "lines": [
+        {
+          "id": "soul_edge.return.note",
+          "speaker": "归路",
+          "text": "越过岭背，山间的四点光就被松枝遮住了。"
+        }
+      ]
+    }
+  ]
+}

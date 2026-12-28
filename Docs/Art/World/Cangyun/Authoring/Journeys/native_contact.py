@@ -31,6 +31,7 @@ class NativeSurface:
         parts = [p for p in native.package["parts"] if name in p["id"]]
         ids = np.concatenate([native.indices[p["indexStart"] : p["indexStart"] + p["indexCount"]] for p in parts])
         used, lookup = np.unique(ids, return_inverse=True)
+        self.indices = used
         self.faces = lookup.reshape(-1, 3)
         self.rest = native.points[used]
         self.bones = native.joints[used]

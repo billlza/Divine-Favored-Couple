@@ -31,7 +31,26 @@ public struct CangyunWalkRoute: Sendable {
         case tianquan, ascendantLodge = "ascendant_lodge", jiange, wetland, lingxi, longteng
         case deadSite = "dead_site", linchuan, bloodKiln = "blood_kiln"
         case sectSendoff = "sect_sendoff", zhongzhou, ruins, wilds, sectStandoff = "sect_standoff"
-        case rosyCliff = "rosy_cliff", yaochiCell = "yaochi_cell", swordTomb = "sword_tomb"
+        case rosyCliff = "rosy_cliff"
+        case soulEdge = "soul_edge"
+        case dragonBreath = "dragon_breath"
+        case jadeReport = "jade_report"
+        case ghostDisc = "ghost_disc"
+        case vacantCourt = "vacant_court"
+        case wallStrike = "wall_strike"
+        case yangMirror = "yang_mirror"
+        case hiddenSign = "hidden_sign"
+        case immortalArray = "immortal_array"
+        case silentNews = "silent_news"
+        case closedCity = "closed_city"
+        case brokenIllusion = "broken_illusion"
+        case twoLamps = "two_lamps"
+        case jadeBoxes = "jade_boxes"
+        case oneUse = "one_use"
+        case twinManuals = "twin_manuals"
+        case fourPatients = "four_patients"
+        case crystalCrossing = "crystal_crossing"
+        case yaochiCell = "yaochi_cell", swordTomb = "sword_tomb"
         case soulBloom = "soul_bloom"
         case huntBriefing = "hunt_briefing"
         case summitPost = "summit_post"
@@ -72,7 +91,7 @@ public struct CangyunWalkRoute: Sendable {
             switch self {
             case .mountainPatrol, .qingyunDuel, .tianquan, .ascendantLodge, .wetland, .longteng,
                  .deadSite, .linchuan, .bloodKiln, .sectSendoff, .wilds, .sectStandoff, .rosyCliff,
-                 .yaochiCell, .swordTomb, .soulBloom, .huntBriefing, .summitPost, .quietReply, .arrayEdge, .silentPeak, .intercept, .dragonLake, .returnedGift, .starChart, .auction, .spiritSight, .reversedRite, .emberArm, .osakaHeight, .soulVisit, .pepperMemory, .rovingHealers, .hiddenErrand,
+                 .soulEdge, .dragonBreath, .jadeReport, .ghostDisc, .vacantCourt, .wallStrike, .yangMirror, .hiddenSign, .immortalArray, .silentNews, .closedCity, .brokenIllusion, .twoLamps, .jadeBoxes, .oneUse, .twinManuals, .fourPatients, .crystalCrossing, .yaochiCell, .swordTomb, .soulBloom, .huntBriefing, .summitPost, .quietReply, .arrayEdge, .silentPeak, .intercept, .dragonLake, .returnedGift, .starChart, .auction, .spiritSight, .reversedRite, .emberArm, .osakaHeight, .soulVisit, .pepperMemory, .rovingHealers, .hiddenErrand,
                  .strangeIngredient, .jiangeAssembly, .yaochiFurnace, .lingxiStorm, .lostDisciple,
                  .danRuins, .skyTrace, .phoenixLitter, .council,
                  .yaochiGarden, .yaochiElixir, .shelter, .clearPool, .zhenwu, .tigerSpire, .thunderBasin,

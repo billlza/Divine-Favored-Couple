@@ -1,0 +1,186 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "silent_news.night.inspect",
+      "position": {
+        "x": -1.13,
+        "y": 13.124,
+        "z": 47.731
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "入瑶池",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "silent_news.night"
+    },
+    {
+      "id": "silent_news.road.inspect",
+      "position": {
+        "x": 1.13,
+        "y": 16.825,
+        "z": 33.131
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循灯",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "silent_news.road"
+    },
+    {
+      "id": "silent_news.messenger.inspect",
+      "position": {
+        "x": -3.13,
+        "y": 17.823,
+        "z": 17.713
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "过荷池",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "silent_news.messenger"
+    },
+    {
+      "id": "silent_news.rank.inspect",
+      "position": {
+        "x": -0.73,
+        "y": 17.823,
+        "z": 5.313
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看静室",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "silent_news.rank"
+    },
+    {
+      "id": "silent_news.quiet.inspect",
+      "position": {
+        "x": 0.171,
+        "y": 17.823,
+        "z": -5.713
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听动静",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "silent_news.quiet"
+    },
+    {
+      "id": "silent_news.tidings.inspect",
+      "position": {
+        "x": 1.131,
+        "y": 17.823,
+        "z": -11.731
+      },
+      "radius": 5.971,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听弟子",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "silent_news.tidings"
+    },
+    {
+      "id": "silent_news.awake.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 17.823,
+        "z": -17.917
+      },
+      "radius": 5.831,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看玉瑶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "silent_news.awake"
+    },
+    {
+      "id": "silent_news.fear.inspect",
+      "position": {
+        "x": 1.071,
+        "y": 17.823,
+        "z": -24.731
+      },
+      "radius": 6.137,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看弟子",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "silent_news.fear"
+    },
+    {
+      "id": "silent_news.heart.inspect",
+      "position": {
+        "x": 1.213,
+        "y": 17.823,
+        "z": -29.713
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回看座前",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "silent_news.heart"
+    },
+    {
+      "id": "silent_news.outer.inspect",
+      "position": {
+        "x": 2.913,
+        "y": 17.633,
+        "z": -36.373
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "下回廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "silent_news.outer"
+    },
+    {
+      "id": "silent_news.mortal.inspect",
+      "position": {
+        "x": -1.13,
+        "y": 16.009,
+        "z": -48.317
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿灯下山",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "silent_news.mortal"
+    },
+    {
+      "id": "silent_news.wind.inspect",
+      "position": {
+        "x": 1.417,
+        "y": 13.28,
+        "z": -60.717
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看下卷",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "silent_news.wind"
+    }
+  ]
+}

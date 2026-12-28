@@ -97,6 +97,38 @@ enum WalkVertexLayout {
         }
     }
 
+    /// The rectangular glass is a single, horizontal 9 × 18 cm face on
+    /// the desk. Verify both triangles, their common diagonal and handedness.
+    func validPhone(vertices: Data, indices: Data, range: Range<Int>) -> Bool {
+        guard range.count == 6 else { return false }
+        var corners = [SIMD3<Float>?](repeating: nil, count: 4)
+        var triangles = [Set<Int>(), Set<Int>()]
+        var winding = [SIMD2<Float>]()
+        guard allCorners(vertices: vertices, indices: indices, range: range, satisfy: { corner, v in
+            guard (v.uv.x == 0 || v.uv.x == 1), (v.uv.y == 0 || v.uv.y == 1) else { return false }
+            let i = Int(v.uv.x) + 2 * Int(v.uv.y)
+            let p = SIMD3(v.xy.x, v.xy.y, v.zOcclusion.x)
+            if let previous = corners[i], previous != p { return false }
+            corners[i] = p
+            winding.append(v.uv)
+            if corner % 3 == 2 {
+                let ab = winding[1] - winding[0]
+                let ac = winding[2] - winding[0]
+                guard ab.x * ac.y - ab.y * ac.x == -1 else { return false }
+                winding.removeAll(keepingCapacity: true)
+            }
+            return triangles[corner / 3].insert(i).inserted
+        }), let a = corners[0], let b = corners[1], let c = corners[2], let d = corners[3] else {
+            return false
+        }
+        let seam = triangles[0].intersection(triangles[1])
+        guard seam == [0, 3] || seam == [1, 2] else { return false }
+        let across = SIMD3<Float>(-0.09, 0, 0)
+        let down = SIMD3<Float>(0, 0, -0.18)
+        return simd_distance(b - a, across) < 0.0001 && simd_distance(c - a, down) < 0.0001
+            && simd_distance(d - b, down) < 0.0001
+    }
+
     /// Each triangle has one cross edge with a shared normal (ribbon
     /// width axis) and tangent (packed in the three half colour channels).
     func validHair(vertices: Data, indices: Data, range: Range<Int>) -> Bool {

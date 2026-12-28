@@ -1,0 +1,216 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "twin_manuals.approach.inspect",
+      "position": {
+        "x": -2.317,
+        "y": 6.176,
+        "z": 51.13
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回练习廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "twin_manuals.approach"
+    },
+    {
+      "id": "twin_manuals.bridge.inspect",
+      "position": {
+        "x": 1.817,
+        "y": 6.46,
+        "z": 36.371
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "上连桥",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "twin_manuals.bridge"
+    },
+    {
+      "id": "twin_manuals.weapon.inspect",
+      "position": {
+        "x": -1.137,
+        "y": 6.46,
+        "z": 25.137
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看器械",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "twin_manuals.weapon"
+    },
+    {
+      "id": "twin_manuals.gift.inspect",
+      "position": {
+        "x": -1.613,
+        "y": 6.46,
+        "z": 12.371
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "朝前看",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "twin_manuals.gift"
+    },
+    {
+      "id": "twin_manuals.root.inspect",
+      "position": {
+        "x": 0.13,
+        "y": 6.46,
+        "z": 5.313
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "过护栏",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "twin_manuals.root"
+    },
+    {
+      "id": "twin_manuals.breach.inspect",
+      "position": {
+        "x": 1.13,
+        "y": 6.46,
+        "z": -2.171
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看旧墙",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "twin_manuals.breach"
+    },
+    {
+      "id": "twin_manuals.pass.inspect",
+      "position": {
+        "x": 1.17,
+        "y": 6.46,
+        "z": -6.417
+      },
+      "radius": 5.13,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看交接",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "twin_manuals.pass"
+    },
+    {
+      "id": "twin_manuals.arts.inspect",
+      "position": {
+        "x": 1.31,
+        "y": 6.46,
+        "z": -10.77
+      },
+      "radius": 4.97,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "辨认题字",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "twin_manuals.arts"
+    },
+    {
+      "id": "twin_manuals.accept.inspect",
+      "position": {
+        "x": 1.13,
+        "y": 6.46,
+        "z": -14.61
+      },
+      "radius": 5.37,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看林灵零",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "twin_manuals.accept"
+    },
+    {
+      "id": "twin_manuals.wave.inspect",
+      "position": {
+        "x": 0.117,
+        "y": 6.46,
+        "z": -19.37
+      },
+      "radius": 6.17,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听称呼",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "twin_manuals.wave"
+    },
+    {
+      "id": "twin_manuals.rack.inspect",
+      "position": {
+        "x": 2.171,
+        "y": 6.46,
+        "z": -25.37
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿枪架走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "twin_manuals.rack"
+    },
+    {
+      "id": "twin_manuals.street.inspect",
+      "position": {
+        "x": 0.413,
+        "y": 6.46,
+        "z": -37.117
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走到侧梯",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "twin_manuals.street"
+    },
+    {
+      "id": "twin_manuals.dawn.inspect",
+      "position": {
+        "x": -2.13,
+        "y": 6.46,
+        "z": -48.37
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走出练习廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "twin_manuals.dawn"
+    },
+    {
+      "id": "twin_manuals.return.inspect",
+      "position": {
+        "x": 1.071,
+        "y": 6.022,
+        "z": -57.317
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看下卷",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "twin_manuals.return"
+    }
+  ]
+}

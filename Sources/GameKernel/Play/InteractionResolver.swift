@@ -135,7 +135,8 @@ public struct InteractionResolver: Sendable {
     /// A revisitable note is confirmed by the UI prompt that was visible at
     /// the press. Use the same focus and hysteresis as an in-simulation action,
     /// without queuing a second key event or changing the save at hover time.
-    mutating func highlight(_ frame: PlayFrame) throws(InteractionStepError) {
+    mutating func highlight(_ frame: PlayFrame,
+                            allows: (Interactable) -> Bool) throws(InteractionStepError) -> Interactable? {
         let look = frame.camera.target - frame.camera.eye
         let viewpoint: InteractionViewpoint
         if frame.camera.atEyeLevel {
@@ -146,7 +147,25 @@ public struct InteractionResolver: Sendable {
             viewpoint = .thirdPerson(character: frame.traveller.position, facing: facing, look: look)
         }
         let elapsed = Double(frame.steps) * FixedStepClock.stepSeconds
-        chooseFocus(dt: elapsed, context: .world, view: try View(viewpoint), record: InteractionRecord())
+        let view = try View(viewpoint)
+        let record = InteractionRecord()
+        chooseFocus(dt: elapsed, context: .world, view: view, record: record)
+        guard let focus else { return nil }
+        if allows(focus) { return focus }
+
+        // Hold the spatial focus as a landmark is revealed. While it is
+        // locked, an earlier note in reach may still be read. It never
+        // earns the hysteresis bonus or delays the reveal itself.
+        var previous: Interactable?
+        var best = -Float.infinity
+        for item in interactables where item.position.z > focus.position.z {
+            guard Self.isOffered(item, context: .world, record: record),
+                  let score = Self.score(of: item, from: view, focused: false),
+                  score > best, allows(item) else { continue }
+            best = score
+            previous = item
+        }
+        return previous
     }
 
     private mutating func chooseFocus(dt: Double, context: InputContext, view: View, record: InteractionRecord) {

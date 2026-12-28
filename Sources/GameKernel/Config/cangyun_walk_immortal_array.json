@@ -1,0 +1,32 @@
+{
+  "version": 3,
+  "id": "immortal_array",
+  "spawn": {
+    "x": -1.117,
+    "distance": -52.711
+  },
+  "pavingStartsAt": -35.137,
+  "stations": [
+    {"distance": -57, "left": -2.123, "right": 1.503, "height": 18.11, "district": "山腰 · 入云"},
+    {"distance": -51, "left": -3.514, "right": 0.052, "height": 19.77},
+    {"distance": -45, "left": -2.826, "right": 0.6, "height": 21.11},
+    {"distance": -39, "left": -0.397, "right": 3.023, "height": 22.11, "district": "断崖 · 瑶池"},
+    {"distance": -33, "left": 0.2, "right": 3.426, "height": 23.417},
+    {"distance": -27, "left": -2.543, "right": 1.083, "height": 23.91},
+    {"distance": -21, "left": -3.694, "right": 0.068, "height": 24.131, "district": "高径 · 绝仙"},
+    {"distance": -15, "left": -1.773, "right": 1.773, "height": 24.131},
+    {"distance": -9, "left": -1.813, "right": 1.813, "height": 24.131, "district": "云上 · 玉凝"},
+    {"distance": -3, "left": -1.81, "right": 1.81, "height": 24.131},
+    {"distance": 3, "left": -1.91, "right": 1.91, "height": 24.131, "district": "云下 · 阵中"},
+    {"distance": 9, "left": -1.93, "right": 1.93, "height": 24.131},
+    {"distance": 15, "left": -0.813, "right": 2.647, "height": 24.131, "district": "封阵 · 回望"},
+    {"distance": 21, "left": 1.047, "right": 4.387, "height": 23.71},
+    {"distance": 27, "left": 0.019, "right": 3.441, "height": 22.117},
+    {"distance": 33, "left": -2.047, "right": 1.413, "height": 20.937, "district": "北麓 · 下山"},
+    {"distance": 39, "left": -4.388, "right": -1.046, "height": 19.33},
+    {"distance": 45, "left": -5.447, "right": -1.987, "height": 17.917},
+    {"distance": 51, "left": -3.227, "right": 0.407, "height": 16.431, "district": "雾尽 · 传讯"},
+    {"distance": 57, "left": -0.46, "right": 3.294, "height": 15.431},
+    {"distance": 63, "left": -0.721, "right": 3.061, "height": 14.37}
+  ]
+}

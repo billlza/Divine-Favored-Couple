@@ -7,6 +7,7 @@ final class WalkDaylight {
     static let sun = simd_normalize(SIMD3<Float>(-0.83, 0.46, 0.54))
     let region: JourneyLighting?
     let motion: JourneyMotion?
+    let seatedVertices: MTLBuffer?
     let direction: SIMD3<Float>
     let springImpact: SIMD4<Float>
     let isTrainingCourt: Bool
@@ -62,6 +63,7 @@ final class WalkDaylight {
         self.sky = sky
         self.region = region
         self.motion = motion
+        seatedVertices = try motion?.heroine?.costume?.buffer(device: device)
         let key = region?.sun ?? Self.sun
         direction = key
         self.springImpact = springImpact.map { SIMD4($0, 1) } ?? .zero

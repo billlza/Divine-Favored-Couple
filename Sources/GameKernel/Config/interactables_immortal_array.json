@@ -1,0 +1,171 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "immortal_array.mist.inspect",
+      "position": {
+        "x": -1.31,
+        "y": 21.305,
+        "z": 50.171
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看云海",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "immortal_array.mist"
+    },
+    {
+      "id": "immortal_array.heritage.inspect",
+      "position": {
+        "x": 1.737,
+        "y": 24.088,
+        "z": 36.117
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "上断崖",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "immortal_array.heritage"
+    },
+    {
+      "id": "immortal_array.power.inspect",
+      "position": {
+        "x": -1.371,
+        "y": 25.381,
+        "z": 23.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望下方",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "immortal_array.power"
+    },
+    {
+      "id": "immortal_array.elder.inspect",
+      "position": {
+        "x": 0.373,
+        "y": 25.481,
+        "z": 14.317
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循山脊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "immortal_array.elder"
+    },
+    {
+      "id": "immortal_array.smile.inspect",
+      "position": {
+        "x": 1.117,
+        "y": 25.481,
+        "z": 7.371
+      },
+      "radius": 5.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看玉凝",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "immortal_array.smile"
+    },
+    {
+      "id": "immortal_array.below.inspect",
+      "position": {
+        "x": 1.31,
+        "y": 25.481,
+        "z": 0.17
+      },
+      "radius": 6.917,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "顺着目光看",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "immortal_array.below"
+    },
+    {
+      "id": "immortal_array.seal.inspect",
+      "position": {
+        "x": 1.213,
+        "y": 25.481,
+        "z": -7.441
+      },
+      "radius": 6.61,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "俯看阵眼",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "immortal_array.seal"
+    },
+    {
+      "id": "immortal_array.turn.inspect",
+      "position": {
+        "x": 1.731,
+        "y": 25.282,
+        "z": -17.831
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望山隙",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "immortal_array.turn"
+    },
+    {
+      "id": "immortal_array.slope.inspect",
+      "position": {
+        "x": 1.313,
+        "y": 23.209,
+        "z": -28.311
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "下北麓",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "immortal_array.slope"
+    },
+    {
+      "id": "immortal_array.pass.inspect",
+      "position": {
+        "x": -3.413,
+        "y": 19.707,
+        "z": -43.13
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "穿出云层",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "immortal_array.pass"
+    },
+    {
+      "id": "immortal_array.runner.inspect",
+      "position": {
+        "x": 1.17,
+        "y": 16.829,
+        "z": -56.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听来报",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "immortal_array.runner"
+    }
+  ]
+}

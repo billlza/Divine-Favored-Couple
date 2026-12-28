@@ -95,6 +95,67 @@ struct ChapterReplay: Sendable {
         case .sectSendoff: [.init("sect_sendoff.words", "回看殿前叮嘱", fixed: true)]
         case .ruins: [.init("ruins.cells", "回看牢门开启")]
         case .sectStandoff: [.init("sect_standoff.return", "回看宗主归来")]
+        case .soulEdge: [
+            .init("soul_edge.recoil", "回看魔刀反噬"),
+            .init("soul_edge.missing", "回看四明一暗")
+        ]
+        case .dragonBreath: [
+            .init("dragon_breath.tablet", "回看召集令"),
+            .init("dragon_breath.spirit", "回看龙魂引气")
+        ]
+        case .jadeReport: [
+            .init("jade_report.question", "回看出关问讯")
+        ]
+        case .ghostDisc: [
+            .init("ghost_disc.request", "回看索要骨瓷女"),
+            .init("ghost_disc.disc", "回看镇鬼盘碎裂")
+        ]
+        case .vacantCourt: [
+            .init("vacant_court.owner", "回看空院回望")
+        ]
+        case .wallStrike: [
+            .init("wall_strike.strike", "回看一拳穿墙")
+        ]
+        case .yangMirror: [
+            .init("yang_mirror.mirror", "回看阳魂镜")
+        ]
+        case .hiddenSign: [
+            .init("hidden_sign.offer", "回看阶前作揖"),
+            .init("hidden_sign.conceal", "回看推演受阻")
+        ]
+        case .immortalArray: [
+            .init("immortal_array.below", "回看云下绝仙阵")
+        ]
+        case .silentNews: [
+            .init("silent_news.awake", "回看闻讯睁眼")
+        ]
+        case .closedCity: [
+            .init("closed_city.tale", "回看酒馆传闻"),
+            .init("closed_city.cry", "回看长街封城")
+        ]
+        case .brokenIllusion: [
+            .init("broken_illusion.cut", "回看一剑破幻"),
+            .init("broken_illusion.search", "回看战后查验")
+        ]
+        case .twoLamps: [
+            .init("two_lamps.rise", "回看隔纱问话")
+        ]
+        case .jadeBoxes: [
+            .init("jade_boxes.open", "回看接连开盒")
+        ]
+        case .oneUse: [
+            .init("one_use.exit", "回看退出前后")
+        ]
+        case .twinManuals: [
+            .init("twin_manuals.pass", "回看托简授艺")
+        ]
+        case .fourPatients: [
+            .init("four_patients.first", "回看两次用药")
+        ]
+        case .crystalCrossing: [
+            .init("crystal_crossing.glass", "回看水晶入屏"),
+            .init("crystal_crossing.again", "回看静室掩门")
+        ]
         case .yaochiCell: [.init("yaochi_cell.look", "回看隔栏对质")]
         case .yaochiFurnace: [.init("yaochi_furnace.dust", "回看试丹")]
         case .danRuins: [.init("dan_ruins.thanks", "回看三叩首")]

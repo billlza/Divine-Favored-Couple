@@ -1,0 +1,141 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "vacant_court.street.inspect",
+      "position": {
+        "x": -2.171,
+        "y": 4.281,
+        "z": 49.137
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走近王宅",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "vacant_court.street"
+    },
+    {
+      "id": "vacant_court.gate.inspect",
+      "position": {
+        "x": 2.373,
+        "y": 4.867,
+        "z": 36.417
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "进宅门",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "vacant_court.gate"
+    },
+    {
+      "id": "vacant_court.main.inspect",
+      "position": {
+        "x": -1.373,
+        "y": 4.867,
+        "z": 21.47
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看前院",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "vacant_court.main"
+    },
+    {
+      "id": "vacant_court.room.inspect",
+      "position": {
+        "x": 0.117,
+        "y": 4.867,
+        "z": 6.377
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看空屋",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "vacant_court.room"
+    },
+    {
+      "id": "vacant_court.owner.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 4.867,
+        "z": -3.037
+      },
+      "radius": 5.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看王瑞",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "vacant_court.owner"
+    },
+    {
+      "id": "vacant_court.marks.inspect",
+      "position": {
+        "x": 0.97,
+        "y": 4.867,
+        "z": -12.241
+      },
+      "radius": 5.913,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循他视线",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "vacant_court.marks"
+    },
+    {
+      "id": "vacant_court.back.inspect",
+      "position": {
+        "x": 2.37,
+        "y": 4.867,
+        "z": -25.731
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿厢房走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "vacant_court.back"
+    },
+    {
+      "id": "vacant_court.wall.inspect",
+      "position": {
+        "x": 0.23,
+        "y": 4.867,
+        "z": -37.371
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回头看",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "vacant_court.wall"
+    },
+    {
+      "id": "vacant_court.road.inspect",
+      "position": {
+        "x": -2.31,
+        "y": 4.549,
+        "z": -51.731
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "出后门",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "vacant_court.road"
+    }
+  ]
+}

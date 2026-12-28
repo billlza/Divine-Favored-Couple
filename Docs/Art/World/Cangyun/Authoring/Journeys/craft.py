@@ -35,7 +35,7 @@ def column(m, x, y, z, height, radius=0.19, timber="lacquer", metal="bronze", st
                 )
 
 
-def lantern(m, xyz, size=1.0, shade="redlamp", *, illuminated=False, frame="bronze", fringe="cerise", oval=1.0):
+def lantern(m, xyz, size=1.0, shade="redlamp", *, illuminated=False, frame="bronze", fringe="cerise", oval=1.0, fitted=False):
     """Sixteen silk pleats on a turned base with metal ribs, cap and tassel."""
     x, y, z = xyz
     r = 0.252 * size
@@ -50,11 +50,13 @@ def lantern(m, xyz, size=1.0, shade="redlamp", *, illuminated=False, frame="bron
         (0.57, 1.01),
     ]
     m.lathe(shade, xyz, [(r * a, r * b * oval) for a, b in profile], sides=16)
-    for i in range(8):
-        theta = tau * i / 8
+    ribs = 16 if fitted else 8
+    outer = r + .0027 * size if fitted else r
+    for i in range(ribs):
+        theta = tau * i / ribs
         pts = [
-            (x + r * a * cos(theta), y + r * a * sin(theta), z + r * b * oval)
-            for a, b in profile[::2] + [profile[-1]]
+            (x + outer * a * cos(theta), y + outer * a * sin(theta), z + r * b * oval)
+            for a, b in (profile if fitted else profile[::2] + [profile[-1]])
         ]
         m.cable(frame, pts, 0.0055 * size, sides=4)
     for side in (-1, 1):

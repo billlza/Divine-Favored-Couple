@@ -4,10 +4,11 @@ one link into the new frame of the preceding link. Only skin near a
 knuckle receives a blend of the two rotations."""
 
 import numpy as np
-from company import fittings
-from geometry import Model
 from mathutils import Vector
 from townsfolk.fitting_math import phalanges, smooth, unit
+
+from company import fittings
+from geometry import Model
 
 
 def knuckle_frame(normal, thumb):
@@ -40,7 +41,7 @@ def folded(points, joints, angles, splay):
     return new, nearest
 
 
-def fist_fit():
+def fist_fit(*, release=0.0):
     spec = fittings("porter")
     angles = (
         (0.583, 1.163, 1.17),
@@ -56,6 +57,13 @@ def fist_fit():
         (-0.117, -0.061, -0.031),
         (-0.149, -0.071, -0.057),
     )
+    if not 0 <= release <= 1:
+        raise ValueError("Release must be a fraction of the closing stroke")
+    if release:
+        # Recover a relaxed fist by unrolling each joint in its own frame.
+        # The last joint has accumulated the turn of both preceding links.
+        slack = np.array((0.213, 0.491, 0.717))
+        angles = np.asarray(angles) - release * np.vstack((slack * 0.37, np.tile(slack, (4, 1))))
     shape, nearest = folded(spec["hand"], spec["knuckles"], angles, spreads)
     f = spec["fingers"]
     start = f.ravel()
@@ -70,8 +78,8 @@ def fist_fit():
     return shape, nearest
 
 
-def fist(name, side):
-    shape, _ = fist_fit()
+def fist(name, side, *, release=0.0):
+    shape, _ = fist_fit(release=release)
     m = Model(name + " | palm")
     for x, y, z in shape:
         m.point(Vector((y, 0.022 - z, -side * x)))

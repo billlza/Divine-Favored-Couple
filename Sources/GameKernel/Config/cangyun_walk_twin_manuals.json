@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "id": "twin_manuals",
+  "spawn": {
+    "x": -3.117,
+    "distance": -51.71
+  },
+  "pavingStartsAt": -39.13,
+  "stations": [
+    {"distance": -56, "left": -5.834, "right": -2.4, "height": 4.617, "district": "街口 · 玉简"},
+    {"distance": -49, "left": -3.081, "right": 0.739, "height": 4.917},
+    {"distance": -42, "left": 0.252, "right": 4.09, "height": 5.11, "district": "前楼 · 连桥"},
+    {"distance": -36, "left": 0.164, "right": 3.59, "height": 5.11},
+    {"distance": -31, "left": -1.6, "right": 1.742, "height": 5.11},
+    {"distance": -25, "left": -3.144, "right": 0.798, "height": 5.11, "district": "训练 · 器械"},
+    {"distance": -18, "left": -4.19, "right": -0.552, "height": 5.11},
+    {"distance": -12, "left": -3.216, "right": 0.27, "height": 5.11},
+    {"distance": -6, "left": -1.896, "right": 1.958, "height": 5.11, "district": "廊下 · 火灵根"},
+    {"distance": 1, "left": -2.117, "right": 2.117, "height": 5.11},
+    {"distance": 7, "left": -2.13, "right": 2.13, "height": 5.11, "district": "旧墙 · 两枚玉简"},
+    {"distance": 13, "left": -1.927, "right": 1.927, "height": 5.11},
+    {"distance": 19, "left": -1.657, "right": 1.883, "height": 5.11, "district": "枪架 · 凤朝阳"},
+    {"distance": 25, "left": 0.3, "right": 4.042, "height": 5.11},
+    {"distance": 31, "left": 0.94, "right": 4.402, "height": 5.11},
+    {"distance": 37, "left": -1.321, "right": 2.141, "height": 5.11, "district": "侧梯 · 出楼"},
+    {"distance": 43, "left": -3.842, "right": -0.3, "height": 5.11},
+    {"distance": 49, "left": -3.82, "right": -0.4, "height": 5.11},
+    {"distance": 56, "left": -1.064, "right": 2.81, "height": 4.751, "district": "街上 · 归途"},
+    {"distance": 63, "left": -0.203, "right": 3.623, "height": 4.331}
+  ]
+}

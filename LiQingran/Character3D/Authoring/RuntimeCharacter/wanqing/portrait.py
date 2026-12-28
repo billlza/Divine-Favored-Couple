@@ -11,6 +11,7 @@ from . import (
     hair_frames,
     hands,
     lid_arc,
+    lid_contact,
     likeness,
     lips,
     planes,
@@ -152,6 +153,8 @@ def face(source, collection, binding, materials, neutral, poses):
         weights = geometry.subset(source.weights["figure"], used)
         packed = converted(mesh.points[used], weights, source.rig, binding.names, hands=name == "Forearms")
         binding.attach(obj, "body", packed)
+        if name == "Qingran complexion":
+            lid_contact.seat(obj)
         normal = mesh.normal[subset.ravel()] + change[used][loop_vertices]
         obj.data.normals_split_custom_set(geometry.unit(normal).tolist())
 
@@ -236,6 +239,7 @@ def features(source, objects, collection, binding, palette):
         geometry.shape(lashes, "Blink", shut)
         geometry.shape(lashes, "LidArc", lid_arc.sculpt(positions(lashes), shut))
         binding.attach(lashes, "hair", "head")
+        lid_contact.seat(lashes, lash_samples=rest.shape[1])
     strands, radius = geometry.strand_data(objects["Brows"])
     surface = facehair.SkinSurface(sitter.base.model, fitted)
     brows.dress(collection, binding, palette, surface, strands, radius)

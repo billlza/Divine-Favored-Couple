@@ -404,6 +404,32 @@ final class ChapterTraversalTests: XCTestCase {
         XCTAssertEqual(show.age, pause.seconds)
     }
 
+    func testACloserLockedNoteCannotHideAnAvailableReplay() throws {
+        let route = try CangyunWalkRoute.load(.fourPatients)
+        let entry = CangyunWalkCheckpoint(route: route.id, point: .init(x: 1.071, distance: 26.117), facing: 0.713)
+        var stage = try WorldStage(route: route, checkpoint: entry,
+                                   clips: LegacyLocomotion.walkOnly(), settings: .init())
+        XCTAssertNil(stage.guide.prompt)
+        for i in 0...96 {
+            _ = try stage.advance(InputFrame(context: .world), frameSeconds: 1.0 / 24, directive: walking)
+            if i < 33 { XCTAssertNil(stage.guide.prompt) }
+        }
+        guard case .note(let note) = stage.guide.prompt else { return XCTFail("First bed is unreachable") }
+        XCTAssertEqual(note.id.rawValue, "four_patients.first")
+        // An earlier note stays readable until the focused note is revealed.
+        var guide = try JourneyGuide(route: route)
+        try guide.observe(stage.shown)
+        guard case .note(let other) = guide.prompt else { return XCTFail("No competing bed in view") }
+        XCTAssertEqual(other.id.rawValue, "four_patients.last")
+        try guide.observe(stage.shown, allows: stage.performance.allows)
+        XCTAssertEqual(guide.prompt, .note(note))
+        try guide.observe(stage.shown)
+        XCTAssertEqual(guide.prompt, .note(other))
+        try guide.observe(stage.shown, allows: { _ in false })
+        XCTAssertNil(guide.prompt)
+        XCTAssertEqual(stage.checkpoint, entry)
+    }
+
     func testReadingCannotFreezeTheHatMidairOrDescribeABladeBeforeItLeavesTheSheath() throws {
         let route = try CangyunWalkRoute.load(.qingyunDuel)
         let guide = try JourneyGuide(route: route)
@@ -440,7 +466,8 @@ final class ChapterTraversalTests: XCTestCase {
         let encounters: [(CangyunWalkRoute.ID, [(String, Float)])] = [
             (.returnedGift, [("breath", 2.63), ("consider", 6.771), ("porcelain", 11.531), ("farewell", 16.17)]),
             (.auction, [("cost", 2.371), ("decision", 11.271), ("bidder", 14.23)]),
-            (.reversedRite, [("seal", 3.31), ("offer", 11.37), ("bow", 16.311)])
+            (.reversedRite, [("seal", 3.31), ("offer", 11.37), ("bow", 16.311)]),
+            (.fourPatients, [("first", 1.375), ("last", 9.125), ("returning", 11.042), ("explain", 18.971)])
         ]
         var forward = InputFrame(context: .world)
         forward.move = [0, 1]
@@ -459,7 +486,7 @@ final class ChapterTraversalTests: XCTestCase {
                 for _ in 0..<(fps * 90) {
                     let elapsed = stage.performance.age
                     let frame = try stage.advance(forward, frameSeconds: 1 / Double(fps), directive: walking)
-                    if -frame.traveller.position.z > 18 { break }
+                    if -frame.traveller.position.z > (id == .fourPatients ? 49 : 18) { break }
                     guard case .note(let note) = stage.guide.prompt, let earliest = reveal[note.id.rawValue] else {
                         previous = nil
                         continue

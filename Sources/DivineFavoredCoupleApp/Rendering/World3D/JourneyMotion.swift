@@ -31,6 +31,9 @@ struct JourneyMotion: Decodable, Sendable {
         /// Only the lower robe may gather vertically relative to its
         /// standing length. Soles and upper body have their own joints.
         let hemScale: [Float]?
+        /// The two sides of the transfer use the same crystal. The pivot
+        /// stays in contact with the screen or palm as its radius changes.
+        let uniformScale: [Float]?
 
         /// Entrance and exit intervals in clip seconds. A zero-length ramp
         /// at a clip endpoint means the actor already occupies that frame.
@@ -63,7 +66,16 @@ struct JourneyMotion: Decodable, Sendable {
             let rotation = simd_slerp(a.rotation, b.rotation, fraction)
             let delta = a.offset + (b.offset - a.offset) * fraction
             var matrix = simd_float4x4(rotation)
-            matrix.columns.3 = SIMD4(delta + (pivot - rotation.act(pivot)), 1)
+            let scale: Float
+            if let sizes = uniformScale {
+                scale = sizes[i] + (sizes[min(i+1, sizes.count-1)] - sizes[i]) * fraction
+                matrix.columns.0 *= scale
+                matrix.columns.1 *= scale
+                matrix.columns.2 *= scale
+            } else {
+                scale = 1
+            }
+            matrix.columns.3 = SIMD4(delta + (pivot - rotation.act(pivot) * scale), 1)
             return matrix
         }
     }
@@ -79,6 +91,44 @@ struct JourneyMotion: Decodable, Sendable {
     /// They must be rigid, closed and independent of the chapter clock.
     let ambientTracks: [Int]?
     let regrowth: [Int]?
+
+    private func validateTransfer(route: CangyunWalkRoute?, count: Int) throws {
+        let departure = "Crystal | departure", arrival = "Crystal | return"
+        let pair = tracks.filter { $0.uniformScale != nil }
+        if let route, (route.id == .crystalCrossing) != !pair.isEmpty {
+            throw CangyunRuntimeScene.LoadError.invalidAsset
+        }
+        guard !pair.isEmpty else { return }
+        guard count == 481, still == 0, Set(pair.map(\.name)) == [departure, arrival] else {
+            throw CangyunRuntimeScene.LoadError.invalidAsset
+        }
+        for track in pair {
+            let leaves = track.name == departure
+            let window: SIMD4<Float> = leaves ? [0, 0, 7.25, 7.375] : [9.875, 10, 20, 20]
+            guard track.hemScale == nil, track.appearance == window,
+                  let sizes = track.uniformScale, sizes.count == count,
+                  sizes.allSatisfy({ (0.067...1.00001).contains($0) }) else {
+                throw CangyunRuntimeScene.LoadError.invalidAsset
+            }
+            // The second copy contracts while completely hidden. A visible
+            // reversal or a one-frame swap would make the transfer jump.
+            for i in sizes.indices {
+                let expected: Float?
+                if leaves {
+                    expected = i <= 156 ? 1 : (i >= 177 ? 0.071 : nil)
+                } else {
+                    expected = i <= 177 || i >= 261 ? 1 : ((204...237).contains(i) ? 0.071 : nil)
+                }
+                if let expected, abs(sizes[i] - expected) > 0.00001 {
+                    throw CangyunRuntimeScene.LoadError.invalidAsset
+                }
+                if i == 0 { continue }
+                let step = sizes[i] - sizes[i-1]
+                guard abs(step) <= 0.08, (leaves || i <= 237 ? step <= 0.00001 : step >= -0.00001)
+                else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+            }
+        }
+    }
 
     private func validateCycles(route: CangyunWalkRoute?) throws {
         let kitchen = tracks.indices.filter { tracks[$0].name.hasPrefix("Kitchen | ") }
@@ -123,6 +173,7 @@ struct JourneyMotion: Decodable, Sendable {
         if route?.id == .yaochiGarden && soles == nil { throw CangyunRuntimeScene.LoadError.invalidAsset }
         if route?.id == .arrayEdge { try RidgeCast.check(tracks) }
         try validateCycles(route: route)
+        try validateTransfer(route: route, count: count)
         try validateRegrowth(for: route)
         if let soles { try ChapterFooting.validate(soles, tracks: tracks, route: route) }
         for track in tracks {

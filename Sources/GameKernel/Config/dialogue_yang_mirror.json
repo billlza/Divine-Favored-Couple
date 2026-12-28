@@ -1,0 +1,126 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "yang_mirror.road",
+      "lines": [
+        {
+          "id": "yang_mirror.road.note",
+          "speaker": "重返苍云界",
+          "text": "陈怀安上一次下线，选的是剑阁遗址。"
+        }
+      ]
+    },
+    {
+      "id": "yang_mirror.memory",
+      "lines": [
+        {
+          "id": "yang_mirror.memory.note",
+          "speaker": "旧伤",
+          "text": "当初灵犀谷那一剑被云白钰拦下时，陈怀安已经看出云谷主有内伤。"
+        }
+      ]
+    },
+    {
+      "id": "yang_mirror.worry",
+      "lines": [
+        {
+          "id": "yang_mirror.worry.note",
+          "speaker": "风中残烛",
+          "text": "这回云谷主伤得比先前更重，陈怀安不能再等。"
+        }
+      ]
+    },
+    {
+      "id": "yang_mirror.wall",
+      "lines": [
+        {
+          "id": "yang_mirror.wall.note",
+          "speaker": "耳目",
+          "text": "选在遗址是想躲开三大圣地。会不会连这里都有人盯着，他却拿不准。"
+        }
+      ]
+    },
+    {
+      "id": "yang_mirror.guard",
+      "lines": [
+        {
+          "id": "yang_mirror.guard.note",
+          "speaker": "四顾",
+          "text": "他刚上线就向两边看了看。"
+        }
+      ]
+    },
+    {
+      "id": "yang_mirror.give",
+      "lines": [
+        {
+          "id": "yang_mirror.give.note",
+          "speaker": "交出玉佩",
+          "text": "云素心有不少首饰，时常轮换。云白钰先拿出一枚玉佩。"
+        }
+      ]
+    },
+    {
+      "id": "yang_mirror.mirror",
+      "lines": [
+        {
+          "id": "yang_mirror.mirror.note",
+          "speaker": "没有显像",
+          "text": "陈怀安接过玉佩，取出阳魂镜，将玉佩挂上去。等了一会儿，仍然看不到云素心的情况。"
+        }
+      ]
+    },
+    {
+      "id": "yang_mirror.returning",
+      "lines": [
+        {
+          "id": "yang_mirror.returning.note",
+          "speaker": "别着急",
+          "text": "云白钰慌了。陈怀安把玉佩还给她，解释说这件首饰还不够贴身。"
+        }
+      ]
+    },
+    {
+      "id": "yang_mirror.answer",
+      "lines": [
+        {
+          "id": "yang_mirror.answer.note",
+          "speaker": "能照见什么",
+          "text": "阳魂镜连亡者都能照见。仅凭这一回镜中无影，判断不了云素心的生死。"
+        }
+      ]
+    },
+    {
+      "id": "yang_mirror.gate",
+      "lines": [
+        {
+          "id": "yang_mirror.gate.note",
+          "speaker": "另寻一物",
+          "text": "还得请云白钰再找一件更贴身的东西。"
+        }
+      ]
+    },
+    {
+      "id": "yang_mirror.path",
+      "lines": [
+        {
+          "id": "yang_mirror.path.note",
+          "speaker": "石径",
+          "text": "沿旧剑坪的边缘走下去，断墙后露出另一段山道。"
+        }
+      ]
+    },
+    {
+      "id": "yang_mirror.next",
+      "lines": [
+        {
+          "id": "yang_mirror.next.note",
+          "speaker": "墨书梅",
+          "text": "墨书梅有消息要说，不过开口之前，她还有一件事想求。"
+        }
+      ]
+    }
+  ]
+}

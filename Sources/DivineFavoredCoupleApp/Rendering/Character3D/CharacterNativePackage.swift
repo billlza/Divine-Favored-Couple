@@ -203,8 +203,7 @@ struct CharacterNativePackage: Decodable {
         }
     }
 
-    private func asset(root: URL, manifestURL: URL, manifestData: Data, device: MTLDevice) throws -> CharacterAsset {
-        let dataMaps = try dataTextureNames()
+    func validatedFiles() throws -> [File] {
         guard format == "dcc-skinned-v1", characterId == "li_qingran",
               vertexStride == MemoryLayout<CharacterVertex>.stride,
               vertexCount > 20_000, vertexCount < 1_000_000,
@@ -218,6 +217,12 @@ struct CharacterNativePackage: Decodable {
               files.reduce(0, { $0 + $1.sizeBytes }) < 160_000_000 else {
             throw PackageError.invalid("duplicate files or memory budget")
         }
+        return files
+    }
+
+    private func asset(root: URL, manifestURL: URL, manifestData: Data, device: MTLDevice) throws -> CharacterAsset {
+        let dataMaps = try dataTextureNames()
+        let files = try validatedFiles()
         var vertexData = try vertices.read(in: root)
         if schemaVersion < 4 { try Self.upgradeVertices(&vertexData, from: schemaVersion) }
         let indexData = try indices.read(in: root)

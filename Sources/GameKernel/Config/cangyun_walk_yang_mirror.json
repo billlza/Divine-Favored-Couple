@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "id": "yang_mirror",
+  "spawn": {
+    "x": -3.317,
+    "distance": -53.11
+  },
+  "pavingStartsAt": -40.317,
+  "stations": [
+    {"distance": -57, "left": -5.881, "right": -2.461, "height": 14.71, "district": "剑阁 · 故道"},
+    {"distance": -51, "left": -4.242, "right": -0.5, "height": 15.613},
+    {"distance": -44, "left": -2.03, "right": 1.796, "height": 16.317},
+    {"distance": -38, "left": 0.493, "right": 4.247, "height": 17.41, "district": "断山 · 石阶"},
+    {"distance": -32, "left": 0.939, "right": 4.481, "height": 18.177},
+    {"distance": -25, "left": -2.754, "right": 1.012, "height": 18.813},
+    {"distance": -19, "left": -4.03, "right": -0.604, "height": 18.813, "district": "遗址 · 断垣"},
+    {"distance": -13, "left": -3.301, "right": 0.361, "height": 18.813},
+    {"distance": -7, "left": -1.931, "right": 1.931, "height": 18.813},
+    {"distance": -1, "left": -1.971, "right": 1.971, "height": 18.813, "district": "重返 · 石台"},
+    {"distance": 5, "left": -2.073, "right": 2.073, "height": 18.813},
+    {"distance": 11, "left": -1.93, "right": 1.93, "height": 18.813, "district": "旧物 · 阳魂镜"},
+    {"distance": 17, "left": -1.887, "right": 1.887, "height": 18.813},
+    {"distance": 23, "left": -0.734, "right": 3.008, "height": 18.813},
+    {"distance": 30, "left": 1.158, "right": 4.504, "height": 18.813, "district": "剑坪 · 残檐"},
+    {"distance": 36, "left": -0.339, "right": 3.081, "height": 18.13},
+    {"distance": 42, "left": -2.542, "right": 1.2, "height": 17.11},
+    {"distance": 49, "left": -4.184, "right": -0.642, "height": 16.317, "district": "山溪 · 下行"},
+    {"distance": 55, "left": -3.387, "right": 0.447, "height": 15.327},
+    {"distance": 62, "left": -1.586, "right": 2.248, "height": 14.67}
+  ]
+}

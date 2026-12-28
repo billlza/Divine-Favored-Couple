@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "id": "four_patients",
+  "spawn": {
+    "x": 0.173,
+    "distance": -55.517
+  },
+  "pavingStartsAt": -27.713,
+  "stations": [
+    {"distance": -60, "left": -0.653, "right": 3.207, "height": 3.71, "district": "溪水 · 入谷"},
+    {"distance": -54, "left": -2.621, "right": 1.159, "height": 4.117},
+    {"distance": -48, "left": -4.806, "right": -1.02, "height": 5.137},
+    {"distance": -42, "left": -5.048, "right": -1.294, "height": 6.337, "district": "山道 · 草木"},
+    {"distance": -36, "left": -3.948, "right": -0.286, "height": 7.71},
+    {"distance": -30, "left": -1.988, "right": 1.646, "height": 8.971},
+    {"distance": -24, "left": -0.736, "right": 3.01, "height": 9.37, "district": "前廊 · 药庐"},
+    {"distance": -18, "left": -1.711, "right": 2.051, "height": 9.37},
+    {"distance": -12, "left": -3.643, "right": 0.223, "height": 9.37},
+    {"distance": -6, "left": -3.003, "right": 0.777, "height": 9.37, "district": "药架 · 等候"},
+    {"distance": 0, "left": -1.732, "right": 2.074, "height": 9.37},
+    {"distance": 6, "left": -1.837, "right": 1.837, "height": 9.37, "district": "案前 · 开盒之后"},
+    {"distance": 12, "left": -1.82, "right": 1.82, "height": 9.37},
+    {"distance": 18, "left": -1.767, "right": 1.993, "height": 9.37, "district": "竹屏 · 后院"},
+    {"distance": 24, "left": -1.999, "right": 1.779, "height": 9.37},
+    {"distance": 30, "left": -1.837, "right": 1.837, "height": 9.37, "district": "病舍 · 四榻"},
+    {"distance": 36, "left": -1.521, "right": 2.141, "height": 9.37},
+    {"distance": 42, "left": -2.227, "right": 1.607, "height": 9.37},
+    {"distance": 48, "left": -3.708, "right": 0.046, "height": 9.37, "district": "山风 · 院口"},
+    {"distance": 54, "left": -4.25, "right": -0.504, "height": 9.017},
+    {"distance": 60, "left": -3.241, "right": 0.581, "height": 8.717},
+    {"distance": 66, "left": -1.68, "right": 2.022, "height": 8.317, "district": "溪畔 · 暮归"},
+    {"distance": 72, "left": -0.094, "right": 3.568, "height": 7.131},
+    {"distance": 78, "left": -0.893, "right": 2.927, "height": 5.711}
+  ]
+}

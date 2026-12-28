@@ -1,0 +1,156 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "four_patients.path",
+      "lines": [
+        {
+          "id": "four_patients.path.note",
+          "speaker": "再来药庐",
+          "text": "还是这条临溪的山路。越过前院，药庐后头还有一间病舍。"
+        }
+      ]
+    },
+    {
+      "id": "four_patients.listen",
+      "lines": [
+        {
+          "id": "four_patients.listen.note",
+          "speaker": "前事",
+          "text": "苏祈年替陈怀安解了围。柳长老没再问那些材料的来路。"
+        }
+      ]
+    },
+    {
+      "id": "four_patients.ridge",
+      "lines": [
+        {
+          "id": "four_patients.ridge.note",
+          "speaker": "修士",
+          "text": "在陈怀安看来，自己在苍云界还只是化身。"
+        }
+      ]
+    },
+    {
+      "id": "four_patients.trays",
+      "lines": [
+        {
+          "id": "four_patients.trays.note",
+          "speaker": "材料",
+          "text": "这些天出了许多事，丹白还在剑阁众人这边。"
+        }
+      ]
+    },
+    {
+      "id": "four_patients.chests",
+      "lines": [
+        {
+          "id": "four_patients.chests.note",
+          "speaker": "先前",
+          "text": "柳长老之前就在前院，打开一只又一只玉盒。"
+        }
+      ]
+    },
+    {
+      "id": "four_patients.open",
+      "lines": [
+        {
+          "id": "four_patients.open.note",
+          "speaker": "开盒之后",
+          "text": "盒盖还停在滑槽的尽头。丹白已经离开了这里。"
+        }
+      ]
+    },
+    {
+      "id": "four_patients.court",
+      "lines": [
+        {
+          "id": "four_patients.court.note",
+          "speaker": "去处",
+          "text": "眼下要紧的，是等着用药的四名伤员。"
+        }
+      ]
+    },
+    {
+      "id": "four_patients.screen",
+      "lines": [
+        {
+          "id": "four_patients.screen.note",
+          "speaker": "病舍",
+          "text": "陈怀安也在留意丹白接下来的举动。"
+        }
+      ]
+    },
+    {
+      "id": "four_patients.first",
+      "lines": [
+        {
+          "id": "four_patients.first.note",
+          "speaker": "混元补天丹",
+          "text": "四个人都要先服下混元补天丹。"
+        }
+      ]
+    },
+    {
+      "id": "four_patients.last",
+      "lines": [
+        {
+          "id": "four_patients.last.note",
+          "speaker": "第四人",
+          "text": "丹白一路走到最后那人跟前。这一趟，四个人都服了药。"
+        }
+      ]
+    },
+    {
+      "id": "four_patients.returning",
+      "lines": [
+        {
+          "id": "four_patients.returning.note",
+          "speaker": "另一种丹药",
+          "text": "丹白又拿出了另一种丹药，给伤员喂了下去。"
+        }
+      ]
+    },
+    {
+      "id": "four_patients.explain",
+      "lines": [
+        {
+          "id": "four_patients.explain.note",
+          "speaker": "云谷主",
+          "text": "陈怀安还没问，丹白就开了口。云谷主的丹田有暗伤。"
+        }
+      ]
+    },
+    {
+      "id": "four_patients.quiet",
+      "lines": [
+        {
+          "id": "four_patients.quiet.note",
+          "speaker": "回廊",
+          "text": "两趟药都已经喂过，至于伤势如何，还得另说。"
+        }
+      ]
+    },
+    {
+      "id": "four_patients.river",
+      "lines": [
+        {
+          "id": "four_patients.river.note",
+          "speaker": "下回",
+          "text": "陈怀安还有东西要设法带进苍云界。"
+        }
+      ]
+    },
+    {
+      "id": "four_patients.sphere",
+      "lines": [
+        {
+          "id": "four_patients.sphere.note",
+          "speaker": "水晶球",
+          "text": "水晶里裹着络腮胡的细胞。陈怀安要试试玩家背包。"
+        }
+      ]
+    }
+  ]
+}

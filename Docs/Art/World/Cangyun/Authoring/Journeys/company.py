@@ -293,6 +293,7 @@ def robe(
     gesture,
     seated,
     kneeling,
+    train,
     footwear,
     boot_cut,
     base,
@@ -335,7 +336,7 @@ def robe(
     if kneeling:
         from tailoring import kneeling_fold
 
-        panels = kneeling_fold(angles, phase, scale) + panels[5:]
+        panels = kneeling_fold(angles, phase, scale, train=train) + panels[5:]
     if base is m:
         sew(m, coat, panels)
     else:
@@ -462,6 +463,7 @@ def attendant(
     tint=None,
     seated=False,
     kneeling=False,
+    train=False,
     writing=False,
     gesture=None,
     wrists=None,
@@ -496,6 +498,8 @@ def attendant(
         raise ValueError(f"{name}: the fitted portrait needs an independent neck and unscaled sleeves")
     else:
         portrait(name, role, xyz, neck, z - 0.416 if seated else z)
+    if train and not kneeling:
+        raise ValueError(f"{name}: trailing panels need folded shins")
     if kneeling and (seated or not waist or not hem or brocade or height != 1.69):
         raise ValueError(f"{name}: kneeling needs separate anchored legs and an unscaled waist")
     if brocade and (not waist or seated):
@@ -548,6 +552,7 @@ def attendant(
         gesture=gesture,
         seated=seated,
         kneeling=kneeling,
+        train=train,
     )
     if adornments is not None:
         # Attach the clasp to the belt before either half becomes a

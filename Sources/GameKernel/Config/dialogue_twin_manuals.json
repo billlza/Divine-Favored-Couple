@@ -1,0 +1,146 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "twin_manuals.approach",
+      "lines": [
+        {
+          "id": "twin_manuals.approach.note",
+          "speaker": "地星",
+          "text": "陈怀安来找林灵零，手上有两件要交给她的东西。"
+        }
+      ]
+    },
+    {
+      "id": "twin_manuals.bridge",
+      "lines": [
+        {
+          "id": "twin_manuals.bridge.note",
+          "speaker": "来人",
+          "text": "要见林灵零的，正是她口中的总督。"
+        }
+      ]
+    },
+    {
+      "id": "twin_manuals.weapon",
+      "lines": [
+        {
+          "id": "twin_manuals.weapon.note",
+          "speaker": "习枪",
+          "text": "林灵零原来就练枪。陈怀安留下的枪法正合她用。"
+        }
+      ]
+    },
+    {
+      "id": "twin_manuals.gift",
+      "lines": [
+        {
+          "id": "twin_manuals.gift.note",
+          "speaker": "玉简",
+          "text": "两枚玉简，一枚是心法，一枚是枪法。"
+        }
+      ]
+    },
+    {
+      "id": "twin_manuals.root",
+      "lines": [
+        {
+          "id": "twin_manuals.root.note",
+          "speaker": "火灵根",
+          "text": "她的单火灵根也让陈怀安选定了那部内功心法。"
+        }
+      ]
+    },
+    {
+      "id": "twin_manuals.breach",
+      "lines": [
+        {
+          "id": "twin_manuals.breach.note",
+          "speaker": "旧事",
+          "text": "林灵零先前一拳便打穿过混凝土墙。"
+        }
+      ]
+    },
+    {
+      "id": "twin_manuals.pass",
+      "lines": [
+        {
+          "id": "twin_manuals.pass.note",
+          "speaker": "接下玉简",
+          "text": "陈怀安把两枚玉简往林灵零面前一送。她伸手接住，一时还有些发愣。"
+        }
+      ]
+    },
+    {
+      "id": "twin_manuals.arts",
+      "lines": [
+        {
+          "id": "twin_manuals.arts.note",
+          "speaker": "心法与枪法",
+          "text": "内功心法是《焚决》，枪法叫《凤朝阳》。总督叮嘱她拿去修炼。"
+        }
+      ]
+    },
+    {
+      "id": "twin_manuals.accept",
+      "lines": [
+        {
+          "id": "twin_manuals.accept.note",
+          "speaker": "珍贵",
+          "text": "林灵零想起斩妖司花了十年才从昆仑石碑上破译的吐纳法。她觉得手上这两份更珍贵。"
+        }
+      ]
+    },
+    {
+      "id": "twin_manuals.wave",
+      "lines": [
+        {
+          "id": "twin_manuals.wave.note",
+          "speaker": "总督",
+          "text": "林灵零刚叫了声总督，便见陈怀安摆了摆手。"
+        }
+      ]
+    },
+    {
+      "id": "twin_manuals.rack",
+      "lines": [
+        {
+          "id": "twin_manuals.rack.note",
+          "speaker": "凤朝阳",
+          "text": "林灵零收下的是与她现有枪法相合的传承。"
+        }
+      ]
+    },
+    {
+      "id": "twin_manuals.street",
+      "lines": [
+        {
+          "id": "twin_manuals.street.note",
+          "speaker": "另一边",
+          "text": "苍云界的伤员还等着丹白用药。"
+        }
+      ]
+    },
+    {
+      "id": "twin_manuals.dawn",
+      "lines": [
+        {
+          "id": "twin_manuals.dawn.note",
+          "speaker": "丹药",
+          "text": "案头玉盒里的材料，终于派上了用场。"
+        }
+      ]
+    },
+    {
+      "id": "twin_manuals.return",
+      "lines": [
+        {
+          "id": "twin_manuals.return.note",
+          "speaker": "混元补天丹",
+          "text": "再进药庐，这次要去的是后面的病舍。"
+        }
+      ]
+    }
+  ]
+}

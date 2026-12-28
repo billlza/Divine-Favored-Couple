@@ -1,0 +1,101 @@
+{
+  "eye": [
+    -0.67,
+    5.63,
+    7.13
+  ],
+  "aim": [
+    4.037,
+    4.947,
+    -4.43
+  ],
+  "lens": 48,
+  "far": 1900,
+  "fog": 146.87499999999997,
+  "sun": [
+    -0.7112702409059216,
+    0.6671731191964845,
+    0.2213022219121754
+  ],
+  "sunColor": [
+    1.0,
+    0.8091872791519434,
+    0.569964664310954
+  ],
+  "sunPower": 4.0469,
+  "lamps": [
+    {
+      "position": [
+        5.46999979019165,
+        5.816999912261963,
+        -6.110000133514404
+      ],
+      "color": [
+        1.1390000581741333,
+        0.8410000205039978,
+        0.6209999918937683
+      ],
+      "power": 165.53599548339844
+    },
+    {
+      "position": [
+        -5.732999801635742,
+        5.789999961853027,
+        -11.40999984741211
+      ],
+      "color": [
+        1.090000033378601,
+        0.9129999876022339,
+        0.7110000252723694
+      ],
+      "power": 101.53600311279297
+    },
+    {
+      "position": [
+        3.117000102996826,
+        6.440999984741211,
+        -3.7100000381469727
+      ],
+      "color": [
+        0.8240000009536743,
+        0.9369999766349792,
+        1.2170000076293945
+      ],
+      "power": 63.071998596191406
+    }
+  ],
+  "horizon": [
+    0.371,
+    0.467,
+    0.54
+  ],
+  "sky": "vacant_court.sky.png",
+  "tiles": [
+    "Chapter_redlamp.png",
+    "brown_mud_leaves_01_diff_2k_28775851a8e9.png",
+    "brown_mud_leaves_01_disp_1k_281ab4c83dbd.png",
+    "chinese_cedar_bark_diff_2k_c1ed657a51d6.png",
+    "chinese_cedar_bark_disp_1k_68e7abfdb0bd.png",
+    "granite_wall_diff_2k_6e7702c20496.png",
+    "granite_wall_disp_1k_4f7715b23026.png",
+    "pingxi_paving_diff_2k_95884ff1a9b3.png",
+    "pingxi_paving_disp_1k_6babc31359d7.png",
+    "rock_01_diff_2k_121c5df04f83.png",
+    "rock_01_diff_2k_431369d46637.png",
+    "rock_01_diff_2k_434c5a837f50.png",
+    "rock_01_diff_2k_5cc9c8f21016.png",
+    "rock_01_diff_2k_ca1d5a2343b1.png",
+    "rock_01_diff_2k_de0ab54cdaea.png",
+    "rock_01_disp_1k_082b773cd3b6.png",
+    "rock_01_disp_1k_1b0620646cba.png",
+    "rock_01_disp_1k_791cbfff41cc.png",
+    "rough_wood_diff_2k_1113ad3beb97.png",
+    "rough_wood_diff_2k_5addc827a106.png",
+    "rough_wood_diff_2k_e318c65c99dd.png",
+    "rough_wood_disp_1k_23c2bd362d3a.png",
+    "rough_wood_disp_1k_3d9e2428073f.png",
+    "rough_wood_disp_1k_f26ce5cb8e3e.png",
+    "worn_plaster_wall_diff_2k_0d7cf08250bb.png",
+    "worn_plaster_wall_disp_1k_9edc7e7b13c9.png"
+  ]
+}

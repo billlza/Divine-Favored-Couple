@@ -81,13 +81,17 @@ def hairline(head):
                 points.append(p + shift * (0.17 + 0.83 * u))
             strand(m, points, rng.uniform(0.00019, 0.00046), 0.000041, density=0.89)
     for s in (-1, 1):
-        for _ in range(47):
+        # Stratify the roots across the temple. Independent placement
+        # could quantize adjacent roots into the same world-space vertex
+        # even though their guide tangents were different.
+        for j in range(47):
+            root_y = .018 * ((j + .5) / 47 - .5)
             sway = rng.uniform(-0.009, 0.009)
             length = rng.uniform(0.057, 0.094)
             points = [
                 (
                     0.081 * s + 0.003 * cos(4 * u) + s * sway * u,
-                    -0.036 - 0.009 * sin(u * pi) + sway,
+                    -0.036 - 0.009 * sin(u * pi) + root_y * (1-u) + sway * u,
                     h + 0.066 - length * u,
                 )
                 for u in (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)

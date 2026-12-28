@@ -6,7 +6,7 @@ remains the rest shape, so the static USD and the real-time mesh agree there.
 
 from math import exp, sin, cos
 import numpy as np
-from drape_checks import COMPANION_DRAPES, DRAPES, RESPONDENTS, SPEAKERS
+from drape_checks import COMPANION_DRAPES, DRAPES, GRIPS, RESPONDENTS, RESPONSES, SPEAKERS
 
 
 def sculpt(mesh, deform, weight, last_frame, *, names=("Gather", "Settle")):
@@ -110,7 +110,7 @@ def fold_corners(obj, material, block, linear):
     keys = data.shape_keys.key_blocks
     if (
         list(keys.keys())
-        not in (["Basis", "Gather", "Settle"], ["Basis", "Speak", "Smile"], ["Basis", "Speak", "Resolve"])
+        not in (["Basis", "Curl", "Clench"], ["Basis", "Gather", "Settle"], ["Basis", "Speak", "Smile"], ["Basis", "Speak", "Resolve"])
         or not data.shape_keys.use_relative
         or obj.modifiers
         or any(k.value != 0 or k.mute or k.relative_key != keys[0] or k.vertex_group for k in keys[1:])
@@ -129,6 +129,12 @@ def fold_corners(obj, material, block, linear):
     for start, key in zip((0, 8), keys[1:], strict=True):
         delta = read_array(key.data, "co", 3) - basis
         normals = np.asarray(key.normals_split_get(), dtype="f").reshape(-1, 3)
+        if "carpal_centre" in obj:
+            from hand_join import join_normals
+            # Normals on both folded targets must agree at the same pivot
+            # as the custom split normals stored on the rest mesh.
+            corners = read_array(data.loops, "vertex_index", 1, np.int32).ravel()
+            normals = join_normals((basis + delta)[corners], normals, np.asarray(obj["carpal_centre"]))
         dst[:, start : start + 3] = (delta[vi] @ BASIS.T) @ linear.T
         posed = (normals[li] @ BASIS.T) @ np.linalg.inv(linear)
         lengths = np.linalg.norm(posed, axis=1)
@@ -146,20 +152,26 @@ def packet(scene, sections, tracks):
 
     route = scene["district"]
     required = {}
+    if route in GRIPS:
+        if route in RESPONDENTS or route in COMPANION_DRAPES or route in RESPONSES:
+            raise ValueError("No free morph slot for a grip")
+        required[GRIPS[route][0]] = ("grip", ("Curl", "Clench"))
     if route in DRAPES:
         required[DRAPES[route][0]] = ("cloth", ("Gather", "Settle"))
     if route in COMPANION_DRAPES:
         if route not in DRAPES or route in SPEAKERS:
-            raise ValueError("Companion needs both shape slots")
+            raise ValueError("Paired garments require two walkers without a dialogue")
         required[COMPANION_DRAPES[route][0]] = ("companionCloth", ("Gather", "Settle"))
     if route in SPEAKERS:
         joint, second = SPEAKERS[route]
         required[joint] = ("expression", ("Speak", second))
     if route in RESPONDENTS:
         joint, second = RESPONDENTS[route]
-        if route not in SPEAKERS or route in DRAPES or joint in required:
+        if route not in SPEAKERS or joint in required:
             raise ValueError("A dialogue requires two distinct facial tracks")
         required[joint] = ("companionExpression", ("Speak",second))
+    for joint in RESPONSES.get(route, ()):
+        required[joint] = ("responses", ("Speak", "Resolve"))
     shapes = {}
     for obj in scene.objects:
         if obj.type != "MESH" or obj.hide_render or not is_drape(obj):
@@ -176,13 +188,34 @@ def packet(scene, sections, tracks):
     bound = {tracks[name] for name in shapes}
     if any((section.track in bound) != (section.targets is not None) for section in sections):
         raise ValueError("A separate track is required for each shape pair")
-    return {
-        required[name][0]: shape_range(scene, sections, tracks[name], shapes[name])
-        for name in required
-    }
+    # Sampling a Blender frame evaluates every dependency, including the
+    # other actors. Read every pair before advancing the shared clock.
+    curves = sample_curves(scene, shapes)
+    result = {}
+    for name, (field, _) in required.items():
+        binding = shape_range(sections, tracks[name], curves[name])
+        if field == "responses":
+            result.setdefault(field, []).append(binding)
+        else:
+            result[field] = binding
+    return result
 
 
-def shape_range(scene, sections, bone, mesh):
+def sample_curves(scene, shapes):
+    if not shapes:
+        return {}
+    curves = {name: [] for name in shapes}
+    try:
+        for frame in range(1, scene.frame_end + 1):
+            scene.frame_set(frame)
+            for name, mesh in shapes.items():
+                curves[name].append([round(k.value, 7) for k in mesh.data.shape_keys.key_blocks[1:]])
+    finally:
+        scene.frame_set(scene["chapter_still"])
+    return curves
+
+
+def shape_range(sections, bone, weights):
     """Keep the order used by the Metal geometry buffer, across all materials."""
     from base64 import b64encode
 
@@ -200,13 +233,6 @@ def shape_range(scene, sections, bone, mesh):
     if not blocks:
         raise ValueError("Missing morph")
     targets = np.concatenate(blocks).astype("<f4", copy=False)
-    weights = []
-    try:
-        for frame in range(1, scene.frame_end + 1):
-            scene.frame_set(frame)
-            weights.append([round(k.value, 7) for k in mesh.data.shape_keys.key_blocks[1:]])
-    finally:
-        scene.frame_set(scene["chapter_still"])
     return dict(
         track=bone,
         firstVertex=first,

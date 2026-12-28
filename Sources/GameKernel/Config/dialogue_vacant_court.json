@@ -1,0 +1,96 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "vacant_court.street",
+      "lines": [
+        {
+          "id": "vacant_court.street.note",
+          "speaker": "两小时后",
+          "text": "王家大院里，能卖的东西都已经卖了。"
+        }
+      ]
+    },
+    {
+      "id": "vacant_court.gate",
+      "lines": [
+        {
+          "id": "vacant_court.gate.note",
+          "speaker": "凑齐",
+          "text": "王瑞筹到了钱。一千五百亿，换来眼前一座空院。"
+        }
+      ]
+    },
+    {
+      "id": "vacant_court.main",
+      "lines": [
+        {
+          "id": "vacant_court.main.note",
+          "speaker": "收容之后",
+          "text": "王瑞并不后悔。C 省斩妖司收容了骨瓷女，他总算保住了命。"
+        }
+      ]
+    },
+    {
+      "id": "vacant_court.room",
+      "lines": [
+        {
+          "id": "vacant_court.room.note",
+          "speaker": "大院",
+          "text": "跨过这道门，他还能在这里待上一天。"
+        }
+      ]
+    },
+    {
+      "id": "vacant_court.owner",
+      "lines": [
+        {
+          "id": "vacant_court.owner.note",
+          "speaker": "眼泪",
+          "text": "王瑞站在空空荡荡的院子里，满眼是泪。"
+        }
+      ]
+    },
+    {
+      "id": "vacant_court.marks",
+      "lines": [
+        {
+          "id": "vacant_court.marks.note",
+          "speaker": "童年",
+          "text": "他舍不得的是从小住过的地方。明天，这座大院就要被收走。"
+        }
+      ]
+    },
+    {
+      "id": "vacant_court.back",
+      "lines": [
+        {
+          "id": "vacant_court.back.note",
+          "speaker": "空处",
+          "text": "屋里已经看不到能带走的东西。"
+        }
+      ]
+    },
+    {
+      "id": "vacant_court.wall",
+      "lines": [
+        {
+          "id": "vacant_court.wall.note",
+          "speaker": "回望",
+          "text": "穿过月洞门，王瑞还站在原地。"
+        }
+      ]
+    },
+    {
+      "id": "vacant_court.road",
+      "lines": [
+        {
+          "id": "vacant_court.road.note",
+          "speaker": "试力",
+          "text": "下一段见闻中，林灵零正试着使出服下洗髓丹后的力气。"
+        }
+      ]
+    }
+  ]
+}

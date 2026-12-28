@@ -8,6 +8,15 @@ as authored; the walking scene and the orbital view share triangle counts.
 from pxr import Sdf
 
 FACADES = {
+    "crystal_crossing": ("tile", "cedar", "elm", "bronze", "walnut", "ebony", "ridge", "concrete", "vinyl"),
+    "four_patients": ("tile", "cedar", "elm", "bronze", "walnut", "ebony", "ridge"),
+    "two_lamps": ("ridge", "shale", "bark", "pine", "spruce", "elm", "reed", "willow"),
+    "broken_illusion": ("ridge", "tile", "bronze", "elm", "cedar", "walnut", "ebony"),
+    "closed_city": ("ridge", "tile", "bronze", "elm", "cedar", "walnut", "ebony"),
+    "silent_news": ("ridge", "shale", "bark", "pine", "spruce", "elm", "reed", "willow"),
+    "ghost_disc": ("ink", "slateGlass", "blueglass", "concrete", "windowBay"),
+    "jade_report": ("ridge", "shale", "bark", "pine", "spruce", "elm", "tile", "willow"),
+    "soul_edge": ("ridge", "shale", "bark", "pine", "spruce"),
     "ember_arm": ("ridge", "pine", "spruce", "bark", "shale", "reed", "iron", "concrete", "shingle"),
     "osaka_height": ("iron", "windowBay", "concrete", "slateGlass", "cement"),
     "reversed_rite": ("ridge", "pine", "spruce", "bark", "shale", "reed"),

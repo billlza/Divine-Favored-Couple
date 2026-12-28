@@ -1,0 +1,146 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "one_use.street",
+      "lines": [
+        {
+          "id": "one_use.street.note",
+          "speaker": "地星",
+          "text": "陈怀安又有了一件游戏奖励。"
+        }
+      ]
+    },
+    {
+      "id": "one_use.puzzle",
+      "lines": [
+        {
+          "id": "one_use.puzzle.note",
+          "speaker": "来历",
+          "text": "之前的手套，是好感度提升时拿到的。"
+        }
+      ]
+    },
+    {
+      "id": "one_use.gloves",
+      "lines": [
+        {
+          "id": "one_use.gloves.note",
+          "speaker": "手套",
+          "text": "借那副手套，他留在地星的手曾短暂地在苍云界变成实体。"
+        }
+      ]
+    },
+    {
+      "id": "one_use.glass",
+      "lines": [
+        {
+          "id": "one_use.glass.note",
+          "speaker": "新物件",
+          "text": "这一次，奖励换成了件雨衣。"
+        }
+      ]
+    },
+    {
+      "id": "one_use.desk",
+      "lines": [
+        {
+          "id": "one_use.desk.note",
+          "speaker": "端详",
+          "text": "名字很寻常，又多了体感和一次性这几个字。"
+        }
+      ]
+    },
+    {
+      "id": "one_use.reward",
+      "lines": [
+        {
+          "id": "one_use.reward.note",
+          "speaker": "一次性",
+          "text": "手机上显示着这件一次性体感雨衣。"
+        }
+      ]
+    },
+    {
+      "id": "one_use.think",
+      "lines": [
+        {
+          "id": "one_use.think.note",
+          "speaker": "猜想",
+          "text": "陈怀安眯起眼。他想起那副手套，猜这件雨衣大概也有相近的用处。"
+        }
+      ]
+    },
+    {
+      "id": "one_use.exit",
+      "lines": [
+        {
+          "id": "one_use.exit.note",
+          "speaker": "销毁",
+          "text": "再看手机时，陈怀安已经退出了在线状态。这件一次性体感雨衣也销毁了。"
+        }
+      ]
+    },
+    {
+      "id": "one_use.offer",
+      "lines": [
+        {
+          "id": "one_use.offer.note",
+          "speaker": "神游太虚",
+          "text": "这时画面上显示同心值 105，可以扣除 100 使用神游太虚。"
+        }
+      ]
+    },
+    {
+      "id": "one_use.roof",
+      "lines": [
+        {
+          "id": "one_use.roof.note",
+          "speaker": "提示",
+          "text": "屏幕给出了使用条件。陈怀安还没有在这则提示里作出选择。"
+        }
+      ]
+    },
+    {
+      "id": "one_use.city",
+      "lines": [
+        {
+          "id": "one_use.city.note",
+          "speaker": "回到地星",
+          "text": "窗外还是地星的灯火。"
+        }
+      ]
+    },
+    {
+      "id": "one_use.spear",
+      "lines": [
+        {
+          "id": "one_use.spear.note",
+          "speaker": "枪法",
+          "text": "另一边，林灵零要得两件适合她的好东西。"
+        }
+      ]
+    },
+    {
+      "id": "one_use.fire",
+      "lines": [
+        {
+          "id": "one_use.fire.note",
+          "speaker": "火灵根",
+          "text": "陈怀安为她挑了一门心法，正好契合她的单火灵根。"
+        }
+      ]
+    },
+    {
+      "id": "one_use.pair",
+      "lines": [
+        {
+          "id": "one_use.pair.note",
+          "speaker": "玉简",
+          "text": "除去心法，还有她用得上的枪法。"
+        }
+      ]
+    }
+  ]
+}

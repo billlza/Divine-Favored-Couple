@@ -1,0 +1,35 @@
+{
+  "version": 3,
+  "id": "soul_edge",
+  "spawn": {
+    "x": -3.73,
+    "distance": -51.5
+  },
+  "pavingStartsAt": -34,
+  "stations": [
+    {"distance": -56, "left": -6.851, "right": -3.711, "height": 7.87, "district": "落霞峰 · 风口"},
+    {"distance": -51, "left": -5.08, "right": -1.74, "height": 8.34},
+    {"distance": -45, "left": -2.99, "right": 0.736, "height": 9.403},
+    {"distance": -39, "left": -0.21, "right": 3.504, "height": 10.31},
+    {"distance": -34, "left": 1.234, "right": 4.4, "height": 10.83, "district": "峰肩 · 题石"},
+    {"distance": -28, "left": 1.228, "right": 4.054, "height": 11.79},
+    {"distance": -23, "left": -0.511, "right": 2.745, "height": 11.53},
+    {"distance": -19, "left": -1.654, "right": 1.688, "height": 11.13, "district": "山台 · 魂渊"},
+    {"distance": -15, "left": -2.027, "right": 1.407, "height": 10.751},
+    {"distance": -10, "left": -1.839, "right": 1.839, "height": 10.751},
+    {"distance": -5, "left": -1.839, "right": 1.839, "height": 10.751},
+    {"distance": -1, "left": -1.937, "right": 1.717, "height": 10.751},
+    {"distance": 3, "left": -2.57, "right": 0.57, "height": 10.3, "district": "崖缝 · 回风"},
+    {"distance": 8, "left": -4.104, "right": -1.37, "height": 9.7},
+    {"distance": 13, "left": -3.483, "right": -0.317, "height": 9.737},
+    {"distance": 18, "left": -1.847, "right": 1.847, "height": 10.251, "district": "岭上 · 五座"},
+    {"distance": 24, "left": -1.871, "right": 1.871, "height": 10.251},
+    {"distance": 30, "left": -1.791, "right": 1.885, "height": 10.251},
+    {"distance": 35, "left": -0.591, "right": 2.731, "height": 9.817},
+    {"distance": 41, "left": 1.824, "right": 5.456, "height": 8.47, "district": "北坡 · 归途"},
+    {"distance": 47, "left": 1.537, "right": 4.883, "height": 7.631},
+    {"distance": 53, "left": -1.501, "right": 2.241, "height": 7.137},
+    {"distance": 59, "left": -3.057, "right": 0.837, "height": 7.871},
+    {"distance": 65, "left": -4.892, "right": -1.25, "height": 8.775}
+  ]
+}

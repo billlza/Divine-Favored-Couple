@@ -59,6 +59,37 @@ def tuck_tail(palm, wrist, *, role="porter"):
         palm.points[i]=tuple(wrist+Vector((scale*v.x,depth,scale*v.z)))
 
 
+def on_palm(palm, m, *, along=0.081, offset=0.0037):
+    """Seat a finished prop, including its foot, against the fingers.
+    +X is the palm normal. Keep a 0.39 mm clearance for contact shadows
+    and the round trip through single-precision wrist matrices.
+    """
+    skin = BVHTree.FromPolygons(palm.points, palm.faces)
+
+    def placed(base):
+        return [(base + z, x - along, y + offset) for x, y, z in m.points]
+
+    def hit(base):
+        return bool(skin.overlap(BVHTree.FromPolygons(placed(base), m.faces)))
+
+    clear = max(p[0] for p in palm.points) + 0.001
+    for _ in range(70):
+        low = clear - 0.001
+        if hit(low):
+            break
+        clear = low
+    else:
+        raise ValueError(f"{m.name} missed the palm")
+    for _ in range(10):
+        mid = (low + clear) / 2
+        if hit(mid):
+            low = mid
+        else:
+            clear = mid
+    m.points = placed(clear + 0.00039)
+    return m
+
+
 def rest_surface(obj, offset):
     return BVHTree.FromPolygons(
         [v.co + offset for v in obj.data.vertices], [p.vertices[:] for p in obj.data.polygons]

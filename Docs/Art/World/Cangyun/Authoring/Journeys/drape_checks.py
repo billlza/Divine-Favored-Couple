@@ -9,12 +9,15 @@ import numpy as np
 # the displacement limits. Names remain stable across the different visits.
 # A gait tilts each side of the hem in turn. Only the primary
 # walker has a pair of scanned, articulated skirt targets.
-STEPS = {"roving_healers": 12, "yaochi_garden": 18, "yaochi_elixir": 32}
+STEPS = {"crystal_crossing": 10, "roving_healers": 12, "yaochi_garden": 18, "yaochi_elixir": 32}
 
 COMPANION_DRAPES = {"dragon_lake": ("Elder | current", .181, .491)}
 FLIGHT_WINDOW = [12.61, 13.31, 20., 20.]
 
 DRAPES = {
+    "crystal_crossing": ("Chen | stride", .06, .231),
+    "four_patients": ("Dan Bai | stride", .06, .231),
+    "two_lamps": ("Yuyao | stride", .043, .79),
     "dragon_lake": ("Xu An | current", .181, .491),
     "phoenix_litter": ("Yuyao | stride", .043, .79),
     "roving_healers": ("Messenger | stride", .06, .231),
@@ -27,12 +30,65 @@ DRAPES = {
     "reversed_rite": ("Daliang | silk", 0.45, 0.61),
 }
 
+GRIPS = {
+    "wall_strike": ("Zhao Ying | sleeve +1 | wrist", .011, .034),
+    "crystal_crossing": ("Chen | arm +1 | wrist", .04, .08),
+}
+
+
+def check_grip(weights, fps):
+    """Close through the curled knuckles, squeeze, then unfold in reverse."""
+    w = np.asarray(weights)
+    if (fps != 24 or w.ndim != 2 or len(w)<3 or w.shape[1]!=2 or not np.isfinite(w).all()
+            or w.min()<0 or np.max(w.sum(1))>1.000001 or w[[0,-1]].any()
+            or np.max(np.abs(np.diff(w,axis=0)))>.19
+            or np.any((w[:,1]>0) & (w.sum(1)<.99999))):
+        raise ValueError("Invalid finger closure")
+    poses = np.where(w[:,0]>=.999, 1, np.where(w[:,1]>=.999, 2, 0))
+    extremes=poses[poses!=0]
+    if len(extremes)==0 or extremes[np.r_[True,np.diff(extremes)!=0]].tolist()!=[1,2,1]:
+        raise ValueError("Missing or repeated grip")
+
+
+def check_pull(weights):
+    """Grip the door before it moves. Unfurl the thumb before walking away."""
+    curve = np.asarray(weights)
+    if (curve.shape != (481, 2) or curve[:302].any() or curve[402:].any()
+            or not np.allclose(curve[323:383], [0, 1], atol=1.e-6, rtol=0)
+            or not np.allclose(curve[[312, 391]], [1, 0], atol=1.e-6, rtol=0)
+            or np.any(np.diff(curve[312:324, 1]) <= 0)
+            or np.any(np.diff(curve[382:392, 1]) >= 0)):
+        raise ValueError("Door grip lost its contact window")
+
+
 RESPONDENTS = {
+    "twin_manuals": ("Lin | expression", "Resolve"),
+    "jade_boxes": ("Su | expression", "Resolve"),
+    "two_lamps": ("Envoy | expression", "Resolve"),
+    "closed_city": ("Sleeper | expression", "Resolve"),
+    "silent_news": ("Yuyao | expression", "Resolve"),
+    "hidden_sign": ("Liu | expression", "Resolve"),
+    "ghost_disc": ("Tokugawa | expression", "Resolve"),
+    "jade_report": ("Yuning | expression", "Resolve"),
     "intercept": ("Courier | expression", "Resolve"),
     "auction": ("Bidder | expression", "Resolve"),
 }
 
 SPEAKERS = {
+    "crystal_crossing": ("Chen | expression", "Resolve"),
+    "four_patients": ("Dan Bai | expression", "Resolve"),
+    "twin_manuals": ("Chen | expression", "Resolve"),
+    "jade_boxes": ("Liu | expression", "Resolve"),
+    "two_lamps": ("Yuyao | expression", "Resolve"),
+    "broken_illusion": ("Chen | expression", "Smile"),
+    "closed_city": ("Guest | expression", "Resolve"),
+    "silent_news": ("Herald | expression", "Resolve"),
+    "immortal_array": ("Yuning | expression", "Smile"),
+    "hidden_sign": ("Mei | expression", "Resolve"),
+    "yang_mirror": ("Chen | expression", "Smile"),
+    "wall_strike": ("Lin | expression", "Resolve"),
+    "ghost_disc": ("Visitor | expression", "Smile"),
+    "jade_report": ("Yuyao | expression", "Resolve"),
     "auction": ("Chen | expression", "Smile"),
     "star_chart": ("Wang | expression", "Smile"),
     "returned_gift": ("Chen | expression", "Smile"),
@@ -82,23 +138,26 @@ def check_steps(weights, fps, steps):
             raise ValueError("Left and right steps must alternate")
 
 
-def check_rise(weights, fps):
-    """A sustained seat, one smooth release, four planted steps up
-    to the curtain and six through the opening, with a complete pause."""
-    if fps != 24 or weights.shape != (409, 2):
+def check_rise(weights, fps, *, urgent=False):
+    """The urgent summons has one short approach. The litter scene
+    also needs a pause to draw the curtain and a second run beyond."""
+    steps = ((185, 215, 2),) if urgent else ((207, 257, 4), (284, 354, 6))
+    if fps != 24 or weights.shape != (361 if urgent else 409, 2):
         raise ValueError("Unexpected departure duration")
     seat, billow = weights.T
-    if not (np.all(seat[:166] == 1) and np.all(seat[207:] == 0)
+    if not (np.all(seat[:159 if urgent else 166] == 1) and np.all(seat[steps[0][0]:] == 0)
             and np.all(np.diff(seat) <= 0)
             and np.max(np.abs(np.diff(seat))) < .083
             and np.max(np.abs(np.diff(billow))) < .33):
         raise ValueError("Discontinuous seat transfer")
-    for start, end, count in ((207, 257, 4), (284, 354, 6)):
+    rest = np.ones(len(billow), dtype=bool)
+    for start, end, count in steps:
         curve = billow[start:end+1]
         hits = np.count_nonzero((curve[:-1] <= .97) & (curve[1:] > .97))
         if hits != count or curve[0] or curve[-1]:
             raise ValueError("Skirt lost the footfall rhythm")
-    if np.any(billow[:207]) or np.any(billow[257:285]) or np.any(billow[354:]):
+        rest[start + 1:end] = False
+    if np.any(billow[rest]):
         raise ValueError("Walking folds outside the exit")
 
 
@@ -137,12 +196,25 @@ def check_flight(weights, fps, *, trailing):
         raise ValueError("Lost the two advances or the delayed recovery")
 
 
-def read_pair(doc, indices, field):
+RESPONSES = {"four_patients": tuple(f"Bed {i} | expression" for i in range(1,5))}
+
+
+def responses(doc):
+    group = RESPONSES.get(doc.get("route"), ())
+    if bool(group) != ("responses" in doc):
+        raise ValueError("Missing or unexpected response cast")
+    values = doc.get("responses", [])
+    if not isinstance(values, list) or len(values) != len(group):
+        raise ValueError("Incomplete response cast")
+    return zip(group, values, strict=True)
+
+
+def read_pair(doc, indices, field, *, response=None):
     """All vertices on the dedicated track, and only those vertices, must
     access this dense table. Validate before the walk can be sampled."""
     expression = field in ("expression","companionExpression")
     faces = RESPONDENTS if field == "companionExpression" else SPEAKERS
-    value = doc[field]
+    value = response[1] if response else doc[field]
     motion = doc["motion"]
     track, first, count = (value[k] for k in ("track", "firstVertex", "vertexCount"))
     if not (
@@ -155,8 +227,13 @@ def read_pair(doc, indices, field):
     bone = motion["tracks"][track]
     if expression and doc.get("route") not in faces:
         raise ValueError("Unexpected speaker in this chapter")
-    if expression:
+    if response:
+        joint, lower, upper = response[0], 0.003, 0.021
+        expression = True
+    elif expression:
         joint, lower, upper = faces[doc["route"]][0], 0.003, 0.021
+    elif field == "grip" and doc.get("route") in GRIPS:
+        joint, lower, upper = GRIPS[doc["route"]]
     elif field == "companionCloth" and doc.get("route") in COMPANION_DRAPES:
         joint, lower, upper = COMPANION_DRAPES[doc["route"]]
     elif field == "cloth" and doc.get("route") in DRAPES:
@@ -197,12 +274,16 @@ def read_pair(doc, indices, field):
         and np.all(w.max(0) > 0.97)
     ):
         raise ValueError("Invalid morph curve")
-    if doc["route"] == "dragon_lake":
+    if field == "grip":
+        check_grip(w, motion["fps"])
+        if doc["route"] == "crystal_crossing":
+            check_pull(w)
+    elif doc["route"] == "dragon_lake":
         check_flight(w, motion["fps"], trailing=field == "companionCloth")
     elif not expression and doc["route"] in {"dan_ruins", "reversed_rite"}:
         check_bows(w, motion["fps"], offering=doc["route"] == "reversed_rite")
-    elif not expression and doc["route"] == "phoenix_litter":
-        check_rise(w, motion["fps"])
+    elif not expression and doc["route"] in {"phoenix_litter", "two_lamps"}:
+        check_rise(w, motion["fps"], urgent=doc["route"] == "two_lamps")
     elif not expression and doc["route"] in STEPS:
         check_steps(w,motion["fps"],STEPS[doc["route"]])
     raw = b64decode(value["targets"], validate=True)
@@ -232,26 +313,36 @@ def check_poses(doc, indices, vertices):
     """
     name = doc.get("route")
     if (("cloth" in doc) != (name in DRAPES) or ("expression" in doc) != (name in SPEAKERS)
+            or ("grip" in doc) != (name in GRIPS)
+            or ("grip" in doc and any(k in doc for k in ("companionExpression", "companionCloth", "responses")))
             or ("companionCloth" in doc) != (name in COMPANION_DRAPES)
             or ("companionExpression" in doc) != (name in RESPONDENTS)
             or ("companionCloth" in doc and ("expression" in doc or "cloth" not in doc))
-            or ("companionExpression" in doc and ("cloth" in doc or "expression" not in doc))):
+            or ("companionExpression" in doc and "expression" not in doc)):
         raise ValueError("Missing or unexpected shape bindings")
     channels = {}
-    for key in ("cloth", "companionCloth", "expression","companionExpression"):
+    for key in ("grip", "cloth", "companionCloth", "expression", "companionExpression"):
         if key in doc:
             pair = check_shape(doc, indices, vertices, key)
             if pair.track in channels:
                 raise ValueError("Repeated shape track")
             channels[pair.track] = pair
+    active = None
+    for response in responses(doc):
+        pair = check_shape(doc, indices, vertices, "responses", response=response)
+        support = np.any(pair.weights != 0, axis=1)
+        if pair.track in channels or (active is not None and (active & support).any()):
+            raise ValueError("Overlapping or repeated response shapes")
+        active = support if active is None else active | support
+        channels[pair.track] = pair
     return channels
 
 
-def check_shape(doc, indices, vertices, key):
+def check_shape(doc, indices, vertices, key, *, response=None):
     """Read back the actual octahedral rest normals. The shape deltas must
     preserve real triangles and the normals must stay in the same hemisphere."""
-    pair = read_pair(doc, indices, key)
-    v = doc[key]
+    pair = read_pair(doc, indices, key, response=response)
+    v = response[1] if response else doc[key]
     first = v["firstVertex"]
     rows = vertices[first : first + v["vertexCount"]]
     uv = rows[:, 6:8]

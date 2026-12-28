@@ -1,0 +1,33 @@
+{
+  "version": 3,
+  "id": "one_use",
+  "spawn": {
+    "x": -1.171,
+    "distance": -51.37
+  },
+  "pavingStartsAt": -31.13,
+  "stations": [
+    {"distance": -56, "left": -1.926, "right": 1.7, "height": 4.237, "district": "地星 · 前街"},
+    {"distance": -50, "left": -3.248, "right": 0.586, "height": 5.41},
+    {"distance": -44, "left": -2.93, "right": 0.704, "height": 7.011},
+    {"distance": -38, "left": -0.527, "right": 3.147, "height": 8.417, "district": "街市 · 路灯"},
+    {"distance": -32, "left": -0.082, "right": 3.744, "height": 9.91},
+    {"distance": -26, "left": -1.114, "right": 2.548, "height": 11.273},
+    {"distance": -20, "left": -3.562, "right": 0.1, "height": 12.731, "district": "长廊 · 夜色"},
+    {"distance": -14, "left": -3.22, "right": 0.6, "height": 13.137},
+    {"distance": -8, "left": -1.764, "right": 2.11, "height": 13.137},
+    {"distance": -2, "left": -1.777, "right": 2.003, "height": 13.137, "district": "屋里 · 书桌"},
+    {"distance": 4, "left": -1.833, "right": 1.987, "height": 13.137},
+    {"distance": 10, "left": -1.839, "right": 1.901, "height": 13.137, "district": "屏上 · 离线"},
+    {"distance": 16, "left": -1.85, "right": 1.932, "height": 13.137},
+    {"distance": 22, "left": -2.882, "right": 0.94, "height": 13.137, "district": "廊下 · 同心"},
+    {"distance": 28, "left": -2.984, "right": 0.642, "height": 13.137},
+    {"distance": 34, "left": -1.182, "right": 2.644, "height": 13.137, "district": "楼台 · 城灯"},
+    {"distance": 40, "left": -0.023, "right": 3.643, "height": 13.137},
+    {"distance": 46, "left": -0.82, "right": 2.962, "height": 13.137},
+    {"distance": 52, "left": -3.22, "right": 0.6, "height": 13.137, "district": "街景 · 夜风"},
+    {"distance": 58, "left": -3.668, "right": 0.206, "height": 12.713},
+    {"distance": 64, "left": -2.001, "right": 1.661, "height": 11.731},
+    {"distance": 72, "left": -0.491, "right": 3.231, "height": 10.173}
+  ]
+}

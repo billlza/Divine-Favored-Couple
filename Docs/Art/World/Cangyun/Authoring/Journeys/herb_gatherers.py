@@ -59,31 +59,7 @@ def satchel(label, base, chest, trim):
     rigid(m, base, 0, 1, chest)
 
 
-def walkers(p, end):
-    _herbalist(p, end, "Messenger", LEAD, "iceSilk", "deepBand")
-    _herbalist(p, end, "Fellow", SECOND, "keeperSilk", "gold")
-
-
-def _herbalist(p, end, label, path, coat, edge):
-    """Each walker owns the motion callbacks for their arms and pack."""
-
-    def stride(t):
-        beat = path.swing(t)
-        glance = smooth(2.064, 2.916, t) * (1 - smooth(3.67, 4.836, t))
-        turn = glance * (-1 if path is LEAD else 1)
-        return (
-            (
-                0.057 * path.effort(t) + 0.014 * sin(t * 2.391),
-                0.021 * beat,
-                -0.093 * beat + 0.097 * turn,
-            ),
-            (
-                0.073 * path.effort(t) - 0.053 * glance,
-                -0.041 * turn,
-                0.054 * beat + 0.507 * turn,
-            ),
-        )
-
+def basket_sleeves(path, coat, edge):
     def sleeves(name, base, torso, times):
         satchel(name, base, torso, edge)
         for s in (-1, 1):
@@ -118,6 +94,34 @@ def _herbalist(p, end, label, path, coat, edge):
                 phase=0.727 * s,
             )
 
+    return sleeves
+
+
+def walkers(p, end):
+    _herbalist(p, end, "Messenger", LEAD, "iceSilk", "deepBand")
+    _herbalist(p, end, "Fellow", SECOND, "keeperSilk", "gold")
+
+
+def _herbalist(p, end, label, path, coat, edge):
+    """Each walker owns the motion callbacks for their arms and pack."""
+
+    def stride(t):
+        beat = path.swing(t)
+        glance = smooth(2.064, 2.916, t) * (1 - smooth(3.67, 4.836, t))
+        turn = glance * (-1 if path is LEAD else 1)
+        return (
+            (
+                0.057 * path.effort(t) + 0.014 * sin(t * 2.391),
+                0.021 * beat,
+                -0.093 * beat + 0.097 * turn,
+            ),
+            (
+                0.073 * path.effort(t) - 0.053 * glance,
+                -0.041 * turn,
+                0.054 * beat + 0.507 * turn,
+            ),
+        )
+
     blink = (
         (1.041, 2.674, 5.848, 9.127, 13.611, 17.31)
         if path is LEAD
@@ -131,7 +135,7 @@ def _herbalist(p, end, label, path, coat, edge):
         end,
         stride,
         close_face(end, blink, skin=complexion),
-        sleeves,
+        basket_sleeves(path, coat, edge),
         role="dyer",
         coat=coat,
         edge=edge,

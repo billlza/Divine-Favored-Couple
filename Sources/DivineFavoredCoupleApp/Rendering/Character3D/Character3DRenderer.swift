@@ -83,7 +83,7 @@ public struct CharacterUniforms: Sendable {
     var forelockRange = SIMD2<UInt32>.zero
     var lidOverride: Float = -1
     var wearingFaceGuard: UInt32 = 0
-    var stageWeights = SIMD3<Float>.zero
+    var stageWeights = SIMD4<Float>.zero
     
     public init() {
         self.modelMatrix = matrix_identity_float4x4
@@ -199,7 +199,7 @@ public final class Character3DRenderer {
     }
 
     var travelGround: (feet: TravelFooting, grade: CangyunWalkRoute.Grade)? {
-        guard let walkway, let feet = authoredRigPlayer?.footing else { return nil }
+        guard let walkway, walkDaylight?.seatedVertices == nil, let feet = authoredRigPlayer?.footing else { return nil }
         return (feet, walkway.grade(near: -modelMatrix.columns.3.z))
     }
 
@@ -478,6 +478,20 @@ public final class Character3DRenderer {
         pass: RenderPass,
         pipelineForGroup: ((MeshGroup) -> MTLRenderPipelineState?)? = nil
     ) {
+        // Standalone draws have no animated scenery pass.
+        render(encoder: encoder, viewProjection: viewProjection, cameraPosition: cameraPosition,
+               pass: pass, localLight: walkDaylight?.region?.uniforms(eye: cameraPosition) ?? .init(),
+               pipelineForGroup: pipelineForGroup)
+    }
+
+    func render(
+        encoder: MTLRenderCommandEncoder,
+        viewProjection: simd_float4x4,
+        cameraPosition: SIMD3<Float>,
+        pass: RenderPass,
+        localLight: JourneyLighting.Uniforms,
+        pipelineForGroup: ((MeshGroup) -> MTLRenderPipelineState?)? = nil
+    ) {
         guard let mesh = characterMesh else { return }
         
         // 更新视图投影矩阵
@@ -490,14 +504,14 @@ public final class Character3DRenderer {
         uniforms.lidOverride = eyelids ?? -1
         uniforms.wearingFaceGuard = faceGuard == nil ? 0 : 1
         if let face = characterAsset.stageFace {
-            uniforms.stageWeights = stageWeights
+            uniforms.stageWeights = SIMD4(stageWeights, 1)
             encoder.setVertexBuffer(face.slots, offset: 0, index: 7)
             encoder.setVertexBuffer(face.targets, offset: 0, index: 8)
         } else {
             // Non-performing legacy previews have no face stream.
-            var neutral = SIMD8<UInt32>.zero
-            encoder.setVertexBytes(&neutral, length: MemoryLayout<SIMD8<UInt32>>.stride, index: 7)
-            encoder.setVertexBytes(&neutral, length: MemoryLayout<SIMD8<UInt32>>.stride, index: 8)
+            var neutral = SIMD16<UInt32>.zero
+            encoder.setVertexBytes(&neutral, length: MemoryLayout<UInt16>.stride, index: 7)
+            encoder.setVertexBytes(&neutral, length: MemoryLayout<SIMD16<UInt32>>.stride, index: 8)
         }
         uniforms.groundContact = defeatSeconds == nil ? 0 : 1
         if case let .color(width, height, depth, _) = pass {
@@ -533,6 +547,8 @@ public final class Character3DRenderer {
         }
         encoder.setFragmentBuffer(materials.getMaterialBuffer(), offset: 0, index: 1)
 
+        var region = localLight
+        encoder.setFragmentBytes(&region, length: MemoryLayout<JourneyLighting.Uniforms>.stride, index: 8)
         var lamps = swordLamps
         encoder.setFragmentBytes(&lamps,length:MemoryLayout<SwordLamps>.stride,index:7)
         var shadow = shadowUniforms
@@ -616,7 +632,8 @@ public final class Character3DRenderer {
         precondition(!meshData.submeshes.isEmpty, "Verified character runtime meshes must carry submesh draw ranges")
         
         // 绑定顶点缓冲区
-        encoder.setVertexBuffer(meshData.vertices, offset: 0, index: 0)
+        let binding = walkDaylight?.seatedVertices ?? meshData.vertices
+        encoder.setVertexBuffer(binding, offset: 0, index: 0)
         
         var boundDrape: ChapterDrape.Draw?
         var readingDepth = false

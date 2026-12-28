@@ -10,7 +10,19 @@ struct JourneyMorph {
     enum Purpose: Equatable {
         case collapse, prostration, offering, ascent, procession, speech, counsel, protest, astonishment
         case inquiry, memory, summons, diagnosis, departure, rising, pursuit, retreat, question, disbelief
+        case testimony, demand, inheritance, clench
+        case urgentRise, wonder, rebuke, confidence, tidings, tavernNews, askMore, failureReport
+        case care, rounds, quietWalk, doorPull
+        case swallow(Int)
         case confirmation, report, thanks, insight, decision, objection
+
+        static func grip(for route: CangyunWalkRoute.ID?) -> Self? {
+            switch route {
+            case .wallStrike: .clench
+            case .crystalCrossing: .doorPull
+            default: nil
+            }
+        }
 
         static func garment(for route: CangyunWalkRoute.ID?) -> Self? {
             switch route {
@@ -19,8 +31,11 @@ struct JourneyMorph {
             case .danRuins: .prostration
             case .reversedRite: .offering
             case .yaochiGarden: .ascent
+            case .crystalCrossing: .quietWalk
+            case .fourPatients: .rounds
             case .rovingHealers: .departure
             case .phoenixLitter: .rising
+            case .twoLamps: .urgentRise
             case .yaochiElixir: .procession
             default: nil
             }
@@ -28,19 +43,27 @@ struct JourneyMorph {
 
         static func expression(for route: CangyunWalkRoute.ID?) -> Self? {
             switch route {
+            case .fourPatients: .care
+            case .crystalCrossing, .twinManuals: .decision
+            case .jadeBoxes: .rebuke
+            case .closedCity: .tavernNews
+            case .silentNews: .tidings
+            case .immortalArray: .confidence
+            case .wallStrike: .wonder
+            case .ghostDisc: .demand
             case .bloodKiln: .speech
             case .sectSendoff, .sectStandoff, .rosyCliff, .swordTomb, .jiangeAssembly, .pepperMemory:
                 .counsel
             case .yaochiCell, .strangeIngredient: .protest
             case .hiddenErrand: .inquiry
-            case .quietReply: .question
+            case .hiddenSign, .quietReply: .question
             case .silentPeak: .disbelief
             case .intercept: .confirmation
-            case .returnedGift: .thanks
+            case .brokenIllusion, .yangMirror, .returnedGift: .thanks
             case .starChart: .insight
             case .auction: .decision
             case .lostDisciple: .memory
-            case .phoenixLitter: .summons
+            case .twoLamps, .jadeReport, .phoenixLitter: .summons
             case .rovingHealers: .diagnosis
             case .council: .astonishment
             default: nil
@@ -49,6 +72,14 @@ struct JourneyMorph {
 
         static func companionExpression(for route: CangyunWalkRoute.ID?) -> Self? {
             switch route {
+            case .twinManuals: .wonder
+            case .jadeBoxes: .counsel
+            case .twoLamps: .failureReport
+            case .closedCity: .askMore
+            case .silentNews: .summons
+            case .hiddenSign: .rebuke
+            case .ghostDisc: .inheritance
+            case .jadeReport: .testimony
             case .intercept: .report
             case .auction: .objection
             default: nil
@@ -71,11 +102,16 @@ struct JourneyMorph {
             switch self {
             case .pursuit: "Xu An | current"
             case .retreat: "Elder | current"
+            case .clench: "Zhao Ying | sleeve +1 | wrist"
+            case .doorPull: "Chen | arm +1 | wrist"
             case .collapse: "Tang | stride"
             case .prostration: "Zhou | silk"
             case .offering: "Daliang | silk"
+            case .swallow(let index): "Bed \(index + 1) | expression"
+            case .quietWalk: "Chen | stride"
+            case .rounds: "Dan Bai | stride"
             case .departure: "Messenger | stride"
-            case .rising: "Yuyao | stride"
+            case .urgentRise, .rising: "Yuyao | stride"
             case .ascent: "Zhang | stride"
             case .procession: "Danyun | stride"
             case .speech: "Broadcast | expression"
@@ -86,6 +122,17 @@ struct JourneyMorph {
             case .question: "Mei | expression"
             case .disbelief: "Luo | expression"
             case .confirmation: "Daliang | expression"
+            case .testimony: "Yuning | expression"
+            case .demand: "Visitor | expression"
+            case .inheritance: "Tokugawa | expression"
+            case .wonder: "Lin | expression"
+            case .rebuke: "Liu | expression"
+            case .confidence: "Yuning | expression"
+            case .tidings: "Herald | expression"
+            case .tavernNews: "Guest | expression"
+            case .askMore: "Sleeper | expression"
+            case .failureReport: "Envoy | expression"
+            case .care: "Dan Bai | expression"
             case .report: "Courier | expression"
             case .objection: "Bidder | expression"
             case .thanks, .decision: "Chen | expression"
@@ -99,11 +146,14 @@ struct JourneyMorph {
         var excursion: ClosedRange<Float> {
             switch self {
             case .pursuit, .retreat: 0.181...0.491
+            case .clench: 0.011...0.034
+            case .doorPull: 0.04...0.08
             case .collapse: 0.01...0.5
             case .prostration, .offering: 0.45...0.61
-            case .ascent, .procession, .departure: 0.06...0.231
-            case .rising: 0.043...0.79
-            case .speech, .counsel, .protest, .astonishment, .inquiry, .memory, .summons, .diagnosis,
+            case .ascent, .procession, .departure, .rounds, .quietWalk: 0.06...0.231
+            case .urgentRise, .rising: 0.043...0.79
+            case .testimony, .care, .swallow, .failureReport, .askMore, .tavernNews, .tidings, .confidence, .rebuke, .wonder, .inheritance, .demand,
+                 .speech, .counsel, .protest, .astonishment, .inquiry, .memory, .summons, .diagnosis,
                  .question, .disbelief, .confirmation, .report, .thanks, .insight, .decision, .objection: 0.003...0.021
             }
         }
@@ -161,30 +211,28 @@ struct JourneyMorph {
             guard at == SIMD2(first, second) else { throw Failure.invalidAsset }
         }
 
-        /// The seated panels flatten once. The travelling panels lift
-        /// on each support transfer and rest while Yuyao draws the curtain.
-        func validateRise(fps: Int) throws {
-            guard fps == 24, weights.count == 409 else { throw Failure.invalidAsset }
+        /// The seated panels flatten once. Count the peaks in the moving
+        /// folds separately before and after each pause at the curtain.
+        func validateRise(fps: Int, urgent: Bool = false) throws {
+            let walks = urgent ? [(186..<215, 2)] : [(208..<257, 4), (285..<354, 6)]
+            guard fps == 24, weights.count == (urgent ? 361 : 409) else { throw Failure.invalidAsset }
             var seat: Float = 1
             var billow: Float = 0
-            var first = 0, second = 0
+            var peaks = Array(repeating: 0, count: walks.count)
             for (frame, pose) in weights.enumerated() {
                 guard pose.x <= seat, seat - pose.x < 0.083, abs(pose.y - billow) < 0.33,
-                      frame >= 166 || pose.x == 1, frame < 207 || pose.x == 0
+                      frame >= (urgent ? 159 : 166) || pose.x == 1,
+                      frame < (urgent ? 185 : 207) || pose.x == 0
                 else { throw Failure.invalidAsset }
-                let lift = billow <= 0.97 && pose.y > 0.97
-                switch frame {
-                case 208..<257:
-                    if lift { first += 1 }
-                case 285..<354:
-                    if lift { second += 1 }
-                default:
+                if let run = walks.firstIndex(where: { $0.0.contains(frame) }) {
+                    if billow <= 0.97 && pose.y > 0.97 { peaks[run] += 1 }
+                } else {
                     guard pose.y == 0 else { throw Failure.invalidAsset }
                 }
                 seat = pose.x
                 billow = pose.y
             }
-            guard first == 4, second == 6 else { throw Failure.invalidAsset }
+            guard peaks == walks.map({ $0.1 }) else { throw Failure.invalidAsset }
         }
 
         /// X is the tall kneel and Y the full weight on hands and knees.
@@ -217,6 +265,41 @@ struct JourneyMorph {
             guard count == (offering ? 1 : 3), upright else { throw Failure.invalidAsset }
         }
 
+        /// The first shape is a curved hand, the second a closed fist.
+        /// Skipping the intermediate shape makes the tips cut through the palm.
+        func validateGrip(fps: Int) throws {
+            guard fps == 24, weights.first == .zero, weights.last == .zero else {
+                throw Failure.invalidAsset
+            }
+            var sequence = [Int]()
+            var previous = SIMD2<Float>.zero
+            for pose in weights {
+                let delta = simd_abs(pose - previous)
+                guard pose.x >= 0, pose.y >= 0, pose.x + pose.y <= 1.000001,
+                      max(delta.x, delta.y) <= 0.19,
+                      pose.y == 0 || pose.x + pose.y >= 0.99999 else {
+                    throw Failure.invalidAsset
+                }
+                let step = pose.x >= 0.999 ? 1 : pose.y >= 0.999 ? 2 : 0
+                if step != 0, sequence.last != step { sequence.append(step) }
+                previous = pose
+            }
+            guard sequence == [1, 2, 1] else { throw Failure.invalidAsset }
+        }
+
+        /// Both fingers and door are attached for all of the sliding
+        /// stroke. The palm has opened before the visitor leaves the room.
+        func validatePull(fps: Int) throws {
+            try validateGrip(fps: fps)
+            guard weights.count == 481,
+                  weights[...301].allSatisfy({ $0 == .zero }), weights[402...].allSatisfy({ $0 == .zero }),
+                  weights[312] == [1, 0], weights[391] == [1, 0],
+                  weights[323...382].allSatisfy({ $0 == [0, 1] }),
+                  (312..<323).allSatisfy({ weights[$0].y < weights[$0 + 1].y }),
+                  (382..<391).allSatisfy({ weights[$0].y > weights[$0 + 1].y })
+            else { throw Failure.invalidAsset }
+        }
+
         func validate(for purpose: Purpose, motion: JourneyMotion, parts: [CangyunRuntimeScene.Part],
                       vertices: Data, indices: Data) throws {
             let stride = WalkVertexLayout.painted.byteCount
@@ -234,10 +317,13 @@ struct JourneyMorph {
             switch purpose {
             case .pursuit, .retreat:
                 try validateFlight(fps: motion.fps, trailing: purpose == .retreat)
+            case .clench: try validateGrip(fps: motion.fps)
+            case .doorPull: try validatePull(fps: motion.fps)
             case .prostration: try validateBows(fps: motion.fps)
             case .offering: try validateBows(fps: motion.fps, offering: true)
+            case .quietWalk: try validateWalk(steps: 10, fps: motion.fps)
             case .departure: try validateWalk(steps: 12, fps: motion.fps)
-            case .rising: try validateRise(fps: motion.fps)
+            case .rising, .urgentRise: try validateRise(fps: motion.fps, urgent: purpose == .urgentRise)
             case .ascent: try validateWalk(steps: 18, fps: motion.fps)
             case .procession: try validateWalk(steps: 32, fps: motion.fps)
             default: break
@@ -279,6 +365,39 @@ struct JourneyMorph {
         }
     }
 
+    /// Responses sharing a projection slot have their own sampled shape
+    /// curves. The same slot can be used only at disjoint times, including
+    /// the interval interpolated between two consecutive film ticks.
+    struct Responses: Decodable {
+        let bindings: [Binding]
+
+        init(from decoder: Decoder) throws {
+            var list = try decoder.unkeyedContainer()
+            var decoded = [Binding]()
+            while !list.isAtEnd {
+                guard decoded.count < 4 else { throw Failure.invalidAsset }
+                decoded.append(try list.decode(Binding.self))
+            }
+            guard decoded.count == 4 else { throw Failure.invalidAsset }
+            bindings = decoded
+        }
+
+        static func schedule(_ curves: [[SIMD2<Float>]], count: Int) throws -> [Int?] {
+            guard (2...481).contains(count), curves.count == 4 else { throw Failure.invalidAsset }
+            var owner = [Int?](repeating: nil, count: count)
+            for (index, curve) in curves.enumerated() {
+                guard curve.count == count else { throw Failure.invalidAsset }
+                for i in curve.indices {
+                    if curve[i] != .zero || (i + 1 < count && curve[i + 1] != .zero) {
+                        guard owner[i] == nil else { throw Failure.invalidAsset }
+                        owner[i] = index
+                    }
+                }
+            }
+            return owner
+        }
+    }
+
     private typealias Failure = CangyunRuntimeScene.LoadError
 
     private struct Target {
@@ -299,17 +418,19 @@ struct JourneyMorph {
         static let byteCount = MemoryLayout<Self>.stride
     }
 
-    /// Two independent ranges share one immutable GPU allocation. Cloth
+    /// Independent ranges share one immutable GPU allocation. Cloth
     /// comes first in the allocation, even when the facial vertices come
     /// first in the world mesh. Each range keeps its own animation curve.
     struct Channel {
         let purpose: Purpose
+        let base: UInt32
         let joint: Int
         let pivot: SIMD3<Float>
         private let range: SIMD2<Float>
         private let weights: [SIMD2<Float>]
 
-        init(_ binding: Binding, purpose: Purpose, motion: JourneyMotion) {
+        init(_ binding: Binding, purpose: Purpose, motion: JourneyMotion, base: UInt32) {
+            self.base = base
             self.purpose = purpose
             joint = binding.track
             pivot = motion.tracks[binding.track].pivot
@@ -325,51 +446,77 @@ struct JourneyMorph {
         }
     }
 
-    /// Must agree with the two float4 values in WalkFrame.
+    /// Three float4 ranges followed by uint4 point offsets, as in WalkFrame.
     struct Uniforms {
         var primary: SIMD4<Float> = .zero
         var secondary: SIMD4<Float> = .zero
+        var tertiary: SIMD4<Float> = .zero
+        var bases: SIMD4<UInt32> = .zero
     }
 
     let buffer: MTLBuffer
+    let grip: Channel?
     let cloth: Channel?
     let expression: Channel?
     let companionCloth: Channel?
     let companionExpression: Channel?
+    let responses: [Channel]
+    private let responseByFrame: [Int?]
 
-    init?(cloth: Binding?, expression: Binding?, companionCloth: Binding?,
-          companionExpression: Binding?, route: CangyunWalkRoute.ID?,
+    init?(grip: Binding?, cloth: Binding?, expression: Binding?, companionCloth: Binding?,
+          companionExpression: Binding?, responses: Responses?, route: CangyunWalkRoute.ID?,
           motion: JourneyMotion?, parts: [CangyunRuntimeScene.Part],
           vertices: Data, indices: Data, device: MTLDevice) throws {
+        let fingers = Purpose.grip(for: route)
         let garment = Purpose.garment(for: route)
         let speaker = Purpose.expression(for: route)
         let companion = Purpose.companionGarment(for: route)
         let respondent = Purpose.companionExpression(for: route)
-        // Two dense ranges fit the same Metal allocation in both colour
-        // and shadow passes. A third range must never silently displace one.
-        guard (garment != nil) == (cloth != nil), (speaker != nil) == (expression != nil),
+        // A second speaker may share the stage with a single garment.
+        // A second garment uses its own joint and excludes both speakers.
+        guard (responses != nil) == (route == .fourPatients),
+              responses == nil || (garment != nil && speaker != nil && respondent == nil),
+              (fingers != nil) == (grip != nil),
+              fingers == nil || (companion == nil && respondent == nil && responses == nil),
+              (garment != nil) == (cloth != nil), (speaker != nil) == (expression != nil),
               (companion != nil) == (companionCloth != nil),
               (respondent != nil) == (companionExpression != nil),
               companion == nil || (speaker == nil && garment != nil),
-              respondent == nil || (garment == nil && speaker != nil) else {
+              respondent == nil || speaker != nil else {
             throw Failure.invalidAsset
         }
-        guard cloth != nil || expression != nil else { return nil }
+        guard grip != nil || cloth != nil || expression != nil else { return nil }
         guard let motion else { throw Failure.invalidAsset }
 
         var bytes = Data()
         func channel(_ source: Binding?, purpose: Purpose?) throws -> Channel? {
             guard let source, let purpose else { return nil }
             try source.validate(for: purpose, motion: motion, parts: parts, vertices: vertices, indices: indices)
+            guard let start = UInt32(exactly: bytes.count / Point.byteCount) else { throw Failure.invalidAsset }
             bytes.append(source.targets)
-            return Channel(source, purpose: purpose, motion: motion)
+            return Channel(source, purpose: purpose, motion: motion, base: start)
         }
         // Keep the first slot first in memory even when the reporting
         // actor follows the listener in the authored mesh.
+        self.grip = try channel(grip, purpose: fingers)
         self.cloth = try channel(cloth, purpose: garment)
         self.companionExpression = try channel(companionExpression, purpose: respondent)
         self.expression = try channel(expression, purpose: speaker)
         self.companionCloth = try channel(companionCloth, purpose: companion)
+        var extra: [Channel] = []
+        if let responses {
+            for (index, binding) in responses.bindings.enumerated() {
+                guard let member = try channel(binding, purpose: .swallow(index)) else {
+                    throw Failure.invalidAsset
+                }
+                extra.append(member)
+            }
+            responseByFrame = try Responses.schedule(responses.bindings.map(\.weights),
+                                                     count: motion.tracks[0].samples.count)
+        } else {
+            responseByFrame = []
+        }
+        self.responses = extra
         let allocation = bytes.withUnsafeBytes { raw -> MTLBuffer? in
             guard let address = raw.baseAddress else { return nil }
             return device.makeBuffer(bytes: address, length: raw.count, options: .storageModeShared)
@@ -379,8 +526,25 @@ struct JourneyMorph {
     }
 
     func uniform(at frame: Float) -> Uniforms {
-        Uniforms(primary: (cloth ?? companionExpression)?.uniform(at: frame) ?? .zero,
-                 secondary: (expression ?? companionCloth)?.uniform(at: frame) ?? .zero)
+        let first = cloth ?? grip ?? companionExpression
+        let second: Channel?
+        let third: Channel?
+        if cloth != nil, let companionExpression {
+            second = companionExpression
+            third = expression
+        } else if cloth != nil, let grip {
+            // Preserve the walk and dialogue slots while the independent
+            // wrist closes. All three draws use the same fractional clock.
+            second = expression
+            third = grip
+        } else {
+            second = expression ?? companionCloth
+            third = responseByFrame.isEmpty ? nil : responseByFrame[Int(frame)].map { responses[$0] }
+        }
+        return Uniforms(primary: first?.uniform(at: frame) ?? .zero,
+                        secondary: second?.uniform(at: frame) ?? .zero,
+                        tertiary: third?.uniform(at: frame) ?? .zero,
+                        bases: SIMD4(first?.base ?? 0, second?.base ?? 0, third?.base ?? 0, 0))
     }
 
     func contact(in pose: [simd_float4x4]) -> (foot: SIMD4<Float>, back: SIMD4<Float>)? {

@@ -142,18 +142,25 @@ class ProcessionPath:
     frames: int
 
     rest: tuple[int, int] | None = None
+    departure_frames: int | None = None
 
     def runs(self):
         """An optional rest names the number of full steps before
         gathering both feet and the tick of the first departing step."""
         if self.rest is None:
+            if self.departure_frames is not None:
+                raise ValueError("A second cadence needs a stop between strides")
             return (self,)
         n, start = self.rest
         if n % 2 or n < 2 or self.steps - n < 2:
             raise ValueError("Stop between full pairs of steps")
         mid = self.first + (self.last - self.first) * n / self.steps
-        approach = replace(self, last=mid, steps=n, rest=None)
-        departure = replace(self, first=mid, start=start, steps=self.steps - n, rest=None)
+        cadence = self.frames if self.departure_frames is None else self.departure_frames
+        if not isinstance(cadence, int) or cadence <= 0:
+            raise ValueError("Invalid departing cadence")
+        approach = replace(self, last=mid, steps=n, rest=None, departure_frames=None)
+        departure = replace(self, first=mid, start=start, steps=self.steps - n, frames=cadence,
+                            rest=None, departure_frames=None)
         if approach.finish >= departure.start:
             raise ValueError("No supported rest before departure")
         return approach, departure

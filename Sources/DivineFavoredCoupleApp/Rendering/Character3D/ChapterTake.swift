@@ -10,6 +10,7 @@ struct ChapterTake: Decodable, Sendable {
     let rigSHA256: String
     let clip: CharacterRigAnimation.Clip
     var marks: [SIMD3<Float>]?
+    var costume: SeatedCostume?
 
     enum Performance: String {
         case recovery = "gate_recovery"
@@ -17,9 +18,13 @@ struct ChapterTake: Decodable, Sendable {
         case grass = "array_edge"
         case peak = "silent_peak"
         case warning = "spirit_sight"
+        case meditation = "crystal_crossing"
 
         func accepts(origin: SIMD3<Float>, facing: Float, count: Int) -> Bool {
             switch self {
+            case .meditation:
+                count == 481 && simd_distance(origin, [6.017, 18.998, -106.117]) < 0.0002
+                    && abs(facing + Float.pi / 2) < 0.0002
             case .recovery:
                 count == 163 && (-7 ... -4).contains(origin.x) && abs(origin.y - 2.731) < 0.003
                     && (-5 ... -3).contains(origin.z) && (2.1...2.5).contains(facing)
@@ -98,6 +103,7 @@ struct ChapterTake: Decodable, Sendable {
         typealias Failure = CangyunRuntimeScene.LoadError
         guard CharacterNativePackage.File.hash(rigData) == rigSHA256,
               clip.name == performance.rawValue, clip.fps == 24,
+              (performance == .meditation) == (costume != nil),
               performance.accepts(origin: origin, facing: facing, count: clip.frames.count)
         else { throw Failure.invalidAsset }
         let rig = try JSONDecoder().decode(CharacterRigAnimation.self, from: rigData)
@@ -123,6 +129,12 @@ struct ChapterTake: Decodable, Sendable {
                 }
             }
             let root = frame[0].position
+            if performance == .meditation {
+                // The seat is fixed throughout. Do not require the standing
+                // root at the end of this take or project her shoes downward.
+                guard simd_distance(root, [0, 0.301, 0]) < 0.0002 else { throw Failure.invalidAsset }
+                continue
+            }
             guard abs(root.x) < 0.08, (0.52...1.04).contains(root.y), abs(root.z) < 0.51
             else { throw Failure.invalidAsset }
             let distance = simd_distance(root, rig.bones[0].rest.position)
@@ -133,6 +145,22 @@ struct ChapterTake: Decodable, Sendable {
                 throw Failure.invalidAsset
             }
             lowest = min(lowest, root.y)
+        }
+        if performance == .meditation {
+            // Require a real change between inspiration and expiration.
+            guard let spine = rig.bones.firstIndex(where: { $0.name == "spine" }),
+                  abs(simd_dot(clip.frames[30][spine].quaternion.vector,
+                               clip.frames[90][spine].quaternion.vector)) < 0.99998
+            else { throw Failure.invalidAsset }
+            // Four complete breaths must join without a jump at the seam.
+            for i in 120..<clip.frames.count {
+                for (bone, start) in zip(clip.frames[i], clip.frames[i % 120]) {
+                    guard simd_distance(bone.position, start.position) < 0.0002,
+                          abs(simd_dot(bone.quaternion.vector, start.quaternion.vector)) > 0.999999
+                    else { throw Failure.invalidAsset }
+                }
+            }
+            return
         }
         guard performance != .recovery || lowest < 0.55, let last = clip.frames.last?.first,
               simd_distance(last.position, rig.bones[0].rest.position) < 0.0002 else {

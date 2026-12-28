@@ -1,0 +1,32 @@
+{
+  "version": 3,
+  "id": "silent_news",
+  "spawn": {
+    "x": -1.313,
+    "distance": -49.177
+  },
+  "pavingStartsAt": -32.31,
+  "stations": [
+    {"distance": -54, "left": -4.241, "right": -0.499, "height": 10.311, "district": "瑶池 · 山脚"},
+    {"distance": -48, "left": -3.05, "right": 0.776, "height": 11.71},
+    {"distance": -42, "left": -0.48, "right": 3.106, "height": 13.131},
+    {"distance": -36, "left": -0.046, "right": 3.788, "height": 14.873, "district": "夜色 · 水廊"},
+    {"distance": -30, "left": -1.48, "right": 2.114, "height": 16.131},
+    {"distance": -24, "left": -3.748, "right": -0.126, "height": 16.473},
+    {"distance": -18, "left": -5.243, "right": -1.497, "height": 16.473, "district": "荷池 · 来使"},
+    {"distance": -12, "left": -4.083, "right": -0.257, "height": 16.473},
+    {"distance": -6, "left": -2.708, "right": 0.966, "height": 16.473},
+    {"distance": 0, "left": -1.5, "right": 2.134, "height": 16.473, "district": "静室 · 带信"},
+    {"distance": 6, "left": -1.893, "right": 1.893, "height": 16.473},
+    {"distance": 12, "left": -1.91, "right": 1.91, "height": 16.473, "district": "窗下 · 报讯"},
+    {"distance": 18, "left": -1.93, "right": 1.93, "height": 16.473},
+    {"distance": 24, "left": -1.931, "right": 1.931, "height": 16.473, "district": "座前 · 追问"},
+    {"distance": 30, "left": -0.404, "right": 3.23, "height": 16.473},
+    {"distance": 36, "left": 1.0, "right": 4.834, "height": 16.317, "district": "耳房 · 玉凝"},
+    {"distance": 42, "left": -0.484, "right": 3.11, "height": 15.771},
+    {"distance": 48, "left": -3.256, "right": 0.57, "height": 14.711},
+    {"distance": 54, "left": -2.592, "right": 1.13, "height": 13.731, "district": "灯下 · 人间"},
+    {"distance": 60, "left": -0.05, "right": 3.512, "height": 12.037},
+    {"distance": 66, "left": -0.497, "right": 3.123, "height": 11.143}
+  ]
+}

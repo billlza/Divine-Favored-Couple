@@ -1,0 +1,186 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "yang_mirror.road.inspect",
+      "position": {
+        "x": -2.371,
+        "y": 16.853,
+        "z": 51.731
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循石路",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "yang_mirror.road"
+    },
+    {
+      "id": "yang_mirror.memory.inspect",
+      "position": {
+        "x": 1.431,
+        "y": 18.52,
+        "z": 39.317
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看断山",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "yang_mirror.memory"
+    },
+    {
+      "id": "yang_mirror.worry.inspect",
+      "position": {
+        "x": -0.111,
+        "y": 20.06,
+        "z": 26.13
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望山头",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "yang_mirror.worry"
+    },
+    {
+      "id": "yang_mirror.wall.inspect",
+      "position": {
+        "x": -1.719,
+        "y": 20.163,
+        "z": 15.87
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走近遗址",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "yang_mirror.wall"
+    },
+    {
+      "id": "yang_mirror.guard.inspect",
+      "position": {
+        "x": 0.31,
+        "y": 20.163,
+        "z": 5.713
+      },
+      "radius": 6.37,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看陈怀安",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "yang_mirror.guard"
+    },
+    {
+      "id": "yang_mirror.give.inspect",
+      "position": {
+        "x": 1.217,
+        "y": 20.163,
+        "z": -0.617
+      },
+      "radius": 5.917,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看云白钰",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "yang_mirror.give"
+    },
+    {
+      "id": "yang_mirror.mirror.inspect",
+      "position": {
+        "x": 1.37,
+        "y": 20.163,
+        "z": -5.313
+      },
+      "radius": 5.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看阳魂镜",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "yang_mirror.mirror"
+    },
+    {
+      "id": "yang_mirror.returning.inspect",
+      "position": {
+        "x": 1.173,
+        "y": 20.163,
+        "z": -11.47
+      },
+      "radius": 6.417,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看递还",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "yang_mirror.returning"
+    },
+    {
+      "id": "yang_mirror.answer.inspect",
+      "position": {
+        "x": 0.337,
+        "y": 20.163,
+        "z": -19.171
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听解释",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "yang_mirror.answer"
+    },
+    {
+      "id": "yang_mirror.gate.inspect",
+      "position": {
+        "x": 2.317,
+        "y": 19.968,
+        "z": -31.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "绕过残檐",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "yang_mirror.gate"
+    },
+    {
+      "id": "yang_mirror.path.inspect",
+      "position": {
+        "x": -0.17,
+        "y": 18.506,
+        "z": -41.73
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "下行",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "yang_mirror.path"
+    },
+    {
+      "id": "yang_mirror.next.inspect",
+      "position": {
+        "x": -1.337,
+        "y": 16.648,
+        "z": -55.313
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走向下一段",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "yang_mirror.next"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "version": 3,
+  "id": "vacant_court",
+  "spawn": {
+    "x": -3.271,
+    "distance": -51.713
+  },
+  "pavingStartsAt": -41.17,
+  "stations": [
+    {"distance": -56, "left": -6.527, "right": -2.893, "height": 2.617, "district": "地星 · 王宅"},
+    {"distance": -49, "left": -3.954, "right": -0.4, "height": 2.937},
+    {"distance": -43, "left": -1.16, "right": 2.822, "height": 3.213},
+    {"distance": -38, "left": 0.756, "right": 4.39, "height": 3.517, "district": "门前 · 旧宅"},
+    {"distance": -33, "left": 0.37, "right": 4.064, "height": 3.517},
+    {"distance": -27, "left": -1.68, "right": 1.906, "height": 3.517},
+    {"distance": -21, "left": -3.884, "right": -0.142, "height": 3.517, "district": "前院 · 甬路"},
+    {"distance": -15, "left": -4.154, "right": -0.668, "height": 3.517},
+    {"distance": -9, "left": -2.747, "right": 1.207, "height": 3.517},
+    {"distance": -4, "left": -1.971, "right": 1.971, "height": 3.517, "district": "空院 · 最后一天"},
+    {"distance": 3, "left": -1.913, "right": 1.913, "height": 3.517},
+    {"distance": 9, "left": -1.893, "right": 1.893, "height": 3.517},
+    {"distance": 14, "left": -1.831, "right": 1.831, "height": 3.517, "district": "厢房 · 往事"},
+    {"distance": 19, "left": -1.329, "right": 2.269, "height": 3.517},
+    {"distance": 25, "left": 0.793, "right": 4.627, "height": 3.517},
+    {"distance": 31, "left": 0.417, "right": 3.843, "height": 3.517},
+    {"distance": 37, "left": -1.898, "right": 1.864, "height": 3.517, "district": "后院 · 月门"},
+    {"distance": 43, "left": -4.034, "right": -0.6, "height": 3.517},
+    {"distance": 50, "left": -4.33, "right": -0.904, "height": 3.293},
+    {"distance": 56, "left": -2.607, "right": 0.947, "height": 2.967, "district": "街上 · 离宅"},
+    {"distance": 62, "left": -0.106, "right": 3.532, "height": 2.733}
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "immortal_array.mist",
+      "lines": [
+        {
+          "id": "immortal_array.mist.note",
+          "speaker": "万年",
+          "text": "瑶池圣地传承上万年，前人留下的技法一代接着一代。"
+        }
+      ]
+    },
+    {
+      "id": "immortal_array.heritage",
+      "lines": [
+        {
+          "id": "immortal_array.heritage.note",
+          "speaker": "绝仙",
+          "text": "绝仙大阵便是其中之一。瑶池为剑阁老祖布下了这座阵。"
+        }
+      ]
+    },
+    {
+      "id": "immortal_array.power",
+      "lines": [
+        {
+          "id": "immortal_array.power.note",
+          "speaker": "洞虚境",
+          "text": "名字听起来，连仙人都能困杀。真正厉害之处，是它对洞虚境修士格外奏效。"
+        }
+      ]
+    },
+    {
+      "id": "immortal_array.elder",
+      "lines": [
+        {
+          "id": "immortal_array.elder.note",
+          "speaker": "布阵人",
+          "text": "方才还跪在玉瑶跟前的玉凝真人，如今已守在云层上方。"
+        }
+      ]
+    },
+    {
+      "id": "immortal_array.smile",
+      "lines": [
+        {
+          "id": "immortal_array.smile.note",
+          "speaker": "笑意",
+          "text": "隔着一层流云，玉凝看清了下面的人影。她低下头，脸上有了笑意。"
+        }
+      ]
+    },
+    {
+      "id": "immortal_array.below",
+      "lines": [
+        {
+          "id": "immortal_array.below.note",
+          "speaker": "阵中",
+          "text": "剑阁老祖就在下方。玉凝认定，这一回他再也逃不出去了。"
+        }
+      ]
+    },
+    {
+      "id": "immortal_array.seal",
+      "lines": [
+        {
+          "id": "immortal_array.seal.note",
+          "speaker": "上下相望",
+          "text": "阵外是玉凝，阵里是她要对付的人。从高处望去，云隙间只剩这一道身影。"
+        }
+      ]
+    },
+    {
+      "id": "immortal_array.turn",
+      "lines": [
+        {
+          "id": "immortal_array.turn.note",
+          "speaker": "夜长梦多",
+          "text": "她如此笃定。远在瑶池的玉瑶还在闭目调息。"
+        }
+      ]
+    },
+    {
+      "id": "immortal_array.slope",
+      "lines": [
+        {
+          "id": "immortal_array.slope.note",
+          "speaker": "下山",
+          "text": "山路绕到了峰背，再也看不见阵里的人。"
+        }
+      ]
+    },
+    {
+      "id": "immortal_array.pass",
+      "lines": [
+        {
+          "id": "immortal_array.pass.note",
+          "speaker": "回山",
+          "text": "沿着云海下山，回到瑶池。"
+        }
+      ]
+    },
+    {
+      "id": "immortal_array.runner",
+      "lines": [
+        {
+          "id": "immortal_array.runner.note",
+          "speaker": "意外",
+          "text": "有弟子来到玉瑶跟前，带来的消息与玉凝料想的不同。"
+        }
+      ]
+    }
+  ]
+}

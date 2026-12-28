@@ -1,6 +1,7 @@
 #include <metal_stdlib>
 #include "SwordLighting.metalh"
 #include "Daylight.metalh"
+#include "JourneyLighting.metalh"
 using namespace metal;
 
 // MARK: - Sprite Rendering
@@ -817,7 +818,7 @@ struct CharacterUniforms {
     uint2 forelockRange; // first and past-last wind slot in the skinned vertex stream
     float lidOverride; // negative selects the automatic blink
     uint wearingFaceGuard;
-    float3 stageWeights; // brow tension, speech and composure on the same authored clock
+    float4 stageWeights; // brow, speech, composure, presence of a bound face table
 };
 
 /// 光源结构
@@ -1267,6 +1268,8 @@ struct FaceKey {
     short4 mouthTurn;
     short4 composedTravel;
     short4 composedTurn;
+    short4 halfClosure;
+    short4 fullClosure;
 };
 
 inline float3 turnFacialVector(float3 value, float3 rotation) {
@@ -1288,6 +1291,18 @@ inline void performFace(FaceKey key, float3 weights, thread float3& position,
     position += displacement * 1.e-6;
     normal = turnFacialVector(normal, turn * 1.e-4);
     tangent = turnFacialVector(tangent, turn * 1.e-4);
+}
+
+// Rotation vectors are relative to the same unsplit bind surface. The
+// fourth channel is the local change in occlusion, without the hair bake.
+inline void followLid(FaceKey key, float phase, thread float3& normal,
+                      thread float3& tangent, thread float& occlusion) {
+    float4 middle = float4(key.halfClosure);
+    float4 frame = phase <= .5 ? (2. * phase) * middle
+                              : mix(middle, float4(key.fullClosure), 2. * phase - 1.);
+    normal = turnFacialVector(normal, frame.xyz * 1.e-4);
+    tangent = turnFacialVector(tangent, frame.xyz * 1.e-4);
+    occlusion = saturate(occlusion + frame.w * 1.e-4);
 }
 
 // DCC-authored meshes share CharacterVertex for every surface. Rest/inverse
@@ -1322,9 +1337,15 @@ vertex CharacterVertexOut authoredCharacterVertexShader(
     float3 rest = in.position + lidDisplacement(in.lidMicrometres, blink);
     float3 axisNormal = in.normal;
     float3 axisTangent = in.tangent.xyz;
-    if (any(uniforms.stageWeights > 0.)) {
+    float shade = in.occlusion;
+    bool performing = any(uniforms.stageWeights.xyz > 0.);
+    if (uniforms.stageWeights.w > 0. && (performing || blink > 0.)) {
         ushort slot = faceSlots[vid];
-        if (slot != 0) performFace(faceKeys[slot], uniforms.stageWeights, rest, axisNormal, axisTangent);
+        if (slot != 0) {
+            FaceKey key = faceKeys[slot];
+            if (blink > 0.) followLid(key, blink, axisNormal, axisTangent, shade);
+            if (performing) performFace(key, uniforms.stageWeights.xyz, rest, axisNormal, axisTangent);
+        }
     }
     float4 posed = skin * float4(rest, 1);
     if (uniforms.groundContact > 0.5) posed.y = max(posed.y, .008);
@@ -1361,7 +1382,7 @@ vertex CharacterVertexOut authoredCharacterVertexShader(
     out.worldBitangent = cross(normal,tangent) * in.tangent.w;
     out.uv = in.uv;
     out.viewDirection = normalize(uniforms.cameraPosition-world.xyz);
-    out.occlusion = in.occlusion;
+    out.occlusion = shade;
     out.strandScale = 1;
     out.restX = in.position.x;
     // Attach the vascular field to the unposed malar pads. Both lobes
@@ -1748,7 +1769,8 @@ fragment float4 authoredCharacterFragmentShader(
     texture2d<float> responseMap [[texture(2)]],
     texture2d<float> detailMap [[texture(1)]],
     texture2d<float> albedoMap [[texture(0)]], sampler imageSampler [[sampler(0)]],
-    constant SwordLamps& lamps [[buffer(7)]]) {
+    constant SwordLamps& lamps [[buffer(7)]],
+    constant JourneyLight& room [[buffer(8)]]) {
     float vapour = cloudCoverage(in.worldPosition, surface);
     CharacterFootprint point = characterFootprint(in.uv);
     float3 V = normalize(in.viewDirection);
@@ -2298,6 +2320,15 @@ fragment float4 authoredCharacterFragmentShader(
         if (i > 0) visibility *= openSky;
         color += ((1-F)*(1-surface.metallic)*albedo*diffuse/PI_3D + specular*incidence + transmitted)
             *light.color*light.intensity*visibility;
+    }
+    // Carry the scene's local radiance into the separately composited body.
+    // Projected normals and exposure match the room. A soft shoulder on the
+    // scattered component retains the weave right next to a lantern.
+    if (room.glow.w > 0. || room.beamSource.w > 0. || room.impactLight.w > 0.) {
+        float3 bounce = journeyBounce(in.worldPosition, N, V, roughness, room);
+        float3 response = mix(albedo, F0, surface.metallic);
+        float3 spread = response * openSky / PI_3D;
+        color += spread * bounce / (1. + .27 * bounce);
     }
     // The world is rendered into an SDR target; keep the portrait's skin and
     // white silk inside that range while preserving moving geometric highlights.

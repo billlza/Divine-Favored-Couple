@@ -8,7 +8,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from pxr import UsdGeom, UsdSkel
 
-from . import dermis, expression, eyelids
+from . import dermis, expression, eyelids, stage_face
 from .binding import positions
 from .validation import check, lid_offsets, read_mesh
 
@@ -65,6 +65,71 @@ def measure(positions, triangles, tree, centre):
         return length if (Vector(point) - hit).dot(normal) > 0 else -length
 
     return min(clearance(point) for point in positions[front])
+
+
+def check_fold(face, side, neutral, delta, metal, cases, samples):
+    """Test the whole lid, including the return behind the outer margin.
+
+    Subtract the socket datum before building a single-precision BVH. A
+    mere check against the cornea missed collisions between the two banks
+    of the eyelid, especially in the last tenth of the movement.
+    """
+    x, depth, z = neutral.T
+    side_x = x if side == "L" else -x
+    region = ((side_x > .009) & (side_x < .061) & (depth < -.073)
+              & (z > 1.541) & (z < 1.574))
+    polygons = np.asarray([p.vertices[:] for p in face.data.polygons])
+    patch = polygons[region[polygons].any(axis=1)]
+    ids, inverse = np.unique(patch, return_inverse=True)
+    triangles = inverse.reshape(-1, 3)
+    check(np.isin(face["lid_skin_" + side], ids).all(), f"Incomplete socket on {side}")
+    adjacent = [set(tri) for tri in triangles]
+
+    def inspect(label, start, travel, lift, times):
+        for t in times:
+            p = start + travel * t + lift * (4 * t * (1 - t))
+            surface = BVHTree.FromPolygons(p * 1000 - (0, 0, 1550), triangles, all_triangles=True)
+            for i, j in surface.overlap(surface):
+                if i < j and adjacent[i].isdisjoint(adjacent[j]):
+                    raise ValueError(f"Lid fold crosses on {side}, {label} at {t}: {i} and {j}")
+
+    dense = np.linspace(0, 1, 161)
+    for i, offset in enumerate(cases):
+        inspect(f"expression {i}", offset[ids], delta["Blink"][ids], delta["LidArc"][ids],
+                dense if i == 0 else samples)
+    lift = np.zeros_like(neutral[ids])
+    lift[:, 1] = metal[ids, 3]
+    inspect("Metal", neutral[ids], metal[ids, :3], lift, dense)
+
+
+def check_shut(face, eye, centre, side, closed, label):
+    """A closed eye must occlude the globe, from either three-quarter view too."""
+    skin = BVHTree.FromPolygons(closed, [p.vertices[:] for p in face.data.polygons], all_triangles=True)
+    count = 0
+    frontal = ((0, 0), (0, -20), (0, 20), (0, 26))
+    turns = (
+        (30, 0), (45, 10), (21, -25), (51, -26), (27, 17), (30, 23),
+        (31, 32), (33, 26), (39, 27), (39, 31), (41, 24), (45, 19),
+        (45, 25), (48, 17), (51, 26), (55, 26),
+    )
+    oblique = tuple((sign * yaw, pitch) for yaw, pitch in turns for sign in (-1, 1))
+    for yaw, pitch in frontal + oblique:
+        a, b = np.deg2rad([yaw, pitch])
+        ray = np.array((np.sin(a) * np.cos(b), np.cos(a) * np.cos(b), np.sin(b)))
+        right = np.array((np.cos(a), -np.sin(a), 0))
+        up = np.cross(right, ray)
+        for x in np.arange(-.018, .0181, .00025):
+            start = centre - .14 * ray + x * right
+            for y in np.arange(-.008, .0081, .00025):
+                origin = start + y * up
+                _, _, _, depth = eye.ray_cast(origin, ray)
+                if depth is None:
+                    continue
+                count += 1
+                check(skin.ray_cast(origin, ray, depth)[0] is not None,
+                      f"Globe visible through closed {side} lid in {label} at {yaw}, {pitch}, {x}, {y}")
+    check(count > 6_000 * (len(frontal) + len(oblique)), f"Missing closed lid samples on {side}")
+    print(f"Checked {count} rays on the shut {side} lid in {label}")
 
 
 def check_skin_charts(native, rest, charts):
@@ -169,6 +234,8 @@ def geometry(scene, native, manifest):
     samples = np.linspace(0., 1., 41)
     minimum = np.inf
     metal = native_portrait(scene, native, manifest)
+    check(stage_face.pack(list(scene.objects), native, manifest) == manifest["stageFace"],
+          "Metal facial frames differ from the reopened shapes or the contact bake")
     live_minimum = np.inf
     skin = BVHTree.FromPolygons(neutral.tolist(), [p.vertices[:] for p in face.data.polygons], all_triangles=True)
     for side in "LR":
@@ -178,6 +245,9 @@ def geometry(scene, native, manifest):
         centre = np.linalg.lstsq(fit, np.sum(globe**2, axis=1), rcond=None)[0][:3]
         tree = BVHTree.FromPolygons(globe.tolist(), [tuple(p.vertices) for p in eye.data.polygons])
         check_canthus(face, skin, tree, centre, side)
+        check_fold(face, side, neutral, delta, metal, cases, samples)
+        check_shut(face, tree, centre, side, neutral + delta["Blink"], "Blender")
+        check_shut(face, tree, centre, side, neutral + metal[:, :3], "Metal")
         ids, triangles = lid_patch(face, side)
         for t in samples:
             posed = neutral[ids] + t * metal[ids, :3]

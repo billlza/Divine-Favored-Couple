@@ -138,6 +138,49 @@ struct ChapterPerformance: Sendable {
         case .sectStandoff: Cue(action: .sequence, range: -2.41...24, duration: 17.5, origin: [-3.871, 6.977, -15.356])
         case .ruins: Cue(action: .sequence, range: 36.17...50, duration: 12.5, origin: [-4.531, -2.251, -45.431])
         case .rosyCliff: Cue(action: .sequence, range: 8.187...22, duration: 13.25, origin: [0.239, 12.21, -25.947])
+        case .soulEdge:
+            Cue(action: .sequence, range: -19.7...64, duration: 18, origin: [4.831, 12.017, 6.77],
+                intermissions: [.init(seconds: 9, resumeAt: 11.5, still: 5.5)])
+        case .dragonBreath:
+            Cue(action: .sequence, range: -26.3...64, duration: 19, origin: [5.067, 11.06, -21.81],
+                intermissions: [.init(seconds: 7, resumeAt: 8.17, still: 4.71)])
+        case .jadeReport:
+            Cue(action: .sequence, range: -4.31...61, duration: 15, origin: [4.73, 14.17, -13.11])
+        case .ghostDisc:
+            Cue(action: .sequence, range: -24.237...67, duration: 20, origin: [4.71, 6.27, 11.41],
+                intermissions: [.init(seconds: 9.5, resumeAt: 9.273, still: 6.125)])
+        case .vacantCourt:
+            Cue(action: .sequence, range: -11.81...62, duration: 19.5, origin: [4.17, 4.581, -4.73])
+        case .wallStrike:
+            Cue(action: .sequence, range: -9.37...61, duration: 16, origin: [4.57, 6.231, -5.71])
+        case .yangMirror:
+            Cue(action: .sequence, range: -13.747...62, duration: 20, origin: [4.317, 19.973, -4.271])
+        case .hiddenSign:
+            Cue(action: .sequence, range: -22.13...66, duration: 20, origin: [4.57, 15.71, 7.53],
+                intermissions: [.init(seconds: 12, resumeAt: 8.31, still: 5.625)])
+        case .immortalArray:
+            Cue(action: .sequence, range: -17.91...61, duration: 16, origin: [7.417, 21.613, 0.03])
+        case .silentNews:
+            Cue(action: .sequence, range: 1.671...66, duration: 15, origin: [4.717, 17.671, -17.713])
+        case .closedCity:
+            Cue(action: .sequence, range: -31.71...73, duration: 20, origin: [4.33, 6.131, 0.13],
+                intermissions: [.init(seconds: 10, resumeAt: 2.131, still: 5.25)])
+        case .brokenIllusion:
+            Cue(action: .sequence, range: -28.171...70, duration: 20, origin: [4.71, 5.671, -2.117],
+                intermissions: [.init(seconds: 10, resumeAt: 8.113, still: 6.13)])
+        case .twoLamps:
+            Cue(action: .sequence, range: 1.671...66, duration: 15, origin: [4.717, 17.671, -17.713])
+        case .jadeBoxes:
+            Cue(action: .sequence, range: -6.33...78, duration: 17, origin: [4.83, 10.453, -6.171])
+        case .oneUse:
+            Cue(action: .sequence, range: -6.317...72, duration: 17, origin: [4.81, 14.171, -6.137])
+        case .twinManuals:
+            Cue(action: .sequence, range: -7.911...61, duration: 16, origin: [4.573, 6.321, -10.471])
+        case .fourPatients:
+            Cue(action: .sequence, range: 14.137...78, duration: 20, origin: [4.513, 10.431, -31.713])
+        case .crystalCrossing:
+            Cue(action: .sequence, range: -3.737...140, duration: 20, origin: [4.81, 14.137, -6.137],
+                intermissions: [.init(seconds: 9.5, resumeAt: 94.417, still: 6.5)])
         case .yaochiCell: Cue(action: .sequence, range: 9.741...20, duration: 13.75, origin: [-0.161, 2.556, -22.137],
             contacts: [Contact(233, .summons), Contact(249, .summons)])
         case .soulBloom:
@@ -302,6 +345,72 @@ struct ChapterPerformance: Sendable {
         case "linchuan.claw": (age ?? -1) >= Self.claw.time
         case "linchuan.bronze": (age ?? -1) >= 11.871
         case "sect_standoff.return": (age ?? -1) >= 8.65
+        case "soul_edge.recoil": (age ?? -1) >= 3.87
+        case "soul_edge.missing": (age ?? -1) >= 13.67
+        case "dragon_breath.tablet": (age ?? -1) >= 2.71
+        case "dragon_breath.spirit": (age ?? -1) >= 9.41
+        case "dragon_breath.meridian": (age ?? -1) >= 14.17
+        case "jade_report.question": (age ?? -1) >= 3.17
+        case "jade_report.answer": (age ?? -1) >= 9.13
+        case "ghost_disc.request": (age ?? -1) >= 2.91
+        case "ghost_disc.refusal": (age ?? -1) >= 5.47
+        case "ghost_disc.disc": (age ?? -1) >= 12.617
+        case "ghost_disc.heir": (age ?? -1) >= 15.181
+        case "vacant_court.owner": (age ?? -1) >= 4.13
+        case "vacant_court.marks": (age ?? -1) >= 9.331
+        case "wall_strike.strike": (age ?? -1) >= 3.291
+        case "wall_strike.breach": (age ?? -1) >= 5.71
+        case "wall_strike.fingers": (age ?? -1) >= 10.91
+        case "yang_mirror.guard": (age ?? -1) >= 1.471
+        case "yang_mirror.give": (age ?? -1) >= 5.971
+        case "yang_mirror.mirror": (age ?? -1) >= 10.871
+        case "yang_mirror.returning": (age ?? -1) >= 16.13
+        case "hidden_sign.listen": (age ?? -1) >= 1.271
+        case "hidden_sign.offer": (age ?? -1) >= 4.317
+        case "hidden_sign.rebuke": (age ?? -1) >= 8.313
+        case "hidden_sign.conceal": (age ?? -1) >= 3.713
+        case "immortal_array.smile": (age ?? -1) >= 3.171
+        case "immortal_array.below": (age ?? -1) >= 7.071
+        case "immortal_array.seal": (age ?? -1) >= 10.317
+        case "silent_news.tidings": (age ?? -1) >= 1.317
+        case "silent_news.awake": (age ?? -1) >= 3.271
+        case "silent_news.fear": (age ?? -1) >= 9.731
+        case "closed_city.tale": (age ?? -1) >= 2.13
+        case "closed_city.listener": (age ?? -1) >= 6.711
+        case "closed_city.cry": (age ?? -1) >= 2.93
+        case "closed_city.vault": (age ?? -1) >= 5.131
+        case "broken_illusion.name": (age ?? -1) >= 1.37
+        case "broken_illusion.stand": (age ?? -1) >= 4.13
+        case "broken_illusion.cut": (age ?? -1) >= 8.57
+        case "broken_illusion.look": (age ?? -1) >= 1.117
+        case "broken_illusion.search": (age ?? -1) >= 5.711
+        case "two_lamps.kneel": (age ?? -1) >= 1.317
+        case "two_lamps.lamps": (age ?? -1) >= 5.471
+        case "two_lamps.rise": (age ?? -1) >= 7.517
+        case "two_lamps.answer": (age ?? -1) >= 12.671
+        case "jade_boxes.open": (age ?? -1) >= 1.711
+        case "jade_boxes.reply": (age ?? -1) >= 6.313
+        case "jade_boxes.retort": (age ?? -1) >= 8.313
+        case "jade_boxes.herbs": (age ?? -1) >= 12.013
+        case "one_use.reward": (age ?? -1) >= 0.37
+        case "one_use.think": (age ?? -1) >= 2.31
+        case "one_use.exit": (age ?? -1) >= 7.117
+        case "one_use.offer": (age ?? -1) >= 11.71
+        case "twin_manuals.pass": (age ?? -1) >= 3.271
+        case "twin_manuals.arts": (age ?? -1) >= 5.73
+        case "twin_manuals.accept": (age ?? -1) >= 9.113
+        case "twin_manuals.wave": (age ?? -1) >= 12.891
+        case "four_patients.first": (age ?? -1) >= 1.375
+        case "four_patients.last": (age ?? -1) >= 9.125
+        case "four_patients.returning": (age ?? -1) >= 11.042
+        case "four_patients.explain": (age ?? -1) >= 18.971
+        case "crystal_crossing.orb": (age ?? -1) >= 0.271
+        case "crystal_crossing.glass": (age ?? -1) >= 6.5
+        case "crystal_crossing.pocket": (age ?? -1) >= 7.331
+        case "crystal_crossing.again": (age ?? -1) >= 10.917
+        case "crystal_crossing.quiet": (age ?? -1) >= 11.73
+        case "crystal_crossing.shut": (age ?? -1) >= 15.97
+        case "crystal_crossing.waiting": (age ?? -1) >= 18.817
         case "yaochi_cell.look": (age ?? -1) >= 3.47
         case "yaochi_furnace.dust": (age ?? -1) >= 3.63
         case "sword_tomb.promise": (age ?? -1) >= 4.37

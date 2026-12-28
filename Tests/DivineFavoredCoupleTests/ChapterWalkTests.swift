@@ -1883,6 +1883,7 @@ final class ChapterWalkTests: XCTestCase {
         } else {
             XCTAssertNil(scene.mirror)
         }
+        XCTAssertEqual(scene.daylight.seatedVertices != nil, id == .crystalCrossing)
         if id == .deadSite {
             try verifySearch(scene: scene, state: state, route: route, present: present)
         }
@@ -1892,14 +1893,16 @@ final class ChapterWalkTests: XCTestCase {
             XCTAssertNil(scene.river)
         }
         if let study {
-            let loaded = [scene.morph?.cloth?.purpose, scene.morph?.companionCloth?.purpose,
+            let loaded = [scene.morph?.grip?.purpose, scene.morph?.cloth?.purpose,
+                          scene.morph?.companionCloth?.purpose,
                           scene.morph?.companionExpression?.purpose,
                           scene.morph?.expression?.purpose].compactMap { $0 }
             XCTAssertEqual(loaded, study.morphs)
             if id == .dragonLake {
                 try verifyDuelCloth(scene: scene, state: state, route: route, present: present)
-            } else if id == .rovingHealers || id == .intercept || id == .auction {
-                try verifyPairedShapes(scene: scene, state: state, route: route, present: present)
+            } else if id == .rovingHealers || id == .intercept || id == .auction || id == .twoLamps
+                || id == .fourPatients || id == .crystalCrossing {
+                try verifyIndependentShapes(scene: scene, state: state, route: route, present: present)
             } else if id == .soulVisit {
                 try verifyKitchen(scene: scene, state: state, route: route, present: present)
             }

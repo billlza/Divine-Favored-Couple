@@ -75,10 +75,17 @@ def portrait(name, base, neck):
 
 
 def swordsman():
-    station = joint(NAME + " | stance", CHEN, [(t, ZERO, (0, 0, YAW)) for t in (0, END)])
+    single_cut(NAME, CHEN, YAW, END, lambda t: t, portrait, "nightWool")
+
+
+def single_cut(name, base, facing, end, clock, face, coat):
+    """The load, wrist turn and release have one common source clock.
+    A memory can enter the movement late or hold on the follow-through.
+    """
+    station = joint(name + " | stance", base, [(t, ZERO, (0, 0, facing)) for t in (0, end)])
     chest, hips, looks, blade, poles, free = [], [], [], [], [], []
-    for i in range(1 + round(END * FPS)):
-        t = i / FPS
+    for i in range(1 + round(end * FPS)):
+        t = clock(i / FPS)
         draw = smooth(READY + 0.039, WINDUP, t)
         release = smooth(WINDUP - 0.063, BREAK, t)
         rest = smooth(9.131, 11.19, t)
@@ -101,17 +108,17 @@ def swordsman():
         blade.append(sword_pose(t))
         free.append(cradle(t))
     waist = head_and_torso(
-        NAME, CHEN, chest, looks, Random("Chen at the gate"), "porter", "nightWool", "vinyl", portrait_fit=portrait
+        name, base, chest, looks, Random("Chen at the gate"), "porter", coat, "vinyl", portrait_fit=face
     )
     bind(waist, station)
     for side in (-1, 1):
         loc = Vector((side * 0.057, side * 0.129, 0))
-        trousers(NAME + f" | leg {side}", CHEN, side, hips, [loc] * len(chest), station=station, laced=True)
-    steel = hand_sword(NAME, ZERO, profile=(0.883, 0.74, 0.872))
+        trousers(name + f" | leg {side}", base, side, hips, [loc] * len(chest), station=station, laced=True)
+    steel = hand_sword(name, ZERO, profile=(0.883, 0.74, 0.872))
     # The grip is braced against the other hand. Fit a short pommel
     # so its counterweight clears the jacket on the follow-through.
     for j, (x, y, z) in enumerate(steel.points):
         if z < -0.079:
             steel.points[j] = (x, y, -0.072 + 0.267 * (z + 0.079))
-    fist(NAME, CHEN, -1, blade, "porter", waist, "nightWool", steel, poles=poles, ribbed=True)
-    gesture(NAME + " | supporting", CHEN, 1, free, "porter", waist, "nightWool", ribbed=True)
+    fist(name, base, -1, blade, "porter", waist, coat, steel, poles=poles, ribbed=True)
+    gesture(name + " | supporting", base, 1, free, "porter", waist, coat, ribbed=True)

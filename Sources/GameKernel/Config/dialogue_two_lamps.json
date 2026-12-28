@@ -1,0 +1,136 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "two_lamps.return",
+      "lines": [
+        {
+          "id": "two_lamps.return.note",
+          "speaker": "原路",
+          "text": "过了城中那一遭，消息又一次传回了瑶池。"
+        }
+      ]
+    },
+    {
+      "id": "two_lamps.wound",
+      "lines": [
+        {
+          "id": "two_lamps.wound.note",
+          "speaker": "养伤",
+          "text": "玉瑶真人正在静室里闭目疗伤。"
+        }
+      ]
+    },
+    {
+      "id": "two_lamps.order",
+      "lines": [
+        {
+          "id": "two_lamps.order.note",
+          "speaker": "叮嘱",
+          "text": "她已经交代过，疗伤时不可轻易打搅。"
+        }
+      ]
+    },
+    {
+      "id": "two_lamps.report",
+      "lines": [
+        {
+          "id": "two_lamps.report.note",
+          "speaker": "来人",
+          "text": "上回送来玉凝死讯的是弟子。这回来的是一位长老。"
+        }
+      ]
+    },
+    {
+      "id": "two_lamps.veil",
+      "lines": [
+        {
+          "id": "two_lamps.veil.note",
+          "speaker": "内外",
+          "text": "薄纱垂在座前。隔着这层纱，玉瑶能看见外面的人。"
+        }
+      ]
+    },
+    {
+      "id": "two_lamps.kneel",
+      "lines": [
+        {
+          "id": "two_lamps.kneel.note",
+          "speaker": "急报",
+          "text": "长老跪着禀报出事了，玉瑶这才睁开眼。"
+        }
+      ]
+    },
+    {
+      "id": "two_lamps.lamps",
+      "lines": [
+        {
+          "id": "two_lamps.lamps.note",
+          "speaker": "魂灯",
+          "text": "玉灵、玉泉两位真人的魂灯都灭了。"
+        }
+      ]
+    },
+    {
+      "id": "two_lamps.rise",
+      "lines": [
+        {
+          "id": "two_lamps.rise.note",
+          "speaker": "起身",
+          "text": "玉瑶猛地起身。她紧接着问，丹云的女儿丹白可曾抓到？"
+        }
+      ]
+    },
+    {
+      "id": "two_lamps.answer",
+      "lines": [
+        {
+          "id": "two_lamps.answer.note",
+          "speaker": "落空",
+          "text": "跪着的长老浑身发颤，答说没抓到。"
+        }
+      ]
+    },
+    {
+      "id": "two_lamps.past",
+      "lines": [
+        {
+          "id": "two_lamps.past.note",
+          "speaker": "两位真人",
+          "text": "报给玉瑶的两个名字，正是先前城中出手的两位真人。"
+        }
+      ]
+    },
+    {
+      "id": "two_lamps.outer",
+      "lines": [
+        {
+          "id": "two_lamps.outer.note",
+          "speaker": "丹白",
+          "text": "玉瑶最惦记的那个人，已经在别处了。"
+        }
+      ]
+    },
+    {
+      "id": "two_lamps.herbs",
+      "lines": [
+        {
+          "id": "two_lamps.herbs.note",
+          "speaker": "药材",
+          "text": "另一边，柳长老正在清点药材。"
+        }
+      ]
+    },
+    {
+      "id": "two_lamps.next",
+      "lines": [
+        {
+          "id": "two_lamps.next.note",
+          "speaker": "玉盒",
+          "text": "玉盒打开，正要用这些药材的人也在跟前。"
+        }
+      ]
+    }
+  ]
+}

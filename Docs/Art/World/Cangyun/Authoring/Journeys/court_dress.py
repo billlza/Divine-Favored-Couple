@@ -165,7 +165,7 @@ def pendants(head, neck, seconds, gaze, trim):
         rigid(m, head.origin, 0, 1, motion)
 
 
-def mistress(timing, seconds, gaze, *, words=(), brows=()):
+def mistress(timing, seconds, gaze, *, words=(), brows=(), hair_fit=parting, lash_fit=None):
     def fit(name, role, base, neck, h):
         head = Portrait(name, role, base, h, iris="irisGlaze")
         head.pattern = replace(head.pattern, skin=(0.696, 0.419, 0.331), hair=(0.019, 0.016, 0.017))
@@ -176,7 +176,7 @@ def mistress(timing, seconds, gaze, *, words=(), brows=()):
         root = crown(head)
         rng = Random("Yaochi | hairpin")
         knot(locks, trim, root(0.0, 0.013) + UP * 0.03, rng)
-        parting(locks, root, rng)
+        hair_fit(locks, root, rng)
         pendants(head, neck, seconds, gaze, trim)
         rigid(locks, base, 0, 1, neck)
         rigid(trim, base, 0, 1, neck)
@@ -185,7 +185,7 @@ def mistress(timing, seconds, gaze, *, words=(), brows=()):
 
             act(head, neck, seconds, name, words, brows, astonished=True)
         head.attach(neck, timing)
-        lashes(head)
+        (lashes if lash_fit is None else lash_fit)(head)
 
     return fit
 

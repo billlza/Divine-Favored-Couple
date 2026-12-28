@@ -1,0 +1,201 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "hidden_sign.east.inspect",
+      "position": {
+        "x": 1.113,
+        "y": 16.02,
+        "z": 51.37
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "入东阶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hidden_sign.east"
+    },
+    {
+      "id": "hidden_sign.save.inspect",
+      "position": {
+        "x": 1.831,
+        "y": 16.02,
+        "z": 42.37
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向旧台",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hidden_sign.save"
+    },
+    {
+      "id": "hidden_sign.surprise.inspect",
+      "position": {
+        "x": -1.63,
+        "y": 16.02,
+        "z": 29.313
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "穿转廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hidden_sign.surprise"
+    },
+    {
+      "id": "hidden_sign.listen.inspect",
+      "position": {
+        "x": 0.33,
+        "y": 16.02,
+        "z": 15.711
+      },
+      "radius": 6.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看陈怀安",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hidden_sign.listen"
+    },
+    {
+      "id": "hidden_sign.offer.inspect",
+      "position": {
+        "x": 1.171,
+        "y": 16.02,
+        "z": 9.417
+      },
+      "radius": 5.91,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看作揖",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hidden_sign.offer"
+    },
+    {
+      "id": "hidden_sign.rebuke.inspect",
+      "position": {
+        "x": 0.713,
+        "y": 16.02,
+        "z": 3.31
+      },
+      "radius": 6.137,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看柳长老",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hidden_sign.rebuke"
+    },
+    {
+      "id": "hidden_sign.news.inspect",
+      "position": {
+        "x": -1.913,
+        "y": 16.02,
+        "z": -4.771
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "过穿堂",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hidden_sign.news"
+    },
+    {
+      "id": "hidden_sign.again.inspect",
+      "position": {
+        "x": 0.173,
+        "y": 16.02,
+        "z": -12.313
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循石渠",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hidden_sign.again"
+    },
+    {
+      "id": "hidden_sign.conceal.inspect",
+      "position": {
+        "x": 1.113,
+        "y": 16.02,
+        "z": -19.137
+      },
+      "radius": 5.713,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看推演",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hidden_sign.conceal"
+    },
+    {
+      "id": "hidden_sign.price.inspect",
+      "position": {
+        "x": 0.731,
+        "y": 16.02,
+        "z": -27.317
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看限制",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hidden_sign.price"
+    },
+    {
+      "id": "hidden_sign.mother.inspect",
+      "position": {
+        "x": 2.181,
+        "y": 16.02,
+        "z": -37.93
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回看池中",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hidden_sign.mother"
+    },
+    {
+      "id": "hidden_sign.pill.inspect",
+      "position": {
+        "x": -1.071,
+        "y": 16.02,
+        "z": -47.13
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "离开后院",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hidden_sign.pill"
+    },
+    {
+      "id": "hidden_sign.sky.inspect",
+      "position": {
+        "x": -0.871,
+        "y": 17.173,
+        "z": -59.21
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "抬头",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "hidden_sign.sky"
+    }
+  ]
+}

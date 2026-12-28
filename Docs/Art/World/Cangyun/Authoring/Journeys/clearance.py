@@ -60,12 +60,13 @@ def frames(track):
         ),
         axis=1,
     ).reshape((-1, 3, 3))
-    if "hemScale" in track:
-        values = np.asarray(track["hemScale"], dtype=float)
-        heights = np.empty(len(rotation))
-        heights[::2] = values
-        heights[1::2] = (values[:-1] + values[1:]) * 0.5
-        rotation[:, :, 1] *= heights[:, None]
+    for channel, columns in (("hemScale", slice(1, 2)), ("uniformScale", slice(None))):
+        if channel in track:
+            values = np.asarray(track[channel], dtype=float)
+            size = np.empty(len(rotation))
+            size[::2] = values
+            size[1::2] = (values[:-1] + values[1:]) * 0.5
+            rotation[:, :, columns] *= size[:, None, None]
     pivot = np.asarray(track["pivot"])
     return rotation, full[:, :3] + pivot - rotation @ pivot
 
@@ -269,6 +270,33 @@ def intrusions(points, triangles, planes):
             yield points[triangle]
 
 
+def translated_candidates(mesh, triangles, translations, volumes):
+    """Cull a translating mesh against every potentially occupied span.
+
+    With a common rotation, each half-space distance is the sum of a
+    vertex term and a translation term. Bound the latter across all
+    frames (and half frames). A face entirely outside just one plane
+    cannot touch that span. Keep straddlers for the exact clip below.
+    """
+    keep = np.zeros(len(triangles), dtype=bool)
+    for planes in volumes:
+        possible = np.ones(len(triangles), dtype=bool)
+        for plane in planes:
+            n = plane[:3]
+            limit = plane[3] + np.max(translations @ n)
+            # Round out rather than cull a grazing contact. All measurements
+            # are Float64 metre offsets of Float32 world positions.
+            support = mesh @ n + limit
+            possible &= np.max(support[triangles], axis=1) >= -1e-8
+            if not possible.any():
+                break
+        keep |= possible
+        if keep.all():
+            return mesh, triangles
+    used, remap = np.unique(triangles[keep], return_inverse=True)
+    return mesh[used], remap.reshape(-1, 3)
+
+
 def sweep(p, doc, positions, indices):
     planes = np.stack(list(spans(p)))
     normals = planes[:, :, :3]
@@ -297,9 +325,19 @@ def sweep(p, doc, positions, indices):
         upper = (
             np.einsum("abc,nc->nab", normals, centres) + planes[:, :, 3] + np.einsum("abc,nc->nab", signs, extents)
         )
-        for tick, span in np.argwhere(np.all(upper > 0, axis=2)):
+        overlaps = np.all(upper > 0, axis=2)
+        if not overlaps.any():
+            continue
+        fixed_rotation = drape is None and np.all(r == r[0])
+        if fixed_rotation:
+            mesh, triangles = translated_candidates(
+                mesh @ r[0].T, triangles, t, planes[overlaps.any(axis=0)]
+            )
+            if not len(triangles):
+                continue
+        for tick, span in np.argwhere(overlaps):
             local = drape.apply(mesh, tick) if drape else mesh
-            points = local @ r[tick].T + t[tick]
+            points = (local if fixed_rotation else local @ r[tick].T) + t[tick]
             for face in intrusions(points, triangles, planes[span]):
                 raise ValueError(
                     f"{p.name}: {track['name']} crosses walk volume at {tick / 48:.4f}s "

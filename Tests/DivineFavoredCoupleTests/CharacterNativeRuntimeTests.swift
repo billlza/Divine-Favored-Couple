@@ -506,6 +506,41 @@ final class CharacterNativeRuntimeTests: XCTestCase {
     }
 
     @MainActor
+    func testLocalLightFollowsTheCurrentDrawAndDoesNotLeakIntoTheNextPortrait() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let renderer = try Character3DRenderer(device: device, asset: CharacterNativePackage.loadBundled(device: device))
+        renderer.update(time: 0, seconds: 0, traveller: try traveller(phase: 0, travelWeight: 0), gaze: .ahead)
+        renderer.modelMatrix = CharacterPlacement.model(at: .zero, facing: 0, metreCoordinates: true)
+        let unit = CharacterPlacement.metresPerUnit
+        let face = SIMD3<Float>(0, 1.542, -0.065) * unit
+        func sample(_ label: String, color: SIMD3<Float>? = nil) throws -> [UInt8] {
+            var room = JourneyLighting.Uniforms()
+            if let color {
+                room.glow.w = 1
+                room.near[0] = SIMD4(face + SIMD3(-0.34, 0.22, -0.43), 1.91)
+                room.nearColors[0] = SIMD4(color, 0)
+            }
+            return try capture(renderer, device: device, eye: face - SIMD3(0, 0, 1.6 * unit), target: face,
+                               name: "Lamp" + label, room: room,
+                               framing: .portrait(width: 448, height: 512, metres: 0.36, distance: 1.6))
+        }
+        let off = try sample("Before")
+        let warm = try sample("Warm", color: [1.3, 0.47, 0.09])
+        let cool = try sample("Cool", color: [0.09, 0.47, 1.3])
+        let after = try sample("After")
+        var affected = 0
+        for i in stride(from: 0, to: warm.count, by: 4) {
+            // BGRA. Only the direct lamp colour changes. A global exposure
+            // change, a detached point light or a stale binding all fail.
+            if Int(warm[i + 2]) - Int(cool[i + 2]) > 5 && Int(cool[i]) - Int(warm[i]) > 5 {
+                affected += 1
+            }
+        }
+        XCTAssertGreaterThan(affected, 4_000)
+        XCTAssertTrue(off.elementsEqual(after), "Room light survived a change of pass")
+    }
+
+    @MainActor
     func testBundledHumanRendersFromBothSidesAndWalksInTheActualWorld() throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let asset = try CharacterNativePackage.loadBundled(device: device)
@@ -1432,6 +1467,7 @@ final class CharacterNativeRuntimeTests: XCTestCase {
     @discardableResult
     func capture(_ renderer: Character3DRenderer, device: MTLDevice, eye: SIMD3<Float>,
                  target: SIMD3<Float>, name: String, scene: CangyunRuntimeScene? = nil,
+                 room: JourneyLighting.Uniforms = .init(),
                  minimumShades: Int = 100, shadowStrength: Float = 0.65, eyeMask: Bool = false,
                  framing: Framing = .landscape,
                  background: MTLClearColor = MTLClearColorMake(0.16, 0.20, 0.21, 1)) throws -> [UInt8] {
@@ -1486,12 +1522,10 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         encoder.setDepthStencilState(depthTest)
         let vp = projection(eye: eye, target: target, aspect: Float(width) / Float(height),
                             verticalScale: framing.verticalScale, roll: framing.roll)
-        if let scene {
-            scene.encode(encoder, viewProjection: vp, eye: eye, time: 0, character: renderer)
-        }
+        let localLight = scene?.encode(encoder, viewProjection: vp, eye: eye, time: 0, character: renderer) ?? room
         encoder.setRenderPipelineState(pipeline)
         renderer.render(encoder: encoder, viewProjection: vp, cameraPosition: eye,
-                        pass: try colorPass(device, width: width, height: height, depth: depthTest),
+                        pass: try colorPass(device, width: width, height: height, depth: depthTest), localLight: localLight,
                         pipelineForGroup: { _ in pipeline })
         encoder.endEncoding();command.commit();command.waitUntilCompleted()
         XCTAssertEqual(command.status,.completed,"\(String(describing: command.error))")

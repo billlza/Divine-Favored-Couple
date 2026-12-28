@@ -29,7 +29,8 @@ struct WalkFrame {
     float4 springImpact;
     JourneyLight region;
     float4 escort, escortGround;
-    float4 primary, secondary; // first vertex, count, two shape weights
+    float4 primary, secondary, tertiary; // first vertex, count, two shape weights
+    uint4 morphBases; // immutable point offsets for the three active ranges
     float4 backGround;
     float4 water; // level, border scale, unused, -1 capture / 1 sample
     uint soleCount;
@@ -132,16 +133,23 @@ struct WalkMorphPoint {
 // across the indexed draws so a UV seam can keep distinct target normals.
 inline void applyMorph(thread float3& p, thread float3& n, constant WalkFrame& frame,
                         device const WalkMorphPoint* points, uint vertexID) {
-    // Global vertex ranges are disjoint. Targets are packed contiguously,
-    // primary first, regardless of the order of the two meshes in the scene.
+    // A range can select a different speaker over time. Address the
+    // immutable target array explicitly in both depth and colour passes.
     float4 morph = frame.primary;
+    uint base = frame.morphBases.x;
     uint index = vertexID - uint(morph.x);
     if (index >= uint(morph.y)) {
         morph = frame.secondary;
+        base = frame.morphBases.y;
         index = vertexID - uint(morph.x);
-        if (index >= uint(morph.y)) return;
-        index += uint(frame.primary.y);
+        if (index >= uint(morph.y)) {
+            morph = frame.tertiary;
+            base = frame.morphBases.z;
+            index = vertexID - uint(morph.x);
+            if (index >= uint(morph.y)) return;
+        }
     }
+    index += base;
     device const WalkMorphPoint& key = points[index];
     p += key.firstOffset.xyz * morph.z + key.secondOffset.xyz * morph.w;
     n += (key.firstNormal.xyz - n) * morph.z + (key.secondNormal.xyz - n) * morph.w;
@@ -416,11 +424,6 @@ static float3 reflectedRiver(float3 p, float3 v, float3 n, float3 base, float3 l
     float current = journeyNoise(p.xz*float2(.69,1.71)+f.eyeTime.w*float2(.17,.032));
     float3 bed = base*(.44+.67*current)*(.39+.61*light);
     return mix(bed,linear,fresnel) + float3(.074,.069,.05)*specular;
-}
-
-static float3 walkDisplay(float3 lit) {
-    lit = max(lit, 0.0);
-    return pow(lit/(1 + .36*lit), float3(1.0/2.2));
 }
 
 // A low mist pool hangs between the town and the summit. Integrate its density
@@ -851,6 +854,10 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         float2 response = kind == JourneySurface::riteCrack ? ruptureCentre(v.tint.xy, f.region.event) : v.uv;
         radiance = journeyRadiance(kind, radiance, mat.emission.rgb, v.world, response, n, V, f.eyeTime.w, f.region.event);
         radiance = passageLight(kind, radiance, v.world, n, V, L, v.uv, f.eyeTime.w, f.region);
+        if (kind == JourneySurface::phoneDisplay) {
+            radiance = phoneLight(albedo, v.uv, uvDx, uvDy, f.region.event.w)
+                     + min(radiance, float3(.47)) * (.041 + .19 * grazing * grazing);
+        }
         if (kind == JourneySurface::livingGlass || kind == JourneySurface::portraitGlass ||
             kind == JourneySurface::handsetGlass || kind == JourneySurface::bronzeGlass) {
             constexpr sampler glass(filter::linear, mip_filter::linear, address::clamp_to_edge);
@@ -859,9 +866,8 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
             float2 feed = .5 + (v.uv - .5) * flip;
             float3 room = albedo.sample(glass, feed, gradient2d(uvDx*flip, uvDy*flip)).rgb;
             // Undo walkDisplay once before applying the air in front of the disk.
-            float3 e = pow(max(room, 0.), float3(2.2));
             float edge = smoothstep(.462,.501,length(v.uv-.5));
-            float3 live = e / max(.08, 1. - .36 * e);
+            float3 live = walkRadiance(room);
             if (selfie) {
                 // Selfie viewfinder. Keep the live image underneath the
                 // recording light and thin corner guides, even when tilted.
@@ -1050,6 +1056,23 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         if (kind == JourneySurface::starCloud) {
             opacity = .41 + .381 * starSpread(f.region.event.w);
         }
+        if (kind == JourneySurface::quartz) {
+            // The suspended material has real depth. Keep the centre
+            // transmissive and let glancing reflections define the rim.
+            float rim = pow(1. - saturate(abs(dot(n, V))), 3.);
+            float3 prism = refract(-V, n, .682);
+            float3 rimLight = sky.sample(panorama, dawnUV(reflection), level(.71)).rgb;
+            float3 transmitted = sky.sample(panorama, dawnUV(prism), level(2.1)).rgb;
+            float window = pow(saturate(dot(reflection, normalize(float3(-.57,.673,.51)))), 157.);
+            float3 scatter = mix(float3(.071,.17,.187), float3(.571,.883,.987), rim);
+            radiance = scatter * (.317 + .731 * transmitted) + (.23 + 1.07 * rim) * rimLight
+                     + 1.97 * window * float3(1.,.97,.83) + 1.7 * visible * gloss;
+            opacity = clamp(.29 + .53 * rim + .51 * window + .49 * visible * gloss, .25, .93);
+        }
+        if (kind == JourneySurface::gauze) {
+            float2 footprint = abs(uvDx) + abs(uvDy);
+            opacity = 1. - curtainTransmittance(v.uv, footprint, dot(n, V));
+        }
         if (kind == JourneySurface::silkVeil) {
             float4 film = cultivationShell(v.world - f.region.event.xyz, n, V, f.region.event.w);
             opacity = film.a;
@@ -1057,7 +1080,8 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         }
         float4 air = journeyAir(radiance,v.world,f.eyeTime,L,f.region);
         float3 scene = shieldedSea(air.rgb, f.eyeTime.xyz, v.world-f.eyeTime.xyz, f.region);
-        if (kind == JourneySurface::silkVeil || kind == JourneySurface::celestialMap
+        if (kind == JourneySurface::quartz || kind == JourneySurface::gauze
+            || kind == JourneySurface::silkVeil || kind == JourneySurface::celestialMap
             || kind == JourneySurface::starCloud || kind == JourneySurface::spiritSight
             || kind == JourneySurface::cinderCore || kind == JourneySurface::cinderFire || kind == JourneySurface::splinter
             || kind == JourneySurface::riteSmoke) return float4(walkDisplay(scene), opacity);

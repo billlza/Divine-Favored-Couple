@@ -1,0 +1,216 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "jade_boxes.path.inspect",
+      "position": {
+        "x": 0.031,
+        "y": 5.374,
+        "z": 55.37
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿溪入谷",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_boxes.path"
+    },
+    {
+      "id": "jade_boxes.elders.inspect",
+      "position": {
+        "x": -3.071,
+        "y": 7.664,
+        "z": 42.113
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听上回",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_boxes.elders"
+    },
+    {
+      "id": "jade_boxes.stores.inspect",
+      "position": {
+        "x": -0.231,
+        "y": 10.233,
+        "z": 30.417
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看药架",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_boxes.stores"
+    },
+    {
+      "id": "jade_boxes.rows.inspect",
+      "position": {
+        "x": 0.113,
+        "y": 10.72,
+        "z": 18.37
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "穿过前廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_boxes.rows"
+    },
+    {
+      "id": "jade_boxes.greet.inspect",
+      "position": {
+        "x": -1.27,
+        "y": 10.72,
+        "z": 6.371
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向前院",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_boxes.greet"
+    },
+    {
+      "id": "jade_boxes.open.inspect",
+      "position": {
+        "x": 1.131,
+        "y": 10.72,
+        "z": -2.771
+      },
+      "radius": 5.171,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看开盒",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_boxes.open"
+    },
+    {
+      "id": "jade_boxes.reply.inspect",
+      "position": {
+        "x": 1.07,
+        "y": 10.72,
+        "z": -6.411
+      },
+      "radius": 5.071,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "等老祖回话",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_boxes.reply"
+    },
+    {
+      "id": "jade_boxes.retort.inspect",
+      "position": {
+        "x": 0.93,
+        "y": 10.72,
+        "z": -10.731
+      },
+      "radius": 5.113,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听苏祈年",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_boxes.retort"
+    },
+    {
+      "id": "jade_boxes.herbs.inspect",
+      "position": {
+        "x": 1.131,
+        "y": 10.72,
+        "z": -15.313
+      },
+      "radius": 5.971,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看丹白",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_boxes.herbs"
+    },
+    {
+      "id": "jade_boxes.suppose.inspect",
+      "position": {
+        "x": 0.371,
+        "y": 10.72,
+        "z": -21.373
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望案前",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_boxes.suppose"
+    },
+    {
+      "id": "jade_boxes.rear.inspect",
+      "position": {
+        "x": 0.171,
+        "y": 10.72,
+        "z": -30.417
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "过后院",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_boxes.rear"
+    },
+    {
+      "id": "jade_boxes.turn.inspect",
+      "position": {
+        "x": -0.317,
+        "y": 10.72,
+        "z": -42.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿溪走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_boxes.turn"
+    },
+    {
+      "id": "jade_boxes.reward.inspect",
+      "position": {
+        "x": -2.331,
+        "y": 10.348,
+        "z": -54.371
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看下卷",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_boxes.reward"
+    },
+    {
+      "id": "jade_boxes.gloves.inspect",
+      "position": {
+        "x": 0.37,
+        "y": 9.604,
+        "z": -66.317
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "想起手套",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_boxes.gloves"
+    }
+  ]
+}

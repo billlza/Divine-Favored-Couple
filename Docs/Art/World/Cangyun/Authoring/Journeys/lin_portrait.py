@@ -4,24 +4,29 @@ from dataclasses import replace
 from math import cos, sin, tau
 from random import Random
 
+from mathutils import Vector
+
 from court_dress import lashes, lip_colour
 from felines import rigid
 from fine_hair import strand
 from geometry import Model
 from jiange_house import eyes
-from mathutils import Vector
 from seated_portrait import Portrait, heads
 from unbound_hair import crown
 
 SCALE = 0.791
 
 
-def lin_face(name, base, neck, end, blinks):
+def lin_face(name, base, neck, end, blinks, *, words=(), brows=()):
     head = Portrait(name, "dyer", base, 1.568, iris="irisGlaze")
     head.pattern = replace(head.pattern, skin=(0.587, 0.317, 0.216))
     heads.build(head, beard=False, headwear=False)
     lip_colour(head)
     hairline = crown(head)
+    if words:
+        from speaking import act
+
+        act(head, neck, end, name, words, brows, astonished=True)
     head.attach(neck, eyes(blinks, end))
     lashes(head)
     m = Model(name + " | tied hair")

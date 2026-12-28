@@ -1,0 +1,106 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "dragon_breath.rail",
+      "lines": [
+        {
+          "id": "dragon_breath.rail.note",
+          "speaker": "过关",
+          "text": "帮清然渡过中州秘境，主线第三程有了结果。"
+        }
+      ]
+    },
+    {
+      "id": "dragon_breath.reward",
+      "lines": [
+        {
+          "id": "dragon_breath.reward.note",
+          "speaker": "主线 3.0",
+          "text": "奖励叫宗门召集令。沿廊悬起的令牌，用来回看这份任务记录。"
+        }
+      ]
+    },
+    {
+      "id": "dragon_breath.tablet",
+      "lines": [
+        {
+          "id": "dragon_breath.tablet.note",
+          "speaker": "召集令",
+          "text": "在现实世界使用此令，可以从剑阁召来弟子、长老，乃至宗主。召集能维持半个小时。"
+        }
+      ]
+    },
+    {
+      "id": "dragon_breath.wait",
+      "lines": [
+        {
+          "id": "dragon_breath.wait.note",
+          "speaker": "冷却",
+          "text": "人数不同，召来的人不同，便要等一天到一个月不等。境界升高，还能缩短等候。"
+        }
+      ]
+    },
+    {
+      "id": "dragon_breath.next",
+      "lines": [
+        {
+          "id": "dragon_breath.next.note",
+          "speaker": "主线 4.0",
+          "text": "接下来，要查明圣地的阴谋，剑挑瑶池。"
+        }
+      ]
+    },
+    {
+      "id": "dragon_breath.within",
+      "lines": [
+        {
+          "id": "dragon_breath.within.note",
+          "speaker": "内视",
+          "text": "从这里看进去，院中放大的，是陈怀安内视时看见的景象。"
+        }
+      ]
+    },
+    {
+      "id": "dragon_breath.spirit",
+      "lines": [
+        {
+          "id": "dragon_breath.spirit.note",
+          "speaker": "金色龙魂",
+          "text": "丹田旁栖着一条金色龙魂。灵气从这里经过，便受到龙魂强化。"
+        }
+      ]
+    },
+    {
+      "id": "dragon_breath.meridian",
+      "lines": [
+        {
+          "id": "dragon_breath.meridian.note",
+          "speaker": "经脉",
+          "text": "金光随经脉走向四肢百骸，将这份力量带到全身。"
+        }
+      ]
+    },
+    {
+      "id": "dragon_breath.chance",
+      "lines": [
+        {
+          "id": "dragon_breath.chance.note",
+          "speaker": "迟来的机缘",
+          "text": "从前已经有了龙魂，却不知道该怎么吸收。如今亲身一试，他才知道错过了什么。"
+        }
+      ]
+    },
+    {
+      "id": "dragon_breath.railway",
+      "lines": [
+        {
+          "id": "dragon_breath.railway.note",
+          "speaker": "山间",
+          "text": "木栏在此折向山阴。"
+        }
+      ]
+    }
+  ]
+}

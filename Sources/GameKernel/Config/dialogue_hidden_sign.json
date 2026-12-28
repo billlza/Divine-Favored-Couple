@@ -1,0 +1,136 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "hidden_sign.east",
+      "lines": [
+        {
+          "id": "hidden_sign.east.note",
+          "speaker": "消息",
+          "text": "墨书梅手里有消息。离开云白钰的玉佩和那面镜子，往阶前去。"
+        }
+      ]
+    },
+    {
+      "id": "hidden_sign.save",
+      "lines": [
+        {
+          "id": "hidden_sign.save.note",
+          "speaker": "救人",
+          "text": "先前救墨书梅，是陈怀安顺了小徒弟李清然的心意。"
+        }
+      ]
+    },
+    {
+      "id": "hidden_sign.surprise",
+      "lines": [
+        {
+          "id": "hidden_sign.surprise.note",
+          "speaker": "意外",
+          "text": "他原本没指望从墨书梅这里得到什么。如今倒想听听她带来了什么消息。"
+        }
+      ]
+    },
+    {
+      "id": "hidden_sign.listen",
+      "lines": [
+        {
+          "id": "hidden_sign.listen.note",
+          "speaker": "眯眼",
+          "text": "陈怀安眯起眼睛，让墨书梅把消息说来听听。"
+        }
+      ]
+    },
+    {
+      "id": "hidden_sign.offer",
+      "lines": [
+        {
+          "id": "hidden_sign.offer.note",
+          "speaker": "交易",
+          "text": "墨书梅咬了咬牙，又向陈怀安作了一揖。要她开口，她想先谈笔交易。"
+        }
+      ]
+    },
+    {
+      "id": "hidden_sign.rebuke",
+      "lines": [
+        {
+          "id": "hidden_sign.rebuke.note",
+          "speaker": "斥问",
+          "text": "柳长老竖起眉毛，抬手指着墨书梅，斥她不该向收留自己的剑阁开条件。"
+        }
+      ]
+    },
+    {
+      "id": "hidden_sign.news",
+      "lines": [
+        {
+          "id": "hidden_sign.news.note",
+          "speaker": "另一条线索",
+          "text": "消息牵涉到丹白。再往里，看这一次推演会得到什么。"
+        }
+      ]
+    },
+    {
+      "id": "hidden_sign.again",
+      "lines": [
+        {
+          "id": "hidden_sign.again.note",
+          "speaker": "第二次",
+          "text": "陈怀安今天已经推演过一次天机。轮到丹白，这是今天的第二次。"
+        }
+      ]
+    },
+    {
+      "id": "hidden_sign.conceal",
+      "lines": [
+        {
+          "id": "hidden_sign.conceal.note",
+          "speaker": "天机蒙蔽",
+          "text": "推演没能看清丹白的下落。她的天机已经被遮掩。"
+        }
+      ]
+    },
+    {
+      "id": "hidden_sign.price",
+      "lines": [
+        {
+          "id": "hidden_sign.price.note",
+          "speaker": "五百层",
+          "text": "强行破解仍有门槛。提示要求把气运亏损降到至少五百层。这里记录的是陈怀安看到的条件。"
+        }
+      ]
+    },
+    {
+      "id": "hidden_sign.mother",
+      "lines": [
+        {
+          "id": "hidden_sign.mother.note",
+          "speaker": "陈怀安的推想",
+          "text": "陈怀安想到丹云。也许她曾用某种手段护住自己的女儿，这才让瑶池找了这么多年。"
+        }
+      ]
+    },
+    {
+      "id": "hidden_sign.pill",
+      "lines": [
+        {
+          "id": "hidden_sign.pill.note",
+          "speaker": "另一问",
+          "text": "问不出丹白的消息，他又想到混元补天丹。"
+        }
+      ]
+    },
+    {
+      "id": "hidden_sign.sky",
+      "lines": [
+        {
+          "id": "hidden_sign.sky.note",
+          "speaker": "云上",
+          "text": "下一段，玉凝真人正在云上俯视剑阁老祖。"
+        }
+      ]
+    }
+  ]
+}

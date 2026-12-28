@@ -1,0 +1,141 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "soul_edge.wind.inspect",
+      "position": {
+        "x": -3.37,
+        "y": 9.848,
+        "z": 50.111
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_edge.wind"
+    },
+    {
+      "id": "soul_edge.domain.inspect",
+      "position": {
+        "x": 2.113,
+        "y": 12.249,
+        "z": 33.57
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看刀痕",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_edge.domain"
+    },
+    {
+      "id": "soul_edge.recoil.inspect",
+      "position": {
+        "x": 1.21,
+        "y": 12.101,
+        "z": 8.617
+      },
+      "radius": 5.91,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "观刀",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_edge.recoil"
+    },
+    {
+      "id": "soul_edge.knot.inspect",
+      "position": {
+        "x": 1.337,
+        "y": 12.101,
+        "z": 3.115
+      },
+      "radius": 5.27,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看刀柄",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_edge.knot"
+    },
+    {
+      "id": "soul_edge.gap.inspect",
+      "position": {
+        "x": -2.57,
+        "y": 11.051,
+        "z": -8.115
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听风",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_edge.gap"
+    },
+    {
+      "id": "soul_edge.missing.inspect",
+      "position": {
+        "x": 1.113,
+        "y": 11.601,
+        "z": -21.731
+      },
+      "radius": 5.84,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看空座",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_edge.missing"
+    },
+    {
+      "id": "soul_edge.break.inspect",
+      "position": {
+        "x": 1.12,
+        "y": 11.479,
+        "z": -31.41
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "思量",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_edge.break"
+    },
+    {
+      "id": "soul_edge.leave.inspect",
+      "position": {
+        "x": 3.357,
+        "y": 9.245,
+        "z": -45.113
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿北坡",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_edge.leave"
+    },
+    {
+      "id": "soul_edge.return.inspect",
+      "position": {
+        "x": -1.7,
+        "y": 9.398,
+        "z": -60.173
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回看峰顶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "soul_edge.return"
+    }
+  ]
+}

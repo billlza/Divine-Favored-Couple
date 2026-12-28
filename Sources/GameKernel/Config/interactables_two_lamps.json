@@ -1,0 +1,201 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "two_lamps.return.inspect",
+      "position": {
+        "x": -1.13,
+        "y": 13.124,
+        "z": 47.731
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回瑶池",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_lamps.return"
+    },
+    {
+      "id": "two_lamps.wound.inspect",
+      "position": {
+        "x": 1.13,
+        "y": 16.825,
+        "z": 33.131
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "上水廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_lamps.wound"
+    },
+    {
+      "id": "two_lamps.order.inspect",
+      "position": {
+        "x": -3.13,
+        "y": 17.823,
+        "z": 17.713
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "过荷池",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_lamps.order"
+    },
+    {
+      "id": "two_lamps.report.inspect",
+      "position": {
+        "x": -0.73,
+        "y": 17.823,
+        "z": 5.313
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "往静室去",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_lamps.report"
+    },
+    {
+      "id": "two_lamps.veil.inspect",
+      "position": {
+        "x": 0.171,
+        "y": 17.823,
+        "z": -5.713
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看纱帐",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_lamps.veil"
+    },
+    {
+      "id": "two_lamps.kneel.inspect",
+      "position": {
+        "x": 1.131,
+        "y": 17.823,
+        "z": -11.731
+      },
+      "radius": 5.971,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看帐外",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_lamps.kneel"
+    },
+    {
+      "id": "two_lamps.lamps.inspect",
+      "position": {
+        "x": 1.23,
+        "y": 17.823,
+        "z": -15.137
+      },
+      "radius": 5.831,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听长老",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_lamps.lamps"
+    },
+    {
+      "id": "two_lamps.rise.inspect",
+      "position": {
+        "x": 1.117,
+        "y": 17.823,
+        "z": -19.031
+      },
+      "radius": 5.917,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看帐内",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_lamps.rise"
+    },
+    {
+      "id": "two_lamps.answer.inspect",
+      "position": {
+        "x": 1.071,
+        "y": 17.823,
+        "z": -24.731
+      },
+      "radius": 6.137,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "等回话",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_lamps.answer"
+    },
+    {
+      "id": "two_lamps.past.inspect",
+      "position": {
+        "x": 1.213,
+        "y": 17.823,
+        "z": -29.713
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_lamps.past"
+    },
+    {
+      "id": "two_lamps.outer.inspect",
+      "position": {
+        "x": 2.913,
+        "y": 17.633,
+        "z": -36.373
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "下回廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_lamps.outer"
+    },
+    {
+      "id": "two_lamps.herbs.inspect",
+      "position": {
+        "x": -1.13,
+        "y": 16.009,
+        "z": -48.317
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿灯下山",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_lamps.herbs"
+    },
+    {
+      "id": "two_lamps.next.inspect",
+      "position": {
+        "x": 1.417,
+        "y": 13.28,
+        "z": -60.717
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看下卷",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "two_lamps.next"
+    }
+  ]
+}

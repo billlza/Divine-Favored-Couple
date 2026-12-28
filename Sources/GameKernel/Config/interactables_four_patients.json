@@ -1,0 +1,231 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "four_patients.path.inspect",
+      "position": {
+        "x": 0.031,
+        "y": 5.374,
+        "z": 55.37
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿溪入谷",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "four_patients.path"
+    },
+    {
+      "id": "four_patients.listen.inspect",
+      "position": {
+        "x": -3.071,
+        "y": 7.664,
+        "z": 42.113
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听水声",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "four_patients.listen"
+    },
+    {
+      "id": "four_patients.ridge.inspect",
+      "position": {
+        "x": -0.231,
+        "y": 10.233,
+        "z": 30.417
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向山间",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "four_patients.ridge"
+    },
+    {
+      "id": "four_patients.trays.inspect",
+      "position": {
+        "x": 0.113,
+        "y": 10.72,
+        "z": 18.37
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "过晒药架",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "four_patients.trays"
+    },
+    {
+      "id": "four_patients.chests.inspect",
+      "position": {
+        "x": -1.27,
+        "y": 10.72,
+        "z": 6.371
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "往前院走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "four_patients.chests"
+    },
+    {
+      "id": "four_patients.open.inspect",
+      "position": {
+        "x": 1.07,
+        "y": 10.72,
+        "z": -5.731
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回看玉盒",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "four_patients.open"
+    },
+    {
+      "id": "four_patients.court.inspect",
+      "position": {
+        "x": 0.913,
+        "y": 10.72,
+        "z": -11.117
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向后院",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "four_patients.court"
+    },
+    {
+      "id": "four_patients.screen.inspect",
+      "position": {
+        "x": 0.031,
+        "y": 10.72,
+        "z": -18.717
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "过竹屏",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "four_patients.screen"
+    },
+    {
+      "id": "four_patients.first.inspect",
+      "position": {
+        "x": 1.131,
+        "y": 10.72,
+        "z": -26.137
+      },
+      "radius": 6.171,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看丹白喂药",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "four_patients.first"
+    },
+    {
+      "id": "four_patients.last.inspect",
+      "position": {
+        "x": 1.071,
+        "y": 10.72,
+        "z": -29.917
+      },
+      "radius": 6.137,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "数到第四人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "four_patients.last"
+    },
+    {
+      "id": "four_patients.returning.inspect",
+      "position": {
+        "x": 1.131,
+        "y": 10.72,
+        "z": -36.713
+      },
+      "radius": 6.117,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看她折返",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "four_patients.returning"
+    },
+    {
+      "id": "four_patients.explain.inspect",
+      "position": {
+        "x": 1.031,
+        "y": 10.72,
+        "z": -39.837
+      },
+      "radius": 6.113,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听丹白解释",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "four_patients.explain"
+    },
+    {
+      "id": "four_patients.quiet.inspect",
+      "position": {
+        "x": -1.713,
+        "y": 10.72,
+        "z": -47.813
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走出病舍",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "four_patients.quiet"
+    },
+    {
+      "id": "four_patients.river.inspect",
+      "position": {
+        "x": -2.331,
+        "y": 10.348,
+        "z": -54.371
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿溪而行",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "four_patients.river"
+    },
+    {
+      "id": "four_patients.sphere.inspect",
+      "position": {
+        "x": 0.37,
+        "y": 9.604,
+        "z": -66.317
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "想起地星",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "four_patients.sphere"
+    }
+  ]
+}

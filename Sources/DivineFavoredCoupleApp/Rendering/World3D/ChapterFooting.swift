@@ -29,7 +29,7 @@ struct ChapterFooting: Decodable, Sendable {
             guard simd_length(record.centre) < 1000, (0.77...1.3).contains(simd_length(record.forward))
             else { throw CangyunRuntimeScene.LoadError.invalidAsset }
             if let id = record.track {
-                guard tracks.indices.contains(id), tracks[id].hemScale == nil else {
+                guard tracks.indices.contains(id), tracks[id].hemScale == nil, tracks[id].uniformScale == nil else {
                     throw CangyunRuntimeScene.LoadError.invalidAsset
                 }
                 if let window = tracks[id].appearance {

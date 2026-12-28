@@ -2,7 +2,7 @@
 The fitted clothes and speaking face are separate dense surfaces.
 """
 
-from math import cos, sin
+from math import cos, exp, sin, sqrt
 
 from arm_ik import free_hand
 from court_dress import mistress
@@ -68,42 +68,61 @@ def seated(t):
     return 1 - smooth(7.211, 8.347, t)
 
 
-def lift(t):
-    f = seated(t)
+def lift(t, *, curve=seated):
+    f = curve(t)
     # The pelvis moves over the feet before the knees finish
     # straightening. Keep the shins fixed through this forward transfer.
     advance = 0.047 * 4 * f * (1 - f)
     return (0, SETBACK * f - advance, -DROP * f), 0.084 * f
 
 
-def transfer(hem, walk):
-    pleats(hem, lift=0.031, stride=(Y - ROUTE.last) / ROUTE.steps)
+def lap(x, y, z):
+    # Lead with the knees. The higher back drape stays on the
+    # seat while the forward panels hang in front of the shins.
+    free = 1 - smooth(0.541, 0.927, z)
+    front = smooth(0.161, -0.21, y)
+    lift = smooth(0.217, 0.681, z) * free
+    seat = smooth(0.407, 0.583, z)
+    length = (0.71 + seat * 0.83) * free + (1 - free)
+    a = (
+        x * (1 + 0.101 * lift),
+        y * length - SETBACK * free + 0.149 * lift,
+        z + DROP * min(1, max(0, (0.927 - z) / 0.382)),
+    )
+    # Convert the travelling flare into a supported apron. In the
+    # seated key the hip moves back, but the knees stay over the toes.
+    # A soft limit rolls the leading panel over the two kneecaps while
+    # preserving the smaller pleats and leaving the cushion seam alone.
+    ax, ay, az = a
+    band = smooth(0.227, 0.523, z) * (1 - smooth(0.649, 0.843, z))
+    knees = exp(-(((abs(x) - 0.109) / 0.073) ** 2))
+    held = smooth(0.039, -0.113, y)
+    excess = -(ay + SETBACK) - (0.109 + 0.019 * knees)
+    return_fold = 0.5 * (excess + sqrt(excess**2 + 0.00041))
+    gather = smooth(0.341, 0.533, z) * (1 - smooth(0.643, 0.893, z))
+    edge = 1 - smooth(0.104, 0.367, z)
+    a = (
+        ax,
+        ay + held * (0.871 * band * return_fold + 0.007 * gather * sin(31 * x + 7.1 * z)),
+        az + gather * held * (0.023 + 0.011 * knees + 0.0049 * sin(34 * x - 11 * z))
+        - edge * (0.053 + 0.007 * cos(27 * x + 13 * y)),
+    )
+    # A silk wake trails the legs as each step lands. The full
+    # fringe and the silver piping ride on this continuous strip.
+    swell = 1 - smooth(0.286, 0.881, z)
+    b = (
+        x + 0.037 * swell * cos(4.77 * z + 3 * x),
+        y + (0.066 + 0.027 * sin(31 * x + 2 * z)) * swell * (1 - 1.72 * front),
+        z + swell * (0.016 + 0.015 * sin(21 * x + 8 * y)),
+    )
+    return a, b
 
-    def lap(x, y, z):
-        # Lead with the knees. The higher back drape stays on the
-        # seat while the forward panels hang in front of the shins.
-        free = 1 - smooth(0.541, 0.927, z)
-        front = smooth(0.161, -0.21, y)
-        lift = smooth(0.217, 0.681, z) * free
-        seat = smooth(0.407, 0.583, z)
-        length = (0.71 + seat * 0.83) * free + (1 - free)
-        a = (
-            x * (1 + 0.101 * lift),
-            y * length - SETBACK * free + 0.149 * lift,
-            z + DROP * min(1, max(0, (0.927 - z) / 0.382)),
-        )
-        # A silk wake trails the legs as each step lands. The full
-        # fringe and the silver piping ride on this continuous strip.
-        swell = 1 - smooth(0.286, 0.881, z)
-        b = (
-            x + 0.037 * swell * cos(4.77 * z + 3 * x),
-            y + (0.066 + 0.027 * sin(31 * x + 2 * z)) * swell * (1 - 1.72 * front),
-            z + swell * (0.016 + 0.015 * sin(21 * x + 8 * y)),
-        )
-        return a, b
+
+def transfer(hem, walk, *, path=ROUTE, curve=seated):
+    pleats(hem, lift=0.031, stride=(Y - path.last) / path.steps)
 
     def weights(i):
-        return seated(i / FPS), max(walk[i])
+        return curve(i / FPS), max(walk[i])
 
     sculpt(hem, lap, weights, len(walk))
 

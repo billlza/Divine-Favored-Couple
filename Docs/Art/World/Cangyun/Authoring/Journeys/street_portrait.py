@@ -1,10 +1,11 @@
 """Contemporary portrait fitting. The same surface, eyelids and iris as the valley actors."""
 
+import random
 from dataclasses import replace
 from math import cos, pi, sin, tau
-import random
 
-from mathutils import Vector, Euler, Quaternion
+from mathutils import Euler, Quaternion, Vector
+
 from geometry import Model
 from seated_portrait import Portrait, heads
 
@@ -43,7 +44,7 @@ def glasses(m, h):
     )
 
 
-def cropped(m, h, reverse):
+def cropped(m, h, reverse, *, flyaways=None):
     """Whorls over the cropped scalp. Break up the hairline with tapered locks."""
     rng = random.Random(146 if reverse else 103)
     sign = -1 if reverse else 1
@@ -65,6 +66,25 @@ def cropped(m, h, reverse):
             pt.x += 0.0047 * sin(4.886 * u + t * 3.74)
             line.append(pt)
         m.cable("hair", line, rng.uniform(0.00134, 0.00354), end_radius=0.00029, sides=5)
+        if flyaways is not None:
+            from fine_hair import strand
+
+            for n in range(3):
+                trail = []
+                phase = i * 2.39 + n * 1.17
+                for j, q in enumerate(line):
+                    f = j / 9
+                    trail.append(
+                        q
+                        + Vector(
+                            (
+                                0.0043 * sin(phase + f * 3.73) * f,
+                                -0.0071 * sin(pi * f) - 0.003 * abs(sin(phase)) * f,
+                                0.0031 * sin(pi * f) - 0.0073 * f * f * cos(phase),
+                            )
+                        )
+                    )
+                strand(flyaways, trail, 0.00026, 0.000041, density=0.63 + 0.177 * sin(phase))
 
 
 def untrimmed(name, base, eye_height, *, spectacles, iris):
@@ -74,10 +94,10 @@ def untrimmed(name, base, eye_height, *, spectacles, iris):
     return head
 
 
-def contemporary(name, base, eye_height, *, spectacles=False, iris="eyeStone"):
+def contemporary(name, base, eye_height, *, spectacles=False, iris="eyeStone", flyaways=None):
     head = untrimmed(name, base, eye_height, spectacles=spectacles, iris=iris)
     m = Model(name + " | fringe")
-    cropped(m, eye_height, spectacles)
+    cropped(m, eye_height, spectacles, flyaways=flyaways)
     if spectacles:
         glasses(m, eye_height)
     detail = m.build()

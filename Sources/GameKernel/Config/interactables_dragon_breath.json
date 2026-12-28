@@ -1,0 +1,156 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "dragon_breath.rail.inspect",
+      "position": {
+        "x": -2.71,
+        "y": 10.201,
+        "z": 51.717
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望阁楼",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "dragon_breath.rail"
+    },
+    {
+      "id": "dragon_breath.reward.inspect",
+      "position": {
+        "x": 2.71,
+        "y": 10.72,
+        "z": 34.817
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "读记录",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "dragon_breath.reward"
+    },
+    {
+      "id": "dragon_breath.tablet.inspect",
+      "position": {
+        "x": 1.241,
+        "y": 10.72,
+        "z": 15.973
+      },
+      "radius": 5.67,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "读令文",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "dragon_breath.tablet"
+    },
+    {
+      "id": "dragon_breath.wait.inspect",
+      "position": {
+        "x": 0.371,
+        "y": 10.72,
+        "z": 6.419
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "再读小字",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "dragon_breath.wait"
+    },
+    {
+      "id": "dragon_breath.next.inspect",
+      "position": {
+        "x": -2.713,
+        "y": 10.72,
+        "z": -3.513
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看下一程",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "dragon_breath.next"
+    },
+    {
+      "id": "dragon_breath.within.inspect",
+      "position": {
+        "x": -0.371,
+        "y": 10.72,
+        "z": -13
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "静心",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "dragon_breath.within"
+    },
+    {
+      "id": "dragon_breath.spirit.inspect",
+      "position": {
+        "x": 1.117,
+        "y": 10.72,
+        "z": -20.917
+      },
+      "radius": 6.21,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "观龙",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "dragon_breath.spirit"
+    },
+    {
+      "id": "dragon_breath.meridian.inspect",
+      "position": {
+        "x": 1.273,
+        "y": 10.72,
+        "z": -27.17
+      },
+      "radius": 5.971,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循气流",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "dragon_breath.meridian"
+    },
+    {
+      "id": "dragon_breath.chance.inspect",
+      "position": {
+        "x": 2.93,
+        "y": 10.72,
+        "z": -41.1
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回顾",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "dragon_breath.chance"
+    },
+    {
+      "id": "dragon_breath.railway.inspect",
+      "position": {
+        "x": -1.93,
+        "y": 10.284,
+        "z": -59.371
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "出西门",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "dragon_breath.railway"
+    }
+  ]
+}

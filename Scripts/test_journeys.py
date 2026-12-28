@@ -3,6 +3,7 @@
 from base64 import b64decode, b64encode
 import copy
 import hashlib
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -11,11 +12,16 @@ import unittest
 import numpy as np
 
 from verify_journeys import (
+    WALK,
+    LAYOUT,
+    mesh_buffer,
+    settled_rubble,
     check_sublayer,
     check_chapter_sources,
     check_source_run,
     published_readers,
     check_motion,
+    check_native_take,
     check_grade,
     check_landing,
     check_soles,
@@ -25,16 +31,21 @@ from verify_journeys import (
     replay_lengths,
     material_assignments,
     verify_coat,
+    verify_charts,
     verify_cultivation,
     verify_star_chart,
     verify_sight_threads,
     verify_aperture,
     verify_lamp,
 )
+from evidence_checks import CHECKS
+from occlusion_probes import cells
+from hearing_checks import hearing, heirloom
+from vision_checks import check_edge, check_flow
 from arena_reflection import pyramid, validate_reflection
 from arena_clearance import lock_layout, require_clear, wind_envelope
-from clearance import check_blade_support, check_static, check_terrain, frames, sweep
-from filaments import pack_strips, share_normals, strand_scale, verify_strips
+from clearance import check_blade_support, check_static, check_terrain, frames, intrusions, spans, sweep, translated_candidates
+from filaments import pack_strips, quantize_strips, share_normals, strand_scale, verify_strips
 from drape_checks import check_bows, check_flight, check_poses, check_rise, check_steps
 from swatches import draw_ranges, palette, verify_drift
 from sightlines import moving_foreground, visible_sample_count
@@ -50,6 +61,447 @@ def scene():
         parts=[dict(track=0, anchor="sequence", firstIndex=0, indexCount=3)],
         motion=dict(fps=24, radius=4.0, focus=[0.0, 1.0, -2.0], still=0, tracks=[track]),
     )
+
+
+class TestimonyTests(unittest.TestCase):
+    """Start with the exported clips so that each negative control changes one fact."""
+
+    @staticmethod
+    def load(place):
+        return json.loads((WALK / (place + ".runtime.json")).read_bytes())
+
+    @staticmethod
+    def motion(doc, role):
+        return next(row for row in doc["motion"]["tracks"] if row["name"] == role)
+
+    def test_crystal_uses_the_screen_and_the_same_palm_after_arrival(self):
+        route = "crystal_crossing"
+        doc = self.load(route)
+        CHECKS[route](doc)
+        for label, tick in (("Crystal | departure", 156), ("Crystal | return", 288),
+                            ("Stillness | door", 350), ("Chen | arm +1 | wrist", 331),
+                            ("Chen | stride", 382)):
+            row = self.motion(doc, label)["samples"][tick]
+            with self.subTest(track=label), self.assertRaises(ValueError):
+                row[0] += .001
+                CHECKS[route](doc)
+            row[0] -= .001
+        samples = doc["replays"][1]["samples"]
+        samples[72][3] = -5
+        with self.assertRaisesRegex(ValueError, "outside the lens"):
+            CHECKS[route](doc)
+
+    def test_wrist_shading_agrees_on_both_sides_of_a_rotating_seam(self):
+        from hand_join import join_normals
+
+        centre = np.array((.19, -.207, .873))
+        delta = np.array([[.024, 0., 0.], [0., 0., .024], [.018, .016, 0.],
+                          [0., .005, 0.], [0., 0., .063], [.022, 0., 0.]])
+        original = np.array([[.8, .6, 0.], [0., -.6, .8], [.6, .8, 0.],
+                             [0., -1., 0.], [0., .8, .6], [-1., 0., 0.]])
+        expected = original.copy()
+        expected[:3] = delta[:3] / np.linalg.norm(delta[:3], axis=1)[:,None]
+        for angle in (0., .53, 1.71):
+            cs,sn=np.cos(angle),np.sin(angle)
+            axes = np.array([[cs,-sn,0.], [sn,cs,0.], [0.,0.,1.]])
+            actual = join_normals(centre + delta @ axes, original @ axes, centre)
+            np.testing.assert_allclose(actual,expected @ axes,atol=1.e-13)
+        with self.assertRaisesRegex(ValueError, "Missing carpal"):
+            join_normals(centre + delta, original, centre + 1.)
+        with self.assertRaisesRegex(ValueError, "outwards"):
+            join_normals(centre + delta[:3], -original[:3], centre)
+        with self.assertRaisesRegex(ValueError, "Malformed"):
+            join_normals(centre + delta,original[:-1],centre)
+        with self.assertRaisesRegex(ValueError, "Malformed"):
+            join_normals(centre + delta,original,centre * np.nan)
+
+    def test_pulling_hand_never_opens_while_the_screen_is_moving(self):
+        from drape_checks import check_grip, check_pull
+
+        doc = self.load("crystal_crossing")
+        fingers = np.array(doc["grip"]["weights"])
+        fps = doc["motion"]["fps"]
+        check_grip(fingers, fps)
+        check_pull(fingers)
+        # Both variations are valid generic hand motion. Neither is
+        # synchronized with this particular sliding door.
+        late = np.roll(fingers, 1, axis=0)
+        loosen = fingers.copy()
+        loosen[351] = [.11, .89]
+        for invalid in (late, loosen, fingers[:-1]):
+            check_grip(invalid, fps)
+            with self.assertRaisesRegex(ValueError, "contact window"):
+                check_pull(invalid)
+
+    def test_crystal_cannot_reappear_early_or_lend_its_scaling_to_another_prop(self):
+        route = "crystal_crossing"
+        doc = self.load(route)
+        check_motion(route,doc,True)
+        returned = self.motion(doc,"Crystal | return")
+        departure = self.motion(doc,"Crystal | departure")
+        for field, wrong in (("appearance",[9,10,20,20]), ("name","Stillness | knob"),
+                             ("uniformScale",returned["uniformScale"][:-1]),
+                             ("uniformScale",departure["uniformScale"])):
+            original = returned[field]
+            returned[field] = wrong
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                check_motion(route,doc,True)
+            returned[field] = original
+        departure["uniformScale"][158] = .841
+        with self.assertRaises(ValueError):
+            check_motion(route,doc,True)
+
+    def test_silk_cannot_patch_the_face_or_drift_out_of_phase(self):
+        route = "crystal_crossing"
+        doc = self.load(route)
+        check_native_take(route,doc)
+        take = doc["motion"]["heroine"]
+        garment = take["costume"]
+        data = bytearray(b64decode(garment["correctives"],validate=True))
+        index = int.from_bytes(data[:4],"little")
+        self.assertGreater(index,0)
+        data[:4] = bytes(4)
+        saved = garment.copy()
+        garment.update(correctives=b64encode(data).decode("ascii"),sha256=hashlib.sha256(data).hexdigest())
+        with self.assertRaisesRegex(ValueError,"leaks across"):
+            check_native_take(route,doc)
+        take["costume"] = saved
+        frames = take["clip"]["frames"]
+        frames[167] = frames[39]
+        with self.assertRaisesRegex(ValueError,"breath"):
+            check_native_take(route,doc)
+
+    def test_the_water_setting_stays_vacant(self):
+        data = self.load("soul_edge")
+        check_edge(data["motion"])
+        self.motion(data, "Roots | light 3")["pivot"][2] += 0.31
+        with self.assertRaisesRegex(ValueError, "western setting"):
+            check_edge(data["motion"])
+
+    def test_a_warm_pulse_cannot_start_at_a_different_dantian(self):
+        data = self.load("dragon_breath")
+        check_flow(data["motion"])
+        self.motion(data, "Pulse | release 2.1")["pivot"][0] += 0.01
+        with self.assertRaisesRegex(ValueError, "missed the pearl"):
+            check_flow(data["motion"])
+
+    def test_a_reply_cannot_start_during_the_question(self):
+        data = self.load("jade_report")
+        hearing(data)
+        data["companionExpression"]["weights"][47] = [0.97, 0]
+        with self.assertRaisesRegex(ValueError, "carried across"):
+            hearing(data)
+
+    def test_the_witness_cannot_slide_while_kneeling(self):
+        data = self.load("jade_report")
+        hearing(data)
+        self.motion(data, "Yuning | knees")["samples"][-1][2] += 0.004
+        with self.assertRaisesRegex(ValueError, "slid"):
+            hearing(data)
+
+    def test_the_plate_does_not_break_before_the_second_take(self):
+        data = self.load("ghost_disc")
+        heirloom(data)
+        self.motion(data, "Ward | shard 07")["samples"][60][1] += 0.071
+        with self.assertRaisesRegex(ValueError, "outside its impact"):
+            heirloom(data)
+
+    def test_heirloom_requires_every_shard(self):
+        data = self.load("ghost_disc")
+        heirloom(data)
+        self.motion(data, "Ward | shard 04")["name"] = "Ward | old"
+        with self.assertRaisesRegex(ValueError, "Ward"):
+            heirloom(data)
+
+
+
+    def test_tear_cannot_lead_the_liquid_film_by_several_seconds(self):
+        data = self.load("vacant_court")
+        CHECKS["vacant_court"](data)
+        self.motion(data, "Wang Rui | track -1.00")["appearance"][:2] = [0.1, 0.2]
+        with self.assertRaisesRegex(ValueError, "cheek before"):
+            CHECKS["vacant_court"](data)
+
+    def test_a_piece_cannot_depart_before_the_knuckle_arrives(self):
+        data = self.load("wall_strike")
+        CHECKS["wall_strike"](data)
+        self.motion(data, "Practice | blow 3")["samples"][74][0] += 0.11
+        with self.assertRaisesRegex(ValueError, "Rubble"):
+            CHECKS["wall_strike"](data)
+
+    def test_the_hand_must_pass_through_the_curled_pose(self):
+        data = self.load("wall_strike")
+        CHECKS["wall_strike"](data)
+        data["grip"]["weights"][256] = [0.25, 0.25]
+        with self.assertRaisesRegex(ValueError, "closure"):
+            CHECKS["wall_strike"](data)
+
+    def test_the_pendant_cannot_drift_during_the_reading(self):
+        data = self.load("yang_mirror")
+        CHECKS["yang_mirror"](data)
+        self.motion(data, "Search | nephrite")["samples"][303][1] += 0.01
+        with self.assertRaisesRegex(ValueError, "not hanging"):
+            CHECKS["yang_mirror"](data)
+
+    def test_the_search_waits_for_the_second_location(self):
+        data = self.load("hidden_sign")
+        CHECKS["hidden_sign"](data)
+        self.motion(data, "Veil | turn 2")["samples"][273][1] -= 0.03
+        with self.assertRaisesRegex(ValueError, "during the exchange"):
+            CHECKS["hidden_sign"](data)
+
+
+    def test_all_three_registers_move_and_settle(self):
+        data = self.load("immortal_array")
+        CHECKS["immortal_array"](data)
+        rows = self.motion(data, "Seal | register 1")["samples"]
+        rows[:] = [rows[0]] * len(rows)
+        with self.assertRaisesRegex(ValueError, "opposition"):
+            CHECKS["immortal_array"](data)
+
+    def test_each_visit_requires_a_supported_lateral_step(self):
+        doc = self.load("four_patients")
+        CHECKS["four_patients"](doc)
+        self.motion(doc, "Dan Bai | sole +1")["samples"][38][2] += 0.002
+        with self.assertRaisesRegex(ValueError, "planted shoe"):
+            CHECKS["four_patients"](doc)
+
+    def test_the_last_bead_cannot_appear_at_another_bed(self):
+        doc = self.load("four_patients")
+        self.motion(doc, "Remedy | second 1")["samples"][451][2] -= 1.173
+        with self.assertRaisesRegex(ValueError, "assigned mouth"):
+            CHECKS["four_patients"](doc)
+
+    def test_patients_do_not_all_swallow_together(self):
+        doc = self.load("four_patients")
+        doc["responses"][2]["weights"][33] = [1, 0]
+        with self.assertRaisesRegex(ValueError, "outside their own visits"):
+            CHECKS["four_patients"](doc)
+
+    def test_a_missing_patient_cannot_fall_back_to_a_rigid_face(self):
+        doc = self.load("four_patients")
+        doc["responses"].pop()
+        with self.assertRaisesRegex(ValueError, "Incomplete response cast"):
+            CHECKS["four_patients"](doc)
+
+    def test_the_explanation_waits_for_the_final_medicine(self):
+        doc = self.load("four_patients")
+        doc["expression"]["weights"][263] = [0.1, 0]
+        with self.assertRaisesRegex(ValueError, "follow both rounds"):
+            CHECKS["four_patients"](doc)
+
+    def test_one_late_slip_invalidates_a_paired_handoff(self):
+        doc = self.load("twin_manuals")
+        CHECKS["twin_manuals"](doc)
+        self.motion(doc, "Manual | flight -1")["samples"][79][1] -= 0.003
+        with self.assertRaisesRegex(ValueError, "land together"):
+            CHECKS["twin_manuals"](doc)
+
+    def test_an_early_release_is_detected_in_tablet_space(self):
+        doc = self.load("twin_manuals")
+        self.motion(doc, "Chen | sleeve +1 | wrist")["samples"][91][2] += 0.002
+        with self.assertRaisesRegex(ValueError, "Chen lost contact"):
+            CHECKS["twin_manuals"](doc)
+
+    def test_the_teacher_must_answer_after_lin_looks_up(self):
+        doc = self.load("twin_manuals")
+        hand = self.motion(doc, "Chen | sleeve -1 | wrist")["samples"]
+        hand[335] = hand[326]
+        with self.assertRaisesRegex(ValueError, "wave"):
+            CHECKS["twin_manuals"](doc)
+
+    def test_a_shard_cannot_move_between_visits_to_the_practice_gallery(self):
+        first = self.load("wall_strike")
+        second = self.load("twin_manuals")
+        prior = mesh_buffer(first, "vertex", first["vertexCount"], LAYOUT)["shape"]
+        route = mesh_buffer(first, "index", first["indexCount"], "<u4")
+        surface = mesh_buffer(second, "vertex", second["vertexCount"], LAYOUT)["shape"][:, :3]
+        self.assertGreater(settled_rubble(first, prior, route, surface), 100)
+        self.motion(first, "Practice | blow 8")["samples"][-1][0] += 0.001
+        with self.assertRaisesRegex(ValueError, "displaced rubble"):
+            settled_rubble(first, prior, route, surface)
+
+    def test_exit_requires_an_eye_movement_relative_to_the_skull(self):
+        doc = self.load("one_use")
+        CHECKS["one_use"](doc)
+        lid = self.motion(doc, "Chen | swing Upper eyelid")
+        lid["samples"] = self.motion(doc, "Chen | looking")["samples"]
+        with self.assertRaisesRegex(ValueError, "narrow"):
+            CHECKS["one_use"](doc)
+
+    def test_touch_does_not_follow_a_late_hand(self):
+        doc = self.load("one_use")
+        wrist = self.motion(doc, "Chen | sleeve +1 | wrist")
+        wrist["samples"][157][1] += 0.009
+        with self.assertRaisesRegex(ValueError, "exit clock"):
+            CHECKS["one_use"](doc)
+
+    def test_screen_must_fit_inside_all_three_inserts(self):
+        doc = self.load("one_use")
+        doc["replays"][0]["samples"][214][6] = 11
+        with self.assertRaisesRegex(ValueError, "cropped phone"):
+            CHECKS["one_use"](doc)
+
+    def test_the_second_box_waits_for_the_first(self):
+        doc = self.load("jade_boxes")
+        CHECKS["jade_boxes"](doc)
+        second = self.motion(doc, "Medicine chest | runner +1")
+        second["samples"] = self.motion(doc, "Medicine chest | runner -1")["samples"]
+        with self.assertRaisesRegex(ValueError, "runner"):
+            CHECKS["jade_boxes"](doc)
+
+    def test_the_inventory_camera_follows_the_demonstration(self):
+        doc = self.load("jade_boxes")
+        shot = doc["replays"][0]["samples"][86]
+        shot[3] = shot[0] - 17.0
+        shot[4] = shot[1] + 47.0
+        shot[5] = shot[2]
+        with self.assertRaisesRegex(ValueError, "medicine bench"):
+            CHECKS["jade_boxes"](doc)
+
+    def test_dan_bai_turns_the_sample_after_su_interrupts(self):
+        doc = self.load("jade_boxes")
+        wrist = self.motion(doc, "Dan Bai | arm +1 | wrist")["samples"]
+        wrist[323][1] = wrist[0][1]
+        with self.assertRaisesRegex(ValueError, "inspection"):
+            CHECKS["jade_boxes"](doc)
+
+    def test_dialogue_must_not_pan_onto_the_empty_wall(self):
+        doc = self.load("two_lamps")
+        CHECKS["two_lamps"](doc)
+        for row in doc["replays"][0]["samples"][92:97]:
+            row[3:6] = [8.5, 17.1, -17.1]
+            row[6] = 24
+        with self.assertRaisesRegex(ValueError, "Both faces"):
+            CHECKS["two_lamps"](doc)
+
+    def test_whole_aperture_is_framed_until_the_blade_strikes(self):
+        doc = self.load("broken_illusion")
+        CHECKS["broken_illusion"](doc)
+        doc["replays"][0]["samples"][201][6] = 41
+        with self.assertRaisesRegex(ValueError, "Disc leaves"):
+            CHECKS["broken_illusion"](doc)
+
+    def test_late_screen_may_not_crumble_early(self):
+        doc = self.load("broken_illusion")
+        CHECKS["broken_illusion"](doc)
+        self.motion(doc,"Mirage | split 4")["samples"][199][1] += 0.03
+        with self.assertRaisesRegex(ValueError, "follow the blade"):
+            CHECKS["broken_illusion"](doc)
+
+    def test_search_belongs_after_the_illusion(self):
+        doc = self.load("broken_illusion")
+        self.motion(doc,"Chen | cuff -1 | wrist")["samples"][217][1] -= 0.07
+        with self.assertRaisesRegex(ValueError, "second court"):
+            CHECKS["broken_illusion"](doc)
+
+    def test_yuyao_cannot_rise_during_the_first_question(self):
+        doc = self.load("two_lamps")
+        CHECKS["two_lamps"](doc)
+        self.motion(doc, "Yuyao | stride")["samples"][75][1] += 0.11
+        with self.assertRaisesRegex(ValueError, "left the seat"):
+            CHECKS["two_lamps"](doc)
+
+    def test_answer_requires_the_kneeling_elders_voice_and_both_trembling_hands(self):
+        doc = self.load("two_lamps")
+        CHECKS["two_lamps"](doc)
+        for field in ("expression", "companionExpression"):
+            saved = doc[field]["weights"]
+            doc[field]["weights"] = [[0, 0]] * len(saved)
+            with self.assertRaisesRegex(ValueError, "out of order"):
+                CHECKS["two_lamps"](doc)
+            doc[field]["weights"] = saved
+        rows = self.motion(doc, "Envoy | arm +1 | wrist")["samples"]
+        rows[281:329] = [rows[281]] * 48
+        with self.assertRaisesRegex(ValueError, "tremor"):
+            CHECKS["two_lamps"](doc)
+
+    def test_the_urgent_rise_cannot_borrow_the_litter_procession(self):
+        doc = self.load("two_lamps")
+        curve = np.asarray(doc["cloth"]["weights"])
+        check_rise(curve, 24, urgent=True)
+        with self.assertRaisesRegex(ValueError, "duration"):
+            check_rise(curve, 24)
+        for tick in (25, 170, 205, 320):
+            changed = curve.copy()
+            changed[tick] = [0.71, 0] if tick < 185 else [0, 0.19]
+            with self.assertRaises(ValueError):
+                check_rise(changed, 24, urgent=True)
+
+    def test_a_moving_head_cannot_open_both_lids(self):
+        data = self.load("silent_news")
+        CHECKS["silent_news"](data)
+        upper = self.motion(data, "Yuyao | swing Upper eyelid")
+        upper["samples"] = self.motion(data, "Yuyao | neck")["samples"]
+        with self.assertRaisesRegex(ValueError, "Upper eyelid"):
+            CHECKS["silent_news"](data)
+
+
+    def test_the_seal_cannot_arrive_while_drinking(self):
+        data = self.load("closed_city")
+        CHECKS["closed_city"](data)
+        self.motion(data, "Boundary | wave 0")["appearance"][0] = 8
+        with self.assertRaisesRegex(ValueError, "Sealing waves"):
+            CHECKS["closed_city"](data)
+
+    def test_the_passer_by_must_keep_moving_during_the_alarm(self):
+        data = self.load("closed_city")
+        CHECKS["closed_city"](data)
+        samples = self.motion(data, "Seller | stride")["samples"]
+        for row in samples[261:460]:
+            row[2] = samples[261][2]
+        with self.assertRaisesRegex(ValueError, "carrier stopped"):
+            CHECKS["closed_city"](data)
+
+
+class ScreenChartTests(unittest.TestCase):
+    def check_chart(self, name, finish, points, indices):
+        chart = np.zeros((len(points), 6))
+        chart[:, [0,1,2,4,5]] = points
+        manifest = {"parts": [{"material": 0, "firstIndex": 0, "indexCount": len(indices)}],
+                    "materials": [{"journeySurface": finish}]}
+        verify_charts(name, manifest, chart, np.asarray(indices))
+
+    def test_phone_rejects_reversed_v_and_buried_triangles(self):
+        points = np.array([[0, 1, 0, 0, 0], [0, 1, -.18, 0, 1], [-.09, 1, -.18, 1, 1], [-.09, 1, 0, 1, 0]])
+        faces = [0, 1, 2, 0, 2, 3]
+        self.check_chart("one_use", "phoneDisplay", points, faces)
+        with self.assertRaisesRegex(ValueError, "folded"):
+            self.check_chart("one_use", "phoneDisplay", points, [0, 1, 2, 0, 3, 2])
+        points[:, 4] = 1.0 - points[:, 4]
+        with self.assertRaisesRegex(ValueError, "flipped"):
+            self.check_chart("one_use", "phoneDisplay", points, faces)
+
+    def test_the_rail_must_not_be_the_fluttering_edge(self):
+        points = np.array([[x, 3.7 - 3.5*v, 0, x/4, v]
+                           for v in (0, .5, 1) for x in np.linspace(0, 4, 131)])
+        self.check_chart("two_lamps", "gauze", points, np.arange(len(points)))
+        points[:, 4] = 1.0 - points[:, 4]
+        with self.assertRaisesRegex(ValueError, "pinned"):
+            self.check_chart("two_lamps", "gauze", points, np.arange(len(points)))
+
+
+class OcclusionTests(unittest.TestCase):
+    def test_parallel_layers_do_not_share_light_through_a_rug(self):
+        probes = np.array([
+            [4., 16.473, -17., 0., 1., 0.],
+            [4., 16.4655, -17., 0., 1., 0.],
+            [4.012, 16.473, -17., 0., 1., 0.],
+        ])
+        keys = cells(probes)
+        np.testing.assert_array_equal(keys[0, :6], keys[1, :6])
+        self.assertNotEqual(keys[0, 6], keys[1, 6])
+        np.testing.assert_array_equal(keys[0], keys[2])
+
+    def test_two_angled_layers_retain_their_depth(self):
+        probes = np.array([
+            [4., 0., -17., .6, 0., .8],
+            [4.006, 0., -16.992, .6, 0., .8],
+        ])
+        self.assertFalse(np.array_equal(*cells(probes)))
+        probes[1, 3:] = 0
+        with self.assertRaisesRegex(ValueError, "normal"):
+            cells(probes)
 
 
 class ReliefTests(unittest.TestCase):
@@ -232,6 +684,33 @@ class FilamentTests(unittest.TestCase):
         self.guide[:, 5] = [0, 0, 1, 1]
         self.guide[:, 8] = 1
         self.guide[:, 12] = [0.9, 0.9, 0.37, 0.37]
+
+    def test_distant_edges_round_together_without_changing_physical_radius(self):
+        # At a 106 m station, one ULP is bigger than the width error budget.
+        points = self.guide.copy()
+        points[:, 4] = [-.0000263, .0000263, -.0000263, .0000263]
+        points[:, 0] = 106 + points[:, 4]
+        independent = points.astype("<f4")
+        with self.assertRaisesRegex(ValueError, "authored hair width"):
+            pack_strips(independent, self.triangles)
+        wire = quantize_strips(points, self.triangles)
+        packed = pack_strips(wire, self.triangles)
+        verify_strips(packed[:, :8], packed[:, 9:].astype("<f2"), self.triangles)
+        np.testing.assert_array_equal(wire[:, 3:], independent[:, 3:])
+        np.testing.assert_array_equal(wire[:, 1:3], independent[:, 1:3])
+        self.assertLess(np.max(abs(points[:, 0] - wire[:, 0])), .000005)
+        np.testing.assert_array_equal(wire, quantize_strips(points, self.triangles[::-1]))
+        # A physically wrong strip must fail before considering nearby cells.
+        points[0, 0] -= .000007
+        with self.assertRaisesRegex(ValueError, "authored hair width"):
+            quantize_strips(points, self.triangles)
+
+    def test_a_grid_coarser_than_the_strand_rejects_instead_of_collapsing(self):
+        points = self.guide.copy()
+        points[:, 4] = [-.000014, .000014, -.000014, .000014]
+        points[:, 0] = 907 + points[:, 4]
+        with self.assertRaisesRegex(ValueError, "World grid"):
+            quantize_strips(points, self.triangles)
 
     def test_scaled_character_preserves_signed_radius_in_world_metres(self):
         rotation = np.array([[0.,-1.,0.], [1.,0.,0.], [0.,0.,1.]])
@@ -807,6 +1286,25 @@ class ClearanceTests(unittest.TestCase):
             check_terrain(self.profile, record, points, np.arange(6))
         points[3:, 2] -= 0.96
         check_terrain(self.profile, record, points, np.arange(6))
+
+    def test_translated_vault_keeps_every_crossing_triangle_on_a_bend(self):
+        route = SimpleNamespace(d=[0., 3., 7.], left=[-1., 1., 0.], right=[1., 3., 2.], z=[0., 0.7, 0.1])
+        corridor = np.stack(list(spans(route)))
+        rng = np.random.default_rng(258)
+        centres = rng.uniform([-10, -2, -11], [10, 4, 2], (160, 1, 3))
+        triangles = centres + rng.uniform(-0.73, 0.73, (160, 3, 3))
+        triangles[0] = [[-17., 1., -1.5], [15., 1., -1.5], [3., 5., -1.5]]
+        points = triangles.reshape(-1, 3)
+        ids = np.arange(len(points)).reshape(-1, 3)
+        offsets = np.array([[0., 0., 0.], [-1.71, .37, .43], [1.07, -.17, -2.11]])
+        reduced, faces = translated_candidates(points, ids, offsets, corridor)
+        self.assertLess(len(faces), len(ids))
+        self.assertGreater(len(faces), 0)
+        for shift in offsets:
+            for plane in corridor:
+                before = list(intrusions(points + shift, ids, plane))
+                after = list(intrusions(reduced + shift, faces, plane))
+                np.testing.assert_array_equal(before, after)
 
     def test_only_the_halfway_frame_touches_the_lane(self):
         # Neither saved frame intersects. Removing interpolation must fail.

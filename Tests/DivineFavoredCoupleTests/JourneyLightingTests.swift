@@ -9,12 +9,13 @@ final class JourneyLightingTests: XCTestCase {
     private let warm: SIMD3<Float> = [1.2, 0.61, 0.29]
 
     private func rig(count: Int, colors: [SIMD3<Float>]?, mist: SIMD4<Float>? = nil,
-                     landmarks: Int? = nil, breach: SIMD4<Float>? = nil) -> JourneyLighting {
+                     ceiling: SIMD2<Float>? = nil, landmarks: Int? = nil, breach: SIMD4<Float>? = nil) -> JourneyLighting {
         JourneyLighting(sun: [0, 1, 0], light: [1, 1, 1], fill: [1, 1, 1],
                         air: [0, 0, 0], sky: [1, 1, 1], extinction: 0.01,
                         centre: .zero, span: [60, 40, 180], glow: warm,
                         lamps: (0..<count).map { SIMD4(Float($0), 0, 0, 2) },
-                        lampColors: colors, mistBank: mist, swell: nil, breach: breach, landmarkCount: landmarks)
+                        lampColors: colors, mistBank: mist, mistCeiling: ceiling,
+                        swell: nil, breach: breach, landmarkCount: landmarks)
     }
 
     func testRooftopFansAndCarsKeepTheirShapesAtTheWrap() throws {
@@ -785,7 +786,7 @@ final class JourneyLightingTests: XCTestCase {
             let q = simd_quatf(angle: pitch, axis: [1, 0, 0]).vector
             let values: [Float] = [0, lift, 0, q.x, q.y, q.z, q.w]
             let sample = try JSONDecoder().decode(JourneyMotion.Sample.self, from: JSONEncoder().encode(values))
-            return .init(name: name, pivot: pivot, samples: [sample], appearance: nil, hemScale: nil)
+            return .init(name: name, pivot: pivot, samples: [sample], appearance: nil, hemScale: nil, uniformScale: nil)
         }
         var soles: [ChapterFooting] = []
         var tracks: [JourneyMotion.Track] = []
@@ -849,6 +850,114 @@ final class JourneyLightingTests: XCTestCase {
         XCTAssertThrowsError(try HandLamp(track: 3, centre: .zero, lens: cap))
         cap.include([0.3, 0, -2.164])
         XCTAssertThrowsError(try HandLamp(track: 3, centre: centre, lens: cap))
+    }
+
+    func testPhoneAcknowledgesOneTouchBeforeAnnouncingTheNewOption() throws {
+        let probe = try lightingProbe("screenTest", kernel: """
+        kernel void screenTest(constant JourneyLight& lights [[buffer(0)]],
+                               device float4* out [[buffer(1)]], uint i [[thread_position_in_grid]]) {
+            float t = i == 0 ? 6.5 : (i == 1 ? 6.64 : (i == 2 ? 8. : 11.));
+            out[i] = float4(screenWeights(t), float(JourneySurface::phoneDisplay));
+        }
+        """)
+        let values = try probe(rig(count: 0, colors: nil).uniforms(eye: .zero))
+        let id = JourneySurface.phoneDisplay.index
+        XCTAssertEqual(values[0], [1, 0, 0, id])
+        XCTAssertEqual(values[2], [0, 1, 0, id])
+        XCTAssertEqual(values[3], [0, 0, 1, id])
+        XCTAssertGreaterThan(values[1].x, 0.4)
+        XCTAssertGreaterThan(values[1].y, 0.4)
+        for v in values {
+            XCTAssertEqual(v.x + v.y + v.z, 1, accuracy: 0.0001)
+        }
+    }
+
+    func testDisplayShoulderKeepsWhiteSilkDetailThroughAMirror() throws {
+        let probe = try lightingProbe("whiteSilk", kernel: """
+        kernel void whiteSilk(constant JourneyLight& lights [[buffer(0)]],
+                              device float4* result [[buffer(1)]], uint i [[thread_position_in_grid]]) {
+            float level = i == 0 ? .41 : (i == 1 ? 1.5625 : (i == 2 ? 2.8 : 6.));
+            float3 input = float3(level, .61 * level, .37 * level);
+            float3 out = walkDisplay(input);
+            float3 mirror = walkRadiance(out);
+            float3 white = walkRadiance(float3(1.));
+            result[i] = float4(out.x,distance(input,mirror),white.x,walkDisplay(white).x);
+        }
+        """)
+        let values = try probe(rig(count: 0, colors: nil).uniforms(eye: .zero))
+        let grey: Float = 0.41
+        XCTAssertEqual(values[0].x, pow(grey / (1 + 0.36 * grey), 1 / Float(2.2)), accuracy: 0.0001)
+        for (a, b) in zip(values, values.dropFirst()) {
+            XCTAssertGreaterThan((b.x - a.x) * 255, 4)
+        }
+        for v in values {
+            XCTAssertLessThan(v.x, 1)
+            XCTAssertLessThan(v.y, 0.0005)
+            XCTAssertTrue(v.z.isFinite)
+            XCTAssertGreaterThan(v.z, 6)
+            XCTAssertGreaterThanOrEqual(v.w, 254.4 / Float(255))
+        }
+    }
+
+    func testGauzeTransmitsTheFaceAndKeepsTheRailFixed() throws {
+        let probe = try lightingProbe("gauzeTest", kernel: """
+        kernel void gauzeTest(constant JourneyLight& lights [[buffer(0)]],
+                              device float4* result [[buffer(1)]], uint i [[thread_position_in_grid]]) {
+            float2 uv = float2(i == 0 ? .04 : .5, i == 1 ? 0. : .71);
+            float3 p = float3(4.91,18.,-17.27);
+            float3 b = journeyMotion(JourneySurface::gauze,p,uv,1.31,float4(0.));
+            float3 c = journeyMotion(JourneySurface::gauze,p,uv,1.31,float4(0.),1.);
+            float k = curtainTransmittance(uv,float2(.003),i == 3 ? .1 : .97);
+            result[i] = float4(k,distance(b,p),distance(c,p),float(JourneySurface::gauze));
+        }
+        """)
+        let values = try probe(rig(count: 0, colors: nil).uniforms(eye: .zero))
+        XCTAssertEqual(values[2].w, JourneySurface.gauze.index)
+        XCTAssertEqual(JourneySurface.gauze.layer, .translucent)
+        XCTAssertFalse(JourneySurface.gauze.castsShadow)
+        XCTAssertTrue(JourneySurface.gauze.movesBeyondBounds)
+        XCTAssertEqual(values[1].y, 0)
+        XCTAssertGreaterThan(values[2].y, 0.001)
+        XCTAssertGreaterThan(values[2].x, 0.8)
+        for value in values {
+            XCTAssertEqual(value.z, 0)
+            XCTAssertLessThanOrEqual(value.y, 0.033)
+            XCTAssertGreaterThan(value.x, 0)
+            XCTAssertLessThan(value.x, 1)
+        }
+        for index in [0, 1, 3] { XCTAssertLessThan(values[index].x, values[2].x - 0.17) }
+    }
+
+    func testACloudGapAttenuatesTheDescentButLeavesTheLookoutInClearAir() throws {
+        let bank: SIMD4<Float> = [-13.7, 18.1, 7.31, 0.057]
+        let cap: SIMD2<Float> = [20.71, 23.837]
+        let layer = rig(count: 0, colors: nil, mist: bank, ceiling: cap)
+        try layer.validate()
+        XCTAssertThrowsError(try rig(count: 0, colors: nil, ceiling: cap).validate())
+        for bad: SIMD2<Float> in [[22, 22], [23, 21], [18, 18.01], [.nan, 21], [20, .infinity]] {
+            XCTAssertThrowsError(try rig(count: 0, colors: nil, mist: bank, ceiling: bad).validate())
+        }
+        let probe = try lightingProbe("cloudGap", kernel: """
+        kernel void cloudGap(constant JourneyLight& lights [[buffer(0)]],
+                             device float4* result [[buffer(1)]], uint i [[thread_position_in_grid]]) {
+            float3 high = float3(4.071, 25.51, 2.311);
+            float3 low = float3(9.831, 20., -1.713);
+            float3 eye = i == 2 ? low : high;
+            float3 ray = i == 2 ? high-low : low-high;
+            if (i == 0) ray.y = 0.;
+            if (i == 3) eye.y -= 6.;
+            result[i] = journeyMist(float3(1.), eye, ray, 2., lights);
+        }
+        """)
+        let frame = layer.uniforms(eye: .zero)
+        XCTAssertEqual(frame.mistCeiling, cap)
+        let results = try probe(frame)
+        XCTAssertEqual(results[0], SIMD4(repeating: 1))
+        for index in [1, 2] {
+            XCTAssertGreaterThan(results[index].w, results[3].w)
+            XCTAssertLessThan(results[index].w, 0.95)
+        }
+        XCTAssertGreaterThan(results[3].w, 0.4)
     }
 
     func testFogEdgesMaintainAnInteriorAndHaveBoundedOpticalDepth() throws {

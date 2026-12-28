@@ -1091,8 +1091,9 @@ final class MetalRenderer {
 
             // Render order into sceneTex:
             // Scene/Parallax → Particles → Character → VFX
+            var localLight = JourneyLighting.Uniforms()
             if let scenery {
-                scenery.encode(sceneEncoder, viewProjection: viewProjection, eye: frame.camera.eye,
+                localLight = scenery.encode(sceneEncoder, viewProjection: viewProjection, eye: frame.camera.eye,
                                time: frame.reduceMotion ? 0 : Float(frame.ambienceTime),
                                event: frame.performance?.phase(reduceMotion: frame.reduceMotion), actor: actor,
                                water: water, character: frame.showsHeroine ? renderState.character3DRenderer : nil,
@@ -1114,7 +1115,7 @@ final class MetalRenderer {
             guard let drawable = try applyPostProcess(commandBuffer: commandBuffer, takeDrawable: takeDrawable,
                                                       renderState: renderState, viewProjection: viewProjection,
                                                       frame: frame, targets: targets, content: content,
-                                                      swordPacket: swordPacket) else { return false }
+                                                      swordPacket: swordPacket, localLight: localLight) else { return false }
             commandBuffer.present(drawable)
             return true
         }
@@ -1131,7 +1132,8 @@ final class MetalRenderer {
         frame: WorldFrame,
         targets: RenderTargets,
         content: ContentArea,
-        swordPacket: SwordArtRenderer.Packet?
+        swordPacket: SwordArtRenderer.Packet?,
+        localLight: JourneyLighting.Uniforms
     ) throws(DrawFault) -> CAMetalDrawable? {
         let half = content.half
         let whole = ContentArea(width: targets.width, height: targets.height)
@@ -1438,7 +1440,8 @@ final class MetalRenderer {
             }
             func heroine(_ enc: MTLRenderCommandEncoder) {
                 if let character {
-                    render3DCharacter(encoder: enc, character: character, viewProjection: viewProjection, frame: frame)
+                    render3DCharacter(encoder: enc, character: character, viewProjection: viewProjection,
+                                      frame: frame, localLight: localLight)
                 }
             }
             func sprites(_ enc: MTLRenderCommandEncoder) {
@@ -2050,11 +2053,12 @@ final class MetalRenderer {
         guard let encoder = buffer.makeRenderCommandEncoder(descriptor: mirror.pass()) else {
             throw .renderTargets(width: image.width, height: image.height)
         }
-        mirror.room?.encode(encoder, viewProjection: projection, eye: frame.camera.eye,
+        let reflectedLight = mirror.room?.encode(encoder, viewProjection: projection, eye: frame.camera.eye,
                            time: frame.reduceMotion ? 0 : Float(frame.ambienceTime),
                            event: frame.performance?.phase(reduceMotion: frame.reduceMotion),
                            actor: actor, character: draw.renderer)
-        render3DCharacter(encoder: encoder, character: draw, viewProjection: projection, frame: frame)
+        render3DCharacter(encoder: encoder, character: draw, viewProjection: projection,
+                          frame: frame, localLight: reflectedLight ?? .init())
         encoder.endEncoding()
         try generateLiveMips(image, on: buffer)
     }
@@ -2071,7 +2075,8 @@ final class MetalRenderer {
         encoder: MTLRenderCommandEncoder,
         character: CharacterDraw,
         viewProjection: simd_float4x4,
-        frame: WorldFrame
+        frame: WorldFrame,
+        localLight: JourneyLighting.Uniforms
     ) {
         let renderer3D = character.renderer
         let basePipeline = character.pipeline
@@ -2093,6 +2098,7 @@ final class MetalRenderer {
             viewProjection: viewProjection,
             cameraPosition: frame.camera.eye,
             pass: character.pass,
+            localLight: localLight,
             pipelineForGroup: { [self] group in
                 if renderer3D.usesAuthoredSurfaces { return basePipeline }
                 switch group {

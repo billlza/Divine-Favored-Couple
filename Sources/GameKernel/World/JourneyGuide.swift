@@ -89,14 +89,12 @@ public struct JourneyGuide: Sendable {
     /// choosing to stay preserves the camera, location and performance.
     public mutating func observe(_ frame: PlayFrame,
                                  allows: (Note) -> Bool = { _ in true }) throws(InteractionStepError) {
-        try resolver?.highlight(frame)
+        let route = stop.walkingRoute
+        let visible = try resolver?.highlight(frame) { item in allows(Note(route: route, item: item)) }
         if let successor, end + frame.traveller.position.z <= 1.35 {
             prompt = .onward(successor)
         } else {
-            prompt = resolver?.focus.flatMap { item in
-                let note = Note(route: stop.walkingRoute, item: item)
-                return allows(note) ? .note(note) : nil
-            }
+            prompt = visible.map { .note(Note(route: route, item: $0)) }
         }
     }
 }

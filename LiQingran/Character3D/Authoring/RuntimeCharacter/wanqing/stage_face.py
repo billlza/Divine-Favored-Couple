@@ -31,16 +31,92 @@ def field(xyz, triangles):
     return total / lengths[:, None]
 
 
+def swing_between(before, after):
+    """Shortest rotation of the whole tangent frame, in radians."""
+    axis = np.cross(before, after)
+    sine = np.linalg.norm(axis, axis=1, keepdims=True)
+    cosine = (before * after).sum(axis=1, keepdims=True)
+    if not np.isfinite(sine + cosine).all() or cosine.min() <= -0.99999:
+        raise ValueError("Unsupported facial rotation")
+    return axis * (np.arctan2(sine, cosine) / np.maximum(sine, 1.0e-14))
+
+
+def local_shadow(base, opened, moved):
+    """Modulate only light accessible to the fold. Preserve distant hair shade.
+
+    Treat the short-range obstruction as a fraction of the sky still
+    visible under the hair. Where the long and short bakes disagree,
+    constrain that fraction by both the light and the shade available.
+    """
+    values = np.stack((base, opened, moved)).astype(np.float64)
+    if not np.isfinite(values).all() or values.min() < 0 or values.max() > 1:
+        raise ValueError("Invalid eyelid occlusion")
+    base, opened, moved = values
+    sky = (1 - base) / np.maximum(1 - opened, 1.0e-9)
+    shade = base / np.maximum(opened, 1.0e-9)
+    visible = np.minimum(np.where(opened == 1, 1, sky), np.where(opened == 0, 1, shade))
+    return (moved - opened) * visible
+
+
+def lid_frames(meshes, mesh, neutral, triangles):
+    """Sample the lid before any UV splits. Both globes block the short rays."""
+    from blender_occlusion import occlusion
+    from mathutils.bvhtree import BVHTree
+
+    from .occlusion import ATTRIBUTE
+
+    keys = mesh.shape_keys.key_blocks
+    travel = coordinates(keys["Blink"].data) - neutral
+    lift = coordinates(keys["LidArc"].data) - neutral
+    # Ignore submicron capture drift in the jaw and neck. Select the
+    # moving orbital patch in Y-up game metres, including the lower shelf.
+    use = np.linalg.norm(travel, axis=1) > .00004
+    use &= (abs(neutral[:, 1] - 1.558) < .027) & (neutral[:, 2] < -.07)
+    if np.count_nonzero(use) < 300:
+        raise ValueError("Missing closed-lid geometry")
+    coverage = np.empty(len(neutral), dtype=np.float32)
+    mesh.attributes[ATTRIBUTE].data.foreach_get("value", coverage)
+    points, facets = [], [triangles]
+    first = len(neutral)
+    for side in "LR":
+        (eye,) = [obj.data for obj in meshes if obj.name == "Living Eye_" + side]
+        eye.calc_loop_triangles()
+        points.append(coordinates(eye.vertices))
+        faces = np.empty((len(eye.loop_triangles), 3), dtype=np.int32)
+        eye.loop_triangles.foreach_get("vertices", faces.ravel())
+        facets.append(faces + first)
+        first += len(eye.vertices)
+    faces = np.concatenate(facets)
+
+    def shade(p, normals):
+        surface = BVHTree.FromPolygons(np.concatenate([p, *points]), faces, all_triangles=True)
+        return occlusion(surface, p[use], normals[use], radius=.014, offset=.00025, count=128)
+
+    base = field(neutral, triangles)
+    open_light = shade(neutral, base)
+    frames = np.zeros((len(neutral), 2, 4), dtype="<i2")
+    for i, phase in enumerate((.5, 1.)):
+        position = neutral + phase * travel + 4 * phase * (1 - phase) * lift
+        normals = field(position, triangles)
+        delta = local_shadow(coverage[use], open_light, shade(position, normals))
+        swing = swing_between(base[use], normals[use])
+        frames[use, i, :3] = np.rint(swing * 1.e4).astype("<i2")
+        frames[use, i, 3] = np.rint(delta * 1.e4).astype("<i2")
+    return frames
+
+
+def packet(samples):
+    data = samples.tobytes()
+    return {"sha256": hashlib.sha256(data).hexdigest(), "data": base64.b64encode(data).decode("ascii")}
+
+
 def encode(before, after, triangles):
     u, v = field(before, triangles), field(after, triangles)
-    axis = np.cross(u, v)
-    sine = np.linalg.norm(axis, axis=1, keepdims=True)
-    cosine = (u * v).sum(axis=1, keepdims=True)
-    swing = axis * (np.arctan2(sine, cosine) / np.maximum(sine, 1.0e-14))
+    swing = swing_between(u, v)
     values = np.zeros((len(u), 2, 4))
     values[:, 0, :3] = (after - before) * 1.0e6
     values[:, 1, :3] = swing * 1.0e4
-    if not np.isfinite(values).all() or np.max(abs(values)) >= 32767 or cosine.min() <= -0.99999:
+    if not np.isfinite(values).all() or np.max(abs(values)) >= 32767:
         raise ValueError("Unsupported facial shape range")
     return np.rint(values).astype("<i2")
 
@@ -74,6 +150,7 @@ def pack(meshes, folder, manifest):
             if name == FACE or key == ("Pain" if name in BROWS else "Speak"):
                 moved = coordinates(keys[key].data)
                 samples[:, 2 * i : 2 * i + 2] = encode(neutral, moved, triangles)
+        lids = lid_frames(meshes, mesh, neutral, triangles) if name == FACE else None
         for slot in np.unique(slots):
             (part,) = [p for p in manifest["parts"] if p["id"] == f"{name}_{slot}"]
             lo = part["indexStart"]
@@ -87,17 +164,36 @@ def pack(meshes, folder, manifest):
                 or np.max(abs(points[game] - neutral[source])) > 0.000001
             ):
                 raise ValueError(f"Expression lost the vertex layout for {part['id']}")
-            payload = samples[source[first]].tobytes()
-            result.append(
-                {
-                    "id": part["id"],
-                    "firstVertex": int(domain[0]),
-                    "vertexCount": len(domain),
-                    "sha256": hashlib.sha256(payload).hexdigest(),
-                    "data": base64.b64encode(payload).decode("ascii"),
-                }
-            )
+            section = {
+                "id": part["id"],
+                "firstVertex": int(domain[0]),
+                "vertexCount": len(domain),
+                **packet(samples[source[first]]),
+            }
+            if lids is not None and slot in (0, 1):
+                section["closure"] = packet(lids[source[first]])
+            result.append(section)
     return {"vertexSHA256": manifest["vertices"]["sha256"], "sections": result}
+
+
+def verify_closure(section, count):
+    name = section["id"]
+    if name not in {FACE + "_0", FACE + "_1"}:
+        if "closure" in section:
+            raise ValueError(f"Stray eyelid frames on {name}")
+        return
+    block = section.get("closure")
+    if not isinstance(block, dict) or set(block) != {"sha256", "data"}:
+        raise ValueError(f"Missing eyelid frames on {name}")
+    data = base64.b64decode(block["data"], validate=True)
+    if len(data) != count * 16 or hashlib.sha256(data).hexdigest() != block["sha256"]:
+        raise ValueError(f"Damaged eyelid frames on {name}")
+    frames = np.frombuffer(data, dtype="<i2").reshape(count, 2, 4).astype(np.float64)
+    turn = np.linalg.norm(frames[:, :, :3], axis=2)
+    shade = abs(frames[:, :, 3])
+    if (turn.max() > 31_417 or shade.max() > 10_000
+            or np.min((turn > 100).sum(axis=0)) < 50 or np.min(shade.max(axis=0)) < 100):
+        raise ValueError(f"Invalid eyelid response on {name}")
 
 
 def verify(manifest, indices):
@@ -124,6 +220,7 @@ def verify(manifest, indices):
             or hashlib.sha256(data).hexdigest() != section["sha256"]
         ):
             raise ValueError(f"Wrong acting range for {name}")
+        verify_closure(section, len(used))
         shape = np.frombuffer(data, dtype="<i2").reshape(-1, STRIDE, 4)
         extent = np.max(np.linalg.norm(shape, axis=2), axis=0)
         if (

@@ -83,6 +83,10 @@ def travel(p, ms, count, label, path, pavement, *, measure=None, bearing=0.):
     # each swing, including the intervening runtime interpolation samples.
     positions = np.array(foot_positions)
     largest = 0.0
+    if path.steps == 0:
+        largest = np.linalg.norm(positions - positions[0], axis=2).max()
+        if gaps.max() > 0.0013:
+            raise ValueError(f"{label}: lifted shoe while seated")
     for run in path.runs():
         for beat in range(run.steps + 1):
             start = 2 * (run.start + beat * run.frames)

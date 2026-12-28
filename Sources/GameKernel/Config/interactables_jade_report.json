@@ -1,0 +1,141 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "jade_report.gate.inspect",
+      "position": {
+        "x": -2.31,
+        "y": 11.774,
+        "z": 50.317
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看山门",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_report.gate"
+    },
+    {
+      "id": "jade_report.pool.inspect",
+      "position": {
+        "x": 2.37,
+        "y": 14.046,
+        "z": 33.2
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循水廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_report.pool"
+    },
+    {
+      "id": "jade_report.hall.inspect",
+      "position": {
+        "x": -2.617,
+        "y": 14.42,
+        "z": 18.113
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望偏殿",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_report.hall"
+    },
+    {
+      "id": "jade_report.news.inspect",
+      "position": {
+        "x": 0.17,
+        "y": 14.42,
+        "z": 1.37
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听消息",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_report.news"
+    },
+    {
+      "id": "jade_report.question.inspect",
+      "position": {
+        "x": 1.13,
+        "y": 14.42,
+        "z": -10.871
+      },
+      "radius": 6.13,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看玉瑶",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_report.question"
+    },
+    {
+      "id": "jade_report.answer.inspect",
+      "position": {
+        "x": 1.217,
+        "y": 14.42,
+        "z": -17.941
+      },
+      "radius": 5.917,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看玉凝",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_report.answer"
+    },
+    {
+      "id": "jade_report.rank.inspect",
+      "position": {
+        "x": 1.63,
+        "y": 14.42,
+        "z": -28.917
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望殿中",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_report.rank"
+    },
+    {
+      "id": "jade_report.flowers.inspect",
+      "position": {
+        "x": 0.071,
+        "y": 13.678,
+        "z": -44.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿花径",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_report.flowers"
+    },
+    {
+      "id": "jade_report.end.inspect",
+      "position": {
+        "x": -2.71,
+        "y": 12.169,
+        "z": -57.173
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看下卷",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "jade_report.end"
+    }
+  ]
+}

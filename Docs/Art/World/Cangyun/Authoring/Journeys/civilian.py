@@ -79,7 +79,7 @@ def windbreaker(m, outlines, coat, trim, drop):
         )
 
 
-def cut(m, role, coat, trim, drop, *, eased=False, hood=False, neck_tube=True):
+def cut(m, role, coat, trim, drop, *, eased=False, hood=False, neck_tube=True, tailored=False):
     """Shoulder yoke, folded lapels, piping, breast welt, collar and fastening."""
     scale = 1.074 if role == "porter" else 0.938
     outlines = []
@@ -117,6 +117,13 @@ def cut(m, role, coat, trim, drop, *, eased=False, hood=False, neck_tube=True):
                 sides=44, oval=0.919, closed=True)
     if hood:
         windbreaker(m, outlines, coat, trim, drop)
+        return
+    if tailored:
+        from shirt_front import suit
+
+        if drop:
+            raise ValueError("A fitted shirt requires an upright jacket")
+        suit(m, outlines, coat)
         return
     m.cushion("linen", (0, -0.086, 1.326 - drop), (0.079, 0.051, 0.112), loops=8, sides=13)
     for s in (-1, 1):
@@ -285,6 +292,39 @@ def settle_hand(m, faces, role, side, elbow, wrist):
     raise ValueError("Seated hand did not settle")
 
 
+def stationary_leg(m, side, drop, *, seated=False, laced=False):
+    """Share the resting trouser and shoe between portraits and moving torsos."""
+    shift = 0.035 * side
+    knee = Vector((side * 0.134, -0.431 if seated else -0.049 + shift, 0.481))
+    ankle = Vector((side * 0.141, -0.467 if seated else 0.047 + shift, 0.102))
+    hip = Vector((side * 0.092, 0, 0.883 - drop))
+    leg = [
+        (hip, 0.108),
+        (hip.lerp(knee, 0.44), 0.108),
+        (hip.lerp(knee, 0.87), 0.089),
+        (knee, 0.086),
+        (knee.lerp(ankle, 0.144), 0.081),
+        (knee.lerp(ankle, 0.38), 0.08),
+        (knee.lerp(ankle, 0.71), 0.066),
+        (knee.lerp(ankle, 0.94), 0.064),
+        (ankle, 0.068),
+    ]
+    leg_start = len(m.faces)
+    tube(m, "tailoredWool" if laced else "vinyl", leg)
+    knee_faces = m.faces[leg_start:]
+    if laced:
+        tube(
+            m,
+            "tailoredWool",
+            [
+                (ankle + Vector((0, 0, h)), r)
+                for h, r in ((0.073, 0.068), (0.053, 0.071), (0.037, 0.064), (0.023, 0.071), (0.017, 0.07))
+            ],
+        )
+    footwear = laced_shoe if laced else shoe
+    return knee_faces, footwear(m, ankle, side)
+
+
 def person(
     label,
     xyz,
@@ -304,7 +344,10 @@ def person(
     hood=False,
     look=None,
     seated_fit=None,
+    standing_fit=None,
 ):
+    if standing_fit is not None and (seated or look is not None or neck or height != 1.69):
+        raise ValueError(f"{label}: incompatible standing portrait")
     if seated_fit is not None and look is None:
         raise ValueError(f"{label}: seated portrait without a look direction")
     m, portrait = Model(label), Model(label + " | face")
@@ -314,7 +357,9 @@ def person(
     if not set(arms).issubset({-1, 1}):
         raise ValueError(f"{label}: invalid articulated shoulder")
     pieces = {s: Model(f"{label} | arm {s:+}") for s in arms}
-    if look is None:
+    if standing_fit is not None:
+        standing_fit(label, role, xyz, yaw)
+    elif look is None:
         head_study(crown, portrait, role, rng, drop)
     else:
         from street_portrait import seated_head
@@ -326,35 +371,8 @@ def person(
     cut(m, role, coat, trim, drop, eased=eased, hood=hood)
     soles = []
     for side in (-1, 1):
-        shift = 0.035 * side
-        knee = Vector((side * 0.134, -0.431 if seated else -0.049 + shift, 0.481))
-        ankle = Vector((side * 0.141, -0.467 if seated else 0.047 + shift, 0.102))
-        hip = Vector((side * 0.092, 0, 0.883 - drop))
-        leg = [
-            (hip, 0.108),
-            (hip.lerp(knee, 0.44), 0.108),
-            (hip.lerp(knee, 0.87), 0.089),
-            (knee, 0.086),
-            (knee.lerp(ankle, 0.144), 0.081),
-            (knee.lerp(ankle, 0.38), 0.08),
-            (knee.lerp(ankle, 0.71), 0.066),
-            (knee.lerp(ankle, 0.94), 0.064),
-            (ankle, 0.068),
-        ]
-        leg_start = len(m.faces)
-        tube(m, "tailoredWool" if pose == "at_rest" else "vinyl", leg)
-        knee_faces = m.faces[leg_start:]
-        if pose == "at_rest":
-            tube(
-                m,
-                "tailoredWool",
-                [
-                    (ankle + Vector((0, 0, h)), r)
-                    for h, r in ((0.073, 0.068), (0.053, 0.071), (0.037, 0.064), (0.023, 0.071), (0.017, 0.07))
-                ],
-            )
-        footwear = laced_shoe if pose == "at_rest" else shoe
-        soles.extend(footwear(m, ankle, side))
+        knee_faces, markers = stationary_leg(m, side, drop, seated=seated, laced=pose == "at_rest")
+        soles.extend(markers)
         shoulder = Vector((side * 0.196, 0, 1.338 - drop))
         elbow = Vector((side * 0.243, -0.024, 1.056 - drop))
         wrist = Vector((side * 0.237, -0.128, 0.833 - drop))
@@ -417,7 +435,7 @@ def person(
     rigged = {pieces[s]: bone for s, bone in arms.items()}
     if neck:
         rigged.update({portrait: neck, crown: neck})
-    for part in dict.fromkeys((m, portrait, *rigged) if look is None else (m, *rigged)):
+    for part in dict.fromkeys((m, portrait, *rigged) if look is None and standing_fit is None else (m, *rigged)):
         obj = part.build()
         obj.location = xyz
         obj.rotation_euler.z = yaw

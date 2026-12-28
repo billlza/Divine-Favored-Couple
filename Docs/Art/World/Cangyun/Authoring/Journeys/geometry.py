@@ -28,6 +28,12 @@ class Model(Mesh):
         self.chart[index] = (u, v)
         return index
 
+    def top_origin(self, pos, u, v):
+        """Store a Metal chart in the Blender layer with its native V origin.
+        Packing flips V once for every authored mesh.
+        """
+        return self.mapped(pos, u, 1.0 - v)
+
     def band(self, key, a, b, *, smooth=False):
         if len(a) != len(b):
             raise ValueError("Both contours need the same sample count")

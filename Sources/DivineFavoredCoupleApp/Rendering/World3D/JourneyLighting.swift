@@ -14,6 +14,8 @@ struct JourneyLighting: Decodable, Sendable {
     let lampColors: [SIMD3<Float>]?
     /// Distance along the route, far edge, taper length and extinction per metre.
     let mistBank: SIMD4<Float>?
+    /// World heights at which a bank starts and finishes thinning out.
+    let mistCeiling: SIMD2<Float>?
     /// Sea state controls both the visible horizon and the wave geometry.
     let swell: Float?
     /// xyz is the unit normal between the two airborne ranks. w marks
@@ -34,6 +36,12 @@ struct JourneyLighting: Decodable, Sendable {
         if let breach {
             let axis = SIMD3(breach.x, breach.y, breach.z)
             guard abs(simd_length(axis) - 1) < 0.0001, (0.1...20).contains(breach.w) else {
+                throw CangyunRuntimeScene.LoadError.invalidAsset
+            }
+        }
+        if let ceiling = mistCeiling {
+            guard mistBank != nil, (-1000...1000).contains(ceiling.x),
+                  (-1000...1000).contains(ceiling.y), ceiling.y - ceiling.x >= 0.1 else {
                 throw CangyunRuntimeScene.LoadError.invalidAsset
             }
         }
@@ -166,6 +174,7 @@ struct JourneyLighting: Decodable, Sendable {
         var frame = Uniforms(key: SIMD4(light, 0), fill: SIMD4(fill, 0),
                              air: SIMD4(air, extinction), sky: SIMD4(sky, swell ?? 0), mistBank: mistBank ?? .zero,
                              breach: breach ?? .zero)
+        if let mistCeiling { frame.mistCeiling = mistCeiling }
         // Select by proximity to the lens so rotating in place never changes
         // illumination. Taper the outer pair across the ninth-light boundary.
         let fixed = landmarkCount ?? 0
@@ -246,7 +255,7 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
     case riteCrack, riteSmoke
     case cinderFire, swordScar, splinter, echoCrack, cityPane
     case cinderCore, forgedPlate, carvedBone
-    case roofFan, cityTraffic, beacon, canal
+    case roofFan, cityTraffic, beacon, canal, gauze, phoneDisplay, quartz
 
     /// The opaque scene supplies depth and fog. Thin strands then blend
     /// in their authored order. A translucent shell occupies the last
@@ -265,7 +274,7 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
     var layer: Layer? {
         switch self {
         case .fineHair: .filaments
-        case .silkVeil, .rotorSweep, .shallowPond, .celestialMap, .starCloud, .spiritSight, .riteSmoke, .cinderFire, .splinter, .cinderCore: .translucent
+        case .silkVeil, .gauze, .quartz, .rotorSweep, .shallowPond, .celestialMap, .starCloud, .spiritSight, .riteSmoke, .cinderFire, .splinter, .cinderCore: .translucent
         default: nil
         }
     }
@@ -376,6 +385,9 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
         case .cityTraffic: 99
         case .beacon: 100
         case .canal: 101
+        case .gauze: 102
+        case .phoneDisplay: 103
+        case .quartz: 104
         }
     }
 
@@ -399,7 +411,7 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
         case .condense, .discharge, .divination: true
         case .cascade: true
         case .worldRing: true
-        case .roofFan, .cityTraffic: true
+        case .roofFan, .cityTraffic, .gauze: true
         case .glider: true
         case .spindrift: true
         case .cheer, .fingerLight: true

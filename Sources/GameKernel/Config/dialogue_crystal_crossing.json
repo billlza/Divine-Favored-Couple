@@ -1,0 +1,226 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "crystal_crossing.street",
+      "lines": [
+        {
+          "id": "crystal_crossing.street.note",
+          "speaker": "地星",
+          "text": "陈怀安想到一个办法，也许能把一样东西送到苍云界。"
+        }
+      ]
+    },
+    {
+      "id": "crystal_crossing.puzzle",
+      "lines": [
+        {
+          "id": "crystal_crossing.puzzle.note",
+          "speaker": "难题",
+          "text": "天机推演帮不上这个忙，他得自己想办法。"
+        }
+      ]
+    },
+    {
+      "id": "crystal_crossing.memory",
+      "lines": [
+        {
+          "id": "crystal_crossing.memory.note",
+          "speaker": "去处",
+          "text": "另一边，丹白还在苍云界。"
+        }
+      ]
+    },
+    {
+      "id": "crystal_crossing.inside",
+      "lines": [
+        {
+          "id": "crystal_crossing.inside.note",
+          "speaker": "屋里",
+          "text": "地星和苍云界之间，陈怀安还有一个可以试试的办法。"
+        }
+      ]
+    },
+    {
+      "id": "crystal_crossing.desk",
+      "lines": [
+        {
+          "id": "crystal_crossing.desk.note",
+          "speaker": "手机",
+          "text": "他手里有一颗水晶球，手机就在眼前。"
+        }
+      ]
+    },
+    {
+      "id": "crystal_crossing.orb",
+      "lines": [
+        {
+          "id": "crystal_crossing.orb.note",
+          "speaker": "水晶球",
+          "text": "水晶里裹着络腮胡的细胞。"
+        }
+      ]
+    },
+    {
+      "id": "crystal_crossing.glass",
+      "lines": [
+        {
+          "id": "crystal_crossing.glass.note",
+          "speaker": "落在屏上",
+          "text": "陈怀安把水晶放到了屏幕上。"
+        }
+      ]
+    },
+    {
+      "id": "crystal_crossing.pocket",
+      "lines": [
+        {
+          "id": "crystal_crossing.pocket.note",
+          "speaker": "收纳",
+          "text": "那么小一个背包，居然真把整颗水晶都收了进去。"
+        }
+      ]
+    },
+    {
+      "id": "crystal_crossing.leave",
+      "lines": [
+        {
+          "id": "crystal_crossing.leave.note",
+          "speaker": "变通",
+          "text": "陈怀安总算找到了绕过难题的法子。"
+        }
+      ]
+    },
+    {
+      "id": "crystal_crossing.lamps",
+      "lines": [
+        {
+          "id": "crystal_crossing.lamps.note",
+          "speaker": "楼下",
+          "text": "一开始还有些排斥的屏幕，碰到水晶后反倒让背包打开了。"
+        }
+      ]
+    },
+    {
+      "id": "crystal_crossing.roof",
+      "lines": [
+        {
+          "id": "crystal_crossing.roof.note",
+          "speaker": "地星",
+          "text": "放得进去，还得在另一头拿得出来。"
+        }
+      ]
+    },
+    {
+      "id": "crystal_crossing.road",
+      "lines": [
+        {
+          "id": "crystal_crossing.road.note",
+          "speaker": "两界",
+          "text": "留意陈怀安上一次放进背包的东西。"
+        }
+      ]
+    },
+    {
+      "id": "crystal_crossing.threshold",
+      "lines": [
+        {
+          "id": "crystal_crossing.threshold.note",
+          "speaker": "将别",
+          "text": "身后的城灯渐渐远了。"
+        }
+      ]
+    },
+    {
+      "id": "crystal_crossing.mist",
+      "lines": [
+        {
+          "id": "crystal_crossing.mist.note",
+          "speaker": "穿廊",
+          "text": "再往前，廊下已经能看到竹影。"
+        }
+      ]
+    },
+    {
+      "id": "crystal_crossing.waking",
+      "lines": [
+        {
+          "id": "crystal_crossing.waking.note",
+          "speaker": "上线",
+          "text": "陈怀安再次登入游戏。"
+        }
+      ]
+    },
+    {
+      "id": "crystal_crossing.again",
+      "lines": [
+        {
+          "id": "crystal_crossing.again.note",
+          "speaker": "入手",
+          "text": "刚刚在地星收进背包的水晶球，如今又回到陈怀安手中。"
+        }
+      ]
+    },
+    {
+      "id": "crystal_crossing.quiet",
+      "lines": [
+        {
+          "id": "crystal_crossing.quiet.note",
+          "speaker": "打坐",
+          "text": "李清然正在打坐修炼。"
+        }
+      ]
+    },
+    {
+      "id": "crystal_crossing.shut",
+      "lines": [
+        {
+          "id": "crystal_crossing.shut.note",
+          "speaker": "莫扰",
+          "text": "陈怀安怕惊动她，轻手轻脚关上了门。"
+        }
+      ]
+    },
+    {
+      "id": "crystal_crossing.waiting",
+      "lines": [
+        {
+          "id": "crystal_crossing.waiting.note",
+          "speaker": "等候",
+          "text": "丹白在屋外等着。陈怀安说起自己的一位故人。"
+        }
+      ]
+    },
+    {
+      "id": "crystal_crossing.later",
+      "lines": [
+        {
+          "id": "crystal_crossing.later.note",
+          "speaker": "静室",
+          "text": "清然还在门内静修。"
+        }
+      ]
+    },
+    {
+      "id": "crystal_crossing.clouds",
+      "lines": [
+        {
+          "id": "crystal_crossing.clouds.note",
+          "speaker": "回首",
+          "text": "球还是那一颗，所处的天地已经不同了。"
+        }
+      ]
+    },
+    {
+      "id": "crystal_crossing.jade",
+      "lines": [
+        {
+          "id": "crystal_crossing.jade.note",
+          "speaker": "下回",
+          "text": "接下来，目光转向瑶池圣地。"
+        }
+      ]
+    }
+  ]
+}

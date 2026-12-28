@@ -1,0 +1,32 @@
+{
+  "version": 3,
+  "id": "closed_city",
+  "spawn": {
+    "x": -1.331,
+    "distance": -63.417
+  },
+  "pavingStartsAt": -51.31,
+  "stations": [
+    {"distance": -68, "left": -3.886, "right": 0.26, "height": 4.37, "district": "凡间 · 坊市"},
+    {"distance": -61, "left": -3.334, "right": 0.7, "height": 4.37},
+    {"distance": -54, "left": -1.22, "right": 2.642, "height": 4.37},
+    {"distance": -47, "left": 0.202, "right": 4.024, "height": 4.37, "district": "灯市 · 酒旗"},
+    {"distance": -40, "left": -1.206, "right": 2.628, "height": 4.37},
+    {"distance": -33, "left": -1.731, "right": 1.731, "height": 4.37, "district": "酒馆 · 入门"},
+    {"distance": -26, "left": -1.833, "right": 1.833, "height": 4.37},
+    {"distance": -19, "left": -1.913, "right": 1.913, "height": 4.37, "district": "堂前 · 闲谈"},
+    {"distance": -12, "left": -1.831, "right": 1.831, "height": 4.37},
+    {"distance": -5, "left": -1.813, "right": 1.813, "height": 4.37, "district": "后门 · 茶肆"},
+    {"distance": 2, "left": -2.684, "right": 1.258, "height": 4.37},
+    {"distance": 9, "left": -2.017, "right": 2.017, "height": 4.37, "district": "长街 · 封城"},
+    {"distance": 16, "left": -2.113, "right": 2.113, "height": 4.37},
+    {"distance": 23, "left": -2.071, "right": 2.071, "height": 4.37, "district": "街口 · 惊觉"},
+    {"distance": 30, "left": -0.379, "right": 3.841, "height": 4.37},
+    {"distance": 37, "left": 0.407, "right": 4.227, "height": 4.37},
+    {"distance": 44, "left": -1.18, "right": 2.642, "height": 4.37, "district": "东坊 · 隔绝"},
+    {"distance": 51, "left": -3.742, "right": 0.2, "height": 4.37},
+    {"distance": 58, "left": -3.848, "right": 0.386, "height": 4.37},
+    {"distance": 65, "left": -1.702, "right": 2.324, "height": 4.37, "district": "城门 · 来人"},
+    {"distance": 72, "left": -0.502, "right": 3.244, "height": 4.37}
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "version": 3,
+  "id": "hidden_sign",
+  "spawn": {
+    "x": 0.831,
+    "distance": -52.911
+  },
+  "pavingStartsAt": -39.31,
+  "stations": [
+    {"distance": -57, "left": -1.582, "right": 2.244, "height": 14.67, "district": "剑阁 · 旧台"},
+    {"distance": -51, "left": -0.704, "right": 2.93, "height": 14.67},
+    {"distance": -44, "left": 0.346, "right": 3.888, "height": 14.67, "district": "东阶 · 转廊"},
+    {"distance": -37, "left": -1.061, "right": 2.681, "height": 14.67},
+    {"distance": -31, "left": -3.003, "right": 0.743, "height": 14.67},
+    {"distance": -25, "left": -4.13, "right": -0.504, "height": 14.67, "district": "旧井 · 舍身"},
+    {"distance": -19, "left": -2.234, "right": 1.4, "height": 14.67},
+    {"distance": -13, "left": -1.913, "right": 1.913, "height": 14.67, "district": "堂前 · 交易"},
+    {"distance": -7, "left": -1.913, "right": 1.913, "height": 14.67},
+    {"distance": -1, "left": -1.831, "right": 1.831, "height": 14.67},
+    {"distance": 5, "left": -3.764, "right": -0.182, "height": 14.67, "district": "穿堂 · 丹白"},
+    {"distance": 11, "left": -2.396, "right": 1.362, "height": 14.67},
+    {"distance": 17, "left": -1.931, "right": 1.931, "height": 14.67, "district": "后院 · 推演"},
+    {"distance": 23, "left": -1.937, "right": 1.937, "height": 14.67},
+    {"distance": 28, "left": -1.02, "right": 2.442, "height": 14.67},
+    {"distance": 34, "left": 0.827, "right": 4.247, "height": 14.67, "district": "石渠 · 遮掩"},
+    {"distance": 40, "left": -0.078, "right": 3.504, "height": 14.67},
+    {"distance": 46, "left": -2.43, "right": 1.004, "height": 14.67},
+    {"distance": 52, "left": -3.683, "right": 0.057, "height": 14.67, "district": "山口 · 起云"},
+    {"distance": 59, "left": -2.778, "right": 1.036, "height": 15.79},
+    {"distance": 65, "left": -0.846, "right": 2.588, "height": 16.73}
+  ]
+}

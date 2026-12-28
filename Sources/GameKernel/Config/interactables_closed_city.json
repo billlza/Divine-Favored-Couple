@@ -1,0 +1,216 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "closed_city.alley.inspect",
+      "position": {
+        "x": -1.317,
+        "y": 5.72,
+        "z": 61.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "入坊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_city.alley"
+    },
+    {
+      "id": "closed_city.sign.inspect",
+      "position": {
+        "x": 2.017,
+        "y": 5.72,
+        "z": 47.713
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看酒旗",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_city.sign"
+    },
+    {
+      "id": "closed_city.tavern.inspect",
+      "position": {
+        "x": 0.713,
+        "y": 5.72,
+        "z": 36.071
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "进酒馆",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_city.tavern"
+    },
+    {
+      "id": "closed_city.tale.inspect",
+      "position": {
+        "x": 1.13,
+        "y": 5.72,
+        "z": 21.017
+      },
+      "radius": 6.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听传言",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_city.tale"
+    },
+    {
+      "id": "closed_city.listener.inspect",
+      "position": {
+        "x": 0.97,
+        "y": 5.72,
+        "z": 13.713
+      },
+      "radius": 5.81,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听追问",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_city.listener"
+    },
+    {
+      "id": "closed_city.rumour.inspect",
+      "position": {
+        "x": 0.337,
+        "y": 5.72,
+        "z": 5.371
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "穿过后门",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_city.rumour"
+    },
+    {
+      "id": "closed_city.road.inspect",
+      "position": {
+        "x": -0.171,
+        "y": 5.72,
+        "z": -3.737
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿长街",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_city.road"
+    },
+    {
+      "id": "closed_city.cry.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 5.72,
+        "z": -13.171
+      },
+      "radius": 6.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看散修",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_city.cry"
+    },
+    {
+      "id": "closed_city.vault.inspect",
+      "position": {
+        "x": 1.17,
+        "y": 5.72,
+        "z": -20.731
+      },
+      "radius": 6.371,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "仰看天穹",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_city.vault"
+    },
+    {
+      "id": "closed_city.walker.inspect",
+      "position": {
+        "x": 1.433,
+        "y": 5.72,
+        "z": -29.313
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回看街上",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_city.walker"
+    },
+    {
+      "id": "closed_city.guess.inspect",
+      "position": {
+        "x": 2.17,
+        "y": 5.72,
+        "z": -38.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "过茶铺",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_city.guess"
+    },
+    {
+      "id": "closed_city.silence.inspect",
+      "position": {
+        "x": -0.713,
+        "y": 5.72,
+        "z": -48.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向城外",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_city.silence"
+    },
+    {
+      "id": "closed_city.gates.inspect",
+      "position": {
+        "x": -1.571,
+        "y": 5.72,
+        "z": -58.717
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "往城门",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_city.gates"
+    },
+    {
+      "id": "closed_city.name.inspect",
+      "position": {
+        "x": 0.91,
+        "y": 5.72,
+        "z": -68.313
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看下卷",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_city.name"
+    }
+  ]
+}

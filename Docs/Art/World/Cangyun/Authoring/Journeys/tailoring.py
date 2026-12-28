@@ -364,7 +364,7 @@ def brocade_skirt(m, coat, widths, point):
 KNEEL_DROP = 0.491
 
 
-def kneeling_fold(angles, phase, scale):
+def kneeling_fold(angles, phase, scale, *, train=False):
     """Bell-shaped skirt breaks over both knees and pools at the sides.
     Return to the original garment at the waist rather than moving the sash."""
     rows = []
@@ -386,9 +386,20 @@ def kneeling_fold(angles, phase, scale):
             pleat = fold * (
                 0.663 * sin(13 * a + phase + z * 3.941) + 0.459 * sin(21 * a - 1.774 * z + 0.813 * phase)
             )
-            x = scale * (width + pleat) * sin(a)
+            if train:
+                # The long back breadth has to clear the folded shins. Keep
+                # the front profile over the kneecaps and gather at the sash.
+                loose = max(0, min(1, (.31-z)/.151))
+                loose = loose*loose*(3-2*loose)
+                spread = max(0, min(1, (.161-u)/.351))
+                width_at_hem = .353 - .247*z
+                extra_width = loose * (width_at_hem-width) * (.63+.37*spread)
+                tail = loose * (.523-.311*z-rear)*spread
+            else:
+                extra_width = tail = 0
+            x = scale * (width + extra_width + pleat) * sin(a)
             knee = 0.079 * exp(-(((abs(x) - 0.121) / 0.069) ** 2) - ((z - 0.189) / 0.127) ** 2) * max(0, u)
-            depth = (front if u > 0 else rear) + pleat + knee
+            depth = (front if u > 0 else rear+tail) + pleat + knee
             level = (
                 KNEEL_DROP
                 + z
