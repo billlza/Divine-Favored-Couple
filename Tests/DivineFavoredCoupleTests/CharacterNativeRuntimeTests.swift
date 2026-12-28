@@ -118,6 +118,28 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         }
     }
 
+    func testNaturalBlinkRetracesTheSameSculptWithoutRetimingAuthoredHolds() throws {
+        let count = 257
+        let poses = try sampleSurface("sampleLidTravel", count: count, kernelSource: """
+        kernel void sampleLidTravel(device float4 *out [[buffer(0)]], uint i [[thread_position_in_grid]]) {
+            float t = float(i) / 256.;
+            float closing = mix(2.52, 2.61, t);
+            float opening = mix(2.80, 2.64, t);
+            out[i] = float4(lidClosure(closing, -1.), lidClosure(opening, -1.),
+                            lidClosure(2.625, t), lidClosure(closing + 4.65, -1.));
+        }
+        """)
+        for (i, sample) in poses.enumerated() {
+            XCTAssertTrue((0...1).contains(sample.x))
+            XCTAssertEqual(sample.x, sample.y, accuracy: 0.00002)
+            XCTAssertEqual(sample.x, sample.w, accuracy: 0.00003)
+            XCTAssertEqual(sample.z, Float(i) / 256, accuracy: 0.000001)
+            if i > 0 { XCTAssertGreaterThan(sample.x, poses[i - 1].x) }
+        }
+        XCTAssertEqual(poses[0].x, 0, accuracy: 0.000001)
+        XCTAssertEqual(poses[count - 1].x, 1, accuracy: 0.000001)
+    }
+
     func testIrisRefractionStaysContinuousAcrossTheCorneaAndStopsAtTheSclera() throws {
         let count = 65
         let samples = try sampleSurface("inspectCornea", count: count, kernelSource: """

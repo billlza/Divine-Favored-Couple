@@ -1119,6 +1119,18 @@ inline float strandFootprint(thread float4& clip, float4 along, float4 offset, f
     return abs(width) / minRadius;
 }
 
+// The two sculpted margins already roll towards each other before they
+// meet. A linear blend of those poses consumes too much of the aperture
+// in the middle of a blink. Retain the slow departure from rest and put
+// the extra travel near lid contact. The cubic stays monotone and fixes
+// both endpoints. Authored holds are absolute sculpt weights.
+inline float lidClosure(float time, float authored) {
+    if (authored >= 0.) return saturate(authored);
+    float phase = fmod(time, 4.65);
+    float travel = smoothstep(2.52, 2.61, phase) * (1. - smoothstep(2.64, 2.80, phase));
+    return travel - .56 * travel * travel * (1. - travel);
+}
+
 // Both passes follow the closed sculpt and the curved path of the lid margin.
 // The auxiliary shape reaches full weight only at half closure.
 inline float3 lidDisplacement(short4 micrometres, float closure) {
@@ -1331,9 +1343,7 @@ vertex CharacterVertexOut authoredCharacterVertexShader(
         float transfer = (1. - smoothstep(1.393, 1.508, in.position.y)) * weight * collar.z;
         skin += (bones[chest] - bones[head]) * transfer;
     }
-    float phase = fmod(uniforms.time, 4.65);
-    float cycle = smoothstep(2.52, 2.61, phase) * (1.0 - smoothstep(2.64, 2.80, phase));
-    float blink = uniforms.lidOverride < 0. ? cycle : saturate(uniforms.lidOverride);
+    float blink = lidClosure(uniforms.time, uniforms.lidOverride);
     float3 rest = in.position + lidDisplacement(in.lidMicrometres, blink);
     float3 axisNormal = in.normal;
     float3 axisTangent = in.tangent.xyz;
