@@ -64,7 +64,7 @@ final class WalkShadowTests: XCTestCase {
 
         var light = ShadowUniforms()
         light.lightViewProjectionMatrix = matrix_identity_float4x4
-        light.texelSize = [1.0/64, 1.0/32]
+        light.texelSize = SIMD2(1 / Float(map.width), 1 / Float(map.height))
         light.strength = 1
         light.bias = 0.0012
         let count = 65 * 17
