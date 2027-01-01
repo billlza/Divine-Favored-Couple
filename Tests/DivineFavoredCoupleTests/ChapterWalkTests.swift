@@ -2016,10 +2016,14 @@ final class ChapterWalkTests: XCTestCase {
                              start: (-0.517, 18.29, 0), seconds: 3,
                              samples: [18: "assembly", 169: "counsel"], present: present)
         }
-        if let output = ProcessInfo.processInfo.environment["DFC_RECORD_WALKS"],
-           let plan = study?.recording ?? Self.sequences[id] {
-            try record(plan, scene: scene, route: route, state: state, directory: URL(fileURLWithPath: output),
-                       present: present)
+        // A changed path can strand a recording even if every still is valid.
+        // Exercise its actual checkpoint on every visit, including CI without an encoder.
+        if let plan = study?.recording ?? Self.sequences[id] {
+            let start = try placed(plan.start, on: route)
+            if let output = ProcessInfo.processInfo.environment["DFC_RECORD_WALKS"] {
+                let path = URL(fileURLWithPath: output).appendingPathComponent(id.rawValue)
+                try record(plan, from: start, scene: scene, state: state, output: path, present: present)
+            }
         }
     }
 
@@ -3046,11 +3050,10 @@ final class ChapterWalkTests: XCTestCase {
         .daluo: Sequence(start: (0, 29.41, 0, -0.108), seconds: 7, walk: 0.16...4.03)
     ]
 
-    private func record(_ plan: Sequence, scene: CangyunRuntimeScene, route: CangyunWalkRoute,
-                        state: RenderState, directory: URL, present: Present) throws {
-        let output = directory.appendingPathComponent(route.id.rawValue)
+    private func record(_ plan: Sequence, from start: WorldStage, scene: CangyunRuntimeScene,
+                        state: RenderState, output: URL, present: Present) throws {
         let recording = try ChapterRecording(output: output, count: plan.seconds * 24)
-        var stage = try placed(plan.start, on: route)
+        var stage = start
         let seconds = 1.0/24
         for index in 0..<(plan.seconds * 24) {
             try autoreleasepool {

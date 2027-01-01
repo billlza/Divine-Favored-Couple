@@ -677,7 +677,7 @@ extension ChapterWalkTests {
                           478: "ashes"
                       ])
             ],
-            recording: Sequence(start: (0.31, -21.31, 0.091, 0.137), seconds: 47, walk: 0...45.13,
+            recording: Sequence(start: (-1.31, -21.31, 0.091, 0.137), seconds: 47, walk: 0...45.13,
                 pans: [
                     Pan(0.27...3.71, 0.731, 0.03),
                     Pan(4.31...8.917, 1.17, 0.071),
@@ -740,7 +740,7 @@ extension ChapterWalkTests {
                           477: "urgent"
                       ])
             ],
-            recording: Sequence(start: (0.31, -21.31, 0.091, 0.137), seconds: 47, walk: 0...45.13,
+            recording: Sequence(start: (-1.31, -21.31, 0.091, 0.137), seconds: 47, walk: 0...45.13,
                 pans: [
                     Pan(0.27...3.71, 0.311, 0.03),
                     Pan(4.31...8.917, 1.17, -0.071),
