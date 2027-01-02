@@ -1,0 +1,246 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "rain_stag.return.inspect",
+      "position": {
+        "x": -0.31,
+        "y": 2.695,
+        "z": 94.743
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿引道上行",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "rain_stag.return"
+    },
+    {
+      "id": "rain_stag.mark.inspect",
+      "position": {
+        "x": -0.31,
+        "y": 3.101,
+        "z": 91.317
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向门前",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "rain_stag.mark"
+    },
+    {
+      "id": "rain_stag.high.inspect",
+      "position": {
+        "x": 1.137,
+        "y": 6.117,
+        "z": 71.331
+      },
+      "radius": 21.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "仰看雨幕",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "rain_stag.high"
+    },
+    {
+      "id": "rain_stag.land.inspect",
+      "position": {
+        "x": 1.137,
+        "y": 6.261,
+        "z": 68.037
+      },
+      "radius": 18.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他落地",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "rain_stag.land"
+    },
+    {
+      "id": "rain_stag.four.inspect",
+      "position": {
+        "x": 1.137,
+        "y": 6.52,
+        "z": 64.731
+      },
+      "radius": 14.717,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向他身后",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "rain_stag.four"
+    },
+    {
+      "id": "rain_stag.hair.inspect",
+      "position": {
+        "x": 1.137,
+        "y": 6.727,
+        "z": 61.431
+      },
+      "radius": 9.371,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "辨认来人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "rain_stag.hair"
+    },
+    {
+      "id": "rain_stag.shells.inspect",
+      "position": {
+        "x": 1.137,
+        "y": 6.427,
+        "z": 58.131
+      },
+      "radius": 7.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看残甲",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "rain_stag.shells"
+    },
+    {
+      "id": "rain_stag.junior.inspect",
+      "position": {
+        "x": 1.137,
+        "y": 6.727,
+        "z": 54.831
+      },
+      "radius": 8.717,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看王守一",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "rain_stag.junior"
+    },
+    {
+      "id": "rain_stag.choose.inspect",
+      "position": {
+        "x": 1.137,
+        "y": 6.427,
+        "z": 51.531
+      },
+      "radius": 7.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他抬手",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "rain_stag.choose"
+    },
+    {
+      "id": "rain_stag.turn.inspect",
+      "position": {
+        "x": 1.137,
+        "y": 6.727,
+        "z": 48.231
+      },
+      "radius": 7.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "随他回望",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "rain_stag.turn"
+    },
+    {
+      "id": "rain_stag.master.inspect",
+      "position": {
+        "x": 1.137,
+        "y": 6.727,
+        "z": 44.931
+      },
+      "radius": 7.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向李清然",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "rain_stag.master"
+    },
+    {
+      "id": "rain_stag.ready.inspect",
+      "position": {
+        "x": 1.137,
+        "y": 6.627,
+        "z": 41.631
+      },
+      "radius": 7.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看两人对峙",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "rain_stag.ready"
+    },
+    {
+      "id": "rain_stag.bow.inspect",
+      "position": {
+        "x": 1.137,
+        "y": 6.727,
+        "z": 38.331
+      },
+      "radius": 7.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "追看白虹",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "rain_stag.bow"
+    },
+    {
+      "id": "rain_stag.hoof.inspect",
+      "position": {
+        "x": 1.137,
+        "y": 6.64,
+        "z": 35.031
+      },
+      "radius": 7.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看蹄下剑幕",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "rain_stag.hoof"
+    },
+    {
+      "id": "rain_stag.stop.inspect",
+      "position": {
+        "x": 0.617,
+        "y": 6.683,
+        "z": 31.731
+      },
+      "radius": 8.137,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听王守一劝阻",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "rain_stag.stop"
+    },
+    {
+      "id": "rain_stag.lobby.inspect",
+      "position": {
+        "x": -0.471,
+        "y": 6.46,
+        "z": 20.713
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望门外",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "rain_stag.lobby"
+    }
+  ]
+}

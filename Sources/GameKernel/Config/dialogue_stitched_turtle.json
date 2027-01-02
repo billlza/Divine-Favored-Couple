@@ -1,0 +1,126 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "stitched_turtle.path",
+      "lines": [
+        {
+          "id": "stitched_turtle.path.note",
+          "speaker": "归来",
+          "text": "陈怀安打发了霸肌，重新登入游戏。"
+        }
+      ]
+    },
+    {
+      "id": "stitched_turtle.gate",
+      "lines": [
+        {
+          "id": "stitched_turtle.gate.note",
+          "speaker": "针线",
+          "text": "月洞门那边，还是清然做针线的那张桌子。"
+        }
+      ]
+    },
+    {
+      "id": "stitched_turtle.ask",
+      "lines": [
+        {
+          "id": "stitched_turtle.ask.note",
+          "speaker": "师尊",
+          "text": "礼物很合他的心意，只有一件事没看明白。"
+        }
+      ]
+    },
+    {
+      "id": "stitched_turtle.green",
+      "lines": [
+        {
+          "id": "stitched_turtle.green.note",
+          "speaker": "疑惑",
+          "text": "这一圈绿线，绣的难道是锅盖？"
+        }
+      ]
+    },
+    {
+      "id": "stitched_turtle.lower",
+      "lines": [
+        {
+          "id": "stitched_turtle.lower.note",
+          "speaker": "绣纹",
+          "text": "清然低下头，脸上的红晕一直蔓到耳根。"
+        }
+      ]
+    },
+    {
+      "id": "stitched_turtle.reply",
+      "lines": [
+        {
+          "id": "stitched_turtle.reply.note",
+          "speaker": "针脚",
+          "text": "她轻声告诉师尊，自己绣的是一只乌龟。"
+        }
+      ]
+    },
+    {
+      "id": "stitched_turtle.shell",
+      "lines": [
+        {
+          "id": "stitched_turtle.shell.note",
+          "speaker": "龟甲",
+          "text": "陈怀安盯着细看了好一会儿，总算认出一点龟的模样。"
+        }
+      ]
+    },
+    {
+      "id": "stitched_turtle.agree",
+      "lines": [
+        {
+          "id": "stitched_turtle.agree.note",
+          "speaker": "眼拙",
+          "text": "他一本正经地点了头，承认是自己看走了眼。"
+        }
+      ]
+    },
+    {
+      "id": "stitched_turtle.red",
+      "lines": [
+        {
+          "id": "stitched_turtle.red.note",
+          "speaker": "再问",
+          "text": "那龟的头上，还有一抹弯弯的红色。"
+        }
+      ]
+    },
+    {
+      "id": "stitched_turtle.glance",
+      "lines": [
+        {
+          "id": "stitched_turtle.glance.note",
+          "speaker": "红纹",
+          "text": "陈怀安又拿不准了，看着像干辣椒，这又是什么意思？"
+        }
+      ]
+    },
+    {
+      "id": "stitched_turtle.pool",
+      "lines": [
+        {
+          "id": "stitched_turtle.pool.note",
+          "speaker": "荷塘",
+          "text": "沿岸边的小径回到松林。"
+        }
+      ]
+    },
+    {
+      "id": "stitched_turtle.end",
+      "lines": [
+        {
+          "id": "stitched_turtle.end.note",
+          "speaker": "松风",
+          "text": "在山道回头，还能看见月洞门和亭檐。"
+        }
+      ]
+    }
+  ]
+}

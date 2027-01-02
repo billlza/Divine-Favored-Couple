@@ -1,0 +1,166 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "grey_omen.aft",
+      "lines": [
+        {
+          "id": "grey_omen.aft.note",
+          "speaker": "天府区",
+          "text": "过了走廊，可以看清甲板上的人。"
+        }
+      ]
+    },
+    {
+      "id": "grey_omen.pause",
+      "lines": [
+        {
+          "id": "grey_omen.pause.note",
+          "speaker": "意外",
+          "text": "陈怀安见到一位万没想到会在这里遇上的人。"
+        }
+      ]
+    },
+    {
+      "id": "grey_omen.face",
+      "lines": [
+        {
+          "id": "grey_omen.face.note",
+          "speaker": "任小昭",
+          "text": "她叫任小昭，曾经与陈怀安交往，现在已经成了复苏者。"
+        }
+      ]
+    },
+    {
+      "id": "grey_omen.omen",
+      "lines": [
+        {
+          "id": "grey_omen.omen.note",
+          "speaker": "灰气",
+          "text": "一缕灰气在她头上打转。陈怀安认出了这种不祥的征象。"
+        }
+      ]
+    },
+    {
+      "id": "grey_omen.eyes",
+      "lines": [
+        {
+          "id": "grey_omen.eyes.note",
+          "speaker": "回敬",
+          "text": "见他一直看着自己，任小昭翻了个白眼。"
+        }
+      ]
+    },
+    {
+      "id": "grey_omen.travellers",
+      "lines": [
+        {
+          "id": "grey_omen.travellers.note",
+          "speaker": "征兆",
+          "text": "隐世宗门的武学、丹药和升仙柱都可能与这种灰气有关。"
+        }
+      ]
+    },
+    {
+      "id": "grey_omen.come",
+      "lines": [
+        {
+          "id": "grey_omen.come.note",
+          "speaker": "还有故人",
+          "text": "又有人认出了陈怀安。"
+        }
+      ]
+    },
+    {
+      "id": "grey_omen.wang",
+      "lines": [
+        {
+          "id": "grey_omen.wang.note",
+          "speaker": "王德彪",
+          "text": "来人是王家长孙王德彪。天府区果真不大。"
+        }
+      ]
+    },
+    {
+      "id": "grey_omen.bow",
+      "lines": [
+        {
+          "id": "grey_omen.bow.note",
+          "speaker": "一份人情",
+          "text": "猎妖大会上，正是陈怀安将升仙柱的资格让给了他。"
+        }
+      ]
+    },
+    {
+      "id": "grey_omen.ask",
+      "lines": [
+        {
+          "id": "grey_omen.ask.note",
+          "speaker": "王守一",
+          "text": "王守一提议杀了任小昭。"
+        }
+      ]
+    },
+    {
+      "id": "grey_omen.shake",
+      "lines": [
+        {
+          "id": "grey_omen.shake.note",
+          "speaker": "不必",
+          "text": "李清然并不觉得有这个必要。"
+        }
+      ]
+    },
+    {
+      "id": "grey_omen.no",
+      "lines": [
+        {
+          "id": "grey_omen.no.note",
+          "speaker": "同意",
+          "text": "陈怀安也是一样的意思。"
+        }
+      ]
+    },
+    {
+      "id": "grey_omen.hand",
+      "lines": [
+        {
+          "id": "grey_omen.hand.note",
+          "speaker": "抉择",
+          "text": "王守一转向任小昭。"
+        }
+      ]
+    },
+    {
+      "id": "grey_omen.rail",
+      "lines": [
+        {
+          "id": "grey_omen.rail.note",
+          "speaker": "离舟",
+          "text": "王守一将任小昭丢出了飞舟。"
+        }
+      ]
+    },
+    {
+      "id": "grey_omen.expel",
+      "lines": [
+        {
+          "id": "grey_omen.expel.note",
+          "speaker": "无相门",
+          "text": "当初是王德彪带她入门，他表示会将她逐出去。"
+        }
+      ]
+    },
+    {
+      "id": "grey_omen.bowrail",
+      "lines": [
+        {
+          "id": "grey_omen.bowrail.note",
+          "speaker": "平静",
+          "text": "甲板上安静下来。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "unraised_hand.passage",
+      "lines": [
+        {
+          "id": "unraised_hand.passage.note",
+          "speaker": "值守通道",
+          "text": "王守一这几日一直在等前辈出关。"
+        }
+      ]
+    },
+    {
+      "id": "unraised_hand.wait",
+      "lines": [
+        {
+          "id": "unraised_hand.wait.note",
+          "speaker": "零号门前",
+          "text": "王守一守在门口，迟迟拿不定主意。"
+        }
+      ]
+    },
+    {
+      "id": "unraised_hand.pace",
+      "lines": [
+        {
+          "id": "unraised_hand.pace.note",
+          "speaker": "踌躇",
+          "text": "他从这头走到那头，想进去，又怕唐突。"
+        }
+      ]
+    },
+    {
+      "id": "unraised_hand.tray",
+      "lines": [
+        {
+          "id": "unraised_hand.tray.note",
+          "speaker": "灵草",
+          "text": "每天放到门口的灵草都会被收进去。"
+        }
+      ]
+    },
+    {
+      "id": "unraised_hand.door",
+      "lines": [
+        {
+          "id": "unraised_hand.door.note",
+          "speaker": "闭关",
+          "text": "一周过去，他都没有见前辈出来过。"
+        }
+      ]
+    },
+    {
+      "id": "unraised_hand.again",
+      "lines": [
+        {
+          "id": "unraised_hand.again.note",
+          "speaker": "犹豫",
+          "text": "换作前几天，倒还沉得住气。"
+        }
+      ]
+    },
+    {
+      "id": "unraised_hand.tide",
+      "lines": [
+        {
+          "id": "unraised_hand.tide.note",
+          "speaker": "兽潮",
+          "text": "第二波妖兽潮已经出现，攻打宗门的兽潮大多被击退。王守一越等越急。"
+        }
+      ]
+    }
+  ]
+}

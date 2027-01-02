@@ -1,0 +1,146 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "night_dispatch.corridor",
+      "lines": [
+        {
+          "id": "night_dispatch.corridor.note",
+          "speaker": "斩妖司",
+          "text": "走廊的窗上，映出远处楼群的灯光。"
+        }
+      ]
+    },
+    {
+      "id": "night_dispatch.glass",
+      "lines": [
+        {
+          "id": "night_dispatch.glass.note",
+          "speaker": "夜城",
+          "text": "从远处几盏红灯之间，可以看见楼群的轮廓。"
+        }
+      ]
+    },
+    {
+      "id": "night_dispatch.crossing",
+      "lines": [
+        {
+          "id": "night_dispatch.crossing.note",
+          "speaker": "高处",
+          "text": "这里离地面很远，往前走是没有顶棚的一段。"
+        }
+      ]
+    },
+    {
+      "id": "night_dispatch.night",
+      "lines": [
+        {
+          "id": "night_dispatch.night.note",
+          "speaker": "夜幕",
+          "text": "连廊中段有人在向外看。"
+        }
+      ]
+    },
+    {
+      "id": "night_dispatch.ponder",
+      "lines": [
+        {
+          "id": "night_dispatch.ponder.note",
+          "speaker": "陈怀安",
+          "text": "陈怀安笑着摇了摇头。他想到了王守一身上的隐患。"
+        }
+      ]
+    },
+    {
+      "id": "night_dispatch.street",
+      "lines": [
+        {
+          "id": "night_dispatch.street.note",
+          "speaker": "夜色",
+          "text": "要怎么让王守一自己看清升仙的弊端？陈怀安望着夜色，久久没有移开视线。"
+        }
+      ]
+    },
+    {
+      "id": "night_dispatch.pass",
+      "lines": [
+        {
+          "id": "night_dispatch.pass.note",
+          "speaker": "C 省上空",
+          "text": "同一个夜晚，王守一正御剑飞行。"
+        }
+      ]
+    },
+    {
+      "id": "night_dispatch.wind",
+      "lines": [
+        {
+          "id": "night_dispatch.wind.note",
+          "speaker": "飞剑",
+          "text": "脚下的剑改变方向，袍角随后被风带向一旁。"
+        }
+      ]
+    },
+    {
+      "id": "night_dispatch.signal",
+      "lines": [
+        {
+          "id": "night_dispatch.signal.note",
+          "speaker": "传音",
+          "text": "他手上托着一枚传音玉简，正在联系附近的升仙者。"
+        }
+      ]
+    },
+    {
+      "id": "night_dispatch.listen",
+      "lines": [
+        {
+          "id": "night_dispatch.listen.note",
+          "speaker": "王守一",
+          "text": "王守一低头看了看掌中玉简，再抬起头望向前方。"
+        }
+      ]
+    },
+    {
+      "id": "night_dispatch.sky",
+      "lines": [
+        {
+          "id": "night_dispatch.sky.note",
+          "speaker": "城上",
+          "text": "飞剑离开近处，逐渐隐入更远处的夜色。"
+        }
+      ]
+    },
+    {
+      "id": "night_dispatch.rail",
+      "lines": [
+        {
+          "id": "night_dispatch.rail.note",
+          "speaker": "连廊",
+          "text": "从这里可以望见另一头窗内的灯。"
+        }
+      ]
+    },
+    {
+      "id": "night_dispatch.inside",
+      "lines": [
+        {
+          "id": "night_dispatch.inside.note",
+          "speaker": "侧楼",
+          "text": "过了这里，头顶又有了遮挡。"
+        }
+      ]
+    },
+    {
+      "id": "night_dispatch.lights",
+      "lines": [
+        {
+          "id": "night_dispatch.lights.note",
+          "speaker": "楼上",
+          "text": "顺着玻璃窗，走向侧楼的另一头。"
+        }
+      ]
+    }
+  ]
+}

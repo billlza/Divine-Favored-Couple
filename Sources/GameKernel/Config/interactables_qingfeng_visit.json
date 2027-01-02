@@ -1,0 +1,186 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "qingfeng_visit.street.inspect",
+      "position": {
+        "x": 3.713,
+        "y": 4.943,
+        "z": 42.17
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回到门前",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "qingfeng_visit.street"
+    },
+    {
+      "id": "qingfeng_visit.lobby.inspect",
+      "position": {
+        "x": 0.417,
+        "y": 6.46,
+        "z": 27.73
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听厅里动静",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "qingfeng_visit.lobby"
+    },
+    {
+      "id": "qingfeng_visit.desks.inspect",
+      "position": {
+        "x": -0.713,
+        "y": 6.46,
+        "z": 15.317
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "顺过道走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "qingfeng_visit.desks"
+    },
+    {
+      "id": "qingfeng_visit.welcome.inspect",
+      "position": {
+        "x": 0.113,
+        "y": 6.69,
+        "z": 6.73
+      },
+      "radius": 8.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "靠近讲台",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "qingfeng_visit.welcome"
+    },
+    {
+      "id": "qingfeng_visit.praise.inspect",
+      "position": {
+        "x": 0.431,
+        "y": 6.69,
+        "z": 3.417
+      },
+      "radius": 6.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听陈怀安",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "qingfeng_visit.praise"
+    },
+    {
+      "id": "qingfeng_visit.guests.inspect",
+      "position": {
+        "x": 0.717,
+        "y": 6.69,
+        "z": -0.137
+      },
+      "radius": 6.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看客人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "qingfeng_visit.guests"
+    },
+    {
+      "id": "qingfeng_visit.leave.inspect",
+      "position": {
+        "x": 0.731,
+        "y": 6.69,
+        "z": -3.417
+      },
+      "radius": 6.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看桌上",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "qingfeng_visit.leave"
+    },
+    {
+      "id": "qingfeng_visit.medicine.inspect",
+      "position": {
+        "x": 0.713,
+        "y": 6.69,
+        "z": -6.713
+      },
+      "radius": 6.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "凑近药碟",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "qingfeng_visit.medicine"
+    },
+    {
+      "id": "qingfeng_visit.gifts.inspect",
+      "position": {
+        "x": 0.37,
+        "y": 6.69,
+        "z": -10.137
+      },
+      "radius": 6.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿桌边看",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "qingfeng_visit.gifts"
+    },
+    {
+      "id": "qingfeng_visit.door.inspect",
+      "position": {
+        "x": -0.93,
+        "y": 6.46,
+        "z": -16.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "绕过讲台",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "qingfeng_visit.door"
+    },
+    {
+      "id": "qingfeng_visit.bridge.inspect",
+      "position": {
+        "x": 2.317,
+        "y": 6.46,
+        "z": -33.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循灯前行",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "qingfeng_visit.bridge"
+    },
+    {
+      "id": "qingfeng_visit.plants.inspect",
+      "position": {
+        "x": 2.131,
+        "y": 6.46,
+        "z": -47.73
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走到廊外",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "qingfeng_visit.plants"
+    }
+  ]
+}

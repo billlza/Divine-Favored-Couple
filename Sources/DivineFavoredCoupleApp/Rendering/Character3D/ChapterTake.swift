@@ -19,15 +19,29 @@ struct ChapterTake: Decodable, Sendable {
         case peak = "silent_peak"
         case warning = "spirit_sight"
         case meditation = "crystal_crossing"
+        case stitching = "needle_light"
+        case refusal = "grey_omen"
+        case praise = "sword_praise"
+        case embroidery = "stitched_turtle"
         case apology = "held_answer"
         case question = "bait_plan"
+
+        var seated: Bool { self == .meditation || self == .stitching }
 
         func accepts(origin: SIMD3<Float>, facing: Float, count: Int) -> Bool {
             switch self {
             case .question:
                 count == 481 && simd_distance(origin, [4.217, 17.241, -12.417]) < 0.0002 && abs(facing) < 0.0002
+            case .refusal:
+                count == 913 && simd_distance(origin, [-4.831, 3.41, 2.511]) < 0.0002 && abs(facing - 0.241) < 0.0002
+            case .praise:
+                count == 481 && simd_distance(origin, [3.971, 5.243, 41.313]) < 0.0002 && abs(facing - .pi) < 0.0002
+            case .embroidery:
+                count == 481 && simd_distance(origin, [4.108, 1.917, -13.171]) < 0.0002 && abs(facing) < 0.0002
             case .apology:
                 count == 481 && simd_distance(origin, [3.73, 9.855, -13.417]) < 0.0002 && abs(facing) < 0.0002
+            case .stitching:
+                count == 481 && simd_distance(origin, [4.417, 1.998, -13.417]) < 0.0002 && abs(facing) < 0.0002
             case .meditation:
                 count == 481 && simd_distance(origin, [6.017, 18.998, -106.117]) < 0.0002
                     && abs(facing + Float.pi / 2) < 0.0002
@@ -109,13 +123,18 @@ struct ChapterTake: Decodable, Sendable {
         typealias Failure = CangyunRuntimeScene.LoadError
         guard CharacterNativePackage.File.hash(rigData) == rigSHA256,
               clip.name == performance.rawValue, clip.fps == 24,
-              (performance == .meditation) == (costume != nil),
+              performance.seated == (costume != nil),
               performance.accepts(origin: origin, facing: facing, count: clip.frames.count)
         else { throw Failure.invalidAsset }
         let rig = try JSONDecoder().decode(CharacterRigAnimation.self, from: rigData)
         try rig.validate()
         try validatePath(performance)
-        let grip = performance == .warning ? try GripPivots(rig: rig) : nil
+        let grip: GripPivots?
+        switch performance {
+        case .warning: grip = try GripPivots(rig: rig)
+        case .stitching: grip = try GripPivots(rig: rig, action: .sewing(clip.frames[0]))
+        default: grip = nil
+        }
         var lowest = Float.infinity
         for (i, frame) in clip.frames.enumerated() {
             guard frame.count == rig.bones.count else { throw Failure.invalidAsset }
@@ -135,7 +154,7 @@ struct ChapterTake: Decodable, Sendable {
                 }
             }
             let root = frame[0].position
-            if performance == .meditation {
+            if performance.seated {
                 // The seat is fixed throughout. Do not require the standing
                 // root at the end of this take or project her shoes downward.
                 guard simd_distance(root, [0, 0.301, 0]) < 0.0002 else { throw Failure.invalidAsset }
@@ -147,10 +166,30 @@ struct ChapterTake: Decodable, Sendable {
             if performance == .grass && (distance > 0.063 || ((i <= 131 || i >= 292) && distance >= 0.0002)) {
                 throw Failure.invalidAsset
             }
-            if [.reply, .peak, .warning, .question, .apology].contains(performance) && distance >= 0.0002 {
+            if performance == .praise {
+                // Travel is entirely in the hips. Bound the rate in metres per second.
+                guard distance < 0.063, (71..<437).contains(i) || distance < 0.0002,
+                      i == 0 || simd_distance(root, clip.frames[i - 1][0].position) * clip.fps < 0.1
+                else { throw Failure.invalidAsset }
+            }
+            if [.reply, .peak, .warning, .question, .apology, .embroidery, .refusal].contains(performance) && distance >= 0.0002 {
                 throw Failure.invalidAsset
             }
             lowest = min(lowest, root.y)
+        }
+        if performance == .praise {
+            let poses = clip.frames
+            guard poses[114][0].position.x > 0.055, poses[177][0].position.x < -0.047,
+                  poses[249][0].position.x > 0.04, poses[321][0].position.x < -0.034,
+                  poses[321][0].position.z < -0.029 else { throw Failure.invalidAsset }
+        }
+        if performance == .stitching {
+            // A motionless arm would leave the needle floating between pulls.
+            guard let upper = rig.bones.firstIndex(where: { $0.name == "upperarm_R" }),
+                  abs(simd_dot(clip.frames[0][upper].quaternion.vector,
+                               clip.frames[133][upper].quaternion.vector)) < 0.999
+            else { throw Failure.invalidAsset }
+            return
         }
         if performance == .meditation {
             // Require a real change between inspiration and expiration.

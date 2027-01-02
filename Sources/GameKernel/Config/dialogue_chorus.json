@@ -1,0 +1,136 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "chorus.far",
+      "lines": [
+        {
+          "id": "chorus.far.note",
+          "speaker": "暗处",
+          "text": "只有黑暗。远处像是有人在低声说话。"
+        }
+      ]
+    },
+    {
+      "id": "chorus.near",
+      "lines": [
+        {
+          "id": "chorus.near.note",
+          "speaker": "黑影",
+          "text": "四面八方都有影子在动。"
+        }
+      ]
+    },
+    {
+      "id": "chorus.echo",
+      "lines": [
+        {
+          "id": "chorus.echo.note",
+          "speaker": "呼唤",
+          "text": "那些声音听起来都在喊同一个称呼。"
+        }
+      ]
+    },
+    {
+      "id": "chorus.shape",
+      "lines": [
+        {
+          "id": "chorus.shape.note",
+          "speaker": "霸肌",
+          "text": "黑暗中，霸肌抬起了头。"
+        }
+      ]
+    },
+    {
+      "id": "chorus.sound",
+      "lines": [
+        {
+          "id": "chorus.sound.note",
+          "speaker": "王",
+          "text": "声音一遍遍地叫霸肌为王。"
+        }
+      ]
+    },
+    {
+      "id": "chorus.turn",
+      "lines": [
+        {
+          "id": "chorus.turn.note",
+          "speaker": "霸肌",
+          "text": "它的耳朵转向一边，又有声音从另一边传来。"
+        }
+      ]
+    },
+    {
+      "id": "chorus.press",
+      "lines": [
+        {
+          "id": "chorus.press.note",
+          "speaker": "催促",
+          "text": "黑影要它杀掉升仙者，连升仙者背后的存在也不放过。"
+        }
+      ]
+    },
+    {
+      "id": "chorus.master",
+      "lines": [
+        {
+          "id": "chorus.master.note",
+          "speaker": "责问",
+          "text": "它们竟对霸肌成了人类的宠物十分失望。"
+        }
+      ]
+    },
+    {
+      "id": "chorus.tower",
+      "lines": [
+        {
+          "id": "chorus.tower.note",
+          "speaker": "锁妖塔",
+          "text": "它们叫霸肌去锁妖塔，声称能助它成为真正的王。"
+        }
+      ]
+    },
+    {
+      "id": "chorus.who",
+      "lines": [
+        {
+          "id": "chorus.who.note",
+          "speaker": "霸肌",
+          "text": "这些家伙到底是谁？为什么能在它的脑海里说话？"
+        }
+      ]
+    },
+    {
+      "id": "chorus.figure",
+      "lines": [
+        {
+          "id": "chorus.figure.note",
+          "speaker": "黑影",
+          "text": "黑影形貌各异。其中一道长着人脸，身子却是蛇。"
+        }
+      ]
+    },
+    {
+      "id": "chorus.back",
+      "lines": [
+        {
+          "id": "chorus.back.note",
+          "speaker": "暗处",
+          "text": "霸肌仍在打量周围。"
+        }
+      ]
+    },
+    {
+      "id": "chorus.hush",
+      "lines": [
+        {
+          "id": "chorus.hush.note",
+          "speaker": "余音",
+          "text": "再远些，黑影的轮廓就分不清了。"
+        }
+      ]
+    }
+  ]
+}

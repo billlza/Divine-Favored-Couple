@@ -1,0 +1,216 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "unfamiliar_jade.start.inspect",
+      "position": {
+        "x": -2.931,
+        "y": 6.165,
+        "z": 51.37
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿街上楼",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "unfamiliar_jade.start"
+    },
+    {
+      "id": "unfamiliar_jade.inside.inspect",
+      "position": {
+        "x": 1.737,
+        "y": 6.46,
+        "z": 37.17
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看窗边",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "unfamiliar_jade.inside"
+    },
+    {
+      "id": "unfamiliar_jade.training.inspect",
+      "position": {
+        "x": -1.737,
+        "y": 6.46,
+        "z": 23.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "从器械间穿过",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "unfamiliar_jade.training"
+    },
+    {
+      "id": "unfamiliar_jade.wall.inspect",
+      "position": {
+        "x": -0.977,
+        "y": 6.46,
+        "z": 10.73
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "认一认旧墙",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "unfamiliar_jade.wall"
+    },
+    {
+      "id": "unfamiliar_jade.look.inspect",
+      "position": {
+        "x": 0.73,
+        "y": 6.68,
+        "z": 2.173
+      },
+      "radius": 8.13,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看王守一",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "unfamiliar_jade.look"
+    },
+    {
+      "id": "unfamiliar_jade.slips.inspect",
+      "position": {
+        "x": 0.73,
+        "y": 6.68,
+        "z": -1.137
+      },
+      "radius": 7.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看两人手中",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "unfamiliar_jade.slips"
+    },
+    {
+      "id": "unfamiliar_jade.question.inspect",
+      "position": {
+        "x": 0.73,
+        "y": 6.68,
+        "z": -4.437
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听他问话",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "unfamiliar_jade.question"
+    },
+    {
+      "id": "unfamiliar_jade.closer.inspect",
+      "position": {
+        "x": 0.73,
+        "y": 6.68,
+        "z": -7.737
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他靠近",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "unfamiliar_jade.closer"
+    },
+    {
+      "id": "unfamiliar_jade.breath.inspect",
+      "position": {
+        "x": 0.73,
+        "y": 6.68,
+        "z": -11.037
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看玉简上方",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "unfamiliar_jade.breath"
+    },
+    {
+      "id": "unfamiliar_jade.hand.inspect",
+      "position": {
+        "x": 0.73,
+        "y": 6.68,
+        "z": -14.337
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看陈怀安的手",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "unfamiliar_jade.hand"
+    },
+    {
+      "id": "unfamiliar_jade.second.inspect",
+      "position": {
+        "x": 0.73,
+        "y": 6.68,
+        "z": -17.637
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看另一枚",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "unfamiliar_jade.second"
+    },
+    {
+      "id": "unfamiliar_jade.rail.inspect",
+      "position": {
+        "x": 1.713,
+        "y": 6.46,
+        "z": -24.73
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿枪架往前走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "unfamiliar_jade.rail"
+    },
+    {
+      "id": "unfamiliar_jade.stairs.inspect",
+      "position": {
+        "x": -1.617,
+        "y": 6.46,
+        "z": -42.117
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "向外走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "unfamiliar_jade.stairs"
+    },
+    {
+      "id": "unfamiliar_jade.street.inspect",
+      "position": {
+        "x": 0.731,
+        "y": 6.093,
+        "z": -56.13
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走下缓坡",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "unfamiliar_jade.street"
+    }
+  ]
+}

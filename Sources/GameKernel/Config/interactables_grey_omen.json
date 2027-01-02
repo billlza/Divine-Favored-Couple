@@ -1,0 +1,246 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "grey_omen.aft.inspect",
+      "position": {
+        "x": 0,
+        "y": 4.76,
+        "z": 25.113
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "穿过后舱",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "grey_omen.aft"
+    },
+    {
+      "id": "grey_omen.pause.inspect",
+      "position": {
+        "x": -1.071,
+        "y": 4.94,
+        "z": 20.997
+      },
+      "radius": 21.913,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他停住",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "grey_omen.pause"
+    },
+    {
+      "id": "grey_omen.face.inspect",
+      "position": {
+        "x": -1.071,
+        "y": 4.88,
+        "z": 17.427
+      },
+      "radius": 13.717,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "辨认旧人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "grey_omen.face"
+    },
+    {
+      "id": "grey_omen.omen.inspect",
+      "position": {
+        "x": -1.071,
+        "y": 5.141,
+        "z": 14.113
+      },
+      "radius": 11.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看发髻上方",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "grey_omen.omen"
+    },
+    {
+      "id": "grey_omen.eyes.inspect",
+      "position": {
+        "x": -1.071,
+        "y": 4.981,
+        "z": 10.513
+      },
+      "radius": 8.137,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看她的反应",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "grey_omen.eyes"
+    },
+    {
+      "id": "grey_omen.travellers.inspect",
+      "position": {
+        "x": -1.071,
+        "y": 4.881,
+        "z": 6.39
+      },
+      "radius": 6.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循视线望去",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "grey_omen.travellers"
+    },
+    {
+      "id": "grey_omen.come.inspect",
+      "position": {
+        "x": -1.071,
+        "y": 4.727,
+        "z": 3.313
+      },
+      "radius": 6.417,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听甲板上的脚步",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "grey_omen.come"
+    },
+    {
+      "id": "grey_omen.wang.inspect",
+      "position": {
+        "x": -1.071,
+        "y": 4.94,
+        "z": -2.217
+      },
+      "radius": 9.917,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向来人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "grey_omen.wang"
+    },
+    {
+      "id": "grey_omen.bow.inspect",
+      "position": {
+        "x": -1.071,
+        "y": 4.741,
+        "z": -5.197
+      },
+      "radius": 6.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他俯身",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "grey_omen.bow"
+    },
+    {
+      "id": "grey_omen.ask.inspect",
+      "position": {
+        "x": -1.071,
+        "y": 4.932,
+        "z": -9.617
+      },
+      "radius": 6.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向领队",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "grey_omen.ask"
+    },
+    {
+      "id": "grey_omen.shake.inspect",
+      "position": {
+        "x": -1.071,
+        "y": 5.039,
+        "z": -13.073
+      },
+      "radius": 10.131,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看李清然",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "grey_omen.shake"
+    },
+    {
+      "id": "grey_omen.no.inspect",
+      "position": {
+        "x": -1.071,
+        "y": 4.96,
+        "z": -15.61
+      },
+      "radius": 12.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看陈怀安",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "grey_omen.no"
+    },
+    {
+      "id": "grey_omen.hand.inspect",
+      "position": {
+        "x": -1.071,
+        "y": 5.548,
+        "z": -18.741
+      },
+      "radius": 15.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看领队转身",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "grey_omen.hand"
+    },
+    {
+      "id": "grey_omen.rail.inspect",
+      "position": {
+        "x": -1.071,
+        "y": 6.422,
+        "z": -21.78
+      },
+      "radius": 18.137,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向舷外",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "grey_omen.rail"
+    },
+    {
+      "id": "grey_omen.expel.inspect",
+      "position": {
+        "x": -1.071,
+        "y": 6.054,
+        "z": -25.19
+      },
+      "radius": 19.117,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听王德彪表态",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "grey_omen.expel"
+    },
+    {
+      "id": "grey_omen.bowrail.inspect",
+      "position": {
+        "x": 0,
+        "y": 6.121,
+        "z": -27.971
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回身看甲板",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "grey_omen.bowrail"
+    }
+  ]
+}

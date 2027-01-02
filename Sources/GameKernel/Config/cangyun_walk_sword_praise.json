@@ -1,0 +1,33 @@
+{
+  "version": 4,
+  "id": "sword_praise",
+  "spawn": {
+    "x": 0.31,
+    "distance": -64.713
+  },
+  "pavingStartsAt": -60.913,
+  "islands": [
+    {
+      "left": 1.713,
+      "right": 6.57,
+      "near": -53.71,
+      "far": -38.713
+    }
+  ],
+  "roofs": [
+    {
+      "near": -29.6,
+      "far": -15,
+      "height": 8.817
+    }
+  ],
+  "stations": [
+    {"distance": -67, "left": -2.96, "right": 3.3, "height": 5.11, "district": "斩妖司 · 雨帘"},
+    {"distance": -58, "left": -6.4, "right": 9.034, "height": 5.11, "district": "蛛甲 · 来客已去"},
+    {"distance": -37.31, "left": -6.4, "right": 9.034, "height": 5.11, "district": "门庭 · 评剑"},
+    {"distance": -33.17, "left": -1.517, "right": 2.337, "height": 5.11},
+    {"distance": -29, "left": -1.499, "right": 2.421, "height": 5.11, "district": "斩妖司 · 门厅"},
+    {"distance": -22, "left": -2.821, "right": 0.919, "height": 5.11},
+    {"distance": -15, "left": -2.691, "right": 0.729, "height": 5.11}
+  ]
+}

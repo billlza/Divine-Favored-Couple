@@ -819,6 +819,7 @@ struct CharacterUniforms {
     float lidOverride; // negative selects the automatic blink
     uint wearingFaceGuard;
     float4 stageWeights; // brow, speech, composure, presence of a bound face table
+    float lipPress;
 };
 
 /// 光源结构
@@ -840,6 +841,7 @@ struct LightingUniforms {
     float courtLight;
     float awakening;
     float blush;
+    float2 irisTravel;
 };
 
 /// 材质统一变量
@@ -1294,6 +1296,39 @@ inline float3 turnFacialVector(float3 value, float3 rotation) {
     return c * value + s * cross(axis, value) + (1. - c) * axis * dot(axis, value);
 }
 
+// The contour is fitted in the same neutral metres as the closed lip
+// target. Transform the tangent and normal by the derivative and
+// its cofactor so the highlight travels with the vermilion rim.
+inline float2 lipRamp(float lo, float hi, float x) {
+    float u = saturate((x - lo) / (hi - lo));
+    return float2(u*u*(3. - 2.*u), 6.*u*(1. - u)/(hi - lo));
+}
+
+inline void purseLips(FaceKey key, float amount, thread float3& p, thread float3& n, thread float3& t) {
+    // Only the skin carries the composed pose. Teeth and gums share
+    // speech poses, but remain stationary under a closed-lip press.
+    if (amount <= 0. || all(key.composedTravel.xyz == short3(0))) return;
+    float x = abs(p.x), y = p.y - 1.494;
+    if (x >= .036 || abs(y) >= .021 || p.z >= -.089) return;
+    float2 side = lipRamp(.020, .036, x);
+    float2 high = lipRamp(.006, .021, abs(y));
+    float2 depth = lipRamp(.089, .101, -p.z);
+    float2 corner = lipRamp(.004, .021, x);
+    float a = 1. - side.x, b = 1. - high.x;
+    float f = a*b*depth.x*amount;
+    float3 df = amount*float3(-sign(p.x)*side.y*b*depth.x,
+                              -sign(y)*high.y*a*depth.x, -a*b*depth.y);
+    float3 press = float3(-.087*p.x, .00117 - .00531*corner.x, -.00283 + .00147*corner.x);
+    float3 dx = float3(-.087, float2(-.00531, .00147)*corner.y*sign(p.x));
+    float3 u = float3(1,0,0) + f*dx + press*df.x;
+    float3 v = float3(0,1,0) + press*df.y;
+    float3 w = float3(0,0,1) + press*df.z;
+    p += f*press;
+    n = normalize(float3x3(cross(v,w), cross(w,u), cross(u,v))*n);
+    t = float3x3(u,v,w)*t;
+    t = normalize(t - n*dot(t,n));
+}
+
 inline void performFace(FaceKey key, float3 weights, thread float3& position,
                         thread float3& normal, thread float3& tangent) {
     float3 displacement = weights.x * float3(key.browTravel.xyz) +
@@ -1349,12 +1384,13 @@ vertex CharacterVertexOut authoredCharacterVertexShader(
     float3 axisTangent = in.tangent.xyz;
     float shade = in.occlusion;
     bool performing = any(uniforms.stageWeights.xyz > 0.);
-    if (uniforms.stageWeights.w > 0. && (performing || blink > 0.)) {
+    if (uniforms.stageWeights.w > 0. && (performing || blink > 0. || uniforms.lipPress > 0.)) {
         ushort slot = faceSlots[vid];
         if (slot != 0) {
             FaceKey key = faceKeys[slot];
             if (blink > 0.) followLid(key, blink, axisNormal, axisTangent, shade);
             if (performing) performFace(key, uniforms.stageWeights.xyz, rest, axisNormal, axisTangent);
+            if (uniforms.lipPress > 0.) purseLips(key, uniforms.lipPress, rest, axisNormal, axisTangent);
         }
     }
     float4 posed = skin * float4(rest, 1);
@@ -1395,10 +1431,17 @@ vertex CharacterVertexOut authoredCharacterVertexShader(
     out.occlusion = shade;
     out.strandScale = 1;
     out.restX = in.position.x;
-    // Attach the vascular field to the unposed malar pads. Both lobes
-    // fade before the lower eyelid, lips and side hair.
-    float2 pad = (float2(abs(in.position.x), in.position.y) - float2(.039, 1.527)) / float2(.021, .015);
-    out.cheek = exp(-dot(pad,pad)) * smoothstep(.053,.09,-in.position.z);
+    // Use rest coordinates so the warmth follows the cheek and ear
+    // through a bow. The two pads stay clear of the lower lid.
+    float sideFace = abs(in.position.x);
+    float height = in.position.y - 1.524 - .21 * (sideFace - .041);
+    float2 pad = float2((sideFace - .041) / .029, height / .016);
+    float cheek = exp(-dot(pad, pad)) * smoothstep(.044,.089,-in.position.z);
+    cheek *= 1. - smoothstep(1.536, 1.548, in.position.y);
+    float3 ear = (float3(abs(in.position.x), in.position.yz) - float3(.076, 1.535, -.012))
+               / float3(.014, .027, .019);
+    float pinna = exp(-dot(ear, ear)) * smoothstep(.056, .069, abs(in.position.x));
+    out.cheek = max(.63 * cheek, .87 * pinna);
     out.freeLock = guide != 0 ? 1. : 0.;
     if (in.strandOffset != 0 && uniforms.viewportSize.x > 0) {
         float3 side = cross(in.tangent.xyz, in.normal) * in.strandOffset;
@@ -1679,6 +1722,15 @@ inline float2 irisProjection(float2 uv, float3 view, float3 tangent, float3 bita
     return uv + travel * lateral;
 }
 
+// Only the pigment moves. Keep the tear lake, reflections and fitted
+// lid seam on the neutral chart. Limit travel so that the transition
+// to the sclera remains one-to-one even at the steepest gradient.
+inline float2 irisPigment(float2 uv, float2 travel) {
+    float2 shift = travel * (.0023 / max(.0023, length(travel))) / .032;
+    float region = 1. - smoothstep(.221, .427, length(uv - .5));
+    return uv - region * shift;
+}
+
 // Reflection of an extended source on the convex tear film. Elongate
 // the patch along the horizon and integrate it over the pixel footprint.
 inline float tearReflection(float3 ray, float3 light) {
@@ -1784,8 +1836,10 @@ fragment float4 authoredCharacterFragmentShader(
     float vapour = cloudCoverage(in.worldPosition, surface);
     CharacterFootprint point = characterFootprint(in.uv);
     float3 V = normalize(in.viewDirection);
+    float2 wetChart = point.centre;
     if (surface.finish == CharacterFinish::eye) {
-        point.centre = irisProjection(point.centre, V, in.worldTangent, in.worldBitangent);
+        wetChart = irisProjection(point.centre, V, in.worldTangent, in.worldBitangent);
+        point.centre = irisPigment(wetChart, lighting.irisTravel);
     }
     float4 sampleColor = costumeSample(surface, albedoMap, imageSampler, point);
     float coverage;
@@ -1813,9 +1867,9 @@ fragment float4 authoredCharacterFragmentShader(
         // The inner return lies under the tear lake. Resolve it in
         // the same optical chart on the two opposite eyes. Fade the
         // light through the conjunctiva without darkening the iris.
-        float distance = (point.centre.x - .5) * sign(in.restX);
+        float distance = (wetChart.x - .5) * sign(in.restX);
         float recess = smoothstep(.17, .41, abs(distance));
-        float lake = smoothstep(.247, .358, distance) * (1. - smoothstep(.11, .29, abs(point.centre.y - .415)));
+        float lake = smoothstep(.247, .358, distance) * (1. - smoothstep(.11, .29, abs(wetChart.y - .415)));
         float3 surround = mix(float3(1.), float3(.89, .83, .80), recess * cover);
         albedo *= mix(float3(.602, .522, .438), float3(.624, .687, .774), white);
         albedo *= mix(float3(1.), float3(.806, .748, .757), cover);

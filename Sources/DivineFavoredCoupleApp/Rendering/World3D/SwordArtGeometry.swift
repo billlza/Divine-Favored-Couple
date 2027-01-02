@@ -311,6 +311,7 @@ struct SwordArtGeometry {
   /// body it lands on does not hide the blow. Dao One's blow lands in the storm's eye.
   private var contactPoint: V {
     if moment.form == .daoOne { return stormEye }
+    if moment.form == .whiteStag, let centre = moment.curtain { return centre }
     let lens = V(eye.x - moment.target.x, 0, eye.z - moment.target.z)
     let face = simd_length_squared(lens) > 0.0001 ? simd_normalize(lens) : -forward
     return moment.target + up * 1.05 + face * (Self.receiverRadius + 0.05)
@@ -741,6 +742,9 @@ struct SwordArtGeometry {
   }
 
   private mutating func whiteStag(_ mesh: SwordArtBank.Stag) {
+    if let centre = moment.curtain, !moment.connected, moment.afterImpact < 0 {
+      raisedCurtain(centre, beforeImpact: moment.afterImpact)
+    }
     let t = moment.afterRelease
     let impact = strikeTime
     let u = min(1, max(0, t / impact))
@@ -835,22 +839,59 @@ struct SwordArtGeometry {
     }
   }
 
+  /// The receiving swords gather while the rainbow is still in flight.
+  /// The last complete curtain and both split halves use the same world
+  /// centre, even as the observer orbits the two blades.
+  private mutating func raisedCurtain(_ centre: V, beforeImpact: Float) {
+    let level = SwordMoment.ease(0.02, 0.49, moment.seconds)
+    let pressure = SwordMoment.ease(-0.47, -0.017, beforeImpact)
+    let fade = level * (1 - SwordMoment.ease(-0.071, 0, beforeImpact))
+    guard level > 0.01 else { return }
+    let blades = reduced ? 5 : 11
+    for i in 0..<blades {
+      let rank = Float(i) / Float(blades - 1) * 2 - 1
+      let height = 0.973 - 0.197 * rank * rank
+      let span = level * (1.0 - 0.117 * abs(rank))
+      let line = (0...10).map { j -> V in
+        let u = 2 * Float(j) / 10 - 1
+        let fan = rank * (0.681 + 0.137 * u)
+        let depth = -0.19 * rank * rank + 0.157 * pressure * (1 - u * u)
+        return centre + right * fan + up * (u * height * span) + forward * depth
+      }
+      let edge = 0.31 + 0.31 * pressure
+      ribbon(line, width: 0.043, color: V(0.237, 0.49, 0.67), alpha: fade * 0.29, underlay: true)
+      ribbon(line, width: 0.021, color: V(0.617, 0.831, 0.913), alpha: fade * edge)
+    }
+    // Light bends from the centre toward the outer blades. At the
+    // instant of impact this becomes the cut through both halves.
+    for sign: Float in [-1, 1] {
+      for i in 0..<(reduced ? 2 : 5) {
+        let rank = Float(i) / (reduced ? 1 : 4)
+        curtainArc(from: centre, side: sign, rank: rank, age: 0, strength: level * (0.31 + 0.69 * pressure))
+      }
+    }
+  }
+
+  private mutating func curtainArc(from centre: V, side: Float, rank: Float, age: Float, strength: Float) {
+    let run = 1 - exp(-7 * age)
+    let path = (0...10).map { j -> V in
+      let u = Float(j) / 10
+      let distance = 0.05 + u * 0.58 + run * (0.28 + 0.43 * rank)
+      let height = (rank - 0.5) * (0.48 + 0.99 * u) - 3.6 * age * age
+      return centre + right * (side * distance) + up * height - forward * (0.16 * u)
+    }
+    ribbon(path, width: 0.026, color: V(0.53, 0.79, 0.88), alpha: 0.68 * strength)
+  }
+
   /// The two halves of the sword curtain peel away from the hooves.
   /// This belongs to the receiver, so a missed leap leaves no split.
   private mutating func brokenCurtain(age: Float) {
     let fade = 1 - SwordMoment.ease(0.04, 0.34, age)
     guard fade > 0 else { return }
-    let run = 1 - exp(-7 * age)
     for sign: Float in [-1, 1] {
       for i in 0..<(reduced ? 2 : 5) {
         let rank = Float(i) / (reduced ? 1 : 4)
-        let path = (0...10).map { j -> V in
-          let u = Float(j) / 10
-          let side = 0.05 + u * 0.58 + run * (0.28 + 0.43 * rank)
-          let height = (rank - 0.5) * (0.48 + 0.99 * u) - 3.6 * age * age
-          return contactPoint + right * (sign * side) + up * height - forward * (0.16 * u)
-        }
-        ribbon(path, width: 0.026, color: V(0.53, 0.79, 0.88), alpha: 0.68 * fade)
+        curtainArc(from: contactPoint, side: sign, rank: rank, age: age, strength: fade)
       }
     }
   }

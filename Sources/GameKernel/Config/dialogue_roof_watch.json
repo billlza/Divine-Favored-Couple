@@ -1,0 +1,136 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "roof_watch.stairs",
+      "lines": [
+        {
+          "id": "roof_watch.stairs.note",
+          "speaker": "五分钟前",
+          "text": "工地外有座旧楼，外廊可以上到天台。"
+        }
+      ]
+    },
+    {
+      "id": "roof_watch.rail",
+      "lines": [
+        {
+          "id": "roof_watch.rail.note",
+          "speaker": "楼外",
+          "text": "从护栏上方就能看到围挡里的动静。"
+        }
+      ]
+    },
+    {
+      "id": "roof_watch.glass",
+      "lines": [
+        {
+          "id": "roof_watch.glass.note",
+          "speaker": "楼顶",
+          "text": "楼顶居然还有人喝酒。"
+        }
+      ]
+    },
+    {
+      "id": "roof_watch.earlier",
+      "lines": [
+        {
+          "id": "roof_watch.earlier.note",
+          "speaker": "五分钟前",
+          "text": "林灵零独自周旋，观战的人还在喝酒。"
+        }
+      ]
+    },
+    {
+      "id": "roof_watch.eye",
+      "lines": [
+        {
+          "id": "roof_watch.eye.note",
+          "speaker": "天台",
+          "text": "见她使枪，有人称赞她的功法，也有意将她收进宗门。"
+        }
+      ]
+    },
+    {
+      "id": "roof_watch.drink",
+      "lines": [
+        {
+          "id": "roof_watch.drink.note",
+          "speaker": "任无常",
+          "text": "任无常仰头，将杯中烈酒喝了一口。"
+        }
+      ]
+    },
+    {
+      "id": "roof_watch.sect",
+      "lines": [
+        {
+          "id": "roof_watch.sect.note",
+          "speaker": "黑刀门",
+          "text": "别家已经得了好苗子，他认定这回该轮到黑刀门。"
+        }
+      ]
+    },
+    {
+      "id": "roof_watch.advance",
+      "lines": [
+        {
+          "id": "roof_watch.advance.note",
+          "speaker": "废弃工地",
+          "text": "工地里，林灵零仍在独自应战。"
+        }
+      ]
+    },
+    {
+      "id": "roof_watch.sweep",
+      "lines": [
+        {
+          "id": "roof_watch.sweep.note",
+          "speaker": "长枪",
+          "text": "她避开正面，换步扫过身前。"
+        }
+      ]
+    },
+    {
+      "id": "roof_watch.returning",
+      "lines": [
+        {
+          "id": "roof_watch.returning.note",
+          "speaker": "林灵零",
+          "text": "楼顶没有人下来助阵。"
+        }
+      ]
+    },
+    {
+      "id": "roof_watch.road",
+      "lines": [
+        {
+          "id": "roof_watch.road.note",
+          "speaker": "工地",
+          "text": "绕到脚手架下，近看被遗弃的机器。"
+        }
+      ]
+    },
+    {
+      "id": "roof_watch.works",
+      "lines": [
+        {
+          "id": "roof_watch.works.note",
+          "speaker": "脚手架",
+          "text": "被封住的工地里，混凝土墙只浇到一半。"
+        }
+      ]
+    },
+    {
+      "id": "roof_watch.leave",
+      "lines": [
+        {
+          "id": "roof_watch.leave.note",
+          "speaker": "楼外",
+          "text": "转过围挡，从下面也能望见楼顶。"
+        }
+      ]
+    }
+  ]
+}

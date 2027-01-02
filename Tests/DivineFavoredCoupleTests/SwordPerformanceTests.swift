@@ -1322,6 +1322,42 @@ final class SwordPerformanceTests: XCTestCase {
     XCTAssertEqual(contact, Float(form.impactFrame - form.beats.release) / 30, accuracy: 1e-6)
   }
 
+  func testTheKunlunCurtainStandsBeforeTheStagAndSplitsOnTheSamePlane() throws {
+    let play = try swordplay()
+    let action = try XCTUnwrap(play.player.swordActions[SwordForm.whiteStag.rawValue])
+    func arcs(_ t: Float, eye: SIMD3<Float>) throws -> [SIMD3<Float>] {
+      let moment = try XCTUnwrap(RainStag.stroke(at: t))
+      var geometry = SwordArtGeometry(moment: moment, eye: eye, reduced: false)
+      geometry.build(action: action, bank: play.bank, model: matrix_identity_float4x4, liveTip: nil)
+      let ribbon = geometry.vertices.filter { $0.normal.w == 3 && $0.color.xyzForTest == SIMD3(0.53, 0.79, 0.88) }
+      guard ribbon.count.isMultiple(of: 6) else {
+        XCTFail("Partial sword ribbon")
+        return []
+      }
+      // Vertices across the two edges of each strip may face the camera.
+      // Their centre line has to stay nailed to the defending hand.
+      return stride(from: 0, to: ribbon.count, by: 6).map { index in
+        (ribbon[index].position.xyzForTest + ribbon[index+1].position.xyzForTest) / 2
+      }
+    }
+    let near = SIMD3<Float>(0.31, 7.31, 46.13)
+    let opposite = SIMD3<Float>(8.91, 6.71, 47.17)
+    let waiting = try arcs(25.79, eye: near)
+    XCTAssertEqual(waiting.count, 100)
+    let other = try arcs(26.43, eye: opposite)
+    let impact = try arcs(26.5, eye: near)
+    XCTAssertEqual(impact.count, waiting.count)
+    XCTAssertEqual(other.count, waiting.count)
+    for (a, b) in zip(waiting, other) { XCTAssertLessThan(simd_distance(a,b), 0.0001) }
+    for (a, b) in zip(impact, waiting) { XCTAssertLessThan(simd_distance(a,b), 0.0001) }
+    let split = try arcs(26.63, eye: near)
+    XCTAssertEqual(split.count, waiting.count)
+    for (a, b) in zip(impact, split) {
+      XCTAssertGreaterThan(abs(b.x - RainStag.target.x), abs(a.x - RainStag.target.x) + 0.14)
+    }
+    XCTAssertTrue(try arcs(26.91, eye: opposite).isEmpty)
+  }
+
   func testTheStagsCurtainSplitsOnContactAndFadesIndependentlyOfTheHeldPose() throws {
     let play = try swordplay()
     let t = Float(SwordForm.whiteStag.impactFrame) / 30

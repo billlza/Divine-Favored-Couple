@@ -733,6 +733,10 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         base *= clamp(.33 + .68 * flecks + .61 * strata + .43 * vein + .16 * outcrop, .37, 1.30);
     }
     JourneySurface kind = JourneySurface(uint(mat.emission.w));
+    if (kind == JourneySurface::medicineDregs) {
+        float scorched = furnaceScorch(f.region.event.w);
+        base *= mix(float3(1.), float3(.077,.061,.041), scorched);
+    }
     if (kind == JourneySurface::mountain || kind == JourneySurface::alpine || kind == JourneySurface::basalt) {
         float3 colour = journeyRidge(kind, v.world, n, base);
         if (kind == JourneySurface::mountain) {
@@ -920,7 +924,29 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         if (kind == JourneySurface::nephrite) {
             radiance = nephriteBody(radiance, v.uv, abs(uvDx) + abs(uvDy), dot(n,V));
         }
-        if (kind == JourneySurface::polished || kind == JourneySurface::nephrite) {
+        if (kind == JourneySurface::calledShade) {
+            radiance = callingShadow(radiance, v.uv, n, V, f.region.event.w);
+        }
+        if (kind == JourneySurface::inkEcho) {
+            radiance = reflectedVoices(radiance, v.world.xz-f.region.event.xz, f.region.event.w,
+                                      footprint, saturate(dot(n,V)));
+        }
+        if (kind == JourneySurface::medicineDregs) {
+            float3 p = (v.world - f.region.event.xyz) * 313.;
+            float grain = journeyNoise(p.xz + .83*p.y);
+            float ash = smoothstep(.69,.913,grain) * furnaceScorch(f.region.event.w);
+            radiance = radiance * (.431 + .713*grain) + ash * float3(.091,.053,.031);
+        }
+        if (kind == JourneySurface::soulMirror) {
+            constexpr sampler chamber(filter::linear, mip_filter::linear, address::clamp_to_edge);
+            float2 uv = v.uv - .5;
+            // Bend only the interior. The rim coincides with the plane
+            // used for clipping the scene and must not slide off the bezel.
+            float2 feed = .5 + uv * (.953 + .188 * dot(uv, uv));
+            float3 reflection = walkRadiance(albedo.sample(chamber, feed, gradient2d(uvDx,uvDy)).rgb);
+            radiance = soulMirrorLight(v.uv, abs(uvDx) + abs(uvDy), reflection, radiance, n, V, L);
+        }
+        if (kind == JourneySurface::polished || kind == JourneySurface::nephrite || kind == JourneySurface::soulMirror) {
             radiance += journeyPolish(v.world, n, V, rough, f.region) * (1. - v.ambientOcclusion);
         }
         if (kind == JourneySurface::cityPane) {
@@ -944,6 +970,30 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
         if (kind == JourneySurface::alloy) {
             float3 environment = sky.sample(panorama,dawnUV(reflection),level(3)).rgb;
             radiance = journeyAlloy(base,v.world,n,V,light,L,environment*f.region.sky.xyz,visible,rough);
+        }
+        if ((kind == JourneySurface::rainSlab || kind == JourneySurface::rainCourt) && n.y > .67) {
+            auto film = RainFilm::puddle(v.world.xz, f.eyeTime.w, footprint);
+            float3 normal = normalize(float3(film.slope.x,1.,film.slope.y));
+            float grazingFilm = RainFilm::fresnel(dot(normal,V));
+            float3 wet = radiance * (.53 + .26*film.grain) * (1.-.31*film.mask);
+            float3 reflected;
+            if (kind == JourneySurface::rainSlab && f.water.w > 0.) {
+                // Only the upper plane is level with the fight. Keep the
+                // fallback on the lower car park out of this projection.
+                constexpr sampler sheet(filter::linear, mip_filter::linear, address::clamp_to_edge);
+                float4 clip = f.projection * float4(v.world,1);
+                float2 uv = .5 + float2(.5,-.5) * f.water.y * clip.xy / max(clip.w,.001);
+                float2 slope = (f.projection * float4(normal.x,0.,normal.z,0.)).xy;
+                uv += clamp(slope * float2(.19,-.19),float2(-.041),float2(.041));
+                float mip = .53 + 2.03*(1.-film.mask) + 1.27*smoothstep(.013,.11,footprint);
+                reflected = walkRadiance(albedo.sample(sheet,uv,level(mip)).rgb);
+            } else {
+                float3 ray = reflect(-V,normal);
+                reflected = sky.sample(panorama,dawnUV(ray),level(4.3-1.71*film.mask)).rgb;
+            }
+            float reflectionWeight = (.17 + .83 * film.mask) * (.053 + .877 * grazingFilm);
+            float3 shimmer = min(reflected,float3(4.7)) * float3(.91,.963,1.);
+            radiance = mix(wet, shimmer, reflectionWeight);
         }
         if (kind == JourneySurface::water || lake || pool) {
             if (stream) {
@@ -1070,6 +1120,17 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
             opacity = front.w;
             radiance = front.rgb;
         }
+        if (kind == JourneySurface::greyOmen) {
+            float4 coil = circlingVapour(v.world - f.region.event.xyz, v.normal, -V, f.region.event.w);
+            opacity = coil.a;
+            radiance = coil.rgb;
+        }
+        if (kind == JourneySurface::medicineFire || kind == JourneySurface::furnaceSmoke) {
+            float4 plume = furnaceColumn(v.world - f.region.event.xyz, v.normal, -V, f.region.event.w,
+                                         kind == JourneySurface::furnaceSmoke, f.region.impactLight.w);
+            opacity = plume.a;
+            radiance = plume.rgb;
+        }
         if (kind == JourneySurface::cinderFire) {
             float4 flame = cinderLight(v.uv, v.world, f.region.event.w);
             opacity = flame.w;
@@ -1133,6 +1194,8 @@ fragment float4 walkSurfaceFragment(WalkVertex v [[stage_in]], constant WalkFram
             || kind == JourneySurface::starCurrent || kind == JourneySurface::starCloud || kind == JourneySurface::spiritSight
             || kind == JourneySurface::cinderCore || kind == JourneySurface::cinderFire || kind == JourneySurface::splinter
             || kind == JourneySurface::formationEdge || kind == JourneySurface::leechRoot
+            || kind == JourneySurface::medicineFire || kind == JourneySurface::furnaceSmoke
+            || kind == JourneySurface::greyOmen
             || kind == JourneySurface::hush || kind == JourneySurface::firePalm || kind == JourneySurface::cinderWake
             || kind == JourneySurface::swordWall || kind == JourneySurface::flyingEarth
             || kind == JourneySurface::riteSmoke) return float4(walkDisplay(scene), opacity);

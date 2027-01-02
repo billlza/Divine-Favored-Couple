@@ -1,0 +1,141 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "sword_praise.remains.inspect",
+      "position": {
+        "x": -0.137,
+        "y": 6.46,
+        "z": 60.317
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望蛛甲",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sword_praise.remains"
+    },
+    {
+      "id": "sword_praise.bruises.inspect",
+      "position": {
+        "x": 1.137,
+        "y": 6.46,
+        "z": 55.313
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看空出的石台",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sword_praise.bruises"
+    },
+    {
+      "id": "sword_praise.pair.inspect",
+      "position": {
+        "x": 1.137,
+        "y": 6.54,
+        "z": 51.917
+      },
+      "radius": 10.131,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向师徒",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sword_praise.pair"
+    },
+    {
+      "id": "sword_praise.sway.inspect",
+      "position": {
+        "x": 1.137,
+        "y": 6.42,
+        "z": 48.517
+      },
+      "radius": 7.313,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看她换脚承重",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sword_praise.sway"
+    },
+    {
+      "id": "sword_praise.explain.inspect",
+      "position": {
+        "x": 1.137,
+        "y": 6.727,
+        "z": 45.117
+      },
+      "radius": 5.717,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听她分说",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sword_praise.explain"
+    },
+    {
+      "id": "sword_praise.wait.inspect",
+      "position": {
+        "x": 1.137,
+        "y": 6.727,
+        "z": 41.717
+      },
+      "radius": 5.717,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向陈怀安",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sword_praise.wait"
+    },
+    {
+      "id": "sword_praise.ask.inspect",
+      "position": {
+        "x": 1.137,
+        "y": 6.727,
+        "z": 38.317
+      },
+      "radius": 6.371,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听她追问",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sword_praise.ask"
+    },
+    {
+      "id": "sword_praise.still.inspect",
+      "position": {
+        "x": 0.917,
+        "y": 6.541,
+        "z": 34.917
+      },
+      "radius": 7.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "在门边回望",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sword_praise.still"
+    },
+    {
+      "id": "sword_praise.door.inspect",
+      "position": {
+        "x": -0.713,
+        "y": 6.46,
+        "z": 23.317
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回到门内",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "sword_praise.door"
+    }
+  ]
+}

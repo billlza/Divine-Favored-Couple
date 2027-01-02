@@ -1,0 +1,126 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "qingfeng_visit.street",
+      "lines": [
+        {
+          "id": "qingfeng_visit.street.note",
+          "speaker": "斩妖司",
+          "text": "从门庭沿坡道向上，穿过正中的门厅。"
+        }
+      ]
+    },
+    {
+      "id": "qingfeng_visit.lobby",
+      "lines": [
+        {
+          "id": "qingfeng_visit.lobby.note",
+          "speaker": "门里",
+          "text": "会议厅里，有人正同清丰门的升仙者说话。"
+        }
+      ]
+    },
+    {
+      "id": "qingfeng_visit.desks",
+      "lines": [
+        {
+          "id": "qingfeng_visit.desks.note",
+          "speaker": "会议厅",
+          "text": "前面传来的是陈怀安的声音。"
+        }
+      ]
+    },
+    {
+      "id": "qingfeng_visit.welcome",
+      "lines": [
+        {
+          "id": "qingfeng_visit.welcome.note",
+          "speaker": "清丰门",
+          "text": "陈怀安和升仙者说到现在，前后还不到半小时。"
+        }
+      ]
+    },
+    {
+      "id": "qingfeng_visit.praise",
+      "lines": [
+        {
+          "id": "qingfeng_visit.praise.note",
+          "speaker": "陈怀安",
+          "text": "说起清丰门，他把能想到的溢美之词都用上了。"
+        }
+      ]
+    },
+    {
+      "id": "qingfeng_visit.guests",
+      "lines": [
+        {
+          "id": "qingfeng_visit.guests.note",
+          "speaker": "升仙者",
+          "text": "一番话说下来，清丰门的几位升仙者个个喜上眉梢。"
+        }
+      ]
+    },
+    {
+      "id": "qingfeng_visit.leave",
+      "lines": [
+        {
+          "id": "qingfeng_visit.leave.note",
+          "speaker": "回礼",
+          "text": "他们留下了一批自认为不错的修行资源。"
+        }
+      ]
+    },
+    {
+      "id": "qingfeng_visit.medicine",
+      "lines": [
+        {
+          "id": "qingfeng_visit.medicine.note",
+          "speaker": "回春丹",
+          "text": "摊开的手掌上托着一只小碟，里面有一颗回春丹。"
+        }
+      ]
+    },
+    {
+      "id": "qingfeng_visit.gifts",
+      "lines": [
+        {
+          "id": "qingfeng_visit.gifts.note",
+          "speaker": "回礼",
+          "text": "来时还空着的桌子，转眼间便摆满了东西。"
+        }
+      ]
+    },
+    {
+      "id": "qingfeng_visit.door",
+      "lines": [
+        {
+          "id": "qingfeng_visit.door.note",
+          "speaker": "侧门",
+          "text": "走过讲台的另一侧，便是通往连廊的侧门。"
+        }
+      ]
+    },
+    {
+      "id": "qingfeng_visit.bridge",
+      "lines": [
+        {
+          "id": "qingfeng_visit.bridge.note",
+          "speaker": "连廊",
+          "text": "一边是会议厅，另一边通往侧楼。"
+        }
+      ]
+    },
+    {
+      "id": "qingfeng_visit.plants",
+      "lines": [
+        {
+          "id": "qingfeng_visit.plants.note",
+          "speaker": "廊外",
+          "text": "走出室内，可以望见窗边的一排树。"
+        }
+      ]
+    }
+  ]
+}

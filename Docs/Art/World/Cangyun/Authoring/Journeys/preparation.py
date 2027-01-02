@@ -93,7 +93,7 @@ def prepare(m, rng):
             obj["ambient_cycle"] = True
 
 
-def kitchen_portrait(seconds, small):
+def kitchen_portrait(seconds, small, *, delivery=None):
     from dataclasses import replace
 
     from court_dress import lashes, lip_colour
@@ -147,6 +147,11 @@ def kitchen_portrait(seconds, small):
         blink = (
             (1.836, 5.741, 10.671, 15.031) if small else (2.711, 6.773, 9.491, 14.171)
         )
+        if delivery is not None:
+            from speaking import act
+
+            phrases, brows = delivery
+            act(actor, neck, seconds, name, phrases, brows, astonished=True)
         actor.attach(neck, eyes(blink, seconds))
         lashes(actor)
 

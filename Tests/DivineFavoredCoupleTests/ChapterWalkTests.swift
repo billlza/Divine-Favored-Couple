@@ -1878,17 +1878,21 @@ final class ChapterWalkTests: XCTestCase {
             try verifyDeskMirror(scene: scene, state: state, route: route, present: present)
         } else if id == .yaochiGarden {
             try verifyDressingMirror(scene: scene, state: state, route: route, present: present)
+        } else if id == .quietMirror {
+            try verifyYangMirror(scene: scene, state: state, route: route, present: present)
         } else if id == .bloodKiln {
             try verifyBroadcast(scene: scene, state: state, route: route, present: present)
         } else {
             XCTAssertNil(scene.mirror)
         }
-        XCTAssertEqual(scene.daylight.seatedVertices != nil, id == .crystalCrossing)
+        XCTAssertEqual(scene.daylight.seatedVertices != nil, id == .crystalCrossing || id == .needleLight)
         if id == .deadSite {
             try verifySearch(scene: scene, state: state, route: route, present: present)
         }
         if id == .mountainPatrol || id == .dragonLake || id == .quietReply || id == .spiritSight {
             try verifyRiver(scene: scene, state: state, route: route, present: present)
+        } else if id == .rainStag || id == .swordPraise {
+            try verifyWetStone(scene: scene, state: state, route: route, present: present)
         } else {
             XCTAssertNil(scene.river)
         }
@@ -2163,6 +2167,71 @@ final class ChapterWalkTests: XCTestCase {
         XCTAssertLessThan(drift, 8)
     }
 
+    /// Change only the reflected scene, with the daylight, observer and
+    /// animation clock held fixed. The backing alone must not pass as a mirror.
+    private func verifyYangMirror(scene: CangyunRuntimeScene, state: RenderState,
+                                  route: CangyunWalkRoute, present: Present) throws {
+        let mirror = try XCTUnwrap(scene.mirror)
+        guard case .wrist(let lens) = mirror.source else { return XCTFail("Missing wrist mirror") }
+        let motion = try XCTUnwrap(scene.daylight.motion)
+        XCTAssertEqual(motion.tracks[lens.track].name, "Baiyu | arm -1 | wrist")
+        XCTAssertEqual(lens.radius, 0.117, accuracy: 0.00001)
+        let control = CangyunRuntimeScene(
+            walkway: route, vertices: scene.vertices, indices: scene.indices,
+            materials: scene.materials, parts: scene.parts, batches: scene.batches,
+            hasTrainingDummy: scene.hasTrainingDummy, daylight: scene.daylight,
+            inspections: scene.inspections, mirror: nil, faceGuard: scene.faceGuard,
+            morph: scene.morph, river: scene.river, lamp: scene.lamp)
+        let visitor = try placed((0.31, 16.43, 1.571, 0), on: route)
+        let figure = visitor.prepareCharacter(in: state, scene: scene, time: 3, seconds: 0)
+        var light = state.godRayState
+        light.enabled = false
+        let camera = try XCTUnwrap(scene.inspections["quiet_mirror.mirror"]?.reference)
+        var cue = ChapterPerformance(route: .quietMirror)
+        cue.advance(distance: 16.43, seconds: 1)
+        cue.advance(distance: 16.43, seconds: 11.75)
+        func render(_ world: CangyunRuntimeScene, _ label: String, _ offset: Float) throws -> [UInt8] {
+            let eye = camera.eye + SIMD3(offset, 0, 0)
+            let view = CameraPose(eye: eye, target: camera.target, fieldOfView: camera.fieldOfView)
+            let frame = WorldFrame(ordinal: 697, interval: 1.0/60, ambienceSeconds: 0, ambienceTime: 3,
+                                   figure: figure, camera: view, projection: .outdoor, scene: world,
+                                   godRays: light, reduceMotion: false, performance: cue)
+            let cast = JourneyActor(motion: motion, morph: scene.morph, frame: frame, sun: scene.daylight.direction)
+            let frustum = WalkFrustum(try frame.viewProjection(aspect: 1.6))
+            XCTAssertTrue(mirror.visible(in: frustum, actor: cast, eye: eye))
+            XCTAssertFalse(mirror.visible(in: frustum, actor: nil, eye: eye))
+            let pose = cast.pose[lens.track]
+            let capture = try XCTUnwrap(lens.view(from: eye, pose: pose))
+            XCTAssertNil(lens.view(from: capture.eye, pose: pose))
+            XCTAssertNil(mirror.interiorFrame(for: frame))
+            return try present(frame, "Yang_" + label, nil)
+        }
+        let live = try render(scene, "lift", 0)
+        let blank = try render(control, "back", 0)
+        let slide = try render(scene, "turn", 0.19)
+        let repeatLive = try render(scene, "hold", 0)
+        var changed = 0, parallax = 0, spill = 0, drift = 0
+        for y in 0..<100 {
+            for x in 0..<160 {
+                let square = (x-80)*(x-80) + (y-50)*(y-50)
+                let offset = 4 * (160*y+x)
+                func differs(_ other: [UInt8]) -> Bool {
+                    (offset..<(offset+3)).contains { abs(Int(live[$0]) - Int(other[$0])) > 6 }
+                }
+                if square < 15*15 {
+                    if differs(blank) { changed += 1 }
+                    if differs(slide) { parallax += 1 }
+                } else if square > 38*38 && differs(blank) { spill += 1 }
+                if differs(repeatLive) { drift += 1 }
+            }
+        }
+        print("Yang mirror · reflected", changed, "parallax", parallax, "spill", spill, "drift", drift)
+        XCTAssertGreaterThan(changed, 400)
+        XCTAssertGreaterThan(parallax, 190)
+        XCTAssertLessThan(spill, 8)
+        XCTAssertLessThan(drift, 8)
+    }
+
     /// Hold the pose, lighting, gimbal and clock fixed. Only the host's
     /// face changes. Its silhouette must be visible in the monitor even
     /// though the host himself is behind the inspection camera.
@@ -2251,6 +2320,17 @@ final class ChapterWalkTests: XCTestCase {
         let fullCount = try XCTUnwrap(motion.tracks.first).samples.count
         let expected = frames ?? (0...(fullCount - 1))
         let count = expected.count
+        // Successive takes run in the same play session. Preserve the recording
+        // so an extra landing on restore or repeat fails at its first tick.
+        let steps: [ChapterPerformance.Sound] = [
+            .deckLeft, .deckRight, .deckLeft, .deckRight, .deckLeft, .deckRight, .deckLeft, .deckRight, .deckLeft
+        ]
+        let earlier: [ChapterPerformance.Sound] = switch (route.id, expected.lowerBound) {
+        case (.rainStag, 360): [.landing, .landing, .landing, .landing]
+        case (.greyOmen, 432): steps
+        default: []
+        }
+        XCTAssertEqual(sounds.effects, earlier)
         func tick() throws -> WorldFrame {
             try XCTUnwrap(spectator.runFrame(interval: 1.0 / 24, focus: .playing))
         }
@@ -2321,9 +2401,34 @@ final class ChapterWalkTests: XCTestCase {
                     XCTAssertEqual(try XCTUnwrap(actress.eyelids), pose.eyes, accuracy: 0.0001)
                     XCTAssertEqual(actress.awakening, pose.pressure, accuracy: 0.0001)
                 }
+                if route.id == .greyOmen {
+                    let tick = index + expected.lowerBound
+                    let expectedSteps = [323, 334, 345, 356, 367, 378, 389, 400, 411].prefix { $0 <= tick }
+                    XCTAssertEqual(sounds.effects, Array(steps.prefix(expectedSteps.count)))
+                    XCTAssertTrue(frame.showsHeroine)
+                    XCTAssertEqual(frame.figure.position, try XCTUnwrap(motion.heroine).origin)
+                }
+                if route.id == .rainStag {
+                    let tick = index + expected.lowerBound
+                    var history = [90, 96, 103, 111].filter { $0 <= tick }.map { _ in ChapterPerformance.Sound.landing }
+                    if tick >= 606 { history.append(.whiteStag) }
+                    XCTAssertEqual(sounds.effects, history)
+                    XCTAssertTrue(frame.showsHeroine)
+                    if (606...651).contains(tick) {
+                        let move = try XCTUnwrap(frame.figure.chapterStroke)
+                        XCTAssertEqual(move.form, .whiteStag)
+                        XCTAssertEqual(move.connected, tick >= 636)
+                        XCTAssertEqual(move.origin, RainStag.origin)
+                        XCTAssertEqual(move.target, RainStag.target)
+                    } else {
+                        XCTAssertNil(frame.figure.chapterStroke)
+                    }
+                }
                 if route.id == .yaochiCell {
                     let expected = [233, 249].filter { $0 <= index }
                     XCTAssertEqual(sounds.effects, expected.map { _ in .summons })
+                } else if route.id == .closedWeek {
+                    XCTAssertEqual(sounds.effects, index < 270 ? [] : [.knuckles])
                 }
                 let camera = frame.camera
                 _ = try frame.viewProjection(aspect: 1.6)
@@ -2349,7 +2454,14 @@ final class ChapterWalkTests: XCTestCase {
         if route.id == .swordTomb { XCTAssertGreaterThan(largestShift, 0.04) }
         XCTAssertLessThan(largestShift, 0.14)
         XCTAssertGreaterThan(smallestDot, 0.988)
-        XCTAssertEqual(sounds.effects, route.id == .yaochiCell ? [.summons, .summons] : [])
+        let expectedEffects: [ChapterPerformance.Sound] = switch route.id {
+        case .yaochiCell: [.summons, .summons]
+        case .closedWeek: [.knuckles]
+        case .rainStag: expected.lowerBound == 0 ? [.landing, .landing, .landing, .landing] : [.whiteStag]
+        case .greyOmen: expected.lowerBound == 0 ? steps : []
+        default: []
+        }
+        XCTAssertEqual(sounds.effects, earlier + expectedEffects)
         print("Replay", route.id.rawValue, count, "poses, max travel", largestShift, "min gaze dot", smallestDot)
         XCTAssertTrue(spectator.startReplay())
         XCTAssertEqual(try tick().camera, first)
@@ -2374,7 +2486,7 @@ final class ChapterWalkTests: XCTestCase {
         guard case .portrait(let track) = mirror.source else { return XCTFail("Expected the hand glass") }
         let motion = try XCTUnwrap(scene.daylight.motion)
         XCTAssertNil(mirror.room)
-        let lens = try XCTUnwrap(scene.inspections["ascension_desk.portrait"])
+        let lens = try XCTUnwrap(scene.inspections["ascension_desk.portrait"]?.reference)
         var stage = try placed((0, 16.1, 0, 0), on: route)
         var light = state.godRayState
         light.enabled = false
@@ -2461,7 +2573,7 @@ final class ChapterWalkTests: XCTestCase {
         let interior = try XCTUnwrap(mirror.room)
         XCTAssertEqual(interior.route, .soulRoom)
         XCTAssertNil(interior.mirror)
-        let lens = try XCTUnwrap(scene.inspections["gate_mirror.silent"])
+        let lens = try XCTUnwrap(scene.inspections["gate_mirror.silent"]?.reference)
         var stage = try placed((0, 13.2, 0, 0), on: route)
         var light = state.godRayState
         light.enabled = false
@@ -2518,7 +2630,7 @@ final class ChapterWalkTests: XCTestCase {
     private func verifySearch(scene: CangyunRuntimeScene, state: RenderState,
                               route: CangyunWalkRoute, present: Present) throws {
         let lamp = try XCTUnwrap(scene.lamp)
-        let fog = try XCTUnwrap(scene.inspections["dead_site.mist"])
+        let fog = try XCTUnwrap(scene.inspections["dead_site.mist"]?.reference)
         let motion = try XCTUnwrap(scene.daylight.motion)
         XCTAssertEqual(motion.tracks[lamp.track].name, "Chen | hold")
         let control = CangyunRuntimeScene(
@@ -2565,6 +2677,62 @@ final class ChapterWalkTests: XCTestCase {
         XCTAssertLessThan(drift, 10)
     }
 
+    /// Sample the same cold courtyard with the reflection, without its
+    /// native character and without any reflection. The woman above the
+    /// plane is still drawn in all three views.
+    private func verifyWetStone(scene: CangyunRuntimeScene, state: RenderState,
+                                route: CangyunWalkRoute, present: Present) throws {
+        let film = try XCTUnwrap(scene.river)
+        XCTAssertTrue(film.reflectsHeroine)
+        XCTAssertEqual(film.level, RainStag.origin.y, accuracy: 0.0002)
+        var extent = WalkBounds()
+        extent.include([1.72, film.level, 38.718])
+        extent.include([6.563, film.level, 53.705])
+        let background = try RiverReflection(bounds: extent, device: film.image.device, format: film.image.pixelFormat)
+        func sceneWith(_ surface: RiverReflection?) -> CangyunRuntimeScene {
+            CangyunRuntimeScene(walkway: route, vertices: scene.vertices, indices: scene.indices,
+                materials: scene.materials, parts: scene.parts, batches: scene.batches,
+                hasTrainingDummy: scene.hasTrainingDummy, daylight: scene.daylight, inspections: scene.inspections,
+                mirror: scene.mirror, faceGuard: scene.faceGuard, morph: scene.morph, river: surface, lamp: scene.lamp)
+        }
+        let stage = try placed((0.137, -42.731, 1.571, 0), on: route)
+        let eye: SIMD3<Float> = [route.id == .rainStag ? 4.731 : 2.137, 5.791, 44.317]
+        let camera = CameraPose(eye: eye, target: [3.971, 5.441, 41.337], fieldOfView: 59)
+        var light = state.godRayState
+        light.enabled = false
+        func photograph(_ subject: CangyunRuntimeScene, _ mark: String) throws -> [UInt8] {
+            let figure = stage.prepareCharacter(in: state, scene: scene, time: 4.73, seconds: 0)
+            let frame = WorldFrame(ordinal: 31, interval: 1.0 / 60, ambienceSeconds: 0, ambienceTime: 4.73,
+                                   figure: figure, camera: camera, projection: .outdoor, scene: subject,
+                                   godRays: light, reduceMotion: false, performance: stage.performance)
+            XCTAssertTrue(frame.showsHeroine)
+            return try present(frame, "Rain_" + route.id.rawValue + "_" + mark, nil)
+        }
+        let first = try photograph(scene, "film")
+        let off = try photograph(sceneWith(nil), "sky")
+        let unoccupied = try photograph(sceneWith(background), "empty")
+        let last = try photograph(scene, "repeat")
+        func changed(_ pixels: [UInt8], rows: Range<Int>) -> Int {
+            var count = 0
+            for row in rows {
+                for col in 2..<158 {
+                    let i = 4 * (row * 160 + col)
+                    if abs(Int(first[i + 1]) - Int(pixels[i + 1])) > 3 { count += 1 }
+                }
+            }
+            return count
+        }
+        let reflected = changed(off, rows: 53..<100)
+        let actress = changed(unoccupied, rows: 53..<100)
+        let spill = changed(unoccupied, rows: 0..<39)
+        let drift = changed(last, rows: 0..<100)
+        print(route.id.rawValue, "· film", reflected, "· Qingran", actress, "· spill", spill, "· repeat", drift)
+        XCTAssertGreaterThan(reflected, 280)
+        XCTAssertGreaterThan(actress, 40)
+        XCTAssertLessThan(spill, 10)
+        XCTAssertLessThan(drift, 10)
+    }
+
     /// A control with the same time, sky and camera isolates the river
     /// draw. The dry strip above the channel must not sample its reflection.
     private func verifyRiver(scene: CangyunRuntimeScene, state: RenderState,
@@ -2598,7 +2766,7 @@ final class ChapterWalkTests: XCTestCase {
         default:
             return XCTFail("Missing reflection control for \(route.id)")
         }
-        let camera = try XCTUnwrap(scene.inspections[inspection])
+        let camera = try XCTUnwrap(scene.inspections[inspection]?.reference)
         let stage = try placed(viewpoint, on: route)
         if route.id == .dragonLake { XCTAssertEqual(stage.performance.age, 15.5) }
         let control = CangyunRuntimeScene(
@@ -2643,7 +2811,7 @@ final class ChapterWalkTests: XCTestCase {
         if route.id == .quietReply {
             // The downward view contains only water. Turn the same scene
             // toward the gallery to measure a truly dry strip above it.
-            let gallery = try XCTUnwrap(scene.inspections["quiet_reply.reply"])
+            let gallery = try XCTUnwrap(scene.inspections["quiet_reply.reply"]?.reference)
             let off = try present(draw(control, from: gallery), "Pond_galleryOff", nil)
             let on = try present(draw(scene, from: gallery), "Pond_galleryOn", nil)
             dry = different(off, reference: on, rows: 0..<32)
@@ -2901,6 +3069,18 @@ final class ChapterWalkTests: XCTestCase {
         .qingyun: Sequence(start: (0, 9.8, 0, 0.1), seconds: 6, walk: 0...2.3),
         .jiange: Sequence(start: (-4.63, -44.9, 0, 0.085), seconds: 9, walk: 0...8.9),
         .wetland: Sequence(start: (0, -5, 0, 0.014), seconds: 8, walk: 0...7.9),
+        .skyBarge: Sequence(start: (0.073, -16.17, -0.061, 0.031), seconds: 44, walk: 0...40.931,
+                            pans: [
+                                Pan(0.71...4.73, 0.271, 0.031),
+                                Pan(5.17...9.317, -0.427, 0.037),
+                                Pan(9.917...13.117, -0.631, -0.047),
+                                Pan(13.713...16.83, -0.437, 0.021),
+                                Pan(17.173...20.717, -0.751, -0.113),
+                                Pan(21.217...26.93, 1.817, 0.277),
+                                Pan(27.13...31.717, 1.133, -0.413),
+                                Pan(32.717...37.117, 0.747, -0.159),
+                                Pan(38.13...43.77, 1.431, 0.477)
+                            ], bearing: 0),
         .zhongzhou: Sequence(start: (0, -19, 0.03, 0.27), seconds: 8, walk: 0.13...7.85),
         .youdu: Sequence(start: (1.591, 26.68, 0.18, 0.054), seconds: 5, walk: 0...3.31),
         .northGate: Sequence(start: (0.17, 5.1, 0, 0.296), seconds: 8, walk: 0...5.2),

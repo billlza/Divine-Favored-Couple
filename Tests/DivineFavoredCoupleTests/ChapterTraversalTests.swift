@@ -484,12 +484,119 @@ final class ChapterTraversalTests: XCTestCase {
 
     /// Moving at the route's normal pace must leave time to read the action
     /// label and press it. Measure the longest run, never a sum of flashes.
+    func testLeadingHoofInspectionOpensOnTheFirstInputAfterImpact() throws {
+        let route = try CangyunWalkRoute.load(.rainStag)
+        let entry = CangyunWalkCheckpoint(route: .rainStag, point: .init(x: 0.14, distance: -35.031), facing: 1.571)
+        for hz in [24, 30, 60, 120] {
+            var stage = try WorldStage(route: route, checkpoint: entry, clips: LegacyLocomotion.walkOnly(),
+                                       settings: .init())
+            let idle = InputFrame(context: .world)
+            _ = try stage.advance(idle, frameSeconds: 1 / Double(hz), directive: walking)
+            XCTAssertEqual(stage.performance.age, 15)
+            for _ in 0..<(hz * 23 / 2) {
+                _ = try stage.advance(idle, frameSeconds: 1 / Double(hz), directive: walking)
+                if case .note(let note) = stage.guide.prompt {
+                    XCTAssertNotEqual(note.id.rawValue, "rain_stag.hoof")
+                }
+            }
+            // Input sees the previously presented pose, including the landing.
+            XCTAssertEqual(stage.performance.age, 26.5)
+            _ = try stage.advance(idle, frameSeconds: 1 / Double(hz), directive: walking)
+            guard case .note(let note) = stage.guide.prompt else { return XCTFail("Missing leading hoof") }
+            XCTAssertEqual(note.id.rawValue, "rain_stag.hoof")
+        }
+    }
+
     func testRevealsStayReachableBeforeTheNextLandmarkTakesFocus() throws {
         let encounters: [(CangyunWalkRoute.ID, [(String, Float)])] = [
             (.returnedGift, [("breath", 2.63), ("consider", 6.771), ("porcelain", 11.531), ("farewell", 16.17)]),
             (.auction, [("cost", 2.371), ("decision", 11.271), ("bidder", 14.23)]),
             (.reversedRite, [("seal", 3.31), ("offer", 11.37), ("bow", 16.311)]),
             (.fourPatients, [("first", 1.375), ("last", 9.125), ("returning", 11.042), ("explain", 18.971)]),
+            (.needleLight, [
+                ("fold", 1.17), ("draw", 4.37), ("loop", 7.73), ("pause", 9.93),
+                ("resume", 13.77), ("log", 16.83)
+            ]),
+            (.blackTide, [
+                ("tide", 0.87), ("home", 2.731), ("kin", 4.71), ("king", 8.41),
+                ("alone", 11.87), ("why", 14.71), ("silent", 17.71)
+            ]),
+            (.roofWatch, [
+                ("earlier", 0.717), ("eye", 3.171), ("drink", 6.933), ("sect", 9.831),
+                ("advance", 12.317), ("sweep", 15.47), ("returning", 17.971)
+            ]),
+            (.blackSaber, [
+                ("scar", 0.713), ("look", 2.573), ("root", 4.43), ("edge", 6.213),
+                ("rise", 9.113), ("invite", 12.213), ("response", 16.37)
+            ]),
+            (.scarredGate, [
+                ("return", 0.713), ("pile", 2.91), ("scorch", 5.113), ("scar", 7.731),
+                ("doubt", 9.917), ("sword", 12.731), ("gate", 15.171)
+            ]),
+            (.qingfengVisit, [
+                ("welcome", 0.717), ("praise", 3.17), ("guests", 6.17), ("leave", 9.137),
+                ("medicine", 12.917), ("gifts", 15.917)
+            ]),
+            (.unfamiliarJade, [
+                ("look", 0.713), ("slips", 3.171), ("question", 5.713), ("closer", 7.931),
+                ("breath", 9.417), ("hand", 11.713), ("second", 14.817)
+            ]),
+            (.nightDispatch, [
+                ("ponder", 0.717), ("street", 2.913), ("pass", 4.917), ("wind", 6.737),
+                ("signal", 8.117), ("listen", 11.217), ("sky", 14.71)
+            ]),
+            (.streetSupper, [
+                ("talk", 0.61), ("priority", 2.317), ("handful", 4.317), ("tower", 7.173),
+                ("strip", 9.313), ("take", 11.137), ("answer", 15.317)
+            ]),
+            (.quietMirror, [
+                ("hear", 0.613), ("relief", 3.417), ("bank", 6.073), ("lift", 8.43),
+                ("mirror", 10.317), ("wait", 14.71)
+            ]),
+            (.goldenFlame, [
+                ("learn", 0.713), ("request", 4.31), ("urgent", 7.117), ("flame", 13.113),
+                ("gold", 15.273), ("sight", 17.31), ("marvel", 18.617), ("years", 20.317)
+            ]),
+            (.blackSmoke, [
+                ("steam", 0.617), ("stare", 2.131), ("smoke", 5.317), ("catch", 7.31),
+                ("bend", 10.117), ("jest", 12.317), ("dregs", 14.71)
+            ]),
+            (.chorus, [
+                ("sound", 0.53), ("turn", 1.731), ("press", 3.317), ("master", 5.917),
+                ("tower", 8.73), ("who", 11.317), ("figure", 14.131)
+            ]),
+            (.elderWarning, [
+                ("elder", 0.617), ("look", 2.917), ("ancestor", 5.31), ("tail", 7.31),
+                ("soft", 9.713), ("scare", 13.137)
+            ]),
+            (.closedWeek, [
+                ("week", 0.713), ("narrow", 3.131), ("barrier", 6.417), ("close", 9.71),
+                ("grip", 11.173), ("decision", 13.117)
+            ]),
+            (.stitchedTurtle, [
+                ("ask", 1.13), ("green", 3.713), ("lower", 5.731), ("reply", 6.913),
+                ("shell", 9.71), ("agree", 12.137), ("red", 14.713), ("glance", 16.817)
+            ]),
+            (.unraisedHand, [
+                ("wait", 0.537), ("pace", 2.37), ("tray", 4.717), ("door", 6.17),
+                ("again", 8.37), ("tide", 10.17)
+            ]),
+            (.rainStag, [
+                ("high", 0.771), ("land", 3.75), ("four", 4.625), ("hair", 6.917),
+                ("shells", 9.831), ("junior", 15.113), ("choose", 17.13), ("turn", 18.73),
+                ("master", 20.731), ("ready", 23.171), ("bow", 25.73), ("hoof", 26.5),
+                ("stop", 28.217)
+            ]),
+            (.swordPraise, [
+                ("pair", 1.73), ("sway", 4.813), ("explain", 7.117), ("wait", 10.313),
+                ("ask", 13.731), ("still", 17.917)
+            ]),
+            (.greyOmen, [
+                ("pause", 1.313), ("face", 4.13), ("omen", 5.717), ("eyes", 8.031),
+                ("travellers", 11.937), ("come", 13.73), ("wang", 18.13), ("bow", 19.917),
+                ("ask", 23.317), ("shake", 25.973), ("no", 28.137), ("hand", 30.173),
+                ("rail", 31.63), ("expel", 33.73)
+            ]),
             (.springWitness, [
                 ("lean", 2.17), ("look", 7.1), ("quiet", 10.07), ("reply", 13.53)
             ]),
@@ -549,11 +656,19 @@ final class ChapterTraversalTests: XCTestCase {
             for fps in [24, 60] {
                 var stage = try WorldStage(route: route, checkpoint: nil, clips: LegacyLocomotion.walkOnly(),
                                            settings: .init())
+                // A long-range timed inspection can claim focus before a
+                // nearby approach or return note ever appears. Check the
+                // uninterrupted dwell of those ordinary prompts as well.
+                let measured: [String] = switch id {
+                case .elderWarning, .rainStag, .greyOmen: stage.guide.notes.map { $0.id.rawValue }
+                default: names
+                }
                 var seen = [String]()
                 var longest = [String: Int]()
                 var previous: String?
                 var frames = 0
                 let until: Float = switch id {
+                case .elderWarning: route.extent.upperBound - 0.021
                 case .fourPatients: 49
                 case .returnedGift, .auction, .reversedRite: 18
                 default: 35
@@ -563,21 +678,21 @@ final class ChapterTraversalTests: XCTestCase {
                     let elapsed = stage.performance.age
                     let frame = try stage.advance(forward, frameSeconds: 1 / Double(fps), directive: walking)
                     if -frame.traveller.position.z > until { break }
-                    guard case .note(let note) = stage.guide.prompt, let earliest = reveal[note.id.rawValue] else {
+                    guard case .note(let note) = stage.guide.prompt else {
                         previous = nil
                         continue
                     }
                     let key = note.id.rawValue
                     frames = previous == key ? frames + 1 : 1
                     previous = key
-                    if longest[key] == nil {
+                    if longest[key] == nil, let earliest = reveal[key] {
                         seen.append(key)
                         XCTAssertGreaterThanOrEqual(try XCTUnwrap(elapsed), earliest, key)
                     }
                     longest[key] = max(longest[key] ?? 0, frames)
                 }
                 XCTAssertEqual(seen, names, "\(id) at \(fps) Hz")
-                for name in names {
+                for name in measured {
                     XCTAssertGreaterThanOrEqual(longest[name] ?? 0, fps * 5 / 4, "\(name) at \(fps) Hz")
                 }
             }

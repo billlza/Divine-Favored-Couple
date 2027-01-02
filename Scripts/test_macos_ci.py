@@ -5,7 +5,47 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from macos_ci import APP, BUNDLE, TESTS, archive_app, share_resources
+from ci_captures import MANIFEST, release_space, seal
+from macos_ci import (
+    APP,
+    BUNDLE,
+    KERNEL,
+    TESTS,
+    archive_app,
+    share_resources,
+    verify_configs,
+)
+
+
+class KernelResourcesTests(unittest.TestCase):
+    def setUp(self):
+        stage = tempfile.TemporaryDirectory()
+        self.addCleanup(stage.cleanup)
+        self.products = Path(stage.name) / "Products"
+        self.config = Path(stage.name) / "Config"
+        self.config.mkdir()
+        self.app = self.products / KERNEL / "Contents/Resources"
+        self.nested = self.products / TESTS / "Contents/Resources" / KERNEL / "Contents/Resources"
+        for folder in (self.app, self.nested):
+            folder.mkdir(parents=True)
+        self.name = "cangyun_walk_roof_watch.json"
+        for folder in (self.app, self.nested, self.config):
+            (folder / self.name).write_bytes(b'{"id": 1}')
+
+    def test_each_bundle_must_match_the_source(self):
+        verify_configs(self.products, self.config)
+        for folder in (self.app, self.nested):
+            with self.subTest(folder=folder):
+                path = folder / self.name
+                path.write_bytes(b'{"id": 2}')
+                with self.assertRaisesRegex(ValueError, "Different game configuration"):
+                    verify_configs(self.products, self.config)
+                path.write_bytes((self.config / self.name).read_bytes())
+
+    def test_nested_graph_cannot_mix_new_and_retired_routes(self):
+        (self.nested / self.name).rename(self.nested / "retired.json")
+        with self.assertRaisesRegex(ValueError, r"missing .*roof_watch\.json.*obsolete .*retired\.json"):
+            verify_configs(self.products, self.config)
 
 
 class DeliveryTests(unittest.TestCase):
@@ -95,3 +135,63 @@ class GameBundleTests(unittest.TestCase):
     def test_an_unrelated_build_directory_is_out_of_scope(self):
         with self.assertRaisesRegex(ValueError, "belong to this job"):
             share_resources(self.assets, self.products, self.assets)
+
+
+class FrameUploadTests(unittest.TestCase):
+    def setUp(self):
+        stage = tempfile.TemporaryDirectory()
+        self.addCleanup(stage.cleanup)
+        self.root = Path(stage.name)
+        self.folder = self.root / "scene-evidence"
+        self.shot = self.folder / "character" / "LakeHead.png"
+        self.shot.parent.mkdir(parents=True)
+        self.shot.write_bytes(b"close-up")
+        self.cast = self.folder / "Gate.jpg"
+        self.cast.write_bytes(b"gate")
+        self.key = seal(self.folder)
+        self.artifact = ("437", "c" * 64)
+
+    def test_download_receipt_verifies_both_flat_and_nested_frames(self):
+        subprocess.run(["shasum", "-a", "256", "-c", MANIFEST], check=True, cwd=self.folder)
+        keep = self.root / "Gate.jpg"
+        keep.write_bytes(b"another job")
+        release_space(self.folder, self.key, *self.artifact)
+        self.assertTrue((self.folder / MANIFEST).is_file())
+        self.assertFalse(self.shot.exists())
+        self.assertFalse(self.cast.exists())
+        self.assertEqual(keep.read_bytes(), b"another job")
+
+    def test_failed_upload_or_reused_folder_keeps_all_images(self):
+        with self.assertRaises(FileExistsError):
+            seal(self.folder)
+        for receipt in [("", ""), ("0", "c" * 64), ("413", ""), ("413", "a" * 63)]:
+            with self.assertRaisesRegex(ValueError, "artifact ID"):
+                release_space(self.folder, self.key, *receipt)
+        (self.folder / MANIFEST).write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "manifest"):
+            release_space(self.folder, self.key, *self.artifact)
+        self.assertTrue(self.shot.exists() and self.cast.exists())
+
+    def test_entire_set_is_checked_before_the_first_unlink(self):
+        self.shot.write_bytes(b"mismatch")
+        with self.assertRaisesRegex(ValueError, "changed during upload"):
+            release_space(self.folder, self.key, *self.artifact)
+        self.assertTrue(self.shot.exists() and self.cast.exists())
+
+    def test_a_link_cannot_substitute_an_equal_frame(self):
+        other = self.root / "original.png"
+        self.shot.rename(other)
+        self.shot.symlink_to(other)
+        with self.assertRaisesRegex(ValueError, "redirected"):
+            release_space(self.folder, self.key, *self.artifact)
+        self.assertTrue(other.exists() and self.shot.is_symlink() and self.cast.exists())
+
+    def test_late_arrival_or_hidden_file_is_not_discarded(self):
+        late = self.folder / "Study.jpg"
+        late.write_bytes(b"more")
+        with self.assertRaisesRegex(ValueError, "changed during upload"):
+            release_space(self.folder, self.key, *self.artifact)
+        late.rename(self.folder / ".Study.jpg")
+        with self.assertRaisesRegex(ValueError, "Hidden"):
+            release_space(self.folder, self.key, *self.artifact)
+        self.assertTrue(self.shot.exists() and self.cast.exists())

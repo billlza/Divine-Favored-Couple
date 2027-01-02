@@ -81,8 +81,6 @@ jobs:
           swift -e 'import Metal; print("Metal devices", MTLCopyAllDevices().map(\.name))'
       - name: Verify isolation of test resources
         run: python3 -B -W error -m unittest discover -s Scripts -p test_macos_ci.py
-      - name: Build, verify and archive the signed app
-        run: python3 -B -W error Scripts/macos_ci.py release
       - name: Run the complete test suite
         id: game_validation
         env:
@@ -93,7 +91,7 @@ jobs:
           DFC_COURT_EVIDENCE: ${{ runner.temp }}/scene-evidence/encounter
           DFC_SWORD_EVIDENCE: ${{ runner.temp }}/scene-evidence/sword-forms
         run: |
-          mkdir -p "$DFC_WORLD_EVIDENCE"
+          mkdir -m 700 "$DFC_WORLD_EVIDENCE"
           python3 -B -W error Scripts/macos_ci.py test
           python3 -B -W error Scripts/verify_journey_frames.py "$DFC_WORLD_EVIDENCE"
           for shot in Summit Lookout Gorge Tea Descent SpringStill SpringFlow SpringRestored; do
@@ -102,6 +100,27 @@ jobs:
           for shot in ReferenceFace LakeHead LakeSun LakeReverse LakeFigure SilverLeft SilverRight SilverLeftOpenings SilverRightOpenings Eye Blink3 Knot KnotScreen Tie Sash Standing PingxiDay StageRainClose StageFluteClose Woods Warning Dodge Platter Run Sill Lock WideDoor WideWindow WidePursuit PushTable ToWindow AtLattice DoorRush DoorFire WindowFire LastWolf SkyFire AfterStorm Lower Salute Kowtow RiseAgain Plant Aisle AtBar SitDown DoorRest WideWatch WideLower WideSalute WideStand WideAisle WideSit Afterward PhoneWarning PhoneRefuge; do
             test -s "$DFC_CHARACTER_EVIDENCE/$shot.png" || { echo "::error::Missing character capture $shot"; exit 1; }
           done
+          python3 -B -W error Scripts/ci_captures.py seal
+      - name: Upload rendered scene views
+        id: views
+        timeout-minutes: 30
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: scene-render-evidence${{ matrix.suffix }}
+          path: ${{ runner.temp }}/scene-evidence
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Verify the upload receipt and release temporary frame space
+        # The test bundles and signed ZIP each occupy several GiB.
+        # Archive only once all captures are safe on GitHub.
+        env:
+          FRAME_MANIFEST: ${{ steps.game_validation.outputs.frame_manifest }}
+          VIEW_ID: ${{ steps.views.outputs.artifact-id }}
+          VIEW_DIGEST: ${{ steps.views.outputs.artifact-digest }}
+        run: python3 -B -W error Scripts/ci_captures.py release
+      - name: Build, verify and archive the signed app
+        run: python3 -B -W error Scripts/macos_ci.py release
       - name: Upload the macOS build
         timeout-minutes: 15
         uses: actions/upload-artifact@v7.0.2
@@ -111,14 +130,3 @@ jobs:
           compression-level: 0
           retention-days: 5
           if-no-files-found: error
-      - name: Upload rendered scene views
-        # Preserve validated frames even when the independent app upload fails.
-        if: ${{ !cancelled() && steps.game_validation.outcome == 'success' }}
-        timeout-minutes: 15
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: scene-render-evidence${{ matrix.suffix }}
-          path: ${{ runner.temp }}/scene-evidence
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 7

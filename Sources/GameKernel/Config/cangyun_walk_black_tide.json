@@ -1,0 +1,48 @@
+{
+  "version": 4,
+  "id": "black_tide",
+  "spawn": {
+    "x": -0.31,
+    "distance": -52.73
+  },
+  "pavingStartsAt": -47.113,
+  "islands": [
+    {
+      "left": 2.317,
+      "right": 6.931,
+      "near": -14.937,
+      "far": -6.417
+    },
+    {
+      "left": 2.137,
+      "right": 7.171,
+      "near": 7.17,
+      "far": 20.731
+    },
+    {
+      "left": -6.91,
+      "right": -2.73,
+      "near": 33.213,
+      "far": 40.813
+    }
+  ],
+  "stations": [
+    {"distance": -58, "left": -3.68, "right": 0.94, "height": 2.19, "district": "地星 · 城郊"},
+    {"distance": -49, "left": -2.78, "right": 2.44, "height": 2.39},
+    {"distance": -40, "left": -1.704, "right": 4.53, "height": 3.21},
+    {"distance": -33, "left": -2.561, "right": 4.101, "height": 4.417, "district": "引桥 · 黑潮"},
+    {"distance": -24, "left": -6.183, "right": 6.443, "height": 5.69},
+    {"distance": -17, "left": -8.817, "right": 8.817, "height": 6.05},
+    {"distance": -4, "left": -8.817, "right": 8.817, "height": 6.05, "district": "高架 · 车灯"},
+    {"distance": 4, "left": -8.817, "right": 8.817, "height": 6.05},
+    {"distance": 24, "left": -8.817, "right": 8.817, "height": 6.05, "district": "路障 · 赵英"},
+    {"distance": 31, "left": -8.817, "right": 8.817, "height": 6.05},
+    {"distance": 43, "left": -8.817, "right": 8.817, "height": 6.05, "district": "岔道 · 旧工地"},
+    {"distance": 51, "left": -5.42, "right": 6.04, "height": 6.05},
+    {"distance": 58, "left": -2.003, "right": 3.423, "height": 4.97},
+    {"distance": 65, "left": -1.618, "right": 3.844, "height": 3.43, "district": "下匝道 · 远处的塔吊"},
+    {"distance": 74, "left": -3.09, "right": 2.344, "height": 2.417},
+    {"distance": 82, "left": -2.343, "right": 2.683, "height": 2.217},
+    {"distance": 94, "left": -1.7, "right": 2.64, "height": 2.217}
+  ]
+}

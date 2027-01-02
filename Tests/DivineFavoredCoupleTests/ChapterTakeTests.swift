@@ -13,6 +13,39 @@ final class ChapterTakeTests: XCTestCase {
         return try JSONDecoder().decode(Packet.self, from: Data(contentsOf: url)).motion.heroine
     }
 
+    func testNeedleworkKeepsBothPinchesAndSitsThroughTheSecondPull() throws {
+        let take = try packet("needle_light")
+        let url = try XCTUnwrap(AppResources.bundle.url(forResource: "liqingran.rig", withExtension: "json"))
+        let skeleton = try Data(contentsOf: url)
+        let rig = try JSONDecoder().decode(CharacterRigAnimation.self, from: skeleton)
+        try take.validate(rigData: skeleton, expecting: .stitching)
+        XCTAssertThrowsError(try take.validate(rigData: skeleton, expecting: .meditation))
+        XCTAssertNotNil(take.costume)
+        XCTAssertEqual(take.sample(at: 37)?.frame, 480)
+        for side in ["L", "R"] {
+            let slot = try XCTUnwrap(rig.bones.firstIndex { $0.name == "index_2_" + side })
+            let bend = take.clip.frames[360][slot]
+            let rest = rig.bones[slot].rest
+            XCTAssertGreaterThan(simd_distance(rest.position, bend.position), 0.001)
+            for other in [rest, .init(translation: rest.translation, rotation: bend.rotation)] {
+                var frames = take.clip.frames
+                frames[360][slot] = other
+                let altered = ChapterTake(origin: take.origin, facing: take.facing, rigSHA256: take.rigSHA256,
+                    clip: .init(name: take.clip.name, fps: take.clip.fps, frames: frames), costume: take.costume)
+                XCTAssertThrowsError(try altered.validate(rigData: skeleton, expecting: .stitching))
+            }
+        }
+        var standing = take
+        standing.costume = nil
+        XCTAssertThrowsError(try standing.validate(rigData: skeleton, expecting: .stitching))
+        XCTAssertLessThan(NeedleExpression(at: 10.13).lids, NeedleExpression(at: 3.77).lids)
+        for i in 0...480 {
+            let face = NeedleExpression(at: Float(i) / 24)
+            XCTAssertTrue((0...1).contains(face.lids))
+            XCTAssertEqual(face.weights.y, 0)
+        }
+    }
+
     func testFistKeepsTheMeasuredCreasesAndDoesNotRelaxTheOtherBones() throws {
         let take = try packet("spirit_sight")
         let url = try XCTUnwrap(AppResources.bundle.url(forResource: "liqingran.rig", withExtension: "json"))
@@ -95,6 +128,114 @@ final class ChapterTakeTests: XCTestCase {
         print("Tianquan gate · least centre distance", nearest)
         XCTAssertGreaterThan(nearest, 0.91)
         XCTAssertEqual(travel, 7*LegacyLocomotion.walkStride, accuracy: 0.002)
+    }
+
+    func testRefusalKeepsTheDeckMarkAndTheCoilFollowsTheDeparture() throws {
+        let take = try packet("grey_omen")
+        try take.validate(expecting: .refusal)
+        XCTAssertThrowsError(try take.validate(expecting: .praise))
+        XCTAssertEqual(CangyunWalkRoute.ID.greyOmen.armature, .refusal)
+        let refuse = DeckResponse(at: 26.47)
+        XCTAssertGreaterThan(refuse.press, 0.33)
+        XCTAssertLessThan(DeckResponse(at: 32.91).look.y, -0.001)
+        XCTAssertGreaterThan(DeckResponse(at: 31.73).look.y, 0.001)
+        for tick in 0...1824 {
+            let time = Float(tick) / 48
+            let sample = try XCTUnwrap(take.sample(at: time))
+            XCTAssertEqual(take.position(for: sample), take.origin)
+            let expression = DeckResponse(at: time)
+            XCTAssertTrue((0...1).contains(expression.lids))
+            XCTAssertLessThan(simd_length(expression.look), 0.0023)
+        }
+        struct Packet: Decodable { let motion: JourneyMotion }
+        let url = try XCTUnwrap(AppResources.bundle.url(forResource: "grey_omen.runtime", withExtension: "json"))
+        let motion = try JSONDecoder().decode(Packet.self, from: Data(contentsOf: url)).motion
+        try DeckApproach.validate(motion)
+        let carrier = try XCTUnwrap(motion.omen)
+        let cloud = SIMD4<Float>(DeckApproach.origin, 1)
+        for i in 0...912 {
+            let moved = motion.tracks[carrier].matrix(at: Float(i)) * cloud
+            XCTAssertLessThan(simd_distance(moved, cloud + SIMD4(DeckApproach.offset(at: i), 0)), 0.0001)
+        }
+        let before = motion.tracks[carrier].matrix(at: 750) * cloud
+        XCTAssertEqual(before, cloud)
+        let over = motion.tracks[carrier].matrix(at: 765) * cloud
+        XCTAssertLessThan(over.x, -6.27)
+        XCTAssertGreaterThan(over.y, 7.63)
+        let outside = motion.tracks[carrier].matrix(at: 834) * cloud
+        XCTAssertLessThan(outside.y, -23.17)
+    }
+
+    func testPraiseAlternatesSupportAndPausesForTheListener() throws {
+        let take = try packet("sword_praise")
+        try take.validate(expecting: .praise)
+        XCTAssertThrowsError(try take.validate(expecting: .embroidery))
+        XCTAssertEqual(CangyunWalkRoute.ID.swordPraise.armature, .praise)
+        XCTAssertTrue(CangyunWalkRoute.ID.swordPraise.usesChapterPose)
+        let explanation = PraiseExpression(at: 7.11)
+        let question = PraiseExpression(at: 13.73)
+        XCTAssertGreaterThan(explanation.weights.y, 0.3)
+        XCTAssertGreaterThan(question.weights.y, 0.37)
+        XCTAssertGreaterThan(question.irisTravel.y, explanation.irisTravel.y)
+        XCTAssertLessThan(PraiseExpression(at: 4.83).irisTravel.x, 0)
+        XCTAssertGreaterThan(explanation.irisTravel.x, 0)
+        for tick in 0...960 {
+            let t = Float(tick) / 48
+            let sample = try XCTUnwrap(take.sample(at: t))
+            XCTAssertEqual(take.position(for: sample), take.origin)
+            XCTAssertEqual(sample.influence, 1)
+            let face = PraiseExpression(at: t)
+            if t < 3.37 || (8.47...11.21).contains(t) || t > 14.31 {
+                XCTAssertEqual(face.weights.y, 0)
+            }
+            XCTAssertTrue((0...1).contains(face.lids))
+            XCTAssertLessThan(simd_length(face.irisTravel), 0.0023)
+            XCTAssertEqual(face.press * face.weights.y, 0, accuracy: 0.0001)
+        }
+        XCTAssertEqual(PraiseExpression(at: 7.11).weights, explanation.weights)
+
+        func replacingHips(_ index: Int, with rest: Int) -> ChapterTake {
+            var frames = take.clip.frames
+            frames[index][0] = frames[rest][0]
+            return ChapterTake(origin: take.origin, facing: take.facing, rigSHA256: take.rigSHA256,
+                               clip: .init(name: take.clip.name, fps: take.clip.fps, frames: frames))
+        }
+        XCTAssertThrowsError(try replacingHips(114, with: 0).validate(expecting: .praise))
+        XCTAssertThrowsError(try replacingHips(9, with: 177).validate(expecting: .praise))
+    }
+
+    func testEmbroideredReplyLowersGazeBeforeSpeakingAndBlushSurvivesThePause() throws {
+        let take = try packet("stitched_turtle")
+        try take.validate(expecting: .embroidery)
+        XCTAssertThrowsError(try take.validate(expecting: .stitching))
+        XCTAssertThrowsError(try take.validate(expecting: .apology))
+        let start = EmbroideryExpression(at: 0)
+        let pause = EmbroideryExpression(at: 6.37)
+        XCTAssertEqual(start.irisTravel, .zero)
+        XCTAssertLessThan(EmbroideryExpression(at: 3.71).irisTravel.y, -0.0016)
+        XCTAssertGreaterThan(EmbroideryExpression(at: 10.11).irisTravel.y, 0.0003)
+        XCTAssertLessThan(EmbroideryExpression(at: 15.63).irisTravel.y, -0.0013)
+        XCTAssertGreaterThan(EmbroideryExpression(at: 5.17).lids, start.lids + 0.23)
+        XCTAssertGreaterThan(EmbroideryExpression(at: 5.951).weights.y, 0.21)
+        XCTAssertEqual(pause.weights.y, 0)
+        XCTAssertGreaterThan(pause.blush, 0.87)
+        XCTAssertGreaterThan(EmbroideryExpression(at: 6.561).weights.y, 0.39)
+        XCTAssertLessThan(EmbroideryExpression(at: 13.71).blush, pause.blush - 0.51)
+        XCTAssertGreaterThan(EmbroideryExpression(at: 18.31).blush, 0.73)
+        for tick in 0...960 {
+            let time = Float(tick) / 48
+            let pose = try XCTUnwrap(take.sample(at: time))
+            XCTAssertEqual(take.position(for: pose), take.origin)
+            let expression = EmbroideryExpression(at: time)
+            if time < 5.8 || time >= 7.39 || (6.33...6.41).contains(time) {
+                XCTAssertEqual(expression.weights.y, 0)
+            }
+            XCTAssertTrue((0...1).contains(expression.blush))
+            XCTAssertLessThan(simd_length(expression.irisTravel), 0.0023)
+            XCTAssertTrue((0...1).contains(expression.lids))
+            XCTAssertEqual(expression.press * expression.weights.y, 0, accuracy: 0.0001)
+        }
+        XCTAssertEqual(EmbroideryExpression(at: 6.37).weights, pause.weights)
     }
 
     func testApologyWaitsAfterTheFirstAttemptAndHoldsOnSeeking() throws {

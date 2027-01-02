@@ -23,11 +23,13 @@ final class RiverReflection {
     /// Leave a gutter for the slanted ripple samples at the screen edges.
     static let border: Float = 0.88
     let level: Float
+    let reflectsHeroine: Bool
     let image: MTLTexture
     private let depth: MTLTexture
     private let extent: WalkBounds
 
-    init(bounds: WalkBounds, device: MTLDevice, format: MTLPixelFormat, displaced: Bool = false) throws {
+    init(bounds: WalkBounds, device: MTLDevice, format: MTLPixelFormat, displaced: Bool = false,
+         reflectsHeroine: Bool = false) throws {
         try Task.checkCancellation()
         let span = bounds.high - bounds.low
         guard span.y >= 0, span.y < 0.25, span.x > 1, span.z > 1, abs(bounds.high.y) < 1000
@@ -41,6 +43,7 @@ final class RiverReflection {
         }
         extent = visible
         level = bounds.high.y
+        self.reflectsHeroine = reflectsHeroine
         func target(_ type: MTLPixelFormat, sampled: Bool) throws -> MTLTexture {
             let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: type, width: 768, height: 480,
                                                               mipmapped: sampled)
@@ -64,7 +67,9 @@ final class RiverReflection {
     }
 
     func prepare(on buffer: MTLCommandBuffer, scene: CangyunRuntimeScene, view: simd_float4x4,
-                 frame: WorldFrame, actor: JourneyActor?) throws -> Pass {
+                 frame: WorldFrame, actor: JourneyActor?, character: Character3DRenderer?,
+                 reflect: (MTLRenderCommandEncoder, simd_float4x4, SIMD3<Float>, JourneyLighting.Uniforms) -> Void
+    ) throws -> Pass {
         let eye = frame.camera.eye
         guard eye.y > level, WalkFrustum(view).intersects(extent) else { return .off }
         let (projection, source) = reflected(view, eye: eye)
@@ -78,10 +83,11 @@ final class RiverReflection {
         pass.depthAttachment.storeAction = .dontCare
         guard let encoder = buffer.makeRenderCommandEncoder(descriptor: pass) else { throw Failure.allocationFailed }
         encoder.label = "River reflection"
-        scene.encode(encoder, viewProjection: projection, eye: source,
-                     time: frame.reduceMotion ? 0 : Float(frame.ambienceTime),
-                     event: frame.performance?.phase(reduceMotion: frame.reduceMotion),
-                     actor: actor, water: .reflected(level))
+        let light = scene.encode(encoder, viewProjection: projection, eye: source,
+                                 time: frame.reduceMotion ? 0 : Float(frame.ambienceTime),
+                                 event: frame.performance?.phase(reduceMotion: frame.reduceMotion),
+                                 actor: actor, water: .reflected(level), character: character)
+        if character != nil { reflect(encoder, projection, source, light) }
         encoder.endEncoding()
         guard let blit = buffer.makeBlitCommandEncoder() else { throw Failure.allocationFailed }
         blit.generateMipmaps(for: image)

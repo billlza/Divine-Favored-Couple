@@ -1,0 +1,146 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "elder_warning.pines",
+      "lines": [
+        {
+          "id": "elder_warning.pines.note",
+          "speaker": "剑阁",
+          "text": "沿林间的石道上山。"
+        }
+      ]
+    },
+    {
+      "id": "elder_warning.climb",
+      "lines": [
+        {
+          "id": "elder_warning.climb.note",
+          "speaker": "楼前",
+          "text": "透过树枝能看见剑阁的屋脊。"
+        }
+      ]
+    },
+    {
+      "id": "elder_warning.garden",
+      "lines": [
+        {
+          "id": "elder_warning.garden.note",
+          "speaker": "回廊",
+          "text": "穿过花树间的回廊，便能看见内庭的石台。"
+        }
+      ]
+    },
+    {
+      "id": "elder_warning.yard",
+      "lines": [
+        {
+          "id": "elder_warning.yard.note",
+          "speaker": "内庭",
+          "text": "柳长老和老祖都在。"
+        }
+      ]
+    },
+    {
+      "id": "elder_warning.elder",
+      "lines": [
+        {
+          "id": "elder_warning.elder.note",
+          "speaker": "柳元青",
+          "text": "柳元青的目光落在霸肌身上。"
+        }
+      ]
+    },
+    {
+      "id": "elder_warning.look",
+      "lines": [
+        {
+          "id": "elder_warning.look.note",
+          "speaker": "霸肌",
+          "text": "长老上上下下打量了它好几眼，像是在端详一块切好的肉。"
+        }
+      ]
+    },
+    {
+      "id": "elder_warning.ancestor",
+      "lines": [
+        {
+          "id": "elder_warning.ancestor.note",
+          "speaker": "老祖",
+          "text": "柳长老一开口便叫陈怀安老祖。霸肌听得心头一沉。"
+        }
+      ]
+    },
+    {
+      "id": "elder_warning.tail",
+      "lines": [
+        {
+          "id": "elder_warning.tail.note",
+          "speaker": "霸肌",
+          "text": "察觉到柳元青的修为，霸肌连动也不敢动了。"
+        }
+      ]
+    },
+    {
+      "id": "elder_warning.soft",
+      "lines": [
+        {
+          "id": "elder_warning.soft.note",
+          "speaker": "柳元青",
+          "text": "柳长老觉得老祖太过心善，竟说不听话的妖兽直接宰了吃肉就好。"
+        }
+      ]
+    },
+    {
+      "id": "elder_warning.scare",
+      "lines": [
+        {
+          "id": "elder_warning.scare.note",
+          "speaker": "霸肌",
+          "text": "落到这位长老手里，自己哪还有好果子吃？"
+        }
+      ]
+    },
+    {
+      "id": "elder_warning.lance",
+      "lines": [
+        {
+          "id": "elder_warning.lance.note",
+          "speaker": "内庭",
+          "text": "走到石台另一侧，两人的身影正好挡住了霸肌。"
+        }
+      ]
+    },
+    {
+      "id": "elder_warning.eaves",
+      "lines": [
+        {
+          "id": "elder_warning.eaves.note",
+          "speaker": "后廊",
+          "text": "廊下的树枝贴着飞檐。"
+        }
+      ]
+    },
+    {
+      "id": "elder_warning.steps",
+      "lines": [
+        {
+          "id": "elder_warning.steps.note",
+          "speaker": "山道",
+          "text": "石坡越走越高，回望能看见院里的花树。"
+        }
+      ]
+    },
+    {
+      "id": "elder_warning.leave",
+      "lines": [
+        {
+          "id": "elder_warning.leave.note",
+          "speaker": "林梢",
+          "text": "过了山坡，身后的说话声已经听不见了。"
+        }
+      ]
+    }
+  ]
+}

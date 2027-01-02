@@ -931,7 +931,7 @@ final class MetalRenderer {
         let swordPacket: SwordArtRenderer.Packet?
         // The sword's pipelines are built with the arena's first frame, not mid-cast, so the first cast does not stall
         // the frame it starts on, and a sword that cannot be drawn shows as the arena opens.
-        let chapterDuel = frame.scene?.route == .gale
+        let chapterDuel = frame.scene?.route == .gale || frame.scene?.route == .rainStag
         let swordPlayer = (frame.scene == nil || chapterDuel) && renderState.use3DCharacter
             ? renderState.character3DRenderer?.authoredRigPlayer : nil
         if let bank = swordPlayer?.rig.swordplay, swordArt?.source != bank.sourceSHA256 {
@@ -997,15 +997,6 @@ final class MetalRenderer {
             let actor: JourneyActor?
             do { actor = try scenery?.movingShadow(on: commandBuffer, for: frame) }
             catch { throw .scenery(error.localizedDescription) }
-            let water: RiverReflection.Pass
-            if let scenery, let river = scenery.river {
-                do {
-                    water = try river.prepare(on: commandBuffer, scene: scenery,
-                                              view: viewProjection, frame: frame, actor: actor)
-                } catch { throw .scenery(error.localizedDescription) }
-            } else {
-                water = .off
-            }
             let mirror = scenery?.mirror.flatMap {
                 $0.visible(in: WalkFrustum(viewProjection), actor: actor, eye: frame.camera.eye) ? $0 : nil
             }
@@ -1037,6 +1028,26 @@ final class MetalRenderer {
                 }
             }
 
+            let water: RiverReflection.Pass
+            if let scenery, let river = scenery.river {
+                // A shallow film can reflect both the traveller's native
+                // armature and the moving cast. The shadow map must already
+                // belong to this frame when the second camera sees her.
+                let figure = river.reflectsHeroine && frame.showsHeroine && renderState.use3DCharacter
+                    ? try characterDraw(in: renderState, width: river.image.width, height: river.image.height)
+                    : nil
+                do {
+                    water = try river.prepare(on: commandBuffer, scene: scenery, view: viewProjection, frame: frame,
+                                              actor: actor, character: figure?.renderer) { encoder, projection, eye, light in
+                        guard let figure else { return }
+                        render3DCharacter(encoder: encoder, character: figure, viewProjection: projection,
+                                          frame: frame, localLight: light, reflectedEye: eye)
+                    }
+                } catch { throw .scenery(error.localizedDescription) }
+            } else {
+                water = .off
+            }
+
             if let mirror {
                 switch mirror.source {
                 case .handset(let lens):
@@ -1044,6 +1055,13 @@ final class MetalRenderer {
                     let view: SceneCapture
                     do { view = try lens.view(pose: actor.pose[lens.track]) }
                     catch { throw .camera(error) }
+                    try encodeLocalView(mirror, view: view, frame: frame, scene: scenery,
+                                        actor: actor, buffer: commandBuffer)
+                case .wrist(let lens):
+                    guard let scenery, let actor, actor.pose.indices.contains(lens.track),
+                          let view = lens.view(from: frame.camera.eye, pose: actor.pose[lens.track]) else {
+                        throw .scenery("阳魂镜缺少手腕姿态或有效视点")
+                    }
                     try encodeLocalView(mirror, view: view, frame: frame, scene: scenery,
                                         actor: actor, buffer: commandBuffer)
                 case .bronze(let lens):
@@ -2076,7 +2094,8 @@ final class MetalRenderer {
         character: CharacterDraw,
         viewProjection: simd_float4x4,
         frame: WorldFrame,
-        localLight: JourneyLighting.Uniforms
+        localLight: JourneyLighting.Uniforms,
+        reflectedEye: SIMD3<Float>? = nil
     ) {
         let renderer3D = character.renderer
         let basePipeline = character.pipeline
@@ -2096,7 +2115,7 @@ final class MetalRenderer {
         renderer3D.render(
             encoder: encoder,
             viewProjection: viewProjection,
-            cameraPosition: frame.camera.eye,
+            cameraPosition: reflectedEye ?? frame.camera.eye,
             pass: character.pass,
             localLight: localLight,
             pipelineForGroup: { [self] group in

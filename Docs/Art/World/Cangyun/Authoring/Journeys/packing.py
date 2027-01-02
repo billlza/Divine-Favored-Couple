@@ -424,7 +424,11 @@ def pack(profile, source, output, *, quick=False):
         from native_performance import native_take
 
         if take := native_take(scene):
-            if profile.name == "crystal_crossing":
+            if profile.name == "needle_light":
+                from seated_fitting import costume, sewing_fit
+
+                take["costume"] = costume(take, sewing_fit)
+            elif profile.name == "crystal_crossing":
                 from seated_fitting import costume
 
                 take["costume"] = costume(take)

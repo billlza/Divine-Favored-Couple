@@ -1,0 +1,141 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "closed_week.hall.inspect",
+      "position": {
+        "x": 0,
+        "y": 1.89,
+        "z": 22
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿通道向前",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_week.hall"
+    },
+    {
+      "id": "closed_week.desk.inspect",
+      "position": {
+        "x": -0.73,
+        "y": 1.89,
+        "z": 14.713
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向值守处",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_week.desk"
+    },
+    {
+      "id": "closed_week.archive.inspect",
+      "position": {
+        "x": 0.31,
+        "y": 1.89,
+        "z": 9.717
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "经过资料室",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_week.archive"
+    },
+    {
+      "id": "closed_week.week.inspect",
+      "position": {
+        "x": 1.17,
+        "y": 2.07,
+        "z": 4.73
+      },
+      "radius": 9.737,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看陈怀安",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_week.week"
+    },
+    {
+      "id": "closed_week.narrow.inspect",
+      "position": {
+        "x": 1.17,
+        "y": 2.07,
+        "z": 1.37
+      },
+      "radius": 8.17,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他眯眼",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_week.narrow"
+    },
+    {
+      "id": "closed_week.barrier.inspect",
+      "position": {
+        "x": 1.17,
+        "y": 2.07,
+        "z": -2.017
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听他的判断",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_week.barrier"
+    },
+    {
+      "id": "closed_week.close.inspect",
+      "position": {
+        "x": 0.83,
+        "y": 2.07,
+        "z": -5.371
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看手指",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_week.close"
+    },
+    {
+      "id": "closed_week.grip.inspect",
+      "position": {
+        "x": 0.83,
+        "y": 2.07,
+        "z": -8.713
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听响动",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_week.grip"
+    },
+    {
+      "id": "closed_week.decision.inspect",
+      "position": {
+        "x": 0.83,
+        "y": 2.07,
+        "z": -12.031
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "等他开口",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "closed_week.decision"
+    }
+  ]
+}

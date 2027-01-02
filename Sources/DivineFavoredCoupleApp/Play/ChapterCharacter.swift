@@ -5,6 +5,10 @@ extension CangyunWalkRoute.ID {
     var armature: ChapterTake.Performance? {
         switch self {
         case .baitPlan: .question
+        case .greyOmen: .refusal
+        case .swordPraise: .praise
+        case .stitchedTurtle: .embroidery
+        case .needleLight: .stitching
         case .heldAnswer: .apology
         case .crystalCrossing: .meditation
         case .tianquan: .recovery
@@ -21,7 +25,7 @@ extension CangyunWalkRoute.ID {
     /// The same unbroken clock drives the native body and the moving lens.
     var usesChapterPose: Bool {
         switch self {
-        case .council, .soulVisit, .dragonLake, .crystalCrossing, .baitPlan, .heldAnswer, .quietReply, .arrayEdge, .silentPeak, .spiritSight: true
+        case .greyOmen, .rainStag, .swordPraise, .council, .soulVisit, .dragonLake, .crystalCrossing, .baitPlan, .heldAnswer, .needleLight, .stitchedTurtle, .quietReply, .arrayEdge, .silentPeak, .spiritSight: true
         default: false
         }
     }
@@ -326,6 +330,10 @@ extension WorldStage {
             return ChapterCharacter(traveller: face, ground: face.position.y, gaze: .ahead, motion: nil)
         case .gateMirror:
             return .examiningRing(at: settings.reduceMotion ? 6.25 : (performance.age ?? 0), standing: standing)
+        case .rainStag:
+            let pose = standing.pose(at: RainStag.origin, facing: RainStag.heading)
+            return ChapterCharacter(traveller: pose, ground: RainStag.origin.y,
+                                    gaze: .ahead, motion: RainStag.stroke(at: performanceTime))
         case .gale:
             return .storm(at: settings.reduceMotion ? 8.8 : (performance.age ?? 0), standing: standing)
         default:
@@ -347,6 +355,24 @@ extension WorldStage {
             let question = RescueQuestion(at: performanceTime)
             return ChapterDrape(shelter: 0.47, reach: 0, still: settings.reduceMotion,
                                 eyelids: question.lids, stageWeights: question.weights)
+        case .needleLight:
+            let focus = NeedleExpression(at: performanceTime)
+            return ChapterDrape(shelter: 0.81, reach: 0, still: settings.reduceMotion, eyelids: focus.lids,
+                                stageWeights: focus.weights, lipPress: focus.press, stillAir: 0.83)
+        case .greyOmen:
+            let reply = DeckResponse(at: performanceTime)
+            return ChapterDrape(shelter: 0.17, reach: 0, still: settings.reduceMotion, eyelids: reply.lids,
+                                stageWeights: reply.weights, lipPress: reply.press, irisTravel: reply.look)
+        case .swordPraise:
+            let question = PraiseExpression(at: performanceTime)
+            return ChapterDrape(shelter: 0.43, reach: 0, still: settings.reduceMotion, eyelids: question.lids,
+                                stageWeights: question.weights, lipPress: question.press,
+                                irisTravel: question.irisTravel, stillAir: 0.23)
+        case .stitchedTurtle:
+            let answer = EmbroideryExpression(at: performanceTime)
+            return ChapterDrape(shelter: 0.79, reach: 0, still: settings.reduceMotion, eyelids: answer.lids,
+                                stageWeights: answer.weights, lipPress: answer.press, blush: answer.blush,
+                                irisTravel: answer.irisTravel, stillAir: 0.61)
         case .heldAnswer:
             let answer = ApologyExpression(at: performanceTime)
             return ChapterDrape(shelter: 0.71, reach: 0, still: settings.reduceMotion,

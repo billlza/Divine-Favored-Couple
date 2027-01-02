@@ -18,9 +18,17 @@ class Crown:
     def __init__(self, head):
         cap = next(m for m in head.pieces if m.name.endswith(" | Combed hair"))
         self.points = [v.co.copy() for v in cap.data.vertices]
-        self.columns = len(cap.data.polygons[-1].vertices)
-        if self.columns < 81 or len(self.points) != self.columns * 29:
+        # Portrait.make closes the six added rings with a centre fan.
+        # The last face now describes a single wedge, not the whole rim.
+        pole = len(self.points) - 1
+        self.columns, spare = divmod(pole, 29)
+        if spare or self.columns < 81 or len(cap.data.polygons) < self.columns:
             raise ValueError("Cropped hair needs the combed fitting and its six closing rings")
+        first = pole - self.columns
+        for j in range(self.columns):
+            triangle = tuple(cap.data.polygons[-self.columns + j].vertices)
+            if triangle != (pole, first + (j - 1) % self.columns, first + j):
+                raise ValueError(f"Open or reversed crown wedge {j} on {head.name}")
         self.centre = Vector((0.0, -0.034, head.h - 0.003))
 
     def at(self, t, row, lift):

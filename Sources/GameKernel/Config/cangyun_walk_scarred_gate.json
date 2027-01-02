@@ -1,0 +1,60 @@
+{
+  "version": 4,
+  "id": "scarred_gate",
+  "spawn": {
+    "x": -0.31,
+    "distance": -96.71
+  },
+  "pavingStartsAt": -86.31,
+  "islands": [
+    {
+      "left": 1.713,
+      "right": 6.57,
+      "near": -53.71,
+      "far": -38.713
+    }
+  ],
+  "roofs": [
+    {
+      "near": -29.6,
+      "far": -13.307,
+      "height": 8.817
+    },
+    {
+      "near": -13.3,
+      "far": 17.173,
+      "height": 10.814
+    },
+    {
+      "near": 17.18,
+      "far": 39.417,
+      "height": 8.991
+    }
+  ],
+  "stations": [
+    {"distance": -101, "left": -3.9, "right": 2.44, "height": 0.913, "district": "斩妖司 · 街口"},
+    {"distance": -89, "left": -3.58, "right": 3.84, "height": 1.73},
+    {"distance": -76, "left": -3.35, "right": 2.524, "height": 3.73, "district": "斩妖司 · 引道"},
+    {"distance": -67, "left": -2.96, "right": 3.3, "height": 5.11},
+    {"distance": -58, "left": -6.4, "right": 9.034, "height": 5.11, "district": "门庭 · 蛛妖"},
+    {"distance": -37.31, "left": -6.4, "right": 9.034, "height": 5.11, "district": "厚门 · 雷痕"},
+    {"distance": -33.17, "left": -1.517, "right": 2.337, "height": 5.11},
+    {"distance": -29, "left": -1.499, "right": 2.421, "height": 5.11, "district": "斩妖司 · 门厅"},
+    {"distance": -22, "left": -2.821, "right": 0.919, "height": 5.11},
+    {"distance": -15, "left": -2.691, "right": 0.729, "height": 5.11},
+    {"distance": -11, "left": -2.263, "right": 0.917, "height": 5.11, "district": "会议厅 · 后排"},
+    {"distance": -5, "left": -2.037, "right": 1.183, "height": 5.11},
+    {"distance": 1, "left": -2.0, "right": 1.54, "height": 5.11},
+    {"distance": 5, "left": -1.787, "right": 1.841, "height": 5.11, "district": "会议厅 · 空席"},
+    {"distance": 9, "left": -2.061, "right": 1.693, "height": 5.11},
+    {"distance": 13, "left": -2.433, "right": 1.001, "height": 5.11},
+    {"distance": 16, "left": -2.534, "right": 0.498, "height": 5.11, "district": "会议厅 · 侧门"},
+    {"distance": 21, "left": -2.484, "right": 0.342, "height": 5.11},
+    {"distance": 26, "left": -1.101, "right": 2.335, "height": 5.11, "district": "天桥 · 走廊"},
+    {"distance": 33, "left": -0.223, "right": 3.637, "height": 5.11},
+    {"distance": 39, "left": 0.398, "right": 3.864, "height": 5.11},
+    {"distance": 44, "left": 0.811, "right": 4.443, "height": 5.11, "district": "廊外 · 出口"},
+    {"distance": 49, "left": -0.287, "right": 4.653, "height": 5.11},
+    {"distance": 56, "left": -0.976, "right": 4.318, "height": 5.11}
+  ]
+}

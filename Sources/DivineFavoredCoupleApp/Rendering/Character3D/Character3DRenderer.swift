@@ -84,6 +84,7 @@ public struct CharacterUniforms: Sendable {
     var lidOverride: Float = -1
     var wearingFaceGuard: UInt32 = 0
     var stageWeights = SIMD4<Float>.zero
+    var lipPress: Float = 0
     
     public init() {
         self.modelMatrix = matrix_identity_float4x4
@@ -105,6 +106,7 @@ public struct LightingUniforms: Sendable {
     public var courtLight: Float
     var awakening: Float = 0
     var blush: Float = 0
+    var irisTravel = SIMD2<Float>.zero
     
     public init() {
         let defaultLight = LightUniforms(Light())
@@ -250,8 +252,10 @@ public final class Character3DRenderer {
     private var time: Float = 0
     private(set) var eyelids: Float?
     private(set) var stageWeights = SIMD3<Float>.zero
+    private(set) var lipPress: Float = 0
     private(set) var awakening: Float = 0
     private(set) var blush: Float = 0
+    private(set) var irisTravel = SIMD2<Float>.zero
     private(set) var forelockWind: ForelockWind?
     
     // MARK: - Initialization
@@ -378,9 +382,11 @@ public final class Character3DRenderer {
         self.time = Float(time)
         eyelids = drape.eyelids
         stageWeights = drape.stageWeights
-        if awakening != drape.awakening || blush != drape.blush {
+        lipPress = drape.lipPress
+        if awakening != drape.awakening || blush != drape.blush || irisTravel != drape.irisTravel {
             awakening = drape.awakening
             blush = drape.blush
+            irisTravel = drape.irisTravel
             updateLightingBuffer()
         }
         authoredRigPlayer?.show(time: time, traveller: traveller, gaze: gaze, swords: swordMoments,
@@ -424,6 +430,7 @@ public final class Character3DRenderer {
         lighting.ambientColor = ambientColor
         lighting.awakening = awakening
         lighting.blush = blush
+        lighting.irisTravel = irisTravel
         lighting.rimLightIntensity = rimLightIntensity
         lighting.activeLightCount = Int32(min(lights.count, 4))
         
@@ -505,6 +512,7 @@ public final class Character3DRenderer {
         uniforms.wearingFaceGuard = faceGuard == nil ? 0 : 1
         if let face = characterAsset.stageFace {
             uniforms.stageWeights = SIMD4(stageWeights, 1)
+            uniforms.lipPress = lipPress
             encoder.setVertexBuffer(face.slots, offset: 0, index: 7)
             encoder.setVertexBuffer(face.targets, offset: 0, index: 8)
         } else {
@@ -574,6 +582,7 @@ public final class Character3DRenderer {
                 var attachment = uniforms
                 attachment.forelockRange = .zero
                 attachment.stageWeights = .zero
+                attachment.lipPress = 0
                 encoder.setVertexBytes(&attachment, length: MemoryLayout<CharacterUniforms>.stride, index: 1)
                 var head = player.headSkin
                 var collar = ChapterDrape.Draw()
@@ -643,6 +652,9 @@ public final class Character3DRenderer {
                 var drape = ChapterDrape.Draw(shape: follows ? player.nape : .zero)
                 if player.skirt.w > 0, ChapterDrape.lowerLayers.contains(submesh.id) { drape.shape = player.skirt }
                 if player.sleeve.wrist.w > 0, ChapterDrape.rightSleeve.contains(submesh.id) { drape = player.sleeve }
+                if player.leftSleeve.wrist.w > 0, ChapterDrape.leftSleeve.contains(submesh.id) {
+                    drape = player.leftSleeve
+                }
                 if drape != boundDrape {
                     encoder.setVertexBytes(&drape, length: MemoryLayout<ChapterDrape.Draw>.stride, index: 6)
                     boundDrape = drape

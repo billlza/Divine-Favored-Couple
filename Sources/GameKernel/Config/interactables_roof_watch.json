@@ -1,0 +1,201 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "roof_watch.stairs.inspect",
+      "position": {
+        "x": -0.437,
+        "y": 2.524,
+        "z": 48.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走上旧楼",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "roof_watch.stairs"
+    },
+    {
+      "id": "roof_watch.rail.inspect",
+      "position": {
+        "x": 0.413,
+        "y": 5.734,
+        "z": 29.731
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "从高处看",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "roof_watch.rail"
+    },
+    {
+      "id": "roof_watch.glass.inspect",
+      "position": {
+        "x": 0.413,
+        "y": 5.88,
+        "z": 13.91
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "找人声",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "roof_watch.glass"
+    },
+    {
+      "id": "roof_watch.earlier.inspect",
+      "position": {
+        "x": -0.137,
+        "y": 6.11,
+        "z": -2.313
+      },
+      "radius": 7.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看楼下",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "roof_watch.earlier"
+    },
+    {
+      "id": "roof_watch.eye.inspect",
+      "position": {
+        "x": -0.071,
+        "y": 6.11,
+        "z": -5.313
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听旁人议论",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "roof_watch.eye"
+    },
+    {
+      "id": "roof_watch.drink.inspect",
+      "position": {
+        "x": -0.117,
+        "y": 6.11,
+        "z": -8.313
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他举盏",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "roof_watch.drink"
+    },
+    {
+      "id": "roof_watch.sect.inspect",
+      "position": {
+        "x": -0.131,
+        "y": 6.11,
+        "z": -11.313
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听他争人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "roof_watch.sect"
+    },
+    {
+      "id": "roof_watch.advance.inspect",
+      "position": {
+        "x": -0.117,
+        "y": 6.11,
+        "z": -14.313
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循枪尖看去",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "roof_watch.advance"
+    },
+    {
+      "id": "roof_watch.sweep.inspect",
+      "position": {
+        "x": 1.717,
+        "y": 6.11,
+        "z": -17.313
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看她换步",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "roof_watch.sweep"
+    },
+    {
+      "id": "roof_watch.returning.inspect",
+      "position": {
+        "x": 2.017,
+        "y": 6.11,
+        "z": -19.913
+      },
+      "radius": 6.97,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看她收枪",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "roof_watch.returning"
+    },
+    {
+      "id": "roof_watch.road.inspect",
+      "position": {
+        "x": 0.31,
+        "y": 3.345,
+        "z": -36.47
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走下匝道",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "roof_watch.road"
+    },
+    {
+      "id": "roof_watch.works.inspect",
+      "position": {
+        "x": 0.31,
+        "y": 1.887,
+        "z": -53.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "穿过塔吊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "roof_watch.works"
+    },
+    {
+      "id": "roof_watch.leave.inspect",
+      "position": {
+        "x": 0.713,
+        "y": 1.887,
+        "z": -75.13
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望天台",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "roof_watch.leave"
+    }
+  ]
+}

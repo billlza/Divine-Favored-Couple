@@ -1,0 +1,176 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "golden_flame.stream",
+      "lines": [
+        {
+          "id": "golden_flame.stream.note",
+          "speaker": "山脚",
+          "text": "沿溪上山，过了石桥便是药庐。"
+        }
+      ]
+    },
+    {
+      "id": "golden_flame.hill",
+      "lines": [
+        {
+          "id": "golden_flame.hill.note",
+          "speaker": "石径",
+          "text": "回头看，水声已经远了。"
+        }
+      ]
+    },
+    {
+      "id": "golden_flame.door",
+      "lines": [
+        {
+          "id": "golden_flame.door.note",
+          "speaker": "小世界",
+          "text": "丹云和女儿都在这里住下了。"
+        }
+      ]
+    },
+    {
+      "id": "golden_flame.herbs",
+      "lines": [
+        {
+          "id": "golden_flame.herbs.note",
+          "speaker": "药草",
+          "text": "廊边的竹架上，一层一层摊着药草。"
+        }
+      ]
+    },
+    {
+      "id": "golden_flame.house",
+      "lines": [
+        {
+          "id": "golden_flame.house.note",
+          "speaker": "剑阁",
+          "text": "若要用丹，交给丹云就成。今日老祖却另有打算。"
+        }
+      ]
+    },
+    {
+      "id": "golden_flame.learn",
+      "lines": [
+        {
+          "id": "golden_flame.learn.note",
+          "speaker": "丹云",
+          "text": "老祖竟要自己学炼丹？丹云抬起眼，想不通其中的缘由。"
+        }
+      ]
+    },
+    {
+      "id": "golden_flame.request",
+      "lines": [
+        {
+          "id": "golden_flame.request.note",
+          "speaker": "陈怀安",
+          "text": "他看了一眼时间，只剩三分钟。"
+        }
+      ]
+    },
+    {
+      "id": "golden_flame.urgent",
+      "lines": [
+        {
+          "id": "golden_flame.urgent.note",
+          "speaker": "求教",
+          "text": "陈怀安点点头，要立刻开始。他想学个能速成的法子。"
+        }
+      ]
+    },
+    {
+      "id": "golden_flame.flame",
+      "lines": [
+        {
+          "id": "golden_flame.flame.note",
+          "speaker": "试炼",
+          "text": "教过一遍，陈怀安照着步骤做，丹云还看得很平静。"
+        }
+      ]
+    },
+    {
+      "id": "golden_flame.gold",
+      "lines": [
+        {
+          "id": "golden_flame.gold.note",
+          "speaker": "丹火",
+          "text": "金光从炉口冒了出来。丹云一怔。"
+        }
+      ]
+    },
+    {
+      "id": "golden_flame.sight",
+      "lines": [
+        {
+          "id": "golden_flame.sight.note",
+          "speaker": "灵眸",
+          "text": "丹云生有灵眸。这金色丹火分明是太华丹术的药王火。"
+        }
+      ]
+    },
+    {
+      "id": "golden_flame.marvel",
+      "lines": [
+        {
+          "id": "golden_flame.marvel.note",
+          "speaker": "太华丹经",
+          "text": "要引出这样的丹火，须得真正领悟太华丹经。"
+        }
+      ]
+    },
+    {
+      "id": "golden_flame.years",
+      "lines": [
+        {
+          "id": "golden_flame.years.note",
+          "speaker": "光阴",
+          "text": "她自己用了两百年才勉强大成。他从学起到引出丹火，竟还不到一个时辰。"
+        }
+      ]
+    },
+    {
+      "id": "golden_flame.screens",
+      "lines": [
+        {
+          "id": "golden_flame.screens.note",
+          "speaker": "后廊",
+          "text": "隔着廊柱，还能望见案上那一点金色。"
+        }
+      ]
+    },
+    {
+      "id": "golden_flame.pavilion",
+      "lines": [
+        {
+          "id": "golden_flame.pavilion.note",
+          "speaker": "药舍",
+          "text": "药柜边的灯还亮着。"
+        }
+      ]
+    },
+    {
+      "id": "golden_flame.bridge",
+      "lines": [
+        {
+          "id": "golden_flame.bridge.note",
+          "speaker": "石阶",
+          "text": "下坡后又有了溪水声。"
+        }
+      ]
+    },
+    {
+      "id": "golden_flame.return",
+      "lines": [
+        {
+          "id": "golden_flame.return.note",
+          "speaker": "山脚",
+          "text": "青瓦掩在松枝后。"
+        }
+      ]
+    }
+  ]
+}

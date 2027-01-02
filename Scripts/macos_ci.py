@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "Sources" / "DivineFavoredCoupleApp" / "Resources"
 BUNDLE = "DivineFavoredCouple_DivineFavoredCoupleApp.bundle"
+KERNEL = "DivineFavoredCouple_GameKernel.bundle"
 TESTS = "DivineFavoredCoupleTests.xctest"
 APP = "Divine Favored Couple.app"
 MIB = 1024 * 1024
@@ -122,13 +123,39 @@ def share_resources(work, products, assets):
     print(f"Shared resource data · {saved / (1024 * MIB):.2f} GiB logical", flush=True)
 
 
+def verify_configs(products, config):
+    """Check what XCTest opens, including short files excluded from cloning.
+
+    SwiftBuild may update the product bundle without refreshing the nested
+    copy. An embedded file of the same name may also belong to an older run.
+    """
+    source = {p.name: p for p in config.glob("*.json")}
+    if not source:
+        raise ValueError(f"No game configurations at {config}")
+    for directory in (products, products / TESTS / "Contents/Resources"):
+        root = directory / KERNEL / "Contents/Resources"
+        if not root.is_dir():
+            raise ValueError(f"Missing kernel resources at {root}")
+        packed = {p.name: p for p in root.glob("*.json")}
+        missing = sorted(source.keys() - packed.keys())
+        stale = sorted(packed.keys() - source.keys())
+        if missing or stale:
+            raise ValueError(f"{root}: missing {missing}, obsolete {stale}")
+        for name, path in source.items():
+            if packed[name].read_bytes() != path.read_bytes():
+                raise ValueError(f"Different game configuration: {packed[name]}")
+    print(f"Verified {len(source)} configurations in both SwiftBuild bundles", flush=True)
+
+
 def game_tests(work, backend):
     options = ["--build-system", backend, "--scratch-path", str(work / "build"), "--jobs", "3"]
     if backend == "swiftbuild":
         subprocess.run(["swift", "build", "--build-tests", *options], check=True)
         capacity("Built tests", work)
         output = subprocess.check_output(["swift", "build", "--show-bin-path", *options], text=True)
-        share_resources(work, Path(output.strip()), ASSETS)
+        products = Path(output.strip())
+        verify_configs(products, ROOT / "Sources/GameKernel/Config")
+        share_resources(work, products, ASSETS)
         capacity("Before Metal captures", work)
         # Run the entire test graph built above, without a second copy phase.
         subprocess.run(["swift", "test", *options, "--skip-build"], check=True)

@@ -16,7 +16,8 @@ UP = Vector((0, 0, 1))
 
 
 def stand(
-    name, point, yaw, end, *, role, coat, pose, portrait, hands=None, hood=False, animate=None, scale=1.0
+    name, point, yaw, end, *, role, coat, pose, portrait, hands=None, hood=False,
+    animate=None, scale=1.0, trim="vinyl",
 ):
     if (hands is None) == (animate is None):
         raise ValueError(f"{name} requires exactly one hand solver")
@@ -41,7 +42,7 @@ def stand(
         Random(name),
         role,
         coat,
-        "vinyl",
+        trim,
         portrait_fit=portrait,
         hood=hood,
         tailored=not hood,

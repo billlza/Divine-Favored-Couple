@@ -7,7 +7,7 @@ import numpy as np
 from mathutils.bvhtree import BVHTree
 
 from meditation import BREATH, ORIGIN
-from seated_fitting import PANELS, fit
+from seated_fitting import PANELS, fit, sculpt
 
 LAYERS = PANELS + ("shoe_L", "shoe_R", "Forearms_0", "robe_0", "back_0")
 # A continuous edge of the robe is intentionally covered at the waist,
@@ -54,17 +54,41 @@ def check_palms(layer, points, tick):
     return min(separation)
 
 
-def check_surface(groups, actor, pose, tick, pad):
+def check_props(actor, shapes, groups, boxes, props, tick):
+    for part, (lower, upper) in boxes.items():
+        # Transform the box into the same world axes as the moving props.
+        centre = actor.place((lower + upper) * 0.5)
+        extent = ((upper - lower) * 0.5) @ np.abs(actor.axes) + 0.0001
+        skin = None
+        for obj in props:
+            lo, hi = obj.bound
+            if np.any(centre - extent > hi) or np.any(centre + extent < lo):
+                continue
+            if skin is None:
+                skin = groups[part].geometry(actor.place(shapes[part]))
+            if skin.overlap(obj.geometry):
+                raise ValueError(f"Intersecting {part} and {obj.name} at {tick}")
+
+
+def check_surface(groups, actor, pose, tick, pad, *, props=(), sewing=False):
     shapes = {key: layer.skin(pose) for key, layer in groups.items()}
+    if sewing:
+        from hanging_sleeve import hanging_sleeve
+
+        for side in ("L", "R"):
+            label = "sleeve_" + side
+            shapes[label] = hanging_sleeve(actor, tick, shapes[label], sewing=side)
     low = {key: np.min(actor.place(vertices)[:, 2]) - pad for key, vertices in shapes.items()}
     if min(low.values()) < 0.0002 or low["shoe_R"] > 0.001 or low["skirt_0"] > 0.003:
         raise ValueError(f"Skirt or shoe off the cushion at {tick}: {low}")
     for key in ("skirt_0", "sheer_0", "shoe_L", "shoe_R"):
-        radii = np.linalg.norm(actor.place(shapes[key])[:, :2] - np.array(ORIGIN[:2]), axis=1)
+        radii = np.linalg.norm(actor.place(shapes[key])[:, :2] - actor.origin[:2], axis=1)
         if radii.max() > 0.99:
             raise ValueError(f"Seat edge at {tick}: {key}")
     trees = {}
     boxes = {key: (p.min(0), p.max(0)) for key, p in shapes.items()}
+    if props:
+        check_props(actor, shapes, groups, boxes, props, tick)
     for a, b in combinations(groups, 2):
         if frozenset((a, b)) in SEWN:
             continue
@@ -80,13 +104,20 @@ def check_surface(groups, actor, pose, tick, pad):
         points = shapes[a][faces].mean(1)
         if not seam(a, b, points):
             raise ValueError(f"Intersecting {a} and {b} at {tick}, {points[0]}")
-    palms = check_palms(groups["Forearms_0"], shapes["Forearms_0"], tick)
-    return (low["skirt_0"], low["shoe_R"], palms)
+    return low["skirt_0"], low["shoe_R"], shapes["Forearms_0"]
 
 
-def verify_seat(scene, actor, doc):
+def folded_palms(groups, actor, pose, tick, pad):
+    hem, shoe, hands = check_surface(groups, actor, pose, tick, pad)
+    return hem, shoe, check_palms(groups["Forearms_0"], hands, tick)
+
+
+def fitted_seat(scene, actor, doc, origin, drape):
+    """Recalculate only to compare. All collision tests use the saved costume."""
+    if np.linalg.norm(actor.origin - origin) >= 0.0002:
+        raise ValueError("Changed seated armature position")
     source = np.frombuffer(b64decode(doc["correctives"], validate=True), dtype="<f4").reshape(-1, 10)
-    refreshed = fit(actor)
+    refreshed = fit(actor, drape)
     ids = source[:, 0].view("<u4")
     if not np.array_equal(refreshed[:, 0].view("<u4"), ids) or not np.allclose(
         refreshed[:, 1:], source[:, 1:], rtol=0, atol=0.00001
@@ -99,22 +130,27 @@ def verify_seat(scene, actor, doc):
     seat = scene.objects["Stillness | rush cushion"]
     vertices = np.asarray([seat.matrix_world @ v.co for v in seat.data.vertices])
     pad = vertices[:, 2].max()
-    edge = vertices[vertices[:, 2] > pad - 0.0001, :2] - np.array(ORIGIN[:2])
+    edge = vertices[vertices[:, 2] > pad - 0.0001, :2] - np.array(origin[:2])
     if (
         len(edge) < 64
         or np.min(np.linalg.norm(edge, axis=1)) < 0.99
         or np.linalg.norm(np.mean(edge, axis=0)) > 0.001
     ):
         raise ValueError("Misplaced or undersized cushion")
+    return groups, pad, len(ids)
+
+
+def verify_seat(scene, actor, doc):
+    groups, pad, count = fitted_seat(scene, actor, doc, ORIGIN, sculpt)
     period = 48 * BREATH
     if len(actor.skin) != period * 4 + 1 or not np.allclose(
         actor.skin[period:], actor.skin[:-period], atol=0.00001, rtol=0
     ):
         raise ValueError("The seated breaths are not periodic")
     gaps = np.asarray(
-        [check_surface(groups, actor, pose, i, pad) for i, pose in enumerate(actor.skin[: period + 1])]
+        [folded_palms(groups, actor, pose, i, pad) for i, pose in enumerate(actor.skin[: period + 1])]
     )
     print(
-        f"  seated silk: {len(ids)} corrections, {period + 1} samples x 4 cycles; "
+        f"  seated silk: {count} corrections, {period + 1} samples x 4 cycles; "
         f"hem, foot and hands {gaps.min(0) * 1000} to {gaps.max(0) * 1000} mm"
     )

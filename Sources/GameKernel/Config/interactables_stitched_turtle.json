@@ -1,0 +1,186 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "stitched_turtle.path.inspect",
+      "position": {
+        "x": -0.31,
+        "y": 3.06,
+        "z": 47.73
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿松径向前",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "stitched_turtle.path"
+    },
+    {
+      "id": "stitched_turtle.gate.inspect",
+      "position": {
+        "x": -0.61,
+        "y": 3.06,
+        "z": 25.713
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "穿过庭前",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "stitched_turtle.gate"
+    },
+    {
+      "id": "stitched_turtle.ask.inspect",
+      "position": {
+        "x": 1.41,
+        "y": 3.22,
+        "z": -1.313
+      },
+      "radius": 10.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听陈怀安开口",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "stitched_turtle.ask"
+    },
+    {
+      "id": "stitched_turtle.green.inspect",
+      "position": {
+        "x": 1.437,
+        "y": 2.94,
+        "z": -4.731
+      },
+      "radius": 9.13,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "辨认绿纹",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "stitched_turtle.green"
+    },
+    {
+      "id": "stitched_turtle.lower.inspect",
+      "position": {
+        "x": 1.431,
+        "y": 3.24,
+        "z": -8.131
+      },
+      "radius": 7.313,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看李清然",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "stitched_turtle.lower"
+    },
+    {
+      "id": "stitched_turtle.reply.inspect",
+      "position": {
+        "x": 1.431,
+        "y": 3.24,
+        "z": -11.471
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听她解释",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "stitched_turtle.reply"
+    },
+    {
+      "id": "stitched_turtle.shell.inspect",
+      "position": {
+        "x": 1.417,
+        "y": 2.94,
+        "z": -14.817
+      },
+      "radius": 7.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "细看针脚",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "stitched_turtle.shell"
+    },
+    {
+      "id": "stitched_turtle.agree.inspect",
+      "position": {
+        "x": 1.417,
+        "y": 3.22,
+        "z": -18.171
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看陈怀安点头",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "stitched_turtle.agree"
+    },
+    {
+      "id": "stitched_turtle.red.inspect",
+      "position": {
+        "x": 1.417,
+        "y": 2.94,
+        "z": -21.537
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "细看红线",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "stitched_turtle.red"
+    },
+    {
+      "id": "stitched_turtle.glance.inspect",
+      "position": {
+        "x": 1.417,
+        "y": 3.24,
+        "z": -24.917
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听陈怀安再问",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "stitched_turtle.glance"
+    },
+    {
+      "id": "stitched_turtle.pool.inspect",
+      "position": {
+        "x": -0.731,
+        "y": 3.06,
+        "z": -39.13
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "绕过池畔",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "stitched_turtle.pool"
+    },
+    {
+      "id": "stitched_turtle.end.inspect",
+      "position": {
+        "x": 0.031,
+        "y": 6.192,
+        "z": -72.13
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望庭院",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "stitched_turtle.end"
+    }
+  ]
+}

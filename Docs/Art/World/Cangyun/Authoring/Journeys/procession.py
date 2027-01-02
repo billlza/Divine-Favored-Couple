@@ -339,7 +339,11 @@ def procession(
     adornments=None,
     prelude=None,
     drape=None,
+    free_side=None,
+    together=False,
 ):
+    if free_side is not None and hands is None:
+        raise ValueError("A detached arm requires an articulated hand")
     a, root, feet, weights = path.gait(label, elevation, end, prelude=prelude)
     times = tuple(i / FPS for i in range(1 + round(end * FPS)))
     chest = []
@@ -366,8 +370,9 @@ def procession(
         hem=root,
         feet=feet,
         boot_cut=shoes,
-        together=False,
-        separate_arms=hands is not None,
+        together=together,
+        separate_arms=hands is not None and free_side is None,
+        free_side=free_side,
         brocade=True,
         ranked=adornments is None,
         adornments=adornments,

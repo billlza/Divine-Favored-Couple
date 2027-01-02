@@ -20,6 +20,7 @@ from drape_checks import COMPANION_DRAPES, DRAPES, GRIPS, RESPONDENTS, SPEAKERS
 from filaments import verify_strips
 from swatches import DRIFTING, PLACEMENTS, SLOTS, signature, verify_drift, verify_fitted_cloth
 from sightlines import check_procession_views, check_studies
+from conversation_frame import check_dialogue
 from orbit import atlas_shot
 from evidence_checks import CHECKS
 from occlusion_probes import verify_rug
@@ -95,6 +96,26 @@ INSPECTIONS = {
     "returning_flame": {"returning_flame.fist", "returning_flame.borrow", "returning_flame.answer", "returning_flame.fall", "returning_flame.crest", "returning_flame.wall", "returning_flame.sand", "returning_flame.report"},
     "muted_jade": {"muted_jade.aside", "muted_jade.step", "muted_jade.seal", "muted_jade.slip", "muted_jade.ask", "muted_jade.sole", "muted_jade.call", "muted_jade.return"},
     "zhenwu_array": {"zhenwu_array.order", "zhenwu_array.rank", "zhenwu_array.leave", "zhenwu_array.blade", "zhenwu_array.error", "zhenwu_array.recognise", "zhenwu_array.spent", "zhenwu_array.elders", "zhenwu_array.lotus", "zhenwu_array.seed", "zhenwu_array.first", "zhenwu_array.others", "zhenwu_array.roots", "zhenwu_array.fade"},
+    "needle_light": {"needle_light.clock", "needle_light.fold", "needle_light.draw", "needle_light.loop", "needle_light.pause", "needle_light.resume", "needle_light.log"},
+    "black_tide": {"black_tide.tide", "black_tide.home", "black_tide.kin", "black_tide.king", "black_tide.alone", "black_tide.why", "black_tide.silent"},
+    "roof_watch": {"roof_watch.earlier", "roof_watch.eye", "roof_watch.drink", "roof_watch.sect", "roof_watch.advance", "roof_watch.sweep", "roof_watch.returning"},
+    "black_saber": {"black_saber.scar", "black_saber.look", "black_saber.root", "black_saber.edge", "black_saber.rise", "black_saber.invite", "black_saber.response"},
+    "scarred_gate": {"scarred_gate.return", "scarred_gate.pile", "scarred_gate.scorch", "scarred_gate.scar", "scarred_gate.doubt", "scarred_gate.sword", "scarred_gate.gate"},
+    "qingfeng_visit": {"qingfeng_visit.welcome", "qingfeng_visit.praise", "qingfeng_visit.guests", "qingfeng_visit.leave", "qingfeng_visit.medicine", "qingfeng_visit.gifts"},
+    "unfamiliar_jade": {"unfamiliar_jade.look", "unfamiliar_jade.slips", "unfamiliar_jade.question", "unfamiliar_jade.closer", "unfamiliar_jade.breath", "unfamiliar_jade.hand", "unfamiliar_jade.second"},
+    "night_dispatch": {"night_dispatch.ponder", "night_dispatch.street", "night_dispatch.pass", "night_dispatch.wind", "night_dispatch.signal", "night_dispatch.listen", "night_dispatch.sky"},
+    "street_supper": {"street_supper.talk", "street_supper.priority", "street_supper.handful", "street_supper.tower", "street_supper.strip", "street_supper.take", "street_supper.answer"},
+    "quiet_mirror": {"quiet_mirror.hear", "quiet_mirror.relief", "quiet_mirror.bank", "quiet_mirror.lift", "quiet_mirror.mirror", "quiet_mirror.wait"},
+    "golden_flame": {"golden_flame.learn", "golden_flame.request", "golden_flame.urgent", "golden_flame.flame", "golden_flame.gold", "golden_flame.sight", "golden_flame.marvel", "golden_flame.years"},
+    "black_smoke": {"black_smoke.steam", "black_smoke.stare", "black_smoke.smoke", "black_smoke.catch", "black_smoke.bend", "black_smoke.jest", "black_smoke.dregs"},
+    "chorus": {"chorus.sound", "chorus.turn", "chorus.press", "chorus.master", "chorus.tower", "chorus.who", "chorus.figure"},
+    "elder_warning": {"elder_warning.elder", "elder_warning.look", "elder_warning.ancestor", "elder_warning.tail", "elder_warning.soft", "elder_warning.scare"},
+    "closed_week": {"closed_week.week", "closed_week.narrow", "closed_week.barrier", "closed_week.close", "closed_week.grip", "closed_week.decision"},
+    "stitched_turtle": {"stitched_turtle.ask", "stitched_turtle.green", "stitched_turtle.lower", "stitched_turtle.reply", "stitched_turtle.shell", "stitched_turtle.agree", "stitched_turtle.red", "stitched_turtle.glance"},
+    "unraised_hand": {"unraised_hand.wait", "unraised_hand.pace", "unraised_hand.tray", "unraised_hand.door", "unraised_hand.again", "unraised_hand.tide"},
+    "rain_stag": {"rain_stag.high", "rain_stag.land", "rain_stag.four", "rain_stag.hair", "rain_stag.shells", "rain_stag.junior", "rain_stag.choose", "rain_stag.turn", "rain_stag.master", "rain_stag.ready", "rain_stag.bow", "rain_stag.hoof", "rain_stag.stop"},
+    "sword_praise": {"sword_praise.pair", "sword_praise.sway", "sword_praise.explain", "sword_praise.wait", "sword_praise.ask", "sword_praise.still"},
+    "grey_omen": {"grey_omen.pause", "grey_omen.face", "grey_omen.omen", "grey_omen.eyes", "grey_omen.travellers", "grey_omen.come", "grey_omen.wang", "grey_omen.bow", "grey_omen.ask", "grey_omen.shake", "grey_omen.no", "grey_omen.hand", "grey_omen.rail", "grey_omen.expel"},
     "yaochi_cell": {"yaochi_cell.voice", "yaochi_cell.bars", "yaochi_cell.look"},
     "rosy_cliff": {"rosy_cliff.guard", "rosy_cliff.found", "rosy_cliff.wounded"},
     "ruins": {"ruins.cells"},
@@ -213,6 +234,26 @@ ANCHORS = {
     "demon_tower": {"sequence"},
     "tiger_spire": {"sequence"},
     "gale": {"sequence"},
+    "needle_light": {"sequence"},
+    "black_tide": {"sequence"},
+    "roof_watch": {"sequence"},
+    "black_saber": {"sequence"},
+    "scarred_gate": {"sequence"},
+    "qingfeng_visit": {"sequence"},
+    "unfamiliar_jade": {"sequence"},
+    "night_dispatch": {"sequence"},
+    "street_supper": {"sequence"},
+    "quiet_mirror": {"sequence"},
+    "golden_flame": {"sequence"},
+    "black_smoke": {"sequence"},
+    "chorus": {"sequence"},
+    "elder_warning": {"sequence"},
+    "closed_week": {"sequence"},
+    "stitched_turtle": {"sequence"},
+    "unraised_hand": {"sequence"},
+    "rain_stag": {"sequence"},
+    "sword_praise": {"sequence"},
+    "grey_omen": {"sequence"},
     "sky_barge": {"sequence"},
     "sword_mist": {"sequence"},
     "cloud_kiosk": {"sequence"},
@@ -296,6 +337,26 @@ REQUIRED = {
     "returning_flame": {"fineHair", "fittedSilk", "irisGlaze", "alloy", "mountain", "water", "firePalm", "cinderWake", "flyingEarth", "swordWall"},
     "muted_jade": {"fineHair", "fittedSilk", "irisGlaze", "alloy", "mountain", "water", "nephrite", "hush"},
     "zhenwu_array": {"fineHair", "fittedSilk", "irisGlaze", "mountain", "foliage", "alloy", "lantern", "leechRoot", "formationEdge"},
+    "needle_light": {"mountain", "foliage", "lantern", "alloy", "fittedSilk"},
+    "black_tide": {"fineHair", "alloy", "irisGlaze", "lantern", "polished"},
+    "roof_watch": {"fineHair", "alloy", "irisGlaze", "lantern", "polished", "fittedSilk"},
+    "black_saber": {"fineHair", "alloy", "irisGlaze", "polished", "fittedSilk"},
+    "scarred_gate": {"fineHair", "alloy", "irisGlaze", "polished", "lantern"},
+    "qingfeng_visit": {"irisGlaze", "fineHair", "nephrite", "fittedSilk", "alloy", "polished"},
+    "unfamiliar_jade": {"fineHair", "irisGlaze", "nephrite", "alloy", "polished"},
+    "night_dispatch": {"fineHair", "irisGlaze", "nephrite", "alloy", "fittedSilk", "lantern", "movingGlass", "cityPane", "cloudSteel"},
+    "street_supper": {"fineHair", "irisGlaze", "cityPane", "alloy", "fittedSilk", "polished", "lantern"},
+    "quiet_mirror": {"fineHair", "irisGlaze", "polished", "soulMirror", "mountain", "foliage", "alloy", "water"},
+    "golden_flame": {"fineHair", "irisGlaze", "medicineFire", "alloy", "mountain", "foliage"},
+    "black_smoke": {"fineHair", "irisGlaze", "furnaceSmoke", "medicineDregs", "alloy", "cityPane"},
+    "chorus": {"pelt", "inkEcho", "calledShade", "polished"},
+    "elder_warning": {"fineHair", "irisGlaze", "pelt", "mountain", "foliage", "lantern", "alloy"},
+    "closed_week": {"fineHair", "irisGlaze", "alloy", "lantern"},
+    "stitched_turtle": {"fittedSilk", "fineHair", "irisGlaze", "mountain", "foliage", "lantern", "alloy"},
+    "unraised_hand": {"fineHair", "irisGlaze", "alloy", "lantern", "foliage"},
+    "rain_stag": {"fineHair", "squall", "alloy", "irisGlaze", "lantern", "polished", "fittedSilk", "rainSlab", "rainCourt", "foliage"},
+    "sword_praise": {"fineHair", "squall", "alloy", "irisGlaze", "lantern", "polished", "fittedSilk", "rainSlab", "rainCourt", "foliage"},
+    "grey_omen": {"fineHair", "greyOmen", "fittedSilk", "alloy", "irisGlaze", "lantern", "mountain", "foliage", "cloudDeck", "windSail"},
     "yaochi_cell": {"fineHair", "alloy", "lantern", "mountain", "polished", "foliage"},
     "rosy_cliff": {"fineHair", "cloudDeck", "mountain", "foliage", "petals", "alloy"},
     "sect_standoff": {"fineHair", "flags", "alloy", "foliage", "mountain", "vortex"},
@@ -380,6 +441,31 @@ def published_readers(text):
     return readers
 
 
+def game_readings(source, directory):
+    """Match the printed chapter and duplicate ordinal to the exact page.
+    Each stop puts its primary page first, then other citations in book order.
+    """
+    editions = {}
+    for page, (_, number) in directory.items():
+        editions.setdefault(number, []).append(page)
+
+    results = []
+    reading = re.compile(r"\.init\((\d+),\s*(\d+)(?:,\s*part:\s*(\d+))?\)")
+    for block in re.split(r'\bstop\(\.\w+,\s*"[^"]+",\s*"[^"]+",\s*', source)[1:]:
+        fields = reading.findall(block)
+        require(reading.match(block) and len(fields) == block.count(".init("),
+                f"Unreadable chapter citations at stop {len(results) + 1}")
+        pages = []
+        for number, page, ordinal in fields:
+            require(page in directory and directory[page][1] == number, f"Unknown chapter {number} at {page}")
+            variants = editions[number]
+            expected = str(variants.index(page) + 1) if len(variants) > 1 else ""
+            require(ordinal == expected, f"Wrong chapter edition at {page}")
+            pages.append(page)
+        results.append(pages)
+    return results
+
+
 def check_chapter_sources(references, guide, directory):
     """Verify all citations, including secondary chapters and duplicate numbers."""
     table = guide.split("## 可行走段落", 1)[-1].split("\n## ", 1)[0]
@@ -387,7 +473,9 @@ def check_chapter_sources(references, guide, directory):
     require(len(rows) == len(references), "Catalogue and journey guide length differ")
     previous = 0
     covered = set()
-    for row, (guide_row, reader) in enumerate(zip(rows, references, strict=True), 1):
+    for row, (guide_row, citations) in enumerate(zip(rows, references, strict=True), 1):
+        require(citations, f"Missing primary chapter at stop {row}")
+        reader = citations[0]
         links = []
         for piece in guide_row.split("|")[1].split("·"):
             link = re.fullmatch(r"\[(\d+)\]\(https://fanqienovel\.com/reader/(\d+)\)", piece.strip())
@@ -400,6 +488,8 @@ def check_chapter_sources(references, guide, directory):
             links.append(page)
         require(reader in links, f"Missing reader {reader} at catalogue row {row}")
         require(directory[reader][0] > previous, f"Stop out of publication order at row {row}")
+        require(citations[1:] == [page for page in links if page != reader],
+                f"Secondary chapter links differ at row {row}")
         previous = directory[reader][0]
         covered.update(links)
     return covered
@@ -436,21 +526,18 @@ def catalog():
         {p.stem for p in (KERNEL / "Config").glob("dialogue_*.json")} == {"dialogue_" + name for name in ids},
         "Dialogue file mismatch",
     )
-    references = re.findall(
-        r'stop\(\.\w+,\s*"[^"]+",\s*"[^"]+",\s*"(\d+)"', (KERNEL / "World/CangyunJourney.swift").read_text()
-    )
-    require(len(references) == len(set(references)) == len(ids), "Missing or repeated novel reader ID")
-
     narrative = ROOT / "Docs/Narrative"
     directory = published_readers((narrative / "chapter_readers.tsv").read_text(encoding="utf-8"))
     require(len(directory) == 1156 and directory.get("7673231558626509336") == (1156, "1111"),
             "Incomplete published chapter index")
+    references = game_readings((KERNEL / "World/CangyunJourney.swift").read_text(), directory)
+    require(len(references) == len({r[0] for r in references}) == len(ids), "Missing or repeated novel reader ID")
     covered = check_chapter_sources(references, (narrative / "CANGYUN_JOURNEY.md").read_text(), directory)
     print(f"{len(ids)} routes cite {len(covered)} of {len(directory)} published reading addresses")
     # Read in publication order. The other 305 and 306 follow chapter
     # 404. They cannot substitute for the first 305 before the trial.
-    count = check_source_run(covered, directory, "7473409974354330174", "7487158934298427966")
-    print(f"From the blockade through the black-scaled sword: {count} consecutive chapter sources")
+    count = check_source_run(covered, directory, "7473409974354330174", "7490858127588344382")
+    print(f"From the blockade through the tiger watch: {count} consecutive chapter sources")
 
     # Swift and Metal must agree on the integer sent to the shader for every finish.
     shader = (APP / "Rendering/JourneyLighting.metalh").read_text().split("enum class JourneySurface", 1)[1]
@@ -585,7 +672,8 @@ def verify_cultivation(name, doc, assigned):
 
 def verify_coat(name, manifest, tint, indices):
     """Partial guard-hair colours must not bleach all of the parent's materials."""
-    fur = {"tiger_spire": "Detail_ochreFur", "demon_tower": "Detail_sable", "spirit_mine": "Detail_ivoryFur"}
+    fur = {"tiger_spire": "Detail_ochreFur", "demon_tower": "Detail_sable", "spirit_mine": "Detail_ivoryFur",
+           "chorus": "Detail_sable", "elder_warning": "Detail_sable"}
     if name not in fur:
         return
     required = fur[name]
@@ -696,13 +784,16 @@ def verify_aperture(name, manifest, vertices, indices):
     disks = [
         (p, manifest["materials"][p["material"]])
         for p in manifest["parts"]
-        if manifest["materials"][p["material"]]["journeySurface"] in {"livingGlass","portraitGlass","handsetGlass","bronzeGlass"}
+        if manifest["materials"][p["material"]]["journeySurface"] in {"livingGlass","portraitGlass","handsetGlass","bronzeGlass","soulMirror"}
     ]
-    require(len(disks) == int(name in {"gate_mirror","ascension_desk","blood_kiln","yaochi_garden"}), f"{name}: expected exactly one live view at a camera or mirror, and none elsewhere")
+    require(len(disks) == int(name in {"gate_mirror","ascension_desk","blood_kiln","yaochi_garden","quiet_mirror"}), f"{name}: expected exactly one live view at a camera or mirror, and none elsewhere")
     if not disks:
         return
     part, material = disks[0]
     require(not ({"texture", "surfaceMap", "reflection"} & material.keys()), f"{name}: live disk must be untextured")
+    if name == "quiet_mirror":
+        check_mirror_chart(manifest, vertices, indices)
+        return
     if name == "blood_kiln":
         verify_handset(name, manifest, part, material, vertices, indices)
         return
@@ -971,6 +1062,135 @@ def verify_charts(name, doc, values, indices):
                 f"{name}: mirrored, flipped or folded touchscreen")
 
 
+def check_wet_paving(name, doc, vertices, indices):
+    """The level on both sides of the sword cut is the reflection plane."""
+    receivers = [p for p in doc["parts"] if doc["materials"][p["material"]]["journeySurface"] == "rainSlab"]
+    require(len(receivers) == 1 and not {"track", "anchor"}.intersection(receivers[0]),
+            f"{name}: expected one stationary reflecting slab")
+    panel = receivers[0]
+    material = doc["materials"][panel["material"]]
+    require(not {"texture", "reflection", "surfaceMap"}.intersection(material),
+            f"{name}: the live reflection needs its own binding")
+    start, length = panel["firstIndex"], panel["indexCount"]
+    require(length == 4 * 85 * 3 and 0 <= start <= len(indices) - length,
+            f"{name}: incomplete banks around the sword cut")
+    surface = vertices[indices[start:start + length], :3]
+    require(np.allclose(surface.min(0), [1.72, 5.243, 38.718], rtol=0, atol=.0002)
+            and np.allclose(surface.max(0), [6.563, 5.243, 53.705], rtol=0, atol=.0002),
+            f"{name}: raised or misplaced reflecting surface")
+    a, b, c = surface.reshape(-1, 3, 3).transpose(1, 0, 2)
+    area = np.cross(b - a, c - a)[:, 1] * .5
+    require(np.all(area > .16) and 72.1 < area.sum() < 72.3,
+            f"{name}: folded or interrupted reflecting surface")
+
+
+FURNACES = {
+    "golden_flame": ("medicineFire", (4.837, 10.487, -6.113), .567, .831),
+    "black_smoke": ("furnaceSmoke", (4.37, 6.227, -10.13), .777, 1.317),
+}
+
+
+def check_furnace(name, doc, vertices, indices):
+    """The fragment shader integrates to the opposite side of the box.
+    A second shell, a reversed plane or a translated proxy counts a ray
+    twice or starts it in front of the mouth. Inspect the shipped corners.
+    """
+    finish, origin, width, height = FURNACES[name]
+    columns = [p for p in doc["parts"] if doc["materials"][p["material"]]["journeySurface"]
+               in {"medicineFire", "furnaceSmoke"}]
+    require(len(columns) == 1 and "track" not in columns[0] and columns[0]["indexCount"] == 36
+            and doc["materials"][columns[0]["material"]]["journeySurface"] == finish,
+            f"{name}: expected one stationary furnace column")
+    check_volume(name, "furnace", vertices, indices, columns[0]["firstIndex"],
+                 np.array(origin) + [0., height/2, 0.], [width, height, width])
+
+
+def check_omen(doc, vertices, indices):
+    tracks = doc["motion"]["tracks"]
+    boxes = [p for p in doc["parts"] if doc["materials"][p["material"]]["journeySurface"] == "greyOmen"]
+    require(len(boxes) == 1 and boxes[0]["indexCount"] == 36, "grey_omen: expected one volume")
+    slot = boxes[0].get("track")
+    require(type(slot) is int and 0 <= slot < len(tracks)
+            and tracks[slot]["name"] == "Ren Xiaozhao | over the rail",
+            "grey_omen: detached vapour")
+    check_volume("grey_omen", "vapour", vertices, indices, boxes[0]["firstIndex"],
+                 [-4.797, 5.481, -.113], [.883,.471,.883])
+
+
+def check_deck_party(clip):
+    tracks = {t["name"]: t for t in clip["tracks"]}
+    require(all(type(p.get("track")) is int and 0 <= p["track"] < len(clip["tracks"])
+                for p in clip["soles"]), "grey_omen: unbound shoe")
+    require("Ren Xiaozhao | over the rail" in tracks and len(tracks) == len(clip["tracks"]),
+            "grey_omen: missing carrier or repeated track")
+    labels = [clip["tracks"][p["track"]]["name"] for p in clip["soles"]]
+    require(sorted(labels) == sorted(["Chen | stance", "Wang Shouyi | feet"] * 2
+                                    + [f"{actor} | sole {s:+}" for actor in ("Wang Debiao", "Ren Xiaozhao")
+                                       for s in (-1, 1)]), "grey_omen: lost a pair of feet")
+    t = np.arange(913) / 24
+    a = np.clip(t-31.25, 0., 3.5)
+    expected = np.column_stack((-2.47*a, 6.61*a-4.905*a*a, -.411*a))
+    cloud = tracks["Ren Xiaozhao | over the rail"]
+    motion = np.asarray(cloud["samples"])
+    require(motion.shape == (913, 7)
+            and np.max(np.abs(motion[:, :3] - expected)) < .00004
+            and np.abs(motion[:, 3:6]).max() < .000001
+            and not {"appearance", "uniformScale", "hemScale"}.intersection(cloud),
+            "grey_omen: departure must clear the rail and continue below the clouds")
+    for side in (-1, 1):
+        step = np.asarray(tracks[f"Wang Debiao | sole {side:+}"]["samples"])[:, :3]
+        require(step.shape == (913, 3), "grey_omen: incomplete deck walk")
+        arrive = np.flatnonzero((step[1:, 1] < .0001) & (step[:-1, 1] > .001)) + 1
+        require(np.array_equal(arrive, np.arange(323 if side == 1 else 334, 412, 22))
+                and np.max(abs(step[:313])) < .00001 and np.max(abs(step[411:] - [0, 0, 3.117])) < .0001,
+                "grey_omen: footfalls do not match the nine sounds on the planks")
+        boot = np.asarray(tracks[f"Ren Xiaozhao | sole {side:+}"]["samples"])[:, :3]
+        require(boot.shape == (913, 3) and np.max(abs(boot[:751])) < .0001 and np.min(boot[751:771, 1]) > .1
+                and np.max(abs(boot[800:] - expected[800:])) < .0001,
+                "grey_omen: early launch or a missing leg on the flight")
+
+
+def check_volume(name, kind, vertices, indices, start, centre, size):
+    require(0 <= start <= len(indices)-36, f"{name}: missing {kind} faces")
+    corners = vertices[indices[start:start + 36]].reshape(12, 3, -1)
+    half = .5 * np.array(size)
+    local = (corners[:, :, :3] - centre) / half
+    require(np.max(np.abs(np.abs(local) - 1)) < .00002, f"{name}: shifted {kind} rim")
+    # Use the same octahedral fold as walkNormal. Interpolation across a
+    # smoothed seam would discard the wrong side even on an outward face.
+    xy = corners[:, :, 6:8]
+    z = 1 - np.abs(xy).sum(axis=2, keepdims=True)
+    folded = (1 - np.abs(xy[:, :, ::-1])) * np.where(xy >= 0, 1, -1)
+    normal = np.concatenate((np.where(z < 0, folded, xy), z), axis=2)
+    a, b, c = np.sign(local).transpose(1, 0, 2)
+    direction = np.cross(b - a, c - a) * .25
+    axes = np.concatenate([np.eye(3), -np.eye(3)])
+    require(np.allclose(normal, direction[:, None, :], atol=.00001, rtol=0)
+            and np.all((a * direction).sum(axis=1) == 1)
+            and all(np.sum(np.all(direction == axis, axis=1)) == 2 for axis in axes),
+            f"{name}: wrong {kind} face normals")
+    for axis in axes:
+        cover = local[np.all(direction == axis, axis=1)]
+        centre = np.sign(cover).mean(axis=(0, 1))
+        require(np.array_equal(centre, axis), f"{name}: duplicated half of a {kind} face")
+
+
+def check_mirror_chart(doc, vertices, indices):
+    panels = [p for p in doc["parts"] if doc["materials"][p["material"]]["journeySurface"] == "soulMirror"]
+    require(len(panels) == 1 and "track" in panels[0]
+            and doc["motion"]["tracks"][panels[0]["track"]]["name"] == "Baiyu | arm -1 | wrist",
+            "Yang mirror left its handle")
+    part = panels[0]
+    first = part["firstIndex"]
+    chart = 2 * vertices[indices[first:first+part["indexCount"]], 4:6] - 1
+    radius = np.linalg.norm(chart, axis=1)
+    a, b, c = chart.reshape(-1, 3, 2).transpose(1, 0, 2)
+    u, v = b - a, c - a
+    area = u[:, 1]*v[:, 0] - u[:, 0]*v[:, 1]
+    require(radius.min() < .00001 and radius.max() <= 1.00001 and np.all(area > 0)
+            and abs(.5 * area.sum() - np.pi) < .002, "Folded or incomplete Yang mirror chart")
+
+
 def verify_unlettered(points):
     """The obverse and reverse use the same object chart. No other
     plane (ornament, inscription or emissive decal) is part of the slip."""
@@ -1024,6 +1244,12 @@ def buffers(name, manifest):
         f"{name}: invalid vertex or index",
     )
     verify_charts(name, manifest, values, indices)
+    if name in {"rain_stag", "sword_praise"}:
+        check_wet_paving(name, manifest, values, indices)
+    if name == "grey_omen":
+        check_omen(manifest, values, indices)
+    if name in FURNACES:
+        check_furnace(name, manifest, values, indices)
     validate_shells(name, manifest, values, indices)
     if name == 'twin_manuals':
         verify_wall_return(manifest, values, indices)
@@ -1118,6 +1344,7 @@ def buffers(name, manifest):
     verify_aperture(name, manifest, values, indices)
     verify_lamp(name, manifest, values, indices)
     check_studies(manifest, values, indices)
+    check_dialogue(manifest, values, indices)
     ao = values[:, 3]
     require(
         0 <= ao.min() and 0.1 < ao.max() <= 1 and np.count_nonzero(ao > 0.01) > 1000,
@@ -1145,7 +1372,7 @@ def check_native_take(name, doc):
     unrelated clip or a truncated row cannot silently become a static actor.
     """
     motion = doc.get("motion", {})
-    require(("heroine" in motion) == (name in {"tianquan", "quiet_reply", "array_edge", "silent_peak", "spirit_sight", "crystal_crossing", "bait_plan", "held_answer"}), f"{name}: misplaced staged character")
+    require(("heroine" in motion) == (name in {"tianquan", "quiet_reply", "array_edge", "silent_peak", "spirit_sight", "crystal_crossing", "bait_plan", "held_answer", "needle_light", "stitched_turtle", "sword_praise", "grey_omen"}), f"{name}: misplaced staged character")
     if "heroine" not in motion:
         return
     source = APP / "Resources/LiQingran3D/liqingran.rig.json"
@@ -1157,21 +1384,35 @@ def check_native_take(name, doc):
         "tianquan": ("gate_recovery", 163), "quiet_reply": ("quiet_reply", 241), "array_edge": ("array_edge", 481),
         "silent_peak": ("silent_peak", 481), "spirit_sight": ("spirit_sight", 481),
         "crystal_crossing": ("crystal_crossing", 481), "held_answer": ("held_answer", 481),
+        "stitched_turtle": ("stitched_turtle", 481),
+        "sword_praise": ("sword_praise", 481),
+        "grey_omen": ("grey_omen", 913),
+        "needle_light": ("needle_light", 481),
         "bait_plan": ("bait_plan", 481)
     }[name]
     require(("marks" in entry) == (name=="array_edge"), f"{name}: missing or unexpected path")
     require(clip["name"] == title and clip["fps"] == 24 and len(clip["frames"]) == count,
             f"{name}: missing or truncated armature clip")
-    seated = name == "crystal_crossing"
+    sewing = name == "needle_light"
+    seated = name == "crystal_crossing" or sewing
     require(("costume" in entry) == seated, f"{name}: missing or unexpected seated garment")
     x,y,z = entry["origin"]
     if seated:
-        placed = np.linalg.norm(np.array([x,y,z]) - [6.017,18.998,-106.117]) < .0002 and abs(entry["facing"]+np.pi/2)<.0002
         validate_silk(source.parent, entry["costume"])
+    if sewing:
+        placed = np.linalg.norm(np.array([x,y,z]) - [4.417,1.998,-13.417]) < .0002 and abs(entry["facing"]) < .0002
+    elif seated:
+        placed = np.linalg.norm(np.array([x,y,z]) - [6.017,18.998,-106.117]) < .0002 and abs(entry["facing"]+np.pi/2)<.0002
     elif gate:
         placed = -7 <= x <= -4 and -5 <= z <= -3 and abs(y - 2.731) < .003 and 2.1 <= entry["facing"] <= 2.5
     elif name == "bait_plan":
         placed = np.linalg.norm(np.array([x,y,z]) - [4.217, 17.241, -12.417]) < .0002 and abs(entry["facing"]) < .0002
+    elif name == "grey_omen":
+        placed = np.linalg.norm(np.array([x,y,z]) - [-4.831,3.41,2.511]) < .0002 and abs(entry["facing"]-.241)<.0002
+    elif name == "sword_praise":
+        placed = np.linalg.norm(np.array([x,y,z]) - [3.971,5.243,41.313]) < .0002 and abs(entry["facing"]-np.pi)<.0002
+    elif name == "stitched_turtle":
+        placed = np.linalg.norm(np.array([x,y,z]) - [4.108,1.917,-13.171]) < .0002 and abs(entry["facing"]) < .0002
     elif name == "held_answer":
         placed = np.linalg.norm(np.array([x,y,z]) - [3.73,9.855,-13.417]) < .0002 and abs(entry["facing"]) < .0002
     elif name == "spirit_sight":
@@ -1200,9 +1441,9 @@ def check_native_take(name, doc):
             and np.min(np.abs((rot[1:]*rot[:-1]).sum(axis=2))) > .92
             and np.max(np.linalg.norm(np.diff(offset,axis=0),axis=2)) < .12,
             f"{name}: broken take or discontinuous joint")
-    if name == "spirit_sight":
+    if name == "spirit_sight" or sewing:
         from hand_pivots import pivot_locations
-        expected = pivot_locations(source.parents[1], bones, rot)
+        expected = pivot_locations(source.parents[1], bones, rot, sewing=sewing)
     else:
         expected = np.broadcast_to(rest, offset.shape)
     require(np.linalg.norm(offset[:,1:] - expected[:,1:],axis=2).max() < .0002
@@ -1210,10 +1451,21 @@ def check_native_take(name, doc):
             and np.max(np.abs(offset[:,0,0])) < .08
             and np.max(np.abs(offset[:,0,2])) < .51,
             f"{name}: changed bone lengths or displaced root")
-    if seated:
+    if sewing:
+        require(np.max(np.linalg.norm(offset[:,0] - [0,.301,0], axis=1)) < .0002,
+                f"{name}: lifted from seat")
+    elif seated:
         validate_breath(rot, offset)
     elif gate:
         require(.52 <= offset[:,0,1].min() < .55 and offset[:,0,1].max() <= 1.04, f"{name}: missing fall")
+    elif name == "sword_praise":
+        sway = offset[:, 0] - rest[0]
+        reach = np.linalg.norm(sway, axis=1)
+        require(reach.max() < .063 and max(reach[:71].max(), reach[437:].max()) < .0002
+                and np.linalg.norm(np.diff(sway, axis=0), axis=1).max() * clip['fps'] < .1
+                and sway[114, 0] > .055 and sway[177, 0] < -.047
+                and sway[249, 0] > .04 and sway[321, 0] < -.034
+                and sway[321, 2] < -.029, f"{name}: lost a weight transfer or the lean into the question")
     elif name == "array_edge":
         distance = np.linalg.norm(offset[:,0]-rest[0],axis=1)
         require(np.max(distance) < .063 and max(np.max(distance[:132]),np.max(distance[292:])) < .0002,
@@ -1269,6 +1521,9 @@ PAUSE_FRAMES = {
     "broken_illusion": (240,),
     "crystal_crossing": (228,),
     "zhenwu_array": (432,),
+    "golden_flame": (312,),
+    "rain_stag": (360,),
+    "grey_omen": (432,),
     "soul_visit": (192,), "roving_healers": (174,), "sword_tomb": (177,),
     "council": (198,), "yaochi_elixir": (180,),
 }
@@ -1289,9 +1544,50 @@ def check_landing(profile, joint, centre, tick):
             f"{joint['name']}: moving or lifted sole at player hold")
 
 
+def check_arrivals(clip):
+    """A level foot hits first. Its partner follows four ticks later.
+    Only the leading visitor rolls, and only with the sword's impact.
+    """
+    marks = clip["soles"]
+    require(len(marks) == 10, "rain_stag: expected five pairs of soles")
+    visitors = (("Li Buyi", 90, 1), ("Kunlun West", 96, -1),
+                ("Kunlun East", 103, 1), ("Kunlun Rear", 111, -1))
+    pairs = {
+        f"{who} | sole {side:+}": (when + (4 if side == last else 0), who == "Li Buyi")
+        for who, when, last in visitors for side in (-1, 1)
+    }
+    tick = np.arange(841)
+    phase = np.clip((tick - 636) / 22, 0, 1)
+    pitch = 1.377 * phase**2 * (3 - 2*phase) + .071 * np.sin(np.pi * np.clip((tick - 658) / 7, 0, 1))
+    for mark in marks:
+        index = mark.get("track")
+        require(type(index) is int and 0 <= index < len(clip["tracks"]), "rain_stag: unbound sole")
+        joint = clip["tracks"][index]
+        name = joint["name"]
+        if name == "Wang Shouyi | feet":
+            continue
+        require(name in pairs and len(joint["samples"]) == len(tick), f"rain_stag: unexpected foot {name}")
+        contact, swept = pairs.pop(name)
+        angle = pitch if swept else np.zeros_like(pitch)
+        target = np.column_stack((np.sin(angle/2), np.zeros((len(angle), 2)), np.cos(angle/2)))
+        data = np.asarray(joint["samples"])[:, 3:]
+        require(np.all(abs(np.sum(target * data, axis=1)) > .999999), f"rain_stag: incorrect rotation of {name}")
+        r, t = frames(joint)
+        p = r[::2] @ np.array(mark["centre"]) + t[::2]
+        grounded = (tick >= contact) & (tick <= (636 if swept else 840))
+        require(abs(p[contact, 1] - 5.24351) < .00017 and p[:, 1].min() >= 5.24323
+                and np.max(np.linalg.norm(p[grounded] - p[contact], axis=1)) < .00017
+                and np.all(p[~grounded, 1] > p[contact, 1] + .001), f"rain_stag: lost landing of {name}")
+    require(not pairs, "rain_stag: missing an arrival")
+
+
 def check_soles(name, clip):
     marks = clip["soles"]
     require(isinstance(marks, list) and 1 <= len(marks) <= 24, f"{name}: invalid number of sole marks")
+    if name == "rain_stag":
+        check_arrivals(clip)
+    if name == "grey_omen":
+        check_deck_party(clip)
     sloped = PathProfile(name) if name == "yaochi_garden" else None
     stopped = PathProfile(name) if name == "yaochi_elixir" else None
     if stopped:
@@ -1320,6 +1616,9 @@ def check_soles(name, clip):
                 require(joint["name"] in required, f"{name}: missing or duplicate shoe")
                 required.remove(joint["name"])
                 check_grade(sloped, joint, centre, axis)
+            elif name == "rain_stag" and joint["name"].startswith("Li Buyi | sole "):
+                # The full rotation is fixed by the calibrated airborne arc above.
+                require(abs(axis[1]) > .99, "rain_stag: boot chart rotated away from landing")
             else:
                 require((np.sum(np.square(np.asarray(joint["samples"])[:, [3,5]]), axis=1) < .0005).all(),
                         f"{name}: ungrounded shoe")
@@ -1422,7 +1721,7 @@ def check_motion(name, doc, expected):
     if name == "lingxi_storm":
         strike = doc["lighting"]["breach"][3]
         require(strike < (data.shape[1] - 1) / clip["fps"], "The wave never reaches the cloud bank")
-    if name in {"yaochi_garden","yaochi_elixir","soul_lamp","parting_bank","returning_flame","muted_jade"}:
+    if name in {"yaochi_garden","yaochi_elixir","soul_lamp","parting_bank","returning_flame","muted_jade","rain_stag","grey_omen"}:
         require("soles" in clip, f"{name}: missing shoes")
     if "soles" in clip:
         check_soles(name, clip)
@@ -1498,6 +1797,26 @@ REPLAY_NOTES = {
     "returning_flame": ("returning_flame.fist",),
     "muted_jade": ("muted_jade.aside",),
     "zhenwu_array": ("zhenwu_array.order", "zhenwu_array.elders",),
+    "needle_light": ("needle_light.fold",),
+    "black_tide": ("black_tide.tide",),
+    "roof_watch": ("roof_watch.earlier",),
+    "black_saber": ("black_saber.scar",),
+    "scarred_gate": ("scarred_gate.return",),
+    "qingfeng_visit": ("qingfeng_visit.welcome",),
+    "unfamiliar_jade": ("unfamiliar_jade.look",),
+    "night_dispatch": ("night_dispatch.pass",),
+    "street_supper": ("street_supper.talk",),
+    "quiet_mirror": ("quiet_mirror.hear",),
+    "golden_flame": ("golden_flame.learn", "golden_flame.flame",),
+    "black_smoke": ("black_smoke.steam",),
+    "chorus": ("chorus.sound",),
+    "elder_warning": ("elder_warning.elder",),
+    "closed_week": ("closed_week.week",),
+    "stitched_turtle": ("stitched_turtle.ask",),
+    "unraised_hand": ("unraised_hand.wait",),
+    "rain_stag": ("rain_stag.high", "rain_stag.junior",),
+    "sword_praise": ("sword_praise.pair",),
+    "grey_omen": ("grey_omen.pause", "grey_omen.wang",),
     "yaochi_cell": ("yaochi_cell.look",),
     "yaochi_furnace": ("yaochi_furnace.dust",),
     "dan_ruins": ("dan_ruins.thanks",),
@@ -1576,7 +1895,16 @@ def validate_take(name, data, note, frames, items):
             and (forward[1:] * forward[:-1]).sum(axis=1).min() > .988, f"{name}: cut in replay camera")
 
 
-def validate_inspections(name, shots, items):
+MOVING_LENSES = {
+    **{f"unraised_hand.{note}": "Wang Shouyi | stride" for note in ("wait", "pace", "again", "tide")},
+    "night_dispatch.pass": "Courier | bank",
+    "night_dispatch.wind": "Courier | bank",
+    "night_dispatch.signal": "Wang Shouyi | arm +1 | wrist",
+    "night_dispatch.listen": "Wang Shouyi | neck",
+}
+
+
+def validate_inspections(name, shots, items, motion=None):
     required = INSPECTIONS.get(name, set())
     if shots is None:
         require(not required, f"{name}: missing study cameras")
@@ -1586,6 +1914,16 @@ def validate_inspections(name, shots, items):
     for row in shots:
         item = next((x for x in items if x["dialogue"] == row["note"]), None)
         require(item is not None, f"{name}: view without a note")
+        carrier = MOVING_LENSES.get(row["note"])
+        require(row.get("mount") == carrier, f"{name}: inspection on the wrong joint")
+        if carrier:
+            tracks = motion["tracks"] if motion else []
+            match = [i for i, track in enumerate(tracks) if track["name"] == carrier]
+            require(len(match) == 1, f"{name}: missing or repeated inspection mount")
+            index = match[0]
+            require(not any(k in tracks[index] for k in ("appearance", "hemScale", "uniformScale"))
+                    and index not in motion.get("ambientTracks", ()),
+                    f"{name}: inspection needs a rigid chapter track")
         origin = np.array([item["position"][a] for a in "xyz"])
         lens = row["fieldOfView"]
         require(10 <= lens <= 120, f"{name}: invalid lens")
@@ -1623,11 +1961,17 @@ def validate_lighting(name, rig):
     require(("swell" in rig) == (name == "gale"), f"{name}: inconsistent sea state")
     if "swell" in rig:
         require(0.01 <= rig["swell"] <= 1.0, f"{name}: invalid swell")
+    above_clouds = name in {"grey_omen", "sky_barge"}
+    capped = above_clouds or name == "immortal_array"
+    needs_bank = capped or name in {
+        "sword_mist", "pingxi_flight", "lingxi", "dan_ruins",
+        "yaochi_garden", "lingxi_storm", "yaochi_elixir", "silent_peak",
+    }
     require(
-        ("mistBank" in rig) == (name in {"sword_mist", "pingxi_flight", "lingxi", "dan_ruins", "yaochi_garden", "lingxi_storm", "yaochi_elixir", "silent_peak", "immortal_array"}),
+        ("mistBank" in rig) == needs_bank,
         f"{name}: inconsistent mist volume",
     )
-    require(("mistCeiling" in rig) == (name == "immortal_array"), f"{name}: inconsistent mist ceiling")
+    require(("mistCeiling" in rig) == capped, f"{name}: inconsistent mist ceiling")
     if "mistCeiling" in rig:
         low, high = rig["mistCeiling"]
         require("mistBank" in rig and -1000 <= low < high <= 1000 and high - low >= 0.1,
@@ -1641,6 +1985,9 @@ def validate_lighting(name, rig):
             and 0.001 <= extinction <= 2,
             f"{name}: invalid bank",
         )
+        if above_clouds:
+            require(near + edge < -32 and far - edge > 33 and low < 0 and -11 < high < 3.41,
+                    f"{name}: cloud bank misses the crossing or covers the deck")
     if "landmarkCount" in rig:
         count = rig["landmarkCount"]
         require(
@@ -1683,7 +2030,7 @@ def check(name, kinds):
     validate_lighting(name, rig)
     if "inspections" in doc or name in INSPECTIONS or "replays" in doc or "replay" in doc or name in REPLAY_NOTES:
         items = read(route_file(name).parent / f"interactables_{name}.json")["interactables"]
-        validate_inspections(name, doc.get("inspections"), items)
+        validate_inspections(name, doc.get("inspections"), items, doc.get("motion"))
         validate_replay(name, doc, items)
     check_native_take(name, doc)
     require(("grip" in doc) == (name in GRIPS), f"{name}: missing or unexpected hand closure")

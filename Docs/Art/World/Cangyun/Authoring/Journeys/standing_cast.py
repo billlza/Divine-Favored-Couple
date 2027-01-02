@@ -42,6 +42,8 @@ def standing(
     pointing=None,
     adornments=None,
     suspension=None,
+    drape=None,
+    boot_cut=None,
     hand_fit=None,
     outward=1.281,
     turnback=0.,
@@ -51,6 +53,11 @@ def standing(
     station = joint(
         name + " | feet", origin, [(t, ZERO, (0, 0, yaw)) for t in (0, end)], parent=suspension
     )
+    hem = station
+    if boot_cut is not None and suspension is None:
+        raise ValueError("Custom contact shoes require an independent support surface")
+    if drape is not None:
+        hem = joint(name + " | wind", origin, [(t, ZERO, ZERO) for t in (0, end)], parent=station)
     rotations = [(t, *pose(t)) for t in times]
     torso = joint(
         name + " | chest",
@@ -81,11 +88,14 @@ def standing(
         portrait=likeness,
         neck=neck,
         waist=torso,
-        hem=station,
+        hem=hem,
         feet={s: station for s in (-1, 1)},
+        boot_cut=boot_cut,
         separate_arms=True,
         together=False,
     )
+    if drape is not None:
+        drape(next(o for o in pieces if o.name == name + " | hem and shoes"), len(times))
     for s in (-1, 1):
         boot = next(o for o in pieces if o.name == f"{name} | boot {s}")
         # Suspended figures receive no contact shadow on the valley floor.

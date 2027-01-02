@@ -39,7 +39,7 @@ def verify(name):
         ):
             raise ValueError(f"{name}: changed {stored} since export")
     for a, b in zip(manifest.get("inspections", []), inspections(scene), strict=True):
-        if a["note"] != b["note"] or any(
+        if a["note"] != b["note"] or a.get("mount") != b.get("mount") or any(
             not np.allclose(a[k], b[k], atol=1.0e-5, rtol=1.0e-6) for k in ("eye", "target", "fieldOfView")
         ):
             raise ValueError(f"{name}: stale close view of {a['note']}")
@@ -80,7 +80,7 @@ def verify(name):
                 or not compare(a["samples"], b["samples"])
             ):
                 raise ValueError(f"{name}: stale joint poses in {a['name']}")
-    if name in {"tianquan", "quiet_reply", "array_edge", "silent_peak", "spirit_sight", "crystal_crossing", "bait_plan", "held_answer"}:
+    if name in {"tianquan", "quiet_reply", "array_edge", "silent_peak", "spirit_sight", "crystal_crossing", "bait_plan", "held_answer", "needle_light", "stitched_turtle", "sword_praise", "grey_omen"}:
         from native_performance import native_take
         from native_contact import NativeSkin, recovery, supports
 
@@ -103,12 +103,31 @@ def verify(name):
                 ):
                     raise ValueError("Changed native bone pose")
         actor = NativeSkin(saved)
+        if name in {"stitched_turtle", "sword_praise"}:
+            from conversation_frame import check_lead_exchange
+
+            check_lead_exchange(manifest, actor)
         if name == "crystal_crossing":
             from seated_checks import verify_seat
             verify_seat(scene, actor, saved["costume"])
+        elif name == "needle_light":
+            from stitch_checks import verify_sewing
+
+            verify_sewing(scene, actor, saved["costume"])
         elif name == "bait_plan":
             from apology_checks import question
             question(scene, actor, clip)
+        elif name == "grey_omen":
+            from deck_checks import inspection
+
+            inspection(scene, actor, clip, manifest)
+        elif name == "sword_praise":
+            from praise_checks import check_sway
+
+            check_sway(scene, actor, clip)
+        elif name == "stitched_turtle":
+            from embroidery_checks import check_reply
+            check_reply(scene, actor, clip)
         elif name == "held_answer":
             from apology_checks import reply
             reply(scene, actor, clip)
@@ -181,6 +200,68 @@ def verify(name):
         from case_checks import pressing
 
         pressing(scene,clip)
+    if name == "rain_stag":
+        from rain_checks import landings
+
+        landings(scene, clip, manifest)
+    if name == "unraised_hand":
+        from watch_checks import pacing
+
+        pacing(scene, clip, manifest)
+    if name == "closed_week":
+        from week_checks import closing
+
+        closing(scene, clip, manifest)
+    if name == "elder_warning":
+        from cat_checks import listening
+        from elder_warning import CAT
+
+        listening(scene, clip, CAT[2], elder=True)
+    if name == "chorus":
+        from cat_checks import listening
+        from shadow_choir import AT
+
+        listening(scene, clip, AT[2], elder=False)
+    if name in ("golden_flame", "black_smoke"):
+        from furnace_checks import at_the_stove
+
+        at_the_stove(scene, clip)
+    if name == "quiet_mirror":
+        from relief_checks import contemplate
+
+        contemplate(scene, clip, manifest)
+    if name == "street_supper":
+        from supper_checks import meal
+
+        meal(scene, clip, manifest)
+    if name == "night_dispatch":
+        from dispatch_checks import transmission
+
+        transmission(scene, clip, manifest)
+    if name == "unfamiliar_jade":
+        from scent_checks import discovery
+
+        discovery(scene, clip, manifest)
+    if name == "qingfeng_visit":
+        from qingfeng_checks import offering
+
+        offering(scene, clip)
+    if name == "scarred_gate":
+        from return_checks import return_walk
+
+        return_walk(scene, clip)
+    if name == "black_saber":
+        from saber_checks import inspect_draw
+
+        inspect_draw(scene, clip)
+    if name == "roof_watch":
+        from roof_checks import inspect_roof
+
+        inspect_roof(scene, clip)
+    if name == "black_tide":
+        from tide_checks import verify_tide
+
+        verify_tide(scene, clip)
     if name == "zhenwu_array":
         from court_contact import court
 

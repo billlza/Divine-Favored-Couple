@@ -1,0 +1,116 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "needle_light.night",
+      "lines": [
+        {
+          "id": "needle_light.night.note",
+          "speaker": "归来",
+          "text": "没有灯。陈怀安一时拿不准，是三个蛋关了灯，还是线路出了问题。"
+        }
+      ]
+    },
+    {
+      "id": "needle_light.clock",
+      "lines": [
+        {
+          "id": "needle_light.clock.note",
+          "speaker": "凌晨三点",
+          "text": "系统提醒过他有生命危险，他本以为一回来就会撞上妖物。"
+        }
+      ]
+    },
+    {
+      "id": "needle_light.gate",
+      "lines": [
+        {
+          "id": "needle_light.gate.note",
+          "speaker": "手机屏幕",
+          "text": "他打开了游戏。"
+        }
+      ]
+    },
+    {
+      "id": "needle_light.fold",
+      "lines": [
+        {
+          "id": "needle_light.fold.note",
+          "speaker": "一角白绸",
+          "text": "李清然坐在桌前，一手将布边捏稳。"
+        }
+      ]
+    },
+    {
+      "id": "needle_light.draw",
+      "lines": [
+        {
+          "id": "needle_light.draw.note",
+          "speaker": "引线",
+          "text": "针离开布面，松松垂着的线在她两手间渐渐绷直。"
+        }
+      ]
+    },
+    {
+      "id": "needle_light.loop",
+      "lines": [
+        {
+          "id": "needle_light.loop.note",
+          "speaker": "余线",
+          "text": "手腕落回去，布边下又垂出一小段松线。"
+        }
+      ]
+    },
+    {
+      "id": "needle_light.pause",
+      "lines": [
+        {
+          "id": "needle_light.pause.note",
+          "speaker": "李清然",
+          "text": "她嘟着嘴，眉头轻轻蹙起。"
+        }
+      ]
+    },
+    {
+      "id": "needle_light.resume",
+      "lines": [
+        {
+          "id": "needle_light.resume.note",
+          "speaker": "针脚",
+          "text": "陈怀安看了半晌，心想谁惹着小徒弟了。"
+        }
+      ]
+    },
+    {
+      "id": "needle_light.log",
+      "lines": [
+        {
+          "id": "needle_light.log.note",
+          "speaker": "陈怀安",
+          "text": "他打开游戏里的日志，这才明白过来。"
+        }
+      ]
+    },
+    {
+      "id": "needle_light.pool",
+      "lines": [
+        {
+          "id": "needle_light.pool.note",
+          "speaker": "池边",
+          "text": "隔着池水回望，灯下仍看得见桌上的针线。"
+        }
+      ]
+    },
+    {
+      "id": "needle_light.pine",
+      "lines": [
+        {
+          "id": "needle_light.pine.note",
+          "speaker": "松林",
+          "text": "回廊尽处，石径转向山间。"
+        }
+      ]
+    }
+  ]
+}

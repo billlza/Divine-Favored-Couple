@@ -1,0 +1,186 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "quiet_mirror.valley.inspect",
+      "position": {
+        "x": -0.91,
+        "y": 8.817,
+        "z": 32.17
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "下谷道",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "quiet_mirror.valley"
+    },
+    {
+      "id": "quiet_mirror.bend.inspect",
+      "position": {
+        "x": 2.11,
+        "y": 9.641,
+        "z": 23.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "绕过山石",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "quiet_mirror.bend"
+    },
+    {
+      "id": "quiet_mirror.garden.inspect",
+      "position": {
+        "x": 1.13,
+        "y": 9.641,
+        "z": 14.731
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向药畦",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "quiet_mirror.garden"
+    },
+    {
+      "id": "quiet_mirror.river.inspect",
+      "position": {
+        "x": -0.917,
+        "y": 10.659,
+        "z": 6.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向岸边",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "quiet_mirror.river"
+    },
+    {
+      "id": "quiet_mirror.hear.inspect",
+      "position": {
+        "x": 0.713,
+        "y": 11.086,
+        "z": -2.913
+      },
+      "radius": 9.317,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听她说话",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "quiet_mirror.hear"
+    },
+    {
+      "id": "quiet_mirror.relief.inspect",
+      "position": {
+        "x": 0.713,
+        "y": 10.906,
+        "z": -6.313
+      },
+      "radius": 7.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看她松气",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "quiet_mirror.relief"
+    },
+    {
+      "id": "quiet_mirror.bank.inspect",
+      "position": {
+        "x": 0.713,
+        "y": 10.906,
+        "z": -9.671
+      },
+      "radius": 7.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向谷中",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "quiet_mirror.bank"
+    },
+    {
+      "id": "quiet_mirror.lift.inspect",
+      "position": {
+        "x": 0.713,
+        "y": 10.906,
+        "z": -13.031
+      },
+      "radius": 7.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看她抬手",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "quiet_mirror.lift"
+    },
+    {
+      "id": "quiet_mirror.mirror.inspect",
+      "position": {
+        "x": 0.713,
+        "y": 10.906,
+        "z": -16.43
+      },
+      "radius": 7.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看阳魂镜",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "quiet_mirror.mirror"
+    },
+    {
+      "id": "quiet_mirror.wait.inspect",
+      "position": {
+        "x": 0.537,
+        "y": 10.906,
+        "z": -19.817
+      },
+      "radius": 7.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听她的打算",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "quiet_mirror.wait"
+    },
+    {
+      "id": "quiet_mirror.clouds.inspect",
+      "position": {
+        "x": -1.113,
+        "y": 11.08,
+        "z": -26.317
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "上石坡",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "quiet_mirror.clouds"
+    },
+    {
+      "id": "quiet_mirror.exit.inspect",
+      "position": {
+        "x": -0.337,
+        "y": 11.651,
+        "z": -32.317
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回看溪谷",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "quiet_mirror.exit"
+    }
+  ]
+}

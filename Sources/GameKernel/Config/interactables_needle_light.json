@@ -1,0 +1,171 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "needle_light.night.inspect",
+      "position": {
+        "x": 0.31,
+        "y": 3.06,
+        "z": 45.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "往家里看",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "needle_light.night"
+    },
+    {
+      "id": "needle_light.clock.inspect",
+      "position": {
+        "x": -1.417,
+        "y": 3.06,
+        "z": 30.3
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看手机",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "needle_light.clock"
+    },
+    {
+      "id": "needle_light.gate.inspect",
+      "position": {
+        "x": -0.13,
+        "y": 3.06,
+        "z": 13.517
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "穿过月洞门",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "needle_light.gate"
+    },
+    {
+      "id": "needle_light.fold.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 3.29,
+        "z": -5.73
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看桌边",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "needle_light.fold"
+    },
+    {
+      "id": "needle_light.draw.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 3.29,
+        "z": -8.73
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "辨认针尖",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "needle_light.draw"
+    },
+    {
+      "id": "needle_light.loop.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 3.29,
+        "z": -11.73
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循着丝线",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "needle_light.loop"
+    },
+    {
+      "id": "needle_light.pause.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 3.29,
+        "z": -14.73
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看她的神情",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "needle_light.pause"
+    },
+    {
+      "id": "needle_light.resume.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 3.29,
+        "z": -17.73
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看她继续",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "needle_light.resume"
+    },
+    {
+      "id": "needle_light.log.inspect",
+      "position": {
+        "x": 1.317,
+        "y": 3.29,
+        "z": -20.73
+      },
+      "radius": 6.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "翻看日志",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "needle_light.log"
+    },
+    {
+      "id": "needle_light.pool.inspect",
+      "position": {
+        "x": -2.413,
+        "y": 3.06,
+        "z": -34.717
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望灯下",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "needle_light.pool"
+    },
+    {
+      "id": "needle_light.pine.inspect",
+      "position": {
+        "x": 0.517,
+        "y": 4.527,
+        "z": -61.37
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿山路走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "needle_light.pine"
+    }
+  ]
+}

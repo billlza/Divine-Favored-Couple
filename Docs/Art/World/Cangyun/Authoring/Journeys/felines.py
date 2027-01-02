@@ -95,7 +95,7 @@ def paw(m, x, y, z, r, key):
         )
 
 
-def skull(m, *, onyx=False, young=False):
+def skull(m, *, onyx=False, young=False, ears=None):
     fur = "sable" if onyx else "ochreFur"
     cheek = "slateFur" if onyx else "ivoryFur"
     m.cushion(fur, (0, 0.011, 0.047), (0.371, 0.347, 0.349), loops=17, sides=35)
@@ -159,8 +159,9 @@ def skull(m, *, onyx=False, young=False):
         start = (s * 0.231, 0.018, 0.237)
         m.cushion(fur, start, (0.113, 0.093, 0.113), sides=14, loops=10)
         if onyx:
-            m.pole("sable", start, (s * 0.344, 0.027, high), 0.124, 0.019, 13)
-            m.cable(
+            shell = ears[s] if ears is not None else m
+            shell.pole("sable", start, (s * 0.344, 0.027, high), 0.124, 0.019, 13)
+            shell.cable(
                 "mulberry",
                 [(s * 0.18, -0.073, 0.297), (s * 0.329, -0.01, 0.521), (s * 0.372, -0.013, 0.301)],
                 0.024,

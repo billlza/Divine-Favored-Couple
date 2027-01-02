@@ -1,6 +1,7 @@
 """The flying barge and the Endlessness crossing in a deck-fixed frame."""
 
 from math import sin, cos, tau, pi
+from random import Random
 from mathutils import Vector
 import bpy
 import numpy as np
@@ -8,7 +9,8 @@ from company import attendant, gaze_at
 from craft import lantern, column, roof, screen
 from geometry import Model, light
 from movement import bind, joint, clip
-from mountains import watershed, mesa, ridge_pines
+from mountains import watershed
+from windward_pines import crag, distant_islands
 from stonework import ring_seal
 
 
@@ -30,6 +32,12 @@ class Hull:
         z = self.p.elevation(d)
         edge = max(self.p.d[0] - d, 0, d - self.p.d[-1])
         return z + 0.021 * edge**2
+
+    def posts(self):
+        return np.linspace(self.stern, self.stem, 43)
+
+    def rail(self, d, side):
+        return side * (self.beam(d) - 0.151)
 
     def build(self):
         m = Model("Keel | clinker planks, wale and stem")
@@ -106,8 +114,8 @@ class Hull:
         m = Model("Gunwales | return rails and cleats")
         for s in (-1, 1):
             last = None
-            for i, d in enumerate(np.linspace(self.stern, self.stem, 43)):
-                x = s * (self.beam(d) - 0.151)
+            for i, d in enumerate(self.posts()):
+                x = self.rail(d, s)
                 z = self.sheer(d)
                 key = "iron" if self.sea else "emberwood"
                 m.pole(key, (x, d, z - 0.148), (x, d, z + 1.097), 0.066, 0.043)
@@ -134,7 +142,7 @@ class Hull:
                                 0.078,
                             )
                 elif i % 6 == 3:
-                    lantern(m, (x, d, z + 1.291), 0.773, "lamp", fringe="teal")
+                    deck_lantern(m, x, d, z)
                 last = x, d, z
             for d in (-16.4, 7.47, 17.961):
                 x = s * (self.beam(d) - 0.776)
@@ -219,7 +227,60 @@ def cabin(hull):
     m.build()
 
 
-def sail(m, x, y, z, side, height, span):
+def stay(m, hull, top, side, direction):
+    """Lead a stay to a framed post, with a spliced eye and a metal cap.
+
+    Use real station coordinates rather than estimating the beam at the
+    mast. Keep the working bay by the port passengers clear of rigging.
+    """
+    y = top[1]
+    target = y + direction * 6.374
+    positions = ((i, d) for i, d in enumerate(hull.posts())
+                 if i % 6 != 3 and direction * (d - y) > 0
+                 and (d < -1.31 if y < 0 else d > 1.31))
+    _, d = min(positions, key=lambda pair: abs(pair[1] - target))
+    foot = Vector((hull.rail(d, side), d, hull.sheer(d) + 1.081))
+    anchor = foot + Vector((0, 0, 0.105))
+    m.lathe("bronze", foot, [(0.053, -0.071), (0.057, 0.021), (0.047, 0.053)], sides=14)
+    m.rim("bronze", anchor, 0.062, 0.014, angle=pi * 0.5, sides=18)
+    for h in (-0.193, -0.166, -0.139):
+        m.hoop("hemp", foot + Vector((0, 0, h)), 0.061, 0.014, sides=12)
+    # The loop passes through the bronze eye. The two tails are bound
+    # together with closely spaced turns of thinner marline.
+    at = anchor + Vector((0, 0, 0.044))
+    upper = Vector(top)
+    axis = (upper - at).normalized()
+    line = [at + axis * 0.127, at + axis * 0.21]
+    for j in range(1, 20):
+        u = j / 19
+        line.append(line[1].lerp(upper, u) - Vector((0, 0, 0.163 * sin(pi * u))))
+    m.cable("hemp", line, 0.023, sides=8)
+    m.cable("hemp", [at + axis * 0.147, at + Vector((-0.039, 0, 0.025)),
+                     at - Vector((0, 0, 0.029)), at + Vector((0.039, 0, 0.025)),
+                     at + axis * 0.143], 0.0167, sides=7)
+    radial = axis.orthogonal().normalized()
+    tangent = axis.cross(radial)
+    lashing = [at + axis * (0.129 + j * 0.00117)
+               + 0.023 * (radial * cos(tau * j / 12) + tangent * sin(tau * j / 12))
+               for j in range(68)]
+    m.cable("hemp", lashing, 0.0073, sides=5)
+
+
+def deck_lantern(m, x, d, z):
+    """Fasten the top hook to the same post and let the tassel hang clear."""
+    centre = (x, d, z + 1.454)
+    lantern(m, centre, 0.731, "lamp", frame="ebony", fringe="teal", fitted=True)
+    offset = 0.263 if x > 0 else -0.263
+    m.cable("ebony", [(x, d, z + 1.047), (x + offset, d, z + 1.156),
+                       (x + offset, d, z + 1.823), (x + offset * 0.83, d, z + 1.87),
+                       (x, d, z + 1.87)], 0.022, sides=9, end_radius=0.013)
+    for h in (1.209, 1.263, 1.763, 1.79):
+        m.hoop("bronze", (x + offset, d, z + h), 0.021, 0.0071, sides=12)
+    m.rim("bronze", (x, d, z + 1.731), 0.071, 0.0077, sides=20)
+    m.cushion("gold", (x, d, z + 1.941), (0.023, 0.023, 0.031), loops=6)
+
+
+def sail(m, hull, x, y, z, side, height, span):
     """A cambered, cross-cut sail with tapering battens, cloth seams and stays."""
     m.pole("elm", (x, y, z), (x, y, z + height + 1.738), 0.189, 0.081, 14)
     m.pole("gold", (x, y, z + height + 1.719), (x, y, z + height + 2.47), 0.117, 0.006)
@@ -254,16 +315,7 @@ def sail(m, x, y, z, side, height, span):
     for i in range(8):
         m.hoop("gold", (x, y, z + 0.364 + i * 1.743), 0.189 - 0.009 * i, 0.021, sides=14)
     for sign in (-1, 1):
-        m.cable(
-            "hemp",
-            [
-                (x, y, z + height + 0.53),
-                (x + 0.53 * side, y + sign * 2.633, z + height * 0.51),
-                (x + 1.09 * side, y + sign * 6.374, z + 1.17),
-            ],
-            0.031,
-            sides=6,
-        )
+        stay(m, hull, (x, y, z + height + 0.53), side, sign)
 
 
 def field(m, key, length, width, columns, rows, height):
@@ -283,32 +335,33 @@ def field(m, key, length, width, columns, rows, height):
         prev = row
 
 
-def sky_barge(p, rng):
+def flying_deck(p, rng):
+    """The same planks, mountains, spars and weather in both deck performances."""
     ship = Hull(p)
     ship.build()
     cabin(ship)
     watershed(rng, base=-144, radii=(79, 198, 319), heights=(131, 194, 298), rows=33, columns=324)
     m = Model("Above the cloud deck | mountain islands")
     field(m, "cloudSea", 351, 337, 164, 152, -23.17)
-    for s in (-1, 1):
-        for j in range(14):
-            x = s * rng.uniform(27, 93)
-            y = rng.uniform(-68, 87)
-            h = rng.uniform(-14, 19)
-            width = rng.uniform(5.3, 11.2)
-            mesa(m, (x, y, h), (width, 0.91 * width, 47), rng, resolution=37)
-            for k in range(3):
-                a = k * 2.41 + 0.76
-                spot = x + width * 0.76 * cos(a), y + width * 0.829 * sin(a), h - rng.uniform(3, 11.94)
-                mesa(m, spot, (width * 0.671, width * 0.537, 36.0), rng, resolution=16)
-            if j % 4 == 0 and h > -7:
-                ridge_pines(m, (x, y, h), 3.817, rng, 3)
+    # Space between the cloud tops and rail. Only rays below the hull
+    # acquire this extra optical depth, including the gaps between peaks.
+    bpy.context.scene["mist_bank"] = [-187., 187., 38., 0.052]
+    bpy.context.scene["mist_ceiling"] = [-12.71, 3.27]
+    distant_islands(m, rng, Random("Lee of the spurs"))
+    # The approach to the cloud bank has a few nearer crags. Keep a
+    # distinct random stream so that the passengers and skyline agree
+    # on either side of the chapter change.
+    pines = Random("Pass between cloud islands")
+    for x, y, z, w, h in ((-27, -9, 7, 7.31, 6.13), (-35, 13, 19, 8.113, 4.731),
+                          (-47, 1, 11.73, 8.91, 5.43), (31, 23, 17, 7.17, 7.113),
+                          (23, -17, 3, 6.91, 4.713), (13, 59, 9.3, 7.311, 6.713)):
+        crag(m, (x, y, z), w, h, pines)
     m.build()
     m = Model("Silk and bamboo | paired outboard spars")
     for side in (-1, 1):
         for i, (y, height, span) in enumerate(((-6.21, 19.7, 9.36), (10.84, 15.71, 7.78), (18.073, 12.11, 4.16))):
             x = side * (ship.beam(y) - 1.27)
-            sail(m, x, y, ship.sheer(y), side, height, span)
+            sail(m, ship, x, y, ship.sheer(y), side, height, span)
             for j in range(4):
                 h = ship.sheer(y) + 0.326 + 0.103 * j
                 m.hoop("hemp", (x, y, h), 0.192, 0.029)
@@ -334,16 +387,19 @@ def sky_barge(p, rng):
         )
     ring_seal(m, (0, 30.719, 6.29), 1.316, key="bronze", vertical=True)
     m.build()
+
+
+def sky_barge(p, rng):
+    flying_deck(p, rng)
     clip(5.25, (0, 1.246, 4.57), 7.887, still=3.59)
     for i, (x, y, label) in enumerate(
         (
-            (-3.641, 1.21, "Wang Shouyi"),
-            (-4.479, 2.84, "Wang Debiao"),
             (3.661, -1.441, "Passenger A"),
             (4.416, 0.314, "Passenger B"),
             (4.417, 4.31, "Passenger C"),
             (-4.18, 5.511, "Passenger D"),
-        )
+        ),
+        start=2,
     ):
         s = -1 if x < 0 else 1
         height = rng.uniform(1.619, 1.811)
@@ -366,22 +422,13 @@ def sky_barge(p, rng):
             rng,
             role="dyer" if i in (3, 5) else "porter",
             height=height,
-            ranked=i < 2,
-            coat=("teal", "brocade", "mulberry", "linen", "indigo", "pearl")[i],
-            trim="gold" if i < 2 else "ink",
+            coat=("mulberry", "linen", "indigo", "pearl")[i - 2],
+            trim="ink",
             neck=neck,
         )
-    attendant(
-        "Chen Huaian | travelling alongside",
-        (-3.452, -2.37, 3.41),
-        2.246,
-        rng,
-        role="porter",
-        height=1.69,
-        coat="indigo",
-        trim="gold",
-        together=False,
-    )
+    from deck_party import settle_deck
+
+    settle_deck(5.25)
 
 
 def curtain(m, p, rng):

@@ -69,6 +69,17 @@ class MotionSurface:
         return bool(self.geometry.overlap(other.geometry))
 
 
+def bind_exported_pair(scene, mesh, entry, count, names):
+    """Replay a previously verified pair on every film tick and midpoint."""
+    sampled = np.asarray(entry["weights"])
+    if sampled.shape != ((count + 1) // 2, 2) or count % 2 == 0:
+        raise ValueError(f"{mesh.name}: wrong morph sampling interval")
+    weights = np.empty((count, 2))
+    weights[::2] = sampled
+    weights[1::2] = 0.5 * (sampled[1:] + sampled[:-1])
+    mesh.bind_pair(scene.objects[mesh.name], weights, names)
+
+
 def cloth_poses(scene, mesh, count):
     return shape_poses(scene, mesh, count, ("Gather", "Settle"))
 

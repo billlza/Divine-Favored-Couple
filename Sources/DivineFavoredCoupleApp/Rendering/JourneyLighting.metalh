@@ -38,7 +38,9 @@ enum class JourneySurface : uint {
     cinderFire, swordScar, splinter, echoCrack, cityPane,
     cinderCore, forgedPlate, carvedBone,
     roofFan, cityTraffic, beacon, canal, gauze, phoneDisplay, quartz, starCurrent, nephrite, stillWater,
-    firePalm, cinderWake, flyingEarth, swordWall, hush, leechRoot, formationEdge
+    firePalm, cinderWake, flyingEarth, swordWall, hush, leechRoot, formationEdge,
+    medicineFire, furnaceSmoke, medicineDregs, soulMirror, inkEcho, calledShade,
+    rainSlab, rainCourt, greyOmen
 };
 
 // The former SDR transfer reached pure white at a radiance of 1.5625.
@@ -445,6 +447,181 @@ inline float3 cinderLift(float3 p, float2 uv, float age) {
     float sway = h*h*weight;
     p.xz += sway*float2(.071*sin(phase) + .071, .093*cos(phase*.71+seed));
     return p;
+}
+
+// Wet stone in the forecourt. The dark aggregate stays fixed when
+// rain moves. Ripple centres are kept inside their cells so the last
+// crest reaches zero before a different cell's time can take over.
+namespace RainFilm {
+    struct Sample {
+        float mask;
+        float grain;
+        float2 slope;
+    };
+
+    inline float2 ring(float2 uv, float age) {
+        float2 cell = floor(uv);
+        float seed = journeyHash(cell);
+        float time = fract(age * (.81 + .37*seed) + seed * 7.31);
+        float2 p = fract(uv) - .5 - .139 * (float2(seed,journeyHash(cell+5.712))-.5);
+        float radius = length(p);
+        float delta = radius - .37 * sqrt(time);
+        float life = smoothstep(0.,.057,time) * (1.-smoothstep(.11,1.,time));
+        float band = exp(-227.*delta*delta) * sin(93.*delta);
+        float edge = 1.-smoothstep(.347,.427,radius);
+        return p * (.057 * life * band * edge / max(.003,radius));
+    }
+
+    inline Sample puddle(float2 metres, float seconds, float footprint) {
+        float basin = journeyNoise(.67 * metres + 11.3);
+        float chips = journeyNoise(metres * float2(4.71,6.31));
+        float grit = journeyNoise(metres * 47.3);
+        float fine = 1.-smoothstep(.004,.029,footprint);
+        float grain = mix(.5,grit,fine);
+        float mask = smoothstep(.273,.671,.69*basin + .23*chips + .08*grain);
+        float2 ripple = ring(metres*2.31,seconds) + ring(metres*3.171+1.13,seconds+1.71);
+        float2 slope = ripple * (mask * (1.-smoothstep(.009,.053,footprint)));
+        slope += (float2(grain, chips)-.5) * (.027 - .021*mask);
+        return {mask,grain,slope};
+    }
+
+    inline float fresnel(float facing) {
+        float t = 1. - saturate(facing);
+        return .0204 + .9796*t*t*t*t*t;
+    }
+}
+
+// Extent along a ray that has already reached an outward-facing
+// side of a closed proxy. Axial views have two parallel slab pairs.
+inline float plumeSpan(float3 local, float3 ray, float3 halfSize) {
+    float3 extent = halfSize - select(-local, local, ray >= 0.);
+    float3 exitAt = select(float3(100.), extent / max(abs(ray), 1.e-6), abs(ray) > 1.e-6);
+    return min(exitAt.x, min(exitAt.y, exitAt.z));
+}
+
+// Loose grey threads circle the former acquaintance's hair. An angular
+// direction field avoids a discontinuity at the seam of a cylindrical UV.
+inline float4 circlingVapour(float3 entry, float3 normal, float3 ray, float age) {
+    if (dot(normal, ray) >= 0.) return 0.;
+    float span = plumeSpan(entry, ray, float3(.4415, .2355, .4415));
+    if (span < .0001) return 0.;
+    float t = max(age, 0.);
+    float2 axis = float2(cos(t * 1.91), sin(t * 1.91));
+    float2 side = float2(-axis.y, axis.x);
+    constexpr uint steps = 24;
+    float ds = span / float(steps);
+    float3 scatter = 0.;
+    float through = 1.;
+    for (uint k = 0; k < steps; ++k) {
+        float3 p = entry + ray * ((float(k)+.5) * ds);
+        float2 q = float2(dot(p.xz, axis), dot(p.xz, side));
+        float r = length(q);
+        float2 heading = q / max(.031, r);
+        float eddy = journeyNoise(q * 9.71 + float2(t*.71, p.y*11.17));
+        float wisp = journeyNoise(float2(dot(q,float2(29.73,17.31)), p.y * 39.37 - t * 1.311));
+        float twist = heading.x * heading.y;
+        float band = .213 + .051*heading.y + .089*(eddy-.5);
+        float h = p.y - .131*twist - .061*(eddy-.5);
+        float core = (r-band) * 15.3;
+        float veil = (r-.31+.031*heading.x)*23.;
+        float a = exp(-core*core - 437.*h*h);
+        float b = exp(-veil*veil - 691.*(p.y+.119*twist+.047)*(p.y+.119*twist+.047));
+        float edge = (1.-smoothstep(.357,.437,r)) * (1.-smoothstep(.133,.231,abs(p.y)));
+        float density = edge * (a + .57*b) * (.23 + .97*eddy + .47*wisp);
+        float coverage = 1. - exp(-8.17 * density * ds);
+        float silver = saturate(.17 + 1.13*p.y + .17*heading.y + .271*wisp + .17*eddy);
+        float3 colour = mix(float3(.023,.021,.031),float3(.279,.283,.291),silver*silver);
+        scatter += colour * (through * coverage);
+        through *= 1. - coverage;
+    }
+    return float4(scatter / max(1.e-5,1.-through), 1.-through);
+}
+
+// A plume is one closed box above a measured bronze mouth. Integrate
+// extinction only on the entry face. Integrating again on the exit face
+// would darken the steam and turn the flame opaque on oblique views.
+inline float furnaceScorch(float seconds) {
+    return smoothstep(3.13, 6.67, seconds);
+}
+
+inline float4 furnaceColumn(float3 entry, float3 normal, float3 ray,
+                            float age, bool smoke, float ignition) {
+    if (age < 0. || dot(normal, ray) >= 0. || (!smoke && ignition <= 0.)) return 0.;
+    float width = smoke ? .777 : .567;
+    float height = smoke ? 1.317 : .831;
+    float3 halfSize = float3(width, height, width) * .5;
+    float3 local = entry - float3(0., halfSize.y, 0.);
+    float span = plumeSpan(local, ray, halfSize);
+    if (span < .0001) return 0.;
+
+    // The pale steam above the rim must escape before soot can replace
+    // it. Advect the burn front at the same speed as the billows.
+    float time = age * (smoke ? .417 : .773);
+    float3 rgb = 0.;
+    float through = 1.;
+    constexpr uint steps = 24;
+    float ds = span / float(steps);
+    for (uint k = 0; k < steps; ++k) {
+        float3 p = entry + ray * ((float(k) + .5) * ds);
+        float h = saturate(p.y / height);
+        float ascent = p.y - time;
+        float2 drift = float2(sin(7.7*ascent + 1.31*h), cos(5.1*ascent - 2.3*h));
+        float2 at = p.xz - h * (.087*drift + float2(.049,.017));
+        float2 bend = float2(journeyNoise(float2(at.x*9.7 + at.y*3.,ascent*6.1)),
+                             journeyNoise(float2(at.y*13.1 - at.x*4.3,ascent*7.7 + 3.7))) - .5;
+        at += (.029 + .141*h)*bend;
+        float fleck = journeyNoise(37.*at + float2(3.71*ascent,17.3*ascent));
+        float r = length(at);
+        float cap = 1. - smoothstep(.57, .993, h + .231*bend.y);
+        float fade = (1.-smoothstep(.84,1.,h)) * (1.-smoothstep(.38,.496,length(p.xz)/width));
+        float density;
+        float3 colour;
+        if (smoke) {
+            float soot = furnaceScorch(age - p.y/.417);
+            float widthAt = .093 + h * .191 + .091*bend.x;
+            float billow = 1. - smoothstep(.15, 1.11, r / widthAt);
+            float hot = 1. - smoothstep(10.71,19.7,age - p.y/.417);
+            density = billow * cap * (.37 + fleck + .57*bend.y) * mix(6.3, 16.3, soot) * mix(.213,1.,hot);
+            colour = mix(float3(.931,.987,1.04),float3(.011,.009,.013),soot) * (.91 + .31*bend.x);
+            // A cool edge from the side windows remains after the hot
+            // core goes dark, especially against the wooden racks.
+            float edge = .27 * soot * (1.-billow) * (1.-billow);
+            colour += edge * float3(.761,.817,.913) * smoothstep(.13,.41,h);
+        } else {
+            float lift = smoothstep(15.13, 15.61, age - .59*h);
+            // Three thin sheets separate, roll outwards, then taper.
+            // The low heart lights the rim without blowing out the tips.
+            float flame = 0.;
+            float heightAt = h + .071*bend.x;
+            float phase = 3.7*age - 8.71*h + .79*bend.x;
+            for (uint j = 0; j < 3; ++j) {
+                float theta = phase + 2.0943951 * float(j);
+                float2 axis = float2(cos(theta), sin(theta));
+                float reach = .073 + .057*sin(heightAt*3.14159) + .027*bend.y;
+                float2 d = at - axis * reach;
+                float side = dot(d, float2(-axis.y,axis.x));
+                float sheet = length(float2(1.47*dot(d,axis), .89*side));
+                float taper = .059 * (1.-.79*h) + .009;
+                float tip = .451 + .377 * (.5 + .5*sin(theta+3.117*h)) + .09*fleck;
+                flame += (1.-smoothstep(.11,1.13,sheet/taper)) *
+                         (1.-smoothstep(tip-.17,tip,heightAt));
+            }
+            float coreWidth = .101*(1.-.79*h) + .021*bend.x;
+            float core = 1. - smoothstep(.17,1.11, r / coreWidth - .171*fleck);
+            float heart = core * (1. - smoothstep(.031,.43,h));
+            float line = saturate(flame + .61*core);
+            density = lift * cap * (11.3*flame + 14.7*core + 6.17*heart + .41*exp(-73.*r*r));
+            colour = mix(float3(1.47,.293,.007),float3(3.97,1.319,.073),line);
+            colour += float3(1.831,1.31,.471)*heart;
+            colour *= .73 + .37*ignition;
+        }
+        float absorb = 1. - exp(-density * fade * ds);
+        rgb += through * absorb * colour;
+        through *= 1. - absorb;
+        if (through < .01) break;
+    }
+    float alpha = 1. - through;
+    return float4(rgb / max(alpha,.00001), alpha);
 }
 
 inline float4 cinderLight(float2 uv, float3 p, float age) {
@@ -1058,6 +1235,66 @@ inline float3 nephriteBody(float3 lit, float2 uv, float2 extent, float incidence
     float veil = .063 + .263*thin + .093*(1.-saturate(incidence));
     float3 transmission = float3(.41,.951,.797)*veil;
     return lit * (float3(.847,.917,.881)*body + transmission);
+}
+
+// A caller carries the timing of its own turn down the length of the
+// spine. The slow outline remains when the light has passed.
+inline float3 callingShadow(float3 lit, float2 chart, float3 n, float3 v, float age) {
+    float along = chart.y;
+    float since = age - chart.x;
+    float pressure = smoothstep(-.47,.117,since) * (1. - smoothstep(.47,1.73,since));
+    float rim = 1.-saturate(dot(n,v));
+    float rush = along - 2.41*since;
+    float wave = exp(-5.73*rush*rush);
+    float flake = journeyNoise(float2(17.17*along,13.7*chart.x)+.71*n.xy);
+    float3 ice = float3(.131,.641,.973);
+    float3 light = mix(ice, float3(.971,.37,.23), smoothstep(.371,.713,fract(.531*chart.x)));
+    return lit * (.59 + .27*flake) + light * (.013 + rim*rim*(.11 + .37*pressure) + .17*wave)
+           * (.73 + .51*flake);
+}
+
+inline float3 reflectedVoices(float3 lit, float2 offset, float age, float footprint, float incidence) {
+    float r = length(offset);
+    float fog = journeyFractal(offset*.631 + float2(.173,-.137)*max(0.,age));
+    float grit = journeyNoise(4.31*offset + fog*3.7);
+    float d = r + .47*(grit-.5) + (fog-.5)*1.73;
+    float angle = saturate(1.-incidence);
+    float blue = .13*fog*fog + .11*grit*angle;
+    float3 grain = lit * (.41+.61*fog) + float3(.117,.413,.537)*blue;
+    if (age < 0.) return grain;
+    // The appeals close in on the listener, the reply travels out.
+    float a = d + 4.137*age;
+    float band = 1.-smoothstep(.071,.331,footprint);
+    float inward = (.5+.5*cos(a*1.91)) * (1.-smoothstep(9.37,12.17,age));
+    float answer = d - 3.917*(age - 11.731);
+    float crest = exp(-.37*answer*answer) * smoothstep(11.71,12.17,age);
+    float wisp = .5 + .5*sin(11.17*d - 6.17*age);
+    float mask = band * (1. - smoothstep(11.73, 18.91, r)) * smoothstep(.27,1.37,r);
+    return grain + mask * (.413 + .617*wisp) * (.27 + .873*fog) *
+           (float3(.031,.153,.191)*inward + float3(.49,.141,.043)*crest);
+}
+
+// Reflected scenery on a convex, hand-polished bronze face. Use the
+// engraving chart for radial wear. World-space reflectance follows the
+// moving wrist, even when the chapter clock is held for inspection.
+inline float3 soulMirrorLight(float2 uv, float2 footprint, float3 reflected, float3 silver,
+                               float3 n, float3 view, float3 sun) {
+    float2 p = uv * 2. - 1.;
+    float r = length(p);
+    float rolled = smoothstep(.831,.991,r);
+    float patina = journeyFractal(13.7*p + .57*journeyNoise(7.3*p));
+    float silvering = .73 + .217*patina + .031*journeyNoise(71.3*p);
+    float grazed = 1. - saturate(dot(view,n));
+    float polish = mix(1.17,1.33,grazed) * silvering;
+    float3 colour = reflected * float3(.81,.913,.99) * polish;
+    colour += silver * (.217 + .413*rolled);
+    float3 ray = reflect(-view,n);
+    float shine = saturate(dot(ray, sun));
+    float glint = .73*pow(shine, 49.) + 3.7*pow(shine, 571.);
+    float band = sin(204.*r + .71*patina) * (1. - smoothstep(.001,.011,length(footprint)));
+    float engraving = smoothstep(.917,.929,r) - smoothstep(.947,.959,r);
+    float3 rubbed = float3(.91,.611,.247) * (engraving + .175*rolled) * (.27 + .73*patina);
+    return colour * (1. - .53*rolled + .017*band) + rubbed + float3(1.,.91,.713)*glint;
 }
 
 inline float3 journeyPolish(float3 p, float3 n, float3 v, float rough, constant JourneyLight& lights) {

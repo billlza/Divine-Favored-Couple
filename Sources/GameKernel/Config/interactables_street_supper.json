@@ -1,0 +1,216 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "street_supper.below.inspect",
+      "position": {
+        "x": 0.313,
+        "y": 1.521,
+        "z": 52.91
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向楼上",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "street_supper.below"
+    },
+    {
+      "id": "street_supper.road.inspect",
+      "position": {
+        "x": 0.131,
+        "y": 1.521,
+        "z": 37.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向车道",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "street_supper.road"
+    },
+    {
+      "id": "street_supper.metal.inspect",
+      "position": {
+        "x": 1.371,
+        "y": 1.521,
+        "z": 24.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "往灯下走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "street_supper.metal"
+    },
+    {
+      "id": "street_supper.counter.inspect",
+      "position": {
+        "x": 0.137,
+        "y": 1.521,
+        "z": 13.137
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听人说话",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "street_supper.counter"
+    },
+    {
+      "id": "street_supper.talk.inspect",
+      "position": {
+        "x": 0.317,
+        "y": 1.684,
+        "z": 6.371
+      },
+      "radius": 8.713,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听两人商议",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "street_supper.talk"
+    },
+    {
+      "id": "street_supper.priority.inspect",
+      "position": {
+        "x": 0.317,
+        "y": 1.701,
+        "z": 3.017
+      },
+      "radius": 7.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听王守一说",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "street_supper.priority"
+    },
+    {
+      "id": "street_supper.handful.inspect",
+      "position": {
+        "x": 0.717,
+        "y": 1.701,
+        "z": -0.313
+      },
+      "radius": 7.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他的手",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "street_supper.handful"
+    },
+    {
+      "id": "street_supper.tower.inspect",
+      "position": {
+        "x": 0.731,
+        "y": 1.701,
+        "z": -3.71
+      },
+      "radius": 7.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听他的主意",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "street_supper.tower"
+    },
+    {
+      "id": "street_supper.strip.inspect",
+      "position": {
+        "x": 0.731,
+        "y": 1.701,
+        "z": -7.017
+      },
+      "radius": 7.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看纸盒",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "street_supper.strip"
+    },
+    {
+      "id": "street_supper.take.inspect",
+      "position": {
+        "x": 0.731,
+        "y": 1.701,
+        "z": -10.371
+      },
+      "radius": 7.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看陈怀安",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "street_supper.take"
+    },
+    {
+      "id": "street_supper.answer.inspect",
+      "position": {
+        "x": 0.731,
+        "y": 1.701,
+        "z": -13.717
+      },
+      "radius": 7.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听他的答复",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "street_supper.answer"
+    },
+    {
+      "id": "street_supper.lamps.inspect",
+      "position": {
+        "x": 0.131,
+        "y": 1.521,
+        "z": -21.731
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向店前",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "street_supper.lamps"
+    },
+    {
+      "id": "street_supper.cars.inspect",
+      "position": {
+        "x": 1.117,
+        "y": 1.521,
+        "z": -36.137
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回头看",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "street_supper.cars"
+    },
+    {
+      "id": "street_supper.leave.inspect",
+      "position": {
+        "x": -0.131,
+        "y": 1.521,
+        "z": -56.73
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "离开灯棚",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "street_supper.leave"
+    }
+  ]
+}

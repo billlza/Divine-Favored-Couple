@@ -9,15 +9,21 @@ import numpy as np
 # the displacement limits. Names remain stable across the different visits.
 # A gait tilts each side of the hem in turn. Only the primary
 # walker has a pair of scanned, articulated skirt targets.
-STEPS = {"muted_jade": 12, "parting_bank": 14, "soul_lamp": 12, "crystal_crossing": 10, "roving_healers": 12, "yaochi_garden": 18, "yaochi_elixir": 32}
+STEPS = {"grey_omen": 8, "unraised_hand": 15, "unfamiliar_jade": 8, "muted_jade": 12, "parting_bank": 14, "soul_lamp": 12, "crystal_crossing": 10, "roving_healers": 12, "yaochi_garden": 18, "yaochi_elixir": 32}
 
 COMPANION_DRAPES = {"dragon_lake": ("Elder | current", .181, .491)}
 FLIGHT_WINDOW = [12.61, 13.31, 20., 20.]
 
 DRAPES = {
+    "grey_omen": ("Wang Debiao | stride", .06, .231),
+    "rain_stag": ("Li Buyi | stride", .06, .49),
+    "night_dispatch": ("Wang Shouyi | wind", .137, .481),
+    "unraised_hand": ("Wang Shouyi | stride", .06, .231),
+    "unfamiliar_jade": ("Wang Shouyi | stride", .06, .231),
     "muted_jade": ("Ziping | stride", .06, .231),
     "parting_bank": ("Pilgrim | stride", .06, .231),
     "soul_lamp": ("Ziping | stride", .06, .231),
+    "needle_light": ("Mending | tension", .09, .19),
     "crystal_crossing": ("Chen | stride", .06, .231),
     "four_patients": ("Dan Bai | stride", .06, .231),
     "two_lamps": ("Yuyao | stride", .043, .79),
@@ -34,6 +40,8 @@ DRAPES = {
 }
 
 GRIPS = {
+    "closed_week": ("Chen | sleeve +1 | wrist", .011, .034),
+    "unfamiliar_jade": ("Chen | sleeve +1 | wrist", .011, .034),
     "wall_strike": ("Zhao Ying | sleeve +1 | wrist", .011, .034),
     "crystal_crossing": ("Chen | arm +1 | wrist", .04, .08),
 }
@@ -65,6 +73,16 @@ def check_pull(weights):
 
 
 RESPONDENTS = {
+    "grey_omen": ("Wang Debiao | expression", "Resolve"),
+    "rain_stag": ("Wang Shouyi | expression", "Resolve"),
+    "black_smoke": ("Chen | expression", "Smile"),
+    "golden_flame": ("Chen | expression", "Resolve"),
+    "street_supper": ("Chen | expression", "Resolve"),
+    "night_dispatch": ("Chen | expression", "Smile"),
+    "qingfeng_visit": ("Qingfeng guest | expression", "Smile"),
+    "black_saber": ("Chen | expression", "Resolve"),
+    "roof_watch": ("Guest | expression", "Resolve"),
+    "black_tide": ("Zhao Ying | expression", "Resolve"),
     "held_answer": ("Yue | expression", "Resolve"),
     "spring_witness": ("Yuyao | expression", "Resolve"),
     "twin_manuals": ("Lin | expression", "Resolve"),
@@ -80,6 +98,22 @@ RESPONDENTS = {
 }
 
 SPEAKERS = {
+    "grey_omen": ("Ren Xiaozhao | expression", "Resolve"),
+    "rain_stag": ("Li Buyi | expression", "Resolve"),
+    "unraised_hand": ("Wang Shouyi | expression", "Resolve"),
+    "stitched_turtle": ("Chen | expression", "Smile"),
+    "closed_week": ("Chen | expression", "Resolve"),
+    "elder_warning": ("Liu | expression", "Resolve"),
+    "black_smoke": ("Wang Shouyi | expression", "Resolve"),
+    "golden_flame": ("Danyun | expression", "Resolve"),
+    "quiet_mirror": ("Baiyu | expression", "Smile"),
+    "street_supper": ("Wang Shouyi | expression", "Resolve"),
+    "night_dispatch": ("Wang Shouyi | expression", "Resolve"),
+    "unfamiliar_jade": ("Wang Shouyi | expression", "Smile"),
+    "qingfeng_visit": ("Chen | expression", "Smile"),
+    "black_saber": ("Ren Wuchang | expression", "Resolve"),
+    "roof_watch": ("Ren Wuchang | expression", "Resolve"),
+    "black_tide": ("Chen | expression", "Resolve"),
     "zhenwu_array": ("Qingzhu | expression", "Resolve"),
     "muted_jade": ("Ziping | expression", "Resolve"),
     "inverted_pool": ("Keeper | expression", "Resolve"),
@@ -135,6 +169,23 @@ class ShapePair:
     def apply(self, mesh, tick):
         g, s = self.weights[tick]
         return mesh + g * self.gather + s * self.settle
+
+
+def check_impact_fold(w, fps):
+    """The first landing, the launch and the flattening on the broken shells."""
+    if fps != 24 or w.shape != (841, 2):
+        raise ValueError("Invalid landing clock")
+    ticks = np.arange(len(w))
+
+    def ease(a, b):
+        u = np.clip((ticks - a) / (b - a), 0, 1)
+        return u*u*(3 - 2*u)
+
+    landing = ease(88, 97) * (1 - ease(99, 117))
+    settle = ease(645, 656)
+    launch = ease(633, 644) * (1 - settle)
+    if not np.allclose(w, np.column_stack((landing + launch, settle)), atol=1.e-6, rtol=0):
+        raise ValueError("Missing landing, launch or cloth settling after the hoof strike")
 
 
 def check_steps(weights, fps, steps):
@@ -287,7 +338,19 @@ def read_pair(doc, indices, field, *, response=None):
         and np.all(w.max(0) > 0.97)
     ):
         raise ValueError("Invalid morph curve")
-    if field == "grip":
+    if field == "cloth" and doc["route"] == "rain_stag":
+        check_impact_fold(w, motion["fps"])
+    elif field == "cloth" and doc["route"] == "needle_light":
+        if (motion["fps"] != 24 or len(w) != 481
+                or not np.allclose(w[[0, 133, 227, 358]], [[0, 0], [1, 0], [0, 1], [.81, 0]], atol=.0001, rtol=0)
+                or np.abs(np.diff(w, axis=0)).max() > .047):
+            raise ValueError("Lost the two needle pulls or the intervening slack")
+    elif field == "cloth" and doc["route"] == "night_dispatch":
+        if (motion["fps"] != 24 or w.shape != (481, 2)
+                or not np.allclose(w[[27, 240, 457]], ((1, 0), (0, 0), (0, 1)), atol=1.e-6, rtol=0)
+                or np.abs(np.diff(w, axis=0)).max() > 0.091):
+            raise ValueError("Interrupted wake of the flying sword")
+    elif field == "grip":
         check_grip(w, motion["fps"])
         if doc["route"] == "crystal_crossing":
             check_pull(w)

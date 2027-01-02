@@ -45,16 +45,25 @@ def tuft(m, xyz, axes, rng, *, palette=("pine", "spruce", "willow"), density=53,
     rx, ry, rz = axes
     import bpy
 
-    elms = bpy.context.scene["district"] in ("wanqing", "qingyun", "jiange", "yueying")
-    if elms:
+    district = bpy.context.scene["district"]
+    wet = district in ("rain_stag", "sword_praise")
+    elms = district in ("wanqing", "qingyun", "jiange", "yueying")
+    if elms or wet:
         # The branch in the existing albedo meets the bottom edge near u=.46.
-        for _ in range(17 if density > 40 else 10):
+        stems = 17 if density > 40 else 10
+        for _ in range(stems * (2 if wet else 1)):
             a = rng.random() * tau
             forward = Vector((cos(a), sin(a), rng.uniform(-0.31, 0.53)))
             side = Vector((-sin(a), cos(a), rng.uniform(-0.46, 0.41)))
             base = Vector(xyz) + Vector((0, 0, rng.uniform(-0.39, 0.43) * rz))
             key = "mapleSprig" if palette[0] == "autumn" else "willowSprig"
             scale = rx * rng.uniform(0.76, 1.2)
+            if wet:
+                # Smaller clusters, separated across the branch end. Only
+                # the scanned leaves interrupt the silhouette in the squall.
+                base += forward * rx * rng.uniform(0.09, 0.39)
+                scale *= 0.71
+                forward.z -= 0.17
             last = None
             for t in (0.0, 0.49, 1.0):
                 row = [
@@ -68,6 +77,8 @@ def tuft(m, xyz, axes, rng, *, palette=("pine", "spruce", "willow"), density=53,
                 if last:
                     m.band(key, last, row, smooth=True)
                 last = row
+        if wet:
+            return
         density = density // 3
     elif fine:
         # Each secondary twig bears folded pairs. Its silhouette is carried

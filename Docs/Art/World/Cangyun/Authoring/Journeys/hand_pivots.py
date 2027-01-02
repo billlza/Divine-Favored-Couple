@@ -16,7 +16,7 @@ NAMES = tuple(f"{name}_{joint}_R" for name in DIGITS for joint in range(3))
 FILE = "liqingran.grip.json"
 
 
-def measure(folder):
+def measure(folder, *, left=False):
     rig = json.loads((folder / "liqingran.rig.json").read_bytes())["bones"]
     doc = json.loads((folder / "liqingran.native.json").read_bytes())
     raw = (folder / doc["vertices"]["path"]).read_bytes()
@@ -41,10 +41,12 @@ def measure(folder):
         return ((joints == idx) * share).sum(axis=1)
 
     measured = {}
-    for label in NAMES:
+    side = "L" if left else "R"
+    names = [name[:-1] + side for name in NAMES]
+    for label in names:
         i = by_name[label]
         parent = rig[i]["parent"]
-        if rig[parent]["name"] != ("hand_R" if "_0_" in label else NAMES[NAMES.index(label) - 1]):
+        if rig[parent]["name"] != ("hand_" + side if "_0_" in label else names[names.index(label) - 1]):
             raise ValueError(f"New finger hierarchy at {label}")
         blend = influence(parent) * influence(i)
         # Emphasise the area where the two skinning weights are nearly equal.
@@ -56,7 +58,7 @@ def measure(folder):
         # that existing crease can meet without turning inside out.
         if not label.startswith("thumb_"):
             pad = ((-2.91, 0.31), (-5.517, 0.27), (-2.611, 0.139))[int(label.split("_")[1])]
-            v[:2] += np.asarray(pad) * 0.001
+            v[:2] += np.asarray(pad) * 0.001 * [-1 if left else 1, 1]
         measured[label] = v.round(7).tolist()
     return measured
 
@@ -78,11 +80,19 @@ def rotated(q, v):
     return v + q[..., 3:4] * pair + np.cross(vec, pair)
 
 
-def pivot_locations(folder, bones, rotations):
+def pivot_locations(folder, bones, rotations, *, sewing=False):
     """A local rotation may change the old guide's origin, but may not
     translate the true crease relative to its parent. Check every joint.
     """
     measured = fitted(folder)
+    if sewing:
+        # Validate symmetry on the native mesh first. Keep one source of
+        # fitted coordinates for runtime, mirrored about the sagittal plane.
+        left = measure(folder / "LiQingran3D", left=True)
+        reflected = {k[:-1] + "L": [-x, y, z] for k, (x, y, z) in measured.items()}
+        if any(np.linalg.norm(np.subtract(p, left[k])) > 2e-6 for k, p in reflected.items()):
+            raise ValueError("Left creases no longer match the reflection of the fitted right hand")
+        measured.update(reflected)
     rest = np.asarray([row["rest"]["translation"] for row in bones])
     expected = np.broadcast_to(rest, rotations.shape[:2] + (3,)).copy()
     for j, row in enumerate(bones):
@@ -93,9 +103,13 @@ def pivot_locations(folder, bones, rotations):
         idle = np.array(row["rest"]["rotation"])
         q = rotations[:, j]
         expected[:, j] += rotated(idle, arm) - rotated(q, arm)
-        # Finger action is required on this take, including release.
         span = abs(q @ idle)
-        if min(span[0], span[-1]) < 0.999999 or max(span[71:124]) > 0.991:
+        if sewing:
+            # Needle and silk stay held. Every crease remains flexed and
+            # the two wrists articulate without letting the pinch open.
+            if span.max() > .99999 or span.min() < .89 or np.min(abs(q @ q[0])) < .999999:
+                raise ValueError("Lost stitching pinch at " + row["name"])
+        elif min(span[0], span[-1]) < 0.999999 or max(span[71:124]) > 0.991:
             raise ValueError("Incomplete grip at " + row["name"])
     if measured:
         raise ValueError("Missing grip joints in the native armature")

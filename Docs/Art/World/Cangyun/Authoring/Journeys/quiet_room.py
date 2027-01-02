@@ -21,11 +21,11 @@ RADIUS = 0.0167
 MAT = 6.017
 
 
-def cushion():
+def cushion(x=MAT, y=ROOM, floor=Z):
     mat = Model("Stillness | rush cushion")
     mat.put(
         "rug",
-        (MAT, ROOM, Z),
+        (x, y, floor),
         (0, 0, 1),
         [(0.953, 0.001), (1.013, 0.016), (1.037, 0.051), (1.029, 0.077), (0.997, 0.0905)],
         sides=96,
@@ -33,13 +33,13 @@ def cushion():
     mat.build()
     trim = Model("Stillness | bound edge")
     for h, r in ((0.013, 1.011), (0.067, 1.031), (0.089, 0.997)):
-        trim.hoop("bronze", (MAT, ROOM, Z + h), r, 0.0047, sides=123)
+        trim.hoop("bronze", (x, y, floor + h), r, 0.0047, sides=123)
     for s in (-1, 1):
         braid = []
         for j in range(539):
             a = j * tau / 539
             radius = 1.04 + s * 0.0031 * cos(46 * a)
-            braid.append((MAT + radius * cos(a), ROOM + radius * sin(a), Z + 0.043 + s * 0.011 * sin(46 * a)))
+            braid.append((x + radius * cos(a), y + radius * sin(a), floor + 0.043 + s * 0.011 * sin(46 * a)))
         trim.cable("cedar" if s < 0 else "gold", braid, 0.0063, closed=True)
     trim.build()
 

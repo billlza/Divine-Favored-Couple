@@ -1,0 +1,166 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "rain_stag.return",
+      "lines": [
+        {
+          "id": "rain_stag.return.note",
+          "speaker": "雨中",
+          "text": "循着路灯往前，转过弯就是斩妖司。"
+        }
+      ]
+    },
+    {
+      "id": "rain_stag.mark",
+      "lines": [
+        {
+          "id": "rain_stag.mark.note",
+          "speaker": "旧痕",
+          "text": "门前的蛛甲间还留着雷法和剑法的痕迹。"
+        }
+      ]
+    },
+    {
+      "id": "rain_stag.high",
+      "lines": [
+        {
+          "id": "rain_stag.high.note",
+          "speaker": "来客",
+          "text": "一道身影从高处落向斩妖司。"
+        }
+      ]
+    },
+    {
+      "id": "rain_stag.land",
+      "lines": [
+        {
+          "id": "rain_stag.land.note",
+          "speaker": "八字胡",
+          "text": "最先落地的是个蓄着八字胡的青年。"
+        }
+      ]
+    },
+    {
+      "id": "rain_stag.four",
+      "lines": [
+        {
+          "id": "rain_stag.four.note",
+          "speaker": "升仙者",
+          "text": "不及一秒，又有三个人先后落在他身后。"
+        }
+      ]
+    },
+    {
+      "id": "rain_stag.hair",
+      "lines": [
+        {
+          "id": "rain_stag.hair.note",
+          "speaker": "李不义",
+          "text": "来人叫李不义，和王守一同在十年前入了昆仑仙宫，是他的师兄。"
+        }
+      ]
+    },
+    {
+      "id": "rain_stag.shells",
+      "lines": [
+        {
+          "id": "rain_stag.shells.note",
+          "speaker": "妖气",
+          "text": "李不义刚来就察觉到浓重的妖气，怀疑这里的妖怪还没清干净。"
+        }
+      ]
+    },
+    {
+      "id": "rain_stag.junior",
+      "lines": [
+        {
+          "id": "rain_stag.junior.note",
+          "speaker": "师兄",
+          "text": "王守一心里明白，师兄是来催他组织反攻锁妖塔的。"
+        }
+      ]
+    },
+    {
+      "id": "rain_stag.choose",
+      "lines": [
+        {
+          "id": "rain_stag.choose.note",
+          "speaker": "两难",
+          "text": "王守一念着陈怀安的恩情，又顾虑李不义的身份。"
+        }
+      ]
+    },
+    {
+      "id": "rain_stag.turn",
+      "lines": [
+        {
+          "id": "rain_stag.turn.note",
+          "speaker": "顾虑",
+          "text": "他要是直接拔剑，尊上会怎样看他？"
+        }
+      ]
+    },
+    {
+      "id": "rain_stag.master",
+      "lines": [
+        {
+          "id": "rain_stag.master.note",
+          "speaker": "剑起",
+          "text": "王守一还在犹豫，李清然已经迎上了师兄。"
+        }
+      ]
+    },
+    {
+      "id": "rain_stag.ready",
+      "lines": [
+        {
+          "id": "rain_stag.ready.note",
+          "speaker": "雨幕",
+          "text": "门前的雨依旧没停。"
+        }
+      ]
+    },
+    {
+      "id": "rain_stag.bow",
+      "lines": [
+        {
+          "id": "rain_stag.bow.note",
+          "speaker": "白鹿青崖",
+          "text": "剑光贯穿雨幕，白虹渐渐凝成鹿影。"
+        }
+      ]
+    },
+    {
+      "id": "rain_stag.hoof",
+      "lines": [
+        {
+          "id": "rain_stag.hoof.note",
+          "speaker": "破幕",
+          "text": "白鹿前蹄踏下，剑幕随之破碎。"
+        }
+      ]
+    },
+    {
+      "id": "rain_stag.stop",
+      "lines": [
+        {
+          "id": "rain_stag.stop.note",
+          "speaker": "住手",
+          "text": "李不义最先被打飞。王守一一声声喊着，想让他们停手。"
+        }
+      ]
+    },
+    {
+      "id": "rain_stag.lobby",
+      "lines": [
+        {
+          "id": "rain_stag.lobby.note",
+          "speaker": "雨声",
+          "text": "隔着厚门，外面的雨声小了些。"
+        }
+      ]
+    }
+  ]
+}

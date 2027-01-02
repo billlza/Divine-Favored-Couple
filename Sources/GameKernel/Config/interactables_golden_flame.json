@@ -1,0 +1,261 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "golden_flame.stream.inspect",
+      "position": {
+        "x": 0.173,
+        "y": 5.378,
+        "z": 55.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听山溪",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "golden_flame.stream"
+    },
+    {
+      "id": "golden_flame.hill.inspect",
+      "position": {
+        "x": -3.137,
+        "y": 7.453,
+        "z": 43.17
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向山上",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "golden_flame.hill"
+    },
+    {
+      "id": "golden_flame.door.inspect",
+      "position": {
+        "x": -1.371,
+        "y": 9.751,
+        "z": 32.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走向廊下",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "golden_flame.door"
+    },
+    {
+      "id": "golden_flame.herbs.inspect",
+      "position": {
+        "x": 0.73,
+        "y": 10.72,
+        "z": 21.113
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看晒药架",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "golden_flame.herbs"
+    },
+    {
+      "id": "golden_flame.house.inspect",
+      "position": {
+        "x": -1.613,
+        "y": 10.72,
+        "z": 12.317
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走近药庐",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "golden_flame.house"
+    },
+    {
+      "id": "golden_flame.learn.inspect",
+      "position": {
+        "x": -0.737,
+        "y": 10.9,
+        "z": 5.117
+      },
+      "radius": 8.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听丹云发问",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "golden_flame.learn"
+    },
+    {
+      "id": "golden_flame.request.inspect",
+      "position": {
+        "x": 0.31,
+        "y": 10.9,
+        "z": 1.817
+      },
+      "radius": 7.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他点头",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "golden_flame.request"
+    },
+    {
+      "id": "golden_flame.urgent.inspect",
+      "position": {
+        "x": 0.71,
+        "y": 10.9,
+        "z": -1.513
+      },
+      "radius": 7.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听他求教",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "golden_flame.urgent"
+    },
+    {
+      "id": "golden_flame.flame.inspect",
+      "position": {
+        "x": 0.713,
+        "y": 10.9,
+        "z": -5.61
+      },
+      "radius": 7.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他运火",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "golden_flame.flame"
+    },
+    {
+      "id": "golden_flame.gold.inspect",
+      "position": {
+        "x": 0.713,
+        "y": 10.9,
+        "z": -8.947
+      },
+      "radius": 7.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看炉口",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "golden_flame.gold"
+    },
+    {
+      "id": "golden_flame.sight.inspect",
+      "position": {
+        "x": 0.713,
+        "y": 10.9,
+        "z": -12.311
+      },
+      "radius": 7.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看她的眼神",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "golden_flame.sight"
+    },
+    {
+      "id": "golden_flame.marvel.inspect",
+      "position": {
+        "x": 0.713,
+        "y": 10.9,
+        "z": -15.671
+      },
+      "radius": 7.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望炉火",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "golden_flame.marvel"
+    },
+    {
+      "id": "golden_flame.years.inspect",
+      "position": {
+        "x": 0.713,
+        "y": 10.9,
+        "z": -19.117
+      },
+      "radius": 7.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听她估量",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "golden_flame.years"
+    },
+    {
+      "id": "golden_flame.screens.inspect",
+      "position": {
+        "x": -0.131,
+        "y": 10.72,
+        "z": -26.917
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "经过屏风",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "golden_flame.screens"
+    },
+    {
+      "id": "golden_flame.pavilion.inspect",
+      "position": {
+        "x": 0.311,
+        "y": 10.72,
+        "z": -36.17
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "穿过药舍",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "golden_flame.pavilion"
+    },
+    {
+      "id": "golden_flame.bridge.inspect",
+      "position": {
+        "x": -2.137,
+        "y": 10.666,
+        "z": -48.917
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走出山门",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "golden_flame.bridge"
+    },
+    {
+      "id": "golden_flame.return.inspect",
+      "position": {
+        "x": 0.17,
+        "y": 9.641,
+        "z": -66.131
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "从溪边回望",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "golden_flame.return"
+    }
+  ]
+}

@@ -10,6 +10,7 @@ final class ChapterMirror {
         case portrait(track: Int)
         case handset(HandsetLens)
         case bronze(BronzeMirror)
+        case wrist(WristMirror)
     }
     let source: Source
     var room: CangyunRuntimeScene? {
@@ -53,6 +54,10 @@ final class ChapterMirror {
         case .room: return frustum.intersects(aperture)
         case .bronze(let lens):
             return frustum.intersects(aperture) && lens.view(from: eye) != nil
+        case .wrist(let lens):
+            guard let actor, actor.pose.indices.contains(lens.track) else { return false }
+            let pose = actor.pose[lens.track]
+            return frustum.intersects(moved(by: pose)) && lens.view(from: eye, pose: pose) != nil
         case .portrait(let track):
             guard let actor, actor.pose.indices.contains(track) else { return false }
             return frustum.intersects(moved(by: actor.pose[track]))
@@ -73,7 +78,7 @@ final class ChapterMirror {
     /// the lens moves. The woman in the room cannot see the observer.
     func interiorFrame(for frame: WorldFrame) -> WorldFrame? {
         switch source {
-        case .handset, .bronze: return nil
+        case .handset, .bronze, .wrist: return nil
         case .portrait, .room: break
         }
         var light = frame.godRays

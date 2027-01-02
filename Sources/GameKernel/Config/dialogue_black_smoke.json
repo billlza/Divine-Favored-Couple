@@ -1,0 +1,146 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "black_smoke.start",
+      "lines": [
+        {
+          "id": "black_smoke.start.note",
+          "speaker": "前楼",
+          "text": "过了连桥，沿着练习廊往前走。"
+        }
+      ]
+    },
+    {
+      "id": "black_smoke.inside",
+      "lines": [
+        {
+          "id": "black_smoke.inside.note",
+          "speaker": "连桥",
+          "text": "玻璃窗外，远处的高楼还亮着灯。"
+        }
+      ]
+    },
+    {
+      "id": "black_smoke.training",
+      "lines": [
+        {
+          "id": "black_smoke.training.note",
+          "speaker": "器械",
+          "text": "再向前，能看见当初试拳的地方。"
+        }
+      ]
+    },
+    {
+      "id": "black_smoke.wall",
+      "lines": [
+        {
+          "id": "black_smoke.wall.note",
+          "speaker": "练习廊",
+          "text": "过了试拳留下的缺口，能看见两人身边的丹炉。"
+        }
+      ]
+    },
+    {
+      "id": "black_smoke.steam",
+      "lines": [
+        {
+          "id": "black_smoke.steam.note",
+          "speaker": "回春丹",
+          "text": "王守一守着一炉回春丹，炉口正往上冒白烟。"
+        }
+      ]
+    },
+    {
+      "id": "black_smoke.stare",
+      "lines": [
+        {
+          "id": "black_smoke.stare.note",
+          "speaker": "目光",
+          "text": "炼丹时最忌分神。偏偏他的注意力全到了陈怀安那边。"
+        }
+      ]
+    },
+    {
+      "id": "black_smoke.smoke",
+      "lines": [
+        {
+          "id": "black_smoke.smoke.note",
+          "speaker": "白烟",
+          "text": "白烟里混进了暗色，底下一缕已经发黑。"
+        }
+      ]
+    },
+    {
+      "id": "black_smoke.catch",
+      "lines": [
+        {
+          "id": "black_smoke.catch.note",
+          "speaker": "王守一",
+          "text": "闻到焦糊味，王守一猛地回过神，赶忙补救。"
+        }
+      ]
+    },
+    {
+      "id": "black_smoke.bend",
+      "lines": [
+        {
+          "id": "black_smoke.bend.note",
+          "speaker": "炉前",
+          "text": "到底还是晚了一步。陈怀安故意往丹炉前凑了凑。"
+        }
+      ]
+    },
+    {
+      "id": "black_smoke.jest",
+      "lines": [
+        {
+          "id": "black_smoke.jest.note",
+          "speaker": "陈怀安",
+          "text": "他笑王守一这一炉味道格外重，莫非连方子也换了？"
+        }
+      ]
+    },
+    {
+      "id": "black_smoke.dregs",
+      "lines": [
+        {
+          "id": "black_smoke.dregs.note",
+          "speaker": "药渣",
+          "text": "哪里有什么新方子。回春丹连形都没成，炉底只剩一团焦黑的药渣。"
+        }
+      ]
+    },
+    {
+      "id": "black_smoke.rail",
+      "lines": [
+        {
+          "id": "black_smoke.rail.note",
+          "speaker": "练习廊",
+          "text": "窗下的器械从这里一直排到过道尽头。"
+        }
+      ]
+    },
+    {
+      "id": "black_smoke.stairs",
+      "lines": [
+        {
+          "id": "black_smoke.stairs.note",
+          "speaker": "侧楼",
+          "text": "穿过这道窄廊便能回到街上。"
+        }
+      ]
+    },
+    {
+      "id": "black_smoke.street",
+      "lines": [
+        {
+          "id": "black_smoke.street.note",
+          "speaker": "街边",
+          "text": "楼上的说话声已经听不见了。"
+        }
+      ]
+    }
+  ]
+}

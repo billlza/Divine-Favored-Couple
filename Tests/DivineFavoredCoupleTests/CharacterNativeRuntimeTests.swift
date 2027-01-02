@@ -70,6 +70,69 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         XCTAssertEqual(cloth.last, ChapterDrape.Draw())
         player.show(time: 7, traveller: stance, gaze: .ahead)
         XCTAssertEqual(player.sleeve, ChapterDrape.Draw())
+        try checkSleeve(on: device, cloth: cloth, skin: skin, references: references)
+    }
+
+    func testStitchingCarriesBothSilkCornersThroughTheTwoPullsAndPause() throws {
+        struct Packet: Decodable { let motion: JourneyMotion }
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let url = try XCTUnwrap(AppResources.bundle.url(forResource: "needle_light.runtime", withExtension: "json"))
+        let motion = try JSONDecoder().decode(Packet.self, from: Data(contentsOf: url)).motion
+        let take = try XCTUnwrap(motion.heroine)
+        let rig = try JSONDecoder().decode(CharacterRigAnimation.self,
+                                           from: Data(contentsOf: package.appendingPathComponent("liqingran.rig.json")))
+        let vertices = try XCTUnwrap(take.costume).fittedVertices(
+            manifestURL: package.appendingPathComponent("liqingran.native.json"))
+        let player = try CharacterRigPlayer(rig: rig, device: device)
+        let stance = try traveller(phase: 0, travelWeight: 0)
+        // The lowest bound corners of the original travelling sleeves. Read
+        // their seated coordinates from the actual fitted vertex buffer.
+        let leftIndex = 73_905, rightIndex = 77_875
+        let leftArm = try XCTUnwrap(rig.bones.firstIndex { $0.name == "forearm_L" })
+        let rightArm = try XCTUnwrap(rig.bones.firstIndex { $0.name == "forearm_R" })
+        func corner(_ index: Int) throws -> SIMD4<Float> {
+            let offset = index * 96
+            guard offset + 16 <= vertices.count else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+            let p = vertices.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset, as: SIMD3<Float>.self) }
+            return SIMD4(p, 1)
+        }
+        let left = try corner(leftIndex), right = try corner(rightIndex)
+        // Independent Blender samples, including half ticks, visited out of order.
+        let samples: [(Int, SIMD3<Float>, SIMD3<Float>)] = [
+            (0, [-0.3449484, 0.2827983, -0.6491475], [0.2432558, 0.2729762, -0.6559788]),
+            (281, [-0.3516996, 0.2816139, -0.6442759], [0.4905639, 0.4357993, -0.6229398]),
+            (213, [-0.3497889, 0.2820390, -0.6457650], [0.4588165, 0.4145660, -0.6358357]),
+            (131, [-0.3440460, 0.2831516, -0.6499597], [0.4299084, 0.3608101, -0.6306358]),
+            (339, [-0.3520729, 0.2813960, -0.6438540], [0.4605958, 0.4163941, -0.6329316]),
+            (703, [-0.3514861, 0.2815169, -0.6443060], [0.4413772, 0.4056720, -0.6400877]),
+            (629, [-0.3444240, 0.2831861, -0.6497881], [0.3883434, 0.3552413, -0.6475319]),
+            (889, [-0.3432174, 0.2833442, -0.6505793], [0.4237263, 0.3537326, -0.6299016]),
+            (960, [-0.3423521, 0.2835821, -0.6512551], [0.4078087, 0.3463861, -0.6346535]),
+            (441, [-0.3409903, 0.2839983, -0.6523482], [0.4297012, 0.3559785, -0.6291555])
+        ]
+        var cloth: [ChapterDrape.Draw] = []
+        var skin: [SIMD4<Float>] = []
+        var references: [(Int, SIMD3<Float>)] = []
+        for (tick, l, r) in samples {
+            var drape = ChapterDrape.openAir
+            drape.take = try XCTUnwrap(take.sample(at: Float(tick) / 48))
+            player.show(time: 1, traveller: stance, gaze: .ahead, drape: drape)
+            let bones = player.buffer.contents().assumingMemoryBound(to: simd_float4x4.self)
+            skin += [bones[leftArm] * left, bones[rightArm] * right]
+            cloth += [player.leftSleeve, player.sleeve]
+            references += [(tick, l), (tick, r)]
+        }
+        try checkSleeve(on: device, cloth: cloth, skin: skin, references: references)
+        player.show(time: 2, traveller: stance, gaze: .ahead)
+        XCTAssertEqual(player.sleeve, ChapterDrape.Draw())
+        XCTAssertEqual(player.leftSleeve, ChapterDrape.Draw())
+    }
+
+    private func checkSleeve(on device: MTLDevice, cloth: [ChapterDrape.Draw], skin: [SIMD4<Float>],
+                             references: [(Int, SIMD3<Float>)]) throws {
+        guard cloth.count == references.count, skin.count == references.count else {
+            return XCTFail("Missing sleeve samples")
+        }
         let shader = package.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Rendering/Shaders.metal")
         let source = try MetalLibraryLoader.shaderSource([shader]) + """
         kernel void checkSleeve(constant ChapterCloth *cloth [[buffer(0)]],
@@ -172,6 +235,32 @@ final class CharacterNativeRuntimeTests: XCTestCase {
                 XCTAssertGreaterThan(p.z, samples[i - 1].z)
             }
         }
+    }
+
+    func testIrisMovesBeforeTheHeadWithoutPullingTheCornersOrFoldingThePigment() throws {
+        let count = 129
+        let chart = try sampleSurface("inspectIrisTravel", count: count, kernelSource: """
+        kernel void inspectIrisTravel(device float4 *out [[buffer(0)]], uint i [[thread_position_in_grid]],
+                                      uint count [[threads_per_grid]]) {
+            float2 uv = float2(.5, float(i) / float(count - 1));
+            out[i] = float4(irisPigment(uv, float2(0, 0)).y,
+                            irisPigment(uv, float2(0, -.0016)).y,
+                            irisPigment(uv, float2(0, .2)).y,
+                            irisPigment(uv, float2(0, -.2)).y);
+        }
+        """)
+        for i in chart.indices {
+            let v = Float(i) / Float(count - 1)
+            XCTAssertEqual(chart[i].x, v, accuracy: 0.00001)
+            if abs(v - 0.5) > 0.43 {
+                XCTAssertEqual(chart[i], SIMD4(repeating: v))
+            }
+            if i > 0 {
+                for j in 1...3 { XCTAssertGreaterThan(chart[i][j], chart[i - 1][j]) }
+            }
+        }
+        XCTAssertEqual(chart[count / 2].y, 0.55, accuracy: 0.0001)
+        XCTAssertEqual(chart[count / 2].z, 0.5 - 0.0023 / 0.032, accuracy: 0.0001)
     }
 
     func testBackscatterTracksThicknessAndStopsAtTheLitSide() throws {
@@ -309,6 +398,7 @@ final class CharacterNativeRuntimeTests: XCTestCase {
             out[0] = sizeof(Light); out[1] = sizeof(LightingUniforms);
             out[2] = lighting.activeLightCount; out[3] = lighting.lights[0].type;
             out[4] = lighting.lights[0].intensity; out[5] = lighting.lights[0].color.x;
+            out[6] = lighting.irisTravel.x; out[7] = lighting.irisTravel.y;
         }
         """
         let library = try device.makeLibrary(source: source, options: nil)
@@ -317,14 +407,17 @@ final class CharacterNativeRuntimeTests: XCTestCase {
         let encoder = try XCTUnwrap(command.makeComputeCommandEncoder())
         var uniforms = LightingUniforms()
         uniforms.activeLightCount = 2
+        uniforms.irisTravel = SIMD2(0.00041, -0.0017)
         uniforms.lights.0 = LightUniforms(Light(type: .directional, color: SIMD3(0.8,0.6,0.5), intensity: 2))
-        let result = try XCTUnwrap(device.makeBuffer(length: 24, options: .storageModeShared))
+        let result = try XCTUnwrap(device.makeBuffer(length: 32, options: .storageModeShared))
         encoder.setComputePipelineState(pipeline)
         encoder.setBytes(&uniforms,length: MemoryLayout<LightingUniforms>.stride,index: 0)
         encoder.setBuffer(result,offset: 0,index: 1)
         encoder.dispatchThreads(MTLSize(width: 1,height: 1,depth: 1),threadsPerThreadgroup: MTLSize(width: 1,height: 1,depth: 1))
         encoder.endEncoding();command.commit();command.waitUntilCompleted()
-        let values = result.contents().bindMemory(to: Float.self,capacity: 6)
+        let values = result.contents().bindMemory(to: Float.self,capacity: 8)
+        XCTAssertEqual(values[6], uniforms.irisTravel.x)
+        XCTAssertEqual(values[7], uniforms.irisTravel.y)
         XCTAssertEqual(values[0],Float(MemoryLayout<LightUniforms>.stride))
         XCTAssertEqual(values[1],Float(MemoryLayout<LightingUniforms>.stride))
         XCTAssertEqual(values[2],2);XCTAssertEqual(values[3],0)

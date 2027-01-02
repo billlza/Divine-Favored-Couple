@@ -745,6 +745,153 @@ final class JourneyLightingTests: XCTestCase {
         XCTAssertEqual(JourneySurface.starCurrent.layer, .translucent)
     }
 
+    func testGreyVapourUsesOneEntryFaceAndCirculatesInThePassengersFrame() throws {
+        let kernel = try lightingProbe("omenSurvey", kernel: """
+        kernel void omenSurvey(constant JourneyLight& lights [[buffer(0)]],
+                               device float4* out [[buffer(1)]], uint i [[thread_position_in_grid]]) {
+            float side = i == 1 ? -1. : 1.;
+            float3 entry = float3(i == 3 ? .44 : .231, 0., side*.4415);
+            float3 n = float3(0.,0.,side);
+            out[i] = circlingVapour(entry, n, i == 2 ? n : -n, lights.event.w);
+        }
+        """)
+        var light = rig(count: 0, colors: []).uniforms(eye: .zero)
+        var samples: [Float] = []
+        for i in 0...12 {
+            light.event = SIMD4(DeckApproach.origin, 4.73 + Float(i) / 13)
+            let rays = try kernel(light)
+            for colour in rays {
+                XCTAssertTrue(colour.x.isFinite && colour.y.isFinite && colour.z.isFinite)
+                XCTAssertTrue((0...1).contains(colour.w))
+            }
+            XCTAssertEqual(rays[0].w, rays[1].w, accuracy: 0.0001)
+            XCTAssertEqual(rays[2], .zero)
+            XCTAssertEqual(rays[3], .zero)
+            samples.append(rays[0].w)
+        }
+        XCTAssertGreaterThan(try XCTUnwrap(samples.max()), 0.35)
+        XCTAssertGreaterThan(try XCTUnwrap(samples.max()) - XCTUnwrap(samples.min()), 0.05)
+        XCTAssertEqual(JourneySurface.greyOmen.layer, .translucent)
+        XCTAssertFalse(JourneySurface.greyOmen.castsShadow)
+    }
+
+    func testRainFilmMovesAcrossStationaryStoneAndResolvesTheFootprint() throws {
+        let kernel = try lightingProbe("rainSurvey", kernel: """
+        kernel void rainSurvey(constant JourneyLight& lights [[buffer(0)]],
+                               device float4* out [[buffer(1)]], uint i [[thread_position_in_grid]]) {
+            float mask = 0., grain = 0., drift = 0., strength = 0.;
+            for (uint j = 0; j < 64; ++j) {
+                float2 p = float2(1.831 + float(j % 8) * .073, 41.13 + float(j / 8) * .081);
+                auto a = RainFilm::puddle(p, lights.event.w, .003);
+                auto b = RainFilm::puddle(p, lights.event.w + .137, .003);
+                auto c = RainFilm::puddle(p, lights.event.w, .13);
+                auto d = RainFilm::puddle(p, lights.event.w + .137, .13);
+                mask += abs(a.mask - b.mask) + abs(a.grain - b.grain);
+                grain += abs(c.grain - .5);
+                drift += length(c.slope - d.slope);
+                strength += length(a.slope - b.slope);
+            }
+            out[i] = float4(mask+grain, drift, strength, RainFilm::fresnel(float(i)/3.));
+        }
+        """)
+        let light = rig(count: 0, colors: []).uniforms(eye: .zero)
+        let frames = try kernel(light)
+        XCTAssertEqual(try kernel(light), frames)
+        for pixel in frames {
+            XCTAssertEqual(pixel.x, 0, accuracy: 0.00001)
+            XCTAssertEqual(pixel.y, 0, accuracy: 0.00001)
+            XCTAssertGreaterThan(pixel.z, 0.001)
+        }
+        XCTAssertEqual(frames[0].w, 1, accuracy: 0.00001)
+        XCTAssertEqual(frames[3].w, 0.0204, accuracy: 0.00001)
+        XCTAssertGreaterThan(frames[1].w, frames[2].w)
+        XCTAssertTrue(JourneySurface.rainSlab.usesPlanarReflection)
+        XCTAssertFalse(JourneySurface.rainCourt.usesPlanarReflection)
+        XCTAssertTrue(JourneySurface.rainSlab.castsShadow)
+    }
+
+    func testFurnaceRaysOnlyIntegrateOnceAndSootRisesFromTheMouth() throws {
+        let kernel = try lightingProbe("furnaceSurvey", kernel: """
+        kernel void furnaceSurvey(constant JourneyLight& lights [[buffer(0)]],
+                                  device float4* out [[buffer(1)]], uint i [[thread_position_in_grid]]) {
+            bool soot = lights.event.x < 0.;
+            float r = soot ? .3885 : .2835;
+            float h = lights.event.y;
+            float signOfZ = (i == 1) ? -1. : 1.;
+            float3 p = float3(i == 3 ? .989 * r : 0.,h,signOfZ*r);
+            float3 n = float3(0.,0.,signOfZ);
+            float3 direction = (i == 2) ? n : -n;
+            out[i] = furnaceColumn(p, n, direction, lights.event.w, soot, lights.impactLight.w);
+        }
+        """)
+        func sample(_ age: Float, height: Float, smoke: Bool, heat: Float = 0) throws -> SIMD4<Float> {
+            var light = rig(count: 0, colors: []).uniforms(eye: .zero)
+            light.event = [smoke ? -1 : 1, height, 0, age]
+            light.impactLight.w = heat
+            let rays = try kernel(light)
+            for pixel in rays {
+                XCTAssertTrue(pixel.x.isFinite && pixel.y.isFinite && pixel.z.isFinite)
+                XCTAssertTrue((0...1).contains(pixel.w))
+            }
+            // Opposite views can have different colours but the same optical depth.
+            XCTAssertEqual(rays[0].w, rays[1].w, accuracy: 0.0001)
+            XCTAssertEqual(rays[2], .zero, "Counting the back face a second time")
+            XCTAssertLessThan(rays[3].w, 0.002, "Visible edge of the proxy")
+            return rays[0]
+        }
+
+        XCTAssertEqual(try sample(-1, height: 0.073, smoke: true), .zero)
+        let steam = try sample(1, height: 0.073, smoke: true)
+        let charcoal = try sample(9, height: 0.073, smoke: true)
+        XCTAssertGreaterThan(steam.x, 0.71)
+        XCTAssertGreaterThan(steam.w, 0.33)
+        XCTAssertLessThan(charcoal.x, 0.07)
+        XCTAssertGreaterThan(charcoal.w, 0.57)
+        let atRim = try sample(5.97, height: 0.073, smoke: true)
+        let above = try sample(5.97, height: 0.69, smoke: true)
+        XCTAssertGreaterThan(above.x - atRim.x, 0.19)
+        XCTAssertLessThan(try sample(20, height: 0.073, smoke: true).w, 0.37)
+        XCTAssertEqual(try sample(13, height: 0.073, smoke: false), .zero)
+        XCTAssertEqual(try sample(15.25, height: 0.69, smoke: false, heat: 0.13), .zero)
+        let gold = try sample(17, height: 0.073, smoke: false, heat: 0.73)
+        XCTAssertGreaterThan(gold.x, gold.y)
+        XCTAssertGreaterThan(gold.y, 2 * gold.z)
+        XCTAssertGreaterThan(gold.w, 0.83)
+        XCTAssertEqual(try sample(17, height: 0.073, smoke: false), .zero)
+        for material in [JourneySurface.medicineFire, .furnaceSmoke] {
+            XCTAssertEqual(material.layer, .translucent)
+            XCTAssertFalse(material.castsShadow)
+            XCTAssertFalse(material.movesBeyondBounds)
+        }
+        XCTAssertNil(JourneySurface.medicineDregs.layer)
+        XCTAssertTrue(JourneySurface.medicineDregs.castsShadow)
+    }
+
+    func testLessonHoldDoesNotLightTheFireAndRestoringTheNextTakePreservesIt() throws {
+        var clock = ChapterPerformance(route: .goldenFlame)
+        clock.advance(distance: -3, seconds: 1)
+        clock.advance(distance: -3, seconds: 67)
+        let before = try XCTUnwrap(clock.phase(reduceMotion: false))
+        XCTAssertEqual(before.originAndAge, [4.837, 10.487, -6.113, 13])
+        XCTAssertEqual(before.impactLight, .zero)
+        XCTAssertEqual(try XCTUnwrap(clock.phase(reduceMotion: true)).impactLight, .zero)
+        clock.advance(distance: 6, seconds: 4)
+        let light = try XCTUnwrap(clock.phase(reduceMotion: false))
+        XCTAssertEqual(light.originAndAge.w, 17)
+        XCTAssertEqual(light.impactLight.y - before.originAndAge.y, 0.171, accuracy: 0.0001)
+        XCTAssertGreaterThan(light.impactLight.w, 0.61)
+        let still = try XCTUnwrap(clock.phase(reduceMotion: true))
+        XCTAssertEqual(still.originAndAge.w, 30)
+        XCTAssertGreaterThan(still.impactLight.w, 0.61)
+        clock.advance(distance: -37, seconds: 1)
+        XCTAssertEqual(try XCTUnwrap(clock.phase(reduceMotion: false)).impactLight, .zero)
+        clock.advance(distance: 6, seconds: 1)
+        XCTAssertEqual(try XCTUnwrap(clock.phase(reduceMotion: false)), before)
+        clock.advance(distance: 6, seconds: 4)
+        XCTAssertEqual(try XCTUnwrap(clock.phase(reduceMotion: false)), light)
+        XCTAssertEqual(try XCTUnwrap(clock.phase(reduceMotion: true)), still)
+    }
+
     func testChartRisesAndFadesOnTheVisitClockWithoutReversingTheCoast() throws {
         let probe = try lightingProbe("chartSurvey", kernel: """
         kernel void chartSurvey(constant JourneyLight& lights [[buffer(0)]],
@@ -1141,6 +1288,47 @@ final class JourneyLightingTests: XCTestCase {
             XCTAssertLessThan(value.x, 1)
         }
         for index in [0, 1, 3] { XCTAssertLessThan(values[index].x, values[2].x - 0.17) }
+    }
+
+    func testBargeBelowDeckFogSurvivesTheChapterChange() throws {
+        struct Scene: Decodable { let lighting: JourneyLighting }
+        func read(_ route: CangyunWalkRoute.ID) throws -> JourneyLighting {
+            let url = try XCTUnwrap(AppResources.bundle.url(
+                forResource: route.rawValue + ".runtime", withExtension: "json"
+            ))
+            let scene = try JSONDecoder().decode(Scene.self, from: Data(contentsOf: url))
+            try scene.lighting.validate(for: route)
+            return scene.lighting
+        }
+        let boat = try read(.skyBarge)
+        let guests = try read(.greyOmen)
+        XCTAssertEqual(boat.mistBank, guests.mistBank)
+        XCTAssertEqual(boat.mistCeiling, guests.mistCeiling)
+        let bank = try XCTUnwrap(boat.mistBank)
+        let cap = try XCTUnwrap(boat.mistCeiling)
+        XCTAssertThrowsError(try rig(count: 0, colors: nil, mist: bank).validate(for: .greyOmen))
+        XCTAssertThrowsError(try rig(count: 0, colors: nil, mist: bank, ceiling: [cap.x, 3.42])
+            .validate(for: .skyBarge))
+        XCTAssertThrowsError(try rig(count: 0, colors: nil, mist: [-42, 18, 6, 0.051], ceiling: cap)
+            .validate(for: .greyOmen))
+
+        let probe = try lightingProbe("bargeMist", kernel: """
+        kernel void bargeMist(constant JourneyLight& lights [[buffer(0)]],
+                              device float4* result [[buffer(1)]], uint i [[thread_position_in_grid]]) {
+            float3 eye = float3(0., 5.1, 1.71);
+            float3 target = float3(27., i == 0 ? 3.41 : (i == 1 ? -.7 : -15.), -3.);
+            if (i == 3) target.x = 68.;
+            result[i] = journeyMist(float3(1.),eye,target-eye,2.,lights);
+        }
+        """)
+        for light in [boat, guests] {
+            let results = try probe(light.uniforms(eye: .zero))
+            XCTAssertEqual(results[0], SIMD4(repeating: 1))
+            XCTAssertLessThan(results[1].w, 1)
+            XCTAssertGreaterThan(results[1].w, 0.85)
+            XCTAssertLessThan(results[2].w, 0.7)
+            XCTAssertLessThan(results[3].w, results[2].w)
+        }
     }
 
     func testACloudGapAttenuatesTheDescentButLeavesTheLookoutInClearAir() throws {

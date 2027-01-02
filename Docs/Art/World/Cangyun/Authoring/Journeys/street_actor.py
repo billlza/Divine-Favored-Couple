@@ -228,7 +228,8 @@ def fist(name, base, side, axis, role, parent, coat, tool, *, poles=None, ribbed
     jacket_arm(name, base, side, [p + q @ GRIP_WRIST for p, q in axis], parent, coat, poles=poles, ribbed=ribbed)
 
 
-def gesture(name, base, side, wrist, role, parent, coat, *, ribbed=False, poles=None, pose="rest", palm=None):
+def gesture(name, base, side, wrist, role, parent, coat, *, ribbed=False, poles=None, pose="rest", palm=None,
+            prop=None):
     targets = [p for p, _ in wrist]
     if palm is None:
         palm = Model(name + " | fingers")
@@ -236,8 +237,9 @@ def gesture(name, base, side, wrist, role, parent, coat, *, ribbed=False, poles=
         if ribbed:
             roll_wrist(palm, Vector())
     hinge = carried(name + " | wrist", base, wrist, parent=parent)
-    palm.points = [tuple(targets[0] + wrist[0][1] @ Vector(v)) for v in palm.points]
-    rigid(palm, base, 0, 1, hinge)
+    for mesh in ((palm, prop) if prop is not None else (palm,)):
+        mesh.points = [tuple(targets[0] + wrist[0][1] @ Vector(v)) for v in mesh.points]
+        rigid(mesh, base, 0, 1, hinge)
     jacket_arm(name, base, side, targets, parent, coat, ribbed=ribbed, poles=poles)
 
 

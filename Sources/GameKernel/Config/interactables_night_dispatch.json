@@ -1,0 +1,216 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "night_dispatch.corridor.inspect",
+      "position": {
+        "x": -0.717,
+        "y": 30.063,
+        "z": 57.47
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走近窗边",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "night_dispatch.corridor"
+    },
+    {
+      "id": "night_dispatch.glass.inspect",
+      "position": {
+        "x": 1.371,
+        "y": 30.063,
+        "z": 42.73
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向窗外",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "night_dispatch.glass"
+    },
+    {
+      "id": "night_dispatch.crossing.inspect",
+      "position": {
+        "x": -1.13,
+        "y": 30.063,
+        "z": 25.931
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走上连廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "night_dispatch.crossing"
+    },
+    {
+      "id": "night_dispatch.night.inspect",
+      "position": {
+        "x": -0.917,
+        "y": 30.063,
+        "z": 17.371
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向栏杆",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "night_dispatch.night"
+    },
+    {
+      "id": "night_dispatch.ponder.inspect",
+      "position": {
+        "x": 0.617,
+        "y": 30.283,
+        "z": 8.117
+      },
+      "radius": 6.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向陈怀安",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "night_dispatch.ponder"
+    },
+    {
+      "id": "night_dispatch.street.inspect",
+      "position": {
+        "x": 0.617,
+        "y": 30.283,
+        "z": 4.737
+      },
+      "radius": 6.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向夜色",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "night_dispatch.street"
+    },
+    {
+      "id": "night_dispatch.pass.inspect",
+      "position": {
+        "x": 0.717,
+        "y": 30.423,
+        "z": 1.371
+      },
+      "radius": 8.917,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看远处的剑光",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "night_dispatch.pass"
+    },
+    {
+      "id": "night_dispatch.wind.inspect",
+      "position": {
+        "x": 0.917,
+        "y": 30.683,
+        "z": -1.971
+      },
+      "radius": 7.917,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他脚下",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "night_dispatch.wind"
+    },
+    {
+      "id": "night_dispatch.signal.inspect",
+      "position": {
+        "x": 1.031,
+        "y": 30.73,
+        "z": -5.313
+      },
+      "radius": 7.917,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看手中的玉简",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "night_dispatch.signal"
+    },
+    {
+      "id": "night_dispatch.listen.inspect",
+      "position": {
+        "x": 1.031,
+        "y": 30.483,
+        "z": -8.617
+      },
+      "radius": 8.131,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看王守一",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "night_dispatch.listen"
+    },
+    {
+      "id": "night_dispatch.sky.inspect",
+      "position": {
+        "x": 0.713,
+        "y": 30.443,
+        "z": -12.017
+      },
+      "radius": 7.917,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向长空",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "night_dispatch.sky"
+    },
+    {
+      "id": "night_dispatch.rail.inspect",
+      "position": {
+        "x": -0.31,
+        "y": 30.063,
+        "z": -21.371
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看连廊尽头",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "night_dispatch.rail"
+    },
+    {
+      "id": "night_dispatch.inside.inspect",
+      "position": {
+        "x": -1.137,
+        "y": 30.063,
+        "z": -34.917
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走回楼里",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "night_dispatch.inside"
+    },
+    {
+      "id": "night_dispatch.lights.inspect",
+      "position": {
+        "x": 1.371,
+        "y": 30.063,
+        "z": -51.137
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿灯前行",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "night_dispatch.lights"
+    }
+  ]
+}

@@ -321,6 +321,11 @@ def orchid(x, y, z, rng):
 
 
 def shelter(p, rng):
+    quarters(p, rng, staffed=True)
+
+
+def quarters(p, rng, *, staffed):
+    """Keep the service corridor, walls and furniture in all three visits."""
     z = p.z[0]
     m = Model("Zero | ceramic module, service chase and panel seams")
     m.box("vinyl", (0, -4, z - 0.143), (11.11, 44, 0.219))
@@ -379,8 +384,9 @@ def shelter(p, rng):
             w = rng.uniform(0.15, 0.247)
             m.box("ink", (-2.653 + w * 0.5, v - 0.019 - 0.014 * j, z + 0.949), (w, 0.005, 0.003))
     m.build()
-    person("Archive | Zhao Ying", (-2.686, -2.431, z), -0.533, rng, role="dyer", pose="writing")
-    person("Entry | duty officer", (2.769, -13.71, z), -0.698, rng, coat="teal")
+    if staffed:
+        person("Archive | Zhao Ying", (-2.686, -2.431, z), -0.533, rng, role="dyer", pose="writing")
+        person("Entry | duty officer", (2.769, -13.71, z), -0.698, rng, coat="teal")
 
     m = Model("Drawing room | sofa, tea service and talisman")
     sofa(m, 2.313, 14.627, z, 1)
@@ -407,6 +413,19 @@ def shelter(p, rng):
                 0.028,
                 0.048,
             )
+    if staffed:
+        ward_in_hand(z)
+    for x, y in ((-0.372, 14.775), (-0.434, 15.012)):
+        m.lathe("pearl", (x, y, z + 0.613), [(0.046, 0), (0.067, 0.108), (0.059, 0.109), (0.04, 0.01)], sides=17)
+        m.pole("sienna", (x, y, z + 0.676), (x, y, z + 0.696), 0.054, sides=17)
+    m.build()
+    drawing_room(z, rng)
+    if staffed:
+        orchid(0.079, 14.88, z + 0.613, rng)
+        person("Sofa | Chen Huaian", (2.274, 14.672, z), -1.657, rng, seated=True, pose="raised", height=1.761)
+
+
+def ward_in_hand(z):
     # A ward in the hand, held between the bent thumb and fingers.
     # Body-space Z follows the same seated offset and scale as the elbows.
     talisman = Model("Sofa | thunder and flame talisman")
@@ -430,13 +449,6 @@ def shelter(p, rng):
     obj.location = (2.274, 14.672, z)
     obj.rotation_euler.z = -1.657
     obj.scale = (1.761 / 1.69,) * 3
-    for x, y in ((-0.372, 14.775), (-0.434, 15.012)):
-        m.lathe("pearl", (x, y, z + 0.613), [(0.046, 0), (0.067, 0.108), (0.059, 0.109), (0.04, 0.01)], sides=17)
-        m.pole("sienna", (x, y, z + 0.676), (x, y, z + 0.696), 0.054, sides=17)
-    m.build()
-    drawing_room(z, rng)
-    orchid(0.079, 14.88, z + 0.613, rng)
-    person("Sofa | Chen Huaian", (2.274, 14.672, z), -1.657, rng, seated=True, pose="raised", height=1.761)
 
 
 def drawing_room(z, rng):

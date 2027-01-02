@@ -199,6 +199,69 @@ struct ChapterReplay: Sendable {
             .init("zhenwu_array.order", "回看真武误击"),
             .init("zhenwu_array.elders", "回看七人服种")
         ]
+        case .needleLight: [
+            .init("needle_light.fold", "回看停针与引线")
+        ]
+        case .blackTide: [
+            .init("black_tide.tide", "回看桥下黑潮与赵英的回答")
+        ]
+        case .roofWatch: [
+            .init("roof_watch.earlier", "回看天台与枪影")
+        ]
+        case .blackSaber: [
+            .init("black_saber.scar", "回看剑痕与拔刀")
+        ]
+        case .scarredGate: [
+            .init("scarred_gate.return", "回看门前的雷痕与剑痕")
+        ]
+        case .qingfengVisit: [
+            .init("qingfeng_visit.welcome", "回看清丰门的回礼")
+        ]
+        case .unfamiliarJade: [
+            .init("unfamiliar_jade.look", "回看王守一察觉玉简")
+        ]
+        case .nightDispatch: [
+            .init("night_dispatch.pass", "回看夜行传音")
+        ]
+        case .streetSupper: [
+            .init("street_supper.talk", "回看街边的商议")
+        ]
+        case .quietMirror: [
+            .init("quiet_mirror.hear", "回看云白钰想起阳魂镜")
+        ]
+        case .goldenFlame: [
+            .init("golden_flame.learn", "回看丹云听老祖求教"),
+            .init("golden_flame.flame", "回看金色药王火升起")
+        ]
+        case .blackSmoke: [
+            .init("black_smoke.steam", "回看王守一回头救炉")
+        ]
+        case .chorus: [
+            .init("chorus.sound", "回看霸肌在黑暗中回头")
+        ]
+        case .elderWarning: [
+            .init("elder_warning.elder", "回看柳长老打量霸肌")
+        ]
+        case .closedWeek: [
+            .init("closed_week.week", "回看陈怀安收指握拳")
+        ]
+        case .stitchedTurtle: [
+            .init("stitched_turtle.ask", "回看绣纹引出的两问")
+        ]
+        case .unraisedHand: [
+            .init("unraised_hand.wait", "回看门外的脚步")
+        ]
+        case .rainStag: [
+            .init("rain_stag.high", "回看四人落在斩妖司门前"),
+            .init("rain_stag.junior", "回看王守一迟疑与白鹿破幕")
+        ]
+        case .swordPraise: [
+            .init("sword_praise.pair", "回看李清然向师尊讨一句评语")
+        ]
+        case .greyOmen: [
+            .init("grey_omen.pause", "回看从旧人到头顶盘旋的灰气"),
+            .init("grey_omen.wang", "回看王德彪来见与舷边处置")
+        ]
         case .yaochiCell: [.init("yaochi_cell.look", "回看隔栏对质")]
         case .yaochiFurnace: [.init("yaochi_furnace.dust", "回看试丹")]
         case .danRuins: [.init("dan_ruins.thanks", "回看三叩首")]

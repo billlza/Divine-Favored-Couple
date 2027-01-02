@@ -1,0 +1,43 @@
+{
+  "version": 3,
+  "id": "night_dispatch",
+  "spawn": {
+    "x": -0.517,
+    "distance": -57.71
+  },
+  "pavingStartsAt": -49.017,
+  "roofs": [
+    {
+      "near": -63.99,
+      "far": -32.07,
+      "height": 32.707
+    },
+    {
+      "near": 32.07,
+      "far": 63.99,
+      "height": 32.707
+    }
+  ],
+  "stations": [
+    {"distance": -64, "left": -2.944, "right": 0.718, "height": 28.713, "district": "斩妖司 · 灯廊"},
+    {"distance": -56, "left": -2.088, "right": 1.854, "height": 28.713},
+    {"distance": -49, "left": -0.786, "right": 3.448, "height": 28.713},
+    {"distance": -41, "left": -0.198, "right": 3.624, "height": 28.713, "district": "玻璃窗 · 夜城"},
+    {"distance": -33, "left": -2.188, "right": 1.754, "height": 28.713},
+    {"distance": -26, "left": -3.201, "right": 0.539, "height": 28.713, "district": "连廊 · 南端"},
+    {"distance": -19, "left": -3.468, "right": 0.234, "height": 28.713},
+    {"distance": -14, "left": -2.547, "right": 0.913, "height": 28.713},
+    {"distance": -9, "left": -2.004, "right": 1.742, "height": 28.713, "district": "栏杆 · 夜幕"},
+    {"distance": -3, "left": -2.068, "right": 1.794, "height": 28.713},
+    {"distance": 3, "left": -1.7, "right": 1.962, "height": 28.713, "district": "夜空 · 飞剑"},
+    {"distance": 9, "left": -1.496, "right": 2.53, "height": 28.713},
+    {"distance": 15, "left": -1.634, "right": 2.308, "height": 28.713, "district": "传音 · 玉简"},
+    {"distance": 22, "left": -2.247, "right": 1.627, "height": 28.713},
+    {"distance": 27, "left": -3.0, "right": 0.66, "height": 28.713},
+    {"distance": 33, "left": -3.254, "right": 0.62, "height": 28.713, "district": "连廊 · 北端"},
+    {"distance": 41, "left": -1.814, "right": 2.448, "height": 28.713},
+    {"distance": 49, "left": 0.396, "right": 3.03, "height": 28.713, "district": "侧楼 · 楼上"},
+    {"distance": 56, "left": -0.458, "right": 2.604, "height": 28.713},
+    {"distance": 64, "left": -1.846, "right": 1.988, "height": 28.713}
+  ]
+}

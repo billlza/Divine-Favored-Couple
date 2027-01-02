@@ -43,7 +43,7 @@ def inspect(scene, native, clip, name, roles):
                 sleeve(pieces, i, p, role)
             for a, b in product(*pair):
                 expect(a, b, i)
-    print(f"Courtyard | {n} planted poses and four continuous listening marks")
+    print(f"Courtyard | {n} planted poses and {1 + len(roles)} continuous listening marks")
 
 
 def reply(scene, native, clip):

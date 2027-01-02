@@ -66,9 +66,8 @@ def intersections(origin, rays, reach, xyz, triangles):
     return blocked
 
 
-def check_studies(manifest, positions, indices):
-    if not manifest.get("inspections"):
-        return
+def stationary_faces(manifest, indices):
+    """Opaque level geometry shared by the still and moving sight-line checks."""
     stationary = []
     for part in manifest["parts"]:
         if part.get("anchor"):
@@ -81,7 +80,13 @@ def check_studies(manifest, positions, indices):
             continue
         first = part["firstIndex"]
         stationary.append(indices[first : first + part["indexCount"]])
-    faces = np.concatenate(stationary).reshape(-1, 3)
+    return np.concatenate(stationary).reshape(-1, 3)
+
+
+def check_studies(manifest, positions, indices):
+    if not manifest.get("inspections"):
+        return
+    faces = stationary_faces(manifest, indices)
     for shot in manifest["inspections"]:
         clear = visible_sample_count(shot["eye"], shot["target"], shot["fieldOfView"], positions[:, :3], faces)
         if clear < 11:

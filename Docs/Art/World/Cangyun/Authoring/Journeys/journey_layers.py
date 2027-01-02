@@ -7,7 +7,13 @@ as authored; the walking scene and the orbital view share triangle counts.
 
 from pxr import Sdf
 
+DECK_ISLANDS = ("ridge", "pineNeedle", "bark", "cloudSea")
 FACADES = {
+    "grey_omen": DECK_ISLANDS,
+    "sky_barge": DECK_ISLANDS,
+    "stitched_turtle": ("reed", "bark", "pine", "spruce", "willow", "pollen"),
+    "rain_stag": ("shellBlack", "blackSteel", "chitin", "avenueGlass", "cement", "concrete"),
+    "elder_warning": ("tile", "pine", "bark", "spruce", "elm", "willow"),
     "zhenwu_array": ("celadon", "lacquer", "ebony", "bronze", "pine", "spruce", "bark", "ridge", "elm", "cedar"),
     "crystal_crossing": ("tile", "cedar", "elm", "bronze", "walnut", "ebony", "ridge", "concrete", "vinyl"),
     "four_patients": ("tile", "cedar", "elm", "bronze", "walnut", "ebony", "ridge"),

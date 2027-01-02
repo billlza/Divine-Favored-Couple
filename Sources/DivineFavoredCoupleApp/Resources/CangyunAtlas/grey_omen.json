@@ -1,0 +1,133 @@
+{
+  "eye": [
+    -0.437,
+    5.917,
+    2.31
+  ],
+  "aim": [
+    -4.137,
+    4.431,
+    0.71
+  ],
+  "lens": 49.13,
+  "far": 1900,
+  "fog": 138.23529411764707,
+  "sun": [
+    0.6648671833730472,
+    0.7045605997719352,
+    0.24808464225461774
+  ],
+  "sunColor": [
+    0.6245954692556634,
+    0.744336569579288,
+    1.0
+  ],
+  "sunPower": 4.418699999999999,
+  "lamps": [
+    {
+      "position": [
+        -3.135999917984009,
+        6.223999977111816,
+        13.744667053222656
+      ],
+      "color": [
+        0.162,
+        0.617,
+        1.0
+      ],
+      "power": 67.10302734375
+    },
+    {
+      "position": [
+        3.135999917984009,
+        6.223999977111816,
+        13.744667053222656
+      ],
+      "color": [
+        0.162,
+        0.617,
+        1.0
+      ],
+      "power": 67.10302734375
+    },
+    {
+      "position": [
+        -3.135999917984009,
+        6.223999977111816,
+        18.821556091308594
+      ],
+      "color": [
+        0.162,
+        0.617,
+        1.0
+      ],
+      "power": 67.10302734375
+    },
+    {
+      "position": [
+        3.135999917984009,
+        6.223999977111816,
+        18.821556091308594
+      ],
+      "color": [
+        0.162,
+        0.617,
+        1.0
+      ],
+      "power": 67.10302734375
+    },
+    {
+      "position": [
+        -3.135999917984009,
+        6.223999977111816,
+        23.89844512939453
+      ],
+      "color": [
+        0.162,
+        0.617,
+        1.0
+      ],
+      "power": 67.10302734375
+    },
+    {
+      "position": [
+        3.135999917984009,
+        6.223999977111816,
+        23.89844512939453
+      ],
+      "color": [
+        0.162,
+        0.617,
+        1.0
+      ],
+      "power": 67.10302734375
+    }
+  ],
+  "horizon": [
+    0.34,
+    0.419,
+    0.578
+  ],
+  "sky": "grey_omen.sky.png",
+  "tiles": [
+    "Chapter_lamp.png",
+    "chinese_cedar_bark_diff_2k_c1ed657a51d6.png",
+    "chinese_cedar_bark_disp_1k_68e7abfdb0bd.png",
+    "hessian_380_diff_1k_4b7d3648d1bb.png",
+    "hessian_380_disp_1k_b499de728dce.png",
+    "marble_cliff_04_diff_4k_522c893daf37.png",
+    "marble_cliff_04_disp_2k_ed83d08ede99.png",
+    "pingxi_paving_diff_2k_95884ff1a9b3.png",
+    "pingxi_paving_disp_1k_6babc31359d7.png",
+    "rock_01_diff_2k_911618d8c329.png",
+    "rock_01_disp_1k_3cb0a9ff2a25.png",
+    "rough_wood_diff_2k_1113ad3beb97.png",
+    "rough_wood_diff_2k_5addc827a106.png",
+    "rough_wood_diff_2k_727821e93f84.png",
+    "rough_wood_diff_2k_e318c65c99dd.png",
+    "rough_wood_disp_1k_23c2bd362d3a.png",
+    "rough_wood_disp_1k_3d9e2428073f.png",
+    "rough_wood_disp_1k_f26ce5cb8e3e.png"
+  ],
+  "geometryLayer": "Layers/grey_omen.usdc"
+}

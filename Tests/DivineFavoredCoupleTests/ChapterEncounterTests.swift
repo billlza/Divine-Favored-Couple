@@ -141,6 +141,69 @@ final class ChapterEncounterTests: XCTestCase {
         XCTAssertGreaterThan((0..<Int(buffer.frameLength)).map { abs(waveform[0][$0]) }.max() ?? 0, 0.10)
     }
 
+    func testDeckImpactsFollowBothShoesAndStaySilentOnRestore() throws {
+        try assertStrike(.deckLeft, recording: "deck_left", minimumFrames: 20_015)
+        try assertStrike(.deckRight, recording: "deck_right", minimumFrames: 20_015)
+        let schedule = [323, 334, 345, 356, 367, 378, 389, 400, 411]
+        let sound: [ChapterPerformance.Sound] = [
+            .deckLeft, .deckRight, .deckLeft, .deckRight, .deckLeft, .deckRight, .deckLeft, .deckRight, .deckLeft
+        ]
+        for rate in [24, 60, 120] {
+            var clock = ChapterPerformance(route: .greyOmen)
+            clock.advance(distance: -7, seconds: 1 / Double(rate))
+            var heard = [ChapterPerformance.Sound]()
+            var ticks = [Int]()
+            for tick in 1...(21 * rate) {
+                let previous = clock
+                clock.advance(distance: -7, seconds: 1 / Double(rate))
+                for effect in clock.sounds(since: previous) {
+                    ticks.append(tick)
+                    heard.append(effect)
+                }
+            }
+            XCTAssertEqual(heard, sound)
+            XCTAssertEqual(ticks, schedule.map { ($0 * rate + 23) / 24 })
+            XCTAssertEqual(clock.age, 18)
+            let paused = clock
+            clock.advance(distance: -7, seconds: 7)
+            XCTAssertTrue(clock.sounds(since: paused).isEmpty)
+            XCTAssertEqual(clock.age, 18)
+            clock.advance(distance: -33, seconds: 0.1)
+            XCTAssertNil(clock.age)
+            let outside = clock
+            clock.advance(distance: 4, seconds: 0.1)
+            XCTAssertEqual(clock.age, 18)
+            XCTAssertTrue(clock.sounds(since: outside).isEmpty)
+        }
+    }
+
+    func testFingersSoundOnceWhenTheGripCloses() throws {
+        try assertStrike(.knuckles, recording: "knuckles", minimumFrames: 35_519)
+        for hz in [24, 60, 120] {
+            var clock = ChapterPerformance(route: .closedWeek)
+            clock.advance(distance: 8, seconds: 1)
+            var contact = [Int]()
+            for i in 1...(hz * 18) {
+                let previous = clock
+                clock.advance(distance: 8, seconds: 1 / Double(hz))
+                for sound in clock.sounds(since: previous) {
+                    XCTAssertEqual(sound, .knuckles)
+                    contact.append(i)
+                }
+            }
+            XCTAssertEqual(contact, [hz * 45 / 4])
+            let end = clock
+            clock.advance(distance: -25, seconds: 1)
+            XCTAssertTrue(clock.sounds(since: end).isEmpty)
+            let outside = clock
+            clock.advance(distance: 8, seconds: 1)
+            XCTAssertTrue(clock.sounds(since: outside).isEmpty)
+            let first = clock
+            clock.advance(distance: 8, seconds: 13.17)
+            XCTAssertEqual(clock.sounds(since: first), [.knuckles])
+        }
+    }
+
     func testTalonTracksTheBladeAcrossPausesAndRestoredVisits() async throws {
         try assertStrike(.talonStrike, recording: "talon_strike")
         let sound = RecordingFootsteps()
@@ -291,7 +354,7 @@ final class ChapterEncounterTests: XCTestCase {
         let initial = try tick()
         guard case .note(let note) = session.hud.prompt else { return XCTFail("Basket not in range") }
         XCTAssertEqual(note.id.rawValue, "hunter_house.basket")
-        let lens = try XCTUnwrap(arrival.scene.inspections[note.id.rawValue])
+        let lens = try XCTUnwrap(arrival.scene.inspections[note.id.rawValue]?.reference)
         let other = try XCTUnwrap(read(.hunterHouse).notes.first { $0.id.rawValue == "hunter_house.meal" })
         let guide = try XCTUnwrap(session.visit?.stage.guide)
         XCTAssertNil(arrival.scene.inspection(page: .encounter(.note(other)), guide: guide))

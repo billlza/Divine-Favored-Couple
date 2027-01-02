@@ -1,0 +1,46 @@
+{
+  "version": 4,
+  "id": "stitched_turtle",
+  "spawn": {
+    "x": -0.31,
+    "distance": -47.73
+  },
+  "pavingStartsAt": -43.113,
+  "islands": [
+    {
+      "left": -5.237,
+      "right": -1.571,
+      "near": -34.731,
+      "far": -25.317
+    },
+    {
+      "left": 2.017,
+      "right": 6.813,
+      "near": 7.317,
+      "far": 19.871
+    },
+    {
+      "left": -7.13,
+      "right": -2.313,
+      "near": 30.317,
+      "far": 41.917
+    }
+  ],
+  "stations": [
+    {"distance": -53, "left": -3.234, "right": 2.2, "height": 1.71, "district": "松径 · 入画"},
+    {"distance": -43, "left": -3.287, "right": 2.947, "height": 1.71},
+    {"distance": -37, "left": -6.83, "right": 6.83, "height": 1.71, "district": "花间 · 回廊"},
+    {"distance": -23, "left": -6.83, "right": 6.83, "height": 1.71},
+    {"distance": -16, "left": -1.913, "right": 1.913, "height": 1.71},
+    {"distance": -11, "left": -1.913, "right": 1.913, "height": 1.71, "district": "月洞门 · 绣意"},
+    {"distance": -3, "left": -8.217, "right": 8.217, "height": 1.71},
+    {"distance": 4, "left": -8.437, "right": 8.437, "height": 1.71, "district": "轩前 · 晨光"},
+    {"distance": 23, "left": -8.437, "right": 8.437, "height": 1.71, "district": "圆窗 · 针线"},
+    {"distance": 28, "left": -9.131, "right": 9.131, "height": 1.71},
+    {"distance": 45, "left": -9.131, "right": 9.131, "height": 1.71, "district": "荷塘 · 池影"},
+    {"distance": 53, "left": -2.547, "right": 3.687, "height": 2.417},
+    {"distance": 61, "left": -1.594, "right": 3.868, "height": 3.117, "district": "远山 · 松风"},
+    {"distance": 71, "left": -2.687, "right": 2.053, "height": 4.731},
+    {"distance": 81, "left": -2.888, "right": 1.746, "height": 5.713}
+  ]
+}

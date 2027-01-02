@@ -49,7 +49,7 @@ final class AudioService: ObservableObject {
         case victory
         case storyChoice
         case reset
-        case inspect, soilStep, stoneStep, deskBell, talonStrike, summons
+        case inspect, soilStep, stoneStep, deskBell, talonStrike, summons, knuckles, deckLeft, deckRight
     }
 
     enum BGMState: String, CaseIterable, Sendable {
@@ -133,7 +133,7 @@ final class AudioService: ObservableObject {
     /// A notification chime would misrepresent a timed strike in the scene.
     static func systemFallback(for sfx: SFX) -> String? {
         switch sfx {
-        case .deskBell, .talonStrike, .summons: nil
+        case .deskBell, .talonStrike, .summons, .knuckles, .deckLeft, .deckRight: nil
         case .hit: "Funk"
         case .ultimate: "Submarine"
         case .victory: "Glass"
@@ -159,6 +159,9 @@ final class AudioService: ObservableObject {
         case .deskBell: [("ascension_bell", "wav")]
         case .talonStrike: [("talon_strike", "wav")]
         case .summons: [("yaochi_clap", "wav")]
+        case .knuckles: [("knuckles", "wav")]
+        case .deckLeft: [("deck_left", "wav")]
+        case .deckRight: [("deck_right", "wav")]
         }
     }
 
@@ -352,6 +355,11 @@ extension AudioService: WalkSoundSink {
         case .deskBell: playSFX(.deskBell)
         case .talonStrike: playSFX(.talonStrike)
         case .summons: playSFX(.summons)
+        case .knuckles: playSFX(.knuckles)
+        case .deckLeft: playSFX(.deckLeft)
+        case .deckRight: playSFX(.deckRight)
+        case .landing: playSFX(.stoneStep)
+        case .whiteStag: playSword(.whiteStag)
         }
     }
 

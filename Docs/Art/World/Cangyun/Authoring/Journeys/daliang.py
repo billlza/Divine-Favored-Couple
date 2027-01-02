@@ -97,13 +97,14 @@ def receding(head):
     head.pieces.append(comb)
 
 
-def beard(base, neck, face, end, label, phrases, height):
+def beard(base, neck, face, end, label, phrases, height, *, chin_hair=True):
     """Short parted moustache leaves the corners of the mouth in view.
     The lower beard hangs from a separate hinge driven by the jaw opening.
     """
     rng = Random("Daliang | chin")
     tree = BVHTree.FromPolygons([v.co[:] for v in face.data.vertices], [p.vertices[:] for p in face.data.polygons])
-    for part in ("beard", "whiskers -1", "whiskers 1"):
+    parts = ("beard", "whiskers -1", "whiskers 1") if chin_hair else ("whiskers -1", "whiskers 1")
+    for part in parts:
         chin = part == "beard"
         m = Model(label + " | " + part)
         for i in range(860 if chin else 517):

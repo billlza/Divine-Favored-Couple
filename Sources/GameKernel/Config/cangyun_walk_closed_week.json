@@ -1,0 +1,32 @@
+{
+  "version": 3,
+  "id": "closed_week",
+  "spawn": {
+    "x": 0,
+    "distance": -22
+  },
+  "pavingStartsAt": -24,
+  "roofs": [
+    {
+      "near": -25,
+      "far": 14.1,
+      "height": 4.02
+    }
+  ],
+  "stations": [
+    {"distance": -25, "left": -1.76, "right": 1.76, "height": 0.54, "district": "零号 · 通道"},
+    {"distance": -19, "left": -1.76, "right": 1.76, "height": 0.54},
+    {"distance": -16, "left": -1.31, "right": 1.31, "height": 0.54, "district": "零号 · 值守处"},
+    {"distance": -12, "left": -1.59, "right": 1.59, "height": 0.54},
+    {"distance": -9, "left": -1.59, "right": 1.59, "height": 0.54},
+    {"distance": -5, "left": -0.48, "right": 2.2, "height": 0.54, "district": "收容所 · 七日"},
+    {"distance": 0, "left": -0.43, "right": 2.05, "height": 0.54},
+    {"distance": 2, "left": -0.99, "right": 1.59, "height": 0.54},
+    {"distance": 4, "left": -1.06, "right": 1.06, "height": 0.54, "district": "起居室 · 瓶颈"},
+    {"distance": 6, "left": -1.18, "right": 1.18, "height": 0.54},
+    {"distance": 9, "left": -1.1, "right": 1.56, "height": 0.54},
+    {"distance": 11, "left": -0.91, "right": 2.05, "height": 0.54},
+    {"distance": 13, "left": -1.05, "right": 1.53, "height": 0.54, "district": "窗下 · 决意"},
+    {"distance": 14.1, "left": -1.13, "right": 1.59, "height": 0.54}
+  ]
+}

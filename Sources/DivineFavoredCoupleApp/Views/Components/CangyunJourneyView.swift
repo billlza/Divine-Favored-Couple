@@ -95,6 +95,8 @@ struct CangyunJourneyView: View {
     @State private var preview = AtlasPreview()
     @State private var clay = false
     @State private var inspecting = false
+    @State private var searching = false
+    @State private var searchText = ""
     @State private var request: WalkRequest?
     @State private var error: String?
     @FocusState private var focused: Bool
@@ -201,6 +203,11 @@ struct CangyunJourneyView: View {
             }
             return .handled
         }
+        .sheet(isPresented: $searching, onDismiss: { focused = true }) {
+            JourneyFinder(current: stop, select: { target in
+                if let index = stops.firstIndex(where: { $0.id == target.id }) { choose(index) }
+            }, query: $searchText)
+        }
         .task(id: preview.ticket) { [ticket = preview.ticket, id = stop.id] in
             guard case .reading = preview.page else { return }
             do {
@@ -241,7 +248,9 @@ struct CangyunJourneyView: View {
     private func index(width: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("山河行旅").font(Folio.title(32)).tracking(3).foregroundStyle(Folio.paper)
-                .padding(.vertical, 13)
+                .padding(.top, 9)
+            FolioCommand(title: "按章寻景", key: "⌘F", icon: "magnifyingglass") { searching = true }
+                .keyboardShortcut("f", modifiers: .command)
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(spacing: 3) {
@@ -305,10 +314,7 @@ struct CangyunJourneyView: View {
             Text(stop.name).font(Folio.title(42)).tracking(2).foregroundStyle(Folio.paper)
                 .lineLimit(1).minimumScaleFactor(0.64)
             Text(stop.summary).font(.system(size: 15)).lineSpacing(5).foregroundStyle(Folio.paper)
-            Link(destination: stop.source) {
-                Label(stop.chapter, systemImage: "book.pages")
-                    .font(.caption).foregroundStyle(Folio.brass)
-            }
+            JourneySources(stop: stop)
             if let error { Text(error).font(.callout).foregroundStyle(Folio.warning).textSelection(.enabled) }
             let route = stop.walkingRoute
             HStack(spacing: 10) {

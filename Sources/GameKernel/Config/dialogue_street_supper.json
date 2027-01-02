@@ -1,0 +1,146 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "street_supper.below",
+      "lines": [
+        {
+          "id": "street_supper.below.note",
+          "speaker": "楼下",
+          "text": "楼顶连廊下方，是一条沿街的通道。"
+        }
+      ]
+    },
+    {
+      "id": "street_supper.road",
+      "lines": [
+        {
+          "id": "street_supper.road.note",
+          "speaker": "街道",
+          "text": "楼间有车灯穿过，沿街的卷帘已经落下。"
+        }
+      ]
+    },
+    {
+      "id": "street_supper.metal",
+      "lines": [
+        {
+          "id": "street_supper.metal.note",
+          "speaker": "店面",
+          "text": "再往前，街角还亮着一扇窗口。"
+        }
+      ]
+    },
+    {
+      "id": "street_supper.counter",
+      "lines": [
+        {
+          "id": "street_supper.counter.note",
+          "speaker": "摊前",
+          "text": "炸篮已经放回了油槽。餐台边还有两个人。"
+        }
+      ]
+    },
+    {
+      "id": "street_supper.talk",
+      "lines": [
+        {
+          "id": "street_supper.talk.note",
+          "speaker": "街边",
+          "text": "王守一正和陈怀安说起各地妖怪的动向。"
+        }
+      ]
+    },
+    {
+      "id": "street_supper.priority",
+      "lines": [
+        {
+          "id": "street_supper.priority.note",
+          "speaker": "妖潮",
+          "text": "据王守一所说，各地的妖怪优先攻击升仙者和复苏者。"
+        }
+      ]
+    },
+    {
+      "id": "street_supper.handful",
+      "lines": [
+        {
+          "id": "street_supper.handful.note",
+          "speaker": "薯条",
+          "text": "躲起来的凡人能避开攻击。王守一拿起一把薯条塞进嘴里。"
+        }
+      ]
+    },
+    {
+      "id": "street_supper.tower",
+      "lines": [
+        {
+          "id": "street_supper.tower.note",
+          "speaker": "锁妖塔",
+          "text": "王守一怀疑妖怪有所图谋，想联手拔掉离这里最近的锁妖塔。"
+        }
+      ]
+    },
+    {
+      "id": "street_supper.strip",
+      "lines": [
+        {
+          "id": "street_supper.strip.note",
+          "speaker": "纸盒",
+          "text": "陈怀安伸出手，只拈了一根。"
+        }
+      ]
+    },
+    {
+      "id": "street_supper.take",
+      "lines": [
+        {
+          "id": "street_supper.take.note",
+          "speaker": "餐台",
+          "text": "他也把薯条放进嘴里。"
+        }
+      ]
+    },
+    {
+      "id": "street_supper.answer",
+      "lines": [
+        {
+          "id": "street_supper.answer.note",
+          "speaker": "陈怀安",
+          "text": "陈怀安明白他的意思，却怀疑单凭两人是否办得到。"
+        }
+      ]
+    },
+    {
+      "id": "street_supper.lamps",
+      "lines": [
+        {
+          "id": "street_supper.lamps.note",
+          "speaker": "街面",
+          "text": "过了桌椅，灯光渐渐退到身后。"
+        }
+      ]
+    },
+    {
+      "id": "street_supper.cars",
+      "lines": [
+        {
+          "id": "street_supper.cars.note",
+          "speaker": "车流",
+          "text": "车道隔着一排廊柱。"
+        }
+      ]
+    },
+    {
+      "id": "street_supper.leave",
+      "lines": [
+        {
+          "id": "street_supper.leave.note",
+          "speaker": "侧街",
+          "text": "往前继续沿街走。"
+        }
+      ]
+    }
+  ]
+}

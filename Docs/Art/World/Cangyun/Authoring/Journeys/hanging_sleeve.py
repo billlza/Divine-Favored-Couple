@@ -3,26 +3,39 @@
 import numpy as np
 
 
-def hanging_sleeve(native, tick, points, *, temple=False, fist=False):
+def hanging_sleeve(native, tick, points, *, temple=False, fist=False, sewing=None):
     """Match ChapterDrape.hangingSleeve and hangSleeve in the vertex pass."""
-    transform = native.skin[tick, native.index["forearm_R"], :3, :3]
+    if sewing not in (None, "L", "R") or sum((fist, temple, sewing is not None)) > 1:
+        raise ValueError("Choose one sleeve gesture")
+    side = sewing if sewing is not None else "R"
+    transform = native.skin[tick, native.index["forearm_" + side], :3, :3]
     t = tick / 48
-    h = native.world[tick, native.index["hand_R"], :3, 3]
+    h = native.world[tick, native.index["hand_" + side], :3, 3]
     pivot, start, length, damp, back = 0.016, 0.116, 0.238, 0.851, 0.319
 
     def smooth(a, b):
         u = np.clip((t - a) / (b - a), 0.0, 1.0)
         return u * u * (3.0 - 2.0 * u)
 
-    if fist and temple:
-        raise ValueError("Choose one sleeve gesture")
-    if fist:
+    if sewing is not None:
+        from needle_pose import stitches
+
+        # A short phase lag on the loose end, without integrating state.
+        # Both cuffs retain weight while the needle pauses between pulls.
+        draw, slack = stitches(max(0, t - 0.137))
+        lift = 0.81 + 0.11 * draw - 0.053 * slack if side == "R" else 0.857
+        back = 0.271 + 0.137 * slack - 0.057 * draw if side == "R" else -0.317
+        damp = 1.0
+    elif fist:
         lift = smooth(0.793, 2.39) * (1.0 - smooth(15.417, 18.813))
         back = 0.631 + 0.067 * np.sin(7.71 * (t - 2.341)) * np.exp(-1.93 * max(0.0, t - 2.341)) * smooth(
             1.89, 2.341
         )
         back -= (
-            0.057 * np.sin(6.941 * (t - 15.541)) * np.exp(-1.73 * max(0.0, t - 15.541)) * smooth(15.217, 15.541)
+            0.057
+            * np.sin(6.941 * (t - 15.541))
+            * np.exp(-1.73 * max(0.0, t - 15.541))
+            * smooth(15.217, 15.541)
         )
         damp = 0.781
     elif temple:
@@ -38,11 +51,11 @@ def hanging_sleeve(native, tick, points, *, temple=False, fist=False):
     if lift == 0:
         return points.copy()
     flutter = 0.0
-    if not temple and not fist:
+    if not temple and not fist and sewing is None:
         flutter = 0.14 * np.sin(10.1 * (t - 5.14)) * np.exp(-2.74 * max(0.0, t - 5.14)) * smooth(4.81, 5.14)
         flutter -= 0.133 * np.sin(8.7 * (t - 8.03)) * smooth(7.71, 8.16) * np.exp(-2.13 * max(0.0, t - 8.04))
 
-    grain = np.array([0.0458, -0.5214, 0.8521])
+    grain = np.array([0.0458 if side == "R" else -0.0458, -0.5214, 0.8521])
     out = transform @ grain
     out /= np.linalg.norm(out)
     gravity = out * out[1] - np.array([0.0, 1.0, 0.0])

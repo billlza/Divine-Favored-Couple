@@ -137,7 +137,7 @@ struct CangyunRuntimeScene {
 
     let hasTrainingDummy: Bool
     let daylight: WalkDaylight
-    let inspections: [String: CameraPose]
+    let inspections: [String: JourneyInspection.Lens]
     private(set) var replays: [ChapterReplay] = []
     let mirror: ChapterMirror?
     let faceGuard: ArenaFaceGuard?
@@ -170,6 +170,8 @@ struct CangyunRuntimeScene {
             nearFrame.region.riverPass(at: event?.originAndAge.w ?? 0)
         } else if route == .moonRescue {
             nearFrame.region.moonRadius = 0.0371
+        } else if route == .nightDispatch {
+            nearFrame.region.moonRadius = 0.0263
         }
         if let event {
             nearFrame.region.key.w = Float(event.action.rawValue)
@@ -187,6 +189,11 @@ struct CangyunRuntimeScene {
                 }
             case .skyTrace: nearFrame.region.traceWind()
             case .dragonLake: nearFrame.region.lightFromSeal()
+            case .greyOmen:
+                if let actor, let carrier = daylight.motion?.omen {
+                    let origin = actor.pose[carrier] * SIMD4(DeckApproach.origin, 1)
+                    nearFrame.region.event = [origin.x, origin.y, origin.z, event.originAndAge.w]
+                }
             case .summitPost:
                 if let actor, let rotor = daylight.motion?.cabin {
                     let floor = actor.pose[rotor] * SIMD4(event.originAndAge.x, event.originAndAge.y, event.originAndAge.z, 1)
@@ -253,7 +260,7 @@ struct CangyunRuntimeScene {
                 layer = next
             }
             let diffuse: MTLTexture
-            if material.journeySurface.isWater {
+            if material.journeySurface.usesPlanarReflection {
                 switch water {
                 case .reflected: continue
                 case .surface(let channel): diffuse = channel.image
@@ -443,10 +450,11 @@ struct CangyunRuntimeScene {
         guard (route == .arenaFinal) == (manifest.faceGuard != nil) else { throw LoadError.invalidAsset }
         let faceGuard = try manifest.faceGuard.map { try ArenaFaceGuard($0, device: device) }
         let walkway = try route.map(CangyunWalkRoute.load)
-        let inspections = try JourneyInspection.checked(manifest.inspections, route: walkway)
+        let inspections = try JourneyInspection.checked(manifest.inspections, route: walkway, motion: manifest.motion)
         guard regional == (route != nil && route != .pingxi) else { throw LoadError.invalidAsset }
         if let lighting = manifest.lighting {
-            try lighting.validate()
+            guard let walkway else { throw LoadError.invalidAsset }
+            try lighting.validate(for: walkway.id)
             if route == .emberArm {
                 guard lighting.landmarkCount == 1, let lamp = lighting.lamps.first, abs(lamp.w - 1.913) < 0.001
                 else { throw LoadError.invalidAsset }
@@ -456,16 +464,7 @@ struct CangyunRuntimeScene {
                       simd_distance(source, [5.86, 16.003, -0.942, 4.317]) < 0.001
                 else { throw LoadError.invalidAsset }
             }
-            let requiresMist = switch route {
-            case .swordMist, .pingxiFlight, .lingxi, .lingxiStorm, .danRuins, .yaochiGarden,
-                 .yaochiElixir, .silentPeak, .immortalArray: true
-            default: false
-            }
-            guard let walkway, manifest.sourceRouteSHA256 == walkway.sourceDigest,
-                  (lighting.mistBank != nil) == requiresMist,
-                  (lighting.mistCeiling != nil) == (route == .immortalArray),
-                  (lighting.breach != nil) == (route == .lingxiStorm),
-                  (lighting.swell != nil) == (route == .gale),
+            guard manifest.sourceRouteSHA256 == walkway.sourceDigest,
                   manifest.version == 3, manifest.bufferEncoding == .zlib, manifest.shaded == true,
                   manifest.vertexFile == walkway.id.rawValue + ".vertices",
                   manifest.indexFile == walkway.id.rawValue + ".indices",
@@ -680,6 +679,18 @@ struct CangyunRuntimeScene {
             return Part(anchor: part.anchor, track: part.track, glance: glance, blink: blink, start: part.firstIndex,
                         count: part.indexCount, material: part.material)
         }
+        let vapour = parts.filter { materials[$0.material].journeySurface == .greyOmen }
+        if route == .greyOmen {
+            guard let carrier = manifest.motion?.omen, cue?.origin == DeckApproach.origin,
+                  vapour.count == 1, let proxy = vapour.first,
+                  proxy.track == carrier, proxy.count == 36 else { throw LoadError.invalidAsset }
+            let bounds = try layout.bounds(vertices: data, indices: indexData, range: proxy.start..<(proxy.start+proxy.count))
+            let half = SIMD3<Float>(0.4415, 0.2355, 0.4415)
+            guard simd_distance(bounds.low, DeckApproach.origin - half) < 0.0002,
+                  simd_distance(bounds.high, DeckApproach.origin + half) < 0.0002 else { throw LoadError.invalidAsset }
+        } else if !vapour.isEmpty {
+            throw LoadError.invalidAsset
+        }
         let displays = parts.filter { materials[$0.material].journeySurface == .phoneDisplay }
         guard displays.count == displayCount else { throw LoadError.invalidAsset }
         let crystals = parts.filter { materials[$0.material].journeySurface == .quartz }
@@ -778,7 +789,7 @@ struct CangyunRuntimeScene {
         }
         let glass = materials.indices.filter { materials[$0].journeySurface.isMirror }
         var mirror: ChapterMirror?
-        if route == .gateMirror || route == .ascensionDesk || route == .bloodKiln || route == .yaochiGarden {
+        if route == .gateMirror || route == .ascensionDesk || route == .bloodKiln || route == .yaochiGarden || route == .quietMirror {
             guard glass.count == 1, let material = glass.first,
                   materials[material].texture == nil, materials[material].detail == nil,
                   materials[material].reflection == nil else { throw LoadError.invalidAsset }
@@ -813,6 +824,13 @@ struct CangyunRuntimeScene {
                     else { throw LoadError.invalidAsset }
                     aperture = lens.aperture
                     source = .handset(lens)
+                } else if route == .quietMirror {
+                    guard materials[material].journeySurface == .soulMirror,
+                          tracks[track].name == "Baiyu | arm -1 | wrist", tracks[track].uniformScale == nil
+                    else { throw LoadError.invalidAsset }
+                    let lens = try layout.wristMirror(vertices: data, indices: indexData, range: range, track: track)
+                    aperture = lens.aperture
+                    source = .wrist(lens)
                 } else {
                     guard materials[material].journeySurface == .portraitGlass,
                           tracks[track].name == "Yu Ci | wrist" else { throw LoadError.invalidAsset }
@@ -829,10 +847,11 @@ struct CangyunRuntimeScene {
         case .mountainPatrol, .spiritSight: .water
         case .dragonLake: .lakeDepth
         case .quietReply: .shallowPond
+        case .rainStag, .swordPraise: .rainSlab
         default: nil
         }
         if let channelSurface {
-            let water = parts.indices.filter { materials[parts[$0].material].journeySurface.isWater }
+            let water = parts.indices.filter { materials[parts[$0].material].journeySurface.usesPlanarReflection }
             guard water.count == 1, let id = water.first, parts[id].anchor == nil,
                   let placements = grouped[id], placements.count == 1, let channel = placements.first,
                   simd_equal(channel.matrix, matrix_identity_float4x4) else { throw LoadError.invalidAsset }
@@ -842,8 +861,16 @@ struct CangyunRuntimeScene {
                   surface.texture == nil, surface.reflection == nil, surface.detail == nil
             else { throw LoadError.invalidAsset }
             let bounds = try layout.bounds(vertices: data, indices: indexData, range: part.start..<(part.start+part.count))
+            if channelSurface == .rainSlab {
+                // Only the two level banks of the sword cut reflect. Its
+                // fractured walls and the lower road are separate receivers.
+                guard abs(bounds.high.y - RainStag.origin.y) < 0.0002,
+                      bounds.high.y - bounds.low.y < 0.0002, part.track == nil
+                else { throw LoadError.invalidAsset }
+            }
             river = try RiverReflection(bounds: bounds, device: device, format: colorFormat,
-                                        displaced: surface.journeySurface == .lakeDepth)
+                                        displaced: channelSurface == .lakeDepth,
+                                        reflectsHeroine: channelSurface == .rainSlab)
         }
         var springImpact: SIMD3<Float>?
         for (id, part) in parts.enumerated() where materials[part.material].surface == .pool {

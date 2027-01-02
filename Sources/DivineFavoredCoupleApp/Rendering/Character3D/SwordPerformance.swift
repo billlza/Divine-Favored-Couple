@@ -136,6 +136,9 @@ struct SwordMoment: Equatable {
   /// one that took her into cloud begins while she is still gathering back.
   var cloudAround: Float = 0
   var mount: SwordMount = .suxian
+  /// A defender can raise a curtain before a stag arrives. Its position
+  /// is independent of the travelling camera and of actual hit detection.
+  var curtain: SIMD3<Float>? = nil
 
   var connected: Bool { sinceContact != nil }
   var progress: Float { min(1, max(0, seconds * 30 / Float(form.beats.end))) }

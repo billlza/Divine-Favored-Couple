@@ -105,6 +105,7 @@ final class CharacterRigPlayer {
     private(set) var nape = SIMD4<Float>.zero
     private(set) var skirt = SIMD4<Float>.zero
     private(set) var sleeve = ChapterDrape.Draw()
+    private(set) var leftSleeve = ChapterDrape.Draw()
     private(set) var headSkin = matrix_identity_float4x4
     private(set) var handSkin = matrix_identity_float4x4
     private var headPivot = SIMD4<Float>(0, 0, 0, 1)
@@ -214,6 +215,8 @@ final class CharacterRigPlayer {
         // the nape, independent of the author's local bone axis convention.
         skirt = drape.skirt(in: world, joints: lengths, height: rig.bones[0].rest.position.y)
         sleeve = drape.hangingSleeve(forearm: skin[lengths.forearm], wrist: rolled * world[lengths.wrist].columns.3)
+        leftSleeve = drape.hangingSleeve(forearm: skin[lengths.leftForearm],
+                                          wrist: rolled * world[lengths.leftWrist].columns.3, left: true)
         headPivot = rolled * world[head].columns.3
         headSkin = skin[head]
         backOfHead = headSkin.columns.2

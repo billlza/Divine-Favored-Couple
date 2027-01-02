@@ -158,6 +158,8 @@ struct JourneyMotion: Decodable, Sendable {
         }
     }
 
+    var omen: Int? { tracks.firstIndex { $0.name == DeckApproach.carrier } }
+
     var flame: Int? { tracks.firstIndex { $0.name == "Fenkong | flame" } }
 
     var cabin: Int? {
@@ -180,9 +182,10 @@ struct JourneyMotion: Decodable, Sendable {
             guard acts.count == 2, acts.allSatisfy({ $0.frames.count <= ChapterReplay.maximumTakeSamples })
             else { throw CangyunRuntimeScene.LoadError.invalidAsset }
         }
-        if let route, [.yaochiGarden, .yaochiElixir, .soulLamp, .partingBank, .returningFlame, .mutedJade].contains(route.id), soles == nil {
+        if let route, [.yaochiGarden, .yaochiElixir, .soulLamp, .partingBank, .returningFlame, .mutedJade, .rainStag].contains(route.id), soles == nil {
             throw CangyunRuntimeScene.LoadError.invalidAsset
         }
+        if route?.id == .greyOmen { try DeckApproach.validate(self) }
         if route?.id == .returningFlame {
             guard let flame, let window = tracks[flame].appearance, window.z == 9.25,
                   window.w < 9.45 else { throw CangyunRuntimeScene.LoadError.invalidAsset }

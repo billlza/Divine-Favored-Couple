@@ -12,11 +12,14 @@ struct JourneyMorph {
         case inquiry, memory, summons, diagnosis, departure, rising, pursuit, retreat, question, disbelief
         case testimony, demand, inheritance, clench
         case urgentRise, wonder, rebuke, confidence, tidings, tavernNews, askMore, failureReport
-        case care, rounds, quietWalk, withdrawal, seeking, doorPull
+        case care, rounds, quietWalk, withdrawal, seeking, doorPull, stitching
         case swallow(Int)
         case defiance
         case dreaming
-        case reportNews
+        case reportNews, officerReport, recruitment
+        case relief, challengeKunlun, sweptHem
+        case rebuff, gratitude, boarding
+        case warmReply, shouyi, pacing, approachSlip, restrain, slipstream
         case elderInquiry
         case quietQuery
         case summonReinforcements
@@ -25,6 +28,7 @@ struct JourneyMorph {
         static func grip(for route: CangyunWalkRoute.ID?) -> Self? {
             switch route {
             case .wallStrike: .clench
+            case .unfamiliarJade, .closedWeek: .restrain
             case .crystalCrossing: .doorPull
             default: nil
             }
@@ -39,7 +43,13 @@ struct JourneyMorph {
             case .yaochiGarden: .ascent
             case .soulLamp, .mutedJade: .seeking
             case .partingBank: .withdrawal
+            case .needleLight: .stitching
             case .crystalCrossing: .quietWalk
+            case .unraisedHand: .pacing
+            case .unfamiliarJade: .approachSlip
+            case .greyOmen: .boarding
+            case .rainStag: .sweptHem
+            case .nightDispatch: .slipstream
             case .fourPatients: .rounds
             case .rovingHealers: .departure
             case .phoenixLitter: .rising
@@ -54,7 +64,22 @@ struct JourneyMorph {
             case .zhenwuArray: .summonReinforcements
             case .mutedJade: .quietQuery
             case .invertedPool: .elderInquiry
-            case .baitPlan: .decision
+            case .blackSaber: .recruitment
+            case .qingfengVisit: .decision
+            case .unfamiliarJade: .shouyi
+            case .nightDispatch: .shouyi
+            case .streetSupper: .shouyi
+            case .quietMirror: .relief
+            case .goldenFlame: .protest
+            case .blackSmoke: .shouyi
+            case .elderWarning: .rebuke
+            case .closedWeek: .decision
+            case .stitchedTurtle: .decision
+            case .unraisedHand: .shouyi
+            case .rainStag: .challengeKunlun
+            case .greyOmen: .rebuff
+            case .roofWatch: .recruitment
+            case .blackTide, .baitPlan: .decision
             case .heldAnswer: .counsel
             case .moonRescue: .dreaming
             case .twoSkies: .summons
@@ -88,6 +113,16 @@ struct JourneyMorph {
 
         static func companionExpression(for route: CangyunWalkRoute.ID?) -> Self? {
             switch route {
+            case .blackSaber: .decision
+            case .qingfengVisit: .warmReply
+            case .nightDispatch: .decision
+            case .streetSupper: .decision
+            case .goldenFlame: .decision
+            case .blackSmoke: .decision
+            case .rainStag: .shouyi
+            case .greyOmen: .gratitude
+            case .roofWatch: .tavernNews
+            case .blackTide: .officerReport
             case .heldAnswer: .reportNews
             case .twinManuals: .wonder
             case .jadeBoxes: .counsel
@@ -119,6 +154,19 @@ struct JourneyMorph {
             switch self {
             case .pursuit: "Xu An | current"
             case .retreat: "Elder | current"
+            case .warmReply: "Qingfeng guest | expression"
+            case .shouyi: "Wang Shouyi | expression"
+            case .rebuff: "Ren Xiaozhao | expression"
+            case .gratitude: "Wang Debiao | expression"
+            case .boarding: "Wang Debiao | stride"
+            case .sweptHem: "Li Buyi | stride"
+            case .challengeKunlun: "Li Buyi | expression"
+            case .slipstream: "Wang Shouyi | wind"
+            case .pacing, .approachSlip: "Wang Shouyi | stride"
+            case .restrain: "Chen | sleeve +1 | wrist"
+            case .relief: "Baiyu | expression"
+            case .recruitment: "Ren Wuchang | expression"
+            case .officerReport: "Zhao Ying | expression"
             case .clench: "Zhao Ying | sleeve +1 | wrist"
             case .doorPull: "Chen | arm +1 | wrist"
             case .collapse: "Tang | stride"
@@ -127,6 +175,7 @@ struct JourneyMorph {
             case .swallow(let index): "Bed \(index + 1) | expression"
             case .seeking: "Ziping | stride"
             case .withdrawal: "Pilgrim | stride"
+            case .stitching: "Mending | tension"
             case .quietWalk: "Chen | stride"
             case .rounds: "Dan Bai | stride"
             case .departure: "Messenger | stride"
@@ -171,13 +220,18 @@ struct JourneyMorph {
         var excursion: ClosedRange<Float> {
             switch self {
             case .pursuit, .retreat: 0.181...0.491
-            case .clench: 0.011...0.034
+            case .clench, .restrain: 0.011...0.034
+            case .stitching: 0.09...0.19
+            case .sweptHem: 0.06...0.49
+            case .slipstream: 0.137...0.481
             case .doorPull: 0.04...0.08
             case .collapse: 0.01...0.5
             case .prostration, .offering: 0.45...0.61
-            case .ascent, .procession, .departure, .rounds, .seeking, .withdrawal, .quietWalk: 0.06...0.231
+            case .ascent, .procession, .departure, .rounds, .seeking, .withdrawal, .quietWalk, .pacing, .approachSlip, .boarding: 0.06...0.231
             case .urgentRise, .rising: 0.043...0.79
-            case .testimony, .summonReinforcements, .quietQuery, .elderInquiry, .reportNews, .dreaming, .defiance, .care, .swallow, .failureReport, .askMore, .tavernNews, .tidings, .confidence, .rebuke, .wonder, .inheritance, .demand,
+            case .warmReply, .shouyi, .challengeKunlun, .rebuff, .gratitude,
+                 .relief,
+                 .testimony, .summonReinforcements, .quietQuery, .elderInquiry, .reportNews, .officerReport, .recruitment, .dreaming, .defiance, .care, .swallow, .failureReport, .askMore, .tavernNews, .tidings, .confidence, .rebuke, .wonder, .inheritance, .demand,
                  .speech, .counsel, .protest, .astonishment, .inquiry, .memory, .summons, .diagnosis,
                  .question, .disbelief, .confirmation, .report, .thanks, .insight, .decision, .objection: 0.003...0.021
             }
@@ -342,12 +396,34 @@ struct JourneyMorph {
             switch purpose {
             case .pursuit, .retreat:
                 try validateFlight(fps: motion.fps, trailing: purpose == .retreat)
-            case .clench: try validateGrip(fps: motion.fps)
+            case .clench, .restrain: try validateGrip(fps: motion.fps)
             case .doorPull: try validatePull(fps: motion.fps)
             case .prostration: try validateBows(fps: motion.fps)
             case .offering: try validateBows(fps: motion.fps, offering: true)
             case .seeking: try validateWalk(steps: 12, fps: motion.fps)
             case .withdrawal: try validateWalk(steps: 14, fps: motion.fps)
+            case .sweptHem:
+                guard motion.fps == 24, weights.count == RainStag.last + 1 else { throw Failure.invalidAsset }
+                for (tick, weight) in weights.enumerated() {
+                    guard simd_distance(weight, RainStag.fold(at: tick)) < 0.00001 else { throw Failure.invalidAsset }
+                }
+            case .slipstream:
+                guard motion.fps == 24, weights.count == 481,
+                      weights[27] == SIMD2<Float>(1, 0), weights[240] == .zero,
+                      weights[457] == SIMD2<Float>(0, 1),
+                      zip(weights, weights.dropFirst()).allSatisfy({ a, b in
+                          max(abs(a.x - b.x), abs(a.y - b.y)) <= 0.091
+                      }) else { throw Failure.invalidAsset }
+            case .stitching:
+                guard motion.fps == 24, weights.count == 481 else { throw Failure.invalidAsset }
+                for (tick, weight) in weights.enumerated() {
+                    let stroke = NeedleStroke(at: Float(tick) / 24)
+                    guard simd_distance(weight, [stroke.draw, stroke.slack]) < 0.00001 else {
+                        throw Failure.invalidAsset
+                    }
+                }
+            case .pacing: try validateWalk(steps: 15, fps: motion.fps)
+            case .approachSlip, .boarding: try validateWalk(steps: 8, fps: motion.fps)
             case .quietWalk: try validateWalk(steps: 10, fps: motion.fps)
             case .departure: try validateWalk(steps: 12, fps: motion.fps)
             case .rising, .urgentRise: try validateRise(fps: motion.fps, urgent: purpose == .urgentRise)

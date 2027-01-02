@@ -72,7 +72,19 @@ def mult(matrices, values):
     return np.einsum("nij,nj->ni", matrices, values)
 
 
-def panel(actor, name, raw):
+def sewing_fit(p, rest, name):
+    """Allow the wrist to draw up and away from the lap. The inside
+    roll of the working sleeve settles behind the fingertips. Use
+    bind coordinates so the turned and sheer edges stay together."""
+    surface = sculpt(p, rest, name)
+    if name == "sleeve_R":
+        span = (rest - [.393, .970, -.193]) / [.073, .057, .058]
+        ease = np.exp(-np.sum(span * span, axis=1))
+        surface += ease[:, None] * [-.0057, -.0057, .019]
+    return surface
+
+
+def panel(actor, name, raw, drape):
     surface = actor.surface(name)
     indices = surface.indices
     rest = surface.rest.astype(float)
@@ -82,12 +94,12 @@ def panel(actor, name, raw):
     if np.min(np.linalg.det(linear)) < 0.2:
         raise ValueError(f"{name}: singular seated armature")
     inverse = np.linalg.inv(linear)
-    adjusted = rest + mult(inverse, sculpt(posed, rest, name) - posed)
+    adjusted = rest + mult(inverse, drape(posed, rest, name) - posed)
 
     # Evaluate the material differential on each side of a vertex, with
     # its original weights held fixed. Use its cofactor for the normal.
     def around(delta):
-        return sculpt(posed + linear @ delta, rest + delta, name)
+        return drape(posed + linear @ delta, rest + delta, name)
 
     step = 0.000041
     differential = np.stack(
@@ -110,7 +122,7 @@ def panel(actor, name, raw):
     return records
 
 
-def fit(actor):
+def fit(actor, drape=sculpt):
     package = actor.package
     raw = (FOLDER / package["vertices"]["path"]).read_bytes()
     if (
@@ -119,7 +131,7 @@ def fit(actor):
     ):
         raise ValueError("Changed native source mesh")
     values = np.frombuffer(raw, dtype="<f4").reshape(-1, 24)
-    pieces = [panel(actor, name, values) for name in PANELS]
+    pieces = [panel(actor, name, values, drape) for name in PANELS]
     records = np.concatenate(pieces)
     ids = records[:, 0].view("<u4")
     if len(np.unique(ids)) != len(ids):
@@ -127,9 +139,9 @@ def fit(actor):
     return records[ids.argsort()]
 
 
-def costume(take):
+def costume(take, drape=sculpt):
     actor = NativeSkin(take)
-    data = fit(actor).tobytes()
+    data = fit(actor, drape).tobytes()
     return {
         "vertexSHA256": actor.package["vertices"]["sha256"],
         "indexSHA256": actor.package["indices"]["sha256"],

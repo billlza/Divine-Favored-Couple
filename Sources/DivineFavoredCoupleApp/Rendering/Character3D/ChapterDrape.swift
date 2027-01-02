@@ -15,10 +15,13 @@ struct ChapterDrape {
     var eyelids: Float?
     /// Fitted brow, speech and expression deltas, evaluated in the neutral mesh.
     var stageWeights = SIMD3<Float>.zero
+    var lipPress: Float = 0
     /// Transient light at the moment of the Golden Core breakthrough.
     var awakening: Float = 0
     /// Local cheek colour follows the reversible chapter clock.
     var blush: Float = 0
+    /// Tangential iris displacement in metres on the fitted eye chart.
+    var irisTravel = SIMD2<Float>.zero
     /// The same wind envelope drives the loose hair and the mountain pines.
     /// Unlike shelter, it has no effect on the bind shape at the nape.
     var stillAir: Float = 0
@@ -36,6 +39,7 @@ struct ChapterDrape {
         let arm: Int
         let forearm: Int
         let wrist: Int
+        let leftForearm, leftWrist: Int
         let leftKnee, rightKnee, leftShoe, rightShoe: Int
 
         init(bones: [CharacterRigAnimation.Bone], head: Int) throws {
@@ -47,6 +51,11 @@ struct ChapterDrape {
                   let hand = named("hand_R"), bones[hand].parent == forearm else {
                 throw CharacterNativePackage.PackageError.invalid("rig hair chain and right wrist")
             }
+            guard let shoulder = named("upperarm_L"), let elbow = named("forearm_L"),
+                  bones[elbow].parent == shoulder, let wristL = named("hand_L"), bones[wristL].parent == elbow
+            else { throw CharacterNativePackage.PackageError.invalid("left wrist") }
+            leftForearm = elbow
+            leftWrist = wristL
             guard let left = named("calf_L"), let right = named("calf_R"),
                   let footL = named("foot_L"), let footR = named("foot_R"),
                   bones[footL].parent == left, bones[footR].parent == right else {

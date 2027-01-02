@@ -1,0 +1,111 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "unraised_hand.passage.inspect",
+      "position": {
+        "x": 0,
+        "y": 1.89,
+        "z": 22
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "向着脚步声走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "unraised_hand.passage"
+    },
+    {
+      "id": "unraised_hand.wait.inspect",
+      "position": {
+        "x": 0.23,
+        "y": 2.05,
+        "z": 16.177
+      },
+      "radius": 12.93,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向门外",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "unraised_hand.wait"
+    },
+    {
+      "id": "unraised_hand.pace.inspect",
+      "position": {
+        "x": 0.23,
+        "y": 1.85,
+        "z": 13.071
+      },
+      "radius": 8.97,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他折返",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "unraised_hand.pace"
+    },
+    {
+      "id": "unraised_hand.tray.inspect",
+      "position": {
+        "x": 0.31,
+        "y": 1.67,
+        "z": 9.973
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看门边",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "unraised_hand.tray"
+    },
+    {
+      "id": "unraised_hand.door.inspect",
+      "position": {
+        "x": 0.37,
+        "y": 2.05,
+        "z": 6.817
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向紧闭的门",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "unraised_hand.door"
+    },
+    {
+      "id": "unraised_hand.again.inspect",
+      "position": {
+        "x": 0.37,
+        "y": 2.05,
+        "z": 3.917
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看王守一回头",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "unraised_hand.again"
+    },
+    {
+      "id": "unraised_hand.tide.inspect",
+      "position": {
+        "x": 0.39,
+        "y": 2.05,
+        "z": 1.213
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听他自语",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "unraised_hand.tide"
+    }
+  ]
+}

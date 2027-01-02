@@ -18,11 +18,17 @@ from verify_journeys import (
     settled_rubble,
     check_sublayer,
     check_chapter_sources,
+    game_readings,
     check_source_run,
     published_readers,
     check_motion,
     check_native_take,
     check_grade,
+    check_furnace,
+    check_omen,
+    check_deck_party,
+    check_wet_paving,
+    check_mirror_chart,
     check_landing,
     check_soles,
     validate_lighting,
@@ -41,6 +47,7 @@ from verify_journeys import (
     verify_aperture,
     verify_lamp,
 )
+from conversation_frame import camera_path, check_dialogue, require_exchange, require_framing, require_subject
 from evidence_checks import CHECKS
 from occlusion_probes import cells
 from hearing_checks import hearing, heirloom
@@ -49,7 +56,7 @@ from arena_reflection import pyramid, validate_reflection
 from arena_clearance import lock_layout, require_clear, wind_envelope
 from clearance import check_blade_support, check_static, check_terrain, frames, intrusions, spans, sweep, translated_candidates
 from filaments import pack_strips, quantize_strips, share_normals, strand_scale, verify_strips
-from drape_checks import check_bows, check_flight, check_poses, check_rise, check_steps
+from drape_checks import check_impact_fold, check_bows, check_flight, check_poses, check_rise, check_steps
 from swatches import draw_ranges, palette, verify_drift
 from sightlines import moving_foreground, visible_sample_count
 
@@ -76,6 +83,111 @@ class TestimonyTests(unittest.TestCase):
     @staticmethod
     def motion(doc, role):
         return next(row for row in doc["motion"]["tracks"] if row["name"] == role)
+
+    def test_deck_clock_checks_each_foot_and_the_moving_volume(self):
+        doc = self.load("grey_omen")
+        clip = doc["motion"]
+        check_deck_party(clip)
+        boot = self.motion(doc, "Wang Debiao | sole +1")["samples"]
+        start = boot[323][1]
+        boot[323][1] = boot[322][1]
+        with self.assertRaisesRegex(ValueError, "nine sounds"):
+            check_deck_party(clip)
+        boot[323][1] = start
+        sample = self.motion(doc, "Ren Xiaozhao | over the rail")["samples"][770]
+        sample[0] += .001
+        with self.assertRaisesRegex(ValueError, "clear the rail"):
+            check_deck_party(clip)
+        sample[0] -= .001
+        check_deck_party(clip)
+        vertices = mesh_buffer(doc, "vertex", doc["vertexCount"], LAYOUT)["shape"]
+        indices = mesh_buffer(doc, "index", doc["indexCount"], "<u4")
+        check_omen(doc, vertices, indices)
+        box = next(p for p in doc["parts"] if doc["materials"][p["material"]]["journeySurface"] == "greyOmen")
+        box["track"] = next(i for i, t in enumerate(clip["tracks"]) if t["name"] == "Ren Xiaozhao | upglance")
+        with self.assertRaisesRegex(ValueError, "detached vapour"):
+            check_omen(doc, vertices, indices)
+
+    def test_forecourt_reflects_only_the_fixed_horizontal_banks(self):
+        for name in ("rain_stag", "sword_praise"):
+            with self.subTest(name=name):
+                doc = self.load(name)
+                panel = next(p for p in doc["parts"]
+                             if doc["materials"][p["material"]]["journeySurface"] == "rainSlab")
+                values = mesh_buffer(doc, "vertex", doc["vertexCount"], LAYOUT)["shape"]
+                indices = mesh_buffer(doc, "index", doc["indexCount"], "<u4")
+                check_wet_paving(name, doc, values, indices)
+                start = panel["firstIndex"]
+                points = values[indices[start:start + panel["indexCount"]]]
+                slots = np.arange(len(points))
+                panel["firstIndex"] = 0
+                check_wet_paving(name, doc, points, slots)
+                points[7, 1] += .001
+                with self.assertRaisesRegex(ValueError, "raised"):
+                    check_wet_paving(name, doc, points, slots)
+                points[7, 1] = points[8, 1]
+                slots[0:2] = [1, 0]
+                with self.assertRaisesRegex(ValueError, "folded"):
+                    check_wet_paving(name, doc, points, slots)
+                panel["track"] = 0
+                with self.assertRaisesRegex(ValueError, "stationary"):
+                    check_wet_paving(name, doc, points, slots)
+
+    def test_rain_stag_keeps_the_paired_landing_and_airborne_turn(self):
+        doc = self.load("rain_stag")
+        clip = doc["motion"]
+        check_soles("rain_stag", clip)
+        motion = self.motion(doc, "Li Buyi | sole -1")["samples"]
+        first = motion[90].copy()
+        motion[90] = motion[89].copy()
+        with self.assertRaisesRegex(ValueError, "landing"):
+            check_soles("rain_stag", clip)
+        motion[90] = first
+        motion[645][3:] = motion[648][3:]
+        with self.assertRaisesRegex(ValueError, "rotation"):
+            check_soles("rain_stag", clip)
+        folds = np.array(doc["cloth"]["weights"])
+        check_impact_fold(folds, 24)
+        folds[657] = (0, 0)
+        with self.assertRaisesRegex(ValueError, "cloth"):
+            check_impact_fold(folds, 24)
+
+    def test_furnace_shell_fits_the_mouth_and_cannot_count_a_ray_twice(self):
+        for name in ("golden_flame", "black_smoke"):
+            with self.subTest(scene=name):
+                doc = self.load(name)
+                values = mesh_buffer(doc, "vertex", doc["vertexCount"], LAYOUT)["shape"]
+                indices = mesh_buffer(doc, "index", doc["indexCount"], "<u4")
+                part, = [p for p in doc["parts"] if doc["materials"][p["material"]]["journeySurface"]
+                         in {"furnaceSmoke", "medicineFire"}]
+                check_furnace(name, doc, values, indices)
+                p = part["firstIndex"]
+                with self.assertRaisesRegex(ValueError, "face normals"):
+                    reversed_face = indices.copy()
+                    reversed_face[p:p+3] = indices[p:p+3][::-1]
+                    check_furnace(name, doc, values, reversed_face)
+                with self.assertRaisesRegex(ValueError, "shifted furnace"):
+                    moved = values.copy()
+                    moved[indices[p], 1] += .001
+                    check_furnace(name, doc, moved, indices)
+                doc["parts"].append(part)
+                with self.assertRaisesRegex(ValueError, "one stationary"):
+                    check_furnace(name, doc, values, indices)
+
+    def test_yang_mirror_chart_moves_with_the_gripping_hand(self):
+        doc = self.load("quiet_mirror")
+        values = mesh_buffer(doc, "vertex", doc["vertexCount"], LAYOUT)["shape"]
+        indices = mesh_buffer(doc, "index", doc["indexCount"], "<u4")
+        check_mirror_chart(doc, values, indices)
+        part, = [p for p in doc["parts"] if doc["materials"][p["material"]]["journeySurface"] == "soulMirror"]
+        damaged = indices.copy()
+        p = part["firstIndex"]
+        damaged[p] = indices[p+1]
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            check_mirror_chart(doc, values, damaged)
+        part.pop("track")
+        with self.assertRaisesRegex(ValueError, "handle"):
+            check_mirror_chart(doc, values, indices)
 
     def test_long_cast_has_two_bounded_takes_sharing_one_lens(self):
         doc = self.load("zhenwu_array")
@@ -1020,6 +1132,85 @@ class FilamentTests(unittest.TestCase):
                 pack_strips(source, self.triangles)
 
 
+class ConversationFrameTests(unittest.TestCase):
+    def test_shared_pause_once_and_projection_through_the_handoff(self):
+        view = [0, 0, 0, 0, 0, -2, 41]
+        doc = {
+            "route": "meal",
+            "replays": [{"samples": [view, view]}, {"samples": [view, view]}],
+            "motion": {"tracks": []},
+            "inspections": [{"note": "meal.tray", "target": [0, 0, -2]}],
+        }
+        self.assertEqual(camera_path(doc).shape, (5, 7))
+        require_exchange(doc, (), (), ("tray",))
+        with self.assertRaisesRegex(ValueError, "missing target"):
+            require_exchange(doc, (), (), ("strip",))
+        with self.assertRaisesRegex(ValueError, "missing subject"):
+            require_exchange(doc, ("Chen",), (), ("tray",))
+        doc["replays"][1]["samples"][0] = [0, 0, 0, 2, 0, -2, 41]
+        with self.assertRaisesRegex(ValueError, "jumped at the hold"):
+            camera_path(doc)
+
+    def test_panning_above_the_cast_on_a_reverse_loses_every_subject(self):
+        # Keep the original camera, character motion and timed props. Only
+        # change the target of a single frame inside the reverse angle.
+        for name, tick in (("elder_warning", 359), ("rain_stag", 341), ("street_supper", 255),
+                           ("scarred_gate", 171), ("qingfeng_visit", 368)):
+            with self.subTest(route=name):
+                doc = json.loads((WALK / (name + ".runtime.json")).read_bytes())
+                check_dialogue(doc, None, None)
+                sample = doc["replays"][0]["samples"][tick]
+                sample[3:6] = [sample[0] + 1, sample[1] + 31, sample[2]]
+                with self.assertRaisesRegex(ValueError, "no subject"):
+                    check_dialogue(doc, None, None)
+
+    def test_checks_the_handoff_between_authored_frames(self):
+        # Both end poses have an actor centred. A pan between them can
+        # still point straight at the background on an interpolated tick.
+        eyes = [{"name": name + " | swing Lower eyelid", "pivot": [x, 0, -2], "samples": [[0] * 3] * 2}
+                for name, x in (("A", -1), ("B", 1))]
+        take = {"note": "bridge", "samples": [[0, 0, 0, x, 0, -2, 23] for x in (-1, 1)]}
+        doc = {"motion": {"tracks": eyes}, "replays": [take]}
+        with self.assertRaisesRegex(ValueError, r"no subject at tick 0\.5"):
+            require_subject(doc, ("A", "B"))
+        for sample in take["samples"]:
+            sample[-1] = 61
+        require_subject(doc, ("A", "B"))
+        with self.assertRaisesRegex(ValueError, "eye line"):
+            require_subject(doc, ("A", "Guest"))
+
+    def test_a_floor_masks_a_subject_whose_eyes_still_project_to_centre(self):
+        face = {"name": "A | swing Lower eyelid", "pivot": [0, 0, -4], "samples": [[0] * 3] * 2}
+        lens = {"note": "roof", "samples": [[0, 2, 0, 0, 0, -4, 40]] * 2}
+        doc = {"motion": {"tracks": [face]}, "replays": [lens]}
+        slab = np.array([[-2, 1, -3], [2, 1, -3], [2, 1, -1], [-2, 1, -1]], dtype=float)
+        indices = np.array([[0, 1, 2], [0, 2, 3]])
+        require_subject(doc, ("A",))
+        with self.assertRaisesRegex(ValueError, "3 missing"):
+            require_subject(doc, ("A",), geometry=(slab, indices))
+        require_subject(doc, ("A",), geometry=(slab + [0, 0, -4], indices))
+
+    def test_a_subject_behind_the_lens_cannot_cover_a_gap(self):
+        face = {"name": "A | swing Lower eyelid", "pivot": [0, 0, 1], "samples": [[0] * 3] * 2}
+        camera = {"note": "gate", "samples": [[0, 0, 0, 0, 0, -2, 48]] * 2}
+        doc = {"motion": {"tracks": [face]}, "replays": [camera]}
+        with self.assertRaisesRegex(ValueError, "3 missing"):
+            require_subject(doc, ("A",))
+        face["samples"] = [[0, 0, -2]] * 2
+        require_subject(doc, ("A",))
+
+    def test_margins_keep_the_gaze_inside_the_frame_and_require_a_full_track(self):
+        camera = np.array([[0, 0, 0, 0, 0, -2, 90]] * 3)
+        left = np.array([[0, 1.83, -2]] * 3)
+        require_framing("deck", camera, [left], aspect=1.6)
+        with self.assertRaisesRegex(ValueError, "no subject"):
+            require_framing("deck", camera, [left], aspect=1.6, margin=0.1)
+        with self.assertRaisesRegex(ValueError, "trajectory"):
+            require_framing("deck", camera, [left[:-1]], aspect=1.6)
+        with self.assertRaisesRegex(ValueError, "bounds"):
+            require_framing("deck", camera, [left], aspect=1.6, margin=-0.1)
+
+
 class ReplayTests(unittest.TestCase):
     def test_the_camera_and_cast_share_the_same_clock(self):
         a = [0, 1.3, 0, 1, 1.27, -5, 30]
@@ -1795,19 +1986,33 @@ class PresentationTests(unittest.TestCase):
             f"| [768](https://fanqienovel.com/reader/{n}) | room |\n" for n in ("5", "6")
         )
         directory = {"5": (1,"768"), "6": (2,"768"), "7": (3,"769")}
-        self.assertEqual(check_chapter_sources(["5", "6"], rows, directory), {"5", "6"})
+        self.assertEqual(check_chapter_sources([["5"], ["6"]], rows, directory), {"5", "6"})
         for invalid in (["6", "5"], ["5"], ["5", "3"]):
             with self.assertRaises(ValueError):
-                check_chapter_sources(invalid, rows, directory)
+                check_chapter_sources([[page] for page in invalid], rows, directory)
         backwards = rows.replace("/5)", "/z)").replace("/6)", "/5)").replace("/z)", "/6)")
         with self.assertRaisesRegex(ValueError, "publication order"):
-            check_chapter_sources(["6", "5"], backwards, directory)
+            check_chapter_sources([["6"], ["5"]], backwards, directory)
         more = rows.replace("/6)", "/6) · [769](https://fanqienovel.com/reader/7)")
-        self.assertEqual(check_chapter_sources(["5", "6"], more, directory), set(directory))
+        self.assertEqual(check_chapter_sources([["5"], ["6", "7"]], more, directory), set(directory))
         for mistake in (more.replace("[769]", "[768]"), more.replace("/7)", "/8)"),
                         more.replace("reader/7", "read/7"), more.replace("[769]", "[768]").replace("/7)", "/5)")):
             with self.subTest(mistake=mistake), self.assertRaises(ValueError):
-                check_chapter_sources(["5", "6"], mistake, directory)
+                check_chapter_sources([["5"], ["6", "7"]], mistake, directory)
+
+        for links in ([["5"], ["6"]], [["5", "7"], ["6"]], [["5"], ["6", "6", "7"]]):
+            with self.subTest(links=links), self.assertRaisesRegex(ValueError, "Secondary chapter"):
+                check_chapter_sources(links, more, directory)
+
+    def test_game_citations_have_the_correct_duplicate_ordinal_and_printed_number(self):
+        directory = {"5": (1, "768"), "6": (2, "768"), "7": (3, "769")}
+        text = ('stop(.a, "room", "caption", .init(768, 6, part: 2), "story", "enter", '
+                'also: [.init(768, 5, part: 1), .init(769, 7)]),')
+        self.assertEqual(game_readings(text, directory), [["6", "5", "7"]])
+        for old, new in (("part: 1", "part: 2"), (", part: 2", ""), ("769, 7", "768, 7"),
+                         ("769, 7", "769, 9"), ("769, 7", "769, 7, part: 1"), ("769, 7", "broken")):
+            with self.subTest(change=new), self.assertRaises(ValueError):
+                game_readings(text.replace(old, new), directory)
 
     def test_reviewed_sequence_uses_the_reader_even_across_duplicate_or_skipped_numbers(self):
         directory = {"a": (1, "304"), "b": (2, "305"), "c": (3, "307"), "d": (4, "305")}
@@ -1904,6 +2109,31 @@ class PresentationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "iron texture"):
             verify_coat("demon_tower", data, tint, indices)
 
+    def test_flight_lenses_require_their_own_rigid_carriers(self):
+        names = ("ponder", "street", "pass", "wind", "signal", "listen", "sky")
+        joints = ("Courier | bank", "Wang Shouyi | arm +1 | wrist", "Wang Shouyi | neck")
+        mounts = dict(zip(("pass", "wind", "signal", "listen"), (joints[0], *joints), strict=True))
+        views = [
+            {"note": "night_dispatch." + name, "eye": [0, 1, -2], "target": [2, 0, 0], "fieldOfView": 36,
+             **({"mount": mounts[name]} if name in mounts else {})}
+            for name in names
+        ]
+        items = [{"dialogue": v["note"], "position": {"x": 0, "y": 0, "z": 0}, "radius": 4} for v in views]
+        tracks = [{"name": j} for j in joints]
+        validate_inspections("night_dispatch", views, items, {"tracks": tracks})
+        for data in (
+            None, {"tracks": tracks[:-1]}, {"tracks": tracks + tracks[:1]},
+            {"tracks": tracks, "ambientTracks": [1]},
+            {"tracks": [{**tracks[0], "uniformScale": [1.1]}] + tracks[1:]},
+        ):
+            with self.assertRaises(ValueError):
+                validate_inspections("night_dispatch", views, items, data)
+        for i, bad in ((0, joints[0]), (2, None), (4, joints[2])):
+            changed = [v.copy() for v in views]
+            changed[i]["mount"] = bad
+            with self.assertRaises(ValueError):
+                validate_inspections("night_dispatch", changed, items, {"tracks": tracks})
+
     def test_inspections_need_real_distinct_nearby_targets(self):
         names = ["hunter_house.basket", "hunter_house.meal"]
         items = [dict(dialogue=k, position=dict(x=0, y=0, z=0), radius=3.5) for k in names]
@@ -1935,6 +2165,21 @@ class PresentationTests(unittest.TestCase):
         for v in ([0, 0, 0, 1], [1, 0, 1, 1], [1, 0, 0, np.inf], [1, 0, 0], [0, 1, 0, 0]):
             with self.assertRaises(ValueError):
                 validate_lighting("lingxi_storm", dict(valley, breach=v))
+
+    def test_barge_clouds_below_planks_cover_both_ends_of_the_crossing(self):
+        bank = {"lamps": [], "mistBank": [-187, 187, 38, .052], "mistCeiling": [-12.71, 3.27]}
+        for name in ("sky_barge", "grey_omen"):
+            validate_lighting(name, bank)
+            for invalid in (
+                {"lamps": []},
+                {"lamps": [], "mistBank": bank["mistBank"]},
+                bank | {"mistCeiling": [-14, 3.6]},
+                bank | {"mistCeiling": [-33, -26]},
+                bank | {"mistBank": [-20, 131, 7, .05]},
+                bank | {"mistBank": [-127, 36, 5, .05]},
+            ):
+                with self.subTest(route=name, rig=invalid), self.assertRaises(ValueError):
+                    validate_lighting(name, invalid)
 
     def test_missing_extra_or_nonfinite_lighting_state_fails(self):
         validate_lighting("gale", dict(lamps=[], swell=0.933))

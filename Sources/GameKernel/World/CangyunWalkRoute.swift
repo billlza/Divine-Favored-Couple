@@ -86,7 +86,28 @@ public struct CangyunWalkRoute: Sendable {
         case returningFlame = "returning_flame"
         case mutedJade = "muted_jade"
         case zhenwuArray = "zhenwu_array"
-        case zhenwu, skyBarge = "sky_barge", tigerSpire = "tiger_spire"
+        case zhenwu
+        case needleLight = "needle_light"
+        case blackTide = "black_tide"
+        case roofWatch = "roof_watch"
+        case blackSaber = "black_saber"
+        case scarredGate = "scarred_gate"
+        case qingfengVisit = "qingfeng_visit"
+        case unfamiliarJade = "unfamiliar_jade"
+        case nightDispatch = "night_dispatch"
+        case streetSupper = "street_supper"
+        case quietMirror = "quiet_mirror"
+        case goldenFlame = "golden_flame"
+        case blackSmoke = "black_smoke"
+        case chorus = "chorus"
+        case elderWarning = "elder_warning"
+        case closedWeek = "closed_week"
+        case stitchedTurtle = "stitched_turtle"
+        case unraisedHand = "unraised_hand"
+        case rainStag = "rain_stag"
+        case swordPraise = "sword_praise"
+        case greyOmen = "grey_omen"
+        case skyBarge = "sky_barge", tigerSpire = "tiger_spire"
         case thunderBasin = "thunder_basin", peachIsle = "peach_isle", vault, yueying
         case spiritMine = "spirit_mine", cangbo, nightclub, pingxiFlight = "pingxi_flight", pingxi
         case hunterHouse = "hunter_house", youdu, tigerSword = "tiger_sword"
@@ -108,7 +129,7 @@ public struct CangyunWalkRoute: Sendable {
                  .soulEdge, .dragonBreath, .jadeReport, .ghostDisc, .vacantCourt, .wallStrike, .yangMirror, .hiddenSign, .immortalArray, .silentNews, .closedCity, .brokenIllusion, .twoLamps, .jadeBoxes, .oneUse, .twinManuals, .fourPatients, .crystalCrossing, .yaochiCell, .swordTomb, .soulBloom, .huntBriefing, .summitPost, .quietReply, .arrayEdge, .silentPeak, .intercept, .dragonLake, .returnedGift, .starChart, .auction, .spiritSight, .reversedRite, .emberArm, .osakaHeight, .soulVisit, .pepperMemory, .rovingHealers, .hiddenErrand,
                  .strangeIngredient, .jiangeAssembly, .yaochiFurnace, .lingxiStorm, .lostDisciple,
                  .danRuins, .skyTrace, .phoenixLitter, .council,
-                 .yaochiGarden, .yaochiElixir, .shelter, .springWitness, .twoSkies, .moonRescue, .heldAnswer, .baitPlan, .bareScroll, .clearPool, .soulLamp, .invertedPool, .partingBank, .riverPass, .returningFlame, .mutedJade, .zhenwuArray, .zhenwu, .tigerSpire, .thunderBasin,
+                 .yaochiGarden, .yaochiElixir, .shelter, .springWitness, .twoSkies, .moonRescue, .heldAnswer, .baitPlan, .bareScroll, .clearPool, .soulLamp, .invertedPool, .partingBank, .riverPass, .returningFlame, .mutedJade, .zhenwuArray, .zhenwu, .needleLight, .blackTide, .roofWatch, .blackSaber, .scarredGate, .qingfengVisit, .unfamiliarJade, .nightDispatch, .streetSupper, .quietMirror, .goldenFlame, .blackSmoke, .chorus, .elderWarning, .closedWeek, .stitchedTurtle, .unraisedHand, .rainStag, .swordPraise, .greyOmen, .tigerSpire, .thunderBasin,
                  .peachIsle, .vault, .spiritMine, .cangbo, .nightclub, .tigerSword, .demonTower,
                  .undercourt, .canglan, .gateMirror, .fireBridge, .thunderPrison, .executionDais,
                  .cloudKiosk, .kunlunPeak, .towerCity, .coliseum, .arenaFinal, .gale, .seaPalace, .abyss,

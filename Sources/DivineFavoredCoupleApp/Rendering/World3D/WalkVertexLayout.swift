@@ -203,6 +203,15 @@ enum WalkVertexLayout {
         return try HandsetLens(track: track, positions: positions, uv: uv)
     }
 
+    func wristMirror(vertices: Data, indices: Data, range: Range<Int>, track: Int) throws -> WristMirror {
+        var corners: [WristMirror.Corner] = []
+        guard range.count <= 49_152, allCorners(vertices: vertices, indices: indices, range: range, satisfy: { _, v in
+            corners.append((SIMD3(v.xy.x, v.xy.y, v.zOcclusion.x), v.uv))
+            return true
+        }) else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        return try WristMirror(track: track, corners: corners)
+    }
+
     static let aperturePadding: Float = 0.001
 
     /// One vertical disk in world space. A reflected or collapsed UV chart

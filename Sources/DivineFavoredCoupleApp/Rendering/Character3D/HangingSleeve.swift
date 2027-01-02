@@ -2,7 +2,7 @@ import simd
 
 extension ChapterDrape {
     /// Matches ChapterCloth in the vertex shader. Shape retains the neck and
-    /// skirt parameters. Only the four right-sleeve ranges get a curved hem.
+    /// skirt parameters. Keep the lining, piping, cover and seam together.
     struct Draw: Equatable {
         var shape = SIMD4<Float>.zero
         var wrist = SIMD4<Float>.zero
@@ -14,10 +14,15 @@ extension ChapterDrape {
         "Turned seam sleeve_R_0", "Tailored sleeve_R_0", "Tailored sleeve_R_1", "Rolled edge sleeve_R_0"
     ]
 
+    static let leftSleeve: Set<String> = [
+        "Turned seam sleeve_L_0", "Tailored sleeve_L_0", "Tailored sleeve_L_1", "Rolled edge sleeve_L_0"
+    ]
+
     /// Coordinates in the animated armature. Use the same take clock for
     /// lift and recoil so a pause or a scrub does not integrate cloth twice.
-    func hangingSleeve(forearm: simd_float4x4, wrist: SIMD4<Float>) -> Draw {
+    func hangingSleeve(forearm: simd_float4x4, wrist: SIMD4<Float>, left: Bool = false) -> Draw {
         guard let take, let performance = ChapterTake.Performance(rawValue: take.clip.name) else { return Draw() }
+        guard !left || performance == .stitching else { return Draw() }
         let t = take.frame / take.clip.fps
         func ease(_ a: Float, _ b: Float) -> Float {
             let u = min(1, max(0, (t - a) / (b - a)))
@@ -45,13 +50,18 @@ extension ChapterDrape {
             let down = 0.057 * sin(6.941 * (t - 15.541)) * exp(-1.73 * max(0, t - 15.541)) * ease(15.217, 15.541)
             cant = 0.631 + up - down
             weight = 0.781
-        case .grass, .recovery, .meditation, .question, .apology: return Draw()
+        case .stitching:
+            let pull = NeedleStroke(at: max(0, t - 0.137))
+            raised = left ? 0.857 : 0.81 + 0.11 * pull.draw - 0.053 * pull.slack
+            cant = left ? -0.317 : 0.271 + 0.137 * pull.slack - 0.057 * pull.draw
+            weight = 1
+        case .grass, .recovery, .meditation, .question, .apology, .embroidery, .praise, .refusal: return Draw()
         }
         guard raised > 0 else { return Draw() }
         // The grain runs from wrist to free corner in the bind mesh.
         // Remove gravity along that axis, then cant the folds toward the
         // elbow to clear the other speaker's shoulder.
-        let axis = forearm * SIMD4<Float>(0.0458, -0.5214, 0.8521, 0)
+        let axis = forearm * SIMD4<Float>(left ? -0.0458 : 0.0458, -0.5214, 0.8521, 0)
         let a = simd_normalize(SIMD3(axis.x, axis.y, axis.z))
         let transverse = a.y * a - SIMD3<Float>(0, 1, 0)
         guard simd_length_squared(transverse) > 1e-6 else { return Draw() }

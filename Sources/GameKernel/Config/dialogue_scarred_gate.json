@@ -1,0 +1,136 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "scarred_gate.road",
+      "lines": [
+        {
+          "id": "scarred_gate.road.note",
+          "speaker": "地星",
+          "text": "陈怀安带林灵零回到 C 省斩妖司。"
+        }
+      ]
+    },
+    {
+      "id": "scarred_gate.ramp",
+      "lines": [
+        {
+          "id": "scarred_gate.ramp.note",
+          "speaker": "引道",
+          "text": "从引道往上看，门口黑压压一片。"
+        }
+      ]
+    },
+    {
+      "id": "scarred_gate.return",
+      "lines": [
+        {
+          "id": "scarred_gate.return.note",
+          "speaker": "门前",
+          "text": "从工地回来，门前已经堆满了蛛妖的尸身。"
+        }
+      ]
+    },
+    {
+      "id": "scarred_gate.pile",
+      "lines": [
+        {
+          "id": "scarred_gate.pile.note",
+          "speaker": "蛛妖",
+          "text": "陈怀安停下脚步。这么多蛛妖，并非全死在自己人手里。"
+        }
+      ]
+    },
+    {
+      "id": "scarred_gate.scorch",
+      "lines": [
+        {
+          "id": "scarred_gate.scorch.note",
+          "speaker": "雷法",
+          "text": "一部分蛛妖死于雷法，甲壳上留着焦黑的痕迹。"
+        }
+      ]
+    },
+    {
+      "id": "scarred_gate.scar",
+      "lines": [
+        {
+          "id": "scarred_gate.scar.note",
+          "speaker": "剑法",
+          "text": "同一道剑痕掠过蛛妖，一直落到地面。"
+        }
+      ]
+    },
+    {
+      "id": "scarred_gate.doubt",
+      "lines": [
+        {
+          "id": "scarred_gate.doubt.note",
+          "speaker": "陈怀安",
+          "text": "他想不起手下有谁精通这样的雷法和剑法。"
+        }
+      ]
+    },
+    {
+      "id": "scarred_gate.sword",
+      "lines": [
+        {
+          "id": "scarred_gate.sword.note",
+          "speaker": "一剑",
+          "text": "李老剑法不差，可一剑斩去上百头蛛妖后仍能在地上留下剑痕，连他也做不到。"
+        }
+      ]
+    },
+    {
+      "id": "scarred_gate.gate",
+      "lines": [
+        {
+          "id": "scarred_gate.gate.note",
+          "speaker": "斩妖司",
+          "text": "陈怀安和林灵零朝厚门走去。"
+        }
+      ]
+    },
+    {
+      "id": "scarred_gate.door",
+      "lines": [
+        {
+          "id": "scarred_gate.door.note",
+          "speaker": "门内",
+          "text": "门外留下蛛妖和剑痕，门里却是熟悉的长廊。"
+        }
+      ]
+    },
+    {
+      "id": "scarred_gate.briefing",
+      "lines": [
+        {
+          "id": "scarred_gate.briefing.note",
+          "speaker": "会议厅",
+          "text": "沿中间的通道走，前方就是曾经讲解溙山地形的地方。"
+        }
+      ]
+    },
+    {
+      "id": "scarred_gate.passage",
+      "lines": [
+        {
+          "id": "scarred_gate.passage.note",
+          "speaker": "走廊",
+          "text": "过了会议厅，可以沿连廊走到另一边。"
+        }
+      ]
+    },
+    {
+      "id": "scarred_gate.balcony",
+      "lines": [
+        {
+          "id": "scarred_gate.balcony.note",
+          "speaker": "廊外",
+          "text": "高处风大，脚下是整排亮着灯的楼。"
+        }
+      ]
+    }
+  ]
+}

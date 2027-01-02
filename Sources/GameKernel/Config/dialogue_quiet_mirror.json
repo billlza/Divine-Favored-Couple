@@ -1,0 +1,126 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "quiet_mirror.valley",
+      "lines": [
+        {
+          "id": "quiet_mirror.valley.note",
+          "speaker": "谷上",
+          "text": "仍是那条通往灵犀谷深处的路。"
+        }
+      ]
+    },
+    {
+      "id": "quiet_mirror.bend",
+      "lines": [
+        {
+          "id": "quiet_mirror.bend.note",
+          "speaker": "山间",
+          "text": "过了这道弯，便能看见水面。"
+        }
+      ]
+    },
+    {
+      "id": "quiet_mirror.garden",
+      "lines": [
+        {
+          "id": "quiet_mirror.garden.note",
+          "speaker": "灵犀谷",
+          "text": "药畦、桃树和山溪，还在先前的位置。"
+        }
+      ]
+    },
+    {
+      "id": "quiet_mirror.river",
+      "lines": [
+        {
+          "id": "quiet_mirror.river.note",
+          "speaker": "河岸",
+          "text": "云白钰停在不远处的桃树下。"
+        }
+      ]
+    },
+    {
+      "id": "quiet_mirror.hear",
+      "lines": [
+        {
+          "id": "quiet_mirror.hear.note",
+          "speaker": "丹术",
+          "text": "原来老祖是想学丹术。云白钰这才放下心来。"
+        }
+      ]
+    },
+    {
+      "id": "quiet_mirror.relief",
+      "lines": [
+        {
+          "id": "quiet_mirror.relief.note",
+          "speaker": "云白钰",
+          "text": "她轻轻拍了拍胸口。先前那番动静，险些让她以为灵犀谷又要变一副模样了。"
+        }
+      ]
+    },
+    {
+      "id": "quiet_mirror.bank",
+      "lines": [
+        {
+          "id": "quiet_mirror.bank.note",
+          "speaker": "桃林",
+          "text": "她已想了一天一夜。纵然救女心切，单凭自己也做不到。"
+        }
+      ]
+    },
+    {
+      "id": "quiet_mirror.lift",
+      "lines": [
+        {
+          "id": "quiet_mirror.lift.note",
+          "speaker": "旧物",
+          "text": "她想起了那面阳魂镜。"
+        }
+      ]
+    },
+    {
+      "id": "quiet_mirror.mirror",
+      "lines": [
+        {
+          "id": "quiet_mirror.mirror.note",
+          "speaker": "阳魂镜",
+          "text": "借这面镜子，她能确定女儿暂时没有危险。"
+        }
+      ]
+    },
+    {
+      "id": "quiet_mirror.wait",
+      "lines": [
+        {
+          "id": "quiet_mirror.wait.note",
+          "speaker": "时机",
+          "text": "陈剑尊答应过会救人。眼下不能贸然行动。"
+        }
+      ]
+    },
+    {
+      "id": "quiet_mirror.clouds",
+      "lines": [
+        {
+          "id": "quiet_mirror.clouds.note",
+          "speaker": "石坡",
+          "text": "药畦留在山坡下，远处还有更高的山。"
+        }
+      ]
+    },
+    {
+      "id": "quiet_mirror.exit",
+      "lines": [
+        {
+          "id": "quiet_mirror.exit.note",
+          "speaker": "谷口",
+          "text": "从山道高处，还能看见岸边的桃树。"
+        }
+      ]
+    }
+  ]
+}

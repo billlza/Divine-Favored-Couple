@@ -10,7 +10,7 @@ from mathutils import Vector
 from book import BASIS
 
 
-def examine(note, eye, target, vertical_fov):
+def examine(note, eye, target, vertical_fov, *, mount=None):
     scene = bpy.context.scene
     key = scene["district"] + "." + note
     data = bpy.data.cameras.new(key)
@@ -23,6 +23,11 @@ def examine(note, eye, target, vertical_fov):
     view.location = eye
     view.rotation_euler = sight.to_track_quat("-Z", "Y").to_euler()
     view["note"] = key
+    if mount is not None:
+        carrier = scene.objects.get(mount)
+        if carrier is None or "chapter_pivot" not in carrier:
+            raise ValueError(f"Missing inspection mount {mount} for {key}")
+        view["mount"] = mount
     view["distance"] = sight.length
     view.data.display_size = 0.141
     scene.collection.objects.link(view)
@@ -46,4 +51,6 @@ def inspections(scene):
         records[key] = dict(
             note=key, eye=(BASIS @ eye).tolist(), target=(BASIS @ target).tolist(), fieldOfView=vfov
         )
+        if "mount" in camera:
+            records[key]["mount"] = camera["mount"]
     return [records[k] for k in sorted(records)]

@@ -34,6 +34,49 @@ final class BronzeMirrorTests: XCTestCase {
         }
     }
 
+    func testWristMirrorPreservesTheChartThroughTurningAndLifting() throws {
+        func vertex(_ xy: SIMD2<Float>) -> WristMirror.Corner {
+            let point = SIMD3(xy.x * 0.117, xy.y * 0.117, 0.00317 * (1 - simd_length_squared(xy)))
+            return (point, SIMD2((1 + xy.x) * 0.5, (1 - xy.y) * 0.5))
+        }
+        var corners = [WristMirror.Corner]()
+        for j in 0..<131 {
+            let a = Float(j) * 2 * .pi / 131
+            let b = Float(j+1) * 2 * .pi / 131
+            corners += [vertex(.zero), vertex([cos(a), sin(a)]), vertex([cos(b), sin(b)])]
+        }
+        let mirror = try WristMirror(track: 3, corners: corners)
+        for angle: Float in [0.0, 0.41, 1.53, 2.17] {
+            var wrist = simd_float4x4(simd_quatf(angle: angle, axis: simd_normalize(SIMD3<Float>(1, -0.71, 0.31))))
+            wrist.columns.3 = SIMD4(centre, 1)
+            let pose = wrist
+            func at(_ p: SIMD3<Float>) -> SIMD3<Float> {
+                let point = pose * SIMD4(p, 1)
+                return [point.x, point.y, point.z]
+            }
+            let view = try XCTUnwrap(mirror.view(from: at([0.31, 0.17, 0.83]), pose: pose))
+            XCTAssertLessThan(simd_distance(view.eye, at([0.31, 0.17, -0.83])), 0.00002)
+            XCTAssertNil(mirror.view(from: at([0.31, 0.17, -0.83]), pose: pose))
+            for uv: SIMD2<Float> in [[0, 0], [0.79, 0.27], [-0.71, -0.39]] {
+                let point = at([uv.x * 0.117, uv.y * 0.117, 0])
+                let further = point + (point - view.eye) * 1.71
+                let p = view.projection * SIMD4(further, 1)
+                XCTAssertGreaterThan(p.z, 0)
+                XCTAssertEqual(p.x/p.w, uv.x, accuracy: 0.0001)
+                XCTAssertEqual(p.y/p.w, uv.y, accuracy: 0.0001)
+            }
+            let glass = view.projection * SIMD4(at([0, 0, 0.00317]), 1)
+            XCTAssertLessThan(glass.z, 0)
+        }
+        XCTAssertThrowsError(try WristMirror(track: -1, corners: corners))
+        XCTAssertThrowsError(try WristMirror(track: 3, corners: Array(corners.dropLast(3))))
+        var inverted = corners
+        inverted.swapAt(1, 2)
+        XCTAssertThrowsError(try WristMirror(track: 3, corners: inverted))
+        corners[0].position.z += 0.001
+        XCTAssertThrowsError(try WristMirror(track: 3, corners: corners))
+    }
+
     func testStationaryLampsMoveAcrossTheMirrorAsThePlayerTurns() throws {
         let mirror = try BronzeMirror(aperture: SIMD4(centre, 0.392))
         let lamp = centre + [0, 0.153, 2.141]

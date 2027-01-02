@@ -86,7 +86,7 @@ final class StageFaceTests: XCTestCase {
     }
 
     private func probe(_ model: CharacterNativePackage, _ indices: Data, _ record: StageFace.Record,
-                       outputs: Int, kernel: String) throws -> MTLBuffer {
+                       outputs: Int, vertices: Data? = nil, kernel: String) throws -> MTLBuffer {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let face = try StageFace(record, package: model, indices: indices, device: device)
         let vertexCount = record.sections.reduce(1) { $0 + $1.vertexCount }
@@ -104,6 +104,13 @@ final class StageFaceTests: XCTestCase {
         encoder.setBuffer(face.slots, offset: 0, index: 0)
         encoder.setBuffer(face.targets, offset: 0, index: 1)
         encoder.setBuffer(buffer, offset: 0, index: 2)
+        if let vertices {
+            let points = try vertices.withUnsafeBytes { bytes in
+                try XCTUnwrap(device.makeBuffer(bytes: XCTUnwrap(bytes.baseAddress), length: bytes.count,
+                                                options: .storageModeShared))
+            }
+            encoder.setBuffer(points, offset: 0, index: 3)
+        }
         encoder.dispatchThreads(MTLSize(width: model.vertexCount, height: 1, depth: 1),
                                 threadsPerThreadgroup: MTLSize(width: pipeline.threadExecutionWidth, height: 1, depth: 1))
         encoder.endEncoding()
@@ -112,6 +119,61 @@ final class StageFaceTests: XCTestCase {
         if let error = command.error { throw error }
         XCTAssertEqual(command.status, .completed)
         return buffer
+    }
+
+    func testClosedLipPressMovesTheSkinButPreservesTheDentalArchAndEyeSockets() throws {
+        let (model, indices) = try packet()
+        XCTAssertEqual(model.vertexStride, 96)
+        let url = try XCTUnwrap(AppResources.bundle.url(forResource: "liqingran.native", withExtension: "json"))
+        let raw = try model.vertices.read(in: url.deletingLastPathComponent())
+        let record = try XCTUnwrap(model.stageFace)
+        let buffer = try probe(model, indices, record, outputs: 2, vertices: raw, kernel: """
+        kernel void measureActing(device const ushort *slots [[buffer(0)]],
+                                  device const FaceKey *samples [[buffer(1)]],
+                                  device float4 *out [[buffer(2)]],
+                                  device const float4 *raw [[buffer(3)]], uint i [[thread_position_in_grid]]) {
+            float3 p = raw[i*6].xyz, n = raw[i*6+1].xyz, t = raw[i*6+2].xyz;
+            float3 delta = 0.;
+            float error = 0.;
+            if (slots[i]) {
+                FaceKey key = samples[slots[i]];
+                performFace(key, float3(.66,0.,1.), p, n, t);
+                float3 a = p, b = p, m = n, u = t;
+                purseLips(key, 0., a, m, u);
+                error = length(a-p)+length(m-n)+length(u-t);
+                purseLips(key, 1., b, n, t);
+                delta = b-p;
+                if (length(delta) > 0.) {
+                    error += abs(length(n)-1.)+abs(length(t)-1.)+abs(dot(n,t));
+                }
+            }
+            out[i*2] = float4(p, 1.);
+            out[i*2+1] = float4(delta, error);
+        }
+        """)
+        let samples = buffer.contents().assumingMemoryBound(to: SIMD4<Float>.self)
+        var middle = 0, left = 0, right = 0, active = 0
+        for section in record.sections {
+            for i in section.firstVertex..<(section.firstVertex + section.vertexCount) {
+                let p = samples[i*2], d = samples[i*2+1]
+                XCTAssertLessThan(d.w, 0.0001)
+                if d.x == 0 && d.y == 0 && d.z == 0 { continue }
+                XCTAssertTrue(section.id.hasPrefix("Qingran complexion_"))
+                XCTAssertLessThan(abs(p.x), 0.036)
+                XCTAssertLessThan(abs(p.y - 1.494), 0.021)
+                XCTAssertLessThan(p.z, -0.089)
+                XCTAssertLessThanOrEqual(d.x*p.x, 0)
+                XCTAssertLessThanOrEqual(d.z, 0)
+                if abs(p.x) < 0.004 && d.z < -0.002 { middle += 1 }
+                if d.y < -0.0025 {
+                    if p.x < 0 { left += 1 } else { right += 1 }
+                }
+                active += 1
+            }
+        }
+        XCTAssertGreaterThan(middle, 20)
+        XCTAssertGreaterThan(min(left, right), 30)
+        XCTAssertGreaterThan(active, 2_000)
     }
 
     func testMetalMovesTheActualMouthAndBothBrowsWithTheirTangentFrames() throws {

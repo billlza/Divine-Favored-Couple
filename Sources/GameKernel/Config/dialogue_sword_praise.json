@@ -1,0 +1,96 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "sword_praise.remains",
+      "lines": [
+        {
+          "id": "sword_praise.remains.note",
+          "speaker": "来客已去",
+          "text": "方才李不义一直躺在妖兽尸骸里，到走时才爬起来。"
+        }
+      ]
+    },
+    {
+      "id": "sword_praise.bruises",
+      "lines": [
+        {
+          "id": "sword_praise.bruises.note",
+          "speaker": "四人",
+          "text": "昆仑来的四个人，个个挨了李清然的教训。"
+        }
+      ]
+    },
+    {
+      "id": "sword_praise.pair",
+      "lines": [
+        {
+          "id": "sword_praise.pair.note",
+          "speaker": "战后",
+          "text": "李清然回到陈怀安跟前。"
+        }
+      ]
+    },
+    {
+      "id": "sword_praise.sway",
+      "lines": [
+        {
+          "id": "sword_praise.sway.note",
+          "speaker": "邀功",
+          "text": "她在师尊眼前晃来晃去，哪里还有方才出剑时的架势。"
+        }
+      ]
+    },
+    {
+      "id": "sword_praise.explain",
+      "lines": [
+        {
+          "id": "sword_praise.explain.note",
+          "speaker": "留手",
+          "text": "她先说自己听了师尊的吩咐，出手只为教训几人。"
+        }
+      ]
+    },
+    {
+      "id": "sword_praise.wait",
+      "lines": [
+        {
+          "id": "sword_praise.wait.note",
+          "speaker": "师尊",
+          "text": "她说得轻巧，才说完就又去看陈怀安。"
+        }
+      ]
+    },
+    {
+      "id": "sword_praise.ask",
+      "lines": [
+        {
+          "id": "sword_praise.ask.note",
+          "speaker": "评剑",
+          "text": "师尊还没说，她的剑法究竟使得怎么样。"
+        }
+      ]
+    },
+    {
+      "id": "sword_praise.still",
+      "lines": [
+        {
+          "id": "sword_praise.still.note",
+          "speaker": "等一等",
+          "text": "她在等师尊评剑。"
+        }
+      ]
+    },
+    {
+      "id": "sword_praise.door",
+      "lines": [
+        {
+          "id": "sword_praise.door.note",
+          "speaker": "门外",
+          "text": "门外还在下雨。"
+        }
+      ]
+    }
+  ]
+}

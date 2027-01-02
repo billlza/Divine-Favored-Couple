@@ -224,7 +224,7 @@ extension ChapterWalkTests {
         }
         let hem = CameraPose(eye: [1.97, 8.161, 22.02], target: [3.62, 7.998, 22.341], fieldOfView: 46)
         try compare("Departure", (0.96, -21.71, 1.44, -0.31), time: 75.0 / 24, camera: hem, slot: .primary)
-        let face = try XCTUnwrap(scene.inspections["roving_healers.venom"])
+        let face = try XCTUnwrap(scene.inspections["roving_healers.venom"]?.reference)
         try compare("Diagnosis", (0.84, 14.72, 0.38, -0.12), time: 4.75, camera: face, slot: .secondary)
     }
 
@@ -294,7 +294,7 @@ extension ChapterWalkTests {
     func verifyKitchen(scene: CangyunRuntimeScene, state: RenderState, route: CangyunWalkRoute,
                        present: Present) throws {
         let stage = try placed((-0.74, -12.37, 1.31, -0.15), on: route)
-        let camera = try XCTUnwrap(scene.inspections["soul_visit.kitchen"])
+        let camera = try XCTUnwrap(scene.inspections["soul_visit.kitchen"]?.reference)
         let reader = try ChapterDepthReadback(XCTUnwrap(scene.daylight.actorDetailMap))
         let motion = try XCTUnwrap(scene.daylight.motion)
         let indices = Set(try XCTUnwrap(motion.ambientTracks))

@@ -1,0 +1,23 @@
+{
+  "version": 3,
+  "id": "chorus",
+  "spawn": {
+    "x": -1.217,
+    "distance": -33.931
+  },
+  "pavingStartsAt": -24.71,
+  "stations": [
+    {"distance": -38, "left": -3.74, "right": 0.88, "height": 1.71, "district": "暗处 · 回声"},
+    {"distance": -30, "left": -2.9, "right": 1.44, "height": 1.71},
+    {"distance": -22, "left": -0.939, "right": 3.201, "height": 1.71, "district": "暗处 · 黑影"},
+    {"distance": -15, "left": -1.379, "right": 2.841, "height": 1.71},
+    {"distance": -9, "left": -2.287, "right": 1.653, "height": 1.71, "district": "暗处 · 细语"},
+    {"distance": -3, "left": -1.817, "right": 2.043, "height": 1.71},
+    {"distance": 4, "left": -1.83, "right": 1.83, "height": 1.71, "district": "识海 · 呼唤"},
+    {"distance": 10, "left": -1.87, "right": 1.87, "height": 1.71},
+    {"distance": 17, "left": -2.508, "right": 1.766, "height": 1.71, "district": "识海 · 追问"},
+    {"distance": 23, "left": -4.058, "right": 0.224, "height": 1.71},
+    {"distance": 30, "left": -2.541, "right": 1.279, "height": 1.71, "district": "暗处 · 余音"},
+    {"distance": 37, "left": -1.04, "right": 3.302, "height": 1.71}
+  ]
+}

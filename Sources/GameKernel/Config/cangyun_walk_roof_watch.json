@@ -1,0 +1,41 @@
+{
+  "version": 4,
+  "id": "roof_watch",
+  "spawn": {
+    "x": -0.31,
+    "distance": -51.73
+  },
+  "pavingStartsAt": -43.317,
+  "islands": [
+    {
+      "left": 0.427,
+      "right": 2.203,
+      "near": 2.37,
+      "far": 16.317
+    },
+    {
+      "left": 2.417,
+      "right": 3.371,
+      "near": 58.37,
+      "far": 62.337
+    }
+  ],
+  "stations": [
+    {"distance": -56, "left": -4.3, "right": 2.04, "height": 0.61, "district": "五分钟前 · 工地外"},
+    {"distance": -45, "left": -3.427, "right": 2.007, "height": 1.417},
+    {"distance": -37, "left": -2.583, "right": 3.243, "height": 2.937, "district": "旧楼 · 外廊"},
+    {"distance": -29, "left": -2.847, "right": 3.787, "height": 4.53},
+    {"distance": -23, "left": -6.541, "right": 3.121, "height": 4.53},
+    {"distance": -11, "left": -7.934, "right": 3.791, "height": 4.53, "district": "楼顶 · 高处"},
+    {"distance": -1, "left": -7.934, "right": 3.791, "height": 4.53, "district": "天台 · 观战"},
+    {"distance": 20, "left": -7.934, "right": 3.791, "height": 4.53, "district": "酒盏 · 黑刀门"},
+    {"distance": 26, "left": -6.63, "right": 3.204, "height": 4.53},
+    {"distance": 32, "left": -3.562, "right": 2.7, "height": 3.173, "district": "匝道 · 临时护栏"},
+    {"distance": 42, "left": -2.183, "right": 3.643, "height": 0.537},
+    {"distance": 49, "left": -3.707, "right": 4.567, "height": 0.537, "district": "工地 · 塔吊下"},
+    {"distance": 57, "left": -6.208, "right": 5.134, "height": 0.537},
+    {"distance": 64, "left": -5.268, "right": 5.006, "height": 0.537},
+    {"distance": 74, "left": -2.72, "right": 3.554, "height": 0.537, "district": "围挡 · 空巷"},
+    {"distance": 87, "left": -1.6, "right": 3.86, "height": 0.537}
+  ]
+}

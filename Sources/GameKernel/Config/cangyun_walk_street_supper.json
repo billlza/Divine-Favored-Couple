@@ -1,0 +1,43 @@
+{
+  "version": 3,
+  "id": "street_supper",
+  "spawn": {
+    "x": 0.31,
+    "distance": -53.17
+  },
+  "pavingStartsAt": -44.13,
+  "roofs": [
+    {
+      "near": -53.713,
+      "far": -16.39,
+      "height": 28.48
+    },
+    {
+      "near": 28.13,
+      "far": 65.131,
+      "height": 28.48
+    }
+  ],
+  "stations": [
+    {"distance": -58, "left": -1.457, "right": 3.083, "height": 0.171, "district": "斩妖司 · 楼下"},
+    {"distance": -51, "left": -2.044, "right": 2.19, "height": 0.171},
+    {"distance": -46, "left": -2.444, "right": 1.182, "height": 0.171},
+    {"distance": -39, "left": -2.19, "right": 1.644, "height": 0.171, "district": "沿街 · 路灯"},
+    {"distance": -31, "left": -0.937, "right": 2.483, "height": 0.171},
+    {"distance": -24, "left": -0.433, "right": 3.507, "height": 0.171},
+    {"distance": -17, "left": -0.501, "right": 2.841, "height": 0.171, "district": "店前 · 打烊"},
+    {"distance": -12, "left": -1.603, "right": 1.943, "height": 0.171},
+    {"distance": -7, "left": -2.323, "right": 1.097, "height": 0.171, "district": "小店 · 灯棚"},
+    {"distance": -1, "left": -2.23, "right": 1.404, "height": 0.171},
+    {"distance": 4, "left": -1.961, "right": 1.899, "height": 0.171, "district": "街边 · 餐台"},
+    {"distance": 10, "left": -1.794, "right": 2.028, "height": 0.171},
+    {"distance": 15, "left": -1.746, "right": 2.088, "height": 0.171, "district": "窗外 · 桌椅"},
+    {"distance": 22, "left": -2.334, "right": 1.5, "height": 0.171},
+    {"distance": 27, "left": -1.7, "right": 2.442, "height": 0.171},
+    {"distance": 33, "left": -0.48, "right": 3.354, "height": 0.171, "district": "街边 · 车流"},
+    {"distance": 41, "left": -0.986, "right": 3.248, "height": 0.171},
+    {"distance": 49, "left": -2.544, "right": 0.998, "height": 0.171, "district": "楼下 · 侧街"},
+    {"distance": 57, "left": -1.734, "right": 2.008, "height": 0.171},
+    {"distance": 68, "left": -0.418, "right": 3.844, "height": 0.171}
+  ]
+}

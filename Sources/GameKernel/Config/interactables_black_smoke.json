@@ -1,0 +1,216 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "black_smoke.start.inspect",
+      "position": {
+        "x": -2.931,
+        "y": 6.165,
+        "z": 51.37
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿街上楼",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_smoke.start"
+    },
+    {
+      "id": "black_smoke.inside.inspect",
+      "position": {
+        "x": 1.737,
+        "y": 6.46,
+        "z": 37.17
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看窗边",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_smoke.inside"
+    },
+    {
+      "id": "black_smoke.training.inspect",
+      "position": {
+        "x": -1.737,
+        "y": 6.46,
+        "z": 23.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "从器械间穿过",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_smoke.training"
+    },
+    {
+      "id": "black_smoke.wall.inspect",
+      "position": {
+        "x": -0.977,
+        "y": 6.46,
+        "z": 11.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "从缺口望去",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_smoke.wall"
+    },
+    {
+      "id": "black_smoke.steam.inspect",
+      "position": {
+        "x": 0.73,
+        "y": 6.68,
+        "z": 2.173
+      },
+      "radius": 9.137,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看丹炉",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_smoke.steam"
+    },
+    {
+      "id": "black_smoke.stare.inspect",
+      "position": {
+        "x": 0.73,
+        "y": 6.68,
+        "z": -1.137
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看王守一",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_smoke.stare"
+    },
+    {
+      "id": "black_smoke.smoke.inspect",
+      "position": {
+        "x": 0.73,
+        "y": 6.68,
+        "z": -4.437
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看炉口",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_smoke.smoke"
+    },
+    {
+      "id": "black_smoke.catch.inspect",
+      "position": {
+        "x": 0.73,
+        "y": 6.68,
+        "z": -7.737
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他补救",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_smoke.catch"
+    },
+    {
+      "id": "black_smoke.bend.inspect",
+      "position": {
+        "x": 0.73,
+        "y": 6.68,
+        "z": -11.037
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看陈怀安",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_smoke.bend"
+    },
+    {
+      "id": "black_smoke.jest.inspect",
+      "position": {
+        "x": 0.73,
+        "y": 6.68,
+        "z": -14.337
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听他打趣",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_smoke.jest"
+    },
+    {
+      "id": "black_smoke.dregs.inspect",
+      "position": {
+        "x": 0.73,
+        "y": 6.68,
+        "z": -17.637
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "俯看炉底",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_smoke.dregs"
+    },
+    {
+      "id": "black_smoke.rail.inspect",
+      "position": {
+        "x": 1.713,
+        "y": 6.46,
+        "z": -24.73
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿枪架往前走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_smoke.rail"
+    },
+    {
+      "id": "black_smoke.stairs.inspect",
+      "position": {
+        "x": -1.617,
+        "y": 6.46,
+        "z": -42.117
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "向外走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_smoke.stairs"
+    },
+    {
+      "id": "black_smoke.street.inspect",
+      "position": {
+        "x": 0.731,
+        "y": 6.093,
+        "z": -56.13
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走下缓坡",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_smoke.street"
+    }
+  ]
+}

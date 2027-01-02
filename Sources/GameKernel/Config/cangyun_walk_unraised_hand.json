@@ -1,0 +1,26 @@
+{
+  "version": 3,
+  "id": "unraised_hand",
+  "spawn": {
+    "x": 0,
+    "distance": -22
+  },
+  "pavingStartsAt": -24,
+  "roofs": [
+    {
+      "near": -25,
+      "far": 0.571,
+      "height": 4.02
+    }
+  ],
+  "stations": [
+    {"distance": -25, "left": -1.76, "right": 1.76, "height": 0.54, "district": "零号 · 通道"},
+    {"distance": -19, "left": -1.76, "right": 1.76, "height": 0.54},
+    {"distance": -16, "left": -1.31, "right": 1.31, "height": 0.54, "district": "收容所 · 值守处"},
+    {"distance": -12, "left": -1.59, "right": 1.59, "height": 0.54},
+    {"distance": -9, "left": -1.59, "right": 1.59, "height": 0.54},
+    {"distance": -5, "left": -0.48, "right": 2.2, "height": 0.54, "district": "资料室 · 待问"},
+    {"distance": -1, "left": -0.44, "right": 1.674, "height": 0.54, "district": "起居室 · 门外"},
+    {"distance": 0.571, "left": -0.627, "right": 1.647, "height": 0.54}
+  ]
+}

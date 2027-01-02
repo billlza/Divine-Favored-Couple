@@ -1,0 +1,216 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "elder_warning.pines.inspect",
+      "position": {
+        "x": -0.37,
+        "y": 6.749,
+        "z": 47.737
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听松",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "elder_warning.pines"
+    },
+    {
+      "id": "elder_warning.climb.inspect",
+      "position": {
+        "x": 1.13,
+        "y": 8.424,
+        "z": 37.17
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看向高处",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "elder_warning.climb"
+    },
+    {
+      "id": "elder_warning.garden.inspect",
+      "position": {
+        "x": 0.31,
+        "y": 10.615,
+        "z": 21.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "过回廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "elder_warning.garden"
+    },
+    {
+      "id": "elder_warning.yard.inspect",
+      "position": {
+        "x": -1.717,
+        "y": 11.081,
+        "z": 6.717
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看庭院",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "elder_warning.yard"
+    },
+    {
+      "id": "elder_warning.elder.inspect",
+      "position": {
+        "x": 1.27,
+        "y": 11.241,
+        "z": -6.113
+      },
+      "radius": 8.137,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看柳长老",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "elder_warning.elder"
+    },
+    {
+      "id": "elder_warning.look.inspect",
+      "position": {
+        "x": 1.27,
+        "y": 11.241,
+        "z": -9.113
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他打量",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "elder_warning.look"
+    },
+    {
+      "id": "elder_warning.ancestor.inspect",
+      "position": {
+        "x": 1.27,
+        "y": 11.241,
+        "z": -12.113
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听他称呼",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "elder_warning.ancestor"
+    },
+    {
+      "id": "elder_warning.tail.inspect",
+      "position": {
+        "x": 1.27,
+        "y": 11.241,
+        "z": -15.113
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "留意尾梢",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "elder_warning.tail"
+    },
+    {
+      "id": "elder_warning.soft.inspect",
+      "position": {
+        "x": 1.27,
+        "y": 11.241,
+        "z": -18.113
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听他劝说",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "elder_warning.soft"
+    },
+    {
+      "id": "elder_warning.scare.inspect",
+      "position": {
+        "x": 1.27,
+        "y": 11.241,
+        "z": -21.113
+      },
+      "radius": 7.31,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看它的反应",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "elder_warning.scare"
+    },
+    {
+      "id": "elder_warning.lance.inspect",
+      "position": {
+        "x": 1.417,
+        "y": 11.273,
+        "z": -26.113
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "从台后回望",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "elder_warning.lance"
+    },
+    {
+      "id": "elder_warning.eaves.inspect",
+      "position": {
+        "x": -1.317,
+        "y": 11.081,
+        "z": -36.17
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "过后廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "elder_warning.eaves"
+    },
+    {
+      "id": "elder_warning.steps.inspect",
+      "position": {
+        "x": -0.13,
+        "y": 11.539,
+        "z": -52.337
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "上石坡",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "elder_warning.steps"
+    },
+    {
+      "id": "elder_warning.leave.inspect",
+      "position": {
+        "x": -0.17,
+        "y": 14.308,
+        "z": -70.331
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循松声去",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "elder_warning.leave"
+    }
+  ]
+}

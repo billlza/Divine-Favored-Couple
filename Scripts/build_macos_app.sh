@@ -143,7 +143,7 @@ for actor in Qingran QingranFlute; do
     exit 1
   fi
 done
-for strike in ascension_bell talon_strike yaochi_clap; do
+for strike in ascension_bell talon_strike yaochi_clap knuckles deck_left deck_right; do
   cmp "$assets/Folio/$strike.wav" "$resources/$strike.wav"
 done
 for tile in "$assets"/CangyunAtlas/Surfaces/Chapter_*.png; do

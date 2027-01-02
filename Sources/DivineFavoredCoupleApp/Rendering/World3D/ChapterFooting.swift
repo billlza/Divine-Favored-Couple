@@ -15,6 +15,7 @@ struct ChapterFooting: Decodable, Sendable {
     static func validate(_ records: [Self], tracks: [JourneyMotion.Track],
                          route: CangyunWalkRoute? = nil) throws {
         guard (1...limit).contains(records.count) else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        if route?.id == .rainStag { try validateLandings(records, tracks: tracks) }
         if route?.id == .yaochiGarden {
             let required: Set<String> = ["Zhang | sole -1", "Zhang | sole +1", "Yuyao | sole -1", "Yuyao | sole +1"]
             let names = records.compactMap { record -> String? in
@@ -36,6 +37,9 @@ struct ChapterFooting: Decodable, Sendable {
                     guard route?.id == .emberArm, tracks[id].name == "Oni | station",
                           window == JourneyMotion.breakup else { throw CangyunRuntimeScene.LoadError.invalidAsset }
                 }
+                // These samples already have a stricter, frame-by-frame
+                // orientation and contact check, including the airborne arc.
+                if route?.id == .rainStag, tracks[id].name.hasPrefix("Li Buyi | sole ") { continue }
                 if let route, route.id == .yaochiGarden {
                     try record.validateGrade(track: tracks[id], route: route)
                     continue
@@ -46,6 +50,44 @@ struct ChapterFooting: Decodable, Sendable {
                 }
             }
         }
+    }
+
+    /// Four distinct pairs arrive during the same second. Only the
+    /// senior's boots rotate with the pelvis, after the leading hoof.
+    private static func validateLandings(_ records: [Self], tracks: [JourneyMotion.Track]) throws {
+        var feet = [String: (touch: Int, thrown: Bool)]()
+        for (name, tick, trailing) in RainStag.visitors {
+            for side in [-1, 1] {
+                let boot = name + (side < 0 ? " | sole -1" : " | sole +1")
+                feet[boot] = (tick + (side == trailing ? 4 : 0), name == "Li Buyi")
+            }
+        }
+        guard records.count == feet.count + 2 else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        for item in records {
+            guard let id = item.track, tracks.indices.contains(id) else {
+                throw CangyunRuntimeScene.LoadError.invalidAsset
+            }
+            let track = tracks[id]
+            if track.name == "Wang Shouyi | feet" { continue }
+            guard let role = feet.removeValue(forKey: track.name), track.samples.count == RainStag.last + 1 else {
+                throw CangyunRuntimeScene.LoadError.invalidAsset
+            }
+            let landing = track.matrix(at: Float(role.touch)) * SIMD4(item.centre, 1)
+            guard abs(landing.y - (RainStag.origin.y + 0.00051)) < 0.00017 else {
+                throw CangyunRuntimeScene.LoadError.invalidAsset
+            }
+            for (i, sample) in track.samples.enumerated() {
+                let pitch = role.thrown ? RainStag.pitch(at: i) : 0
+                let expected = simd_quatf(angle: pitch, axis: SIMD3<Float>(1, 0, 0))
+                let position = track.matrix(at: Float(i)) * SIMD4(item.centre, 1)
+                let planted = i >= role.touch && (!role.thrown || i <= RainStag.impact)
+                guard abs(simd_dot(sample.rotation.vector, expected.vector)) > 0.999999,
+                      position.y >= RainStag.origin.y + 0.00023,
+                      planted ? simd_distance(position, landing) < 0.00017 : position.y > landing.y + 0.001
+                else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+            }
+        }
+        guard feet.isEmpty else { throw CangyunRuntimeScene.LoadError.invalidAsset }
     }
 
     /// Match the actual heel-to-toe run of the Yaochi shoe. A vertical
@@ -87,8 +129,14 @@ struct ChapterFooting: Decodable, Sendable {
         let vector = motion * SIMD4(forward.x, 0, forward.y, 0)
         let scale = simd_length(forward)
         let run = simd_length(SIMD2(vector.x, vector.z))
+        // A tumbling shoe no longer has a near-ground contact patch.
+        // Stop projecting the ellipse before its tangent becomes vertical.
+        if run < 0.57 * scale {
+            return Contact(sole: [p.x, p.y, p.z, 0], axis: [1, 0, 1 / scale, 0])
+        }
+        let support = simd_smoothstep(0.57, 0.83, run / scale)
         let direction = SIMD2(vector.x, vector.z) / run
-        return Contact(sole: [p.x, p.y, p.z, 0.57 * coverage], axis: [direction.x, direction.y, 1 / scale, vector.y / run])
+        return Contact(sole: [p.x, p.y, p.z, 0.57 * coverage * support], axis: [direction.x, direction.y, 1 / scale, vector.y / run])
     }
 
     /// Supply a valid binding even for an empty list. The fragment shader

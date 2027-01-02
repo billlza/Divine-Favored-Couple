@@ -1,4 +1,5 @@
 import Foundation
+import GameKernel
 import simd
 
 /// Meter-space point lights. Older homogeneous rigs share one RGB triplet.
@@ -24,6 +25,29 @@ struct JourneyLighting: Decodable, Sendable {
     /// Fixed leading slots for light on distant landmarks. The remaining
     /// slots follow the camera and fade at their normal distance boundary.
     let landmarkCount: Int?
+
+    func validate(for route: CangyunWalkRoute.ID) throws {
+        try validate()
+        let aboveClouds = route == .skyBarge || route == .greyOmen
+        let capped = aboveClouds || route == .immortalArray
+        let needsBank = switch route {
+        case .swordMist, .pingxiFlight, .lingxi, .lingxiStorm, .danRuins,
+             .yaochiGarden, .yaochiElixir, .silentPeak: true
+        default: capped
+        }
+        guard (mistBank != nil) == needsBank, (mistCeiling != nil) == capped,
+              (breach != nil) == (route == .lingxiStorm), (swell != nil) == (route == .gale)
+        else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+
+        // The taper belongs outside the bow and stern. Keep even the
+        // lowest planks clear when a replay looks along the deck.
+        if aboveClouds {
+            guard let bank = mistBank, let cap = mistCeiling,
+                  bank.x + bank.z < -32, bank.y - bank.z > 33, cap.y < 3.41,
+                  cap.x < 0, cap.y > -11
+            else { throw CangyunRuntimeScene.LoadError.invalidAsset }
+        }
+    }
 
     func validate() throws {
         func valid(_ value: SIMD3<Float>, within limits: ClosedRange<Float>) -> Bool {
@@ -255,7 +279,7 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
 
     case portraitGlass, handsetGlass
 
-    var isMirror: Bool { self == .livingGlass || self == .portraitGlass || self == .handsetGlass || self == .bronzeGlass }
+    var isMirror: Bool { self == .livingGlass || self == .portraitGlass || self == .handsetGlass || self == .bronzeGlass || self == .soulMirror }
 
     case riverMist, movingGlass, cloudSteel, fineHair, ghostHem, swordTrace, bronzeGlass, irisGlaze, fittedSilk, oracleGlass
     case lakeDepth, sealGold, ascentRay
@@ -265,6 +289,8 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
     case cinderCore, forgedPlate, carvedBone
     case roofFan, cityTraffic, beacon, canal, gauze, phoneDisplay, quartz, starCurrent, nephrite, stillWater
     case firePalm, cinderWake, flyingEarth, swordWall, hush, leechRoot, formationEdge
+    case medicineFire, furnaceSmoke, medicineDregs, soulMirror, inkEcho, calledShade
+    case rainSlab, rainCourt, greyOmen
 
     /// The opaque scene supplies depth and fog. Thin strands then blend
     /// in their authored order. A translucent shell occupies the last
@@ -283,7 +309,7 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
     var layer: Layer? {
         switch self {
         case .fineHair: .filaments
-        case .formationEdge, .leechRoot: .translucent
+        case .formationEdge, .leechRoot, .medicineFire, .furnaceSmoke, .greyOmen: .translucent
         case .starCurrent, .stillWater, .firePalm, .cinderWake, .flyingEarth, .swordWall, .hush: .translucent
         case .silkVeil, .gauze, .quartz, .rotorSweep, .shallowPond, .celestialMap, .starCloud, .spiritSight, .riteSmoke, .cinderFire, .splinter, .cinderCore: .translucent
         default: nil
@@ -291,6 +317,7 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
     }
 
     var isWater: Bool { self == .water || self == .lakeDepth || self == .shallowPond }
+    var usesPlanarReflection: Bool { isWater || self == .rainSlab }
 
     var index: Float {
         switch self {
@@ -409,6 +436,15 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
         case .hush: 112
         case .leechRoot: 113
         case .formationEdge: 114
+        case .medicineFire: 115
+        case .furnaceSmoke: 116
+        case .medicineDregs: 117
+        case .soulMirror: 118
+        case .inkEcho: 119
+        case .calledShade: 120
+        case .rainSlab: 121
+        case .rainCourt: 122
+        case .greyOmen: 123
         }
     }
 
@@ -449,9 +485,9 @@ enum JourneySurface: String, Decodable, Sendable, CaseIterable {
     var castsShadow: Bool {
         switch self {
         case .matter, .foliage, .snow, .lantern, .silk, .flags, .mountain, .alpine, .basalt, .alloy, .assay: true
-        case .polished, .nephrite, .fittedSilk, .oracleGlass: true
+        case .polished, .nephrite, .fittedSilk, .oracleGlass, .soulMirror: true
         case .pelt, .forgedPlate, .carvedBone, .cityPane: true
-        case .drift: true
+        case .drift, .medicineDregs, .inkEcho, .calledShade, .rainCourt, .rainSlab: true
         case .cinnabar: true
         case .carminePetal: true
         case .movingGlass, .cloudSteel, .soulLight: true

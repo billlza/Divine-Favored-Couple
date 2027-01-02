@@ -144,7 +144,7 @@ def seats_and_stage(m, rng):
                     )
 
 
-def assembly():
+def assembly(*, feature_lamps):
     m = Model("Briefing | raised ceiling and window wall")
     lobby(m, -29.617, 0.413, 5.713, 3.91)
     lobby(m, -13.437, -0.871, 4.713, 5.816)
@@ -171,13 +171,16 @@ def assembly():
     lettering(m, "斩妖司", (4.892, -29.79, FLOOR + 2.31), 0.527, "bronze")
     lettering(m, "溙山", (5.131, 16.896, FLOOR + 3.781), 0.781, "walnut")
     m.build()
-    light("Meeting | map lamp", (4.617, 9.37, FLOOR + 3.41), 4.19, color=(1.13, 0.991, 0.814), landmark=True)
-    light("Meeting | aisle", (1.741, 7.631, FLOOR + 2.581), 5.87, color=(0.617, 0.789, 0.987), landmark=True)
+    light("Meeting | map lamp", (4.617, 9.37, FLOOR + 3.41), 4.19, color=(1.13, 0.991, 0.814), landmark=feature_lamps)
+    light("Meeting | aisle", (1.741, 7.631, FLOOR + 2.581), 5.87, color=(0.617, 0.789, 0.987), landmark=feature_lamps)
 
 
-def buildings(p, rng):
+def buildings(p, rng, *, forecourt=None, feature_hall=True, rain=False):
     m = Model("Agency | ramp, forecourt and sky bridge")
-    track(m, p, -49, -33, apron=4.39, span=0.934, columns=6, bed="concrete", rng=rng)
+    if forecourt is None:
+        track(m, p, -49, -33, apron=4.39, span=0.934, columns=6, bed="concrete", rng=rng)
+    else:
+        forecourt(m, p)
     for a, b, key in (
         (-33, -13.43, "wornFloor"),
         (-13.43, 17.117, "carpetTile"),
@@ -200,13 +203,13 @@ def buildings(p, rng):
             d = -47.31 + 13.14 * j
             x = s * (22.1 + rng.uniform(0, 11))
             office(m, x, d, -3.11, 12.73, 12.13, rng.randint(4, 9), rng)
-            tree(m, (s * 13.69, d, 0.027), 9.7, rng, full=False)
+            tree(m, (s * 13.69, d, 0.027), 9.7, rng, full=rain and d < -29)
         for j in range(10):
             phase = pi * (j + 0.5) / 10
             office(m, 87 * cos(phase), s * 113 * sin(phase), -5.41, 15.71, 15.71, rng.randint(4, 13), rng)
     m.box("asphalt", (0, 0, -0.477), (196, 247, 0.954))
     m.build()
-    assembly()
+    assembly(feature_lamps=feature_hall)
     m = Model("Meeting | seating and platform")
     seats_and_stage(m, rng)
     entrance(m, rng)

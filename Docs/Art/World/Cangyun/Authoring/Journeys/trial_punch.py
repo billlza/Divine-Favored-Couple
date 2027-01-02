@@ -108,7 +108,12 @@ def squeeze(label, base, waist, times, s):
 
         gesture(label, base, s, [rest(t) for t in times], "dyer", waist, coat, ribbed=True)
         return
-    poses = [raised(s, t) for t in times]
+    clenching_hand(label, base, waist, times, s, coat, raised, curl)
+
+
+def clenching_hand(label, base, waist, times, s, coat, path, weights):
+    """Bind the same three finger poses to a measured wrist path."""
+    poses = [path(s, t) for t in times]
     hinge = carried(label + " | wrist", base, poses, parent=waist)
     start, rotation = poses[0]
 
@@ -125,7 +130,7 @@ def squeeze(label, base, waist, times, s):
         for v, q in zip(pose.data, fitted(w).points, strict=True):
             v.co = q
         for k, t in enumerate(times):
-            pose.value = curl(t)[i]
+            pose.value = weights(t)[i]
             pose.keyframe_insert("value", frame=k + 1)
     jacket_arm(label, base, s, [p for p, _ in poses], waist, coat, ribbed=True)
 

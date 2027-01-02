@@ -1,0 +1,32 @@
+{
+  "version": 4,
+  "id": "black_saber",
+  "spawn": {
+    "x": 2.371,
+    "distance": -49.61
+  },
+  "pavingStartsAt": -41.13,
+  "islands": [
+    {
+      "left": 6.937,
+      "right": 10.017,
+      "near": 7.773,
+      "far": 15.313
+    }
+  ],
+  "stations": [
+    {"distance": -55, "left": -1.979, "right": 4.641, "height": 0.611, "district": "废弃工地 · 南路"},
+    {"distance": -41, "left": 0.0, "right": 5.942, "height": 0.611},
+    {"distance": -29, "left": 3.243, "right": 8.983, "height": 0.611, "district": "天台下 · 西墙"},
+    {"distance": -21, "left": 4.476, "right": 9.558, "height": 0.611},
+    {"distance": -9, "left": 4.446, "right": 9.188, "height": 0.611, "district": "围挡 · 楼影"},
+    {"distance": -1, "left": 4.164, "right": 11.47, "height": 0.611},
+    {"distance": 4, "left": 4.164, "right": 11.47, "height": 0.611, "district": "工地 · 地上剑痕"},
+    {"distance": 22, "left": 4.164, "right": 11.47, "height": 0.611, "district": "工地 · 黑刀"},
+    {"distance": 31, "left": 4.64, "right": 9.302, "height": 0.611},
+    {"distance": 42, "left": 1.646, "right": 5.988, "height": 0.611, "district": "水泥墩 · 旧道"},
+    {"distance": 59, "left": -2.818, "right": 6.244, "height": 0.611},
+    {"distance": 69, "left": -1.293, "right": 6.527, "height": 0.611, "district": "北门 · 出口"},
+    {"distance": 87, "left": 0.853, "right": 5.487, "height": 0.611}
+  ]
+}

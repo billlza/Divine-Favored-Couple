@@ -64,8 +64,8 @@ def startle(t):
     )
 
 
-def sword(root):
-    m = Model("Sword tomb | carried blade")
+def sword(root, *, origin=START, label="Sword tomb | carried blade"):
+    m = Model(label)
     # Its bevel ends outside both footprints, including the heels.
     prev = None
     for y, w in (
@@ -140,7 +140,7 @@ def sword(root):
         m.pole("bronze" if i % 4 else "gold", (0, y, -0.033), (0, y + 0.009, -0.033), 0.066, sides=18)
     m.cushion("jade", (0, 1.421, -0.027), (0.107, 0.103, 0.087), sides=22)
     # Soles begin six millimetres above the fitted ankle origin.
-    rigid(m, START + Vector((0, 0, 0.0032)), 0, 1, root)
+    rigid(m, origin + Vector((0, 0, 0.0032)), 0, 1, root)
 
 
 def scratch(palm):

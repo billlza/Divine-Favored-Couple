@@ -1,0 +1,146 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "unfamiliar_jade.start",
+      "lines": [
+        {
+          "id": "unfamiliar_jade.start.note",
+          "speaker": "前楼",
+          "text": "过了连桥，沿着练习廊往前走。"
+        }
+      ]
+    },
+    {
+      "id": "unfamiliar_jade.inside",
+      "lines": [
+        {
+          "id": "unfamiliar_jade.inside.note",
+          "speaker": "连桥",
+          "text": "玻璃窗外，远处的高楼还亮着灯。"
+        }
+      ]
+    },
+    {
+      "id": "unfamiliar_jade.training",
+      "lines": [
+        {
+          "id": "unfamiliar_jade.training.note",
+          "speaker": "器械",
+          "text": "再向前，能看见当初试拳的地方。"
+        }
+      ]
+    },
+    {
+      "id": "unfamiliar_jade.wall",
+      "lines": [
+        {
+          "id": "unfamiliar_jade.wall.note",
+          "speaker": "练习廊",
+          "text": "试拳时留下的缺口还在。"
+        }
+      ]
+    },
+    {
+      "id": "unfamiliar_jade.look",
+      "lines": [
+        {
+          "id": "unfamiliar_jade.look.note",
+          "speaker": "王守一",
+          "text": "看见王守一那双澄澈的眼睛，陈怀安迟疑了片刻。"
+        }
+      ]
+    },
+    {
+      "id": "unfamiliar_jade.slips",
+      "lines": [
+        {
+          "id": "unfamiliar_jade.slips.note",
+          "speaker": "玉简",
+          "text": "赵英和向小园手里都拿着玉简。陈怀安还存着一丝侥幸。"
+        }
+      ]
+    },
+    {
+      "id": "unfamiliar_jade.question",
+      "lines": [
+        {
+          "id": "unfamiliar_jade.question.note",
+          "speaker": "王守一",
+          "text": "王守一看着玉简，觉得不像清丰门的功法，开口问起了来历。"
+        }
+      ]
+    },
+    {
+      "id": "unfamiliar_jade.closer",
+      "lines": [
+        {
+          "id": "unfamiliar_jade.closer.note",
+          "speaker": "赵英",
+          "text": "王守一走到赵英身边，探身去看她的手。"
+        }
+      ]
+    },
+    {
+      "id": "unfamiliar_jade.breath",
+      "lines": [
+        {
+          "id": "unfamiliar_jade.breath.note",
+          "speaker": "王守一",
+          "text": "王守一凑得很近，鼻子连着抽动两下，像是想闻出什么。"
+        }
+      ]
+    },
+    {
+      "id": "unfamiliar_jade.hand",
+      "lines": [
+        {
+          "id": "unfamiliar_jade.hand.note",
+          "speaker": "陈怀安",
+          "text": "王守一果然看到了。陈怀安攥紧了拳头。"
+        }
+      ]
+    },
+    {
+      "id": "unfamiliar_jade.second",
+      "lines": [
+        {
+          "id": "unfamiliar_jade.second.note",
+          "speaker": "向小园",
+          "text": "另一枚玉简还留在向小园手里。"
+        }
+      ]
+    },
+    {
+      "id": "unfamiliar_jade.rail",
+      "lines": [
+        {
+          "id": "unfamiliar_jade.rail.note",
+          "speaker": "练习廊",
+          "text": "窗下的器械从这里一直排到过道尽头。"
+        }
+      ]
+    },
+    {
+      "id": "unfamiliar_jade.stairs",
+      "lines": [
+        {
+          "id": "unfamiliar_jade.stairs.note",
+          "speaker": "侧楼",
+          "text": "穿过这道窄廊便能回到街上。"
+        }
+      ]
+    },
+    {
+      "id": "unfamiliar_jade.street",
+      "lines": [
+        {
+          "id": "unfamiliar_jade.street.note",
+          "speaker": "街边",
+          "text": "楼上的说话声已经听不见了。"
+        }
+      ]
+    }
+  ]
+}

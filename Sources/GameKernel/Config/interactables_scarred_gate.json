@@ -1,0 +1,201 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "scarred_gate.road.inspect",
+      "position": {
+        "x": -0.31,
+        "y": 2.826,
+        "z": 92.73
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循路灯走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "scarred_gate.road"
+    },
+    {
+      "id": "scarred_gate.ramp.inspect",
+      "position": {
+        "x": -0.73,
+        "y": 5.339,
+        "z": 74.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看门前",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "scarred_gate.ramp"
+    },
+    {
+      "id": "scarred_gate.return.inspect",
+      "position": {
+        "x": 0.13,
+        "y": 6.69,
+        "z": 57.71
+      },
+      "radius": 8.117,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看二人归来",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "scarred_gate.return"
+    },
+    {
+      "id": "scarred_gate.pile.inspect",
+      "position": {
+        "x": 0.17,
+        "y": 6.69,
+        "z": 54.337
+      },
+      "radius": 7.731,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看甲壳",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "scarred_gate.pile"
+    },
+    {
+      "id": "scarred_gate.scorch.inspect",
+      "position": {
+        "x": 0.17,
+        "y": 6.69,
+        "z": 51.131
+      },
+      "radius": 7.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "检查焦痕",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "scarred_gate.scorch"
+    },
+    {
+      "id": "scarred_gate.scar.inspect",
+      "position": {
+        "x": 0.17,
+        "y": 6.69,
+        "z": 47.917
+      },
+      "radius": 7.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "顺剑痕看",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "scarred_gate.scar"
+    },
+    {
+      "id": "scarred_gate.doubt.inspect",
+      "position": {
+        "x": 0.17,
+        "y": 6.69,
+        "z": 44.713
+      },
+      "radius": 7.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他迟疑",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "scarred_gate.doubt"
+    },
+    {
+      "id": "scarred_gate.sword.inspect",
+      "position": {
+        "x": 0.17,
+        "y": 6.69,
+        "z": 41.571
+      },
+      "radius": 7.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿断痕走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "scarred_gate.sword"
+    },
+    {
+      "id": "scarred_gate.gate.inspect",
+      "position": {
+        "x": 0.17,
+        "y": 6.69,
+        "z": 38.337
+      },
+      "radius": 7.73,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "跟上二人",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "scarred_gate.gate"
+    },
+    {
+      "id": "scarred_gate.door.inspect",
+      "position": {
+        "x": 0.37,
+        "y": 6.46,
+        "z": 30.371
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "穿过厚门",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "scarred_gate.door"
+    },
+    {
+      "id": "scarred_gate.briefing.inspect",
+      "position": {
+        "x": -0.37,
+        "y": 6.46,
+        "z": -3.731
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "望向讲台",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "scarred_gate.briefing"
+    },
+    {
+      "id": "scarred_gate.passage.inspect",
+      "position": {
+        "x": 2.37,
+        "y": 6.46,
+        "z": -33.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走上连廊",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "scarred_gate.passage"
+    },
+    {
+      "id": "scarred_gate.balcony.inspect",
+      "position": {
+        "x": 2.31,
+        "y": 6.46,
+        "z": -48.71
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "回望门庭",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "scarred_gate.balcony"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "closed_week.hall",
+      "lines": [
+        {
+          "id": "closed_week.hall.note",
+          "speaker": "零号收容所",
+          "text": "沿着顶灯往里走，前面通向起居室。"
+        }
+      ]
+    },
+    {
+      "id": "closed_week.desk",
+      "lines": [
+        {
+          "id": "closed_week.desk.note",
+          "speaker": "门内",
+          "text": "桌上的纸张还留在原位。"
+        }
+      ]
+    },
+    {
+      "id": "closed_week.archive",
+      "lines": [
+        {
+          "id": "closed_week.archive.note",
+          "speaker": "通道",
+          "text": "再过一道门，就能看见里面的灯光。"
+        }
+      ]
+    },
+    {
+      "id": "closed_week.week",
+      "lines": [
+        {
+          "id": "closed_week.week.note",
+          "speaker": "七日",
+          "text": "陈怀安这一次闭关，整整过去了一周。"
+        }
+      ]
+    },
+    {
+      "id": "closed_week.narrow",
+      "lines": [
+        {
+          "id": "closed_week.narrow.note",
+          "speaker": "境界",
+          "text": "他眯起眼，终于修到了筑基大圆满。"
+        }
+      ]
+    },
+    {
+      "id": "closed_week.barrier",
+      "lines": [
+        {
+          "id": "closed_week.barrier.note",
+          "speaker": "瓶颈",
+          "text": "即使有过人的悟性和修炼速度，他仍摸到了一层瓶颈。"
+        }
+      ]
+    },
+    {
+      "id": "closed_week.close",
+      "lines": [
+        {
+          "id": "closed_week.close.note",
+          "speaker": "关口",
+          "text": "那层阻隔薄得很，他觉得再稍加用力就能碰到顶。"
+        }
+      ]
+    },
+    {
+      "id": "closed_week.grip",
+      "lines": [
+        {
+          "id": "closed_week.grip.note",
+          "speaker": "拳头",
+          "text": "陈怀安收紧手指，指节跟着响了起来。"
+        }
+      ]
+    },
+    {
+      "id": "closed_week.decision",
+      "lines": [
+        {
+          "id": "closed_week.decision.note",
+          "speaker": "打算",
+          "text": "他想，得找人打一场。"
+        }
+      ]
+    }
+  ]
+}

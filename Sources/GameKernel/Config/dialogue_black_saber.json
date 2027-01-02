@@ -1,0 +1,126 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "black_saber.south",
+      "lines": [
+        {
+          "id": "black_saber.south.note",
+          "speaker": "工地南面",
+          "text": "地面的路绕到旧楼外墙，塔吊仍立在北面。"
+        }
+      ]
+    },
+    {
+      "id": "black_saber.west",
+      "lines": [
+        {
+          "id": "black_saber.west.note",
+          "speaker": "天台下",
+          "text": "从地面仰望，能看清刚才观战的天台。"
+        }
+      ]
+    },
+    {
+      "id": "black_saber.crane",
+      "lines": [
+        {
+          "id": "black_saber.crane.note",
+          "speaker": "近处",
+          "text": "走过钢筋堆，脚下的路一分为二。"
+        }
+      ]
+    },
+    {
+      "id": "black_saber.scar",
+      "lines": [
+        {
+          "id": "black_saber.scar.note",
+          "speaker": "剑痕",
+          "text": "地上这道剑痕，让任无常心中一惊。"
+        }
+      ]
+    },
+    {
+      "id": "black_saber.look",
+      "lines": [
+        {
+          "id": "black_saber.look.note",
+          "speaker": "任无常",
+          "text": "他打量眼前的人，神情很快变了。"
+        }
+      ]
+    },
+    {
+      "id": "black_saber.root",
+      "lines": [
+        {
+          "id": "black_saber.root.note",
+          "speaker": "筑基",
+          "text": "认出陈怀安只是筑基修为，任无常便不再把他放在眼里。"
+        }
+      ]
+    },
+    {
+      "id": "black_saber.edge",
+      "lines": [
+        {
+          "id": "black_saber.edge.note",
+          "speaker": "蛛妖",
+          "text": "他握着刀柄，一点一点将黑刀从蛛妖头上拔出。"
+        }
+      ]
+    },
+    {
+      "id": "black_saber.rise",
+      "lines": [
+        {
+          "id": "black_saber.rise.note",
+          "speaker": "黑刀",
+          "text": "刀身抽离，任无常又说起陈怀安独自修到筑基中期的天分。"
+        }
+      ]
+    },
+    {
+      "id": "black_saber.invite",
+      "lines": [
+        {
+          "id": "black_saber.invite.note",
+          "speaker": "黑刀门",
+          "text": "只要跟他回黑刀门，今日顶撞他的事便可以一笔勾销。"
+        }
+      ]
+    },
+    {
+      "id": "black_saber.response",
+      "lines": [
+        {
+          "id": "black_saber.response.note",
+          "speaker": "陈怀安",
+          "text": "陈怀安想起了剑阁。招人不讲道理的宗门，他倒也见过。"
+        }
+      ]
+    },
+    {
+      "id": "black_saber.north",
+      "lines": [
+        {
+          "id": "black_saber.north.note",
+          "speaker": "向北",
+          "text": "脚手架外，两条小路又汇在一起。"
+        }
+      ]
+    },
+    {
+      "id": "black_saber.gate",
+      "lines": [
+        {
+          "id": "black_saber.gate.note",
+          "speaker": "工地外",
+          "text": "身后是塔吊和那座旧楼。"
+        }
+      ]
+    }
+  ]
+}

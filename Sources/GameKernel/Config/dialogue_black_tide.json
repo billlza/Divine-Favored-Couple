@@ -1,0 +1,126 @@
+{
+  "format": "dfc.dialogue",
+  "version": 1,
+  "scripts": [
+    {
+      "id": "black_tide.way",
+      "lines": [
+        {
+          "id": "black_tide.way.note",
+          "speaker": "地星",
+          "text": "从地面上高架，远处的楼群还亮着灯。"
+        }
+      ]
+    },
+    {
+      "id": "black_tide.street",
+      "lines": [
+        {
+          "id": "black_tide.street.note",
+          "speaker": "城里",
+          "text": "桥外有东西在车流间移动。"
+        }
+      ]
+    },
+    {
+      "id": "black_tide.stop",
+      "lines": [
+        {
+          "id": "black_tide.stop.note",
+          "speaker": "高架",
+          "text": "两边都能过去，靠左走能看清桥下。"
+        }
+      ]
+    },
+    {
+      "id": "black_tide.tide",
+      "lines": [
+        {
+          "id": "black_tide.tide.note",
+          "speaker": "地星",
+          "text": "张一白听起来很生气。他不明白，故乡怎么会冒出这么多妖怪。"
+        }
+      ]
+    },
+    {
+      "id": "black_tide.home",
+      "lines": [
+        {
+          "id": "black_tide.home.note",
+          "speaker": "张一白",
+          "text": "原来他恼的是自己穿越得早，过去没碰上这样的机会。"
+        }
+      ]
+    },
+    {
+      "id": "black_tide.kin",
+      "lines": [
+        {
+          "id": "black_tide.kin.note",
+          "speaker": "陈怀安",
+          "text": "他问张一白在地星还有没有亲人，听到的答复是没有。"
+        }
+      ]
+    },
+    {
+      "id": "black_tide.king",
+      "lines": [
+        {
+          "id": "black_tide.king.note",
+          "speaker": "林灵零",
+          "text": "赵英说，林灵零认准了统领黑潮的大妖，已经去找它了。"
+        }
+      ]
+    },
+    {
+      "id": "black_tide.alone",
+      "lines": [
+        {
+          "id": "black_tide.alone.note",
+          "speaker": "陈怀安",
+          "text": "陈怀安反问了一句。赵英点头，她只身前往。"
+        }
+      ]
+    },
+    {
+      "id": "black_tide.why",
+      "lines": [
+        {
+          "id": "black_tide.why.note",
+          "speaker": "赵英",
+          "text": "他也想拦她，只是早就打不过她了。"
+        }
+      ]
+    },
+    {
+      "id": "black_tide.silent",
+      "lines": [
+        {
+          "id": "black_tide.silent.note",
+          "speaker": "沉默",
+          "text": "陈怀安没接话，想起林灵零已得了自己的真传。"
+        }
+      ]
+    },
+    {
+      "id": "black_tide.past",
+      "lines": [
+        {
+          "id": "black_tide.past.note",
+          "speaker": "五分钟前",
+          "text": "从这里往外看，楼群之间能看见工地的塔吊。"
+        }
+      ]
+    },
+    {
+      "id": "black_tide.exit",
+      "lines": [
+        {
+          "id": "black_tide.exit.note",
+          "speaker": "未完的路",
+          "text": "道路在桥下重新合到一处。"
+        }
+      ]
+    }
+  ]
+}

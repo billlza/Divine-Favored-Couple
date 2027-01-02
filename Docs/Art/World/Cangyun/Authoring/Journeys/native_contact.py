@@ -70,6 +70,12 @@ class NativeSkin:
     def place(self, xyz):
         return xyz @ self.axes + self.origin
 
+    def eye_centres(self):
+        """Skinned centres of both eyes in the game's Y-up coordinates."""
+        eyes = self.surface("Living Eye_")
+        centres = np.stack([eyes.skin(pose).mean(axis=0) for pose in self.skin])
+        return self.place(centres) @ BASIS.T
+
     def level_footing(self):
         """TravelFooting.fit on a level chapter mark, after CharacterPlacement.
         Only use this for unrolled soles, not a bent knee, hand, or blade.

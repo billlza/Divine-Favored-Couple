@@ -1,0 +1,186 @@
+{
+  "format": "dfc.interactables",
+  "version": 1,
+  "interactables": [
+    {
+      "id": "black_saber.south.inspect",
+      "position": {
+        "x": 1.673,
+        "y": 1.961,
+        "z": 47.31
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "走近围挡",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_saber.south"
+    },
+    {
+      "id": "black_saber.west.inspect",
+      "position": {
+        "x": 5.917,
+        "y": 1.961,
+        "z": 27.713
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "沿墙走",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_saber.west"
+    },
+    {
+      "id": "black_saber.crane.inspect",
+      "position": {
+        "x": 5.73,
+        "y": 1.961,
+        "z": 10.317
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "绕开吊臂",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_saber.crane"
+    },
+    {
+      "id": "black_saber.scar.inspect",
+      "position": {
+        "x": 5.73,
+        "y": 2.191,
+        "z": -2.731
+      },
+      "radius": 7.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "俯看剑痕",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_saber.scar"
+    },
+    {
+      "id": "black_saber.look.inspect",
+      "position": {
+        "x": 5.833,
+        "y": 2.191,
+        "z": -5.733
+      },
+      "radius": 6.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看他抬头",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_saber.look"
+    },
+    {
+      "id": "black_saber.root.inspect",
+      "position": {
+        "x": 5.731,
+        "y": 2.191,
+        "z": -8.731
+      },
+      "radius": 6.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听他辨认",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_saber.root"
+    },
+    {
+      "id": "black_saber.edge.inspect",
+      "position": {
+        "x": 5.837,
+        "y": 2.191,
+        "z": -11.731
+      },
+      "radius": 6.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "循刃看去",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_saber.edge"
+    },
+    {
+      "id": "black_saber.rise.inspect",
+      "position": {
+        "x": 5.731,
+        "y": 2.191,
+        "z": -14.73
+      },
+      "radius": 6.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看刀锋离开",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_saber.rise"
+    },
+    {
+      "id": "black_saber.invite.inspect",
+      "position": {
+        "x": 5.831,
+        "y": 2.191,
+        "z": -17.737
+      },
+      "radius": 6.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "听他招揽",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_saber.invite"
+    },
+    {
+      "id": "black_saber.response.inspect",
+      "position": {
+        "x": 5.913,
+        "y": 2.191,
+        "z": -20.731
+      },
+      "radius": 6.71,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "看陈怀安",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_saber.response"
+    },
+    {
+      "id": "black_saber.north.inspect",
+      "position": {
+        "x": 4.23,
+        "y": 1.961,
+        "z": -42.17
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "绕过水泥墩",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_saber.north"
+    },
+    {
+      "id": "black_saber.gate.inspect",
+      "position": {
+        "x": 2.73,
+        "y": 1.961,
+        "z": -75.13
+      },
+      "radius": 4.7,
+      "viewHalfAngleDegrees": 128,
+      "priority": 0.75,
+      "verb": "穿过北门",
+      "onceOnly": false,
+      "context": "world",
+      "dialogue": "black_saber.gate"
+    }
+  ]
+}

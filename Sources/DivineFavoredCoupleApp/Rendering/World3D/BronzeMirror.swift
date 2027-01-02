@@ -5,6 +5,30 @@ import simd
 struct SceneCapture {
     let eye: SIMD3<Float>
     let projection: simd_float4x4
+
+    /// Reflect the eye across the disk's tangent plane. The two axes
+    /// follow increasing U and decreasing V in the exported texture.
+    static func reflection(from eye: SIMD3<Float>, centre: SIMD3<Float>, right: SIMD3<Float>,
+                           up: SIMD3<Float>, radius: Float, clearance: Float) -> SceneCapture? {
+        let front = simd_cross(right, up)
+        let delta = eye - centre
+        let distance = simd_dot(delta, front)
+        guard distance > 0.01, distance < 1_000, simd_length_squared(delta).isFinite else { return nil }
+        let origin = eye - 2 * distance * front
+        let near = distance + clearance
+        let far: Float = 1_900
+        let depth = far / (far - near)
+        func row(_ axis: SIMD3<Float>, _ shift: Float = 0) -> SIMD4<Float> {
+            SIMD4(axis, shift - simd_dot(axis, origin))
+        }
+        func projected(_ axis: SIMD3<Float>) -> SIMD4<Float> {
+            row((distance * axis + simd_dot(delta, axis) * front) / radius)
+        }
+        let projection = simd_float4x4(rows: [
+            projected(right), projected(up), row(depth * front, -near * depth), row(front)
+        ])
+        return SceneCapture(eye: origin, projection: projection)
+    }
 }
 
 /// An upright, circular mirror whose local X and Y axes lie in the guest
@@ -27,21 +51,7 @@ struct BronzeMirror {
     /// exact points of the disk. Clip the backing and the furniture behind
     /// the glass at the mirror plane. Positive Z travels back into the room.
     func view(from eye: SIMD3<Float>) -> SceneCapture? {
-        let delta = eye - centre
-        let d = delta.z
-        guard d > 0.01, d < 1_000, delta.x.isFinite, delta.y.isFinite else { return nil }
-        let origin = SIMD3(eye.x, eye.y, centre.z - d)
-        let near = d + 0.001
-        let far: Float = 1_900
-        let depth = far / (far - near)
-        let scale = d / radius
-        let a = delta.x / radius, b = delta.y / radius
-        let projection = simd_float4x4(rows: [
-            [scale, 0, a, -scale * origin.x - a * origin.z],
-            [0, scale, b, -scale * origin.y - b * origin.z],
-            [0, 0, depth, -depth * (centre.z + 0.001)],
-            [0, 0, 1, -origin.z]
-        ])
-        return SceneCapture(eye: origin, projection: projection)
+        SceneCapture.reflection(from: eye, centre: centre, right: [1, 0, 0], up: [0, 1, 0],
+                                radius: radius, clearance: 0.001)
     }
 }
